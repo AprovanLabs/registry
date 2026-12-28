@@ -1,30 +1,20 @@
 name: UTDK E2E Nightly
 
-# Runs the @utdk/e2e live-probe suite against real provider APIs, unattended.
-# This workflow NEVER gates a merge: it has no `pull_request` trigger and must
-# not be added to the repo's required status checks. A failing probe opens or
-# updates a tracking issue instead of failing a PR.
+# Runs the @utdk/e2e verification suite unattended: offline conformance,
+# contract conformance, unauthenticated reachability, and read-only live
+# checks. The resulting verification.json is kept as a build artifact.
+#
+# This workflow never gates a merge. Failures open or update a tracking issue.
 #
 # Required repository configuration:
-#   vars.AWS_DEPLOY_ROLE_ARN — the same OIDC role registry-deploy.yml
-#     assumes (CiStack's RegistryDeployRole). Its existing
-#     `ssm:GetParameter`/`ssm:GetParameters` grant on
-#     arn:aws:ssm:*:<account>:parameter/aprovan/* already covers this
-#     workflow's reads — no CDK/IAM change needed.
+#   vars.AWS_DEPLOY_ROLE_ARN — OIDC role allowed to read the test credentials.
 #
 # Credentials read: `/aprovan/test/utdk-creds/<ENV_VAR_NAME>` (SecureString,
-# one per provider credential/fixture var — see
-# packages/utdk-e2e/README.md#from-ssm). Populating those parameters is a
-# separate, owner-run action; zero populated is a valid state (doctor reports
-# 0 ready, test:live reports all-skip, no issue is opened).
-#
-# `doctor` always runs for visibility; `test:live` always runs afterward too
-# (it self-skips per-provider on missing credentials) — neither is used as a
-# shell-level gate on the other.
+# one per provider credential or fixture listed in packages/utdk-e2e/.env.example).
+# Providers without credentials are skipped.
 
 on:
   schedule:
-    # 08:00 UTC daily. No technical constraint drove this time; adjust freely.
     - cron: "0 8 * * *"
   workflow_dispatch:
 
@@ -39,12 +29,14 @@ concurrency:
 
 env:
   TRACKING_LABEL: utdk-e2e-nightly
-  TRACKING_TITLE: "UTDK nightly E2E — live probe failures"
+  TRACKING_TITLE: "UTDK nightly E2E — verification failures"
+  REPORT_PATH: verification.json
 
 jobs:
   nightly:
-    name: Live probe suite
+    name: Verification suite
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     if: vars.AWS_DEPLOY_ROLE_ARN != ''
     steps:
       - name: Checkout
@@ -62,74 +54,111 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build workspace dependencies
+        run: pnpm turbo run build --filter="@utdk/e2e^..."
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-2
 
-      # @utdk/e2e's live flows dynamically `import("utdk/<provider>")` at run
-      # time (module resolution through the `utdk` package's built exports,
-      # not source) — without this, every live case that isn't skipped on
-      # missing credentials fails on module resolution instead of probing
-      # anything. `^...` builds @utdk/e2e's workspace dependencies only.
-      - name: Build workspace dependencies
-        run: pnpm turbo run build --filter="@utdk/e2e^..."
+      - name: Fetch test credentials from SSM
+        run: pnpm --filter @utdk/e2e env:scaffold --from-ssm --force
 
-      - name: Fetch credentials from SSM
-        run: pnpm --filter @utdk/e2e env:scaffold -- --from-ssm --force
-
-      - name: Doctor (readiness report)
-        run: pnpm --filter @utdk/e2e doctor | tee doctor-output.txt
-
-      - name: Publish doctor output to job summary
-        if: always()
+      - name: Readiness report
         run: |
+          set -o pipefail
+          pnpm --filter @utdk/e2e run doctor | tee doctor-output.txt
           {
-            echo "### UTDK doctor readiness report"
+            echo "### UTDK live readiness"
             echo '```'
             cat doctor-output.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # continue-on-error so the job reaches the reporting step regardless of
-      # outcome — test:live's own per-provider skip-on-missing-credential
-      # behavior is the only gate that matters here.
-      - name: Live probe suite
-        id: test_live
+      - name: Offline and contract conformance
+        id: conformance
         continue-on-error: true
-        run: >
-          pnpm --filter @utdk/e2e test:live --
-          --reporter=default --reporter=json --outputFile=live-results.json
+        run: pnpm --silent --filter @utdk/e2e verify --out "$PWD/$REPORT_PATH"
+
+      - name: Reachability
+        id: reachability
+        continue-on-error: true
+        run: pnpm --silent --filter @utdk/e2e test:reachability --out "$PWD/$REPORT_PATH"
+
+      - name: Live checks
+        id: live
+        continue-on-error: true
+        run: pnpm --silent --filter @utdk/e2e test:live --out "$PWD/$REPORT_PATH"
+
+      - name: Remove test credentials
+        if: always()
+        run: rm -f packages/utdk-e2e/.env
+
+      - name: Upload verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification
+          path: verification.json
+          if-no-files-found: ignore
 
       - name: Report results as a tracking issue
         if: always()
         uses: actions/github-script@v7
+        env:
+          CONFORMANCE: ${{ steps.conformance.outcome }}
+          REACHABILITY: ${{ steps.reachability.outcome }}
+          LIVE: ${{ steps.live.outcome }}
         with:
           script: |
             const fs = require("fs");
-
-            const resultsPath = "packages/utdk-e2e/live-results.json";
             const failures = [];
+            const add = (provider, flow, reason) =>
+              failures.push({ provider, flow, reason: String(reason ?? "no detail").slice(0, 500) });
 
-            if (fs.existsSync(resultsPath)) {
-              const report = JSON.parse(fs.readFileSync(resultsPath, "utf8"));
-              for (const testFile of report.testResults ?? []) {
-                for (const assertion of testFile.assertionResults ?? []) {
-                  if (assertion.status !== "failed") continue;
-
-                  const fullName = assertion.fullName || assertion.title || "unknown test";
-                  const match = fullName.match(/^live:\s*(.+?)\s*>\s*(.+)$/);
-                  const provider = match ? match[1] : (assertion.ancestorTitles?.[0] ?? "gateway canary");
-                  const flow = match ? match[2] : (assertion.title ?? fullName);
-                  const reason = (assertion.failureMessages ?? []).join(" | ").slice(0, 500) ||
-                    "no failure message captured";
-
-                  failures.push({ provider, flow, reason });
+            const reportPath = process.env.REPORT_PATH;
+            if (fs.existsSync(reportPath)) {
+              const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+              const stages = {
+                conformance: process.env.CONFORMANCE,
+                reachability: process.env.REACHABILITY,
+                live: process.env.LIVE,
+              };
+              for (const [id, entry] of Object.entries(report.providers)) {
+                if (stages.conformance !== "success" && entry.conformance.status === "failed") {
+                  const ops = Object.entries(entry.conformance.failures ?? {}).slice(0, 3);
+                  const reasons = [...(entry.conformance.problems ?? []), ...ops.map(([op, p]) => `${op}: ${p.join("; ")}`)];
+                  add(id, "conformance", reasons.join(" | "));
+                }
+                if (stages.reachability !== "success" && entry.reachability.status === "unreachable") {
+                  add(id, "reachability", entry.reachability.reason);
+                }
+                if (stages.live !== "success" && entry.live.status === "failed") {
+                  const checks = entry.live.checks.filter((c) => c.status === "failed").map((c) => `${c.id}: ${c.detail}`);
+                  add(id, "live", entry.live.reason ?? (checks.join(" | ") || "no live check could run"));
                 }
               }
+              if (stages.conformance !== "success") {
+                for (const problem of report.contracts.problems ?? []) add("contracts", "contracts", problem);
+                for (const [id, contract] of Object.entries(report.contracts.results)) {
+                  for (const [impl, result] of Object.entries(contract.implementations)) {
+                    if (result.status === "failed") add(`${id}/${impl}`, "contracts", result.detail);
+                  }
+                }
+              }
+              for (const [stage, outcome] of Object.entries(stages)) {
+                if (outcome !== "success" && !failures.some((f) => f.flow === stage || (stage === "conformance" && f.flow === "contracts"))) {
+                  add("suite", stage, `step ended ${outcome || "without running"}`);
+                }
+              }
+              await core.summary
+                .addHeading("UTDK verification", 3)
+                .addTable([["metric", "count"], ...Object.entries(report.summary).map(([k, v]) => [k, String(v)])])
+                .write();
             } else {
-              core.warning(`${resultsPath} not found — treating as no failures to report`);
+              add("suite", "setup", "The verification report was not produced.");
             }
 
             const { owner, repo } = context.repo;
@@ -191,7 +220,7 @@ jobs:
               `Run: ${date}`,
               `Workflow run: ${runUrl}`,
               "",
-              "| provider | flow | reason |",
+              "| subject | stage | reason |",
               "| --- | --- | --- |",
               rows,
             ].join("\n");

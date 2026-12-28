@@ -8,7 +8,7 @@ import { toolMetadata } from "./metadata.js";
 export * from "./types/index.js";
 
 const transport: runtime.ProviderTransport = {
-  "baseUrl": "https://api.openrouteservice.org",
+  "baseUrl": "https://api.heigit.org",
   "auth": {
     "kind": "api_key",
     "fields": [

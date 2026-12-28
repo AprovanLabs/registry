@@ -1,36 +1,25 @@
-/**
- * Credential loading for the UTDK E2E suite.
- *
- * Reads a dotenv file (no dependency — the format we need is a handful of
- * lines) and resolves each provider's declared auth descriptor into the single
- * shape every flow needs: an HTTP header name plus value.
- *
- * Both transports collapse to that pair:
- *   - direct SDK  → `ApiKey({ headerName, value })` from `@utdk/common/auth`
- *   - gateway     → `{ type: "api_key", name: headerName, value }` on the
- *                   `POST /tools/:provider/:operation` body
- *
- * Basic auth and OAuth are folded in here too (base64 encode / refresh-token
- * exchange) so no flow has to special-case them.
- */
+/** Test credential loading for live checks. */
 
-import { readFileSync, existsSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import type { AuthDescriptor, ProviderProbe } from "./matrix.js";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { PACKAGE_ROOT, REPO_ROOT } from "./catalog.js";
+import {
+  credentialVars,
+  optionalVars,
+  PLANS,
+  requiredVars,
+  type Env,
+  type ProviderPlan,
+} from "./matrix.js";
+import type { BearerTokenPayload, FieldsPayload } from "@aprovan/registry-server";
+import type { ProviderAuth } from "@utdk/protocol";
 
-const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const repoRoot = resolve(packageRoot, "..", "..");
-
-/**
- * Candidate credential files, in precedence order. All are gitignored by the
- * repo's `.env.*` rule; `.env.example` is the committed template.
- */
-const ENV_FILES = [
-  process.env["UTDK_E2E_ENV_FILE"],
-  join(packageRoot, ".env"),
-  join(repoRoot, ".env.e2e"),
-].filter((path): path is string => typeof path === "string" && path.length > 0);
+const envFiles = (): string[] =>
+  [
+    process.env["UTDK_E2E_ENV_FILE"],
+    join(PACKAGE_ROOT, ".env"),
+    join(REPO_ROOT, ".env.e2e"),
+  ].filter((path): path is string => typeof path === "string" && path.length > 0);
 
 /**
  * Minimal dotenv parser: `KEY=value`, `#` comments, optional surrounding
@@ -46,7 +35,10 @@ export function parseDotenv(source: string): Record<string, string> {
     const separator = line.indexOf("=");
     if (separator === -1) continue;
 
-    const key = line.slice(0, separator).trim().replace(/^export\s+/, "");
+    const key = line
+      .slice(0, separator)
+      .trim()
+      .replace(/^export\s+/, "");
     let value = line.slice(separator + 1).trim();
 
     if (value.startsWith('"') && value.endsWith('"') && value.length >= 2) {
@@ -61,222 +53,141 @@ export function parseDotenv(source: string): Record<string, string> {
   return values;
 }
 
-let loaded: Record<string, string> | undefined;
-
-/**
- * Load credentials once per process. Real environment variables win over the
- * file so CI can inject secrets without writing one.
- */
-export function loadEnv(): Record<string, string> {
-  if (loaded) return loaded;
-
-  const fromFiles: Record<string, string> = {};
-  for (const path of ENV_FILES) {
-    if (!existsSync(path)) continue;
-    Object.assign(fromFiles, parseDotenv(readFileSync(path, "utf8")));
-    break;
-  }
-
-  const merged: Record<string, string> = { ...fromFiles };
-  for (const [key, value] of Object.entries(process.env)) {
-    if (typeof value === "string" && value.length > 0) merged[key] = value;
-  }
-
-  loaded = merged;
-  return merged;
-}
-
-/** Which env file (if any) supplied credentials — for diagnostics. */
 export function envFileInUse(): string | undefined {
-  return ENV_FILES.find((path) => existsSync(path));
+  return envFiles().find((path) => existsSync(path));
 }
 
-function read(env: Record<string, string>, key: string): string | undefined {
-  const value = env[key];
-  // Treat the scaffold's empty assignments and obvious placeholders as absent
-  // so an unfilled `.env` skips cleanly instead of failing with a 401.
-  if (!value) return undefined;
-  if (/^(<.*>|changeme|todo|placeholder|xxx+)$/i.test(value.trim())) return undefined;
-  return value;
-}
+/** Every variable the matrix reads. */
+export const declaredVars = (): string[] => [
+  ...new Set(PLANS.flatMap((plan) => [...requiredVars(plan), ...optionalVars(plan)])),
+];
 
-// ---------------------------------------------------------------------------
-// Credential resolution
-// ---------------------------------------------------------------------------
-
-/** A resolved credential, reduced to the header every transport can carry. */
-export interface ResolvedCredential {
-  header: string;
-  value: string;
-}
-
-export type CredentialResolution =
-  | { status: "ready"; credential: ResolvedCredential | undefined }
-  | { status: "missing"; missing: string[] };
+const PLACEHOLDER = /^(<.*>|changeme|todo|placeholder|x+)$/iu;
 
 /**
- * Google access tokens live an hour, so the suite stores a refresh token and
- * exchanges it per run. Cached per client-id so the twelve Google sub-providers
- * share one exchange.
+ * Reads the variables the matrix declares. A credential file wins over the
+ * process environment and is the only source when there is one, so ambient
+ * credentials never mix with declared test credentials. Otherwise declared
+ * variables come from the process environment.
  */
-const accessTokenCache = new Map<string, { token: string; expiresAt: number }>();
-
-async function exchangeRefreshToken(options: {
-  cacheKey: string;
-  tokenUrl: string;
-  clientId: string;
-  clientSecret: string;
-  refreshToken: string;
-}): Promise<string> {
-  const cached = accessTokenCache.get(options.cacheKey);
-  if (cached && Date.now() < cached.expiresAt - 60_000) return cached.token;
-
-  const response = await fetch(options.tokenUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "refresh_token",
-      client_id: options.clientId,
-      client_secret: options.clientSecret,
-      refresh_token: options.refreshToken,
-    }).toString(),
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Refresh-token exchange failed (${response.status}): ${await response.text()}`,
-    );
+export function loadEnv(): Env {
+  const file = envFileInUse();
+  const source: Record<string, string | undefined> = file
+    ? parseDotenv(readFileSync(file, "utf8"))
+    : process.env;
+  const env: Env = {};
+  for (const name of declaredVars()) {
+    const value = source[name]?.trim();
+    if (value && !PLACEHOLDER.test(value)) env[name] = value;
   }
-
-  const data = (await response.json()) as { access_token?: string; expires_in?: number };
-  if (!data.access_token) throw new Error("Refresh-token exchange returned no access_token");
-
-  accessTokenCache.set(options.cacheKey, {
-    token: data.access_token,
-    expiresAt: Date.now() + (data.expires_in ?? 3600) * 1_000,
-  });
-
-  return data.access_token;
+  return env;
 }
 
-/** Every env var a descriptor reads, for reporting and scaffold generation. */
-export function credentialEnvKeys(auth: AuthDescriptor): string[] {
-  switch (auth.kind) {
-    case "none":
-      return [];
-    case "bearer":
-      return [auth.env];
-    case "apiKey":
-      return [auth.env];
-    case "basic":
-      return [auth.userEnv, auth.passEnv];
-    case "oauth2Refresh":
-      return [auth.clientIdEnv, auth.clientSecretEnv, auth.refreshTokenEnv];
-  }
-}
+export const missingVars = (plan: ProviderPlan, env: Env): string[] =>
+  requiredVars(plan).filter((name) => !env[name]);
 
-/**
- * Resolve a provider's credential from the environment, or report exactly which
- * variables are missing so the caller can skip with a useful message.
- */
-export async function resolveCredential(
-  auth: AuthDescriptor,
-  env: Record<string, string> = loadEnv(),
-): Promise<CredentialResolution> {
-  const missing = credentialEnvKeys(auth).filter((key) => read(env, key) === undefined);
-  if (missing.length > 0) return { status: "missing", missing };
+const tokens = new Map<string, Promise<string>>();
 
-  switch (auth.kind) {
-    case "none":
-      return { status: "ready", credential: undefined };
-
-    case "bearer":
-      return {
-        status: "ready",
-        credential: { header: "Authorization", value: `Bearer ${read(env, auth.env)}` },
-      };
-
-    case "apiKey": {
-      const raw = read(env, auth.env)!;
-      return {
-        status: "ready",
-        credential: {
-          header: auth.header,
-          // Some APIs want a scheme prefix on a header that is otherwise a
-          // plain key (Discord's `Bot <token>`, SendGrid's `Bearer <key>`).
-          value: auth.prefix && !raw.startsWith(auth.prefix) ? `${auth.prefix}${raw}` : raw,
-        },
-      };
-    }
-
-    case "basic": {
-      const user = read(env, auth.userEnv)!;
-      const pass = read(env, auth.passEnv)!;
-      const encoded = Buffer.from(`${user}:${pass}`, "utf8").toString("base64");
-      return { status: "ready", credential: { header: "Authorization", value: `Basic ${encoded}` } };
-    }
-
-    case "oauth2Refresh": {
-      const token = await exchangeRefreshToken({
-        cacheKey: `${auth.tokenUrl}:${read(env, auth.clientIdEnv)}`,
-        tokenUrl: auth.tokenUrl,
-        clientId: read(env, auth.clientIdEnv)!,
-        clientSecret: read(env, auth.clientSecretEnv)!,
-        refreshToken: read(env, auth.refreshTokenEnv)!,
+function refreshAccessToken(
+  tokenUrl: string,
+  clientId: string,
+  clientSecret: string,
+  refreshToken: string
+): Promise<string> {
+  const cacheKey = `${tokenUrl} ${clientId}`;
+  let pending = tokens.get(cacheKey);
+  if (!pending) {
+    pending = (async () => {
+      const response = await fetch(tokenUrl, {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          grant_type: "refresh_token",
+          client_id: clientId,
+          client_secret: clientSecret,
+          refresh_token: refreshToken,
+        }),
+        signal: AbortSignal.timeout(20_000),
       });
-      return { status: "ready", credential: { header: "Authorization", value: `Bearer ${token}` } };
+      if (!response.ok)
+        throw new Error(`Refresh-token exchange failed with HTTP ${response.status}`);
+      const body = (await response.json()) as { access_token?: string };
+      if (!body.access_token) throw new Error("Refresh-token exchange returned no access token");
+      return body.access_token;
+    })();
+    tokens.set(cacheKey, pending);
+  }
+  return pending;
+}
+
+export type TestCredential = BearerTokenPayload | FieldsPayload;
+
+/** Builds the credential registry-server stores for one provider. */
+export async function resolveCredential(
+  plan: ProviderPlan,
+  env: Env,
+  auth: ProviderAuth | undefined
+): Promise<TestCredential> {
+  const source = plan.credential;
+  const hostParams = Object.fromEntries(
+    Object.entries(plan.hostParams ?? {}).map(([name, variable]) => [name, env[variable]!])
+  );
+  const host = Object.keys(hostParams).length ? { hostParams } : {};
+  const field = (id: string, value: string): FieldsPayload => ({
+    type: "fields",
+    fields: { [id]: value },
+    ...host,
+  });
+  switch (source.kind) {
+    case "secret": {
+      const value = env[source.env]!;
+      if (source.allow && !source.allow.test(value))
+        throw new Error(`${source.env} does not look like a test credential`);
+      if (source.field) return field(source.field, value);
+      const only = auth?.fields.length === 1 ? auth.fields[0] : undefined;
+      return only ? field(only.id, value) : { type: "bearer_token", token: value, ...host };
     }
+    case "fields":
+      return {
+        type: "fields",
+        fields: Object.fromEntries(
+          Object.entries(source.fields).map(([id, variable]) => [id, env[variable]!])
+        ),
+        ...host,
+      };
+    case "refresh": {
+      const accessToken = await refreshAccessToken(
+        source.tokenUrl,
+        env[source.clientId]!,
+        env[source.clientSecret]!,
+        env[source.refreshToken]!
+      );
+      return field("token", accessToken);
+    }
+    case "none":
+      throw new Error(`${plan.id} has no credential`);
   }
 }
 
-/**
- * Convert a resolved credential into the gateway's ephemeral-credential body.
- * The gateway accepts `bearer_token` and `api_key`; anything header-shaped can
- * ride the `api_key` form, including our base64 Basic values.
- */
-export function toGatewayCredential(
-  credential: ResolvedCredential | undefined,
-): { type: "bearer_token"; token: string } | { type: "api_key"; name: string; value: string } | undefined {
-  if (!credential) return undefined;
-
-  if (credential.header === "Authorization" && credential.value.startsWith("Bearer ")) {
-    return { type: "bearer_token", token: credential.value.slice("Bearer ".length) };
+/** Removes secret values from text before it is logged or recorded. */
+export function redactor(secrets: Iterable<string>): (text: string) => string {
+  const values = new Set<string>();
+  for (const secret of secrets) {
+    if (secret.length < 4) continue;
+    values.add(secret);
+    values.add(encodeURIComponent(secret));
   }
-
-  return { type: "api_key", name: credential.header, value: credential.value };
+  const ordered = [...values].sort((a, b) => b.length - a.length);
+  return (text) => ordered.reduce((out, secret) => out.split(secret).join("[redacted]"), text);
 }
 
-// ---------------------------------------------------------------------------
-// Fixtures and tenant base URLs
-// ---------------------------------------------------------------------------
-
-/**
- * Resolve a probe's fixture requirements (resource ids the probe needs) and
- * tenant base URL. Returns the missing keys instead of throwing so the test
- * can skip.
- */
-export function resolveProbeInputs(
-  probe: ProviderProbe,
-  env: Record<string, string> = loadEnv(),
-): { status: "ready"; args: Record<string, unknown>; baseUrl?: string } | { status: "missing"; missing: string[] } {
-  const missing: string[] = [];
-  const fixtures: Record<string, string> = {};
-
-  for (const key of probe.needs ?? []) {
-    const value = read(env, key);
-    if (value === undefined) missing.push(key);
-    else fixtures[key] = value;
-  }
-
-  let baseUrl: string | undefined = probe.baseUrl;
-  if (probe.baseUrlEnv) {
-    const value = read(env, probe.baseUrlEnv);
-    if (value === undefined) missing.push(probe.baseUrlEnv);
-    else baseUrl = probe.baseUrlTemplate ? probe.baseUrlTemplate.replace("{value}", value) : value;
-  }
-
-  if (missing.length > 0) return { status: "missing", missing };
-
-  const args = typeof probe.args === "function" ? probe.args(fixtures) : (probe.args ?? {});
-  return { status: "ready", args, ...(baseUrl ? { baseUrl } : {}) };
+export function secretsOf(plan: ProviderPlan, env: Env, credential?: TestCredential): string[] {
+  const secretNames = [
+    ...credentialVars(plan.credential),
+    ...optionalVars(plan).filter((name) => /TOKEN|SECRET|KEY/u.test(name)),
+  ];
+  const values = secretNames.map((name) => env[name]).filter((v): v is string => Boolean(v));
+  if (credential?.type === "bearer_token") values.push(credential.token);
+  if (credential?.type === "fields") values.push(...Object.values(credential.fields));
+  return values;
 }

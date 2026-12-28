@@ -30,6 +30,11 @@ export const toolMetadata = {
       "upload_protocol",
       "uploadType"
     ],
+    "encodings": {
+      "path:name": {
+        "multiSegment": true
+      }
+    },
     "description": "Gets information about a Revision.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -96,6 +101,11 @@ export const toolMetadata = {
     "argumentNames": {
       "path:name": "pathName"
     },
+    "encodings": {
+      "path:name": {
+        "multiSegment": true
+      }
+    },
     "description": "Updates a Service.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -145,6 +155,11 @@ export const toolMetadata = {
       "etag",
       "validateOnly"
     ],
+    "encodings": {
+      "path:name": {
+        "multiSegment": true
+      }
+    },
     "description": "Deletes a Revision.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -195,6 +210,11 @@ export const toolMetadata = {
       "pageSize",
       "pageToken"
     ],
+    "encodings": {
+      "path:name": {
+        "multiSegment": true
+      }
+    },
     "description": "Lists operations that match the specified filter in the request. If the server doesn't support this method, it returns `UNIMPLEMENTED`.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -247,6 +267,11 @@ export const toolMetadata = {
       "upload_protocol",
       "uploadType"
     ],
+    "encodings": {
+      "path:name": {
+        "multiSegment": true
+      }
+    },
     "description": "Triggers creation of a new Execution of this Job.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -295,6 +320,11 @@ export const toolMetadata = {
       "upload_protocol",
       "uploadType"
     ],
+    "encodings": {
+      "path:name": {
+        "multiSegment": true
+      }
+    },
     "description": "Waits until the specified long-running operation is done or reaches at most a specified timeout, returning the latest state. If the operation is already done, the latest state is immediately returned. If the timeout specified is greater than the default HTTP/RPC timeout, the HTTP/RPC timeout is used. If the server does not support this method, it returns `google.rpc.Code.UNIMPLEMENTED`. Note that this method is on a best-effort basis. It may return the latest state before the specified timeout (including immediately), meaning even an immediate response is no guarantee that the operation is done.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -343,6 +373,11 @@ export const toolMetadata = {
       "pageToken",
       "showDeleted"
     ],
+    "encodings": {
+      "path:parent": {
+        "multiSegment": true
+      }
+    },
     "description": "Lists Executions from a Job.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -394,6 +429,11 @@ export const toolMetadata = {
       "pageToken",
       "showDeleted"
     ],
+    "encodings": {
+      "path:parent": {
+        "multiSegment": true
+      }
+    },
     "description": "Lists Jobs.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -456,6 +496,11 @@ export const toolMetadata = {
       "jobId",
       "validateOnly"
     ],
+    "encodings": {
+      "path:parent": {
+        "multiSegment": true
+      }
+    },
     "description": "Creates a Job.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -506,6 +551,11 @@ export const toolMetadata = {
       "pageToken",
       "showDeleted"
     ],
+    "encodings": {
+      "path:parent": {
+        "multiSegment": true
+      }
+    },
     "description": "Lists Revisions from a given Service, or from a given location.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -557,6 +607,11 @@ export const toolMetadata = {
       "pageToken",
       "showDeleted"
     ],
+    "encodings": {
+      "path:parent": {
+        "multiSegment": true
+      }
+    },
     "description": "Lists Services.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -621,6 +676,11 @@ export const toolMetadata = {
       "serviceId",
       "validateOnly"
     ],
+    "encodings": {
+      "path:parent": {
+        "multiSegment": true
+      }
+    },
     "description": "Creates a new Service in a given project and location.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -671,6 +731,11 @@ export const toolMetadata = {
       "pageToken",
       "showDeleted"
     ],
+    "encodings": {
+      "path:parent": {
+        "multiSegment": true
+      }
+    },
     "description": "Lists Tasks from an Execution of a Job.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -720,6 +785,11 @@ export const toolMetadata = {
       "uploadType",
       "options.requestedPolicyVersion"
     ],
+    "encodings": {
+      "path:resource": {
+        "multiSegment": true
+      }
+    },
     "description": "Gets the IAM Access Control policy currently in effect for the given Cloud Run Service. This result does not include any inherited policies.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -770,6 +840,11 @@ export const toolMetadata = {
       "upload_protocol",
       "uploadType"
     ],
+    "encodings": {
+      "path:resource": {
+        "multiSegment": true
+      }
+    },
     "description": "Sets the IAM Access control policy for the specified Service. Overwrites any existing policy.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -818,6 +893,11 @@ export const toolMetadata = {
       "upload_protocol",
       "uploadType"
     ],
+    "encodings": {
+      "path:resource": {
+        "multiSegment": true
+      }
+    },
     "description": "Returns permissions that a caller has on the specified Project. There are no permissions required for making this API call.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",

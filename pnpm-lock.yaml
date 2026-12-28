@@ -523,15 +523,15 @@ importers:
 
   packages/utdk-e2e:
     dependencies:
+      '@aprovan/registry-server':
+        specifier: workspace:*
+        version: link:../registry-server
       '@aws-sdk/client-ssm':
         specifier: ^3.848.0
         version: 3.1085.0
       '@utdk/clients':
         specifier: workspace:*
         version: link:../utdk
-      '@utdk/common':
-        specifier: workspace:*
-        version: link:../utdk/common
       '@utdk/protocol':
         specifier: workspace:*
         version: link:../protocol

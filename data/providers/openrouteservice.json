@@ -1,0 +1,8 @@
+{
+  "baseUrl": "https://api.heigit.org",
+  "pathPrefixes": {
+    "/v2": "/openrouteservice/v2",
+    "/geocode": "/pelias/v1",
+    "/optimization": "/vroom/v0"
+  }
+}

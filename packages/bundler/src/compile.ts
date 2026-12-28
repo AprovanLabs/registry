@@ -343,6 +343,17 @@ function buildDescriptor(
       if (value && aliases[`query:${value}`]) pagination[key] = aliases[`query:${value}`];
     }
   }
+  const outputSchema = response.kind === "schema" ? compactSchema(document, response.rawSchema, 2, 80, false) : undefined;
+  const fields = outputSchema?.properties;
+  if (isObject(fields)) {
+    for (const name of config.nullableOutputs ?? []) {
+      const field = fields[name];
+      if (isObject(field) && typeof field.type === "string") {
+        field.type = [field.type, "null"];
+        if (Array.isArray(field.enum) && !field.enum.includes(null)) field.enum = [...field.enum, null];
+      }
+    }
+  }
   return {
     namespace,
     operation,
@@ -354,9 +365,7 @@ function buildDescriptor(
     inputSchema: definition.rawInputSchema
       ? compactSchema(document, definition.rawInputSchema, 3, 200)
       : { type: "object", properties: {} },
-    ...(response.kind === "schema"
-      ? { outputSchema: compactSchema(document, response.rawSchema, 2, 80, false) }
-      : {}),
+    ...(outputSchema ? { outputSchema } : {}),
     ...(response.kind === "streaming" ? { streaming: "response" as const } : {}),
     ...(pagination ? { pagination } : {}),
     ...(tool.operation.deprecated ? { deprecated: true } : {}),

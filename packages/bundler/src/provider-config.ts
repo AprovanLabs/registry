@@ -26,6 +26,12 @@ export type ProviderConfig = {
   operations?: Record<string, string>;
   /** operationIds or `METHOD /path` entries to leave out. */
   exclude?: string[];
+  /** Spec path prefix → the prefix the host serves it under, for relocated endpoints. */
+  pathPrefixes?: Record<string, string>;
+  /** Path parameter names whose values span several segments, such as Google resource names. */
+  multiSegmentParams?: string[];
+  /** Top-level response fields the API returns as null even where the spec types them otherwise. */
+  nullableOutputs?: string[];
   /** operationId or `*` → pagination hint. */
   pagination?: Record<string, PaginationHint>;
 };

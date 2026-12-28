@@ -62,6 +62,7 @@ export type ParameterEncoding = {
   style?: string;
   explode?: boolean;
   contentType?: string;
+  multiSegment?: boolean;
 };
 
 export type ToolRuntimeMetadata = {
@@ -526,6 +527,13 @@ function buildUrl(
       throw new ToolCallError(
         toolError("invalid_argument", `Missing required path parameter: ${key}`)
       );
+    }
+    if (metadata.encodings?.[`path:${key}`]?.multiSegment && typeof pathParams[key] === "string") {
+      const segments = pathParams[key].split("/");
+      if (segments.some((segment) => segment === "." || segment === "..")) {
+        throw new ToolCallError(toolError("invalid_argument", `Path parameter ${key} contains a relative segment`));
+      }
+      return segments.map(encodeURIComponent).join("/");
     }
     return simpleValue(pathParams[key], encodeURIComponent);
   });

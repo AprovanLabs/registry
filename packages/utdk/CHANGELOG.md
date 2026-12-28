@@ -1,5 +1,12 @@
 # @utdk/clients
 
+## 0.7.0
+
+- Multi-segment path parameters on `github`, `google-cloud-run`, and `google/people` keep their slashes.
+- `openrouteservice` uses the `api.heigit.org` host and its relocated paths.
+- `openai` list outputs accept null `first_id` and `last_id`.
+- A few input schemas no longer require fields their spec never declares.
+
 ## 0.6.0
 
 - Contract adapters export `adapter`, so a gateway forwards their binding options and converts multi-field credentials.
