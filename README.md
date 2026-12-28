@@ -17,12 +17,13 @@ website. The product repo consumes these packages from npm.
 | [`packages/utdk`](packages/utdk) | Provider clients, one subpath per provider (`@utdk/clients/github`) |
 | [`packages/utdk/common`](packages/utdk/common) | Shared auth, retry, pagination, streaming, telemetry, and compat utilities |
 | [`packages/contracts`](packages/contracts) | Vendor-neutral contracts for capabilities with several implementations |
-| [`packages/remote`](packages/remote) | Dependency-free client for calling tools through a gateway |
+| [`packages/protocol`](packages/protocol) | Dependency-free definitions of the UTDK tool-calling protocol |
+| [`packages/remote`](packages/remote) | Client for calling tools through a gateway |
 | [`packages/mcp-core`](packages/mcp-core) | Tool catalog and meta-tools behind the server's MCP endpoint |
 | [`packages/bundler`](packages/bundler) | Generates provider clients and docs from API specs |
 | [`packages/utdk-e2e`](packages/utdk-e2e) | Provider integrity checks and live API probes |
 
-The published packages are `@utdk/clients`, `@utdk/common`, the `@utdk/<contract>`
+The published packages are `@utdk/protocol`, `@utdk/clients`, `@utdk/common`, the `@utdk/<contract>`
 packages, `@utdk/remote`, `@utdk/mcp-core`, and registry-server.
 
 ## Getting started
@@ -65,6 +66,9 @@ curl -X POST http://localhost:4000/tools/github/repos.get \
 The server also exposes `/tools/namespaces`, `/tools/search`, `/profiles`,
 `/api-keys`, `/audit`, and a streamable-HTTP MCP endpoint at `/mcp`. The MCP
 catalog loads the providers listed in `UTDK_PROVIDERS` (comma-separated).
+
+The call format, result envelope, errors, and `tools.<alias>` naming are
+specified in the [UTDK protocol](docs/protocol.md).
 
 The same calls are available from TypeScript through `@utdk/remote`:
 
@@ -131,6 +135,7 @@ to `main` publishes it to npm.
 
 ## Documentation
 
+- [UTDK protocol](docs/protocol.md)
 - [Interfaces and profiles](docs/interfaces.md)
 - [Tool response envelope](docs/adr/0001-tool-response-envelope.md)
 - [Test credentials](docs/test-credentials.md)
