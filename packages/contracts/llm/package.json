@@ -1,6 +1,6 @@
 {
   "name": "@utdk/llm",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Shared LLM contract for OpenAI-compatible chat providers: one message shape, chat-completion and model-listing engines, and tool-discovery helpers",
   "utdk": {
@@ -12,6 +12,21 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./conformance": {
+      "types": "./dist/conformance.d.ts",
+      "import": "./dist/conformance.js",
+      "default": "./dist/conformance.js"
+    },
+    "./adapter": {
+      "types": "./dist/adapter.d.ts",
+      "import": "./dist/adapter.js",
+      "default": "./dist/adapter.js"
+    },
+    "./providers": {
+      "types": "./dist/providers.d.ts",
+      "import": "./dist/providers.js",
+      "default": "./dist/providers.js"
     }
   },
   "scripts": {

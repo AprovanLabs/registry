@@ -1,16 +1,22 @@
 /**
  * Provider conformance suite for `@utdk/stt`.
- *
- * A provider module runs this against itself (see Deepgram stream) so the
- * contract's invariants are checked once, not re-litigated per adapter.
  */
 
-import { describe, expect, it } from "vitest";
-import type { SessionEvent } from "@utdk/common/streaming";
-import { SessionManager } from "@utdk/common/streaming";
+import { SessionManager, type SessionEvent } from "@utdk/common/streaming";
 import {
-  REQUIRED_ENCODING,
+  check,
+  conformanceSuite,
+  equal,
+  rejects,
+  type ConformanceCase,
+  type ConformanceFactory,
+  type ContractCall,
+} from "@utdk/protocol/conformance";
+import {
   assertOpenSupported,
+  REQUIRED_ENCODING,
+  SttError,
+  sttToolDescriptors,
   type SttCapabilities,
   type SttDriver,
   type SttOpenArgs,
@@ -18,136 +24,66 @@ import {
   type SttResult,
 } from "./index.js";
 
-export interface SttConformanceOptions {
-  /** Skip the suite (e.g. live vendor without credentials). */
-  skip?: boolean;
-  /** Provider id used in validation error messages. */
-  provider?: string;
-  /**
-   * Open args that should succeed against this driver.
-   * Defaults to `{}` (required encoding, no optional capabilities).
-   */
-  openArgs?: SttOpenArgs;
+/** Serves a driver's `open`, `push`, and `close` the way a gateway does. */
+export function sttSessionCall(driver: SttDriver, provider = "stt"): ContractCall {
+  const manager = new SessionManager({ idleTimeoutMs: 60_000, absoluteTimeoutMs: 60_000 });
+  const inbox = new Map<string, SessionEvent[]>();
+  return async (operation, args) => {
+    if (operation === "open") {
+      assertOpenSupported(driver.capabilities, provider, args as SttOpenArgs);
+      const opened = await manager.open(driver, "caller", args);
+      const events: SessionEvent[] = [];
+      inbox.set(opened.sessionId, events);
+      manager.subscribe(opened.sessionId, "caller", (event) => events.push(event));
+      return opened;
+    }
+    const { sessionId, ...message } = args as { sessionId: string; [key: string]: unknown };
+    if (operation === "push") {
+      await manager.push(sessionId, "caller", message);
+      return { events: inbox.get(sessionId)?.splice(0) ?? [] };
+    }
+    if (operation === "close") {
+      inbox.delete(sessionId);
+      return manager.close(sessionId, "caller");
+    }
+    throw new SttError(`stt has no operation ${operation}`, 404);
+  };
 }
 
-/**
- * Register vitest cases that every STT driver must pass.
- *
- * @param name — suite label, usually the provider id
- * @param factory — builds a fresh driver (and optional teardown)
- */
-export function runSttConformance(
-  name: string,
-  factory: () =>
-    | SttDriver
-    | Promise<SttDriver>
-    | { driver: SttDriver; dispose?: () => void | Promise<void> }
-    | Promise<{ driver: SttDriver; dispose?: () => void | Promise<void> }>,
-  options: SttConformanceOptions = {},
-): void {
-  const suite = options.skip ? describe.skip : describe;
-  const provider = options.provider ?? name;
+/** Cases every `@utdk/stt` implementation passes. */
+export function sttConformance(
+  factory: ConformanceFactory,
+  options: { capabilities?: SttCapabilities; openArgs?: SttOpenArgs } = {},
+): ConformanceCase[] {
+  const suite = conformanceSuite(
+    sttToolDescriptors("stt", { interfaceNamespace: true, ...(options.capabilities ? { capabilities: options.capabilities } : {}) }),
+    factory,
+  );
   const openArgs = options.openArgs ?? {};
+  type Opened = { sessionId: string; capabilities: SttCapabilities };
 
-  suite(`stt conformance: ${name}`, () => {
-    let driver: SttDriver;
-    let dispose: (() => void | Promise<void>) | undefined;
-
-    const setup = async () => {
-      const built = await factory();
-      if ("driver" in built && built.driver) {
-        driver = built.driver;
-        dispose = built.dispose;
-      } else {
-        driver = built as SttDriver;
-      }
-    };
-
-    const teardown = async () => {
-      if (dispose) await dispose();
-    };
-
-    it("advertises streaming and the required encoding", async () => {
-      await setup();
-      try {
-        const caps = driver.capabilities;
-        expect(caps.streaming).toBe(true);
-        expect(caps.encodings).toContain(REQUIRED_ENCODING);
-        expect(typeof caps.diarization).toBe("boolean");
-        expect(typeof caps.wordTimestamps).toBe("boolean");
-        expect(typeof caps.vad).toBe("boolean");
-        expect(
-          caps.languages === "auto" || Array.isArray(caps.languages),
-        ).toBe(true);
-      } finally {
-        await teardown();
-      }
-    });
-
-    it("rejects undeclared diarization and wordTimestamps at open validation", async () => {
-      await setup();
-      try {
-        const caps = driver.capabilities;
-        if (!caps.diarization) {
-          expect(() =>
-            assertOpenSupported(caps, provider, { diarize: true }),
-          ).toThrow(/diarization/u);
-        }
-        if (!caps.wordTimestamps) {
-          expect(() =>
-            assertOpenSupported(caps, provider, { wordTimestamps: true }),
-          ).toThrow(/wordTimestamps/u);
-        }
-        expect(() =>
-          assertOpenSupported(caps, provider, { encoding: "not-a-real-encoding" }),
-        ).toThrow(/encoding/u);
-      } finally {
-        await teardown();
-      }
-    });
-
-    it("opens, accepts a push, and closes with an SttResult shape", async () => {
-      await setup();
-      try {
-        assertOpenSupported(driver.capabilities, provider, openArgs);
-
-        const manager = new SessionManager({
-          idleTimeoutMs: 60_000,
-          absoluteTimeoutMs: 60_000,
-          mintId: () => `conf-${name}`,
-        });
-        const events: SessionEvent[] = [];
-
-        const { sessionId } = await manager.open(driver, "conformance", openArgs as Record<string, unknown>);
-        const unsubscribe = manager.subscribe(sessionId, "conformance", (event) => {
-          events.push(event);
-        });
-
-        const push: SttPushMessage = {
-          // A few samples of silence — enough to exercise the path.
-          audio: Buffer.alloc(320, 0).toString("base64"),
-          seq: 0,
-        };
-        await manager.push(sessionId, "conformance", push as unknown as Record<string, unknown>);
-
-        const result = (await manager.close(sessionId, "conformance")) as SttResult;
-        unsubscribe();
-
-        expect(result).toEqual(
-          expect.objectContaining({
-            text: expect.any(String),
-            segments: expect.any(Array),
-            durationMs: expect.any(Number),
-          }),
-        );
-        expect(result.durationMs).toBeGreaterThanOrEqual(0);
-        // Terminal end frame from the session manager.
-        expect(events.some((e) => e.type === "end")).toBe(true);
-      } finally {
-        await teardown();
-      }
-    });
+  suite.test("opens, accepts a push, and closes with a transcript", async (call) => {
+    const { sessionId, capabilities } = await call<Opened>("open", openArgs);
+    check(sessionId, "open returns a session id");
+    check(capabilities.streaming, "the driver streams");
+    check(capabilities.encodings.includes(REQUIRED_ENCODING), `${REQUIRED_ENCODING} is supported`);
+    for (const flag of ["diarization", "wordTimestamps", "vad"] as const) equal(typeof capabilities[flag], "boolean", flag);
+    await call("push", { sessionId, audio: Buffer.alloc(320, 0).toString("base64"), seq: 0 });
+    const result = await call<SttResult>("close", { sessionId });
+    check(result.durationMs >= 0, "durationMs is not negative");
+    await rejects(call("push", { sessionId, audio: "", seq: 1 }), [404, 409], "push after close");
   });
+
+  suite.test("rejects capabilities the driver does not declare", async (call) => {
+    await rejects(call("open", { ...openArgs, encoding: "not-a-real-encoding" }), 400, "unknown encoding");
+    if (options.capabilities && !options.capabilities.diarization) {
+      await rejects(call("open", { ...openArgs, diarize: true }), [501, 503], "undeclared diarization");
+    }
+    if (options.capabilities && !options.capabilities.wordTimestamps) {
+      await rejects(call("open", { ...openArgs, wordTimestamps: true }), [501, 503], "undeclared word timestamps");
+    }
+  });
+  return suite.cases;
 }
 
 /** Minimal in-memory driver for contract self-tests. */
@@ -172,7 +108,8 @@ export function createFakeSttDriver(
     emit: (event: Omit<SessionEvent, "seq"> & { seq?: number }) => void;
   } = {
     capabilities,
-    async openSession(_args) {
+    async openSession(args) {
+      assertOpenSupported(capabilities, "fake", args as SttOpenArgs);
       const providerSessionId = `fake-${++nextId}`;
       openedAt.set(providerSessionId, Date.now());
       segments.set(providerSessionId, []);

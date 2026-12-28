@@ -1,6 +1,6 @@
 {
   "name": "@utdk/protocol",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "The UTDK tool-calling protocol: tool descriptors, call and result envelopes, errors, discovery, and provider naming",
   "keywords": [
@@ -15,6 +15,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./conformance": {
+      "types": "./dist/conformance.d.ts",
+      "import": "./dist/conformance.js",
+      "default": "./dist/conformance.js"
     }
   },
   "main": "./dist/index.js",

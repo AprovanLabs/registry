@@ -14,7 +14,12 @@
  * workspace's own store.
  */
 
-import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
+import {
+  contractDescriptors,
+  schema as s,
+  type AdapterDeclaration,
+  type ToolDescriptor,
+} from "@utdk/protocol";
 
 export const MAX_EXPORT_BYTES = 4_000_000;
 
@@ -407,6 +412,8 @@ export function withAttribution(
   return { attributes };
 }
 
+const counts = { spans: s.number, logs: s.number, metrics: s.number };
+
 /**
  * Tool descriptors for a telemetry provider — the static `tools`
  * export that the gateway's `GET /tools` lists. One entry.
@@ -439,7 +446,17 @@ export function telemetryToolDescriptors(
           },
         },
       },
+      outputSchema: s.object({ 
+        accepted: s.object(counts, ["spans", "logs", "metrics"]),
+        rejected: s.object({ ...counts, message: s.string }, ["spans", "logs", "metrics", "message"]),
+      }, ["accepted"]),
       effect: "action",
     },
   ]);
 }
+
+/** `datadog/telemetry` reuses the `datadog` provider's credential fields and site. */
+export const datadogTelemetryAdapter: AdapterDeclaration = {
+  secretFromFields: (fields) => fields["ddApiKey"] ?? fields["authorization"],
+  baseUrlFromHostParams: (hostParams) => (hostParams["site"] ? `https://otlp.${hostParams["site"]}` : undefined),
+};

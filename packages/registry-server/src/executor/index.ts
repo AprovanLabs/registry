@@ -20,13 +20,17 @@ import {
   ToolCallError,
   toolError,
   upstreamToolError,
+  type AdapterDeclaration,
   type HostParams,
   type ProviderAuth,
   type ProviderDefinition,
   type ResponsePagination,
+  type ToolDescriptor,
   type ToolError,
 } from "@utdk/protocol";
+import type { StreamingSessionDriver } from "@utdk/common/streaming";
 import { placeCredential } from "../credentials/inject.js";
+import { AdapterSessions } from "./sessions.js";
 import type { InjectableCredential } from "../credentials/types.js";
 
 // ---------------------------------------------------------------------------
@@ -38,6 +42,10 @@ export interface ExecuteOptions {
   provider: string;
   /** Import specifier when not @utdk/clients/<provider> (first-party). */
   module?: string;
+  /** An already-loaded module, such as one a host supplies. */
+  loadedModule?: ProviderModule;
+  /** Profile options. Adapters read the ones they declare in `adapter.bindingOptions`. */
+  binding?: Record<string, unknown>;
   /** Dot path. */
   operation: string;
   args: Record<string, unknown>;
@@ -50,6 +58,18 @@ export interface ExecuteOptions {
   timeout?: number;
   /** Aborting it cancels the upstream request. */
   signal?: AbortSignal;
+  /**
+   * Serves an adapter client that streams sessions (`open`, `push`, `close`).
+   * Without it, sessions are scoped to this executor alone.
+   */
+  sessionOwner?: string;
+  /** Treat this call as a session operation even if the module declares no descriptors. */
+  session?: boolean;
+}
+
+/** Whether a descriptor list opens streaming sessions. */
+export function isSessionAdapter(tools: unknown): boolean {
+  return Array.isArray(tools) && tools.some((tool: ToolDescriptor) => tool?.streaming === "session" && tool.operation === "open");
 }
 
 export interface ExecuteResult {
@@ -167,6 +187,12 @@ export class ProviderExecutor {
   /** LRU keyed by import specifier; Map insertion order tracks recency. */
   private readonly cache = new Map<string, ProviderModule>();
   private readonly maxSize: number;
+  private readonly sessions = new AdapterSessions();
+
+  /** Ends every open adapter session. */
+  closeSessions(): Promise<void> {
+    return this.sessions.closeAll();
+  }
 
   constructor(options: { cacheSize?: number } = {}) {
     this.maxSize =
@@ -230,7 +256,7 @@ export class ProviderExecutor {
     const run = async (): Promise<unknown> => {
       let mod: ProviderModule;
       try {
-        mod = await this.getModule(options.provider, options.module);
+        mod = options.loadedModule ?? (await this.getModule(options.provider, options.module));
       } catch (err) {
         if (carriedToolError(err)) throw err;
         throw refusal("unavailable", err instanceof Error ? err.message : String(err));
@@ -268,17 +294,52 @@ export class ProviderExecutor {
         throw refusal("unavailable", `Provider "${options.provider}" does not export "${factoryName}"`);
       }
 
-      const placement = placeCredential(options.provider, undefined, options.credentials, {
+      const adapter = (mod["adapter"] ?? {}) as AdapterDeclaration;
+      let credential = options.credentials;
+      if (credential?.type === "fields" && adapter.secretFromFields) {
+        const secret = adapter.secretFromFields(credential.fields);
+        if (secret !== undefined) {
+          credential = {
+            type: "bearer_token",
+            token: secret,
+            ...(credential.hostParams ? { hostParams: credential.hostParams } : {}),
+          };
+        }
+      }
+      const placement = placeCredential(options.provider, undefined, credential, {
         ...transport,
         adapter: true,
       });
-      const client = (await factory({ ...placement, ...base, signal: controller.signal })) as Record<string, unknown>;
+      const binding: Record<string, unknown> = {};
+      for (const key of adapter.bindingOptions ?? []) {
+        const value = options.binding && Object.hasOwn(options.binding, key) ? options.binding[key] : undefined;
+        if (value !== undefined) binding[key] = value;
+      }
+      const derived =
+        !options.baseUrl && placement.hostParams ? adapter.baseUrlFromHostParams?.(placement.hostParams) : undefined;
+      const sessionOwner = options.sessionOwner ?? "executor";
+      const session = options.session ?? isSessionAdapter(mod["tools"]);
+      if (session && (options.operation === "push" || options.operation === "close")) {
+        return this.sessions.call(sessionOwner, options.operation, options.args);
+      }
+      const client = (await factory({
+        ...binding,
+        ...placement,
+        ...(derived ? { baseUrl: derived } : base),
+        signal: controller.signal,
+      })) as Record<string, unknown>;
+
+      if (session && options.operation === "open" && typeof client["openSession"] === "function") {
+        return this.sessions.open(sessionOwner, client as unknown as StreamingSessionDriver, options.args);
+      }
 
       const clientKeys = Object.keys(client);
       const parts = options.operation.split(".");
       let current: unknown = client;
+      let owner: unknown = client;
       for (let i = 0; i < parts.length; i++) {
         const part = parts[i]!;
+        owner = current;
         if (current == null || typeof current !== "object") {
           const resolvedPath = parts.slice(0, i).join(".");
           throw refusal(
@@ -302,7 +363,7 @@ export class ProviderExecutor {
       }
 
       controller.signal.throwIfAborted();
-      return (current as (...args: unknown[]) => Promise<unknown>)(options.args);
+      return (current as (...args: unknown[]) => Promise<unknown>).call(owner, options.args);
     };
 
     const cancel = (): void => controller.abort(refusal("cancelled", `${label} was cancelled`));

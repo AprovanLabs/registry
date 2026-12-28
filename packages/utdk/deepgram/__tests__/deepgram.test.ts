@@ -5,7 +5,8 @@
 import { EventEmitter } from "node:events";
 import { describe, expect, it } from "vitest";
 import { SessionManager, type SessionEvent } from "@utdk/common/streaming";
-import { runSttConformance } from "@utdk/stt/conformance";
+import { registerConformance } from "@utdk/protocol/conformance";
+import { sttConformance, sttSessionCall } from "@utdk/stt/conformance";
 import {
   createDeepgramClient,
   DEEPGRAM_CAPABILITIES,
@@ -237,8 +238,7 @@ describe("createDeepgramClient", () => {
   });
 });
 
-runSttConformance(
-  "deepgram",
+registerConformance({ describe, it }, "deepgram", sttConformance(
   async () => {
     const sockets: FakeSocket[] = [];
     const driver = await createDeepgramClient({
@@ -257,8 +257,9 @@ runSttConformance(
       }
     }, 5);
     return {
-      driver,
+      call: sttSessionCall(driver, "deepgram"),
       dispose: () => clearInterval(poll),
     };
   },
-);
+  { capabilities: DEEPGRAM_CAPABILITIES },
+));

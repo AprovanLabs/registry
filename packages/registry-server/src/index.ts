@@ -67,7 +67,14 @@ export {
   type InterfaceCompat,
   type LlmAlias,
 } from "./catalog/types.js";
-export { defaultCatalog, defaultLlmAliases } from "./catalog/default.js";
+export { defaultCatalog, defaultLlmAliases, LLM_ADAPTER_MODULE, LLM_ADAPTER_SPECIFIER } from "./catalog/default.js";
+export {
+  compatUnavailability,
+  HostImplementations,
+  type HostCallBinding,
+  type HostImplementation,
+} from "./catalog/host.js";
+export { BUILTIN_CONTRACTS, builtinContractDescriptors } from "./catalog/contracts.js";
 export {
   assertProbeAvailable,
   formatProbeRefusal,
@@ -185,7 +192,6 @@ export {
   Dispatcher,
   type DispatcherDeps,
   type DispatchOptions,
-  type CompatDispatch,
 } from "./dispatch/index.js";
 export {
   finalizeCallContext,

@@ -260,15 +260,19 @@ describe("dispatch pipeline", () => {
     expect(error.message).toMatch(/declared but not yet built/u);
   });
 
-  it("module 'native' compat entries route to the host hook; 501 without one", async () => {
+  it("host compat entries route to the host implementation; 501 without one", async () => {
     env = await makeDispatchEnv({
-      compatDispatch: {
-        agent: async (serviceCtx, operation, args) => ({
-          ran: operation,
-          ws: serviceCtx.workspaceId,
-          args,
-        }),
-      },
+      hostImplementations: [
+        {
+          interface: "agent",
+          provider: "native",
+          call: async (serviceCtx, operation, args) => ({
+            ran: operation,
+            ws: serviceCtx.workspaceId,
+            args,
+          }),
+        },
+      ],
     });
     const defaultAgent = {
       name: "default",
@@ -285,7 +289,14 @@ describe("dispatch pipeline", () => {
 
     const bare = await makeDispatchEnv();
     try {
-      await bare.profiles.create(adminCtx(), defaultAgent);
+      await bare.storage.profiles.create("t1", {
+        name: "default",
+        targetKind: "interface",
+        targetId: "agent",
+        provider: "native",
+        options: {},
+        createdBy: "user-1",
+      });
       const error = await bare.dispatcher.dispatch(adminCtx(), "agent", "run", {}).catch((e) => e);
       expect(error.status).toBe(501);
       expect(error.message).toMatch(/host/u);

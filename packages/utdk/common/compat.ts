@@ -45,6 +45,11 @@ export interface CompatEntry {
   defaults?: Record<string, unknown>;
   /** This implementation needs no workspace credential. */
   credentialless?: boolean;
+  /**
+   * The implementation runs in an embedding host. A server that registered no
+   * host implementation for this entry skips it and reports it unavailable.
+   */
+  host?: boolean;
   /** Declared but has no executable module yet — the reason, for whoever hits it. */
   unavailable?: string;
   /**
@@ -125,6 +130,7 @@ const ENTRY_KEYS = [
   "baseUrl",
   "defaults",
   "credentialless",
+  "host",
   "unavailable",
   "availabilityProbe",
   "capabilities",
@@ -158,6 +164,12 @@ function parseEntry(value: unknown, sourcePath: string, field: string): CompatEn
       throw new CompatValidationError(sourcePath, `${field}.credentialless`, "must be a boolean");
     }
     entry.credentialless = value.credentialless;
+  }
+  if (value.host !== undefined) {
+    if (typeof value.host !== "boolean") {
+      throw new CompatValidationError(sourcePath, `${field}.host`, "must be a boolean");
+    }
+    entry.host = value.host;
   }
   if (value.unavailable !== undefined) {
     entry.unavailable = requireString(value.unavailable, sourcePath, `${field}.unavailable`);

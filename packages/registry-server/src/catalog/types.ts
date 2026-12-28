@@ -21,6 +21,8 @@ export interface InterfaceCompat {
   defaults?: Record<string, unknown>;
   /** This implementation needs no tenant credential. */
   credentialless?: boolean;
+  /** An embedding host implements this entry through `hostImplementations`. */
+  host?: boolean;
   /** Declared but has no executable module yet — the reason, for whoever hits it. */
   unavailable?: string;
   /**
@@ -46,8 +48,10 @@ export interface LlmAlias {
   /** Chat-facing provider id — also the credential-store key. */
   id: string;
   label: string;
-  /** UTDK module that executes chat operations for this alias. */
+  /** Module that executes chat operations for this alias. */
   module: string;
+  /** Import specifier when that module is not in the UTDK catalogue. */
+  moduleSpecifier?: string;
   /** OpenAI-compat API root; undefined = the module's own spec server. */
   baseUrl?: string;
   defaultModel: string;

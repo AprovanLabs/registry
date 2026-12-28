@@ -8,6 +8,7 @@
  */
 
 import {
+  datadogTelemetryAdapter,
   secretFromHeaders,
   telemetryToolDescriptors,
   TelemetryError,
@@ -120,7 +121,8 @@ export function createDatadogTelemetryClient(
 
   return {
     async export(args) {
-      const apiKey = secretFromHeaders(options.headers, "datadog", "API key");
+      const named = Object.entries(options.headers ?? {}).find(([name]) => /^(dd|x)-api-key$/iu.test(name));
+      const apiKey = named?.[1] ?? secretFromHeaders(options.headers, "datadog", "API key");
       validateExportArgs(args);
 
       const spanTotal = countSpans(args);
@@ -197,3 +199,4 @@ export default defaultClient;
 
 /** Discovery entries for GET /tools. */
 export const tools = telemetryToolDescriptors("datadog");
+export const adapter = datadogTelemetryAdapter;

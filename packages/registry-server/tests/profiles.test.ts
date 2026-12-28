@@ -194,7 +194,10 @@ describe("default-name resolution and ungoverned-mode fallback", () => {
   });
 
   it("credentialless implementation wins ungoverned fallback over a vendor with a credential", async () => {
-    const none = await makeEnv({ authMode: "none" });
+    const none = await makeEnv({
+      authMode: "none",
+      hostImplementations: [{ interface: "agent", provider: "native", call: async () => ({}) }],
+    });
     try {
       await none.credentials.create("t1", "user-1", {
         provider: "openai",

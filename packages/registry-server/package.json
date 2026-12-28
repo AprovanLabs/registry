@@ -1,6 +1,6 @@
 {
   "name": "@aprovan/registry-server",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "description": "The Aprovan registry server \u2014 multi-tenant execution plane: profiles, credentials, provider dispatch, QuickJS sandbox, MCP surface. Embeddable library + standalone server.",
   "license": "MIT",
@@ -28,7 +28,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node dist/standalone.js",
     "test": "vitest run",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "test:conformance": "vitest run tests/contract-conformance.test.ts"
   },
   "dependencies": {
     "@utdk/protocol": "workspace:*",
@@ -49,7 +50,14 @@
     "hono": "^4.6.20",
     "jose": "^5.9.6",
     "quickjs-emscripten-core": "0.32.0",
-    "@utdk/clients": "workspace:*"
+    "@utdk/clients": "workspace:*",
+    "@utdk/events": "workspace:*",
+    "@utdk/keyvalue": "workspace:*",
+    "@utdk/sandbox": "workspace:*",
+    "@utdk/sql": "workspace:*",
+    "@utdk/telemetry": "workspace:*",
+    "@utdk/vcs": "workspace:*",
+    "@utdk/vfs": "workspace:*"
   },
   "optionalDependencies": {
     "@aws-sdk/client-kms": "^3.1077.0"

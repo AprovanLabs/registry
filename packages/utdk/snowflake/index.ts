@@ -10,6 +10,8 @@
 
 import {
   secretFromHeaders,
+  sqlAdapter,
+  sqlBinding,
   sqlToolDescriptors,
   type SqlClientOptions,
   type SqlQueryArgs,
@@ -19,6 +21,10 @@ import { snowflakeQuery } from "@utdk/sql/snowflake";
 import { createLazyClient } from "../client.js";
 
 export type { SqlQueryArgs, SqlQueryResult } from "@utdk/sql";
+
+const CONNECTION_OPTIONS = ["account", "database", "schema", "warehouse", "role", "token_type"];
+
+export const adapter = sqlAdapter(CONNECTION_OPTIONS);
 
 export interface SnowflakeClient {
   /**
@@ -32,9 +38,10 @@ export interface SnowflakeClient {
 export async function createSnowflakeClient(
   options: SqlClientOptions = {},
 ): Promise<SnowflakeClient> {
+  const binding = sqlBinding(options, CONNECTION_OPTIONS);
   return {
     query: async (args) =>
-      snowflakeQuery(secretFromHeaders(options.headers, "snowflake", "access token"), args, {
+      snowflakeQuery(secretFromHeaders(options.headers, "snowflake", "access token"), { ...binding, ...args }, {
         baseUrl: options.baseUrl,
         fetchImpl: options.fetchImpl,
       }),
@@ -49,5 +56,5 @@ export default defaultClient;
 export const tools = sqlToolDescriptors("snowflake", {
   placeholder: "?",
   params: "positional",
-  connectionOptions: ["account", "database", "schema", "warehouse", "role", "token_type"],
+  connectionOptions: CONNECTION_OPTIONS,
 });

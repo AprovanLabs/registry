@@ -1,6 +1,6 @@
 {
   "name": "@utdk/vfs",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Shared file-plane contract for UTDK storage providers: read/write/delete/list/stat over relative paths with etag conditional writes — a minimal driver contract, no sessions/overlays/mounts",
   "keywords": [
@@ -23,6 +23,11 @@
       "types": "./dist/s3.d.ts",
       "import": "./dist/s3.js",
       "default": "./dist/s3.js"
+    },
+    "./conformance": {
+      "types": "./dist/conformance.d.ts",
+      "import": "./dist/conformance.js",
+      "default": "./dist/conformance.js"
     }
   },
   "scripts": {

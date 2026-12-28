@@ -1,8 +1,8 @@
 # Shape audit — @utdk/stt
 
 Paper audit of the contract surface against two real streaming vendors, per
-Decision D5. Deepgram is the first fulfiller; AssemblyAI is declared
-`unavailable` from day one so the second shape is designed against rather than
+Decision D5. Deepgram is the first fulfiller; AssemblyAI is audited
+alongside it so the second shape is designed against rather than
 discovered later.
 
 ## Vendors
@@ -54,8 +54,8 @@ discovered later.
 
 ## Changes
 
-No change to the type surface. Deepgram is bindable; AssemblyAI remains
-`unavailable` with a reason until its adapter lands. The differences above
+No change to the type surface. Deepgram is bindable; AssemblyAI is not
+listed in `compat.json` until an adapter exists. The differences above
 are absorbed by capabilities and event semantics already in `@utdk/stt`.
 
 ## Verdict

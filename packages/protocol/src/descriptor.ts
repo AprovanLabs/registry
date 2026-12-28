@@ -74,6 +74,56 @@ export function contractDescriptors(
   }));
 }
 
+/** Terse builders for contract schemas. */
+export const schema = {
+  string: { type: "string" } as JsonSchema,
+  number: { type: "number" } as JsonSchema,
+  boolean: { type: "boolean" } as JsonSchema,
+  any: {} as JsonSchema,
+  record: { type: "object" } as JsonSchema,
+  oneOf: (...values: string[]): JsonSchema => ({ type: "string", enum: values }),
+  array: (items: JsonSchema): JsonSchema => ({ type: "array", items }),
+  nullable: (inner: JsonSchema): JsonSchema => ({ anyOf: [inner, { type: "null" }] }),
+  /** An object; `required` lists the keys always present. */
+  object: (properties: Record<string, JsonSchema>, required: string[] = []): JsonSchema => ({
+    type: "object",
+    properties,
+    ...(required.length > 0 ? { required } : {}),
+  }),
+};
+
+/**
+ * How a gateway constructs a hand-written adapter. Adapter modules export
+ * this as `adapter` beside their `create<Provider>Client` factory.
+ */
+export interface AdapterDeclaration {
+  /**
+   * Profile options forwarded to the client factory. Call-site options never
+   * set these, so a caller cannot retarget a binding.
+   */
+  bindingOptions?: readonly string[];
+  /**
+   * Turns a `fields` credential into the one secret the adapter reads from
+   * `Authorization: Bearer …`. Return undefined to refuse it.
+   */
+  secretFromFields?: (fields: Record<string, string>) => string | undefined;
+  /** Builds the base URL from a credential's host parameters. */
+  baseUrlFromHostParams?: (hostParams: Record<string, string>) => string | undefined;
+}
+
+/** `secretFromFields` that encodes the named fields as one JSON secret. */
+export function jsonSecretFromFields(
+  required: readonly string[],
+  optional: readonly string[] = [],
+): (fields: Record<string, string>) => string | undefined {
+  const known = new Set([...required, ...optional]);
+  return (fields) =>
+    required.every((key) => Object.hasOwn(fields, key) && fields[key]) &&
+    Object.keys(fields).every((key) => known.has(key))
+      ? JSON.stringify(fields)
+      : undefined;
+}
+
 /** The standalone descriptor manifest each provider ships. */
 export interface ProviderManifest {
   protocolVersion: 1;

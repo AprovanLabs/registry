@@ -9,6 +9,7 @@
  */
 
 import {
+  s3Adapter,
   vfsToolDescriptors,
   secretFromHeaders,
   type VfsClient,
@@ -50,7 +51,7 @@ export async function createS3Client(options: S3ClientOptions = {}): Promise<Vfs
     bucket: requireS3Option(options.bucket, "bucket"),
     prefix: typeof options.prefix === "string" ? options.prefix : undefined,
     region: typeof options.region === "string" ? options.region : undefined,
-    endpoint: typeof options.endpoint === "string" ? options.endpoint : undefined,
+    endpoint: typeof options.endpoint === "string" ? options.endpoint : options.baseUrl,
     forcePathStyle: options.forcePathStyle,
   });
 }
@@ -61,3 +62,4 @@ export default defaultClient;
 
 /** Discovery entries for GET /tools. */
 export const tools = vfsToolDescriptors("s3");
+export const adapter = s3Adapter;

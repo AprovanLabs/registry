@@ -23,7 +23,13 @@
  *     listing — immediate children, subtrees collapsed to kind "directory".
  */
 
-import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
+import {
+  contractDescriptors,
+  jsonSecretFromFields,
+  schema as s,
+  type AdapterDeclaration,
+  type ToolDescriptor,
+} from "@utdk/protocol";
 
 /** Per-file size cap — aligned with @utdk/sandbox. */
 export const MAX_FILE_BYTES = 8_000_000;
@@ -224,6 +230,11 @@ export function validateListArgs(args: VfsListArgs = {}): void {
   }
 }
 
+const statSchema = s.object(
+  { path: s.string, kind: s.oneOf("file", "directory"), size: s.number, etag: s.string, modifiedAt: s.string },
+  ["path", "kind"],
+);
+
 /**
  * Tool descriptors for a vfs provider — the static `tools` export that the
  * gateway's `GET /tools` lists. Five entries.
@@ -241,6 +252,7 @@ export function vfsToolDescriptors(
       description:
         "Read one file. Returns { path, encoding, content, size, etag? }; binary content arrives base64. 404 when absent.",
       inputSchema: { type: "object", properties: { path }, required: ["path"] },
+      outputSchema: s.object({ path: s.string, encoding: s.oneOf("utf8", "base64"), content: s.string, size: s.number, etag: s.string }, ["path","encoding","content","size"]),
       effect: "observation",
     },
     {
@@ -259,12 +271,14 @@ export function vfsToolDescriptors(
         },
         required: ["path", "content"],
       },
+      outputSchema: statSchema,
       effect: "action",
     },
     {
       operation: "delete",
       description: "Delete one file. Idempotent: returns { path, deleted } with deleted:false when absent. Files only.",
       inputSchema: { type: "object", properties: { path }, required: ["path"] },
+      outputSchema: s.object({ path: s.string, deleted: s.boolean }, ["path","deleted"]),
       effect: "action",
     },
     {
@@ -281,6 +295,7 @@ export function vfsToolDescriptors(
           limit: { type: "number", description: `Page size (default ${DEFAULT_LIST_LIMIT})` },
         },
       },
+      outputSchema: s.object({ entries: s.array(statSchema), cursor: s.string }, ["entries"]),
       effect: "observation",
     },
     {
@@ -288,7 +303,14 @@ export function vfsToolDescriptors(
       description:
         "Stat one path. Returns { path, kind, size?, etag?, modifiedAt? }; 404 when absent.",
       inputSchema: { type: "object", properties: { path }, required: ["path"] },
+      outputSchema: statSchema,
       effect: "observation",
     },
   ]);
 }
+
+/** Binding and credential handling of the `s3` adapter. */
+export const s3Adapter: AdapterDeclaration = {
+  bindingOptions: ["bucket", "prefix", "region", "endpoint", "forcePathStyle"],
+  secretFromFields: jsonSecretFromFields(["accessKeyId", "secretAccessKey"], ["sessionToken"]),
+};

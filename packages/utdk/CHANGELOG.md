@@ -1,5 +1,11 @@
 # @utdk/clients
 
+## 0.6.0
+
+- Contract adapters export `adapter`, so a gateway forwards their binding options and converts multi-field credentials.
+- `s3`, `sqs`, and `dynamodb-kv` accept a custom endpoint through `baseUrl`.
+- Adapter descriptors include their contract's output schemas.
+- `fly/sprites` returns invalid UTF-8 as base64 and reports written sizes in bytes.
 ## 0.5.0
 
 - Generated provider definitions expose `auth`.

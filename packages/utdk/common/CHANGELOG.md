@@ -1,5 +1,8 @@
 # @utdk/common
 
+## 0.5.0
+
+- A compat entry may declare `host: true`, meaning an embedding host implements it.
 ## 0.4.0
 
 - `CREDENTIAL_TYPES` includes `fields`, a credential of several named secrets.

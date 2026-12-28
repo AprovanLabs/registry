@@ -12,6 +12,7 @@
       "provider": "bashkit",
       "label": "Bashkit (WASM)",
       "module": "bashkit",
+      "host": true,
       "moduleSpecifier": "@aprovan/native/bashkit",
       "credentialless": true
     },
@@ -19,6 +20,7 @@
       "provider": "machine",
       "label": "Registered machine",
       "module": "machine",
+      "host": true,
       "moduleSpecifier": "@aprovan/native/host"
     },
     { "provider": "fly/sprites", "label": "fly.io Sprites", "module": "fly/sprites" },

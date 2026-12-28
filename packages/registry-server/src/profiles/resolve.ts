@@ -9,8 +9,8 @@
  * 4. row present → authorize (grants; admin passes; auth-none passes),
  *    validate compat, resolve the pinned credential LOUDLY
  * 5. row absent + default name + authMode "none" → ungoverned-mode fallback
- *    (credentialless compat entry first, else first compat provider with a
- *    tenant credential; provider targets: first tenant credential) — only
+ *    (first available credentialless compat entry, else first available one
+ *    with a tenant credential; provider targets: first tenant credential) — only
  *    reachable when grants are not enforced
  * 6. row absent + named → 404 listing the names that DO exist. No fallback,
  *    ever.
@@ -18,6 +18,7 @@
 
 import { parseStringMap, type HostParams } from "@utdk/protocol";
 import { ServiceError } from "../kernel/index.js";
+import { compatUnavailability, type HostImplementations } from "../catalog/host.js";
 import {
   findInterface,
   findLlmAlias,
@@ -51,6 +52,8 @@ export interface ResolveDeps {
   getProviderVersioning: GetProviderVersioning;
   /** Whether grants are enforced ("none" skips enforcement). */
   authMode: "oidc" | "api-key" | "none";
+  /** Implementations this server's host registered for `host` entries. */
+  hostImplementations?: HostImplementations;
   /** Host-registered runners for `availabilityProbe` compat entries. */
   runAvailabilityProbe?: AvailabilityProbeRunner;
 }
@@ -202,6 +205,7 @@ export async function resolveProfile(
   const aliasBase = llmAlias
     ? {
         module: llmAlias.module,
+        ...(llmAlias.moduleSpecifier ? { moduleSpecifier: llmAlias.moduleSpecifier } : {}),
         ...(llmAlias.baseUrl ? { baseUrl: llmAlias.baseUrl } : {}),
       }
     : { module: target.id };
@@ -221,19 +225,8 @@ export async function resolveProfile(
           400,
         );
       }
-      if (compat.unavailable) {
-        throw new ServiceError(
-          `${target.id} resolves to ${compat.provider}: ${compat.unavailable}`,
-          501,
-        );
-      }
-      if (compat.availabilityProbe) {
-        await assertProbeAvailable(
-          compat.availabilityProbe,
-          deps.runAvailabilityProbe,
-          `${target.id} / ${compat.provider}`,
-        );
-      }
+      const unavailable = await compatUnavailability(deps, target.id, compat);
+      if (unavailable) throw unavailable;
     } else if (llmAlias?.availabilityProbe) {
       await assertProbeAvailable(
         llmAlias.availabilityProbe,
@@ -312,7 +305,9 @@ export async function resolveProfile(
       module: target.kind === "interface" ? compat!.module : aliasBase.module,
       ...(target.kind === "interface" && compat!.moduleSpecifier
         ? { moduleSpecifier: compat!.moduleSpecifier }
-        : {}),
+        : target.kind === "provider" && aliasBase.moduleSpecifier
+          ? { moduleSpecifier: aliasBase.moduleSpecifier }
+          : {}),
       ...(baseUrl ? { baseUrl } : {}),
       ...(hostParams ? { hostParams } : {}),
       ...(versionResolution.version ? { version: versionResolution.version } : {}),
@@ -351,35 +346,36 @@ export async function resolveProfile(
   // Step 5 — ungoverned-mode fallback for the default name only.
   if (target.kind === "interface") {
     const def = interfaceDef!;
-    let compat = def.compat.find((entry) => entry.credentialless);
+    const connected = new Set((await deps.credentials.list(ctx.tenantId)).map((row) => row.provider));
+    const candidates = [
+      ...def.compat.filter((entry) => entry.credentialless),
+      ...def.compat.filter((entry) => !entry.credentialless && connected.has(entry.provider)),
+    ];
+    let compat: InterfaceCompat | undefined;
     let credential: ResolvedCredential | undefined;
-    if (!compat) {
-      // First compat entry with a tenant credential, in catalog order.
-      const credentials = await deps.credentials.list(ctx.tenantId);
-      const connected = new Set(credentials.map((row) => row.provider));
-      compat = def.compat.find((entry) => connected.has(entry.provider));
+    for (const entry of candidates) {
+      if (!(await compatUnavailability(deps, target.id, entry))) {
+        compat = entry;
+        break;
+      }
     }
     if (!compat) {
-      throw new ServiceError(
-        `Interface ${target.id} has no "default" profile and no connected compatible provider. ` +
-          `Connect a credential for one of: ${def.compat.map((c) => c.provider).join(", ")} — ` +
-          `or create a profile with profiles.create { name: "default", target: { kind: "interface", interface: "${target.id}" }, provider: … }.`,
-        400,
-        { code: "not_connected" },
-      );
-    }
-    if (compat.unavailable) {
-      throw new ServiceError(
-        `${target.id} resolves to ${compat.provider}: ${compat.unavailable}`,
-        501,
-      );
-    }
-    if (compat.availabilityProbe) {
-      await assertProbeAvailable(
-        compat.availabilityProbe,
-        deps.runAvailabilityProbe,
-        `${target.id} / ${compat.provider}`,
-      );
+      const usable: string[] = [];
+      const skipped: string[] = [];
+      for (const entry of def.compat) {
+        const reason = await compatUnavailability(deps, target.id, entry);
+        if (reason) skipped.push(`${entry.provider} (${entry.host && !entry.unavailable ? "needs a host implementation" : reason.message})`);
+        else usable.push(entry.provider);
+      }
+      const message =
+        `Interface ${target.id} has no available default implementation. ` +
+        (usable.length > 0
+          ? `Connect a credential for one of: ${usable.join(", ")} — or create a profile with profiles.create { name: "default", target: { kind: "interface", interface: "${target.id}" }, provider: … }. `
+          : "None of its implementations can run on this server. ") +
+        (skipped.length > 0 ? `Unavailable here: ${skipped.join(", ")}.` : "");
+      throw usable.length > 0
+        ? new ServiceError(message.trim(), 400, { code: "not_connected" })
+        : new ServiceError(message.trim(), 501);
     }
     assertWithinNarrowedTo(ctx, compat.provider);
     if (!compat.credentialless) {
@@ -433,6 +429,7 @@ export async function resolveProfile(
     target,
     provider: target.id,
     module: aliasBase.module,
+    ...(aliasBase.moduleSpecifier ? { moduleSpecifier: aliasBase.moduleSpecifier } : {}),
     ...(baseUrl ? { baseUrl } : {}),
     ...(versionResolution.version ? { version: versionResolution.version } : {}),
     ...(credential ? { credential } : {}),

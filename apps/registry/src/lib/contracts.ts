@@ -28,9 +28,8 @@ import { sqlToolDescriptors } from "@utdk/sql";
 import { telemetryToolDescriptors } from "@utdk/telemetry";
 import { vcsToolDescriptors } from "@utdk/vcs";
 import { vfsToolDescriptors } from "@utdk/vfs";
-// The llm compat list IS the chat-provider registry (compatSource
-// indirection, D5). Snapshot in lib/llm-compat.ts — not the product server.
-import { listLlmProviders } from "./llm-compat";
+// The llm compat list IS the chat-provider registry (compatSource indirection).
+import { listChatProviders } from "@utdk/llm/providers";
 
 export type ContractOperation = {
   /** Operation name without the interface prefix (e.g. "query"). */
@@ -146,10 +145,11 @@ function compatEntriesFor(document: CompatDocument | undefined): {
   if (!document) return { entries: [], compatSource: null };
   if (document.compatSource === "chat-provider-registry") {
     return {
-      entries: listLlmProviders().map((provider) => ({
+      entries: listChatProviders().map((provider) => ({
         provider: provider.id,
         label: provider.label,
         module: provider.module,
+        moduleSpecifier: provider.moduleSpecifier,
         ...(provider.baseUrl !== undefined ? { baseUrl: provider.baseUrl } : {}),
         defaults: { model: provider.defaultModel },
       })),
@@ -169,13 +169,14 @@ function compatEntriesFor(document: CompatDocument | undefined): {
  */
 function assertModuleOnDisk(contractId: string, entry: CompatEntry): void {
   if (entry.unavailable !== undefined) return;
+  if (entry.host === true) return;
   if (entry.moduleSpecifier !== undefined) return;
   if (entry.credentialless === true) return;
   if (!providerModuleOnDisk(entry.module)) {
     throw new Error(
       `compat.json for contract "${contractId}" declares available module "${entry.module}" ` +
         `for provider "${entry.provider}", but packages/utdk/${entry.module}/index.ts does not exist. ` +
-        `Mark the entry "unavailable" or build the adapter module.`,
+        `Build the adapter module or remove the entry.`,
     );
   }
 }

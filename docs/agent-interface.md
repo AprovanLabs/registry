@@ -77,8 +77,8 @@ its ops were queued.
 
 The relay shape is exactly right — for the runtime that genuinely lives
 somewhere undialable. A harness on a laptop (`pi`, Claude Code) or in a
-browser tab is precisely the `machine` situation, and it becomes a *sibling*
-compat entry (`harness`, `@aprovan/agent-host`) over the same host-relay
+browser tab is precisely the `machine` situation, and it can become a *sibling*
+compat entry over the same host-relay
 routes. The relay is retained as a peer implementation, not as the native
 one's transport.
 
@@ -87,7 +87,7 @@ one's transport.
 ```
 agent
   native    in-gateway   the loop is this process; short-circuited dispatch
-  harness   relayed      a laptop or tab that dials out and leases work
+  relayed   (future)     a laptop or tab that dials out and leases work
   openai    remote       a durable run resource in the vendor's cloud
 ```
 
@@ -537,16 +537,9 @@ namespace permanently empty in a workspace that connected no vendor.
 
 Checked against what is actually in this repo, not against marketing:
 
-- **OpenAI Assistants** — `utdk/openai` already generates `createThreadAndRun`,
-  `getRun`, `cancelRun`, `submitToolOuputsToRun` and `listRunSteps` over
-  `/v1/threads`. That is a durable, cancellable run resource with a
-  pause-and-ask tool transport, which is the fullest match for this contract
-  and the reason `yield` is in it at all. The operation *names* differ from
-  `run`/`get`/`cancel`, so the compat entry names a thin handwritten adapter
-  module (`openai/assistants`) — the same relationship `utdk/postgres` has to
-  a query engine. **Not yet built.** The credential is the ordinary `openai`
-  one: an Assistants run and a chat completion are the same account, and
-  minting a second provider id would make a workspace connect OpenAI twice.
+- **OpenAI Responses** — `@utdk/agent/openai` maps `run`, `get`, `cancel`, and
+  `submitToolResults` onto `/v1/responses` and hands tool calls back to the
+  caller. The credential is the ordinary `openai` one.
 - **Anthropic** — **`@utdk/anthropic` cannot back an agent loop, and no compat
   entry claims it does.** It is a generated client for the Messages API and
   nothing else: `createMessage`, `countTokens`, `listModels`, `getModel`
@@ -581,14 +574,14 @@ dispatch, one result shape, whichever runtime answered.
 ## Built, and not
 
 **Built:** the `@utdk/agent` contract package; the `agent` interface with its
-three compat entries; `credentialless` and its effect on fallback, discovery
+two compat entries; the OpenAI Responses adapter; `credentialless` and its effect on fallback, discovery
 and namespace classification; contract-driven discovery entries; the reserved
 `agent` script global; tests covering resolution, binding, instances, the
 capability refusals, effort snapping, and the global collision.
 
 **Designed, not built:** `agents.run` and the rendering step; the in-process
-runner behind the contract; the `openai/assistants` and `@aprovan/agent-host`
-modules; `instructions` layers, `mounts`, `entrypoint`, `escalate` and the
+runner behind the contract; a relayed harness
+module; `instructions` layers, `mounts`, `entrypoint`, `escalate` and the
 sandbox policy on the profile; `ephemeralHost` and the locality rule.
 
 **Deliberately deferred:** streaming turns as telemetry logs (the contract

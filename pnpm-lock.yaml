@@ -320,6 +320,10 @@ importers:
       '@utdk/protocol':
         specifier: workspace:*
         version: link:../../protocol
+    devDependencies:
+      vitest:
+        specifier: 2.1.5
+        version: 2.1.5(@types/node@25.6.2)(lightningcss@1.32.0)(msw@2.14.5(@types/node@25.6.2)(typescript@5.9.3))(terser@5.49.0)
 
   packages/contracts/vfs:
     dependencies:
@@ -395,6 +399,12 @@ importers:
       '@utdk/common':
         specifier: workspace:*
         version: link:../utdk/common
+      '@utdk/events':
+        specifier: workspace:*
+        version: link:../contracts/events
+      '@utdk/keyvalue':
+        specifier: workspace:*
+        version: link:../contracts/keyvalue
       '@utdk/llm':
         specifier: workspace:*
         version: link:../contracts/llm
@@ -404,9 +414,24 @@ importers:
       '@utdk/protocol':
         specifier: workspace:*
         version: link:../protocol
+      '@utdk/sandbox':
+        specifier: workspace:*
+        version: link:../contracts/sandbox
+      '@utdk/sql':
+        specifier: workspace:*
+        version: link:../contracts/sql
       '@utdk/stt':
         specifier: workspace:*
         version: link:../contracts/stt
+      '@utdk/telemetry':
+        specifier: workspace:*
+        version: link:../contracts/telemetry
+      '@utdk/vcs':
+        specifier: workspace:*
+        version: link:../contracts/vcs
+      '@utdk/vfs':
+        specifier: workspace:*
+        version: link:../contracts/vfs
       better-sqlite3:
         specifier: ^12.11.1
         version: 12.11.1
@@ -467,9 +492,6 @@ importers:
       '@utdk/keyvalue':
         specifier: workspace:*
         version: link:../contracts/keyvalue
-      '@utdk/llm':
-        specifier: workspace:*
-        version: link:../contracts/llm
       '@utdk/protocol':
         specifier: workspace:*
         version: link:../protocol

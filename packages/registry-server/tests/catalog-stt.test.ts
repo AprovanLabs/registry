@@ -16,8 +16,6 @@ const contractsDir = path.resolve(
   "../../contracts",
 );
 
-const ASSEMBLYAI_UNAVAILABLE = "The AssemblyAI adapter module is not built yet.";
-
 describe("stt catalog registration", () => {
   it("places stt in INTERFACE_ORDER after the pre-instance set (not alphabetical)", () => {
     const catalog = defaultCatalog({ contractsDir });
@@ -34,13 +32,10 @@ describe("stt catalog registration", () => {
     const stt = findInterface(catalog, "stt");
     expect(stt).toBeDefined();
     expect(stt!.defaultsFor).toContain("open");
-    expect(stt!.compat.map((entry) => entry.provider)).toEqual([
-      "local",
-      "deepgram",
-      "assemblyai",
-    ]);
+    expect(stt!.compat.map((entry) => entry.provider)).toEqual(["local", "deepgram"]);
     expect(stt!.compat.find((entry) => entry.provider === "local")).toMatchObject({
       credentialless: true,
+      host: true,
       moduleSpecifier: "@aprovan/native/stt",
     });
 
@@ -52,35 +47,20 @@ describe("stt catalog registration", () => {
     });
   });
 
-  describe("unavailable bind", () => {
+  describe("host bind", () => {
     let env: TestEnv;
 
     afterEach(async () => {
       await env?.close();
     });
 
-    it("binding assemblyai fails with its declared unavailable reason", async () => {
-      const catalog = defaultCatalog({ contractsDir });
-      const stt = findInterface(catalog, "stt")!;
-      const assembly = stt.compat.find((entry) => entry.provider === "assemblyai");
-      expect(assembly?.unavailable).toBe(ASSEMBLYAI_UNAVAILABLE);
-
-      env = await makeEnv({
-        catalog,
-        knownProviders: ["local", "deepgram", "assemblyai"],
-      });
+    it("binding local fails without a host implementation", async () => {
+      env = await makeEnv({ catalog: defaultCatalog({ contractsDir }), knownProviders: ["deepgram"] });
       const error = await env.profiles
-        .create(adminCtx(), {
-          name: "default",
-          target: { kind: "interface", interface: "stt" },
-          provider: "assemblyai",
-        })
+        .create(adminCtx(), { name: "default", target: { kind: "interface", interface: "stt" }, provider: "local" })
         .catch((e) => e);
-
       expect(error.status).toBe(501);
-      expect(error.message).toMatch(
-        new RegExp(ASSEMBLYAI_UNAVAILABLE.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "u"),
-      );
+      expect(error.message).toMatch(/host implementation/u);
     });
   });
 });

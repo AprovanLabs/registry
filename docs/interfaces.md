@@ -1,7 +1,8 @@
 # Interfaces and instances
 
 > This is the original design note for the product gateway. registry-server's
-> own resolution rules are in `packages/registry-server/src/profiles/resolve.ts`.
+> own resolution rules are in `packages/registry-server/src/profiles/resolve.ts`,
+> and [protocol.md](protocol.md#contracts) covers conformance and host implementations.
 
 How a capability with several possible implementations is modelled, bound,
 and addressed. Companion to `platform.md` ("capability = namespace").
@@ -189,9 +190,7 @@ Two things about `vcs` are worth copying into the next interface:
 - **The adapter is a catalogue *suite* module.** `github/vcs` sits inside the
   vendor's directory like `google/books` sits inside Google's: the vendor's
   generated module and its handwritten contract adapter are one credential,
-  two surfaces. The Bitbucket entry (`bitbucket/vcs`) is declared
-  `unavailable` — a contract commitment the bindings UI and this document are
-  written against, which dispatch refuses with a 501 naming what is missing.
+  two surfaces.
 
 One packaging note: a contract's name is also a legal suite segment (`vcs`
 the package under `packages/contracts/vcs`, `github/vcs` the adapter inside
@@ -322,8 +321,9 @@ connected for chat would silently decide where a workspace's agents execute.
 3. Each compat entry names the UTDK module that executes it. First-party
    implementations of a public contract add `moduleSpecifier` — the module
    name still identifies the client factory, the specifier only changes where
-   it loads from. An entry whose module is not built yet declares
-   `unavailable` with the reason.
+   it loads from. An entry an embedding host implements declares
+   `"host": true`. Every other entry must have a working module that passes
+   the contract's conformance suite.
 
 Nothing else needs touching: discovery, dispatch, instances, credential
 pinning, the services menu, and the Interfaces panel are all driven off the

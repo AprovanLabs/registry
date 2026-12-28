@@ -3,6 +3,8 @@
  */
 
 import {
+  dynamodbAdapter,
+  KeyValueError,
   keyvalueToolDescriptors,
   secretFromHeaders,
   type KeyValueClient,
@@ -27,6 +29,7 @@ export interface DynamoKeyValueClientOptions extends KeyValueClientOptions {
   tableName?: string;
   region?: string;
   prefix?: string;
+  endpoint?: string;
 }
 
 export async function createDynamodbKvClient(
@@ -40,12 +43,13 @@ export async function createDynamodbKvClient(
   const credentials = parseAwsCredentialSecret(secret);
   const tableName = options.tableName;
   if (!tableName) {
-    throw new Error('dynamodb needs tableName in binding options (e.g. { "tableName": "MyKvTable" })');
+    throw new KeyValueError('dynamodb needs tableName in binding options (e.g. { "tableName": "MyKvTable" })');
   }
   return dynamodbKeyValue({
     tableName,
     region: options.region,
     prefix: options.prefix,
+    endpoint: options.endpoint ?? options.baseUrl,
     credentials,
   });
 }
@@ -55,3 +59,4 @@ const defaultClient = createLazyClient(() => createDynamodbKvClient());
 export default defaultClient;
 
 export const tools = keyvalueToolDescriptors("dynamodb");
+export const adapter = dynamodbAdapter;

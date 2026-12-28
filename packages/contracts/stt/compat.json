@@ -5,7 +5,9 @@
     "label": "Speech to text",
     "description": "Streaming speech recognition. Callers open a session, push audio, and read partial and final transcripts; diarization and word timestamps are declared capabilities. Audio is always caller-supplied — providers never capture.",
     "timeoutMs": 300000,
-    "defaultsFor": ["open"]
+    "defaultsFor": [
+      "open"
+    ]
   },
   "compat": [
     {
@@ -13,14 +15,13 @@
       "label": "On-device",
       "module": "local",
       "moduleSpecifier": "@aprovan/native/stt",
-      "credentialless": true
+      "credentialless": true,
+      "host": true
     },
-    { "provider": "deepgram", "label": "Deepgram", "module": "deepgram" },
     {
-      "provider": "assemblyai",
-      "label": "AssemblyAI",
-      "module": "assemblyai",
-      "unavailable": "The AssemblyAI adapter module is not built yet."
+      "provider": "deepgram",
+      "label": "Deepgram",
+      "module": "deepgram"
     }
   ]
 }

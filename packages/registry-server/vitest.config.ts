@@ -5,11 +5,13 @@ export default {
     include: ["tests/**/*.test.ts", "src/**/*.test.ts"],
     testTimeout: 120_000,
     alias: {
+      "@utdk/protocol/conformance": new URL("../protocol/src/conformance.ts", import.meta.url).pathname,
       "@utdk/protocol": new URL("../protocol/src/index.ts", import.meta.url).pathname,
       "@utdk/common/compat": new URL("../utdk/common/compat.ts", import.meta.url).pathname,
       "@utdk/common/auth": new URL("../utdk/common/auth.ts", import.meta.url).pathname,
       "@utdk/common/streaming": new URL("../utdk/common/streaming.ts", import.meta.url).pathname,
       "@utdk/common": new URL("../utdk/common/index.ts", import.meta.url).pathname,
+      "@utdk/stt/conformance": new URL("../contracts/stt/conformance.ts", import.meta.url).pathname,
       "@utdk/stt": new URL("../contracts/stt/index.ts", import.meta.url).pathname,
       "@utdk/remote": new URL("../remote/src/index.ts", import.meta.url).pathname,
       "@utdk/mcp-core": new URL("../mcp-core/src/index.ts", import.meta.url).pathname,

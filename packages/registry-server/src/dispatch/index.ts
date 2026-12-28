@@ -13,20 +13,21 @@
  * them to responses, the embed/MCP/sandbox surfaces re-throw or envelope.
  */
 
-import { assertCallOptions, mergeCallOptions, statusForErrorCode, toolError, type CallOptions } from "@utdk/protocol";
-import { findLlmAlias, type InterfaceCatalog } from "../catalog/types.js";
+import { assertCallOptions, isProviderDefinition, mergeCallOptions, statusForErrorCode, toolError, type CallOptions } from "@utdk/protocol";
+import { findLlmAlias, type InterfaceCatalog, type LlmAlias } from "../catalog/types.js";
 import { resolveToInjectable, OAuthExchangeError, type OAuthTokenCache } from "../credentials/oauth.js";
 import { assertResourceAccess, resourceFromArgs } from "./call-context.js";
 import { toServiceError } from "./errors.js";
 import { platformPoolId, type RateLimiter } from "./limits.js";
 import { asStreamBody } from "./stream.js";
-import { DiscoveryService } from "../http/discovery.js";
+import { DiscoveryService, hasOwnProvider } from "../http/discovery.js";
 import { resolveProfile, type ResolveDeps, type ResolvedProfile } from "../profiles/resolve.js";
 import { ServiceError, type NativeServiceRegistry, type ServiceContext } from "../kernel/index.js";
 import type { CallContext, DispatchResult } from "../config/types.js";
 import type { CredentialService } from "../credentials/service.js";
 import type { InjectableCredential } from "../credentials/types.js";
-import type { ProviderExecutor } from "../executor/index.js";
+import { isSessionAdapter, type ExecuteOptions, type ProviderExecutor } from "../executor/index.js";
+import { builtinContractDescriptors } from "../catalog/contracts.js";
 import type { AuditStore, ResourceGrantStore } from "../storage/types.js";
 import type { RegistryTelemetry } from "../telemetry/index.js";
 
@@ -47,15 +48,6 @@ export interface DispatchOptions {
   resource?: string;
 }
 
-/**
- * Host hook for compat entries that execute IN the host process (module
- * "native" — e.g. the agent contract's native runner). Keyed by interface id.
- */
-export type CompatDispatch = Record<
-  string,
-  (ctx: ServiceContext, operation: string, args: Record<string, unknown>) => Promise<unknown>
->;
-
 export interface DispatcherDeps {
   catalog: InterfaceCatalog;
   natives: NativeServiceRegistry;
@@ -66,7 +58,6 @@ export interface DispatcherDeps {
   telemetry: RegistryTelemetry;
   audit: AuditStore;
   oauthCache: OAuthTokenCache;
-  compatDispatch?: CompatDispatch;
   /**
    * When present, every dispatch passes through `assertResourceAccess`
    * (iw9-c) — the same predicate family as grant-enforcement §4, not a
@@ -75,6 +66,8 @@ export interface DispatcherDeps {
   resourceGrants?: ResourceGrantStore;
 }
 
+const LLM_OPERATIONS = new Set(["createChatCompletion", "listModels"]);
+
 const isOAuth = (payload: { type: string }): boolean =>
   payload.type === "oauth2_client" || payload.type === "oauth2_authcode";
 
@@ -82,6 +75,31 @@ export class Dispatcher {
   private discoveryService: DiscoveryService | undefined;
 
   constructor(private readonly deps: DispatcherDeps) {}
+
+  /** Whether an LLM alias is also a catalogue provider of its own. */
+  private hasOwnProvider(alias: LlmAlias): boolean {
+    return hasOwnProvider(alias, this.deps.resolveDeps.isKnownProvider);
+  }
+
+  /**
+   * LLM credentials are often stored as bearer tokens. On the alias's own
+   * provider, place that key in the provider's single API-key field.
+   */
+  private async ownProviderCredential(
+    provider: string,
+    credential: InjectableCredential | undefined,
+  ): Promise<InjectableCredential | undefined> {
+    if (credential?.type !== "bearer_token") return credential;
+    const definition = (await this.deps.executor.getModule(provider))["default"];
+    const auth = isProviderDefinition(definition) ? definition.auth : undefined;
+    const field = auth?.kind === "api_key" && auth.fields.length === 1 ? auth.fields[0] : undefined;
+    if (!field || field.in !== "header" || field.name.toLowerCase() === "authorization") return credential;
+    return {
+      type: "fields",
+      fields: { [field.id]: credential.token },
+      ...(credential.hostParams ? { hostParams: credential.hostParams } : {}),
+    };
+  }
 
   /** Descriptors for the namespaces this dispatcher can run. */
   get discovery(): DiscoveryService {
@@ -254,22 +272,6 @@ export class Dispatcher {
         resolved.limits,
       );
 
-      // In-host compat short-circuit (module "native"): the implementation IS
-      // the host process; no module, no credential, no executor.
-      if (resolved.module === "native") {
-        const hook = this.deps.compatDispatch?.[resolved.target.id];
-        if (!hook) {
-          throw new ServiceError(
-            `${resolved.target.id} resolves to ${resolved.provider}, which executes in the host ` +
-              `process — no host implementation is registered on this server.`,
-            501,
-          );
-        }
-        const data = await hook(serviceCtx(), operation, callArgs);
-        finish(200);
-        return { kind: "json", data, requestId, durationMs: Date.now() - start };
-      }
-
       // OAuth pre-resolution: the executor only ever receives injectables.
       let credentials: InjectableCredential | undefined;
       if (opts.credential) {
@@ -302,15 +304,52 @@ export class Dispatcher {
       }
 
       // Execute.
-      const timeout = resolved.timeoutMs ?? (alias ? 120_000 : 30_000);
-      const result = await this.deps.executor.execute({
+      const host = resolved.compat?.host
+        ? this.deps.resolveDeps.hostImplementations?.get(resolved.target.id, resolved.compat.provider)
+        : undefined;
+      if (host?.call) {
+        const data = await host.call(serviceCtx(), operation, callArgs, {
+          interface: resolved.target.id,
+          provider: host.provider,
+          ...(resolved.profileName !== undefined ? { profile: resolved.profileName } : {}),
+          options: effectiveOptions,
+          ...(resolved.baseUrl ? { baseUrl: resolved.baseUrl } : {}),
+          ...(credentials ? { credential: credentials } : {}),
+        });
+        finish(200);
+        const streamBody = asStreamBody(data);
+        if (streamBody) return { kind: "stream", stream: streamBody.stream, headers: streamBody.headers };
+        return { kind: "json", data, requestId, durationMs: Date.now() - start };
+      }
+
+      let target: Pick<ExecuteOptions, "provider" | "module" | "loadedModule" | "baseUrl"> = {
         provider: resolved.module,
         ...(resolved.moduleSpecifier ? { module: resolved.moduleSpecifier } : {}),
+        ...(host?.module ? { loadedModule: host.module } : {}),
+        ...(resolved.baseUrl ? { baseUrl: resolved.baseUrl } : {}),
+      };
+      if (alias && this.hasOwnProvider(alias)) {
+        const chat = LLM_OPERATIONS.has(operation) && !(await this.discovery.moduleOperations(alias.id)).has(operation);
+        if (!chat) {
+          // The alias's own provider: its module and its own base URL.
+          const configured = resolved.baseUrl !== alias.baseUrl ? resolved.baseUrl : undefined;
+          target = { provider: alias.id, ...(configured ? { baseUrl: configured } : {}) };
+          if (opts.credential || !resolved.credential || !isOAuth(resolved.credential.payload)) {
+            credentials = await this.ownProviderCredential(alias.id, credentials);
+          }
+        }
+      }
+
+      const timeout = resolved.timeoutMs ?? (alias ? 120_000 : 30_000);
+      const result = await this.deps.executor.execute({
+        ...target,
         operation,
         args: callArgs,
+        binding: resolved.options,
+        ...(host?.module ? { session: isSessionAdapter(host.tools ?? (host.module["tools"] || builtinContractDescriptors(host.interface))) } : {}),
+        sessionOwner: JSON.stringify([ctx.tenantId, ctx.principal, namespace, resolved.profileId ?? "", resolved.provider]),
         ...(credentials ? { credentials } : {}),
         ...(resolved.hostParams ? { hostParams: resolved.hostParams } : {}),
-        ...(resolved.baseUrl ? { baseUrl: resolved.baseUrl } : {}),
         timeout,
         ...(opts.signal ? { signal: opts.signal } : {}),
       });

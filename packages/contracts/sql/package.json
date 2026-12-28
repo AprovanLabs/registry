@@ -1,6 +1,6 @@
 {
   "name": "@utdk/sql",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Shared SQL contract for UTDK database providers: one result shape, param conventions, deadline/polling helpers, and the per-backend query engines",
   "utdk": {
@@ -27,6 +27,11 @@
       "types": "./dist/databricks.d.ts",
       "import": "./dist/databricks.js",
       "default": "./dist/databricks.js"
+    },
+    "./conformance": {
+      "types": "./dist/conformance.d.ts",
+      "import": "./dist/conformance.js",
+      "default": "./dist/conformance.js"
     }
   },
   "scripts": {

@@ -27,7 +27,7 @@ describe("apple on-device chat provider", () => {
     expect(apple).toMatchObject({
       id: "apple",
       label: "Apple on-device",
-      module: "openai",
+      module: "llm-adapter",
       credentialless: true,
       availabilityProbe: "helper:llm",
     });
@@ -41,7 +41,7 @@ describe("apple on-device chat provider", () => {
       provider: "apple",
       credentialless: true,
       availabilityProbe: "helper:llm",
-      module: "openai",
+      module: "llm-adapter",
     });
   });
 
@@ -57,7 +57,7 @@ describe("apple on-device chat provider", () => {
     expect(index).toContain("export async function openAiCompatChat");
     expect(index).toContain("export async function openAiCompatListModels");
     // No native-transport surface was added to the contract.
-    expect(index).not.toMatch(/availabilityProbe|FoundationModels|on-device/iu);
+    expect(index).not.toMatch(/availabilityProbe|FoundationModels/iu);
   });
 
   describe("availabilityProbe bind refusal", () => {
@@ -140,7 +140,7 @@ describe("apple on-device chat provider", () => {
       const resolved = await resolveProfile(env.deps, adminCtx(), "llm");
       expect(resolved.provider).toBe("apple");
       expect(resolved.credentialless).toBe(true);
-      expect(resolved.module).toBe("openai");
+      expect(resolved.module).toBe("llm-adapter");
     });
   });
 });

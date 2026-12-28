@@ -9,7 +9,8 @@
  * profiles invalidate the tenant's entry.
  */
 
-import { agentToolDescriptors } from "@utdk/agent";
+import { builtinContractDescriptors } from "../catalog/contracts.js";
+import { compatUnavailability } from "../catalog/host.js";
 import { llmToolDescriptors } from "@utdk/llm";
 import { searchTools } from "@utdk/mcp-core";
 import {
@@ -59,6 +60,7 @@ function exportedDescriptors(mod: ProviderModule): ToolDescriptor[] {
 
 /** Shared across tenants: a module's descriptors do not depend on the caller. */
 const moduleDescriptors = new WeakMap<ProviderModule, Promise<ToolDescriptor[]>>();
+const moduleOperations = new WeakMap<ProviderModule, Set<string>>();
 
 function loadModuleDescriptors(mod: ProviderModule): Promise<ToolDescriptor[]> {
   let pending = moduleDescriptors.get(mod);
@@ -74,6 +76,15 @@ function loadModuleDescriptors(mod: ProviderModule): Promise<ToolDescriptor[]> {
     pending.catch(() => moduleDescriptors.delete(mod));
   }
   return pending;
+}
+
+/**
+ * An LLM alias that is also its own catalogue provider, such as `anthropic`.
+ * Its namespace serves that provider's operations.
+ */
+export function hasOwnProvider(alias: LlmAlias, isKnownProvider: (id: string) => boolean): boolean {
+  const elsewhere = alias.module !== alias.id || alias.moduleSpecifier !== undefined;
+  return elsewhere && isKnownProvider(alias.id);
 }
 
 /** Re-address descriptors under `namespace`, keeping every other field. */
@@ -160,17 +171,33 @@ export class DiscoveryService {
     }
   }
 
+  /** Operation names a catalogue provider module declares. */
+  async moduleOperations(provider: string): Promise<Set<string>> {
+    const mod = await this.deps.executor.getModule(provider);
+    let operations = moduleOperations.get(mod);
+    if (!operations) {
+      operations = new Set((await loadModuleDescriptors(mod)).map((tool) => tool.operation));
+      moduleOperations.set(mod, operations);
+    }
+    return operations;
+  }
+
   private async interfaceDescriptors(ctx: CallContext, def: InterfaceDef): Promise<ToolDescriptor[]> {
     const resolved = await this.resolveForDiscovery(ctx, def);
     if (!resolved) return [];
-    if (def.id === "llm") return llmToolDescriptors(def.id, { interfaceNamespace: true });
-    if (def.id === "agent") return agentToolDescriptors(def.id, { interfaceNamespace: true });
-    if (resolved.module === "native") return []; // host-process implementation; host advertises
+    const contract = builtinContractDescriptors(def.id);
+    if (def.id === "llm") return contract;
+    const host = resolved.compat?.host
+      ? this.deps.resolveDeps.hostImplementations?.get(def.id, resolved.compat.provider)
+      : undefined;
+    if (host?.tools) return host.tools.map((tool) => ({ ...tool, namespace: def.id }));
+    if (host?.call) return contract;
     try {
-      const mod = await this.deps.executor.getModule(resolved.module, resolved.moduleSpecifier);
+      const mod = host?.module ?? (await this.deps.executor.getModule(resolved.module, resolved.moduleSpecifier));
       // Only contract descriptors describe an interface; a provider's full
       // manifest is not the interface's surface.
-      return inNamespace(def.id, exportedDescriptors(mod));
+      const declared = inNamespace(def.id, exportedDescriptors(mod));
+      return declared.length === 0 && (host || def.id === "agent") ? contract : declared;
     } catch {
       // Unresolvable module: the interface still dispatches (and reports its
       // own error there); it just contributes no schemas here.
@@ -191,23 +218,25 @@ export class DiscoveryService {
   }
 
   /**
-   * An alias that is its own provider lists that provider's manifest, with
-   * the chat descriptors overlaid. Compatibility aliases run another
-   * provider's module, so only the chat descriptors apply to them.
+   * An alias with a provider of its own lists that provider's manifest plus
+   * any chat operation it lacks. Other aliases list the chat descriptors.
    */
   private async llmAliasDescriptors(alias: LlmAlias): Promise<ToolDescriptor[]> {
     const chat = llmToolDescriptors(alias.id, { label: alias.label, defaultModel: alias.defaultModel });
-    if (alias.module !== alias.id) return chat;
+    const own = hasOwnProvider(alias, this.deps.resolveDeps.isKnownProvider);
+    if (!own && alias.module !== alias.id) return chat;
     try {
-      const mod = await this.deps.executor.getModule(alias.module);
+      const tools = inNamespace(alias.id, await loadModuleDescriptors(await this.deps.executor.getModule(alias.id)));
+      if (tools.length === 0) return chat;
+      const present = new Set(tools.map((tool) => tool.operation));
       const overlays = new Map(chat.map((tool) => [tool.operation, tool]));
-      const tools = inNamespace(alias.id, await loadModuleDescriptors(mod)).map((tool) => {
-        const overlay = overlays.get(tool.operation);
-        return overlay && tool.outputSchema && !overlay.outputSchema
-          ? { ...overlay, outputSchema: tool.outputSchema }
-          : (overlay ?? tool);
-      });
-      return tools.length > 0 ? tools : chat;
+      // When a generated `createChatCompletion` sits beside the chat surface,
+      // describe it with the chat shape and its default model.
+      const openAiShaped = present.has("createChatCompletion");
+      return [
+        ...tools.map((tool) => (openAiShaped ? (overlays.get(tool.operation) ?? tool) : tool)),
+        ...chat.filter((tool) => !present.has(tool.operation)),
+      ];
     } catch {
       return chat;
     }
@@ -227,9 +256,23 @@ export class DiscoveryService {
     return tools;
   }
 
+  /**
+   * Credentialed providers that are namespaces. A key named only by a compat
+   * entry, such as `dynamodb`, just backs its interface.
+   */
+  private providerNamespaces(credentials: ReadonlyArray<{ provider: string }>): string[] {
+    const compatOnly = new Set(this.deps.catalog.interfaces.flatMap((def) => def.compat.map((entry) => entry.provider)));
+    return Array.from(new Set(credentials.map((c) => c.provider))).filter(
+      (provider) =>
+        !compatOnly.has(provider) ||
+        findLlmAlias(this.deps.catalog, provider) !== undefined ||
+        this.deps.resolveDeps.isKnownProvider(provider),
+    );
+  }
+
   private async load(ctx: CallContext): Promise<ToolDescriptor[]> {
     const credentials = await this.deps.credentials.list(ctx.tenantId);
-    const providers = Array.from(new Set(credentials.map((c) => c.provider)));
+    const providers = this.providerNamespaces(credentials);
     const tools = this.deps.natives.toolDescriptors();
     const add = (group: ToolDescriptor[]) => {
       for (const tool of group) tools.push(tool);
@@ -258,6 +301,7 @@ export class DiscoveryService {
   async namespaces(ctx: CallContext): Promise<NamespaceInfo[]> {
     const credentials = await this.deps.credentials.list(ctx.tenantId);
     const connected = new Set(credentials.map((c) => c.provider));
+    const providers = this.providerNamespaces(credentials);
     const infos: NamespaceInfo[] = this.deps.natives.meta().map((meta) => ({
       id: meta.id,
       ...namespaceAliasFields(meta.id),
@@ -268,8 +312,19 @@ export class DiscoveryService {
     }));
 
     for (const def of this.deps.catalog.interfaces) {
+      const compat = await Promise.all(
+        def.compat.map(async (entry) => {
+          const unavailable = await compatUnavailability(this.deps.resolveDeps, def.id, entry);
+          return {
+            provider: entry.provider,
+            label: entry.label,
+            connected: !unavailable && (entry.credentialless === true || connected.has(entry.provider)),
+            ...(unavailable ? { unavailable: unavailable.message } : {}),
+          };
+        }),
+      );
       const executable =
-        def.compat.some((entry) => entry.credentialless || connected.has(entry.provider)) ||
+        compat.some((entry) => entry.connected) ||
         (await this.deps.profiles.namesForTarget(ctx.tenantId, "interface", def.id)).length > 0;
       if (!executable) continue;
       infos.push({
@@ -279,16 +334,12 @@ export class DiscoveryService {
         label: def.label,
         description: def.description,
         icon: "plug",
-        compat: def.compat.map((entry) => ({
-          provider: entry.provider,
-          label: entry.label,
-          connected: entry.credentialless === true || connected.has(entry.provider),
-        })),
+        compat,
         ...(await this.profileMetadata(ctx.tenantId, "interface", def.id)),
       });
     }
 
-    for (const provider of connected) {
+    for (const provider of providers) {
       const alias = findLlmAlias(this.deps.catalog, provider);
       const profileMeta = await this.profileMetadata(ctx.tenantId, "provider", provider);
       infos.push(
