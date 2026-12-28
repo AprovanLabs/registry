@@ -255,11 +255,51 @@ describe("cancellation", () => {
   const aborted = (signal: AbortSignal) =>
     signal.aborted ? Promise.resolve() : new Promise<void>((resolve) => signal.addEventListener("abort", () => resolve()));
 
-  it("a timeout aborts the upstream request", async () => {
+  /**
+   * Runs `start` with its deadlines held back until the upstream request is in
+   * flight, so a loaded machine cannot expire them first.
+   */
+  async function expireInFlight<T>(start: () => Promise<T>, timeoutMs: number): Promise<{ signal: AbortSignal; outcome: Promise<T> }> {
     const started = hang();
-    const result = await new ProviderExecutor().execute({ provider: "github", operation: "repos.get", args: repo, timeout: 100 });
-    expect((await started).aborted).toBe(true);
-    expect(result.detail).toMatchObject({ code: "timeout", status: 504 });
+    const realSetTimeout = globalThis.setTimeout;
+    const held: Array<() => void> = [];
+    let holding = true;
+    const spy = vi.spyOn(globalThis, "setTimeout").mockImplementation(((fn: () => void, ms?: number, ...rest: unknown[]) => {
+      if (holding && ms !== undefined && ms > 50) {
+        const handle = realSetTimeout(() => {}, 2 ** 30);
+        held.push(() => {
+          clearTimeout(handle);
+          fn();
+        });
+        return handle;
+      }
+      return realSetTimeout(fn, ms, ...rest);
+    }) as unknown as typeof setTimeout);
+    const clock = vi.spyOn(Date, "now");
+    const now = Date.now();
+    clock.mockReturnValue(now);
+    const outcome = start();
+    outcome.catch(() => {});
+    try {
+      const signal = await Promise.race([started, outcome.then(() => Promise.reject(new Error("finished before upstream")))]);
+      holding = false;
+      clock.mockReturnValue(now + timeoutMs + 1);
+      for (const fire of held) fire();
+      await outcome.catch(() => {});
+      return { signal, outcome };
+    } finally {
+      spy.mockRestore();
+      clock.mockRestore();
+    }
+  }
+
+  it("a timeout aborts the upstream request", async () => {
+    const { signal, outcome } = await expireInFlight(
+      () => new ProviderExecutor().execute({ provider: "github", operation: "repos.get", args: repo, timeout: 100 }),
+      100,
+    );
+    expect(signal.aborted).toBe(true);
+    expect((await outcome).detail).toMatchObject({ code: "timeout", status: 504 });
   });
 
   it("cancelling a remote call over a real socket aborts the upstream request", async () => {
@@ -282,13 +322,14 @@ describe("cancellation", () => {
 
   it("the sandbox deadline and run cancellation abort the upstream request", async () => {
     const source = "return await tools.github.repos.get({ owner: 'o', repo: 'r' });";
-    let started = hang();
-    await expect(server.runScript(local, { source, namespaces: ["github"], timeoutMs: 300 })).rejects.toMatchObject({
-      status: 504,
-    });
-    expect((await started).aborted).toBe(true);
+    const expired = await expireInFlight(
+      () => server.runScript(local, { source, namespaces: ["github"], timeoutMs: 300 }),
+      300,
+    );
+    await expect(expired.outcome).rejects.toMatchObject({ status: 504 });
+    expect(expired.signal.aborted).toBe(true);
 
-    started = hang();
+    const started = hang();
     const controller = new AbortController();
     const run = server.runScript(local, { source, namespaces: ["github"], signal: controller.signal });
     const signal = await started;
@@ -298,22 +339,10 @@ describe("cancellation", () => {
   });
 
   it("a client-side timeout cancels the server's upstream request", async () => {
-    const started = hang();
     const client = clientFor(server, { policy: { timeoutMs: 100, retry: { attempts: 1 } } });
-    // Hold the clock until the upstream request is in flight, however loaded the machine is.
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    try {
-      const pending = expect(client.call("github", "repos.get", repo)).rejects.toMatchObject({
-        error: { code: "timeout" },
-      });
-      const signal = await started;
-      vi.advanceTimersByTime(100);
-      await pending;
-      await aborted(signal);
-      expect(signal.aborted).toBe(true);
-    } finally {
-      vi.useRealTimers();
-    }
+    const { signal, outcome } = await expireInFlight(() => client.call("github", "repos.get", repo), 100);
+    await expect(outcome).rejects.toMatchObject({ error: { code: "timeout" } });
+    await aborted(signal);
   });
 });
 
