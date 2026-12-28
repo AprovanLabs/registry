@@ -300,9 +300,20 @@ describe("cancellation", () => {
   it("a client-side timeout cancels the server's upstream request", async () => {
     const started = hang();
     const client = clientFor(server, { policy: { timeoutMs: 100, retry: { attempts: 1 } } });
-    await expect(client.call("github", "repos.get", repo)).rejects.toMatchObject({ error: { code: "timeout" } });
-    const signal = await started;
-    await aborted(signal);
+    // Hold the clock until the upstream request is in flight, however loaded the machine is.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const pending = expect(client.call("github", "repos.get", repo)).rejects.toMatchObject({
+        error: { code: "timeout" },
+      });
+      const signal = await started;
+      vi.advanceTimersByTime(100);
+      await pending;
+      await aborted(signal);
+      expect(signal.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
