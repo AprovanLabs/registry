@@ -235,7 +235,7 @@ export const PROVIDERS: ProviderEntry[] = [
     id: "digitalocean",
     label: "DigitalOcean",
     auth: { kind: "bearer", env: "DIGITALOCEAN_TOKEN" },
-    probe: { op: "getV2Account", expect: hasKey("account") },
+    probe: { op: "accountGet", expect: hasKey("account") },
     credentialUrl: "https://cloud.digitalocean.com/account/api/tokens",
     credentialHint: "Read-only PAT is sufficient.",
     signup: "self-serve",

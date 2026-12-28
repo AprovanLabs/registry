@@ -16,7 +16,7 @@ slack.apiTest(input: {
   error?: string;
   /** example property to return */
   foo?: string;
-}): Promise<{ ok: DefsOkTrue; [key: string]: { [key: string]: unknown } | undefined }>
+}): Promise<{ ok: DefsOkTrue; [key: string]: { [key: string]: unknown } | DefsOkTrue | undefined }>
 ```
 
 <sub>`GET /api.test` · `api_test`</sub>

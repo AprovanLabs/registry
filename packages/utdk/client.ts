@@ -50,6 +50,7 @@ export type ToolRuntimeMetadata = {
   bodyPropertyKeys: string[];
   contentType?: string;
   description?: string;
+  effect?: "observation" | "action";
   headerParameterKeys: string[];
   method: string;
   parameterDescriptions?: Record<string, string>;

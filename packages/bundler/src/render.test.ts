@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   createProviderSchemaTypes,
@@ -290,6 +291,14 @@ describe("nested provider rendering", () => {
     expect(rendered).toContain('"./github"');
     expect(rendered).toContain('"./google"');
     expect(rendered).toContain('"./google/books"');
+
+    const current = JSON.parse(
+      readFileSync(resolveRepoPath("packages", "utdk", "package.json"), "utf8"),
+    ) as Record<string, unknown>;
+    const next = JSON.parse(rendered) as Record<string, unknown>;
+    for (const key of ["version", "scripts", "dependencies", "devDependencies"]) {
+      expect(next[key]).toEqual(current[key]);
+    }
   });
 
   it("renders namespace entries for nested providers", () => {

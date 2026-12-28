@@ -39,9 +39,11 @@ repeated here.
 - `pnpm lint` runs fine but reports many pre-existing errors (mostly `import/order`)
   in the **generated** clients under `packages/utdk/*`. The tooling works; the
   errors live in committed generated code.
-- There is **no root `test` task**. Run tests per package: `pnpm -r test` or
-  `pnpm --filter <pkg> test` (Vitest). `@utdk/e2e` has `test:live`/`doctor` that
+- `pnpm test` runs every package's tests; use `pnpm --filter <pkg> test` for one
+  (Vitest). `@utdk/e2e` has `test:live`/`doctor` that
   need AWS SSM provider creds — optional, nightly-only.
+- `.github/workflows/ci.yml` gates pull requests on build, typecheck, tests, and
+  published package contents (`scripts/check-package.mjs`).
 
 ### Not needed for this repo
 - The root `docker-compose.yml` (DynamoDB-local + MinIO) exists for the sibling

@@ -17,9 +17,8 @@
  * verified with `tsc --listFiles`.
  *
  * So the default build transpiles and does not type-check. The types still get
- * built, by `pnpm build:types`, which the publish workflow runs — type-checking
- * generated code is a publishing concern, not something every consumer's build
- * and every container image should pay for.
+ * built, by `pnpm build:types`, which the publish and CI workflows run.
+ * Declarations are emitted into the same transpiled tree.
  *
  * Declarations for `client.ts` are emitted separately (see package.json), since
  * `@utdk/cli` imports types from `utdk/client`.
@@ -57,7 +56,12 @@ async function collectSources(dir, acc = []) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       await collectSources(full, acc);
-    } else if (entry.name.endsWith(".ts") && !entry.name.endsWith(".d.ts")) {
+    } else if (
+      entry.name.endsWith(".ts") &&
+      !entry.name.endsWith(".d.ts") &&
+      !entry.name.endsWith(".test.ts") &&
+      entry.name !== "vitest.config.ts"
+    ) {
       acc.push(full);
     }
   }

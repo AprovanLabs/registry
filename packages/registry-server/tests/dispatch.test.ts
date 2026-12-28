@@ -223,6 +223,11 @@ describe("dispatch pipeline", () => {
     env = await makeDispatchEnv();
     const { mod, calls } = fakeProviderModule("createGithubClient");
     env.executor.setModuleForTesting("@utdk/clients/github", mod);
+    // Governed tenants need a default profile; the request supplies the credential.
+    await env.profiles.create(adminCtx(), {
+      name: "default",
+      target: { kind: "provider", provider: "github" },
+    });
     await env.dispatcher.dispatch(
       adminCtx(),
       "github",
@@ -231,6 +236,7 @@ describe("dispatch pipeline", () => {
       { credential: { type: "bearer_token", token: "ephemeral" } },
     );
     expect(calls[0]?.headers).toEqual({ Authorization: "Bearer ephemeral" });
+    expect(await env.credentials.list("t1")).toEqual([]);
   });
 
   it("unavailable compat entries refuse 501 at bind without reaching the module loader", async () => {
@@ -256,6 +262,12 @@ describe("dispatch pipeline", () => {
         }),
       },
     });
+    const defaultAgent = {
+      name: "default",
+      target: { kind: "interface" as const, interface: "agent" },
+      provider: "native",
+    };
+    await env.profiles.create(adminCtx(), defaultAgent);
     const result = await env.dispatcher.dispatch(adminCtx(), "agent", "run", { goal: "g" });
     expect((result as { data: unknown }).data).toEqual({
       ran: "run",
@@ -265,6 +277,7 @@ describe("dispatch pipeline", () => {
 
     const bare = await makeDispatchEnv();
     try {
+      await bare.profiles.create(adminCtx(), defaultAgent);
       const error = await bare.dispatcher.dispatch(adminCtx(), "agent", "run", {}).catch((e) => e);
       expect(error.status).toBe(501);
       expect(error.message).toMatch(/host/u);

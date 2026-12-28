@@ -134,7 +134,7 @@ by the codegen fixes; the build-cost win is the 17.9s → 3.8s and 3.66 GB → 2
 in the image ever read those types — the workspace reaches the catalogue
 through two dynamic imports and one `registry.json` read — so the default build
 transpiles with esbuild and the full `tsc` pass moved to `utdk`'s
-`prepublishOnly`, where per-provider declarations actually matter. Emulated
+`build:types` step, which the publish workflow runs where per-provider declarations actually matter. Emulated
 `--platform linux/amd64` cross-builds fit in a default Docker VM again.
 
 ## Deploy manually (local)
