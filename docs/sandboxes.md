@@ -1,8 +1,7 @@
 # Sandboxes — external execution over the workspace VFS
 
 _2026-07-28. Companion to [vcs-and-sessions.md](./vcs-and-sessions.md) (mounts,
-sessions, commits), [apps-and-workflows.md](./apps-and-workflows.md) (the
-capability model), and [platform.md](./platform.md) ("capability =
+sessions, commits) and [platform.md](./platform.md) ("capability =
 namespace")._
 
 ## The gap
@@ -439,7 +438,7 @@ integration code — the platform's standing bargain.
 ## The chat surface
 
 `sandboxes` is a native namespace, so it presents itself as a built-in app
-beside Data, Agents, Webhooks, Sync and Activity (`native-surfaces.md`). The
+beside Data, Agents, Webhooks, Sync and Activity (`docs/native-surfaces.md` in the product repo). The
 registry entry is the whole integration: the panel is self-contained, fetches
 through `invokeNamespaceTool("sandboxes")`, and owns its own loading, error and
 empty states.

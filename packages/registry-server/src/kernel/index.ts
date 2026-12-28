@@ -1,6 +1,6 @@
 /**
  * The service kernel — the contract every native (core) service is written
- * against, extracted from apps/workspace/src/service-kernel.ts (tech-plan D6).
+ * against (tech-plan D6).
  *
  * `ServiceError`, `ServiceContext`, and `CoreService` live HERE, in the
  * package every host embeds: the dispatch pipeline, the native-service

@@ -1,7 +1,7 @@
 # shellcheck shell=bash
-# Shared helpers for the registry deploy scripts.
+# Shared helpers for registry web deployment.
 #
-# Sourced by deploy-web.sh / deploy-infra.sh / deploy.sh so the same logic runs
+# Sourced by deploy-web.sh so the same logic runs
 # locally (using an AWS_PROFILE) and in GitHub Actions (using OIDC credentials).
 #
 # Configuration resolves in this order for every value: explicit environment
@@ -14,7 +14,7 @@ set -euo pipefail
 # Deployment environment (matches core/registry CDK naming, e.g. "prd").
 ENVIRONMENT="${ENVIRONMENT:-prd}"
 
-# Region of the registry gateway stack / shared identity SSM param (regional).
+# Region of the shared identity SSM param (regional).
 AWS_REGION="${AWS_REGION:-us-east-2}"
 
 # Region of the shared aprovan.com web bucket + CloudFront (a global us-east-1

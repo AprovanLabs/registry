@@ -1,7 +1,6 @@
 # VCS and Chat Sessions — the domain
 
-_2026-07-25. Companion to [apps-and-workflows.md](./apps-and-workflows.md);
-extends the workspace FS model in [platform.md](./platform.md). Shipped
+_2026-07-25. Extends the workspace FS model in [platform.md](./platform.md). Shipped
 2026-07-25 (gateway `src/vcs/*`, chat client SessionBar); the "v1 deltas"
 notes below record where the implementation is narrower than the design._
 

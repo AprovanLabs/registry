@@ -455,7 +455,7 @@ export interface AgentFileBody extends AgentFileEntry {
  *
  * The three file ops are deliberately named and shaped to match
  * `@utdk/sandbox`'s. That is not tidiness: the gateway's mount machinery
- * (`apps/workspace/src/sandboxes/mounts.ts`) is written against exactly
+ * (`server/workspace/src/sandboxes/mounts.ts` in the product repo) is written against exactly
  * `writeFile` / `readFile` / `listFiles` taking `{ id, path, … }`, so a
  * `filesystem: true` agent driver is a valid target for it with no adapter —
  * which is how a skills directory gets into a runtime that lives somewhere

@@ -116,7 +116,7 @@ function memoryLimitBytes(overrideMb?: number): number {
 }
 
 /**
- * The workflow module contract (docs/apps-and-workflows.md): a script is an
+ * The script module contract: a script is an
  * ES-module-shaped file that `export default`s its entrypoint —
  *
  *   import keyvalue from "keyvalue";
@@ -264,7 +264,7 @@ const PRELUDE = String.raw`
   globalThis.tools = tools;
 
   // ------------------------------------------------------------------
-  // Cooperative helpers (ported shapes from packages/runtime). These are
+  // Cooperative helpers (matching @utdk/remote's shapes). These are
   // conveniences, NOT enforcement: limits, grants, and credentials are
   // enforced host-side, and bypassing these helpers gains nothing.
   // ------------------------------------------------------------------

@@ -149,7 +149,7 @@ export type RegistryDocPage = {
   html: string;
 };
 
-/** Credential types the gateway can store (mirrors apps/workspace credentials). */
+/** Credential types the gateway can store (mirrors registry-server credentials). */
 export type ProviderAuthMethod =
   | "bearer_token"
   | "api_key"

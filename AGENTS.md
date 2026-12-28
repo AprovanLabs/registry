@@ -4,8 +4,8 @@
 
 This repo is a `pnpm` + `turbo` monorepo (workspaces: `apps/**`, `packages/**`).
 Standard scripts live in the root `package.json` (`build`, `dev`, `lint`,
-`typecheck`) and each package's `package.json`. See `README.md` and `docs/` for
-product/module details. Notes below are the non-obvious things — dependency
+`test`, `typecheck`) and each package's `package.json`. See `README.md` and `docs/`
+for product/module details. Notes below are the non-obvious things — dependency
 installation is handled by the environment's startup update script and is not
 repeated here.
 
@@ -17,8 +17,9 @@ repeated here.
 
 ### Build before dev/test
 - Turbo `dev` `dependsOn: ["^build"]`, and libraries must be built before the
-  server/web run, so run `pnpm build` first (heavy: `@utdk/clients` generates ~60
-  provider clients).
+  server/web run, so run `pnpm build` first. The default `@utdk/clients` build only
+  transpiles; `pnpm --filter @utdk/clients build:types` emits provider
+  declarations.
 
 ### Core product = registry-server + registry-web (SQLite, no external services)
 - Server (`@aprovan/registry-server`) has **no `dev` script** — build first, then
@@ -30,10 +31,10 @@ repeated here.
   `GET/POST /credentials`, `POST /tools/:namespace/:operation`.
 - Web (`@aprovan/registry-web`, Astro): `pnpm --filter @aprovan/registry-web dev`
   → `http://localhost:4321/`. It is a static browse/docs PWA built from
-  `docs/data/providers.json` + the generated clients, so it renders provider docs
-  without the server running.
-- MCP server (`@utdk/mcp`) is stdio-only (no HTTP port) and needs `UTDK_PROVIDERS`
-  (comma list) plus per-provider secrets; optional, only for MCP flows.
+  `packages/utdk` and `packages/contracts`, so it renders provider docs
+  without the server running. In dev it calls `http://localhost:4000`.
+- MCP is served by registry-server at streamable-HTTP `/mcp`, using
+  `@utdk/mcp-core`. Its catalog is loaded from `UTDK_PROVIDERS` (comma list).
 
 ### Lint / test caveats (pre-existing — not environment issues)
 - `pnpm lint` runs fine but reports many pre-existing errors (mostly `import/order`)
@@ -46,9 +47,8 @@ repeated here.
   published package contents (`scripts/check-package.mjs`).
 
 ### Not needed for this repo
-- The root `docker-compose.yml` (DynamoDB-local + MinIO) exists for the sibling
-  `aprovan` workspace app, not for developing this repo. Docker is not installed
-  by default and is not required here.
+- Docker is not installed by default and is not required for development.
+  `docker/registry.Dockerfile` packages registry-server for deployment.
 
 ### Refactor rule
 - Delete replaced code in the same change that replaces it — don't leave the

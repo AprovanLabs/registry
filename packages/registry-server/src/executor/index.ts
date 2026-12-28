@@ -1,7 +1,6 @@
 /**
  * ProviderExecutor — the in-process provider executor (tech-plan D5;
- * decision 1 final). The renamed direct executor from
- * apps/workspace/src/isolate.ts:
+ * decision 1 final):
  *
  * - Provider modules load on first use via dynamic import and live in an LRU
  *   cache keyed by IMPORT SPECIFIER (`@utdk/clients/<p>` or the explicit

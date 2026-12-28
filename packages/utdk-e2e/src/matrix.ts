@@ -722,8 +722,7 @@ export const PROVIDERS: ProviderEntry[] = [
 
   // -------------------------------------------------------------------------
   // Sandbox execution backends. These are `@utdk/sandbox` drivers, not REST
-  // providers: a probe would provision and bill a real compute sandbox, so
-  // they stay covered by apps/workspace/tests/sandbox*.test.ts instead.
+  // providers: a probe would provision and bill a real compute sandbox.
   // -------------------------------------------------------------------------
   {
     id: "cloudflare/sandbox",
@@ -731,7 +730,7 @@ export const PROVIDERS: ProviderEntry[] = [
     auth: { kind: "bearer", env: "CLOUDFLARE_API_TOKEN" },
     unprobed:
       "Sandbox driver, not a REST surface — probing it would provision billable compute. " +
-      "Covered by apps/workspace/tests/sandbox.test.ts and sandbox-scheduling.test.ts.",
+      "Covered by the product repo's server/workspace/tests/sandbox*.test.ts.",
     credentialUrl: "https://dash.cloudflare.com/profile/api-tokens",
     signup: "self-serve",
   },
@@ -741,7 +740,7 @@ export const PROVIDERS: ProviderEntry[] = [
     auth: { kind: "bearer", env: "FLY_API_TOKEN" },
     unprobed:
       "Sandbox driver, not a REST surface — probing it would provision billable compute. " +
-      "Covered by apps/workspace/tests/sandbox.test.ts and sandbox-scheduling.test.ts.",
+      "Covered by the product repo's server/workspace/tests/sandbox*.test.ts.",
     credentialUrl: "https://fly.io/user/personal_access_tokens",
     signup: "self-serve",
   },
@@ -778,9 +777,8 @@ export function providerById(id: string): ProviderEntry | undefined {
 }
 
 /**
- * Client factory name for a provider id — mirrors `toClientFactoryName` in
- * `apps/workspace/src/isolate.ts`. The generation test asserts the module
- * actually exports this, which keeps the two in sync.
+ * Client factory name for a provider id. The generation test asserts the
+ * module actually exports this.
  */
 export function factoryName(id: string): string {
   const pascal = id

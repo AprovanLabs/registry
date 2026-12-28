@@ -2,10 +2,9 @@
  * The default catalog builder — WS-2 compat data loaded from the contract
  * packages' `compat.json` documents, plus the LLM chat-provider alias table.
  *
- * The interface data here is NOT a copy: it is the same `@utdk/common/compat`
- * loader the workspace's `listInterfaces()` consumes, so the two stay in
- * lockstep by construction. The chat-provider table is transcribed from
- * `apps/workspace/src/llm.ts` (the llm contract declares
+ * The interface data here is NOT a copy: it comes straight from the
+ * `@utdk/common/compat` loader. The chat-provider table is transcribed from
+ * the product server's `server/workspace/src/llm.ts` (the llm contract declares
  * `compatSource: "chat-provider-registry"`, and this table IS that registry
  * for the standalone server); env overrides (`LLM_<ID>_BASE_URL` /
  * `LLM_<ID>_DEFAULT_MODEL`) are honored the same way.
