@@ -4,7 +4,7 @@ import {
   EventsError,
   MAX_LIST_LIMIT,
   MAX_PAYLOAD_BYTES,
-  eventsToolEntries,
+  eventsToolDescriptors,
   secretFromHeaders,
   validateChannel,
   validateEmitArgs,
@@ -92,10 +92,10 @@ describe("secretFromHeaders", () => {
   });
 });
 
-describe("eventsToolEntries", () => {
+describe("eventsToolDescriptors", () => {
   it("exposes exactly emit and list under the provider prefix", () => {
-    const entries = eventsToolEntries("ably");
-    expect(entries.map((entry) => entry.name)).toEqual(["ably.emit", "ably.list"]);
+    const entries = eventsToolDescriptors("ably");
+    expect(entries.map((entry) => `${entry.namespace}.${entry.operation}`)).toEqual(["ably.emit", "ably.list"]);
     for (const entry of entries) {
       expect(entry.description).toBeTruthy();
       expect(entry.inputSchema).toMatchObject({ type: "object" });
@@ -103,8 +103,8 @@ describe("eventsToolEntries", () => {
   });
 
   it("requires channel+type on emit and channel on list", () => {
-    const entries = eventsToolEntries("sns");
-    const byName = Object.fromEntries(entries.map((entry) => [entry.name, entry.inputSchema]));
+    const entries = eventsToolDescriptors("sns");
+    const byName = Object.fromEntries(entries.map((entry) => [`${entry.namespace}.${entry.operation}`, entry.inputSchema]));
     expect(byName["sns.emit"]?.required).toEqual(["channel", "type"]);
     expect(byName["sns.list"]?.required).toEqual(["channel"]);
   });

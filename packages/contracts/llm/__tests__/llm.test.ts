@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  llmToolEntries,
+  llmToolDescriptors,
   openAiCompatChat,
   openAiCompatListModels,
   secretFromHeaders,
@@ -43,12 +43,12 @@ describe("shared contract", () => {
   });
 
   it("emits interface and provider tool entries", () => {
-    const iface = llmToolEntries("llm", { interfaceNamespace: true });
+    const iface = llmToolDescriptors("llm", { interfaceNamespace: true });
     expect(iface).toHaveLength(2);
-    expect(iface[0]!.name).toBe("llm.createChatCompletion");
+    expect(`${iface[0]!.namespace}.${iface[0]!.operation}`).toBe("llm.createChatCompletion");
     expect(iface[0]!.description).toMatch(/bound LLM provider/u);
 
-    const provider = llmToolEntries("synthetic.new", {
+    const provider = llmToolDescriptors("synthetic.new", {
       label: "Synthetic.new",
       defaultModel: "hf:zai-org/GLM-5.2",
     });

@@ -1,6 +1,6 @@
 {
   "name": "@utdk/llm",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "description": "Shared LLM contract for OpenAI-compatible chat providers: one message shape, chat-completion and model-listing engines, and tool-discovery helpers",
   "utdk": {

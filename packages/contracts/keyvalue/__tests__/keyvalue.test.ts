@@ -5,7 +5,7 @@ import {
   MAX_KEY_BYTES,
   MAX_LIST_LIMIT,
   MAX_VALUE_BYTES,
-  keyvalueToolEntries,
+  keyvalueToolDescriptors,
   secretFromHeaders,
   ttlUnsupported,
   validateKey,
@@ -114,10 +114,10 @@ describe("secretFromHeaders", () => {
   });
 });
 
-describe("keyvalueToolEntries", () => {
+describe("keyvalueToolDescriptors", () => {
   it("exposes exactly the four contract operations under the provider prefix", () => {
-    const entries = keyvalueToolEntries("valkey");
-    expect(entries.map((entry) => entry.name)).toEqual([
+    const entries = keyvalueToolDescriptors("valkey");
+    expect(entries.map((entry) => `${entry.namespace}.${entry.operation}`)).toEqual([
       "valkey.get",
       "valkey.set",
       "valkey.delete",
@@ -130,8 +130,8 @@ describe("keyvalueToolEntries", () => {
   });
 
   it("requires key on get/set/delete and nothing on list", () => {
-    const entries = keyvalueToolEntries("kv");
-    const byName = Object.fromEntries(entries.map((entry) => [entry.name, entry.inputSchema]));
+    const entries = keyvalueToolDescriptors("kv");
+    const byName = Object.fromEntries(entries.map((entry) => [`${entry.namespace}.${entry.operation}`, entry.inputSchema]));
     expect(byName["kv.get"]?.required).toEqual(["key"]);
     expect(byName["kv.set"]?.required).toEqual(["key", "value"]);
     expect(byName["kv.delete"]?.required).toEqual(["key"]);

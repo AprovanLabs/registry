@@ -48,6 +48,32 @@ export interface ToolDescriptor {
   deprecated?: boolean;
 }
 
+/** The first sentence of `text` on one line, for use as a descriptor `summary`. */
+export function summarize(text: string): string {
+  const line = text.replace(/\s+/gu, " ").trim();
+  const end = line.search(/[.!?](?=\s|$)/u);
+  return end === -1 ? line : line.slice(0, end + 1);
+}
+
+/** A hand-written contract operation: `summary` defaults to the first sentence of `description`. */
+export type ContractDescriptorInput = Omit<ToolDescriptor, "namespace" | "summary"> & {
+  description: string;
+  summary?: string;
+};
+
+/** Builds the descriptors a contract advertises under `namespace`. */
+export function contractDescriptors(
+  namespace: string,
+  tools: readonly ContractDescriptorInput[]
+): ToolDescriptor[] {
+  return tools.map(({ operation, summary, ...rest }) => ({
+    namespace,
+    operation,
+    summary: summary ?? summarize(rest.description),
+    ...rest,
+  }));
+}
+
 /** The standalone descriptor manifest each provider ships. */
 export interface ProviderManifest {
   protocolVersion: 1;

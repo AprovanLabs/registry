@@ -4,7 +4,7 @@
  * Enumerates the contract packages under `packages/contracts/` (by the
  * `utdk.contract` manifest marker), parses each contract's `compat.json`
  * through the shared `@utdk/common/compat` loader, executes each contract's
- * tool-entry factory for operation metadata, and inverts the compat data
+ * tool-descriptor factory for operation metadata, and inverts the compat data
  * into a provider → entries index for provider pages.
  *
  * Same off-disk posture as lib/registry.ts: the site renders what exists in
@@ -18,24 +18,19 @@ import path from "node:path";
 import { loadCompatDocuments } from "@utdk/common/compat";
 import type { CompatDocument, CompatEntry } from "@utdk/common/compat";
 import { getRegistryCatalog } from "./registry";
-import { agentToolEntries } from "@utdk/agent";
-import { eventsToolEntries } from "@utdk/events";
-import { keyvalueToolEntries } from "@utdk/keyvalue";
-import { llmToolEntries } from "@utdk/llm";
-import { sandboxToolEntries } from "@utdk/sandbox";
-import { sqlToolEntries } from "@utdk/sql";
-import { telemetryToolEntries } from "@utdk/telemetry";
-import { vcsToolEntries } from "@utdk/vcs";
-import { vfsToolEntries } from "@utdk/vfs";
+import type { ToolDescriptor } from "@utdk/protocol";
+import { agentToolDescriptors } from "@utdk/agent";
+import { eventsToolDescriptors } from "@utdk/events";
+import { keyvalueToolDescriptors } from "@utdk/keyvalue";
+import { llmToolDescriptors } from "@utdk/llm";
+import { sandboxToolDescriptors } from "@utdk/sandbox";
+import { sqlToolDescriptors } from "@utdk/sql";
+import { telemetryToolDescriptors } from "@utdk/telemetry";
+import { vcsToolDescriptors } from "@utdk/vcs";
+import { vfsToolDescriptors } from "@utdk/vfs";
 // The llm compat list IS the chat-provider registry (compatSource
 // indirection, D5). Snapshot in lib/llm-compat.ts — not the product server.
 import { listLlmProviders } from "./llm-compat";
-
-export type ToolEntry = {
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-};
 
 export type ContractOperation = {
   /** Operation name without the interface prefix (e.g. "query"). */
@@ -59,7 +54,7 @@ export type ContractInfo = {
   label: string;
   description: string | null;
   npmUrl: string;
-  /** Operation surface from the contract's tool-entry factory. */
+  /** Operation surface from the contract's tool-descriptor factory. */
   operations: ContractOperation[];
   /** Compat entries; empty for contracts with no committed implementations. */
   compat: ContractCompatEntry[];
@@ -74,20 +69,20 @@ const contractsRoot = path.join(workspaceRoot, "packages", "contracts");
 const providersRoot = path.join(workspaceRoot, "packages", "utdk");
 
 /**
- * Tool-entry factories, executed at build time with the interface id as the
+ * Tool-descriptor factories, executed at build time with the interface id as the
  * namespace — one source of truth for the operation surface (the same
  * factories provider modules use for their `tools` export).
  */
-const TOOL_ENTRY_FACTORIES: Record<string, () => ToolEntry[]> = {
+const TOOL_DESCRIPTOR_FACTORIES: Record<string, () => ToolDescriptor[]> = {
   sql: () =>
-    sqlToolEntries("sql", {
+    sqlToolDescriptors("sql", {
       placeholder: "backend-specific ($1, ?, :name)",
       params: "positional",
       connectionOptions: [],
     }),
-  llm: () => llmToolEntries("llm"),
+  llm: () => llmToolDescriptors("llm"),
   sandbox: () =>
-    sandboxToolEntries("sandbox", {
+    sandboxToolDescriptors("sandbox", {
       label: "the bound sandbox host",
       capabilities: {
         persist: true,
@@ -98,12 +93,12 @@ const TOOL_ENTRY_FACTORIES: Record<string, () => ToolEntry[]> = {
         watch: true,
       },
     }),
-  vcs: () => vcsToolEntries("vcs"),
-  agent: () => agentToolEntries("agent"),
-  keyvalue: () => keyvalueToolEntries("keyvalue"),
-  events: () => eventsToolEntries("events"),
-  vfs: () => vfsToolEntries("vfs"),
-  telemetry: () => telemetryToolEntries("telemetry"),
+  vcs: () => vcsToolDescriptors("vcs"),
+  agent: () => agentToolDescriptors("agent"),
+  keyvalue: () => keyvalueToolDescriptors("keyvalue"),
+  events: () => eventsToolDescriptors("events"),
+  vfs: () => vfsToolDescriptors("vfs"),
+  telemetry: () => telemetryToolDescriptors("telemetry"),
 };
 
 function findWorkspaceRoot(startDirectory: string): string {
@@ -129,14 +124,12 @@ function providerModuleOnDisk(module: string): boolean {
   return existsSync(path.join(providersRoot, ...module.split("/"), "index.ts"));
 }
 
-function toOperations(entries: ToolEntry[], interfaceId: string): ContractOperation[] {
+function toOperations(entries: ToolDescriptor[]): ContractOperation[] {
   return entries.map((entry) => {
-    const required = (entry.inputSchema as { required?: unknown }).required;
+    const required = entry.inputSchema["required"];
     return {
-      name: entry.name.startsWith(`${interfaceId}.`)
-        ? entry.name.slice(interfaceId.length + 1)
-        : entry.name,
-      description: entry.description,
+      name: entry.operation,
+      description: entry.description ?? entry.summary,
       requiredArgs: Array.isArray(required) ? required.map(String) : [],
     };
   });
@@ -240,7 +233,7 @@ async function buildContracts(): Promise<ContractInfo[]> {
     }));
 
     const packageName = manifest.name ?? `@utdk/${id}`;
-    const factory = TOOL_ENTRY_FACTORIES[id];
+    const factory = TOOL_DESCRIPTOR_FACTORIES[id];
     const label = document?.interface.label ?? toDisplayLabel(id);
 
     contracts.push({
@@ -250,7 +243,7 @@ async function buildContracts(): Promise<ContractInfo[]> {
       label,
       description: document?.interface.description ?? manifest.description ?? null,
       npmUrl: `https://www.npmjs.com/package/${packageName}`,
-      operations: factory ? toOperations(factory(), id) : [],
+      operations: factory ? toOperations(factory()) : [],
       compat,
       compatSource,
       availableCount: compat.filter((entry) => entry.available).length,

@@ -202,7 +202,11 @@ export async function makeDispatchEnv(
 /** A provider module whose calls capture headers/args for assertions. */
 export function fakeProviderModule(factoryName: string) {
   const calls: Array<{ headers: Record<string, string>; baseUrl?: string; args: unknown }> = [];
-  const mod = {
+  const mod: Record<string, unknown> = {
+    tools: [
+      { namespace: "fake", operation: "repos.get", summary: "Get a repository", effect: "observation", inputSchema: { type: "object" } },
+      { namespace: "fake", operation: "query", summary: "Run a query", effect: "action", inputSchema: { type: "object" } },
+    ],
     [factoryName]: async (opts?: { headers?: Record<string, string>; baseUrl?: string }) => ({
       repos: {
         get: async (args: Record<string, unknown>) => {

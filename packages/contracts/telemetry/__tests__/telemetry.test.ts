@@ -5,7 +5,7 @@ import {
   ATTR_TENANT,
   MAX_EXPORT_BYTES,
   TelemetryError,
-  telemetryToolEntries,
+  telemetryToolDescriptors,
   validateExportArgs,
   withAttribution,
   secretFromHeaders,
@@ -368,10 +368,10 @@ describe("secretFromHeaders", () => {
   });
 });
 
-describe("telemetryToolEntries", () => {
+describe("telemetryToolDescriptors", () => {
   it("exposes exactly one export operation naming all three arrays", () => {
-    const entries = telemetryToolEntries("datadog");
-    expect(entries.map((entry) => entry.name)).toEqual(["datadog.export"]);
+    const entries = telemetryToolDescriptors("datadog");
+    expect(entries.map((entry) => `${entry.namespace}.${entry.operation}`)).toEqual(["datadog.export"]);
     expect(entries[0]!.inputSchema).toMatchObject({
       type: "object",
       properties: {

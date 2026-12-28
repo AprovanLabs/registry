@@ -22,7 +22,7 @@
  *     than silently keeping the value forever.
  */
 
-import type { ToolEffect } from "@utdk/protocol";
+import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
 
 /** Serialized value cap: 256 KiB of JSON. */
 export const MAX_VALUE_BYTES = 262_144;
@@ -193,30 +193,23 @@ export function ttlUnsupported(provider: string): KeyValueError {
 }
 
 /**
- * Tool-discovery entries for a key-value provider — the static `tools`
- * export the gateway's `GET /tools` prefers. Four entries.
+ * Tool descriptors for a key-value provider — the static `tools`
+ * export that the gateway's `GET /tools` lists. Four entries.
  */
-export function keyvalueToolEntries(
+export function keyvalueToolDescriptors(
   provider: string,
-): Array<{
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  outputSchema?: unknown;
-  streaming?: boolean;
-  effect: ToolEffect;
-}> {
+): ToolDescriptor[] {
   const key = { type: "string", description: "Key to address (flat string; host scopes tenancy)" };
-  return [
+  return contractDescriptors(provider, [
     {
-      name: `${provider}.get`,
+      operation: "get",
       description:
         "Read one key. Returns { key, value, found, updatedAt?, expiresAt? }; a missing key is found:false, not an error.",
       inputSchema: { type: "object", properties: { key }, required: ["key"] },
       effect: "observation",
     },
     {
-      name: `${provider}.set`,
+      operation: "set",
       description:
         `Write one key. value is any JSON-serializable payload (≤ ${MAX_VALUE_BYTES} bytes serialized); ` +
         "ttl_seconds sets an expiry where the backend supports it (501 otherwise).",
@@ -232,13 +225,13 @@ export function keyvalueToolEntries(
       effect: "action",
     },
     {
-      name: `${provider}.delete`,
+      operation: "delete",
       description: "Delete one key. Idempotent: returns { key, deleted } with deleted:false for an absent key.",
       inputSchema: { type: "object", properties: { key }, required: ["key"] },
       effect: "action",
     },
     {
-      name: `${provider}.list`,
+      operation: "list",
       description:
         `List keys (never values), lexicographic, up to limit (default ${DEFAULT_LIST_LIMIT}, max ${MAX_LIST_LIMIT}), ` +
         "with an opaque cursor for continuation.",
@@ -252,5 +245,5 @@ export function keyvalueToolEntries(
       },
       effect: "observation",
     },
-  ];
+  ]);
 }

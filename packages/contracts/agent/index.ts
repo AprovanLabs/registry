@@ -39,7 +39,11 @@
  * loudly rather than degrading in silence.
  */
 
-import type { ToolEffect } from "@utdk/protocol";
+import {
+  contractDescriptors,
+  type ContractDescriptorInput,
+  type ToolDescriptor,
+} from "@utdk/protocol";
 
 // ---------------------------------------------------------------------------
 // Budgets
@@ -644,8 +648,8 @@ export function isTerminal(status: AgentRunStatus): boolean {
 const RUN_ID = { type: "string", description: "Run id returned by run" } as const;
 
 /**
- * Tool-discovery entries for an agent runtime — the static `tools` export the
- * gateway's `GET /tools` prefers over runtime metadata.
+ * Tool descriptors for an agent runtime — the static `tools` export the
+ * gateway's `GET /tools` lists.
  *
  * Like `@utdk/llm`'s, these are **binding-neutral**: the contract knows the
  * whole surface, so it can describe itself without an implementation being
@@ -657,16 +661,7 @@ const RUN_ID = { type: "string", description: "Run id returned by run" } as cons
  * grants, instruction layers, mounts, entrypoints — belongs to the `agents`
  * core service and is advertised there.
  */
-type AgentToolEntry = {
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  outputSchema?: unknown;
-  streaming?: boolean;
-  effect: ToolEffect;
-};
-
-export function agentToolEntries(
+export function agentToolDescriptors(
   provider: string,
   details: {
     label?: string;
@@ -680,7 +675,7 @@ export function agentToolEntries(
      */
     interfaceNamespace?: boolean;
   } = {},
-): AgentToolEntry[] {
+): ToolDescriptor[] {
   const interfaceNs =
     details.interfaceNamespace === true || provider === "agent" || provider.startsWith("agent:");
   // "on the workspace's bound runtime" reads correctly wherever the binding
@@ -689,9 +684,9 @@ export function agentToolEntries(
   const capabilities = details.capabilities;
   const efforts = capabilities?.effortLevels ?? AGENT_EFFORTS;
 
-  const entries: AgentToolEntry[] = [
+  const tools: ContractDescriptorInput[] = [
     {
-      name: `${provider}.run`,
+      operation: "run",
       description:
         `Start an agent loop on ${label} and return the run: { id, status, output, turns, usage, stopReason }. ` +
         "instructions is the system prompt; input is the task; tools is the list the model may call. " +
@@ -766,14 +761,14 @@ export function agentToolEntries(
       effect: "action",
     },
     {
-      name: `${provider}.get`,
+      operation: "get",
       description:
         `Read one run on ${label}: status, turns so far, usage, and — once it has stopped — its output and stopReason.`,
       inputSchema: { type: "object", properties: { id: RUN_ID }, required: ["id"] },
       effect: "observation",
     },
     {
-      name: `${provider}.cancel`,
+      operation: "cancel",
       description: `Stop a running agent loop on ${label}. Work already committed by its tool calls stands.`,
       inputSchema: { type: "object", properties: { id: RUN_ID }, required: ["id"] },
       effect: "action",
@@ -781,8 +776,8 @@ export function agentToolEntries(
   ];
 
   if (!capabilities || capabilities.toolTransport === "yield") {
-    entries.push({
-      name: `${provider}.submitToolResults`,
+    tools.push({
+      operation: "submitToolResults",
       description:
         `Answer the tool calls a paused run on ${label} is waiting on (status "awaiting_tools") and let it continue.`,
       inputSchema: {
@@ -809,9 +804,9 @@ export function agentToolEntries(
   }
 
   if (capabilities?.filesystem) {
-    entries.push(
+    tools.push(
       {
-        name: `${provider}.readFile`,
+        operation: "readFile",
         description: `Read one file from a run's working directory on ${label}.`,
         inputSchema: {
           type: "object",
@@ -821,7 +816,7 @@ export function agentToolEntries(
         effect: "observation",
       },
       {
-        name: `${provider}.writeFile`,
+        operation: "writeFile",
         description: `Write one file into a run's working directory on ${label} (parents created).`,
         inputSchema: {
           type: "object",
@@ -836,7 +831,7 @@ export function agentToolEntries(
         effect: "action",
       },
       {
-        name: `${provider}.listFiles`,
+        operation: "listFiles",
         description:
           `List files under a path in a run's working directory on ${label}, with content hashes ` +
           "— the manifest the workspace diffs against to find what the agent changed.",
@@ -850,5 +845,5 @@ export function agentToolEntries(
     );
   }
 
-  return entries;
+  return contractDescriptors(provider, tools);
 }

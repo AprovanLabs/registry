@@ -25,6 +25,8 @@
 import {
   NAMESPACES_PATH,
   parseToolCallRequest,
+  parseToolListQuery,
+  ProtocolValidationError,
   SEARCH_PATH,
   SOURCE_HEADER,
   statusForErrorCode,
@@ -34,7 +36,7 @@ import {
   type NamespaceListResponse,
   type ToolCallRequest,
 } from "@utdk/protocol";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { AuthError, type AuthAdapter } from "../auth/types.js";
 import { mintApiKey } from "../auth/adapters.js";
 import { RateLimitExceededError } from "../dispatch/limits.js";
@@ -103,6 +105,9 @@ function errorResponse(c: { json: (body: unknown, status?: number) => Response }
   if (err instanceof ServiceError) {
     return c.json({ error: err.message }, err.status as 400);
   }
+  if (err instanceof ProtocolValidationError) {
+    return c.json({ error: err.message }, err.error.status as 400);
+  }
   return c.json({ error: err instanceof Error ? err.message : String(err) }, 500);
 }
 
@@ -162,11 +167,17 @@ export function buildRouter(deps: HttpDeps): Hono {
   // Tools
   // -------------------------------------------------------------------------
 
-  app.get(TOOLS_PATH, async (c) => {
+  const listTools = async (c: Context<Env>, search: boolean): Promise<Response> => {
     const ctx = c.get("callCtx");
-    const tools = await deps.discovery.discover(ctx);
-    return c.json({ tools, tenant_id: ctx.tenantId });
-  });
+    try {
+      const query = parseToolListQuery(c.req.query());
+      return c.json(await deps.discovery.page(ctx, query, { search }));
+    } catch (err) {
+      return errorResponse(c, err);
+    }
+  };
+
+  app.get(TOOLS_PATH, (c) => listTools(c, false));
 
   app.get(NAMESPACES_PATH, async (c) => {
     const ctx = c.get("callCtx");
@@ -174,26 +185,7 @@ export function buildRouter(deps: HttpDeps): Hono {
     return c.json(body);
   });
 
-  app.get(SEARCH_PATH, async (c) => {
-    const ctx = c.get("callCtx");
-    const query = (c.req.query("q") ?? "").trim().toLowerCase();
-    const tools = await deps.discovery.discover(ctx);
-    const matches = query
-      ? tools.filter((tool) =>
-          [tool.provider, tool.operation, tool.description]
-            .filter(Boolean)
-            .some((value) => String(value).toLowerCase().includes(query)),
-        )
-      : tools;
-    return c.json({
-      tools: matches.map((tool) => ({
-        provider: tool.provider,
-        operation: tool.operation,
-        description: tool.description,
-        inputSchema: tool.inputSchema,
-      })),
-    });
-  });
+  app.get(SEARCH_PATH, (c) => listTools(c, true));
 
   interface EphemeralCredential {
     type: "bearer_token" | "api_key";

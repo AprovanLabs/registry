@@ -18,7 +18,7 @@ import {
   clampOutput,
   hashContent,
   sandboxRelativePath,
-  sandboxToolEntries,
+  sandboxToolDescriptors,
   secretFromHeaders,
   NO_CAPABILITIES,
 } from "../index.js";
@@ -190,13 +190,13 @@ describe("resolveSandboxImage", () => {
 
 describe("tool discovery", () => {
   it("advertises the driver surface and hides what the host cannot do", () => {
-    const withoutPorts = sandboxToolEntries("local", { capabilities: NO_CAPABILITIES });
-    expect(withoutPorts.map((entry) => entry.name)).not.toContain("local.exposePort");
+    const withoutPorts = sandboxToolDescriptors("local", { capabilities: NO_CAPABILITIES });
+    expect(withoutPorts.map((entry) => `${entry.namespace}.${entry.operation}`)).not.toContain("local.exposePort");
 
-    const withPorts = sandboxToolEntries("sprites", {
+    const withPorts = sandboxToolDescriptors("sprites", {
       capabilities: { ...NO_CAPABILITIES, ports: true },
     });
-    expect(withPorts.map((entry) => entry.name)).toContain("sprites.exposePort");
-    expect(withPorts.map((entry) => entry.name)).toContain("sprites.exec");
+    expect(withPorts.map((entry) => `${entry.namespace}.${entry.operation}`)).toContain("sprites.exposePort");
+    expect(withPorts.map((entry) => `${entry.namespace}.${entry.operation}`)).toContain("sprites.exec");
   });
 });

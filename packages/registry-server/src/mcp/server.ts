@@ -1,8 +1,8 @@
 /**
  * MCP surface (tech-plan D10): a thin adapter over the dispatch pipeline.
  *
- * Built per request from @utdk/mcp-core meta-tools (list/search/info/call);
- * the full tool catalog loads once and is cached at module scope. `call_tool`
+ * Built per request from @utdk/mcp-core meta-tools (list/search/info/call)
+ * over the same tenant-scoped descriptors `GET /tools` lists. `call_tool`
  * executes through `dispatch()` — gaining Profiles, grants, limits, audit,
  * and attribution — which closes the old MCP drift (first-credential
  * resolution, no interface routing).
@@ -25,12 +25,11 @@ import {
   handleListTools,
   handleSearchTools,
   handleToolInfo,
-  loadProviders,
-  parseProviderNames,
+  indexTools,
   META_TOOLS,
   type Execute,
-  type ProviderTool,
 } from "@utdk/mcp-core";
+import type { ToolDescriptor } from "@utdk/protocol";
 import { ServiceError } from "../kernel/index.js";
 import { resolveProfile } from "../profiles/resolve.js";
 import type { CallContext, McpExtensions } from "../config/types.js";
@@ -59,48 +58,17 @@ export const REGISTRY_META_TOOLS = META_TOOLS.map((tool) => {
   };
 });
 
-// ---------------------------------------------------------------------------
-// Module-level catalog cache (loaded once at first call)
-// ---------------------------------------------------------------------------
-
-let _catalog: ProviderTool[] | undefined;
-let _catalogLoading: Promise<ProviderTool[]> | undefined;
-
-async function getCatalog(): Promise<ProviderTool[]> {
-  if (_catalog) return _catalog;
-  if (_catalogLoading) return _catalogLoading;
-  _catalogLoading = (async () => {
-    const providerNames = parseProviderNames(process.env["UTDK_PROVIDERS"]);
-    const tools = await loadProviders(providerNames);
-    _catalog = tools;
-    return tools;
-  })();
-  return _catalogLoading;
+/** Where MCP reads the descriptors a caller can use. */
+export interface McpToolSource {
+  discover(ctx: CallContext): Promise<ToolDescriptor[]>;
 }
 
-/** Reset the cached catalog (used in tests). */
-export function resetMcpCatalog(): void {
-  _catalog = undefined;
-  _catalogLoading = undefined;
-}
-
-/** Test seam: pin the catalog without importing utdk provider packages. */
-export function setMcpCatalogForTesting(tools: ProviderTool[]): void {
-  _catalog = tools;
-  _catalogLoading = undefined;
-}
+/** Name lookups reused for as long as discovery hands back the same list. */
+const indexes = new WeakMap<ToolDescriptor[], Map<string, ToolDescriptor>>();
 
 // ---------------------------------------------------------------------------
 // Permission filter
 // ---------------------------------------------------------------------------
-
-/** "github.repos/list" → "repos.list" for the dispatch pipeline. */
-function toolOperation(tool: ProviderTool): string {
-  const rawOp = tool.utcpName.startsWith(`${tool.providerName}.`)
-    ? tool.utcpName.slice(tool.providerName.length + 1)
-    : tool.utcpName;
-  return rawOp.replace(/\//g, ".");
-}
 
 /**
  * Visibility follows dispatchability: a member sees a namespace's tools iff
@@ -109,12 +77,12 @@ function toolOperation(tool: ProviderTool): string {
  * Admins and auth-none see everything.
  */
 async function permittedTools(
-  all: ProviderTool[],
+  all: ToolDescriptor[],
   ctx: CallContext,
   resolveDeps: ResolveDeps,
-): Promise<ProviderTool[]> {
+): Promise<ToolDescriptor[]> {
   if (resolveDeps.authMode === "none" || ctx.role === "admin") return all;
-  const namespaces = [...new Set(all.map((tool) => tool.providerName))];
+  const namespaces = new Set(all.map((tool) => tool.namespace));
   const allowed = new Set<string>();
   for (const namespace of namespaces) {
     try {
@@ -126,7 +94,7 @@ async function permittedTools(
       if (!(err instanceof ServiceError && err.status === 403)) allowed.add(namespace);
     }
   }
-  return all.filter((tool) => allowed.has(tool.providerName));
+  return all.filter((tool) => allowed.has(tool.namespace));
 }
 
 // ---------------------------------------------------------------------------
@@ -136,14 +104,24 @@ async function permittedTools(
 export interface McpDeps {
   dispatcher: Dispatcher;
   resolveDeps: ResolveDeps;
+  /** Defaults to `dispatcher.discovery`. */
+  discovery?: McpToolSource;
   extensions?: McpExtensions;
   serverName?: string;
 }
 
 export async function buildMcpServer(deps: McpDeps, ctx: CallContext): Promise<Server> {
-  const all = await getCatalog();
-  const permitted = await permittedTools(all, ctx, deps.resolveDeps);
-  const permittedMap = new Map<string, ProviderTool>(permitted.map((t) => [t.mcpName, t]));
+  const source = deps.discovery ?? deps.dispatcher.discovery;
+  const loadTools = async () => permittedTools(await source.discover(ctx), ctx, deps.resolveDeps);
+  const loadIndex = async () => {
+    const tools = await loadTools();
+    let index = indexes.get(tools);
+    if (!index) {
+      index = indexTools(tools);
+      indexes.set(tools, index);
+    }
+    return index;
+  };
   const extensions = deps.extensions;
   const extensionTools = extensions?.tools ?? [];
   const extensionToolNames = new Set(extensionTools.map((t) => t.name));
@@ -164,10 +142,9 @@ export async function buildMcpServer(deps: McpDeps, ctx: CallContext): Promise<S
   }));
 
   const makeExecute = (profile?: string): Execute => async (input) => {
-    const provider = input.tool.providerName;
-    const operation = toolOperation(input.tool);
+    const { namespace, operation } = input.tool;
     try {
-      const result = await deps.dispatcher.dispatch(ctx, provider, operation, input.args, {
+      const result = await deps.dispatcher.dispatch(ctx, namespace, operation, input.args, {
         ...(profile !== undefined ? { profile } : {}),
       });
       if (result.kind === "stream") {
@@ -191,12 +168,12 @@ export async function buildMcpServer(deps: McpDeps, ctx: CallContext): Promise<S
     if (extensionToolNames.has(toolName) && extensions?.handleTool) {
       return extensions.handleTool(ctx, toolName, args);
     }
-    if (toolName === "list_tools") return handleListTools(permitted, args);
-    if (toolName === "search_tools") return handleSearchTools(permitted, args);
-    if (toolName === "tool_info") return handleToolInfo(permittedMap, args);
+    if (toolName === "list_tools") return handleListTools(await loadTools(), args);
+    if (toolName === "search_tools") return handleSearchTools(await loadTools(), args);
+    if (toolName === "tool_info") return handleToolInfo(await loadIndex(), args);
     if (toolName === "call_tool") {
       const requestedName = typeof args["tool_name"] === "string" ? args["tool_name"] : "";
-      const tool = permittedMap.get(requestedName);
+      const tool = (await loadIndex()).get(requestedName);
       if (!tool) {
         return {
           isError: true,

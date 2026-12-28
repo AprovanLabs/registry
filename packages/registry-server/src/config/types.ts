@@ -147,6 +147,8 @@ export interface RegistryServer {
    */
   dispatcher: import("../dispatch/index.js").Dispatcher;
   resolveDeps: import("../profiles/resolve.js").ResolveDeps;
+  /** Tenant-scoped tool descriptors, shared by `GET /tools` and MCP. */
+  discovery: import("../http/discovery.js").DiscoveryService;
   close(): Promise<void>;
 }
 

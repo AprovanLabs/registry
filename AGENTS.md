@@ -34,7 +34,7 @@ repeated here.
   `packages/utdk` and `packages/contracts`, so it renders provider docs
   without the server running. In dev it calls `http://localhost:4000`.
 - MCP is served by registry-server at streamable-HTTP `/mcp`, using
-  `@utdk/mcp-core`. Its catalog is loaded from `UTDK_PROVIDERS` (comma list).
+  `@utdk/mcp-core`. It lists the same tools as `GET /tools`.
 
 ### Lint / test caveats (pre-existing — not environment issues)
 - `pnpm lint` runs fine but reports many pre-existing errors (mostly `import/order`)

@@ -10,7 +10,7 @@
 
 import {
   secretFromHeaders,
-  sqlToolEntries,
+  sqlToolDescriptors,
   type SqlClientOptions,
   type SqlQueryArgs,
   type SqlQueryResult,
@@ -46,7 +46,7 @@ const defaultClient = createLazyClient(() => createSnowflakeClient());
 export default defaultClient;
 
 /** Discovery entries for GET /tools. */
-export const tools = sqlToolEntries("snowflake", {
+export const tools = sqlToolDescriptors("snowflake", {
   placeholder: "?",
   params: "positional",
   connectionOptions: ["account", "database", "schema", "warehouse", "role", "token_type"],

@@ -21,7 +21,7 @@
  *     mutually exclusive (400 if both).
  */
 
-import type { ToolEffect } from "@utdk/protocol";
+import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
 
 /** Serialized payload cap: 256 KiB of JSON. */
 export const MAX_PAYLOAD_BYTES = 262_144;
@@ -174,26 +174,19 @@ export function validateListArgs(args: EventsListArgs): void {
 }
 
 /**
- * Tool-discovery entries for an events provider — the static `tools` export
- * the gateway's `GET /tools` prefers. Two entries.
+ * Tool descriptors for an events provider — the static `tools` export
+ * that the gateway's `GET /tools` lists. Two entries.
  */
-export function eventsToolEntries(
+export function eventsToolDescriptors(
   provider: string,
-): Array<{
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  outputSchema?: unknown;
-  streaming?: boolean;
-  effect: ToolEffect;
-}> {
+): ToolDescriptor[] {
   const channel = {
     type: "string",
     description: "Channel name (append-only stream; created implicitly on first emit)",
   };
-  return [
+  return contractDescriptors(provider, [
     {
-      name: `${provider}.emit`,
+      operation: "emit",
       description:
         `Append one event to a channel. payload is any JSON-serializable value (≤ ${MAX_PAYLOAD_BYTES} bytes serialized); ` +
         "returns { id, channel, timestamp } with a provider-assigned, channel-ordered id.",
@@ -209,7 +202,7 @@ export function eventsToolEntries(
       effect: "action",
     },
     {
-      name: `${provider}.list`,
+      operation: "list",
       description:
         "List a channel's events oldest-first. after (exclusive event id) and cursor (opaque page token) are " +
         "mutually exclusive; an unknown channel returns an empty list, not an error.",
@@ -225,5 +218,5 @@ export function eventsToolEntries(
       },
       effect: "observation",
     },
-  ];
+  ]);
 }

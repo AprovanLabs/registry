@@ -19,7 +19,7 @@ website. The product repo consumes these packages from npm.
 | [`packages/contracts`](packages/contracts) | Vendor-neutral contracts for capabilities with several implementations |
 | [`packages/protocol`](packages/protocol) | Dependency-free definitions of the UTDK tool-calling protocol |
 | [`packages/remote`](packages/remote) | Client for calling tools through a gateway |
-| [`packages/mcp-core`](packages/mcp-core) | Tool catalog and meta-tools behind the server's MCP endpoint |
+| [`packages/mcp-core`](packages/mcp-core) | Search and meta-tools behind the server's MCP endpoint |
 | [`packages/bundler`](packages/bundler) | Generates provider clients and docs from API specs |
 | [`packages/utdk-e2e`](packages/utdk-e2e) | Provider integrity checks and live API probes |
 
@@ -64,8 +64,8 @@ curl -X POST http://localhost:4000/tools/github/repos.get \
 ```
 
 The server also exposes `/tools/namespaces`, `/tools/search`, `/profiles`,
-`/api-keys`, `/audit`, and a streamable-HTTP MCP endpoint at `/mcp`. The MCP
-catalog loads the providers listed in `UTDK_PROVIDERS` (comma-separated).
+`/api-keys`, `/audit`, and a streamable-HTTP MCP endpoint at `/mcp`. `GET /tools`
+lists the tools of connected providers, and MCP exposes that same list.
 
 The call format, result envelope, errors, and `tools.<alias>` naming are
 specified in the [UTDK protocol](docs/protocol.md).
@@ -119,7 +119,6 @@ docker run -p 4000:4000 -v registry-data:/data registry:dev
 | `REGISTRY_STORAGE_DRIVER` | `sqlite` | `sqlite`, `libsql`, or `dsql`; `REGISTRY_STORAGE_URL` sets the connection URL |
 | `REGISTRY_DATA_DIR` | see `packages/registry-server/src/config/env.ts` | SQLite data directory (`/data` in the image) |
 | `REGISTRY_OTLP_ENDPOINT` | off | OTLP endpoint for traces |
-| `UTDK_PROVIDERS` | empty | Providers exposed over MCP |
 
 ## Development
 

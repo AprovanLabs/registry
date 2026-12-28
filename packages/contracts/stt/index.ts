@@ -33,7 +33,7 @@
  */
 
 import type { StreamingSessionDriver } from "@utdk/common/streaming";
-import type { StreamingMode, ToolEffect } from "@utdk/protocol";
+import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
 
 /** Default absolute session budget; override via the streaming session manager. */
 export const DEFAULT_SESSION_TIMEOUT_MS = 300_000;
@@ -254,18 +254,9 @@ export function secretFromHeaders(
 // Discovery
 // ---------------------------------------------------------------------------
 
-export type SttToolEntry = {
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  outputSchema?: unknown;
-  streaming?: StreamingMode;
-  effect: ToolEffect;
-};
-
 /**
- * Tool-discovery entries for an stt provider — the static `tools` export the
- * gateway's `GET /tools` prefers over runtime metadata.
+ * Tool descriptors for an stt provider — the static `tools` export the
+ * gateway's `GET /tools` lists.
  *
  * Only `open` is listed: push and close are the session protocol from
  * `@utdk/common/streaming`, not separate discoverable operations. `open`
@@ -275,7 +266,7 @@ export type SttToolEntry = {
  * No entry initiates, configures, or reads from an audio input device —
  * providers never capture.
  */
-export function sttToolEntries(
+export function sttToolDescriptors(
   provider: string,
   details: {
     label?: string;
@@ -283,16 +274,16 @@ export function sttToolEntries(
     /** Describe the generic `stt` namespace rather than one implementation. */
     interfaceNamespace?: boolean;
   } = {},
-): SttToolEntry[] {
+): ToolDescriptor[] {
   const interfaceNs =
     details.interfaceNamespace === true || provider === "stt" || provider.startsWith("stt:");
   const label = details.label ?? (interfaceNs ? "the workspace's bound speech-to-text provider" : provider);
   const capabilities = details.capabilities;
   const encodings = capabilities?.encodings ?? [REQUIRED_ENCODING];
 
-  return [
+  return contractDescriptors(provider, [
     {
-      name: `${provider}.open`,
+      operation: "open",
       description:
         `Open a streaming transcription session on ${label}. ` +
         "Push base64 audio chunks, subscribe to partial/final events, then close for { text, segments, durationMs }. " +
@@ -323,5 +314,5 @@ export function sttToolEntries(
       streaming: "session",
       effect: "action",
     },
-  ];
+  ]);
 }

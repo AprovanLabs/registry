@@ -15,9 +15,7 @@ import {
 // ---------------------------------------------------------------------------
 // resolveProviderPackageDir / resolveProviderGraphqlIndexDir
 //
-// These exercise real, shipped `@utdk/linear` package resolution — the same
-// package @utdk/mcp-core already declares as an optional dependency for
-// `loadProviders` integration tests (loader.test.ts) — rather than a
+// These exercise real resolution of `@utdk/clients/linear` rather than a
 // synthetic fixture, so a break in the resolution contract shows up here.
 // ---------------------------------------------------------------------------
 

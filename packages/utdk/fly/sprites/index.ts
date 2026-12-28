@@ -42,7 +42,7 @@ import {
   execTimeout,
   parseShellManifest,
   sandboxRequest,
-  sandboxToolEntries,
+  sandboxToolDescriptors,
   secretFromHeaders,
   shellManifestCommand,
   shellQuote,
@@ -371,7 +371,7 @@ const defaultClient = createLazyClient(() => createFlySpritesClient());
 export default defaultClient;
 
 /** Discovery entries for GET /tools. */
-export const tools = sandboxToolEntries(PROVIDER, {
+export const tools = sandboxToolDescriptors(PROVIDER, {
   label: "fly.io Sprites",
   capabilities: FLY_SPRITES_CAPABILITIES,
 });

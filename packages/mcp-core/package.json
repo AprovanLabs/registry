@@ -1,8 +1,8 @@
 {
   "name": "@utdk/mcp-core",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Tool catalog and meta-tool handlers for the registry MCP surface",
+  "description": "Search and meta-tool handlers over UTDK tool descriptors for the registry MCP surface",
   "license": "MIT",
   "exports": {
     ".": {
@@ -19,27 +19,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@utcp/http": "^1.1.1",
-    "@utdk/common": "workspace:*"
+    "@utdk/protocol": "workspace:*"
   },
   "optionalDependencies": {
-    "@utdk/airtable": "workspace:*",
-    "@utdk/datadog": "workspace:*",
-    "@utdk/figma": "workspace:*",
-    "@utdk/github": "workspace:*",
-    "@utdk/hubspot": "workspace:*",
-    "@utdk/intercom": "workspace:*",
-    "@utdk/jira": "workspace:*",
-    "@utdk/linear": "workspace:*",
-    "@utdk/notion": "workspace:*",
-    "@utdk/openai": "workspace:*",
-    "@utdk/salesforce": "workspace:*",
-    "@utdk/sendgrid": "workspace:*",
-    "@utdk/slack": "workspace:*",
-    "@utdk/spotify": "workspace:*",
-    "@utdk/stripe": "workspace:*",
-    "@utdk/twilio": "workspace:*",
-    "@utdk/zendesk": "workspace:*",
     "@utdk/clients": "workspace:*"
   },
   "devDependencies": {

@@ -23,7 +23,7 @@ import {
   SttError,
   assertOpenSupported,
   secretFromHeaders,
-  sttToolEntries,
+  sttToolDescriptors,
   type SttCapabilities,
   type SttDriver,
   type SttOpenArgs,
@@ -509,7 +509,7 @@ const defaultClient = createLazyClient(() => createDeepgramClient());
 export default defaultClient;
 
 /** Discovery entries for GET /tools. */
-export const tools = sttToolEntries(PROVIDER, {
+export const tools = sttToolDescriptors(PROVIDER, {
   label: "Deepgram",
   capabilities: DEEPGRAM_CAPABILITIES,
 });

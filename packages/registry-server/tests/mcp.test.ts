@@ -5,13 +5,8 @@
  */
 
 import { afterEach, describe, expect, it } from "vitest";
-import type { ProviderTool } from "@utdk/mcp-core";
-import {
-  buildMcpServer,
-  REGISTRY_META_TOOLS,
-  resetMcpCatalog,
-  setMcpCatalogForTesting,
-} from "../src/mcp/server.js";
+import type { ToolDescriptor } from "@utdk/protocol";
+import { buildMcpServer, REGISTRY_META_TOOLS } from "../src/mcp/server.js";
 import {
   adminCtx,
   ctx,
@@ -25,32 +20,23 @@ let env: DispatchEnv;
 
 afterEach(async () => {
   await env?.close();
-  resetMcpCatalog();
 });
 
 const bearer = (token: string) => ({ type: "bearer_token" as const, token });
 
-const githubTool: ProviderTool = {
-  mcpName: "github__repos_get",
-  utcpName: "github.repos/get",
-  description: "Get a repository",
+const sqlTool: ToolDescriptor = {
+  namespace: "sql",
+  operation: "query",
+  summary: "Run a query",
+  effect: "action",
   inputSchema: { type: "object", properties: {} },
-  providerName: "github",
-  tags: ["repos"],
-  method: "GET",
-  routeTemplate: "/repos/{owner}/{repo}",
-  contentType: "application/json",
-  pathParamKeys: ["owner", "repo"],
-  queryParamKeys: [],
-  auth: undefined,
 };
-
-const sqlTool: ProviderTool = {
-  ...githubTool,
-  mcpName: "sql__query",
-  utcpName: "sql.query",
-  description: "Run a query",
-  providerName: "sql",
+const githubTool: ToolDescriptor = {
+  namespace: "github",
+  operation: "repos.get",
+  summary: "Get a repository",
+  effect: "observation",
+  inputSchema: { type: "object", properties: {} },
 };
 
 /** Drive a Server's request handler directly (no transport round-trip). */
@@ -79,11 +65,16 @@ async function listServerTools(server: Awaited<ReturnType<typeof buildMcpServer>
   }>;
 }
 
-function makeServer(callerCtx: CallContext, extra?: Parameters<typeof buildMcpServer>[0]["extensions"]) {
+function makeServer(
+  callerCtx: CallContext,
+  extra?: Parameters<typeof buildMcpServer>[0]["extensions"],
+  fixed?: ToolDescriptor[],
+) {
   return buildMcpServer(
     {
       dispatcher: env.dispatcher,
       resolveDeps: env.deps,
+      ...(fixed ? { discovery: { discover: async () => fixed } } : {}),
       ...(extra ? { extensions: extra } : {}),
     },
     callerCtx,
@@ -93,7 +84,6 @@ function makeServer(callerCtx: CallContext, extra?: Parameters<typeof buildMcpSe
 describe("mcp surface", () => {
   it("call_tool executes through dispatch — profile resolution, credential, audit, span", async () => {
     env = await makeDispatchEnv();
-    setMcpCatalogForTesting([githubTool]);
     const { mod, calls } = fakeProviderModule("createGithubClient");
     env.executor.setModuleForTesting("@utdk/clients/github", mod);
     // Connecting the credential provisions the granted `default` profile
@@ -102,7 +92,7 @@ describe("mcp surface", () => {
 
     const server = await makeServer(adminCtx({ source: { type: "mcp" } }));
     const result = await callServerTool(server, "call_tool", {
-      tool_name: "github__repos_get",
+      tool_name: "github.repos.get",
       arguments: { owner: "o", repo: "r" },
     });
     expect(result.isError).toBeFalsy();
@@ -118,7 +108,6 @@ describe("mcp surface", () => {
 
   it("an ungranted caller receives the same 403 the HTTP surface returns", async () => {
     env = await makeDispatchEnv();
-    setMcpCatalogForTesting([githubTool]);
     const { mod } = fakeProviderModule("createGithubClient");
     env.executor.setModuleForTesting("@utdk/clients/github", mod);
     // Connecting the credential provisions a `default` profile granted to
@@ -132,7 +121,7 @@ describe("mcp surface", () => {
 
     // ...and a forced call_tool is refused.
     const refused = await callServerTool(memberServer, "call_tool", {
-      tool_name: "github__repos_get",
+      tool_name: "github.repos.get",
       arguments: {},
     });
     expect(refused.isError).toBe(true);
@@ -141,7 +130,6 @@ describe("mcp surface", () => {
 
   it("permission filtering hides namespaces with a credential but no granted profile", async () => {
     env = await makeDispatchEnv();
-    setMcpCatalogForTesting([githubTool, sqlTool]);
     // github: stored default profile, not granted to member.
     await env.profiles.create(adminCtx(), {
       name: "default",
@@ -153,21 +141,21 @@ describe("mcp surface", () => {
       payload: bearer("pg"),
     });
 
-    const memberServer = await makeServer(ctx({ source: { type: "mcp" } }));
+    const fixed = [githubTool, sqlTool];
+    const memberServer = await makeServer(ctx({ source: { type: "mcp" } }), undefined, fixed);
     const listed = await callServerTool(memberServer, "list_tools", {});
     const text = listed.content.map((c) => c.text).join("\n");
-    expect(text).not.toContain("github__repos_get");
-    expect(text).not.toContain("sql__query");
+    expect(text).not.toContain("github.repos.get");
+    expect(text).not.toContain("sql.query");
 
-    const adminServer = await makeServer(adminCtx({ source: { type: "mcp" } }));
+    const adminServer = await makeServer(adminCtx({ source: { type: "mcp" } }), undefined, fixed);
     const adminListed = await callServerTool(adminServer, "list_tools", {});
-    expect(adminListed.content.map((c) => c.text).join("\n")).toContain("github__repos_get");
-    expect(adminListed.content.map((c) => c.text).join("\n")).toContain("sql__query");
+    expect(adminListed.content.map((c) => c.text).join("\n")).toContain("github.repos.get");
+    expect(adminListed.content.map((c) => c.text).join("\n")).toContain("sql.query");
   });
 
   it("host extensions appear alongside meta-tools and dispatch through the hook", async () => {
     env = await makeDispatchEnv();
-    setMcpCatalogForTesting([]);
     const handled: string[] = [];
     const server = await makeServer(adminCtx({ source: { type: "mcp" } }), {
       tools: [{ name: "fs_read", description: "Read a file", inputSchema: { type: "object" } }],
@@ -189,7 +177,6 @@ describe("mcp surface", () => {
 
   it("the standalone surface (no extensions) serves meta-tools only", async () => {
     env = await makeDispatchEnv();
-    setMcpCatalogForTesting([]);
     const server = await makeServer(adminCtx({ source: { type: "mcp" } }));
     const listed = await listServerTools(server);
     expect(listed.tools.map((t) => t.name)).toEqual([
@@ -212,7 +199,6 @@ describe("mcp surface", () => {
 
   it("call_tool forwards profile to dispatch", async () => {
     env = await makeDispatchEnv({ authMode: "none" });
-    setMcpCatalogForTesting([githubTool]);
     const { mod, calls } = fakeProviderModule("createGithubClient");
     env.executor.setModuleForTesting("@utdk/clients/github", mod);
     await env.credentials.create("t1", "user-1", { provider: "github", payload: bearer("gh-default") });
@@ -228,7 +214,7 @@ describe("mcp surface", () => {
 
     const server = await makeServer(adminCtx({ source: { type: "mcp" } }));
     const result = await callServerTool(server, "call_tool", {
-      tool_name: "github__repos_get",
+      tool_name: "github.repos.get",
       profile: "staging",
       arguments: { owner: "o", repo: "r" },
     });

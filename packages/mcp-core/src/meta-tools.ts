@@ -1,97 +1,46 @@
-import { searchTools, groupTools } from "./search.js";
-import type { ProviderTool } from "./loader.js";
+import type { ToolArgs, ToolDescriptor } from "@utdk/protocol";
+import { descriptorName, groupTools, searchTools } from "./search.js";
 
-// ---------------------------------------------------------------------------
-// Result shape (structurally compatible with MCP SDK CallToolResult)
-// ---------------------------------------------------------------------------
-
-/**
- * A text content block. Structurally compatible with the MCP SDK's text
- * `ContentBlock` so handlers can be returned directly from a tools/call
- * handler.
- */
+/** A text content block, structurally compatible with the MCP SDK. */
 export interface TextContent {
   type: "text";
   text: string;
 }
 
 /**
- * Result of a tools/call handler. Structurally compatible with the MCP SDK's
- * `CallToolResult` so values returned from these handlers can be passed
- * straight back to the SDK without an adapter: the registry server returns
- * them directly from its `tools/call` request handler. mcp-core deliberately does
- * not depend on `@modelcontextprotocol/sdk`; the handlers return fresh object
- * literals whose inferred types are assignable to the SDK's `ServerResult`
- * union, and this interface is the documented shape of those literals.
+ * Result of a tools/call handler, structurally compatible with the MCP SDK's
+ * `CallToolResult`. mcp-core does not depend on `@modelcontextprotocol/sdk`;
+ * handlers return fresh object literals so they stay assignable to it.
  */
 export interface CallToolResult {
   content: TextContent[];
   isError?: boolean;
 }
 
-// ---------------------------------------------------------------------------
-// Schema normalization
-// ---------------------------------------------------------------------------
-
-/**
- * Ensure the input schema is a valid MCP tool inputSchema (type: "object").
- */
-export function normalizeInputSchema(schema: Record<string, unknown>): {
-  type: "object";
-  properties?: Record<string, object>;
-  required?: string[];
-} {
-  return {
-    type: "object",
-    ...(schema["properties"]
-      ? { properties: schema["properties"] as Record<string, object> }
-      : {}),
-    ...(schema["required"] ? { required: schema["required"] as string[] } : {}),
-  };
+/** Index descriptors by their `{namespace}.{operation}` name. */
+export function indexTools(tools: readonly ToolDescriptor[]): Map<string, ToolDescriptor> {
+  return new Map(tools.map((tool) => [descriptorName(tool), tool]));
 }
 
-/**
- * Pass through the tool's output JSON Schema for MCP tool_info responses.
- * Preserves the fields @utcp/http extracts from OpenAPI response schemas.
- */
-export function normalizeOutputSchema(schema: Record<string, unknown>): Record<string, unknown> {
-  return {
-    ...(schema["type"] !== undefined ? { type: schema["type"] } : {}),
-    ...(schema["properties"]
-      ? { properties: schema["properties"] as Record<string, object> }
-      : {}),
-    ...(schema["required"] ? { required: schema["required"] as string[] } : {}),
-    ...(schema["items"] !== undefined ? { items: schema["items"] } : {}),
-    ...(schema["description"] !== undefined ? { description: schema["description"] } : {}),
-    ...(schema["title"] !== undefined ? { title: schema["title"] } : {}),
-    ...(schema["enum"] !== undefined ? { enum: schema["enum"] } : {}),
-    ...(schema["format"] !== undefined ? { format: schema["format"] } : {}),
-    ...(schema["minimum"] !== undefined ? { minimum: schema["minimum"] } : {}),
-    ...(schema["maximum"] !== undefined ? { maximum: schema["maximum"] } : {}),
-  };
-}
-
-// ---------------------------------------------------------------------------
-// Meta-tool definitions (served by tools/list)
-// ---------------------------------------------------------------------------
+const PROVIDER_FILTER = {
+  type: "string",
+  description: "Restrict results to this namespace (e.g. 'github' or 'google/drive')",
+};
 
 export const META_TOOLS = [
   {
     name: "list_tools",
     description:
-      "List available tool names without full schemas. Pass an optional provider to filter results, or group_by to organize by category.",
+      "List available tool names without full schemas. Pass an optional provider to filter results, or group_by to organize them.",
     inputSchema: {
       type: "object" as const,
       properties: {
-        provider: {
-          type: "string",
-          description: "Filter results to tools from this provider name (e.g. 'github')",
-        },
+        provider: PROVIDER_FILTER,
         group_by: {
           type: "string",
-          enum: ["provider", "tag"],
+          enum: ["provider", "resource"],
           description:
-            "Group results by 'provider' or by OpenAPI 'tag'. When omitted, returns a flat list of names.",
+            "Group results by 'provider' (namespace) or by 'resource' (e.g. 'github.repos'). When omitted, returns a flat list of names.",
         },
       },
     },
@@ -99,19 +48,16 @@ export const META_TOOLS = [
   {
     name: "search_tools",
     description:
-      "Find tools by keyword. Searches tool names, OpenAPI tags, and descriptions using TF-IDF relevance ranking so the LLM can locate relevant tools without browsing the full catalog.",
+      "Find tools by keyword. Searches tool names, summaries, and descriptions using TF-IDF relevance ranking so the LLM can locate relevant tools without browsing the full catalog.",
     inputSchema: {
       type: "object" as const,
       properties: {
         query: {
           type: "string",
           description:
-            "Natural language or keyword search (all words must appear in name, tags, or description)",
+            "Natural language or keyword search (all words must appear in name, summary, or description)",
         },
-        provider: {
-          type: "string",
-          description: "Restrict search to tools from this provider name (e.g. 'github')",
-        },
+        provider: PROVIDER_FILTER,
         limit: {
           type: "number",
           description: "Maximum number of results to return (default 10)",
@@ -129,7 +75,7 @@ export const META_TOOLS = [
       properties: {
         tool_name: {
           type: "string",
-          description: "The MCP tool name (e.g. 'github__repos_list')",
+          description: "The tool name (e.g. 'github.repos.listForUser')",
         },
       },
       required: ["tool_name"],
@@ -144,7 +90,7 @@ export const META_TOOLS = [
       properties: {
         tool_name: {
           type: "string",
-          description: "The MCP tool name to execute (e.g. 'github__repos_list')",
+          description: "The tool name to execute (e.g. 'github.repos.listForUser')",
         },
         arguments: {
           type: "object",
@@ -156,52 +102,42 @@ export const META_TOOLS = [
   },
 ];
 
-// ---------------------------------------------------------------------------
-// Meta-tool call handlers
-//
-// Each handler returns a fresh object literal (no explicit return annotation)
-// so the inferred type stays assignable to the MCP SDK's `ServerResult`
-// union, which includes an index-signature envelope that named interface types
-// cannot satisfy. `type: "text" as const` keeps the content block's `type`
-// literal so the result is still assignable to {@link CallToolResult}.
-// ---------------------------------------------------------------------------
+const json = (value: unknown) => ({
+  content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }],
+});
 
-export function handleListTools(tools: ProviderTool[], args: Record<string, unknown>) {
-  const providerFilter =
-    typeof args["provider"] === "string" ? args["provider"] : undefined;
-  const groupBy =
-    args["group_by"] === "provider" || args["group_by"] === "tag"
-      ? (args["group_by"] as "provider" | "tag")
-      : undefined;
-  const filtered = providerFilter
-    ? tools.filter((t) => t.providerName === providerFilter)
-    : tools;
-  const result =
-    groupBy === "provider" || groupBy === "tag"
-      ? groupTools(filtered, groupBy)
-      : filtered.map((t) => t.mcpName);
-  return {
-    content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
-  };
+const stringArg = (args: Record<string, unknown>, key: string): string | undefined => {
+  const value = args[key];
+  return typeof value === "string" && value !== "" ? value : undefined;
+};
+
+export function handleListTools(tools: readonly ToolDescriptor[], args: Record<string, unknown>) {
+  const provider = stringArg(args, "provider");
+  const filtered = provider ? tools.filter((tool) => tool.namespace === provider) : tools;
+  const groupBy = args["group_by"];
+  if (groupBy === "provider" || groupBy === "resource") return json(groupTools(filtered, groupBy));
+  return json(filtered.map(descriptorName));
 }
 
-export function handleSearchTools(tools: ProviderTool[], args: Record<string, unknown>) {
-  const query = typeof args["query"] === "string" ? args["query"] : "";
-  const providerFilter =
-    typeof args["provider"] === "string" ? args["provider"] : undefined;
+export function handleSearchTools(tools: readonly ToolDescriptor[], args: Record<string, unknown>) {
+  const query = stringArg(args, "query") ?? "";
   const limit =
     typeof args["limit"] === "number" && args["limit"] > 0 ? Math.floor(args["limit"]) : 10;
-  const results = searchTools(tools, query, providerFilter, limit);
-  return {
-    content: [{ type: "text" as const, text: JSON.stringify(results, null, 2) }],
-  };
+  const results = searchTools(tools, query, stringArg(args, "provider"), limit);
+  return json(
+    results.map((tool) => ({
+      name: descriptorName(tool),
+      summary: tool.summary,
+      effect: tool.effect,
+    }))
+  );
 }
 
 export function handleToolInfo(
-  toolMap: Map<string, ProviderTool>,
-  args: Record<string, unknown>,
+  toolMap: ReadonlyMap<string, ToolDescriptor>,
+  args: Record<string, unknown>
 ) {
-  const requestedName = typeof args["tool_name"] === "string" ? args["tool_name"] : "";
+  const requestedName = stringArg(args, "tool_name") ?? "";
   const tool = toolMap.get(requestedName);
   if (!tool) {
     return {
@@ -209,96 +145,47 @@ export function handleToolInfo(
       content: [{ type: "text" as const, text: `Unknown tool: ${requestedName}` }],
     };
   }
-  return {
-    content: [
-      {
-        type: "text" as const,
-        text: JSON.stringify(
-          {
-            name: tool.mcpName,
-            description: tool.description,
-            provider: tool.providerName,
-            inputSchema: normalizeInputSchema(tool.inputSchema),
-            ...(tool.outputSchema !== undefined
-              ? { outputSchema: normalizeOutputSchema(tool.outputSchema) }
-              : {}),
-          },
-          null,
-          2,
-        ),
-      },
-    ],
-  };
+  return json({ name: requestedName, ...tool });
 }
 
-// ---------------------------------------------------------------------------
-// execute() contract for handleCallTool
-// ---------------------------------------------------------------------------
-
-/**
- * Payload handed to an {@link Execute} callback: the resolved tool plus the
- * arguments extracted from the `call_tool` meta-tool's `arguments` field.
- */
+/** The resolved descriptor plus the arguments from the `call_tool` meta-tool. */
 export interface ExecuteInput {
-  tool: ProviderTool;
-  args: Record<string, unknown>;
+  tool: ToolDescriptor;
+  args: ToolArgs;
 }
 
-/**
- * Transport-agnostic result of executing a tool.
- *
- * - `ok: true` carries the parsed tool output (`data`); mcp-core serializes it
- *   as the `text` content of the {@link CallToolResult}.
- * - `ok: false` carries an `error` message; mcp-core surfaces it as an
- *   `isError` {@link CallToolResult}.
- *
- * The registry server maps dispatch results onto this shape. Errors travel as
- * values so the handler can render them as `isError` results.
- */
+/** Transport-agnostic result of executing a tool. */
 export type ExecuteResult = { ok: true; data: unknown } | { ok: false; error: string };
 
-/**
- * Callback that performs the actual tool execution. Injected into
- * {@link handleCallTool} so the handler stays transport-agnostic.
- */
+/** Performs the actual tool execution. */
 export type Execute = (input: ExecuteInput) => Promise<ExecuteResult>;
 
-/**
- * Handle a `call_tool` meta-tool invocation.
- *
- * `tool` is the *resolved* tool (the caller looks it up in its tool map, which
- * for the gateway is the per-caller filtered catalog); `undefined` produces an
- * "Unknown tool" result. The injected
- * `execute` callback is invoked with `{ tool, args }` (the arguments extracted
- * from `args["arguments"]`) and its {@link ExecuteResult} is wrapped in a
- * {@link CallToolResult}.
- */
+/** Handle a `call_tool` invocation for an already resolved descriptor. */
 export async function handleCallTool(
-  tool: ProviderTool | undefined,
+  tool: ToolDescriptor | undefined,
   args: Record<string, unknown>,
-  execute: Execute,
+  execute: Execute
 ) {
-  const requestedName = typeof args["tool_name"] === "string" ? args["tool_name"] : "";
+  const requestedName = stringArg(args, "tool_name") ?? "";
   if (!tool) {
     return {
       isError: true,
       content: [{ type: "text" as const, text: `Unknown tool: ${requestedName}` }],
     };
   }
-  const toolArgs =
-    typeof args["arguments"] === "object" && args["arguments"] !== null
-      ? (args["arguments"] as Record<string, unknown>)
-      : {};
+  const raw = args["arguments"];
+  const toolArgs = typeof raw === "object" && raw !== null ? (raw as ToolArgs) : {};
   const result = await execute({ tool, args: toolArgs });
   if (!result.ok) {
     return {
       isError: true,
       content: [
-        { type: "text" as const, text: `Error calling ${tool.mcpName}: ${result.error}` },
+        { type: "text" as const, text: `Error calling ${descriptorName(tool)}: ${result.error}` },
       ],
     };
   }
+  // An undefined result (e.g. HTTP 204) still needs a text block.
   const text =
-    typeof result.data === "string" ? result.data : JSON.stringify(result.data, null, 2);
+    typeof result.data === "string" ? result.data : JSON.stringify(result.data ?? null, null, 2);
   return { content: [{ type: "text" as const, text }] };
 }

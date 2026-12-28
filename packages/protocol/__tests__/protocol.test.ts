@@ -9,6 +9,9 @@ import {
   assertUniqueGlobalAliases,
   assertValidProviderName,
   buildProviderAliasMap,
+  contractDescriptors,
+  parseToolListQuery,
+  summarize,
   defineProvider,
   deriveGlobalAlias,
   effectFromHttpMethod,
@@ -184,5 +187,29 @@ describe("errors", () => {
     expect(upstreamToolError(500, "boom")).toMatchObject({ code: "upstream_error", status: 502 });
     expect(isToolErrorResponse({ error: upstreamToolError(429, "slow") })).toBe(true);
     expect(isToolErrorResponse({ error: "x" })).toBe(false);
+  });
+});
+
+describe("contract descriptors and discovery queries", () => {
+  it("derives a one-line summary from the description", () => {
+    expect(summarize("Read one key.  Returns\n{ value }.")).toBe("Read one key.");
+    expect(summarize("Run tools.github")).toBe("Run tools.github");
+    const [tool] = contractDescriptors("kv", [
+      { operation: "get", description: "Read one key. More.", effect: "observation", inputSchema: {} },
+    ]);
+    expect(tool).toMatchObject({ namespace: "kv", operation: "get", summary: "Read one key." });
+    assertToolDescriptor(tool);
+  });
+
+  it("parses discovery queries", () => {
+    expect(parseToolListQuery({ namespace: "github", limit: "20", cursor: "c", q: "repo" })).toEqual({
+      namespace: "github",
+      limit: 20,
+      cursor: "c",
+      q: "repo",
+    });
+    for (const limit of ["0", "1.5", "1001", "x"]) {
+      expect(() => parseToolListQuery({ limit })).toThrow(ProtocolValidationError);
+    }
   });
 });

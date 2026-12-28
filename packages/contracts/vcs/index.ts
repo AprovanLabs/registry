@@ -26,7 +26,7 @@
  * REST API (see `utdk/github/vcs`); nothing gateway-side changes.
  */
 
-import type { ToolEffect } from "@utdk/protocol";
+import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
 
 // ---------------------------------------------------------------------------
 // Budgets
@@ -254,46 +254,39 @@ const REPO_REF_PROPERTIES = {
 const PR_NUMBER = { type: "number", description: "Pull request number" } as const;
 
 /**
- * Tool-discovery entries for a VCS provider — the static `tools` export the
- * gateway's `GET /tools` prefers over runtime metadata.
+ * Tool descriptors for a VCS provider — the static `tools` export the
+ * gateway's `GET /tools` lists.
  *
  * `provider` is the *credential* provider id (`github`), not the module path
  * (`github/vcs`): the gateway derives entries under the concrete provider and
  * re-labels them onto the interface namespace (`github.repos.get` →
  * `vcs.repos.get`), the same way `postgres.query` becomes `sql.query`.
  */
-export function vcsToolEntries(
+export function vcsToolDescriptors(
   provider: string,
-): Array<{
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  outputSchema?: unknown;
-  streaming?: boolean;
-  effect: ToolEffect;
-}> {
+): ToolDescriptor[] {
   const repoArgs = (extra: Record<string, unknown> = {}, required: string[] = []) => ({
     type: "object",
     properties: { ...REPO_REF_PROPERTIES, ...extra },
     required: ["owner", "repo", ...required],
   });
-  return [
+  return contractDescriptors(provider, [
     {
-      name: `${provider}.repos.get`,
+      operation: "repos.get",
       description:
         "Read one repository: { owner, name, fullName, defaultBranch, private, url }.",
       inputSchema: repoArgs(),
       effect: "observation",
     },
     {
-      name: `${provider}.pullRequests.get`,
+      operation: "pullRequests.get",
       description:
         "Read one pull request: { number, title, state (open|closed|merged), author, sourceBranch, targetBranch, draft, url }.",
       inputSchema: repoArgs({ number: PR_NUMBER }, ["number"]),
       effect: "observation",
     },
     {
-      name: `${provider}.pullRequests.list`,
+      operation: "pullRequests.list",
       description: "List pull requests, optionally filtered by state (open|closed|all; default open).",
       inputSchema: repoArgs({
         state: { type: "string", enum: ["open", "closed", "all"], description: "Filter (default open)" },
@@ -301,14 +294,14 @@ export function vcsToolEntries(
       effect: "observation",
     },
     {
-      name: `${provider}.pullRequests.diff`,
+      operation: "pullRequests.diff",
       description:
         `Read one pull request's unified diff as text (cut at ${MAX_DIFF_BYTES} bytes with an explicit marker).`,
       inputSchema: repoArgs({ number: PR_NUMBER }, ["number"]),
       effect: "observation",
     },
     {
-      name: `${provider}.pullRequests.create`,
+      operation: "pullRequests.create",
       description:
         "Open a pull request from an existing branch: { title, sourceBranch (head), targetBranch (base), body?, draft? }. Push the branch first; this only proposes the merge.",
       inputSchema: repoArgs(
@@ -324,7 +317,7 @@ export function vcsToolEntries(
       effect: "action",
     },
     {
-      name: `${provider}.pullRequests.comment`,
+      operation: "pullRequests.comment",
       description: "Post a comment on a pull request's conversation.",
       inputSchema: repoArgs(
         { number: PR_NUMBER, body: { type: "string", description: "Comment body (markdown)" } },
@@ -333,7 +326,7 @@ export function vcsToolEntries(
       effect: "action",
     },
     {
-      name: `${provider}.pullRequests.review`,
+      operation: "pullRequests.review",
       description:
         'Submit a review on a pull request: event "approve" | "request_changes" | "comment", with an optional body.',
       inputSchema: repoArgs(
@@ -351,13 +344,13 @@ export function vcsToolEntries(
       effect: "action",
     },
     {
-      name: `${provider}.branches.get`,
+      operation: "branches.get",
       description: "Read one branch: { name, sha, protected }.",
       inputSchema: repoArgs({ branch: { type: "string", description: "Branch name" } }, ["branch"]),
       effect: "observation",
     },
     {
-      name: `${provider}.files.get`,
+      operation: "files.get",
       description:
         "Read one file's content at an optional ref: { path, content, encoding, size, sha }.",
       inputSchema: repoArgs(
@@ -369,5 +362,5 @@ export function vcsToolEntries(
       ),
       effect: "observation",
     },
-  ];
+  ]);
 }

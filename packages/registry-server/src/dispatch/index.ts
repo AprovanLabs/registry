@@ -18,6 +18,7 @@ import { resolveToInjectable, OAuthExchangeError, type OAuthTokenCache } from ".
 import { assertResourceAccess } from "./call-context.js";
 import { RateLimitExceededError, platformPoolId, type RateLimiter } from "./limits.js";
 import { asStreamBody } from "./stream.js";
+import { DiscoveryService } from "../http/discovery.js";
 import { resolveProfile, type ResolveDeps, type ResolvedProfile } from "../profiles/resolve.js";
 import { ServiceError, type NativeServiceRegistry, type ServiceContext } from "../kernel/index.js";
 import type { CallContext, DispatchResult } from "../config/types.js";
@@ -72,7 +73,23 @@ const isOAuth = (payload: { type: string }): boolean =>
   payload.type === "oauth2_client" || payload.type === "oauth2_authcode";
 
 export class Dispatcher {
+  private discoveryService: DiscoveryService | undefined;
+
   constructor(private readonly deps: DispatcherDeps) {}
+
+  /** Descriptors for the namespaces this dispatcher can run. */
+  get discovery(): DiscoveryService {
+    const { catalog, natives, credentials, executor, resolveDeps } = this.deps;
+    this.discoveryService ??= new DiscoveryService({
+      catalog,
+      natives,
+      credentials,
+      profiles: resolveDeps.profiles,
+      executor,
+      resolveDeps,
+    });
+    return this.discoveryService;
+  }
 
   /**
    * Dispatch one operation. Success returns a DispatchResult; every failure
