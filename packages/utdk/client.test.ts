@@ -1,6 +1,5 @@
-import { OpenApiConverter } from "@utcp/http";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { assembleRequest, createClient, type ToolRuntimeMetadata } from "./client.js";
+import { assembleRequest, createClient, createLazyClient, createProviderModule, type ProviderTransport, type ToolRuntimeMetadata } from "./client.js";
 
 const metadata: ToolRuntimeMetadata = {
   accessPath: ["example", "call"],
@@ -176,13 +175,8 @@ describe("createClient", () => {
         },
       },
     } as const;
-    const manual = new OpenApiConverter(openApiDocument, { callTemplateName: "example" }).convert();
-    const getQueueToolName = manual.tools.find((tool) => tool.tool_call_template?.url === "https://api.example.com/queue")?.name;
-    const inspectToolName = manual.tools.find((tool) => tool.tool_call_template?.url === "https://api.example.com/inspect")?.name;
-
-    if (!getQueueToolName || !inspectToolName) {
-      throw new Error("Expected converted tools for queue and inspect.");
-    }
+    const getQueueToolName = "get-queue";
+    const inspectToolName = "inspect";
 
     const fetchMock = vi
       .fn()
@@ -258,5 +252,121 @@ describe("createClient", () => {
         method: "GET",
       }),
     );
+  });
+});
+
+describe("request encoding", () => {
+  const base: ToolRuntimeMetadata = {
+    accessPath: ["op"],
+    bodyKind: "none",
+    bodyPropertyKeys: [],
+    headerParameterKeys: [],
+    method: "GET",
+    routeTemplate: "/v1/items",
+    pathConflictKeys: [],
+    pathParameterKeys: [],
+    queryConflictKeys: [],
+    queryParameterKeys: [],
+  };
+
+  async function send(meta: Partial<ToolRuntimeMetadata>, args: Record<string, unknown>, transport?: ProviderTransport) {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    const client = await createClient<{ op: (args: Record<string, unknown>) => Promise<unknown> }>({
+      name: "example",
+      transport: transport ?? { baseUrl: "https://api.example.com/v1" },
+      toolMetadata: { op: { ...base, ...meta } },
+    });
+    await client.op(args);
+    const [url, init] = fetchMock.mock.calls[0]!;
+    return { url: decodeURIComponent(url), init, headers: init.headers as Record<string, string> };
+  }
+
+  it("encodes query styles", async () => {
+    const { url } = await send(
+      {
+        queryParameterKeys: ["a", "b", "c", "d"],
+        encodings: {
+          "query:a": { explode: false },
+          "query:b": { style: "pipeDelimited" },
+          "query:c": { style: "deepObject", explode: true },
+        },
+      },
+      { a: [1, 2], b: [3, 4], c: { gte: 5 }, d: [6, 7] },
+    );
+    expect(url).toBe("https://api.example.com/v1/items?a=1,2&b=3|4&c[gte]=5&d=6&d=7");
+  });
+
+  it("form-encodes bodies", async () => {
+    const sent = await send(
+      { method: "POST", bodyKind: "properties", bodyPropertyKeys: ["meta", "ids"], contentType: "application/x-www-form-urlencoded", bodyEncodings: { ids: { style: "deepObject" } } },
+      { meta: { k: "v" }, ids: [1] },
+    );
+    expect(String(sent.init.body)).toBe("meta%5Bk%5D=v&ids%5B0%5D=1");
+    expect(sent.headers["Content-Type"]).toBe("application/x-www-form-urlencoded");
+  });
+
+  it("sends multipart, text, and binary bodies", async () => {
+    const multipart = await send(
+      { method: "POST", bodyKind: "properties", bodyPropertyKeys: ["file", "purpose"], contentType: "multipart/form-data" },
+      { file: new Uint8Array([1, 2]), purpose: "x" },
+    );
+    expect(multipart.init.body).toBeInstanceOf(FormData);
+    expect((multipart.init.body as FormData).get("purpose")).toBe("x");
+    expect(multipart.headers["Content-Type"]).toBeUndefined();
+
+    const text = await send({ method: "POST", bodyKind: "raw", contentType: "text/plain" }, { body: "hi" });
+    expect(text.init.body).toBe("hi");
+    expect(text.headers["Content-Type"]).toBe("text/plain");
+
+    const bytes = new Uint8Array([9]);
+    const binary = await send({ method: "PUT", bodyKind: "raw", contentType: "application/octet-stream" }, { body: bytes });
+    expect(binary.init.body).toBe(bytes);
+  });
+
+  it("reads headers and colliding parameters from the arguments", async () => {
+    const sent = await send(
+      {
+        method: "PUT",
+        routeTemplate: "/v1/items/{id}",
+        pathParameterKeys: ["id"],
+        pathConflictKeys: ["id"],
+        headerParameterKeys: ["X-Trace"],
+        argumentNames: { "path:id": "pathId" },
+        bodyKind: "properties",
+        bodyPropertyKeys: ["id"],
+        contentType: "application/json",
+      },
+      { pathId: "p", id: "b", "X-Trace": "t" },
+      { baseUrl: "https://api.example.com/v1", auth: { kind: "none", fields: [], defaultHeaders: { "X-Version": "2" } } },
+    );
+    expect(sent.url).toBe("https://api.example.com/v1/items/p");
+    expect(sent.init.body).toBe('{"id":"b"}');
+    expect(sent.headers).toMatchObject({ "X-Trace": "t", "X-Version": "2" });
+  });
+
+  it("exposes a provider definition that injects credentials and honours cancellation", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    const transport: ProviderTransport = {
+      baseUrl: "https://{site}.example.com",
+      hostDefaults: { site: "us" },
+      auth: { kind: "api_key", fields: [{ id: "key", label: "Key", in: "query", name: "api_key" }] },
+    };
+    const provider = createProviderModule({
+      name: "example",
+      transport,
+      toolMetadata: { op: { ...base, accessPath: ["items", "list"] } },
+      legacyClient: createLazyClient(() => createClient<{ items: { list: () => Promise<unknown> } }>({ name: "example", transport, toolMetadata: { op: { ...base, accessPath: ["items", "list"] } } })),
+      loadManifest: async () => ({ protocolVersion: 1, namespace: "example", title: "Example", tools: [] }),
+    });
+    const client = await provider.createClient({ credentials: { key: "k" }, hostParams: { site: "eu" } });
+    const controller = new AbortController();
+    await client.call("items.list", {}, { signal: controller.signal });
+    expect(fetchMock.mock.calls[0]![0]).toBe("https://eu.example.com/v1/items?api_key=k");
+    expect(fetchMock.mock.calls[0]![1].signal).toBe(controller.signal);
+    await provider.items.list();
+    expect(fetchMock.mock.calls[1]![0]).toBe("https://us.example.com/v1/items");
+    await expect(client.call("missing", {})).rejects.toThrow(/Unknown operation/);
   });
 });

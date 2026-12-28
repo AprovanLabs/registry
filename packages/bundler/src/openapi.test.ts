@@ -1,36 +1,23 @@
 import { effectFromHttpMethod } from "@utdk/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { toolCallHttpMethod } from "./client-api.js";
+import { fixtureOperation } from "./fixtures/operations.js";
 import {
   applyProviderOpenApiOptions,
-  buildPublicTypeMap,
+  buildPublicTypeMap as compileTypes,
   extractResponse,
   loadOpenApiDocument,
 } from "./openapi.js";
 import type { RegistryProvider } from "./provider.js";
-import type { Tool } from "@utcp/sdk";
 import type { OpenAPIV3 } from "openapi-types";
 
-function createTool(name: string, httpMethod: string, url: string): Tool {
-  return {
-    name,
-    description: name,
-    tags: [],
-    tool_call_template: {
-      call_template_type: "http",
-      http_method: httpMethod,
-      url,
-      content_type: "application/json",
-    },
-    inputs: {
-      type: "object",
-      properties: {},
-    },
-    outputs: {
-      type: "object",
-      properties: {},
-    },
-  } as unknown as Tool;
+type Fixture = { name: string; method: string; url: string };
+
+function createTool(name: string, method: string, url: string): Fixture {
+  return { name, method, url };
+}
+
+function buildPublicTypeMap(document: OpenAPIV3.Document, tools: Fixture[], context?: Parameters<typeof compileTypes>[2]) {
+  return compileTypes(document, tools.map((t) => fixtureOperation(document, t.name, t.method, t.url)), context);
 }
 
 describe("loadOpenApiDocument", () => {
@@ -336,78 +323,10 @@ describe("extractResponse", () => {
   });
 });
 
-describe("toolCallHttpMethod + effectFromHttpMethod (openapi extraction mirror)", () => {
-  it("derives observation for GET tools resolved via OpenAPI", () => {
-    const tool = createTool("example.get", "GET", "https://api.example.com/v1/items");
-    const document = {
-      openapi: "3.0.0",
-      info: { title: "Example", version: "1.0.0" },
-      paths: {
-        "/v1/items": {
-          get: {
-            responses: {
-              "200": {
-                description: "ok",
-                content: {
-                  "application/json": {
-                    schema: { type: "object", properties: { id: { type: "string" } } },
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    } as OpenAPIV3.Document;
-
-    expect(toolCallHttpMethod(tool)).toBe("GET");
-    expect(effectFromHttpMethod(toolCallHttpMethod(tool))).toBe("observation");
-    expect(buildPublicTypeMap(document, [tool]).has(tool.name)).toBe(true);
-  });
-
-  it("derives action for POST tools resolved via OpenAPI", () => {
-    const tool = createTool("example.create", "POST", "https://api.example.com/v1/items");
-    const document = {
-      openapi: "3.0.0",
-      info: { title: "Example", version: "1.0.0" },
-      paths: {
-        "/v1/items": {
-          post: {
-            responses: {
-              "200": {
-                description: "ok",
-                content: {
-                  "application/json": {
-                    schema: { type: "object", properties: { id: { type: "string" } } },
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    } as OpenAPIV3.Document;
-
-    expect(toolCallHttpMethod(tool)).toBe("POST");
-    expect(effectFromHttpMethod(toolCallHttpMethod(tool))).toBe("action");
-    expect(buildPublicTypeMap(document, [tool]).has(tool.name)).toBe(true);
-  });
-
-  it("fails closed to action when http_method is missing", () => {
-    const tool = {
-      name: "example.mystery",
-      description: "mystery",
-      tags: [],
-      tool_call_template: {
-        call_template_type: "http",
-        url: "https://api.example.com/v1/items",
-        content_type: "application/json",
-      },
-      inputs: { type: "object", properties: {} },
-      outputs: { type: "object", properties: {} },
-    } as unknown as Tool;
-
-    expect(toolCallHttpMethod(tool)).toBeUndefined();
-    expect(effectFromHttpMethod(toolCallHttpMethod(tool))).toBe("action");
+describe("effectFromHttpMethod", () => {
+  it("classifies methods and fails closed when missing", () => {
+    expect(effectFromHttpMethod("GET")).toBe("observation");
+    expect(effectFromHttpMethod("POST")).toBe("action");
+    expect(effectFromHttpMethod(undefined)).toBe("action");
   });
 });

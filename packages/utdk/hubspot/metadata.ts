@@ -12,7 +12,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -295,7 +294,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -320,31 +318,6 @@ export const toolMetadata = {
       "properties": "A comma separated list of the properties to be returned in the response. If any of the specified properties are not present on the requested object(s), they will be ignored.",
       "propertiesWithHistory": "A comma separated list of the properties to be returned along with their history of previous values. If any of the specified properties are not present on the requested object(s), they will be ignored."
     }
-  },
-  "delete-/crm/v3/objects/contacts/{contactId}_archive": {
-    "accessPath": [
-      "delete",
-      "crm",
-      "v3",
-      "objects",
-      "contacts",
-      "contactIdArchive"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/crm/v3/objects/contacts/{contactId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "contactId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Archive a contact"
   },
   "patch-/crm/v3/objects/contacts/{contactId}_update": {
     "accessPath": [
@@ -377,5 +350,29 @@ export const toolMetadata = {
     "parameterDescriptions": {
       "idProperty": "The name of a property whose values are unique for this object type"
     }
+  },
+  "delete-/crm/v3/objects/contacts/{contactId}_archive": {
+    "accessPath": [
+      "delete",
+      "crm",
+      "v3",
+      "objects",
+      "contacts",
+      "contactIdArchive"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/crm/v3/objects/contacts/{contactId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "contactId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Archive a contact"
   }
 } satisfies ToolRuntimeMetadataMap;

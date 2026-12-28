@@ -2,7 +2,7 @@ import type { BaseGist, GistComment, GistCommit, GistSimple } from "./schemas.js
 
 export type GistsOperations = {
   /**
-   * List gists for the authenticated user
+   * Lists the authenticated user's gists or if called anonymously, this endpoint returns all public gists:
    * @see https://docs.github.com/rest/gists/gists#list-gists-for-the-authenticated-user
    */
   list: (input: {
@@ -15,7 +15,7 @@ export type GistsOperations = {
   }) => Promise<(BaseGist)[]>;
 
   /**
-   * Create a gist
+   * Allows you to add a new gist with one or more files.  > [!NOTE] > Don't name your files "gistfile" with a numerical suffix. This is the format of the automatic naming scheme that Gist uses internally.
    * @see https://docs.github.com/rest/gists/gists#create-a-gist
    */
   create: (input: {
@@ -27,7 +27,7 @@ export type GistsOperations = {
   }) => Promise<GistSimple>;
 
   /**
-   * List public gists
+   * List public gists sorted by most recently updated to least recently updated.  Note: With [pagination](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api), you can fetch up to 3000 gists. For example, you can fetch 100 pages with 30 gists per page or 30 pages with 100 gists per page.
    * @see https://docs.github.com/rest/gists/gists#list-public-gists
    */
   listPublic: (input: {
@@ -40,7 +40,7 @@ export type GistsOperations = {
   }) => Promise<(BaseGist)[]>;
 
   /**
-   * List starred gists
+   * List the authenticated user's starred gists:
    * @see https://docs.github.com/rest/gists/gists#list-starred-gists
    */
   listStarred: (input: {
@@ -53,7 +53,7 @@ export type GistsOperations = {
   }) => Promise<(BaseGist)[]>;
 
   /**
-   * Get a gist
+   * Gets a specified gist.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown. This is the default if you do not pass any specific media type.
    * @see https://docs.github.com/rest/gists/gists#get-a-gist
    */
   get: (input: {
@@ -62,7 +62,7 @@ export type GistsOperations = {
   }) => Promise<GistSimple>;
 
   /**
-   * Update a gist
+   * Allows you to update a gist's description and to update, delete, or rename gist files. Files from the previous version of the gist that aren't explicitly changed during an edit are unchanged.  At least one of `description` or `files` is required.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown. This is the default if you do not pass any specific media type.
    * @see https://docs.github.com/rest/gists/gists#update-a-gist
    */
   update: (input: {
@@ -84,7 +84,7 @@ export type GistsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List gist comments
+   * Lists the comments on a gist.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown. This is the default if you do not pass any specific media type.
    * @see https://docs.github.com/rest/gists/comments#list-gist-comments
    */
   listComments: (input: {
@@ -97,7 +97,7 @@ export type GistsOperations = {
   }) => Promise<(GistComment)[]>;
 
   /**
-   * Create a gist comment
+   * Creates a comment on a gist.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown. This is the default if you do not pass any specific media type.
    * @see https://docs.github.com/rest/gists/comments#create-a-gist-comment
    */
   createComment: (input: {
@@ -108,7 +108,7 @@ export type GistsOperations = {
   }) => Promise<GistComment>;
 
   /**
-   * Get a gist comment
+   * Gets a comment on a gist.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown. This is the default if you do not pass any specific media type.
    * @see https://docs.github.com/rest/gists/comments#get-a-gist-comment
    */
   getComment: (input: {
@@ -119,7 +119,7 @@ export type GistsOperations = {
   }) => Promise<GistComment>;
 
   /**
-   * Update a gist comment
+   * Updates a comment on a gist.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown. This is the default if you do not pass any specific media type.
    * @see https://docs.github.com/rest/gists/comments#update-a-gist-comment
    */
   updateComment: (input: {
@@ -187,7 +187,7 @@ export type GistsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Star a gist
+   * Note that you'll need to set `Content-Length` to zero when calling out to this endpoint. For more information, see "[HTTP method](https://docs.github.com/rest/guides/getting-started-with-the-rest-api#http-method)."
    * @see https://docs.github.com/rest/gists/gists#star-a-gist
    */
   star: (input: {
@@ -205,7 +205,7 @@ export type GistsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get a gist revision
+   * Gets a specified gist revision.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown. This is the default if you do not pass any specific media type.
    * @see https://docs.github.com/rest/gists/gists#get-a-gist-revision
    */
   getRevision: (input: {
@@ -215,7 +215,7 @@ export type GistsOperations = {
   }) => Promise<GistSimple>;
 
   /**
-   * List gists for a user
+   * Lists public gists for the specified user:
    * @see https://docs.github.com/rest/gists/gists#list-gists-for-a-user
    */
   listForUser: (input: {

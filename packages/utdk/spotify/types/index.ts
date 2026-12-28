@@ -2,7 +2,7 @@ import type { AlbumObject, ArtistObject, AudioAnalysisObject, AudioFeaturesObjec
 
 export type SpotifyClient = {
   /**
-   * Get Album 
+   * Get Spotify catalog information for a single album. 
    */
   getAnAlbum: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the album.  */
@@ -12,7 +12,7 @@ export type SpotifyClient = {
   }) => Promise<AlbumObject>;
 
   /**
-   * Get Several Albums 
+   * Get Spotify catalog information for multiple albums identified by their Spotify IDs. 
    */
   getMultipleAlbums: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for the albums. Maximum: 20 IDs.  */
@@ -22,7 +22,7 @@ export type SpotifyClient = {
   }) => Promise<{ albums: (AlbumObject)[] }>;
 
   /**
-   * Get Album Tracks 
+   * Get Spotify catalog information about an album’s tracks. Optional parameters can be used to limit the number of tracks returned. 
    */
   getAnAlbumsTracks: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the album.  */
@@ -36,7 +36,7 @@ export type SpotifyClient = {
   }) => Promise<PagingSimplifiedTrackObject>;
 
   /**
-   * Get Artist 
+   * Get Spotify catalog information for a single artist identified by their unique Spotify ID. 
    */
   getAnArtist: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the artist.  */
@@ -44,7 +44,7 @@ export type SpotifyClient = {
   }) => Promise<ArtistObject>;
 
   /**
-   * Get Several Artists 
+   * Get Spotify catalog information for several artists based on their Spotify IDs. 
    */
   getMultipleArtists: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for the artists. Maximum: 50 IDs.  */
@@ -52,7 +52,7 @@ export type SpotifyClient = {
   }) => Promise<{ artists: (ArtistObject)[] }>;
 
   /**
-   * Get Artist's Albums 
+   * Get Spotify catalog information about an artist's albums. 
    */
   getAnArtistsAlbums: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the artist.  */
@@ -68,7 +68,7 @@ export type SpotifyClient = {
   }) => Promise<PagingArtistDiscographyAlbumObject>;
 
   /**
-   * Get Artist's Top Tracks 
+   * Get Spotify catalog information about an artist's top tracks by country. 
    */
   getAnArtistsTopTracks: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the artist.  */
@@ -78,7 +78,7 @@ export type SpotifyClient = {
   }) => Promise<{ tracks: (TrackObject)[] }>;
 
   /**
-   * Get Artist's Related Artists 
+   * Get Spotify catalog information about artists similar to a given artist. Similarity is based on analysis of the Spotify community's listening history. 
    */
   getAnArtistsRelatedArtists: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the artist.  */
@@ -86,7 +86,7 @@ export type SpotifyClient = {
   }) => Promise<{ artists: (ArtistObject)[] }>;
 
   /**
-   * Get Show 
+   * Get Spotify catalog information for a single show identified by its unique Spotify ID. 
    */
   getAShow: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) for the show.  */
@@ -96,7 +96,7 @@ export type SpotifyClient = {
   }) => Promise<ShowObject>;
 
   /**
-   * Get Several Shows 
+   * Get Spotify catalog information for several shows based on their Spotify IDs. 
    */
   getMultipleShows: (input: {
     /** An [ISO 3166-1 alpha-2 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2).   If a country code is specified, only content that is available in that market will be returned.<br/>   If a valid user access token is specified in the request header, the country associated with   the user account will take priority over this parameter.<br/>   _**Note**: If neither market or user country are provided, the content is considered unavailable for the client._<br/>   Users can view the country that is associated with their account in the [account settings](https://www.spotify.com/account/overview/).  */
@@ -106,7 +106,7 @@ export type SpotifyClient = {
   }) => Promise<{ shows: (SimplifiedShowObject)[] }>;
 
   /**
-   * Get Show Episodes 
+   * Get Spotify catalog information about an show’s episodes. Optional parameters can be used to limit the number of episodes returned. 
    */
   getAShowsEpisodes: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) for the show.  */
@@ -120,7 +120,7 @@ export type SpotifyClient = {
   }) => Promise<PagingSimplifiedEpisodeObject>;
 
   /**
-   * Get Episode 
+   * Get Spotify catalog information for a single episode identified by its unique Spotify ID. 
    */
   getAnEpisode: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) for the episode. */
@@ -130,7 +130,7 @@ export type SpotifyClient = {
   }) => Promise<EpisodeObject>;
 
   /**
-   * Get Several Episodes 
+   * Get Spotify catalog information for several episodes based on their Spotify IDs. 
    */
   getMultipleEpisodes: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for the episodes. Maximum: 50 IDs.  */
@@ -140,7 +140,7 @@ export type SpotifyClient = {
   }) => Promise<{ episodes: (EpisodeObject)[] }>;
 
   /**
-   * Get an Audiobook 
+   * Get Spotify catalog information for a single audiobook. Audiobooks are only available within the US, UK, Canada, Ireland, New Zealand and Australia markets. 
    */
   getAnAudiobook: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) for the audiobook.  */
@@ -150,7 +150,7 @@ export type SpotifyClient = {
   }) => Promise<AudiobookObject>;
 
   /**
-   * Get Several Audiobooks 
+   * Get Spotify catalog information for several audiobooks identified by their Spotify IDs. Audiobooks are only available within the US, UK, Canada, Ireland, New Zealand and Australia markets. 
    */
   getMultipleAudiobooks: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `ids=18yVqkdbdRvS24c0Ilj2ci,1HGw3J3NxZO1TP1BTtVhpZ`. Maximum: 50 IDs.  */
@@ -160,7 +160,7 @@ export type SpotifyClient = {
   }) => Promise<{ audiobooks: (AudiobookObject)[] }>;
 
   /**
-   * Get Audiobook Chapters 
+   * Get Spotify catalog information about an audiobook's chapters. Audiobooks are only available within the US, UK, Canada, Ireland, New Zealand and Australia markets. 
    */
   getAudiobookChapters: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) for the audiobook.  */
@@ -174,7 +174,7 @@ export type SpotifyClient = {
   }) => Promise<PagingSimplifiedChapterObject>;
 
   /**
-   * Get User's Saved Audiobooks 
+   * Get a list of the audiobooks saved in the current Spotify user's 'Your Music' library. 
    */
   getUsersSavedAudiobooks: (input: {
     /** The maximum number of items to return. Default: 20. Minimum: 1. Maximum: 50.  */
@@ -184,7 +184,7 @@ export type SpotifyClient = {
   }) => Promise<PagingSimplifiedAudiobookObject>;
 
   /**
-   * Save Audiobooks for Current User 
+   * Save one or more audiobooks to the current Spotify user's library.  **Note:** This endpoint is deprecated. Use [Save Items to Library](/documentation/web-api/reference/save-library-items) instead. 
    */
   saveAudiobooksUser: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `ids=18yVqkdbdRvS24c0Ilj2ci,1HGw3J3NxZO1TP1BTtVhpZ`. Maximum: 50 IDs.  */
@@ -192,7 +192,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Remove User's Saved Audiobooks 
+   * Remove one or more audiobooks from the Spotify user's library.  **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead. 
    */
   removeAudiobooksUser: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `ids=18yVqkdbdRvS24c0Ilj2ci,1HGw3J3NxZO1TP1BTtVhpZ`. Maximum: 50 IDs.  */
@@ -200,7 +200,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Check User's Saved Audiobooks 
+   * Check if one or more audiobooks are already saved in the current Spotify user's library.  **Note:** This endpoint is deprecated. Use [Check User's Saved Items](/documentation/web-api/reference/check-library-contains) instead. 
    */
   checkUsersSavedAudiobooks: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `ids=18yVqkdbdRvS24c0Ilj2ci,1HGw3J3NxZO1TP1BTtVhpZ`. Maximum: 50 IDs.  */
@@ -208,7 +208,7 @@ export type SpotifyClient = {
   }) => Promise<(boolean)[]>;
 
   /**
-   * Get a Chapter 
+   * Get Spotify catalog information for a single audiobook chapter. Chapters are only available within the US, UK, Canada, Ireland, New Zealand and Australia markets. 
    */
   getAChapter: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) for the chapter.  */
@@ -218,7 +218,7 @@ export type SpotifyClient = {
   }) => Promise<ChapterObject>;
 
   /**
-   * Get Several Chapters 
+   * Get Spotify catalog information for several audiobook chapters identified by their Spotify IDs. Chapters are only available within the US, UK, Canada, Ireland, New Zealand and Australia markets. 
    */
   getSeveralChapters: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `ids=0IsXVP0JmcB2adSE338GkK,3ZXb8FKZGU0EHALYX6uCzU`. Maximum: 50 IDs.  */
@@ -228,7 +228,7 @@ export type SpotifyClient = {
   }) => Promise<{ chapters: (ChapterObject)[] }>;
 
   /**
-   * Get Track 
+   * Get Spotify catalog information for a single track identified by its unique Spotify ID. 
    */
   getTrack: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) for the track.  */
@@ -238,7 +238,7 @@ export type SpotifyClient = {
   }) => Promise<TrackObject>;
 
   /**
-   * Get Several Tracks 
+   * Get Spotify catalog information for multiple tracks based on their Spotify IDs. 
    */
   getSeveralTracks: (input: {
     /** An [ISO 3166-1 alpha-2 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2).   If a country code is specified, only content that is available in that market will be returned.<br/>   If a valid user access token is specified in the request header, the country associated with   the user account will take priority over this parameter.<br/>   _**Note**: If neither market or user country are provided, the content is considered unavailable for the client._<br/>   Users can view the country that is associated with their account in the [account settings](https://www.spotify.com/account/overview/).  */
@@ -248,7 +248,7 @@ export type SpotifyClient = {
   }) => Promise<{ tracks: (TrackObject)[] }>;
 
   /**
-   * Search for Item 
+   * Get Spotify catalog information about albums, artists, playlists, tracks, shows, episodes or audiobooks that match a keyword string. Audiobooks are only available within the US, UK, Canada, Ireland, New Zealand and Australia markets. 
    */
   search: (input: {
     /** Your search query.  You can narrow down your search using field filters. The available filters are `album`, `artist`, `track`, `year`, `upc`, `tag:hipster`, `tag:new`, `isrc`, and `genre`. Each field filter only applies to certain result types.  The `artist` and `year` filters can be used while searching albums, artists and tracks. You can filter on a single `year` or a range (e.g. 1955-1960).<br /> The `album` filter can be used while searching albums and tracks.<br /> The `genre` filter can be used while searching artists and tracks.<br /> The `isrc` and `track` filters can be used while searching tracks.<br /> The `upc`, `tag:new` and `tag:hipster` filters can only be used while searching albums. The `tag:new` filter will return albums released in the past two weeks and `tag:hipster` can be used to return only albums with the lowest 10% popularity.<br />  */
@@ -266,12 +266,12 @@ export type SpotifyClient = {
   }) => Promise<{ tracks?: PagingTrackObject; artists?: PagingArtistObject; albums?: PagingSimplifiedAlbumObject; playlists?: PagingPlaylistObject; shows?: PagingSimplifiedShowObject; episodes?: PagingSimplifiedEpisodeObject; audiobooks?: PagingSimplifiedAudiobookObject }>;
 
   /**
-   * Get Current User's Profile 
+   * Get detailed profile information about the current user (including the current user's username). 
    */
   getCurrentUsersProfile: () => Promise<PrivateUserObject>;
 
   /**
-   * Get Playlist 
+   * Get a playlist owned by a Spotify user. 
    */
   getPlaylist: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the playlist.  */
@@ -285,7 +285,7 @@ export type SpotifyClient = {
   }) => Promise<PlaylistObject>;
 
   /**
-   * Change Playlist Details 
+   * Change a playlist's name and public/private state. (The user must, of course, own the playlist.) 
    */
   changePlaylistDetails: (input: {
     /** The new name for the playlist, for example `"My New Playlist Title"`  */
@@ -302,7 +302,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Get Playlist Items [DEPRECATED] 
+   * **Deprecated:** Use [Get Playlist Items](/documentation/web-api/reference/get-playlists-items) instead.  Get full details of the items of a playlist owned by a Spotify user. 
    */
   getPlaylistsTracks: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the playlist.  */
@@ -320,7 +320,7 @@ export type SpotifyClient = {
   }) => Promise<PagingPlaylistTrackObject>;
 
   /**
-   * Add Items to Playlist [DEPRECATED] 
+   * **Deprecated:** Use [Add Items to Playlist](/documentation/web-api/reference/add-items-to-playlist) instead.  Add one or more items to a user's playlist. 
    */
   addTracksToPlaylist: (input: {
     /** A JSON array of the [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids) to add. For example: `{"uris": ["spotify:track:4iV5W9uYEdYUVa79Axb7Rh","spotify:track:1301WleyT98MSxVHPZCA6M", "spotify:episode:512ojhOuo1ktJprKbVcKyQ"]}`<br/>A maximum of 100 items can be added in one request. _**Note**: if the `uris` parameter is present in the query string, any URIs listed here in the body will be ignored._  */
@@ -329,11 +329,15 @@ export type SpotifyClient = {
     position?: number;
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the playlist.  */
     playlist_id: string;
+    /** The position to insert the items, a zero-based index. For example, to insert the items in the first position: `position=0`; to insert the items in the third position: `position=2`. If omitted, the items will be appended to the playlist. Items are added in the order they are listed in the query string or request body.  */
+    queryPosition?: number;
+    /** A comma-separated list of [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids) to add, can be track or episode URIs. For example:<br/>`uris=spotify:track:4iV5W9uYEdYUVa79Axb7Rh, spotify:track:1301WleyT98MSxVHPZCA6M, spotify:episode:512ojhOuo1ktJprKbVcKyQ`<br/>A maximum of 100 items can be added in one request. <br/> _**Note**: it is likely that passing a large number of item URIs as a query parameter will exceed the maximum length of the request URI. When adding a large number of items, it is recommended to pass them in the request body, see below._  */
+    queryUris?: string;
     [key: string]: unknown;
   }, options?: { query?: { position?: number; uris?: string } }) => Promise<{ snapshot_id?: string }>;
 
   /**
-   * Update Playlist Items [DEPRECATED] 
+   * **Deprecated:** Use [Update Playlist Items](/documentation/web-api/reference/reorder-or-replace-playlists-items) instead.  Either reorder or replace items in a playlist depending on the request's parameters. To reorder items, include `range_start`, `insert_before`, `range_length` and `snapshot_id` in the request's body. To replace items, include `uris` as either a query parameter or in the request's body. Replacing items in a playlist will overwrite its existing items. This operation can be used for replacing or clearing items in a playlist. <br/> **Note**: Replace and reorder are mutually exclusive operations which share the same endpoint, but have different parameters. These operations can't be applied together in a single request. 
    */
   reorderOrReplacePlaylistsTracks: (input: {
     uris?: (string)[];
@@ -347,11 +351,13 @@ export type SpotifyClient = {
     snapshot_id?: string;
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the playlist.  */
     playlist_id: string;
+    /** A comma-separated list of [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids) to set, can be track or episode URIs. For example: `uris=spotify:track:4iV5W9uYEdYUVa79Axb7Rh,spotify:track:1301WleyT98MSxVHPZCA6M,spotify:episode:512ojhOuo1ktJprKbVcKyQ`<br/>A maximum of 100 items can be set in one request.  */
+    queryUris?: string;
     [key: string]: unknown;
   }, options?: { query?: { uris?: string } }) => Promise<{ snapshot_id?: string }>;
 
   /**
-   * Remove Playlist Items [DEPRECATED] 
+   * **Deprecated:** Use [Remove Playlist Items](/documentation/web-api/reference/remove-items-playlist) instead.  Remove one or more items from a user's playlist. 
    */
   removeTracksPlaylist: (input: {
     /** An array of objects containing [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids) of the tracks or episodes to remove. For example: `{ "tracks": [{ "uri": "spotify:track:4iV5W9uYEdYUVa79Axb7Rh" },{ "uri": "spotify:track:1301WleyT98MSxVHPZCA6M" }] }`. A maximum of 100 objects can be sent at once.  */
@@ -363,7 +369,7 @@ export type SpotifyClient = {
   }) => Promise<{ snapshot_id?: string }>;
 
   /**
-   * Get Playlist Items 
+   * Get full details of the items of a playlist owned by a Spotify user.  **Note**: This endpoint is only accessible for playlists owned by the current user or playlists the user is a collaborator of. A `403 Forbidden` status code will be returned if the user is neither the owner nor a collaborator of the playlist. 
    */
   getPlaylistsItems: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the playlist.  */
@@ -381,7 +387,7 @@ export type SpotifyClient = {
   }) => Promise<PagingPlaylistTrackObject>;
 
   /**
-   * Add Items to Playlist 
+   * Add one or more items to a user's playlist. 
    */
   addItemsToPlaylist: (input: {
     /** A JSON array of the [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids) to add. For example: `{"uris": ["spotify:track:4iV5W9uYEdYUVa79Axb7Rh","spotify:track:1301WleyT98MSxVHPZCA6M", "spotify:episode:512ojhOuo1ktJprKbVcKyQ"]}`<br/>A maximum of 100 items can be added in one request. _**Note**: if the `uris` parameter is present in the query string, any URIs listed here in the body will be ignored._  */
@@ -390,11 +396,15 @@ export type SpotifyClient = {
     position?: number;
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the playlist.  */
     playlist_id: string;
+    /** The position to insert the items, a zero-based index. For example, to insert the items in the first position: `position=0`; to insert the items in the third position: `position=2`. If omitted, the items will be appended to the playlist. Items are added in the order they are listed in the query string or request body.  */
+    queryPosition?: number;
+    /** A comma-separated list of [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids) to add, can be track or episode URIs. For example:<br/>`uris=spotify:track:4iV5W9uYEdYUVa79Axb7Rh, spotify:track:1301WleyT98MSxVHPZCA6M, spotify:episode:512ojhOuo1ktJprKbVcKyQ`<br/>A maximum of 100 items can be added in one request. <br/> _**Note**: it is likely that passing a large number of item URIs as a query parameter will exceed the maximum length of the request URI. When adding a large number of items, it is recommended to pass them in the request body, see below._  */
+    queryUris?: string;
     [key: string]: unknown;
   }, options?: { query?: { position?: number; uris?: string } }) => Promise<{ snapshot_id?: string }>;
 
   /**
-   * Update Playlist Items 
+   * Either reorder or replace items in a playlist depending on the request's parameters. To reorder items, include `range_start`, `insert_before`, `range_length` and `snapshot_id` in the request's body. To replace items, include `uris` as either a query parameter or in the request's body. Replacing items in a playlist will overwrite its existing items. This operation can be used for replacing or clearing items in a playlist. <br/> **Note**: Replace and reorder are mutually exclusive operations which share the same endpoint, but have different parameters. These operations can't be applied together in a single request. 
    */
   reorderOrReplacePlaylistsItems: (input: {
     uris?: (string)[];
@@ -408,11 +418,13 @@ export type SpotifyClient = {
     snapshot_id?: string;
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the playlist.  */
     playlist_id: string;
+    /** A comma-separated list of [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids) to set, can be track or episode URIs. For example: `uris=spotify:track:4iV5W9uYEdYUVa79Axb7Rh,spotify:track:1301WleyT98MSxVHPZCA6M,spotify:episode:512ojhOuo1ktJprKbVcKyQ`<br/>A maximum of 100 items can be set in one request.  */
+    queryUris?: string;
     [key: string]: unknown;
   }, options?: { query?: { uris?: string } }) => Promise<{ snapshot_id?: string }>;
 
   /**
-   * Remove Playlist Items 
+   * Remove one or more items from a user's playlist. 
    */
   removeItemsPlaylist: (input: {
     /** An array of objects containing [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids) of the tracks or episodes to remove. For example: `{ "items": [{ "uri": "spotify:track:4iV5W9uYEdYUVa79Axb7Rh" },{ "uri": "spotify:track:1301WleyT98MSxVHPZCA6M" }] }`. A maximum of 100 objects can be sent at once.  */
@@ -424,7 +436,7 @@ export type SpotifyClient = {
   }) => Promise<{ snapshot_id?: string }>;
 
   /**
-   * Get Current User's Playlists 
+   * Get a list of the playlists owned or followed by the current Spotify user. 
    */
   getAListOfCurrentUsersPlaylists: (input: {
     /** The maximum number of items to return. Default: 20. Minimum: 1. Maximum: 50.  */
@@ -434,7 +446,7 @@ export type SpotifyClient = {
   }) => Promise<PagingPlaylistObject>;
 
   /**
-   * Create Playlist 
+   * Create a playlist for the current Spotify user. (The playlist will be empty until you [add tracks](/documentation/web-api/reference/add-tracks-to-playlist).) Each user is generally limited to a maximum of 11000 playlists. 
    */
   createPlaylist: (input: {
     /** The name for the new playlist, for example `"Your Coolest Playlist"`. This name does not need to be unique; a user may have several playlists with the same name.  */
@@ -449,7 +461,7 @@ export type SpotifyClient = {
   }) => Promise<PlaylistObject>;
 
   /**
-   * Save Items to Library 
+   * Add one or more items to the current user's library. Accepts Spotify URIs for tracks, albums, episodes, shows, audiobooks, users, and playlists. 
    */
   saveLibraryItems: (input: {
     /** A comma-separated list of [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids). Maximum: 40 URIs.  Supported URI types: - `spotify:track:{id}` - `spotify:album:{id}` - `spotify:episode:{id}` - `spotify:show:{id}` - `spotify:audiobook:{id}` - `spotify:user:{id}` - `spotify:playlist:{id}`  */
@@ -457,7 +469,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Remove Items from Library 
+   * Remove one or more items from the current user's library. Accepts Spotify URIs for tracks, albums, episodes, shows, audiobooks, users, and playlists. 
    */
   removeLibraryItems: (input: {
     /** A comma-separated list of [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids). Maximum: 40 URIs.  Supported URI types: - `spotify:track:{id}` - `spotify:album:{id}` - `spotify:episode:{id}` - `spotify:show:{id}` - `spotify:audiobook:{id}` - `spotify:user:{id}` - `spotify:playlist:{id}`  */
@@ -465,7 +477,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Check User's Saved Items 
+   * Check if one or more items are already saved in the current user's library. Accepts Spotify URIs for tracks, albums, episodes, shows, audiobooks, artists, users, and playlists. 
    */
   checkLibraryContains: (input: {
     /** A comma-separated list of [Spotify URIs](/documentation/web-api/concepts/spotify-uris-ids). Maximum: 40 URIs.  Supported URI types: - `spotify:track:{id}` - `spotify:album:{id}` - `spotify:episode:{id}` - `spotify:show:{id}` - `spotify:audiobook:{id}` - `spotify:artist:{id}` - `spotify:user:{id}` - `spotify:playlist:{id}`  */
@@ -473,7 +485,7 @@ export type SpotifyClient = {
   }) => Promise<(boolean)[]>;
 
   /**
-   * Get User's Saved Albums 
+   * Get a list of the albums saved in the current Spotify user's 'Your Music' library. 
    */
   getUsersSavedAlbums: (input: {
     /** The maximum number of items to return. Default: 20. Minimum: 1. Maximum: 50.  */
@@ -485,25 +497,29 @@ export type SpotifyClient = {
   }) => Promise<PagingSavedAlbumObject>;
 
   /**
-   * Save Albums for Current User 
+   * Save one or more albums to the current user's 'Your Music' library.  **Note:** This endpoint is deprecated. Use [Save Items to Library](/documentation/web-api/reference/save-library-items) instead. 
    */
   saveAlbumsUser: (input: {
     /** A JSON array of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `["4iV5W9uYEdYUVa79Axb7Rh", "1301WleyT98MSxVHPZCA6M"]`<br/>A maximum of 50 items can be specified in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed here in the body will be ignored._  */
     ids?: (string)[];
+    /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for the albums. Maximum: 20 IDs.  */
+    queryIds: string;
     [key: string]: unknown;
-  }, options: { query: { ids: string } }) => Promise<undefined>;
+  }, options?: { query: { ids: string } }) => Promise<undefined>;
 
   /**
-   * Remove Users' Saved Albums 
+   * Remove one or more albums from the current user's 'Your Music' library.  **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead. 
    */
   removeAlbumsUser: (input: {
     /** A JSON array of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `["4iV5W9uYEdYUVa79Axb7Rh", "1301WleyT98MSxVHPZCA6M"]`<br/>A maximum of 50 items can be specified in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed here in the body will be ignored._  */
     ids?: (string)[];
+    /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for the albums. Maximum: 20 IDs.  */
+    queryIds: string;
     [key: string]: unknown;
-  }, options: { query: { ids: string } }) => Promise<undefined>;
+  }, options?: { query: { ids: string } }) => Promise<undefined>;
 
   /**
-   * Check User's Saved Albums 
+   * Check if one or more albums is already saved in the current Spotify user's 'Your Music' library.  **Note:** This endpoint is deprecated. Use [Check User's Saved Items](/documentation/web-api/reference/check-library-contains) instead. 
    */
   checkUsersSavedAlbums: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for the albums. Maximum: 20 IDs.  */
@@ -511,7 +527,7 @@ export type SpotifyClient = {
   }) => Promise<(boolean)[]>;
 
   /**
-   * Get User's Saved Tracks 
+   * Get a list of the songs saved in the current Spotify user's 'Your Music' library. 
    */
   getUsersSavedTracks: (input: {
     /** An [ISO 3166-1 alpha-2 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2).   If a country code is specified, only content that is available in that market will be returned.<br/>   If a valid user access token is specified in the request header, the country associated with   the user account will take priority over this parameter.<br/>   _**Note**: If neither market or user country are provided, the content is considered unavailable for the client._<br/>   Users can view the country that is associated with their account in the [account settings](https://www.spotify.com/account/overview/).  */
@@ -523,7 +539,7 @@ export type SpotifyClient = {
   }) => Promise<PagingSavedTrackObject>;
 
   /**
-   * Save Tracks for Current User 
+   * Save one or more tracks to the current user's 'Your Music' library.  **Note:** This endpoint is deprecated. Use [Save Items to Library](/documentation/web-api/reference/save-library-items) instead. 
    */
   saveTracksUser: (input: {
     /** A JSON array of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `["4iV5W9uYEdYUVa79Axb7Rh", "1301WleyT98MSxVHPZCA6M"]`<br/>A maximum of 50 items can be specified in one request. _**Note**: if the `timestamped_ids` is present in the body, any IDs listed in the query parameters (deprecated) or the `ids` field in the body will be ignored._  */
@@ -534,16 +550,18 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Remove User's Saved Tracks 
+   * Remove one or more tracks from the current user's 'Your Music' library.  **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead. 
    */
   removeTracksUser: (input: {
     /** A JSON array of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `["4iV5W9uYEdYUVa79Axb7Rh", "1301WleyT98MSxVHPZCA6M"]`<br/>A maximum of 50 items can be specified in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed here in the body will be ignored._  */
     ids?: (string)[];
+    /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `ids=4iV5W9uYEdYUVa79Axb7Rh,1301WleyT98MSxVHPZCA6M`. Maximum: 50 IDs.  */
+    queryIds: string;
     [key: string]: unknown;
-  }, options: { query: { ids: string } }) => Promise<undefined>;
+  }, options?: { query: { ids: string } }) => Promise<undefined>;
 
   /**
-   * Check User's Saved Tracks 
+   * Check if one or more tracks is already saved in the current Spotify user's 'Your Music' library.  **Note:** This endpoint is deprecated. Use [Check User's Saved Items](/documentation/web-api/reference/check-library-contains) instead. 
    */
   checkUsersSavedTracks: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `ids=4iV5W9uYEdYUVa79Axb7Rh,1301WleyT98MSxVHPZCA6M`. Maximum: 50 IDs.  */
@@ -551,7 +569,7 @@ export type SpotifyClient = {
   }) => Promise<(boolean)[]>;
 
   /**
-   * Get User's Saved Episodes 
+   * Get a list of the episodes saved in the current Spotify user's library. 
    */
   getUsersSavedEpisodes: (input: {
     /** An [ISO 3166-1 alpha-2 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2).   If a country code is specified, only content that is available in that market will be returned.<br/>   If a valid user access token is specified in the request header, the country associated with   the user account will take priority over this parameter.<br/>   _**Note**: If neither market or user country are provided, the content is considered unavailable for the client._<br/>   Users can view the country that is associated with their account in the [account settings](https://www.spotify.com/account/overview/).  */
@@ -563,25 +581,29 @@ export type SpotifyClient = {
   }) => Promise<PagingSavedEpisodeObject>;
 
   /**
-   * Save Episodes for Current User 
+   * Save one or more episodes to the current user's library.  **Note:** This endpoint is deprecated. Use [Save Items to Library](/documentation/web-api/reference/save-library-items) instead. 
    */
   saveEpisodesUser: (input: {
     /** A JSON array of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). <br/>A maximum of 50 items can be specified in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed here in the body will be ignored._  */
     ids?: (string)[];
+    /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). Maximum: 50 IDs.  */
+    queryIds: string;
     [key: string]: unknown;
-  }, options: { query: { ids: string } }) => Promise<undefined>;
+  }, options?: { query: { ids: string } }) => Promise<undefined>;
 
   /**
-   * Remove User's Saved Episodes 
+   * Remove one or more episodes from the current user's library.  **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead. 
    */
   removeEpisodesUser: (input: {
     /** A JSON array of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). <br/>A maximum of 50 items can be specified in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed here in the body will be ignored._  */
     ids?: (string)[];
+    /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `ids=4iV5W9uYEdYUVa79Axb7Rh,1301WleyT98MSxVHPZCA6M`. Maximum: 50 IDs.  */
+    queryIds: string;
     [key: string]: unknown;
-  }, options: { query: { ids: string } }) => Promise<undefined>;
+  }, options?: { query: { ids: string } }) => Promise<undefined>;
 
   /**
-   * Check User's Saved Episodes 
+   * Check if one or more episodes is already saved in the current Spotify user's 'Your Episodes' library.  **Note:** This endpoint is deprecated. Use [Check User's Saved Items](/documentation/web-api/reference/check-library-contains) instead. 
    */
   checkUsersSavedEpisodes: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for the episodes. Maximum: 50 IDs.  */
@@ -589,7 +611,7 @@ export type SpotifyClient = {
   }) => Promise<(boolean)[]>;
 
   /**
-   * Get User's Saved Shows 
+   * Get a list of shows saved in the current Spotify user's library. Optional parameters can be used to limit the number of shows returned. 
    */
   getUsersSavedShows: (input: {
     /** The maximum number of items to return. Default: 20. Minimum: 1. Maximum: 50.  */
@@ -599,7 +621,7 @@ export type SpotifyClient = {
   }) => Promise<PagingSavedShowObject>;
 
   /**
-   * Save Shows for Current User 
+   * Save one or more shows to current Spotify user's library.  **Note:** This endpoint is deprecated. Use [Save Items to Library](/documentation/web-api/reference/save-library-items) instead. 
    */
   saveShowsUser: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for the shows. Maximum: 50 IDs.  */
@@ -607,7 +629,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Remove User's Saved Shows 
+   * Delete one or more shows from current Spotify user's library.  **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead. 
    */
   removeShowsUser: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for the shows. Maximum: 50 IDs.  */
@@ -617,7 +639,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Check User's Saved Shows 
+   * Check if one or more shows is already saved in the current Spotify user's library.  **Note:** This endpoint is deprecated. Use [Check User's Saved Items](/documentation/web-api/reference/check-library-contains) instead. 
    */
   checkUsersSavedShows: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for the shows. Maximum: 50 IDs.  */
@@ -625,7 +647,7 @@ export type SpotifyClient = {
   }) => Promise<(boolean)[]>;
 
   /**
-   * Get User's Top Items 
+   * Get the current user's top artists or tracks based on calculated affinity. 
    */
   getUsersTopArtistsAndTracks: (input: {
     /** The type of entity to return. Valid values: `artists` or `tracks`  */
@@ -639,7 +661,7 @@ export type SpotifyClient = {
   }) => Promise<PagingObject & { items?: (ArtistObject | TrackObject)[] }>;
 
   /**
-   * Get User's Profile 
+   * Get public profile information about a Spotify user. 
    */
   getUsersProfile: (input: {
     /** The user's [Spotify user ID](/documentation/web-api/concepts/spotify-uris-ids).  */
@@ -647,7 +669,7 @@ export type SpotifyClient = {
   }) => Promise<PublicUserObject>;
 
   /**
-   * Get User's Playlists 
+   * Get a list of the playlists owned or followed by a Spotify user. 
    */
   getListUsersPlaylists: (input: {
     /** The user's [Spotify user ID](/documentation/web-api/concepts/spotify-uris-ids).  */
@@ -659,7 +681,7 @@ export type SpotifyClient = {
   }) => Promise<PagingPlaylistObject>;
 
   /**
-   * Create Playlist for user 
+   * **Deprecated**: Use [Create Playlist](/documentation/web-api/reference/create-playlist) instead.  Create a playlist for a Spotify user. (The playlist will be empty until you [add tracks](/documentation/web-api/reference/add-tracks-to-playlist).) Each user is generally limited to a maximum of 11000 playlists. 
    */
   createPlaylistForUser: (input: {
     /** The name for the new playlist, for example `"Your Coolest Playlist"`. This name does not need to be unique; a user may have several playlists with the same name.  */
@@ -676,7 +698,7 @@ export type SpotifyClient = {
   }) => Promise<PlaylistObject>;
 
   /**
-   * Follow Playlist 
+   * Add the current user as a follower of a playlist.  **Note:** This endpoint is deprecated. Use [Save Items to Library](/documentation/web-api/reference/save-library-items) instead. 
    */
   followPlaylist: (input: {
     /** Defaults to `true`. If `true` the playlist will be included in user's public playlists (added to profile), if `false` it will remain private. For more about public/private status, see [Working with Playlists](/documentation/web-api/concepts/playlists)  */
@@ -687,7 +709,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Unfollow Playlist 
+   * Remove the current user as a follower of a playlist.  **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead. 
    */
   unfollowPlaylist: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the playlist.  */
@@ -695,7 +717,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Get Featured Playlists 
+   * Get a list of Spotify featured playlists (shown, for example, on a Spotify player's 'Browse' tab). 
    */
   getFeaturedPlaylists: (input: {
     /** The desired language, consisting of an [ISO 639-1](http://en.wikipedia.org/wiki/ISO_639-1) language code and an [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2), joined by an underscore. For example: `es_MX`, meaning &quot;Spanish (Mexico)&quot;. Provide this parameter if you want the category strings returned in a particular language.<br/> _**Note**: if `locale` is not supplied, or if the specified language is not available, the category strings returned will be in the Spotify default language (American English)._  */
@@ -707,7 +729,7 @@ export type SpotifyClient = {
   }) => Promise<PagingFeaturedPlaylistObject>;
 
   /**
-   * Get Several Browse Categories 
+   * Get a list of categories used to tag items in Spotify (on, for example, the Spotify player’s “Browse” tab). 
    */
   getCategories: (input: {
     /** The desired language, consisting of an [ISO 639-1](http://en.wikipedia.org/wiki/ISO_639-1) language code and an [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2), joined by an underscore. For example: `es_MX`, meaning &quot;Spanish (Mexico)&quot;. Provide this parameter if you want the category strings returned in a particular language.<br/> _**Note**: if `locale` is not supplied, or if the specified language is not available, the category strings returned will be in the Spotify default language (American English)._  */
@@ -719,7 +741,7 @@ export type SpotifyClient = {
   }) => Promise<{ categories: PagingObject & { items?: (CategoryObject)[] } }>;
 
   /**
-   * Get Single Browse Category 
+   * Get a single category used to tag items in Spotify (on, for example, the Spotify player’s “Browse” tab). 
    */
   getACategory: (input: {
     /** The [Spotify category ID](/documentation/web-api/concepts/spotify-uris-ids) for the category.  */
@@ -729,7 +751,7 @@ export type SpotifyClient = {
   }) => Promise<CategoryObject>;
 
   /**
-   * Get Category's Playlists 
+   * Get a list of Spotify playlists tagged with a particular category. 
    */
   getACategoriesPlaylists: (input: {
     /** The [Spotify category ID](/documentation/web-api/concepts/spotify-uris-ids) for the category.  */
@@ -741,7 +763,7 @@ export type SpotifyClient = {
   }) => Promise<PagingFeaturedPlaylistObject>;
 
   /**
-   * Get Playlist Cover Image 
+   * Get the current image associated with a specific playlist. 
    */
   getPlaylistCover: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the playlist.  */
@@ -749,7 +771,7 @@ export type SpotifyClient = {
   }) => Promise<(ImageObject)[]>;
 
   /**
-   * Add Custom Playlist Cover Image 
+   * Replace the image used to represent a specific playlist. 
    */
   uploadCustomPlaylistCover: (input: {
     /** Base64 encoded JPEG image data, maximum payload size is 256 KB. */
@@ -759,7 +781,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Get New Releases 
+   * Get a list of new album releases featured in Spotify (shown, for example, on a Spotify player’s “Browse” tab). 
    */
   getNewReleases: (input: {
     /** The maximum number of items to return. Default: 20. Minimum: 1. Maximum: 50.  */
@@ -769,7 +791,7 @@ export type SpotifyClient = {
   }) => Promise<{ albums: PagingSimplifiedAlbumObject }>;
 
   /**
-   * Get Followed Artists 
+   * Get the current user's followed artists. 
    */
   getFollowed: (input: {
     /** The ID type: currently only `artist` is supported.  */
@@ -781,29 +803,33 @@ export type SpotifyClient = {
   }) => Promise<{ artists: CursorPagingSimplifiedArtistObject }>;
 
   /**
-   * Follow Artists or Users 
+   * Add the current user as a follower of one or more artists or other Spotify users.  **Note:** This endpoint is deprecated. Use [Save Items to Library](/documentation/web-api/reference/save-library-items) instead. 
    */
   followArtistsUsers: (input: {
     /** A JSON array of the artist or user [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `{ids:["74ASZWbe4lXaubB36ztrGX", "08td7MxkoHQkXnWAYD8d6Q"]}`. A maximum of 50 IDs can be sent in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed here in the body will be ignored._  */
     ids: (string)[];
     /** The ID type.  */
     type: "artist" | "user";
+    /** A comma-separated list of the artist or the user [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). A maximum of 50 IDs can be sent in one request.  */
+    queryIds: string;
     [key: string]: unknown;
-  }, options: { query: { ids: string } }) => Promise<undefined>;
+  }, options?: { query: { ids: string } }) => Promise<undefined>;
 
   /**
-   * Unfollow Artists or Users 
+   * Remove the current user as a follower of one or more artists or other Spotify users.  **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead. 
    */
   unfollowArtistsUsers: (input: {
     /** A JSON array of the artist or user [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `{ids:["74ASZWbe4lXaubB36ztrGX", "08td7MxkoHQkXnWAYD8d6Q"]}`. A maximum of 50 IDs can be sent in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed here in the body will be ignored._  */
     ids?: (string)[];
     /** The ID type: either `artist` or `user`.  */
     type: "artist" | "user";
+    /** A comma-separated list of the artist or the user [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids). For example: `ids=74ASZWbe4lXaubB36ztrGX,08td7MxkoHQkXnWAYD8d6Q`. A maximum of 50 IDs can be sent in one request.  */
+    queryIds: string;
     [key: string]: unknown;
-  }, options: { query: { ids: string } }) => Promise<undefined>;
+  }, options?: { query: { ids: string } }) => Promise<undefined>;
 
   /**
-   * Check If User Follows Artists or Users 
+   * Check to see if the current user is following one or more artists or other Spotify users.  **Note:** This endpoint is deprecated. Use [Check User's Saved Items](/documentation/web-api/reference/check-library-contains) instead. 
    */
   checkCurrentUserFollows: (input: {
     /** The ID type: either `artist` or `user`.  */
@@ -813,7 +839,7 @@ export type SpotifyClient = {
   }) => Promise<(boolean)[]>;
 
   /**
-   * Check if Current User Follows Playlist 
+   * Check to see if the current user is following a specified playlist.  **Note:** This endpoint is deprecated. Use [Check User's Saved Items](/documentation/web-api/reference/check-library-contains) instead. 
    */
   checkIfUserFollowsPlaylist: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) of the playlist.  */
@@ -823,7 +849,7 @@ export type SpotifyClient = {
   }) => Promise<(boolean)[]>;
 
   /**
-   * Get Several Tracks' Audio Features 
+   * Get audio features for multiple tracks based on their Spotify IDs. 
    */
   getSeveralAudioFeatures: (input: {
     /** A comma-separated list of the [Spotify IDs](/documentation/web-api/concepts/spotify-uris-ids) for the tracks. Maximum: 100 IDs.  */
@@ -831,7 +857,7 @@ export type SpotifyClient = {
   }) => Promise<{ audio_features: (AudioFeaturesObject)[] }>;
 
   /**
-   * Get Track's Audio Features 
+   * Get audio feature information for a single track identified by its unique Spotify ID. 
    */
   getAudioFeatures: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) for the track.  */
@@ -839,7 +865,7 @@ export type SpotifyClient = {
   }) => Promise<AudioFeaturesObject>;
 
   /**
-   * Get Track's Audio Analysis 
+   * Get a low-level audio analysis for a track in the Spotify catalog. The audio analysis describes the track’s structure and musical content, including rhythm, pitch, and timbre. 
    */
   getAudioAnalysis: (input: {
     /** The [Spotify ID](/documentation/web-api/concepts/spotify-uris-ids) for the track.  */
@@ -847,7 +873,7 @@ export type SpotifyClient = {
   }) => Promise<AudioAnalysisObject>;
 
   /**
-   * Get Recommendations 
+   * Recommendations are generated based on the available information for a given seed entity and matched against similar artists and tracks. If there is sufficient information about the provided seeds, a list of tracks will be returned together with pool size details.  For artists and tracks that are very new or obscure there might not be enough data to generate a list of tracks. 
    */
   getRecommendations: (input: {
     /** The target size of the list of recommended tracks. For seeds with unusually small pools or when highly restrictive filtering is applied, it may be impossible to generate the requested number of recommended tracks. Debugging information for such cases is available in the response. Default: 20\. Minimum: 1\. Maximum: 100.  */
@@ -947,12 +973,12 @@ export type SpotifyClient = {
   }) => Promise<RecommendationsObject>;
 
   /**
-   * Get Available Genre Seeds 
+   * Retrieve a list of available genres seed parameter values for [recommendations](/documentation/web-api/reference/get-recommendations). 
    */
   getRecommendationGenres: () => Promise<{ genres: (string)[] }>;
 
   /**
-   * Get Playback State 
+   * Get information about the user’s current playback state, including track or episode, progress, and active device. 
    */
   getInformationAboutTheUsersCurrentPlayback: (input: {
     /** An [ISO 3166-1 alpha-2 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2).   If a country code is specified, only content that is available in that market will be returned.<br/>   If a valid user access token is specified in the request header, the country associated with   the user account will take priority over this parameter.<br/>   _**Note**: If neither market or user country are provided, the content is considered unavailable for the client._<br/>   Users can view the country that is associated with their account in the [account settings](https://www.spotify.com/account/overview/).  */
@@ -962,7 +988,7 @@ export type SpotifyClient = {
   }) => Promise<CurrentlyPlayingContextObject>;
 
   /**
-   * Transfer Playback 
+   * Transfer playback to a new device and optionally begin playback. This API only works for users who have Spotify Premium. The order of execution is not guaranteed when you use this API with other Player API endpoints. 
    */
   transferAUsersPlayback: (input: {
     /** A JSON array containing the ID of the device on which playback should be started/transferred.<br/>For example:`{device_ids:["74ASZWbe4lXaubB36ztrGX"]}`<br/>_**Note**: Although an array is accepted, only a single device_id is currently supported. Supplying more than one will return `400 Bad Request`_  */
@@ -973,12 +999,12 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Get Available Devices 
+   * Get information about a user’s available Spotify Connect devices. Some device models are not supported and will not be listed in the API response. 
    */
   getAUsersAvailableDevices: () => Promise<{ devices: (DeviceObject)[] }>;
 
   /**
-   * Get Currently Playing Track 
+   * Get the object currently being played on the user's Spotify account. 
    */
   getTheUsersCurrentlyPlayingTrack: (input: {
     /** An [ISO 3166-1 alpha-2 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2).   If a country code is specified, only content that is available in that market will be returned.<br/>   If a valid user access token is specified in the request header, the country associated with   the user account will take priority over this parameter.<br/>   _**Note**: If neither market or user country are provided, the content is considered unavailable for the client._<br/>   Users can view the country that is associated with their account in the [account settings](https://www.spotify.com/account/overview/).  */
@@ -988,7 +1014,7 @@ export type SpotifyClient = {
   }) => Promise<CurrentlyPlayingContextObject>;
 
   /**
-   * Start/Resume Playback 
+   * Start a new context or resume current playback on the user's active device. This API only works for users who have Spotify Premium. The order of execution is not guaranteed when you use this API with other Player API endpoints. 
    */
   startAUsersPlayback: (input: {
     /** Optional. Spotify URI of the context to play. Valid contexts are albums, artists & playlists. `{context_uri:"spotify:album:1Je1IMUlBXcx1Fz0WE7oPT"}`  */
@@ -1005,7 +1031,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Pause Playback 
+   * Pause playback on the user's account. This API only works for users who have Spotify Premium. The order of execution is not guaranteed when you use this API with other Player API endpoints. 
    */
   pauseAUsersPlayback: (input: {
     /** The id of the device this command is targeting. If not supplied, the user's currently active device is the target.  */
@@ -1013,7 +1039,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Skip To Next 
+   * Skips to next track in the user’s queue. This API only works for users who have Spotify Premium. The order of execution is not guaranteed when you use this API with other Player API endpoints. 
    */
   skipUsersPlaybackToNextTrack: (input: {
     /** The id of the device this command is targeting. If not supplied, the user's currently active device is the target. */
@@ -1021,7 +1047,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Skip To Previous 
+   * Skips to previous track in the user’s queue. This API only works for users who have Spotify Premium. The order of execution is not guaranteed when you use this API with other Player API endpoints. 
    */
   skipUsersPlaybackToPreviousTrack: (input: {
     /** The id of the device this command is targeting. If not supplied, the user's currently active device is the target.  */
@@ -1029,7 +1055,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Seek To Position 
+   * Seeks to the given position in the user’s currently playing track. This API only works for users who have Spotify Premium. The order of execution is not guaranteed when you use this API with other Player API endpoints. 
    */
   seekToPositionInCurrentlyPlayingTrack: (input: {
     /** The position in milliseconds to seek to. Must be a positive number. Passing in a position that is greater than the length of the track will cause the player to start playing the next song.  */
@@ -1039,7 +1065,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Set Repeat Mode 
+   * Set the repeat mode for the user's playback. This API only works for users who have Spotify Premium. The order of execution is not guaranteed when you use this API with other Player API endpoints. 
    */
   setRepeatModeOnUsersPlayback: (input: {
     /** **track**, **context** or **off**.<br/> **track** will repeat the current track.<br/> **context** will repeat the current context.<br/> **off** will turn repeat off.  */
@@ -1049,7 +1075,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Set Playback Volume 
+   * Set the volume for the user’s current playback device. This API only works for users who have Spotify Premium. The order of execution is not guaranteed when you use this API with other Player API endpoints. 
    */
   setVolumeForUsersPlayback: (input: {
     /** The volume to set. Must be a value from 0 to 100 inclusive.  */
@@ -1059,7 +1085,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Toggle Playback Shuffle 
+   * Toggle shuffle on or off for user’s playback. This API only works for users who have Spotify Premium. The order of execution is not guaranteed when you use this API with other Player API endpoints. 
    */
   toggleShuffleForUsersPlayback: (input: {
     /** **true** : Shuffle user's playback.<br/> **false** : Do not shuffle user's playback.  */
@@ -1069,7 +1095,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Get Recently Played Tracks 
+   * Get tracks from the current user's recently played tracks. _**Note**: Currently doesn't support podcast episodes._ 
    */
   getRecentlyPlayed: (input: {
     /** The maximum number of items to return. Default: 20. Minimum: 1. Maximum: 50.  */
@@ -1081,12 +1107,12 @@ export type SpotifyClient = {
   }) => Promise<CursorPagingPlayHistoryObject>;
 
   /**
-   * Get the User's Queue 
+   * Get the list of objects that make up the user's queue. 
    */
   getQueue: () => Promise<QueueObject>;
 
   /**
-   * Add Item to Playback Queue 
+   * Add an item to be played next in the user's current playback queue. This API only works for users who have Spotify Premium. The order of execution is not guaranteed when you use this API with other Player API endpoints. 
    */
   addToQueue: (input: {
     /** The uri of the item to add to the queue. Must be a track or an episode uri.  */
@@ -1096,7 +1122,7 @@ export type SpotifyClient = {
   }) => Promise<undefined>;
 
   /**
-   * Get Available Markets 
+   * Get the list of markets where Spotify is available. 
    */
   getAvailableMarkets: () => Promise<{ markets?: (string)[] }>;
 };

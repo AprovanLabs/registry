@@ -48,7 +48,7 @@ describe("provider naming helpers", () => {
     ).toBe("volumes.list");
   });
 
-  it("preserves the first configured auth method for UTCP discovery", () => {
+  it("preserves the first configured auth method", () => {
     const apiKeyAuth = {
       auth_type: "api_key",
       api_key: "${OPENAI_API_KEY}",

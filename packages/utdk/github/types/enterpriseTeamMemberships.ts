@@ -2,7 +2,7 @@ import type { SimpleUser } from "./schemas.js";
 
 export type EnterpriseTeamMembershipsOperations = {
   /**
-   * List members in an enterprise team
+   * Lists all team members in an enterprise team.
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-team-members#list-members-in-an-enterprise-team
    */
   list: (input: {
@@ -17,7 +17,7 @@ export type EnterpriseTeamMembershipsOperations = {
   }) => Promise<(SimpleUser)[]>;
 
   /**
-   * Bulk add team members
+   * Add multiple team members to an enterprise team.
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-team-members#bulk-add-team-members
    */
   bulkAdd: (input: {
@@ -30,7 +30,7 @@ export type EnterpriseTeamMembershipsOperations = {
   }) => Promise<(SimpleUser)[]>;
 
   /**
-   * Bulk remove team members
+   * Remove multiple team members from an enterprise team.
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-team-members#bulk-remove-team-members
    */
   bulkRemove: (input: {
@@ -43,7 +43,7 @@ export type EnterpriseTeamMembershipsOperations = {
   }) => Promise<(SimpleUser)[]>;
 
   /**
-   * Get enterprise team membership
+   * Returns whether the user is a member of the enterprise team.
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-team-members#get-enterprise-team-membership
    */
   get: (input: {
@@ -56,7 +56,7 @@ export type EnterpriseTeamMembershipsOperations = {
   }) => Promise<SimpleUser>;
 
   /**
-   * Add team member
+   * Add a team member to an enterprise team.
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-team-members#add-team-member
    */
   add: (input: {
@@ -69,7 +69,7 @@ export type EnterpriseTeamMembershipsOperations = {
   }) => Promise<SimpleUser>;
 
   /**
-   * Remove team membership
+   * Remove membership of a specific user from a particular team in an enterprise.
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-team-members#remove-team-membership
    */
   remove: (input: {

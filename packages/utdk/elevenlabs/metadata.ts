@@ -8,7 +8,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -50,7 +49,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -76,7 +74,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -102,7 +99,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -190,7 +186,7 @@ export const toolMetadata = {
       "file_format",
       "preview_b64"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -213,7 +209,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -243,7 +238,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -272,7 +266,7 @@ export const toolMetadata = {
       "audio",
       "file_format"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -295,7 +289,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -323,7 +316,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -682,7 +674,7 @@ export const toolMetadata = {
       "remove_background_noise",
       "file_format"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -722,7 +714,7 @@ export const toolMetadata = {
       "remove_background_noise",
       "file_format"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -900,7 +892,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -926,7 +917,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -949,7 +939,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -972,7 +961,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -990,7 +978,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1048,7 +1035,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1074,7 +1060,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1120,7 +1105,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1149,7 +1133,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1181,7 +1164,7 @@ export const toolMetadata = {
       "description",
       "labels"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1211,7 +1194,7 @@ export const toolMetadata = {
       "labels",
       "moderate_metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1312,7 +1295,7 @@ export const toolMetadata = {
       "model_id",
       "sign_with_c2pa"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1367,7 +1350,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1420,7 +1402,7 @@ export const toolMetadata = {
       "voice_settings",
       "create_publishing_read"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1433,6 +1415,34 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create Studio Project",
     "parameterDescriptions": {
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
+  "get_project_by_id": {
+    "accessPath": [
+      "getProjectById"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "GET",
+    "routeTemplate": "/v1/studio/projects/{project_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "project_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "share_id"
+    ],
+    "description": "Get Studio Project",
+    "parameterDescriptions": {
+      "project_id": "The ID of the Studio project.",
+      "share_id": "The share ID of the project",
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
@@ -1470,35 +1480,6 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
-  "get_project_by_id": {
-    "accessPath": [
-      "getProjectById"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "GET",
-    "routeTemplate": "/v1/studio/projects/{project_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "project_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "share_id"
-    ],
-    "description": "Get Studio Project",
-    "parameterDescriptions": {
-      "project_id": "The ID of the Studio project.",
-      "share_id": "The share ID of the project",
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
   "delete_project": {
     "accessPath": [
       "deleteProject"
@@ -1506,7 +1487,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1537,7 +1517,7 @@ export const toolMetadata = {
       "from_content_json",
       "auto_convert"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1563,7 +1543,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1589,7 +1568,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1615,7 +1593,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1673,7 +1650,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1701,7 +1677,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1756,7 +1731,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1815,7 +1789,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1843,7 +1816,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1871,7 +1843,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1899,7 +1870,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1961,7 +1931,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -1987,7 +1956,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2137,7 +2105,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2318,7 +2285,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2377,7 +2343,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2435,7 +2400,7 @@ export const toolMetadata = {
       "csv_fps",
       "hcaptcha_token"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2458,7 +2423,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2484,7 +2448,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2510,7 +2473,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2538,7 +2500,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2569,7 +2530,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2599,7 +2559,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2637,7 +2596,7 @@ export const toolMetadata = {
       "apply_text_normalization",
       "pronunciation_dictionary_locators"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2660,7 +2619,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2690,7 +2648,7 @@ export const toolMetadata = {
       "auto_convert",
       "auto_publish"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2743,7 +2701,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2806,7 +2763,7 @@ export const toolMetadata = {
       "similarity_threshold",
       "top_k"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2829,7 +2786,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2872,7 +2828,7 @@ export const toolMetadata = {
       "description",
       "workspace_access"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -2916,6 +2872,31 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
+  "get_pronunciation_dictionary_metadata": {
+    "accessPath": [
+      "getPronunciationDictionaryMetadata"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "GET",
+    "routeTemplate": "/v1/pronunciation-dictionaries/{pronunciation_dictionary_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "pronunciation_dictionary_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Get Metadata For A Pronunciation Dictionary",
+    "parameterDescriptions": {
+      "pronunciation_dictionary_id": "The id of the pronunciation dictionary",
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
   "patch_pronunciation_dictionary": {
     "accessPath": [
       "patchPronunciationDictionary"
@@ -2940,32 +2921,6 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Update Pronunciation Dictionary",
-    "parameterDescriptions": {
-      "pronunciation_dictionary_id": "The id of the pronunciation dictionary",
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
-  "get_pronunciation_dictionary_metadata": {
-    "accessPath": [
-      "getPronunciationDictionaryMetadata"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "GET",
-    "routeTemplate": "/v1/pronunciation-dictionaries/{pronunciation_dictionary_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "pronunciation_dictionary_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Get Metadata For A Pronunciation Dictionary",
     "parameterDescriptions": {
       "pronunciation_dictionary_id": "The id of the pronunciation dictionary",
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
@@ -3062,7 +3017,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3090,7 +3044,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3122,7 +3075,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3148,7 +3100,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3235,7 +3186,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3261,7 +3211,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3292,6 +3241,28 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
+  "list_auth_connections": {
+    "accessPath": [
+      "listAuthConnections"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "GET",
+    "routeTemplate": "/v1/workspace/auth-connections",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Get Workspace Auth Connections",
+    "parameterDescriptions": {
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
   "create_auth_connection": {
     "accessPath": [
       "createAuthConnection"
@@ -3311,29 +3282,6 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Create Workspace Auth Connection",
-    "parameterDescriptions": {
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
-  "list_auth_connections": {
-    "accessPath": [
-      "listAuthConnections"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "GET",
-    "routeTemplate": "/v1/workspace/auth-connections",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Get Workspace Auth Connections",
     "parameterDescriptions": {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
@@ -3370,7 +3318,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3395,7 +3342,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3418,7 +3364,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3441,7 +3386,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3631,7 +3575,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3723,7 +3666,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3805,7 +3747,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3856,7 +3797,7 @@ export const toolMetadata = {
       "entity_redaction_mode",
       "keyterms"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3882,7 +3823,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3908,7 +3848,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3934,7 +3873,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3962,7 +3900,7 @@ export const toolMetadata = {
       "file",
       "text"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -3985,7 +3923,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4017,7 +3954,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4049,7 +3985,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4262,7 +4197,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4288,7 +4222,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4357,7 +4290,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4383,7 +4315,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4412,7 +4343,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4440,7 +4370,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "avatar_file"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4466,7 +4396,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4506,7 +4435,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4697,7 +4625,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4751,7 +4678,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4806,7 +4732,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4858,7 +4783,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4909,7 +4833,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -4949,7 +4872,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5010,7 +4932,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5067,7 +4988,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5143,7 +5063,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5183,7 +5102,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5212,7 +5130,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5238,7 +5155,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5268,7 +5184,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5319,7 +5234,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5391,7 +5305,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5450,7 +5363,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5476,7 +5388,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5530,7 +5441,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5583,7 +5493,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5597,6 +5506,28 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Delete Conversation Tag",
+    "parameterDescriptions": {
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
+  "list_phone_numbers_route": {
+    "accessPath": [
+      "listPhoneNumbersRoute"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "GET",
+    "routeTemplate": "/v1/convai/phone-numbers",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "List Phone Numbers",
     "parameterDescriptions": {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
@@ -5624,29 +5555,6 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
-  "list_phone_numbers_route": {
-    "accessPath": [
-      "listPhoneNumbersRoute"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "GET",
-    "routeTemplate": "/v1/convai/phone-numbers",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "List Phone Numbers",
-    "parameterDescriptions": {
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
   "get_phone_number_route": {
     "accessPath": [
       "getPhoneNumberRoute"
@@ -5654,7 +5562,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5668,32 +5575,6 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Get Phone Number",
-    "parameterDescriptions": {
-      "phone_number_id": "The id of an agent. This is returned on agent creation.",
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
-  "delete_phone_number_route": {
-    "accessPath": [
-      "deletePhoneNumberRoute"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "DELETE",
-    "routeTemplate": "/v1/convai/phone-numbers/{phone_number_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "phone_number_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Phone Number",
     "parameterDescriptions": {
       "phone_number_id": "The id of an agent. This is returned on agent creation.",
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
@@ -5734,6 +5615,31 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
+  "delete_phone_number_route": {
+    "accessPath": [
+      "deletePhoneNumberRoute"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "DELETE",
+    "routeTemplate": "/v1/convai/phone-numbers/{phone_number_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "phone_number_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Phone Number",
+    "parameterDescriptions": {
+      "phone_number_id": "The id of an agent. This is returned on agent creation.",
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
   "list_sip_messages": {
     "accessPath": [
       "listSipMessages"
@@ -5741,7 +5647,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5793,7 +5698,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5818,7 +5722,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "file"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5843,7 +5747,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5869,7 +5772,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5895,7 +5797,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5914,35 +5815,6 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
-  "add_documentation_to_knowledge_base": {
-    "accessPath": [
-      "addDocumentationToKnowledgeBase"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "name",
-      "url",
-      "file"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "POST",
-    "routeTemplate": "/v1/convai/knowledge-base",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "agent_id"
-    ],
-    "description": "Add To Knowledge Base",
-    "parameterDescriptions": {
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
   "get_knowledge_base_list_route": {
     "accessPath": [
       "getKnowledgeBaseListRoute"
@@ -5950,7 +5822,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -5986,6 +5857,35 @@ export const toolMetadata = {
       "sort_direction": "The direction to sort the results",
       "sort_by": "The field to sort the results by",
       "cursor": "Used for fetching next page. Cursor is returned in the response.",
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
+  "add_documentation_to_knowledge_base": {
+    "accessPath": [
+      "addDocumentationToKnowledgeBase"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "name",
+      "url",
+      "file"
+    ],
+    "contentType": "multipart/form-data",
+    "effect": "action",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "POST",
+    "routeTemplate": "/v1/convai/knowledge-base",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "agent_id"
+    ],
+    "description": "Add To Knowledge Base",
+    "parameterDescriptions": {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
@@ -6029,7 +5929,7 @@ export const toolMetadata = {
       "name",
       "parent_folder_id"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6100,6 +6000,33 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
+  "get_documentation_from_knowledge_base": {
+    "accessPath": [
+      "getDocumentationFromKnowledgeBase"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "GET",
+    "routeTemplate": "/v1/convai/knowledge-base/{documentation_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "documentation_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "agent_id"
+    ],
+    "description": "Get Documentation From Knowledge Base",
+    "parameterDescriptions": {
+      "documentation_id": "The id of a document from the knowledge base. This is returned on document addition.",
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
   "update_document_route": {
     "accessPath": [
       "updateDocumentRoute"
@@ -6129,34 +6056,6 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
-  "get_documentation_from_knowledge_base": {
-    "accessPath": [
-      "getDocumentationFromKnowledgeBase"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "GET",
-    "routeTemplate": "/v1/convai/knowledge-base/{documentation_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "documentation_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "agent_id"
-    ],
-    "description": "Get Documentation From Knowledge Base",
-    "parameterDescriptions": {
-      "documentation_id": "The id of a document from the knowledge base. This is returned on document addition.",
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
   "delete_knowledge_base_document": {
     "accessPath": [
       "deleteKnowledgeBaseDocument"
@@ -6164,7 +6063,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6195,7 +6093,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "file"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6211,6 +6109,28 @@ export const toolMetadata = {
     "description": "Update File Document",
     "parameterDescriptions": {
       "documentation_id": "The id of a document from the knowledge base. This is returned on document addition.",
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
+  "get_rag_index_overview": {
+    "accessPath": [
+      "getRagIndexOverview"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "GET",
+    "routeTemplate": "/v1/convai/knowledge-base/rag-index",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Get Rag Index Overview.",
+    "parameterDescriptions": {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
@@ -6239,29 +6159,6 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
-  "get_rag_index_overview": {
-    "accessPath": [
-      "getRagIndexOverview"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "GET",
-    "routeTemplate": "/v1/convai/knowledge-base/rag-index",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Get Rag Index Overview.",
-    "parameterDescriptions": {
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
   "refresh_url_document_route": {
     "accessPath": [
       "refreshUrlDocumentRoute"
@@ -6269,7 +6166,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6283,6 +6179,31 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Refresh Url Document Content",
+    "parameterDescriptions": {
+      "documentation_id": "The id of a document from the knowledge base. This is returned on document addition.",
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
+  "get_rag_indexes": {
+    "accessPath": [
+      "getRagIndexes"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "GET",
+    "routeTemplate": "/v1/convai/knowledge-base/{documentation_id}/rag-index",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "documentation_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Get Rag Indexes Of The Specified Knowledgebase Document.",
     "parameterDescriptions": {
       "documentation_id": "The id of a document from the knowledge base. This is returned on document addition.",
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
@@ -6316,32 +6237,6 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
-  "get_rag_indexes": {
-    "accessPath": [
-      "getRagIndexes"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "GET",
-    "routeTemplate": "/v1/convai/knowledge-base/{documentation_id}/rag-index",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "documentation_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Get Rag Indexes Of The Specified Knowledgebase Document.",
-    "parameterDescriptions": {
-      "documentation_id": "The id of a document from the knowledge base. This is returned on document addition.",
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
   "delete_rag_index": {
     "accessPath": [
       "deleteRagIndex"
@@ -6349,7 +6244,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6377,7 +6271,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6409,7 +6302,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6442,7 +6334,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6468,7 +6359,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6494,7 +6384,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6525,7 +6414,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6612,7 +6500,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6631,32 +6518,6 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
-  "add_tool_route": {
-    "accessPath": [
-      "addToolRoute"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "tool_config",
-      "response_mocks"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "POST",
-    "routeTemplate": "/v1/convai/tools",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Add Tool",
-    "parameterDescriptions": {
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
   "get_tools_route": {
     "accessPath": [
       "getToolsRoute"
@@ -6664,7 +6525,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6697,6 +6557,32 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
+  "add_tool_route": {
+    "accessPath": [
+      "addToolRoute"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "tool_config",
+      "response_mocks"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "POST",
+    "routeTemplate": "/v1/convai/tools",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Add Tool",
+    "parameterDescriptions": {
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
   "get_tool_route": {
     "accessPath": [
       "getToolRoute"
@@ -6704,7 +6590,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6759,7 +6644,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6788,7 +6672,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6819,7 +6702,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6860,7 +6742,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6913,7 +6794,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -6954,6 +6834,37 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
+  "get_secrets_route": {
+    "accessPath": [
+      "getSecretsRoute"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "GET",
+    "routeTemplate": "/v1/convai/secrets",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "page_size",
+      "dependency_limit",
+      "search",
+      "cursor"
+    ],
+    "description": "Get Convai Workspace Secrets",
+    "parameterDescriptions": {
+      "page_size": "How many documents to return at maximum. Can not exceed 100. If not provided, returns all secrets.",
+      "dependency_limit": "Maximum number of dependent resources (tools, agents, phone numbers) to return per secret. Can not exceed 100.",
+      "search": "If specified, returns only secrets whose names start with this string.",
+      "cursor": "Used for fetching next page. Cursor is returned in the response.",
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
   "create_secret_route": {
     "accessPath": [
       "createSecretRoute"
@@ -6981,38 +6892,6 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
-  "get_secrets_route": {
-    "accessPath": [
-      "getSecretsRoute"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "GET",
-    "routeTemplate": "/v1/convai/secrets",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "page_size",
-      "dependency_limit",
-      "search",
-      "cursor"
-    ],
-    "description": "Get Convai Workspace Secrets",
-    "parameterDescriptions": {
-      "page_size": "How many documents to return at maximum. Can not exceed 100. If not provided, returns all secrets.",
-      "dependency_limit": "Maximum number of dependent resources (tools, agents, phone numbers) to return per secret. Can not exceed 100.",
-      "search": "If specified, returns only secrets whose names start with this string.",
-      "cursor": "Used for fetching next page. Cursor is returned in the response.",
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
   "get_secret_route": {
     "accessPath": [
       "getSecretRoute"
@@ -7020,7 +6899,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7034,31 +6912,6 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Get Convai Workspace Secret",
-    "parameterDescriptions": {
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
-  "delete_secret_route": {
-    "accessPath": [
-      "deleteSecretRoute"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "DELETE",
-    "routeTemplate": "/v1/convai/secrets/{secret_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "secret_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Convai Workspace Secret",
     "parameterDescriptions": {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
@@ -7092,6 +6945,30 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
+  "delete_secret_route": {
+    "accessPath": [
+      "deleteSecretRoute"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "DELETE",
+    "routeTemplate": "/v1/convai/secrets/{secret_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "secret_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Convai Workspace Secret",
+    "parameterDescriptions": {
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
   "get_secret_dependencies_route": {
     "accessPath": [
       "getSecretDependenciesRoute"
@@ -7099,7 +6976,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7165,7 +7041,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7193,7 +7068,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7218,7 +7092,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7243,7 +7116,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7268,7 +7140,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7315,6 +7186,28 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
+  "list_mcp_servers_route": {
+    "accessPath": [
+      "listMcpServersRoute"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "GET",
+    "routeTemplate": "/v1/convai/mcp-servers",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "List Mcp Servers",
+    "parameterDescriptions": {
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
   "create_mcp_server_route": {
     "accessPath": [
       "createMcpServerRoute"
@@ -7340,29 +7233,6 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
-  "list_mcp_servers_route": {
-    "accessPath": [
-      "listMcpServersRoute"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "GET",
-    "routeTemplate": "/v1/convai/mcp-servers",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "List Mcp Servers",
-    "parameterDescriptions": {
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
   "get_mcp_route": {
     "accessPath": [
       "getMcpRoute"
@@ -7370,7 +7240,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7384,32 +7253,6 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Get Mcp Server",
-    "parameterDescriptions": {
-      "mcp_server_id": "ID of the MCP Server.",
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
-  "delete_mcp_server_route": {
-    "accessPath": [
-      "deleteMcpServerRoute"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "DELETE",
-    "routeTemplate": "/v1/convai/mcp-servers/{mcp_server_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "mcp_server_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Mcp Server",
     "parameterDescriptions": {
       "mcp_server_id": "ID of the MCP Server.",
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
@@ -7454,6 +7297,31 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
+  "delete_mcp_server_route": {
+    "accessPath": [
+      "deleteMcpServerRoute"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "DELETE",
+    "routeTemplate": "/v1/convai/mcp-servers/{mcp_server_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "mcp_server_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Mcp Server",
+    "parameterDescriptions": {
+      "mcp_server_id": "ID of the MCP Server.",
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
   "list_mcp_server_tools_route": {
     "accessPath": [
       "listMcpServerToolsRoute"
@@ -7461,7 +7329,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7546,7 +7413,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7612,7 +7478,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7679,7 +7544,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7707,7 +7571,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7761,7 +7624,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7786,7 +7648,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7799,6 +7660,36 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "List Whatsapp Accounts",
     "parameterDescriptions": {
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
+  "get_branches_route": {
+    "accessPath": [
+      "getBranchesRoute"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "GET",
+    "routeTemplate": "/v1/convai/agents/{agent_id}/branches",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "agent_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "include_archived",
+      "limit"
+    ],
+    "description": "List Agent Branches",
+    "parameterDescriptions": {
+      "agent_id": "The id of an agent. This is returned on agent creation.",
+      "include_archived": "Whether archived branches should be included",
+      "limit": "How many results at most should be returned",
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
@@ -7835,37 +7726,6 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
-  "get_branches_route": {
-    "accessPath": [
-      "getBranchesRoute"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "GET",
-    "routeTemplate": "/v1/convai/agents/{agent_id}/branches",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "agent_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "include_archived",
-      "limit"
-    ],
-    "description": "List Agent Branches",
-    "parameterDescriptions": {
-      "agent_id": "The id of an agent. This is returned on agent creation.",
-      "include_archived": "Whether archived branches should be included",
-      "limit": "How many results at most should be returned",
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
   "get_branch_route": {
     "accessPath": [
       "getBranchRoute"
@@ -7873,7 +7733,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -7933,7 +7792,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8058,7 +7916,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8087,7 +7944,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8156,7 +8012,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8220,7 +8075,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8246,7 +8100,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8265,29 +8118,6 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
-  "create_environment_variable": {
-    "accessPath": [
-      "createEnvironmentVariable"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "POST",
-    "routeTemplate": "/v1/convai/environment-variables",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Create Environment Variable",
-    "parameterDescriptions": {
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
   "list_environment_variables": {
     "accessPath": [
       "listEnvironmentVariables"
@@ -8295,7 +8125,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8322,6 +8151,29 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
+  "create_environment_variable": {
+    "accessPath": [
+      "createEnvironmentVariable"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "POST",
+    "routeTemplate": "/v1/convai/environment-variables",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Create Environment Variable",
+    "parameterDescriptions": {
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
   "get_environment_variable": {
     "accessPath": [
       "getEnvironmentVariable"
@@ -8329,7 +8181,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8538,7 +8389,7 @@ export const toolMetadata = {
       "file",
       "extract_composition_plan"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8565,7 +8416,7 @@ export const toolMetadata = {
       "stem_variation_id",
       "sign_with_c2pa"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8584,29 +8435,6 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
-  "public_create_order": {
-    "accessPath": [
-      "publicCreateOrder"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [
-      "xi-api-key"
-    ],
-    "method": "POST",
-    "routeTemplate": "/v1/productions/orders",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Create Order",
-    "parameterDescriptions": {
-      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
-    }
-  },
   "public_list_orders": {
     "accessPath": [
       "publicListOrders"
@@ -8614,7 +8442,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8641,6 +8468,29 @@ export const toolMetadata = {
       "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
     }
   },
+  "public_create_order": {
+    "accessPath": [
+      "publicCreateOrder"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [
+      "xi-api-key"
+    ],
+    "method": "POST",
+    "routeTemplate": "/v1/productions/orders",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Create Order",
+    "parameterDescriptions": {
+      "xi-api-key": "Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website."
+    }
+  },
   "public_get_order": {
     "accessPath": [
       "publicGetOrder"
@@ -8648,7 +8498,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8708,7 +8557,7 @@ export const toolMetadata = {
       "media_url_filename",
       "media_url_content_type"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8734,7 +8583,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8790,7 +8638,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8818,7 +8665,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8844,7 +8690,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8870,7 +8715,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -8958,7 +8802,7 @@ export const toolMetadata = {
       "files",
       "remove_background_noise"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -9018,7 +8862,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -9046,7 +8889,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -9077,7 +8919,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -9105,7 +8946,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -9133,7 +8973,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -9161,7 +9000,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -9191,7 +9029,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "xi-api-key"
@@ -9219,7 +9056,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "recording"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -9276,7 +9113,7 @@ export const toolMetadata = {
       "files",
       "extra_text"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [
       "xi-api-key"
@@ -9361,7 +9198,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",

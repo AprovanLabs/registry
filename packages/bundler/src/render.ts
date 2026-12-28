@@ -12,7 +12,8 @@ import { escapeComment, quotePropertyName, schemaToObjectContent, schemaToTypeSc
 import type { ClientToolDefinition, ToolRuntimeMetadata } from "./client-api.js";
 import type { ProviderPackageDocsMetadata } from "./docs/types.js";
 import type { RegistryProvider } from "./provider.js";
-import type { Tool } from "@utcp/sdk";
+import type { SpecOperation } from "./spec.js";
+import type { ProviderTransport } from "./compile.js";
 import type { OpenAPIV3 } from "openapi-types";
 
 type PublicToolTypes = {
@@ -213,6 +214,7 @@ type ClientTool = {
   description: string;
   docsUrl?: string;
   hasInput: boolean;
+  inputOptional?: boolean;
   hasOptions: boolean;
   inputSchema?: unknown;
   /** Ref-preserving variant of `inputSchema` for named-type rendering. */
@@ -220,7 +222,6 @@ type ClientTool = {
   inputType: string;
   optionsOptional: boolean;
   optionsType: string;
-  outputSchema?: unknown;
   /** Ref-preserving response schema for named-type rendering. */
   rawOutputSchema?: unknown;
   outputType: string;
@@ -360,7 +361,7 @@ function toCamelCase(name: string): string {
 
 function toClientTools(
   provider: Pick<RegistryProvider, "name" | "options">,
-  tools: Tool[],
+  tools: SpecOperation[],
   publicTypeMap: Map<string, PublicToolTypes>,
   clientToolMap: Map<string, ClientToolDefinition>,
 ): ClientTool[] {
@@ -368,23 +369,22 @@ function toClientTools(
     const rawToolName = stripProviderToolName(tool.name, provider);
     const generatedMetadata = clientToolMap.get(tool.name);
     const publicTypes = publicTypeMap.get(tool.name);
-    const hasPublicType = publicTypeMap.has(tool.name);
-    const inputType = generatedMetadata?.inputType ?? publicTypes?.inputType ?? schemaToTypeScriptType(tool.inputs);
+    const inputType = generatedMetadata?.inputType ?? publicTypes?.inputType ?? "{}";
 
     return {
       accessPath: generatedMetadata?.accessPath ?? [sanitizeIdentifier(rawToolName)],
       description: tool.description ?? "",
       docsUrl: publicTypes?.docsUrl,
       hasInput: generatedMetadata?.hasInput ?? inputType !== "{}",
+      inputOptional: generatedMetadata?.inputOptional,
       hasOptions: generatedMetadata?.hasOptions ?? false,
-      inputSchema: generatedMetadata?.inputSchema ?? (hasPublicType ? undefined : tool.inputs),
+      inputSchema: generatedMetadata?.inputSchema,
       rawInputSchema: generatedMetadata?.rawInputSchema,
       inputType,
       optionsOptional: generatedMetadata?.optionsOptional ?? true,
       optionsType: generatedMetadata?.optionsType ?? "{}",
-      outputSchema: hasPublicType ? undefined : tool.outputs,
       rawOutputSchema: publicTypes?.rawResponseSchema,
-      outputType: publicTypes?.outputType ?? schemaToTypeScriptType(tool.outputs),
+      outputType: publicTypes?.outputType ?? "unknown",
       tags: tool.tags ?? [],
     };
   });
@@ -408,11 +408,15 @@ function renderToolMember(tool: ClientTool, depth: number, context?: SchemaRende
         ? schemaToTypeScriptType(inputSource, context)
         : tool.inputType;
 
-  const outputSource = context && tool.rawOutputSchema !== undefined ? tool.rawOutputSchema : tool.outputSchema;
+  const outputSource = context && tool.rawOutputSchema !== undefined ? tool.rawOutputSchema : undefined;
   const outputTypeStr = outputSource !== undefined ? schemaToTypeScriptType(outputSource, context) : tool.outputType;
 
   const parameters = [
-    tool.hasInput ? `input: ${inputTypeStr}` : undefined,
+    tool.hasInput
+      ? tool.inputOptional
+        ? `input?: ${inputTypeStr}${tool.hasOptions ? ` | ${tool.optionsType}` : ""}`
+        : `input: ${inputTypeStr}`
+      : undefined,
     tool.hasOptions ? `options${tool.optionsOptional ? "?" : ""}: ${tool.optionsType}` : undefined,
   ].filter((parameter): parameter is string => Boolean(parameter));
 
@@ -501,7 +505,7 @@ function renderProviderTypesFromClientTools(
 
 export function renderProviderTypes(
   provider: Pick<RegistryProvider, "name" | "options">,
-  tools: Tool[],
+  tools: SpecOperation[],
   publicTypeMap: Map<string, PublicToolTypes>,
   clientToolMap: Map<string, ClientToolDefinition>,
   schemaTypes?: ProviderSchemaTypes | null,
@@ -565,7 +569,7 @@ function renderGroupTypes(
 
 export function renderProviderGroupTypes(
   provider: Pick<RegistryProvider, "name" | "options">,
-  tools: Tool[],
+  tools: SpecOperation[],
   publicTypeMap: Map<string, PublicToolTypes>,
   clientToolMap: Map<string, ClientToolDefinition>,
   schemaTypes?: ProviderSchemaTypes | null,
@@ -595,7 +599,7 @@ export function renderProviderGroupTypes(
 
 export function renderProviderTypesIndex(
   provider: Pick<RegistryProvider, "name" | "options">,
-  tools: Tool[],
+  tools: SpecOperation[],
   publicTypeMap: Map<string, PublicToolTypes>,
   clientToolMap: Map<string, ClientToolDefinition>,
   schemaTypes?: ProviderSchemaTypes | null,
@@ -649,38 +653,48 @@ export function renderProviderTypesIndex(
   ].join("\n");
 }
 
-export function renderProviderEntry(providerName: string, clientImportPath = "../client.js"): string {
+export function renderProviderEntry(
+  providerName: string,
+  clientImportPath = "../client.js",
+  transport?: ProviderTransport,
+): string {
   const providerTypeName = toPascalCase(providerName);
+  const imp = JSON.stringify(clientImportPath);
 
   return `import { readFile } from "node:fs/promises";
-import type { CreateClientOptions } from ${JSON.stringify(clientImportPath)};
-import { createClient, createLazyClient } from ${JSON.stringify(clientImportPath)};
+import type * as protocol from "@utdk/protocol";
+import type * as runtime from ${imp};
+import { createClient, createLazyClient, createProviderModule } from ${imp};
 import type { ${providerTypeName}Client } from "./types/index.js";
 import { toolMetadata } from "./metadata.js";
 
 export * from "./types/index.js";
 
+const transport: runtime.ProviderTransport = ${JSON.stringify(transport ?? {}, null, 2)};
+
 export function create${providerTypeName}Client(
-  options: Omit<CreateClientOptions, "name" | "openApiDocument" | "toolMetadata"> = {},
+  options: Omit<runtime.CreateClientOptions, "name" | "openApiDocument" | "toolMetadata" | "transport"> = {},
 ): Promise<${providerTypeName}Client> {
   return createClient<${providerTypeName}Client>({
     ...options,
     name: ${JSON.stringify(providerName)},
-    // Read + parsed on demand, and deliberately NOT via \`import()\`: either
-    // form of import registers the document in Node's ESM registry, which
-    // pins it for the lifetime of the process. Read from disk, the document
-    // is owned by the client alone, so evicting a cached client actually
-    // returns the memory (12MB for github). \`openapi.json\` ships beside this
-    // module in dist — see copy-assets.mjs — so the module-relative URL holds
-    // wherever the package is staged.
-    openApiDocument: async () => JSON.parse(await readFile(new URL("./openapi.json", import.meta.url), "utf8")),
+    transport,
     toolMetadata,
   });
 }
 
 const defaultClient = createLazyClient(() => create${providerTypeName}Client());
 
-export default defaultClient;
+export default createProviderModule({
+  name: ${JSON.stringify(providerName)},
+  transport,
+  toolMetadata,
+  legacyClient: defaultClient,
+  // Read from disk rather than imported, so the manifest is not pinned in
+  // Node's module registry for the lifetime of the process.
+  loadManifest: async () =>
+    JSON.parse(await readFile(new URL("./manifest.json", import.meta.url), "utf8")) as protocol.ProviderManifest,
+});
 `;
 }
 
@@ -776,7 +790,7 @@ function getCarriedRootExports(
     return {};
   }
 
-  const staticKeys = new Set([".", "./client", "./registry.json", "./*/openapi.json", "./*/package.json"]);
+  const staticKeys = new Set([".", "./client", "./registry.json", "./*/openapi.json", "./*/manifest.json", "./*/package.json"]);
 
   const onDisk = providersOnDisk(outputRoot);
 
@@ -858,6 +872,7 @@ export function renderRootPackageJson(
         // openapi.json/package.json for suite providers (@utdk/clients/google/books/...).
         "./registry.json": "./dist/registry.json",
         "./*/openapi.json": "./dist/*/openapi.json",
+        "./*/manifest.json": "./dist/*/manifest.json",
         "./*/package.json": "./dist/*/package.json",
         ...providerExports,
         ...carriedExports,

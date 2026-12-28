@@ -36,7 +36,7 @@ export const toolMetadata = {
       "client_secret",
       "grant_type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -56,7 +56,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "access_token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -74,7 +74,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -123,7 +122,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -174,7 +172,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",

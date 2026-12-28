@@ -14,28 +14,19 @@ import {
 } from "./render.js";
 import type { ClientToolDefinition } from "./client-api.js";
 import { resolveRepoPath, type RegistryProvider } from "./provider.js";
-import type { Tool } from "@utcp/sdk";
+import type { SpecOperation } from "./spec.js";
 
-function createTool(name: string): Tool {
+function createTool(name: string): SpecOperation {
   return {
     name,
+    operationId: name,
+    method: "GET",
+    path: "/",
     description: `Tool ${name}`,
     tags: [],
-    tool_call_template: {
-      call_template_type: "http",
-      http_method: "GET",
-      url: "https://example.com",
-      content_type: "application/json",
-    },
-    inputs: {
-      type: "object",
-      properties: {},
-    },
-    outputs: {
-      type: "object",
-      properties: {},
-    },
-  } as unknown as Tool;
+    operation: { responses: {} },
+    pathItem: {},
+  };
 }
 
 function createClientToolDefinition(accessPath: string[]): ClientToolDefinition {
@@ -98,29 +89,6 @@ describe("renderProviderTypes", () => {
     expect(rendered).not.toContain("input: { owner: string");
   });
 
-  it("renders object output schemas compactly", () => {
-    const rendered = renderProviderTypes(
-      { name: "github" },
-      [
-        {
-          ...createTool("github.users/get"),
-          outputs: {
-            type: "object",
-            properties: {
-              login: { type: "string", description: "The user's login handle." },
-              id: { type: "number", description: "Unique identifier for the user." },
-            },
-            required: ["login", "id"],
-          },
-        },
-      ],
-      new Map(),
-      new Map([["github.users/get", createClientToolDefinition(["users", "get"])]]),
-    );
-
-    expect(rendered).toContain("Promise<{ login: string; id: number }>");
-  });
-
   it("keeps compact inline format when inputSchema has no properties with descriptions", () => {
     const rendered = renderProviderTypes(
       { name: "example" },
@@ -137,7 +105,7 @@ describe("renderProviderTypes", () => {
       ]),
     );
 
-    expect(rendered).toContain("ping: () => Promise<{ [key: string]: unknown }>;");
+    expect(rendered).toContain("ping: () => Promise<unknown>;");
     expect(rendered).not.toMatch(/Promise<\{\n/);
   });
 
@@ -253,7 +221,7 @@ describe("renderProviderTypes", () => {
       ]),
     );
 
-    expect(rendered).toContain("getQueue: () => Promise<{ [key: string]: unknown }>;");
+    expect(rendered).toContain("getQueue: () => Promise<unknown>;");
     expect(rendered).not.toContain("getQueue: (input:");
   });
 
@@ -276,7 +244,7 @@ describe("renderProviderTypes", () => {
       ]),
     );
 
-    expect(rendered).toContain('inspect: (options: { headers: { "x-api-key": string } }) => Promise<{ [key: string]: unknown }>;');
+    expect(rendered).toContain('inspect: (options: { headers: { "x-api-key": string } }) => Promise<unknown>;');
     expect(rendered).not.toContain("inspect: (input:");
   });
 });

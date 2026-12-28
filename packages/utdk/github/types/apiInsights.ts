@@ -2,7 +2,7 @@ import type { ApiInsightsRouteStats, ApiInsightsSubjectStats, ApiInsightsSummary
 
 export type ApiInsightsOperations = {
   /**
-   * Get route stats by actor
+   * Get API request count statistics for an actor broken down by route within a specified time frame.
    * @see https://docs.github.com/rest/orgs/api-insights#get-route-stats-by-actor
    */
   getRouteStatsByActor: (input: {
@@ -29,7 +29,7 @@ export type ApiInsightsOperations = {
   }) => Promise<ApiInsightsRouteStats>;
 
   /**
-   * Get subject stats
+   * Get API request statistics for all subjects within an organization within a specified time frame. Subjects can be users or GitHub Apps.
    * @see https://docs.github.com/rest/orgs/api-insights#get-subject-stats
    */
   getSubjectStats: (input: {
@@ -52,7 +52,7 @@ export type ApiInsightsOperations = {
   }) => Promise<ApiInsightsSubjectStats>;
 
   /**
-   * Get summary stats
+   * Get overall statistics of API requests made within an organization by all users and apps within a specified time frame.
    * @see https://docs.github.com/rest/orgs/api-insights#get-summary-stats
    */
   getSummaryStats: (input: {
@@ -65,7 +65,7 @@ export type ApiInsightsOperations = {
   }) => Promise<ApiInsightsSummaryStats>;
 
   /**
-   * Get summary stats by user
+   * Get overall statistics of API requests within the organization for a user.
    * @see https://docs.github.com/rest/orgs/api-insights#get-summary-stats-by-user
    */
   getSummaryStatsByUser: (input: {
@@ -80,7 +80,7 @@ export type ApiInsightsOperations = {
   }) => Promise<ApiInsightsSummaryStats>;
 
   /**
-   * Get summary stats by actor
+   * Get overall statistics of API requests within the organization made by a specific actor. Actors can be GitHub App installations, OAuth apps or other tokens on behalf of a user.
    * @see https://docs.github.com/rest/orgs/api-insights#get-summary-stats-by-actor
    */
   getSummaryStatsByActor: (input: {
@@ -97,7 +97,7 @@ export type ApiInsightsOperations = {
   }) => Promise<ApiInsightsSummaryStats>;
 
   /**
-   * Get time stats
+   * Get the number of API requests and rate-limited requests made within an organization over a specified time period.
    * @see https://docs.github.com/rest/orgs/api-insights#get-time-stats
    */
   getTimeStats: (input: {
@@ -112,7 +112,7 @@ export type ApiInsightsOperations = {
   }) => Promise<ApiInsightsTimeStats>;
 
   /**
-   * Get time stats by user
+   * Get the number of API requests and rate-limited requests made within an organization by a specific user over a specified time period.
    * @see https://docs.github.com/rest/orgs/api-insights#get-time-stats-by-user
    */
   getTimeStatsByUser: (input: {
@@ -129,7 +129,7 @@ export type ApiInsightsOperations = {
   }) => Promise<ApiInsightsTimeStats>;
 
   /**
-   * Get time stats by actor
+   * Get the number of API requests and rate-limited requests made within an organization by a specific actor within a specified time period.
    * @see https://docs.github.com/rest/orgs/api-insights#get-time-stats-by-actor
    */
   getTimeStatsByActor: (input: {
@@ -148,7 +148,7 @@ export type ApiInsightsOperations = {
   }) => Promise<ApiInsightsTimeStats>;
 
   /**
-   * Get user stats
+   * Get API usage statistics within an organization for a user broken down by the type of access.
    * @see https://docs.github.com/rest/orgs/api-insights#get-user-stats
    */
   getUserStats: (input: {

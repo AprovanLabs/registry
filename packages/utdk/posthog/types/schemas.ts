@@ -8883,7 +8883,7 @@ export type GenerateSurveyTranslationsRequest = {
   /** Whether to overwrite existing translations for this language. */
   overwrite?: boolean;
   /** Optional translation-only draft survey payload to translate instead of the last saved survey. */
-  survey?: { [key: string]: unknown | undefined };
+  survey?: { [key: string]: unknown };
 };
 
 export type GenerateSurveyTranslationsResponse = {

@@ -2,7 +2,7 @@ import type { Coordinate, DirectionsResponse, GeocodeResponse, IsochronesRespons
 
 export type OpenrouteserviceClient = {
   /**
-   * Compute a route between coordinates
+   * Returns the ordered route, total duration, total distance, and turn-by-turn steps. Use `driving-hgv` for service vans / heavy-goods routing (better bridge-weight and turn-restriction handling than `driving-car`). 
    */
   getDirections: (input: {
     /** Ordered route waypoints. First is origin, last is destination. */
@@ -21,7 +21,7 @@ export type OpenrouteserviceClient = {
   }) => Promise<DirectionsResponse>;
 
   /**
-   * Many-to-many duration / distance matrix
+   * Returns an N×M matrix of durations (seconds) and/or distances (metres) between all origin / destination pairs. This is the primary input for a Vehicle Routing Problem solver — feed the matrix into or-tools VRPTW.  Free-plan limits: 3,500 locations per request total (origins × destinations), or 25 with `metrics: ['duration', 'distance']`. 
    */
   getMatrix: (input: {
     /** All locations participating in the matrix. */
@@ -38,7 +38,7 @@ export type OpenrouteserviceClient = {
   }) => Promise<MatrixResponse>;
 
   /**
-   * Reachable-area polygons by time or distance
+   * Returns one polygon per requested location × range — the area reachable within the given travel time (seconds) or distance (metres). Useful for defining service zones, dispatcher catchment analysis, and SLA-feasibility checks at a glance. 
    */
   getIsochrones: (input: {
     locations: (Coordinate)[];
@@ -54,7 +54,7 @@ export type OpenrouteserviceClient = {
   }) => Promise<IsochronesResponse>;
 
   /**
-   * Solve a Vehicle Routing Problem (Vroom)
+   * Assigns jobs to vehicles optimally, minimising total travel time subject to time windows, skill matching, capacity, and breaks. Backed by Vroom.  Free-plan limits: 50 jobs, 3 vehicles per request. Self-hosted ORS has no such caps. For larger problems, run or-tools VRPTW locally and use only the `/v2/matrix/*` endpoint here. 
    */
   solveOptimization: (input: {
     jobs: ({ id: number; location: (number)[]; service?: number; amount?: (number)[]; skills?: (number)[]; time_windows?: ((number)[])[]; priority?: number })[];
@@ -63,7 +63,7 @@ export type OpenrouteserviceClient = {
   }) => Promise<OptimizationResponse>;
 
   /**
-   * Forward geocode an address or place name
+   * Pelias forward geocoder. Converts a free-text address into one or more candidate coordinates with provenance, confidence, and structured address components. Restrict to a country with `boundary.country` (ISO 3166-1 alpha-2 or alpha-3) for higher-quality matches. 
    */
   geocodeSearch: (input: {
     /** Free-form address or place name. */
@@ -79,7 +79,7 @@ export type OpenrouteserviceClient = {
   }) => Promise<GeocodeResponse>;
 
   /**
-   * Reverse-geocode a coordinate into an address
+   * Returns the nearest known address(es) for a given coordinate. Pelias-backed. 
    */
   geocodeReverse: (input: {
     /** Longitude. */

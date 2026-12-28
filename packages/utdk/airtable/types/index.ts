@@ -2,7 +2,7 @@ import type { BaseList, CreateRecordsResponse, DeleteRecordResponse, DeleteRecor
 
 export type AirtableClient = {
   /**
-   * List records
+   * Returns a list of records in a specified table. Records are returned in the order they appear in the table view. You can filter, sort, and paginate the results using query parameters.
    */
   listRecords: (input: {
     /** The Airtable base ID (starts with 'app') */
@@ -28,7 +28,7 @@ export type AirtableClient = {
   }) => Promise<RecordList>;
 
   /**
-   * Create a record
+   * Create one or more new records in a table. Pass fields as an object where keys are field names and values are the field data. Airtable will return the created records with their assigned IDs.
    */
   createRecord: (input: {
     /** Array of records to create (max 10) */
@@ -44,7 +44,7 @@ export type AirtableClient = {
   }) => Promise<CreateRecordsResponse>;
 
   /**
-   * Update multiple records
+   * Update multiple records in a table. Pass an array of objects, each with an 'id' and 'fields' property. Only the specified fields are updated; other fields are unchanged (partial update).
    */
   updateRecords: (input: {
     records?: ({ id: string; fields?: { [key: string]: unknown } })[];
@@ -55,7 +55,7 @@ export type AirtableClient = {
   }) => Promise<UpdateRecordsResponse>;
 
   /**
-   * Delete records
+   * Delete one or more records from a table by their record IDs. This operation is permanent and cannot be undone.
    */
   deleteRecords: (input: {
     /** The Airtable base ID */
@@ -67,7 +67,7 @@ export type AirtableClient = {
   }) => Promise<DeleteRecordsResponse>;
 
   /**
-   * Get a record
+   * Retrieve a single record by its ID from a specified table. Returns the record's fields and metadata.
    */
   getRecord: (input: {
     /** The Airtable base ID */
@@ -79,7 +79,7 @@ export type AirtableClient = {
   }) => Promise<Record>;
 
   /**
-   * Replace a record
+   * Replace all fields in a record. Unlike PATCH, any fields not included in the request will be cleared to their default empty state.
    */
   replaceRecord: (input: {
     /** Fields to update */
@@ -93,7 +93,7 @@ export type AirtableClient = {
   }) => Promise<Record>;
 
   /**
-   * Delete a record
+   * Permanently delete a single record from the specified table by its record ID.
    */
   deleteRecord: (input: {
     /** The Airtable base ID */
@@ -105,7 +105,7 @@ export type AirtableClient = {
   }) => Promise<DeleteRecordResponse>;
 
   /**
-   * List bases
+   * Returns a list of bases that the current API token has access to. Includes base ID, name, and permission level.
    */
   listBases: (input: {
     /** Pagination offset for fetching the next page */
@@ -113,7 +113,7 @@ export type AirtableClient = {
   }) => Promise<BaseList>;
 
   /**
-   * List tables in a base
+   * Returns schema information for all tables in the specified base, including table names, field definitions, and view configurations.
    */
   listTables: (input: {
     /** The Airtable base ID */

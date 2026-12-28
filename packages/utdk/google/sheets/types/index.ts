@@ -1,12 +1,10 @@
-import type { AppendValuesResponse, BatchClearValuesByDataFilterResponse, BatchClearValuesResponse, BatchGetValuesByDataFilterResponse, BatchGetValuesResponse, BatchUpdateSpreadsheetResponse, BatchUpdateValuesByDataFilterResponse, BatchUpdateValuesResponse, ClearValuesRequest, ClearValuesResponse, DataFilter, DataFilterValueRange, DataSource, DataSourceRefreshSchedule, DeveloperMetadata, NamedRange, Request, SearchDeveloperMetadataResponse, Sheet, SheetProperties, Spreadsheet, SpreadsheetProperties, UpdateValuesResponse, ValueRange } from "./schemas.js";
+import type { AppendValuesResponse, BatchClearValuesByDataFilterResponse, BatchClearValuesResponse, BatchGetValuesByDataFilterResponse, BatchGetValuesResponse, BatchUpdateSpreadsheetResponse, BatchUpdateValuesByDataFilterResponse, BatchUpdateValuesResponse, ClearValuesRequest, ClearValuesResponse, DataFilter, DataFilterValueRange, DataSource, DeveloperMetadata, NamedRange, Request, SearchDeveloperMetadataResponse, Sheet, SheetProperties, Spreadsheet, SpreadsheetProperties, UpdateValuesResponse, ValueRange } from "./schemas.js";
 
 export type GoogleSheetsClient = {
   /**
    * Creates a spreadsheet, returning the newly created spreadsheet.
    */
   sheetsSpreadsheetsCreate: (input: {
-    /** Output only. A list of data source refresh schedules. */
-    dataSourceSchedules?: (DataSourceRefreshSchedule)[];
     /** A list of external data sources connected with the spreadsheet. */
     dataSources?: (DataSource)[];
     /** The developer metadata associated with a spreadsheet. */
@@ -227,6 +225,8 @@ export type GoogleSheetsClient = {
     values?: ((unknown)[])[];
     /** The ID of the spreadsheet to update. */
     spreadsheetId: string;
+    /** The [A1 notation](/sheets/api/guides/concepts#cell) of the values to update. */
+    pathRange: string;
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -257,7 +257,7 @@ export type GoogleSheetsClient = {
     responseValueRenderOption?: "FORMATTED_VALUE" | "UNFORMATTED_VALUE" | "FORMULA";
     /** How the input data should be interpreted. */
     valueInputOption?: "INPUT_VALUE_OPTION_UNSPECIFIED" | "RAW" | "USER_ENTERED";
-  }, options: { params: { range: string } }) => Promise<UpdateValuesResponse>;
+  }, options?: { params: { range: string } }) => Promise<UpdateValuesResponse>;
 
   /**
    * Appends values to a spreadsheet. The input range is used to search for existing data and find a "table" within that range. Values will be appended to the next row of the table, starting with the first column of the table. See the [guide](/sheets/api/guides/values#appending_values) and [sample code](/sheets/api/samples/writing#append_values) for specific details of how tables are detected and data is appended. The caller must specify the spreadsheet ID, range, and a valueInputOption. The `valueInputOption` only controls how the input data will be added to the sheet (column-wise or row-wise), it does not influence what cell the data starts being written to.
@@ -271,6 +271,8 @@ export type GoogleSheetsClient = {
     values?: ((unknown)[])[];
     /** The ID of the spreadsheet to update. */
     spreadsheetId: string;
+    /** The [A1 notation](/sheets/api/guides/concepts#cell) of a range to search for a logical table of data. Values are appended after the last row of the table. */
+    pathRange: string;
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -303,7 +305,7 @@ export type GoogleSheetsClient = {
     responseValueRenderOption?: "FORMATTED_VALUE" | "UNFORMATTED_VALUE" | "FORMULA";
     /** How the input data should be interpreted. */
     valueInputOption?: "INPUT_VALUE_OPTION_UNSPECIFIED" | "RAW" | "USER_ENTERED";
-  }, options: { params: { range: string } }) => Promise<AppendValuesResponse>;
+  }, options?: { params: { range: string } }) => Promise<AppendValuesResponse>;
 
   /**
    * Clears values from a spreadsheet. The caller must specify the spreadsheet ID and range. Only values are cleared -- all other properties of the cell (such as formatting, data validation, etc..) are kept.

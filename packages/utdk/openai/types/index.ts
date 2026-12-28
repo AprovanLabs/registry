@@ -141,6 +141,16 @@ export type OpenaiClient = {
   }) => Promise<CreateTranslationResponseJson | CreateTranslationResponseVerboseJson>;
 
   /**
+   * List your organization's batches.
+   */
+  listBatches: (input: {
+    /** A cursor for use in pagination. `after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with obj_foo, your subsequent call can include after=obj_foo in order to fetch the next page of the list.  */
+    after?: string;
+    /** A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 20.  */
+    limit?: number;
+  }) => Promise<ListBatchesResponse>;
+
+  /**
    * Creates and executes a batch from an uploaded file of requests
    */
   createBatch: (input: {
@@ -152,16 +162,6 @@ export type OpenaiClient = {
     completion_window: "24h";
     metadata?: Metadata;
   }) => Promise<Batch>;
-
-  /**
-   * List your organization's batches.
-   */
-  listBatches: (input: {
-    /** A cursor for use in pagination. `after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with obj_foo, your subsequent call can include after=obj_foo in order to fetch the next page of the list.  */
-    after?: string;
-    /** A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 20.  */
-    limit?: number;
-  }) => Promise<ListBatchesResponse>;
 
   /**
    * Retrieves a batch.
@@ -517,20 +517,20 @@ export type OpenaiClient = {
   }) => Promise<OpenAiFile>;
 
   /**
-   * Delete a file.
-   */
-  deleteFile: (input: {
-    /** The ID of the file to use for this request. */
-    file_id: string;
-  }) => Promise<DeleteFileResponse>;
-
-  /**
    * Returns information about a specific file.
    */
   retrieveFile: (input: {
     /** The ID of the file to use for this request. */
     file_id: string;
   }) => Promise<OpenAiFile>;
+
+  /**
+   * Delete a file.
+   */
+  deleteFile: (input: {
+    /** The ID of the file to use for this request. */
+    file_id: string;
+  }) => Promise<DeleteFileResponse>;
 
   /**
    * Returns the contents of the specified file.
@@ -577,6 +577,18 @@ export type OpenaiClient = {
   }) => Promise<DeleteFineTuningCheckpointPermissionResponse>;
 
   /**
+   * List your organization's fine-tuning jobs 
+   */
+  listPaginatedFineTuningJobs: (input: {
+    /** Identifier for the last job from the previous pagination request. */
+    after?: string;
+    /** Number of fine-tuning jobs to retrieve. */
+    limit?: number;
+    /** Optional metadata filter. To filter, use the syntax `metadata[k]=v`. Alternatively, set `metadata=null` to indicate no metadata.  */
+    metadata?: { [key: string]: string | undefined } | null;
+  }) => Promise<ListPaginatedFineTuningJobsResponse>;
+
+  /**
    * Creates a fine-tuning job which begins the process of creating a new model from a given dataset.  Response includes details of the enqueued job including job status and the name of the fine-tuned models once complete.  [Learn more about fine-tuning](/docs/guides/fine-tuning) 
    */
   createFineTuningJob: (input: {
@@ -597,18 +609,6 @@ export type OpenaiClient = {
     method?: FineTuneMethod;
     metadata?: Metadata;
   }) => Promise<FineTuningJob>;
-
-  /**
-   * List your organization's fine-tuning jobs 
-   */
-  listPaginatedFineTuningJobs: (input: {
-    /** Identifier for the last job from the previous pagination request. */
-    after?: string;
-    /** Number of fine-tuning jobs to retrieve. */
-    limit?: number;
-    /** Optional metadata filter. To filter, use the syntax `metadata[k]=v`. Alternatively, set `metadata=null` to indicate no metadata.  */
-    metadata?: { [key: string]: string | undefined } | null;
-  }) => Promise<ListPaginatedFineTuningJobsResponse>;
 
   /**
    * Get info about a fine-tuning job.  [Learn more about fine-tuning](/docs/guides/fine-tuning) 
@@ -754,7 +754,7 @@ export type OpenaiClient = {
   }) => Promise<CreateModerationResponse>;
 
   /**
-   * List organization API keys
+   * Retrieve a paginated list of organization admin API keys.
    */
   adminApiKeysList: (input: {
     /** Return keys with IDs that come after this ID in the pagination order. */
@@ -766,14 +766,14 @@ export type OpenaiClient = {
   }) => Promise<ApiKeyList>;
 
   /**
-   * Create an organization admin API key
+   * Create a new admin-level API key for the organization.
    */
   adminApiKeysCreate: (input: {
     name: string;
   }) => Promise<AdminApiKey>;
 
   /**
-   * Retrieve a single organization API key
+   * Get details for a specific organization API key by its ID.
    */
   adminApiKeysGet: (input: {
     /** The ID of the API key. */
@@ -781,7 +781,7 @@ export type OpenaiClient = {
   }) => Promise<AdminApiKey>;
 
   /**
-   * Delete an organization admin API key
+   * Delete the specified admin API key.
    */
   adminApiKeysDelete: (input: {
     /** The ID of the API key to be deleted. */
@@ -854,6 +854,7 @@ export type OpenaiClient = {
   getCertificate: (input: {
     /** Unique ID of the certificate to retrieve. */
     cert_id: string;
+    certificate_id: string;
     /** A list of additional fields to include in the response. Currently the only supported value is `content` to fetch the PEM content of the certificate. */
     include?: ("content")[];
   }) => Promise<Certificate>;
@@ -864,12 +865,15 @@ export type OpenaiClient = {
   modifyCertificate: (input: {
     /** The updated name for the certificate */
     name: string;
+    certificate_id: string;
   }) => Promise<Certificate>;
 
   /**
    * Delete a certificate from the organization.  The certificate must be inactive for the organization and all projects. 
    */
-  deleteCertificate: () => Promise<DeleteCertificateResponse>;
+  deleteCertificate: (input: {
+    certificate_id: string;
+  }) => Promise<DeleteCertificateResponse>;
 
   /**
    * Get costs details for the organization.
@@ -1011,6 +1015,7 @@ export type OpenaiClient = {
    * List certificates for this project.
    */
   listProjectCertificates: (input: {
+    project_id: string;
     /** A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 20.  */
     limit?: number;
     /** A cursor for use in pagination. `after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with obj_foo, your subsequent call can include after=obj_foo in order to fetch the next page of the list.  */
@@ -1024,6 +1029,7 @@ export type OpenaiClient = {
    */
   activateProjectCertificates: (input: {
     certificate_ids: (string)[];
+    project_id: string;
   }) => Promise<ListCertificatesResponse>;
 
   /**
@@ -1031,6 +1037,7 @@ export type OpenaiClient = {
    */
   deactivateProjectCertificates: (input: {
     certificate_ids: (string)[];
+    project_id: string;
   }) => Promise<ListCertificatesResponse>;
 
   /**
@@ -1993,16 +2000,6 @@ export type OpenaiClient = {
   }) => Promise<VectorStoreFileObject>;
 
   /**
-   * Delete a vector store file. This will remove the file from the vector store but the file itself will not be deleted. To delete the file, use the [delete file](/docs/api-reference/files/delete) endpoint.
-   */
-  deleteVectorStoreFile: (input: {
-    /** The ID of the vector store that the file belongs to. */
-    vector_store_id: string;
-    /** The ID of the file to delete. */
-    file_id: string;
-  }) => Promise<DeleteVectorStoreFileResponse>;
-
-  /**
    * Update attributes on a vector store file.
    */
   updateVectorStoreFileAttributes: (input: {
@@ -2012,6 +2009,16 @@ export type OpenaiClient = {
     /** The ID of the file to update attributes. */
     file_id: string;
   }) => Promise<VectorStoreFileObject>;
+
+  /**
+   * Delete a vector store file. This will remove the file from the vector store but the file itself will not be deleted. To delete the file, use the [delete file](/docs/api-reference/files/delete) endpoint.
+   */
+  deleteVectorStoreFile: (input: {
+    /** The ID of the vector store that the file belongs to. */
+    vector_store_id: string;
+    /** The ID of the file to delete. */
+    file_id: string;
+  }) => Promise<DeleteVectorStoreFileResponse>;
 
   /**
    * Retrieve the parsed contents of a vector store file.

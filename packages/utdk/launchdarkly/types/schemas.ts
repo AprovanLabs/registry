@@ -223,7 +223,7 @@ export type ApprovalRequestResponse = {
   /** Details on any conflicting approval requests */
   conflicts: (Conflict)[];
   /** The location and content type of related resources */
-  _links: { [key: string]: unknown | undefined };
+  _links: { [key: string]: unknown };
   /** Timestamp for when instructions will be executed */
   executionDate?: UnixMillis;
   /** ID of scheduled change to edit or delete */
@@ -257,7 +257,7 @@ export type ApprovalSettings = {
   autoApplyApprovedChanges?: boolean;
   /** Which service to use for managing approvals */
   serviceKind: string;
-  serviceConfig: { [key: string]: unknown | undefined };
+  serviceConfig: { [key: string]: unknown };
   /** Require approval only on flags with the provided tags. Otherwise all flags will require approval. */
   requiredApprovalTags: (string)[];
   /** Optional field for integration configuration ID of a custom approval integration. This is an Enterprise-only feature. */
@@ -551,7 +551,7 @@ export type BranchRep = {
   /** An array of flag references found on the branch */
   references?: (ReferenceRep)[];
   /** The location and content type of related resources */
-  _links: { [key: string]: unknown | undefined };
+  _links: { [key: string]: unknown };
 };
 
 export type BulkEditMembersRep = {
@@ -749,7 +749,7 @@ export type ContextAttributeValuesCollection = {
   items: (ContextAttributeValues)[];
 };
 
-export type ContextInstance = { [key: string]: unknown | undefined };
+export type ContextInstance = { [key: string]: unknown };
 
 export type ContextInstanceEvaluation = {
   /** Name of the flag. */
@@ -1481,7 +1481,7 @@ export type ExpandableApprovalRequestResponse = {
   /** Details on any conflicting approval requests */
   conflicts: (Conflict)[];
   /** The location and content type of related resources */
-  _links: { [key: string]: unknown | undefined };
+  _links: { [key: string]: unknown };
   /** Timestamp for when instructions will be executed */
   executionDate?: UnixMillis;
   /** ID of scheduled change to edit or delete */
@@ -2049,7 +2049,7 @@ export type FlagConfigApprovalRequestResponse = {
   /** Details on any conflicting approval requests */
   conflicts: (Conflict)[];
   /** The location and content type of related resources */
-  _links: { [key: string]: unknown | undefined };
+  _links: { [key: string]: unknown };
   /** Timestamp for when instructions will be executed */
   executionDate?: UnixMillis;
   /** ID of scheduled change to edit or delete */
@@ -2324,7 +2324,7 @@ export type FormVariable = {
   dynamicOptions?: DynamicOptions;
 };
 
-export type FormVariableConfig = { [key: string]: unknown | undefined };
+export type FormVariableConfig = { [key: string]: unknown };
 
 export type GenerateTrustPolicyPostRep = {
   /** The AWS trust policy */
@@ -2449,7 +2449,7 @@ export type InitiatorRep = {
   email?: string;
 };
 
-export type Instruction = { [key: string]: unknown | undefined };
+export type Instruction = { [key: string]: unknown };
 
 export type Instructions = (Instruction)[];
 
@@ -2463,7 +2463,7 @@ export type Integration = {
   /** A human-friendly name for the integration */
   name?: string;
   /** Details on configuration for an integration of this type. Refer to the <code>formVariables</code> field in the corresponding <code>manifest.json</code> for a full list of fields for each integration. */
-  config?: { [key: string]: unknown | undefined };
+  config?: { [key: string]: unknown };
   /** Represents a Custom role policy, defining a resource kinds filter the integration audit log subscription responds to. */
   statements?: (Statement)[];
   /** Whether the integration is currently active */
@@ -2495,7 +2495,7 @@ export type IntegrationConfigurationPost = {
   /** Tags for the integration */
   tags?: (string)[];
   /** The unique set of fields required to configure the integration. Refer to the <code>formVariables</code> field in the corresponding <code>manifest.json</code> at https://github.com/launchdarkly/integration-framework/tree/main/integrations for a full list of fields for the integration you wish to configure. */
-  configValues: { [key: string]: unknown | undefined };
+  configValues: { [key: string]: unknown };
   /** The capability configuration for the integration */
   capabilityConfig?: CapabilityConfigPost;
 };
@@ -2518,7 +2518,7 @@ export type IntegrationConfigurationsRep = {
   /** Details on the allowed and denied actions for this integration configuration */
   _access?: Access;
   /** Details on configuration for an integration of this type. Refer to the <code>formVariables</code> field in the corresponding <code>manifest.json</code> for a full list of fields for each integration. */
-  configValues?: { [key: string]: unknown | undefined };
+  configValues?: { [key: string]: unknown };
   /** The capability configuration for the integration */
   capabilityConfig?: CapabilityConfigRep;
   /** Consolidated SQL script for Snowflake Warehouse Native Experimentation setup. Present only for setup endpoint responses. */
@@ -3633,7 +3633,7 @@ export type RecentTriggerBody = {
   /** Timestamp of the incoming trigger webhook */
   timestamp?: UnixMillis;
   /** The marshalled JSON request body for the incoming trigger webhook. If this is empty or contains invalid JSON, the timestamp is recorded but this field will be empty. */
-  jsonBody?: { [key: string]: unknown | undefined };
+  jsonBody?: { [key: string]: unknown };
 };
 
 export type ReferenceRep = {
@@ -3868,7 +3868,7 @@ export type RepositoryRep = {
   version: number;
   /** An array of the repository's branches that have been scanned for code references */
   branches?: (BranchRep)[];
-  _links: { [key: string]: unknown | undefined };
+  _links: { [key: string]: unknown };
   _access?: Access;
 };
 
@@ -3975,7 +3975,7 @@ export type ScheduleKind = string;
 
 export type SdkListRep = {
   /** The location and content type of related resources */
-  _links: { [key: string]: unknown | undefined };
+  _links: { [key: string]: unknown };
   /** The list of SDK names */
   sdks: (string)[];
 };
@@ -4005,7 +4005,7 @@ export type SdkVersionDetailsRep = {
 
 export type SdkVersionListRep = {
   /** The location and content type of related resources */
-  _links: { [key: string]: unknown | undefined };
+  _links: { [key: string]: unknown };
   /** The list of SDK names and versions */
   sdkVersions: (SdkVersionRep)[];
 };
@@ -4061,7 +4061,7 @@ export type SegmentUserState = {
 
 export type SeriesListRep = {
   /** The location and content type of related resources */
-  _links: { [key: string]: unknown | undefined };
+  _links: { [key: string]: unknown };
   /** Metadata about each series */
   metadata: (SeriesMetadataRep)[];
   /** An array of data points with timestamps. Each element of the array is an object with a 'time' field, whose value is the timestamp, and one or more key fields. If there are multiple key fields, they are labeled '0', '1', and so on, and are explained in the <code>metadata</code>. */
@@ -4070,14 +4070,14 @@ export type SeriesListRep = {
 
 export type SeriesListRepFloat = {
   /** The location and content type of related resources */
-  _links: { [key: string]: unknown | undefined };
+  _links: { [key: string]: unknown };
   /** Metadata about each series */
   metadata: (SeriesMetadataRep)[];
   /** An array of data points with timestamps. Each element of the array is an object with a 'time' field, whose value is the timestamp, and one or more key fields. If there are multiple key fields, they are labeled '0', '1', and so on, and are explained in the <code>metadata</code>. */
   series: (SeriesTimeSliceRepFloat)[];
 };
 
-export type SeriesMetadataRep = { [key: string]: unknown | undefined };
+export type SeriesMetadataRep = { [key: string]: unknown };
 
 export type SeriesTimeSliceRep = { [key: string]: number | undefined };
 
@@ -4535,7 +4535,7 @@ export type UpsertResponseRep = {
   _links?: { [key: string]: Link | undefined };
 };
 
-export type UrlMatcher = { [key: string]: unknown | undefined };
+export type UrlMatcher = { [key: string]: unknown };
 
 export type UrlMatchers = (UrlMatcher)[];
 
@@ -4568,7 +4568,7 @@ export type User = {
   /** Whether the user is anonymous. If true, this user does not appear on the Contexts list in the LaunchDarkly user interface. */
   anonymous?: boolean;
   /** Any other custom attributes for this user. Custom attributes contain any other user data that you would like to use to conditionally target your users. */
-  custom?: { [key: string]: unknown | undefined };
+  custom?: { [key: string]: unknown };
   /** A list of attribute names that are marked as private. You can use these attributes in targeting rules and segments. If you are using a server-side SDK, the SDK will not send the private attribute back to LaunchDarkly. If you are using a client-side SDK, the SDK will send the private attribute back to LaunchDarkly for evaluation. However, the SDK won't send the attribute to LaunchDarkly in events data, LaunchDarkly won't store the private attribute, and the private attribute will not appear on the Contexts list. */
   privateAttrs?: (string)[];
 };
@@ -5083,7 +5083,7 @@ export type SubscriptionPost = {
   /** An array of tags for this subscription. */
   tags?: (string)[];
   /** The unique set of fields required to configure an audit log subscription integration of this type. Refer to the <code>formVariables</code> field in the corresponding <code>manifest.json</code> at https://github.com/launchdarkly/integration-framework/tree/main/integrations for a full list of fields for the integration you wish to configure. */
-  config: { [key: string]: unknown | undefined };
+  config: { [key: string]: unknown };
   /** Slack webhook receiver URL. Only necessary for legacy Slack webhook integrations. */
   url?: string;
   /** Datadog API key. Only necessary for legacy Datadog webhook integrations. */
@@ -7033,7 +7033,7 @@ export type DeploymentRep = {
   /** Whether the deployment is active */
   active: boolean;
   /** The metadata associated with the deployment */
-  metadata?: { [key: string]: unknown | undefined };
+  metadata?: { [key: string]: unknown };
   /** Whether the deployment is archived */
   archived: boolean;
   /** The environment key */
@@ -7317,7 +7317,7 @@ export type InsightsChartMetadata = {
   yAxis: InsightsChartSeriesMetadataAxis;
 };
 
-export type InsightsChartMetadataCustomValues = { [key: string]: unknown | undefined };
+export type InsightsChartMetadataCustomValues = { [key: string]: unknown };
 
 export type InsightsChartMetric = {
   /** Metric indicator tier */
@@ -7347,7 +7347,7 @@ export type InsightsChartSeriesDataPoint = {
   /** Y-axis value */
   y: number;
   /** Additional values for the data point */
-  values?: { [key: string]: unknown | undefined };
+  values?: { [key: string]: unknown };
 };
 
 export type InsightsChartSeriesMetadata = {
@@ -7474,9 +7474,9 @@ export type PostDeploymentEventInput = {
   /** The time, in Unix milliseconds, when the event occurred. If not included, the time will default to when the event is processed and stored in LaunchDarkly. */
   eventTime?: UnixMillis;
   /** A JSON object containing metadata about the event */
-  eventMetadata?: { [key: string]: unknown | undefined };
+  eventMetadata?: { [key: string]: unknown };
   /** A JSON object containing metadata about the deployment */
-  deploymentMetadata?: { [key: string]: unknown | undefined };
+  deploymentMetadata?: { [key: string]: unknown };
 };
 
 export type PostInsightGroupParams = {

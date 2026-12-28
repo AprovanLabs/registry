@@ -2,19 +2,6 @@ import type { ApiResponse, Category, Order, Pet, Tag, User } from "./schemas.js"
 
 export type PetstoreClient = {
   /**
-   * Update an existing pet.
-   */
-  updatePet: (input: {
-    id?: number;
-    name: string;
-    category?: Category;
-    photoUrls: (string)[];
-    tags?: (Tag)[];
-    /** pet status in the store */
-    status?: "available" | "pending" | "sold";
-  }) => Promise<Pet>;
-
-  /**
    * Add a new pet to the store.
    */
   addPet: (input: {
@@ -28,7 +15,20 @@ export type PetstoreClient = {
   }) => Promise<Pet>;
 
   /**
-   * Finds Pets by status.
+   * Update an existing pet by Id.
+   */
+  updatePet: (input: {
+    id?: number;
+    name: string;
+    category?: Category;
+    photoUrls: (string)[];
+    tags?: (Tag)[];
+    /** pet status in the store */
+    status?: "available" | "pending" | "sold";
+  }) => Promise<Pet>;
+
+  /**
+   * Multiple status values can be provided with comma separated strings.
    */
   findPetsByStatus: (input: {
     /** Status values that need to be considered for filter */
@@ -36,7 +36,7 @@ export type PetstoreClient = {
   }) => Promise<(Pet)[]>;
 
   /**
-   * Finds Pets by tags.
+   * Multiple tags can be provided with comma separated strings. Use tag1, tag2, tag3 for testing.
    */
   findPetsByTags: (input: {
     /** Tags to filter by */
@@ -44,7 +44,7 @@ export type PetstoreClient = {
   }) => Promise<(Pet)[]>;
 
   /**
-   * Find pet by ID.
+   * Returns a single pet.
    */
   getPetById: (input: {
     /** ID of pet to return */
@@ -52,7 +52,7 @@ export type PetstoreClient = {
   }) => Promise<Pet>;
 
   /**
-   * Updates a pet in the store with form data.
+   * Updates a pet resource based on the form data.
    */
   updatePetWithForm: (input: {
     /** ID of pet that needs to be updated */
@@ -64,15 +64,16 @@ export type PetstoreClient = {
   }) => Promise<Pet>;
 
   /**
-   * Deletes a pet.
+   * Delete a pet.
    */
   deletePet: (input: {
     /** Pet id to delete */
     petId: number;
+    api_key?: string;
   }, options?: { headers?: { api_key?: string } }) => Promise<undefined>;
 
   /**
-   * Uploads an image.
+   * Upload image of the pet.
    */
   uploadFile: (input: {
     body?: string;
@@ -83,12 +84,12 @@ export type PetstoreClient = {
   }) => Promise<ApiResponse>;
 
   /**
-   * Returns pet inventories by status.
+   * Returns a map of status codes to quantities.
    */
   getInventory: () => Promise<{ [key: string]: number | undefined }>;
 
   /**
-   * Place an order for a pet.
+   * Place a new order in the store.
    */
   placeOrder: (input: {
     id?: number;
@@ -101,7 +102,7 @@ export type PetstoreClient = {
   }) => Promise<Order>;
 
   /**
-   * Find purchase order by ID.
+   * For valid response try integer IDs with value <= 5 or > 10. Other values will generate exceptions.
    */
   getOrderById: (input: {
     /** ID of order that needs to be fetched */
@@ -109,7 +110,7 @@ export type PetstoreClient = {
   }) => Promise<Order>;
 
   /**
-   * Delete purchase order by identifier.
+   * For valid response try integer IDs with value < 1000. Anything above 1000 or non-integers will generate API errors.
    */
   deleteOrder: (input: {
     /** ID of the order that needs to be deleted */
@@ -117,7 +118,7 @@ export type PetstoreClient = {
   }) => Promise<undefined>;
 
   /**
-   * Create user.
+   * This can only be done by the logged in user.
    */
   createUser: (input: {
     id?: number;
@@ -139,7 +140,7 @@ export type PetstoreClient = {
   }) => Promise<User>;
 
   /**
-   * Logs user into the system.
+   * Log into the system.
    */
   loginUser: (input: {
     /** The user name for login */
@@ -149,12 +150,12 @@ export type PetstoreClient = {
   }) => Promise<string>;
 
   /**
-   * Logs out current logged in user session.
+   * Log user out of the system.
    */
   logoutUser: () => Promise<undefined>;
 
   /**
-   * Get user by user name.
+   * Get user detail based on username.
    */
   getUserByName: (input: {
     /** The name that needs to be fetched. Use user1 for testing */
@@ -162,7 +163,7 @@ export type PetstoreClient = {
   }) => Promise<User>;
 
   /**
-   * Update user resource.
+   * This can only be done by the logged in user.
    */
   updateUser: (input: {
     id?: number;
@@ -174,10 +175,12 @@ export type PetstoreClient = {
     phone?: string;
     /** User Status */
     userStatus?: number;
-  }, options: { params: { username: string } }) => Promise<undefined>;
+    /** name that need to be deleted */
+    pathUsername: string;
+  }, options?: { params: { username: string } }) => Promise<undefined>;
 
   /**
-   * Delete user resource.
+   * This can only be done by the logged in user.
    */
   deleteUser: (input: {
     /** The name that needs to be deleted */

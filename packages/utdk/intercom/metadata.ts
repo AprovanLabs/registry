@@ -8,7 +8,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -57,7 +56,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -84,7 +82,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -109,7 +106,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -134,7 +130,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -171,28 +166,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a content import source"
   },
-  "deleteContentImportSource": {
-    "accessPath": [
-      "deleteContentImportSource"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [
-      "Intercom-Version"
-    ],
-    "method": "DELETE",
-    "routeTemplate": "/ai/content_import_sources/{source_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "source_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a content import source"
-  },
   "getContentImportSource": {
     "accessPath": [
       "getContentImportSource"
@@ -200,7 +173,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -213,7 +185,10 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Retrieve a content import source"
+    "description": "Retrieve a content import source",
+    "parameterDescriptions": {
+      "source_id": "The unique identifier for the content import source which is given by Intercom."
+    }
   },
   "updateContentImportSource": {
     "accessPath": [
@@ -239,7 +214,34 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Update a content import source"
+    "description": "Update a content import source",
+    "parameterDescriptions": {
+      "source_id": "The unique identifier for the content import source which is given by Intercom."
+    }
+  },
+  "deleteContentImportSource": {
+    "accessPath": [
+      "deleteContentImportSource"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [
+      "Intercom-Version"
+    ],
+    "method": "DELETE",
+    "routeTemplate": "/ai/content_import_sources/{source_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "source_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a content import source",
+    "parameterDescriptions": {
+      "source_id": "The unique identifier for the content import source which is given by Intercom."
+    }
   },
   "listExternalPages": {
     "accessPath": [
@@ -248,7 +250,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -290,28 +291,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create an external page (or update an external page by external ID)"
   },
-  "deleteExternalPage": {
-    "accessPath": [
-      "deleteExternalPage"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [
-      "Intercom-Version"
-    ],
-    "method": "DELETE",
-    "routeTemplate": "/ai/external_pages/{page_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "page_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an external page"
-  },
   "getExternalPage": {
     "accessPath": [
       "getExternalPage"
@@ -319,7 +298,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -332,7 +310,10 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Retrieve an external page"
+    "description": "Retrieve an external page",
+    "parameterDescriptions": {
+      "page_id": "The unique identifier for the external page which is given by Intercom."
+    }
   },
   "updateExternalPage": {
     "accessPath": [
@@ -362,7 +343,34 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Update an external page"
+    "description": "Update an external page",
+    "parameterDescriptions": {
+      "page_id": "The unique identifier for the external page which is given by Intercom."
+    }
+  },
+  "deleteExternalPage": {
+    "accessPath": [
+      "deleteExternalPage"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [
+      "Intercom-Version"
+    ],
+    "method": "DELETE",
+    "routeTemplate": "/ai/external_pages/{page_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "page_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an external page",
+    "parameterDescriptions": {
+      "page_id": "The unique identifier for the external page which is given by Intercom."
+    }
   },
   "listArticles": {
     "accessPath": [
@@ -371,7 +379,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -420,7 +427,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -479,7 +485,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -504,7 +509,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -535,7 +539,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -580,7 +583,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -588,13 +590,18 @@ export const toolMetadata = {
     "method": "GET",
     "routeTemplate": "/export/reporting_data/{job_identifier}",
     "pathConflictKeys": [],
-    "pathParameterKeys": [],
+    "pathParameterKeys": [
+      "job_identifier"
+    ],
     "queryConflictKeys": [],
     "queryParameterKeys": [
       "app_id",
       "client_id",
       "job_identifier"
     ],
+    "argumentNames": {
+      "query:job_identifier": "queryJobIdentifier"
+    },
     "description": "Get export job status",
     "parameterDescriptions": {
       "app_id": "The Intercom defined code of the workspace the company is associated to.",
@@ -608,7 +615,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -628,7 +634,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version",
@@ -637,12 +642,20 @@ export const toolMetadata = {
     "method": "GET",
     "routeTemplate": "/download/reporting_data/{job_identifier}",
     "pathConflictKeys": [],
-    "pathParameterKeys": [],
+    "pathParameterKeys": [
+      "job_identifier"
+    ],
     "queryConflictKeys": [],
     "queryParameterKeys": [
       "app_id",
       "job_identifier"
     ],
+    "argumentNames": {
+      "query:job_identifier": "queryJobIdentifier"
+    },
+    "headerDefaults": {
+      "Accept": "application/octet-stream"
+    },
     "description": "Download completed export job data",
     "parameterDescriptions": {
       "Accept": "Required header for downloading the export file"
@@ -706,7 +719,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -752,7 +764,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -807,7 +818,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -832,7 +842,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -857,7 +866,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -877,7 +885,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -922,7 +929,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -977,7 +983,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1002,7 +1007,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1027,7 +1031,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1064,6 +1067,40 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Update IP allowlist settings"
   },
+  "retrieveCompany": {
+    "accessPath": [
+      "retrieveCompany"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "Intercom-Version"
+    ],
+    "method": "GET",
+    "routeTemplate": "/companies",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "name",
+      "company_id",
+      "tag_id",
+      "segment_id",
+      "page",
+      "per_page"
+    ],
+    "description": "Retrieve companies",
+    "parameterDescriptions": {
+      "name": "The `name` of the company to filter by.",
+      "company_id": "The `company_id` of the company to filter by.",
+      "tag_id": "The `tag_id` of the company to filter by.",
+      "segment_id": "The `segment_id` of the company to filter by.",
+      "page": "The page of results to fetch. Defaults to first page",
+      "per_page": "How many results to display per page. Defaults to 15"
+    }
+  },
   "createOrUpdateCompany": {
     "accessPath": [
       "createOrUpdateCompany"
@@ -1094,41 +1131,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create or Update a company"
   },
-  "retrieveCompany": {
-    "accessPath": [
-      "retrieveCompany"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "Intercom-Version"
-    ],
-    "method": "GET",
-    "routeTemplate": "/companies",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "name",
-      "company_id",
-      "tag_id",
-      "segment_id",
-      "page",
-      "per_page"
-    ],
-    "description": "Retrieve companies",
-    "parameterDescriptions": {
-      "name": "The `name` of the company to filter by.",
-      "company_id": "The `company_id` of the company to filter by.",
-      "tag_id": "The `tag_id` of the company to filter by.",
-      "segment_id": "The `segment_id` of the company to filter by.",
-      "page": "The page of results to fetch. Defaults to first page",
-      "per_page": "How many results to display per page. Defaults to 15"
-    }
-  },
   "RetrieveACompanyById": {
     "accessPath": [
       "retrieveACompanyById"
@@ -1136,7 +1138,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1194,7 +1195,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1219,7 +1219,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1244,7 +1243,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1269,7 +1267,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1294,7 +1291,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1323,7 +1319,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1337,6 +1332,30 @@ export const toolMetadata = {
       "scroll_param"
     ],
     "description": "Scroll over all companies"
+  },
+  "listCompaniesForAContact": {
+    "accessPath": [
+      "listCompaniesForAContact"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "Intercom-Version"
+    ],
+    "method": "GET",
+    "routeTemplate": "/contacts/{contact_id}/companies",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "contact_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "List attached companies for contact",
+    "parameterDescriptions": {
+      "contact_id": "The unique identifier for the contact which is given by Intercom"
+    }
   },
   "attachContactToACompany": {
     "accessPath": [
@@ -1365,31 +1384,6 @@ export const toolMetadata = {
       "contact_id": "The unique identifier for the contact which is given by Intercom"
     }
   },
-  "listCompaniesForAContact": {
-    "accessPath": [
-      "listCompaniesForAContact"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "Intercom-Version"
-    ],
-    "method": "GET",
-    "routeTemplate": "/contacts/{contact_id}/companies",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "contact_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "List attached companies for contact",
-    "parameterDescriptions": {
-      "contact_id": "The unique identifier for the contact which is given by Intercom"
-    }
-  },
   "detachContactFromACompany": {
     "accessPath": [
       "detachContactFromACompany"
@@ -1397,7 +1391,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1424,7 +1417,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1477,7 +1469,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1502,7 +1493,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1555,7 +1545,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1582,7 +1571,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1634,7 +1622,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1652,6 +1639,30 @@ export const toolMetadata = {
     "parameterDescriptions": {
       "contact_id": "The unique identifier for the contact which is given by Intercom",
       "tag_id": "The unique identifier for the tag which is given by Intercom"
+    }
+  },
+  "ShowContact": {
+    "accessPath": [
+      "showContact"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "Intercom-Version"
+    ],
+    "method": "GET",
+    "routeTemplate": "/contacts/{contact_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "contact_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Get a contact",
+    "parameterDescriptions": {
+      "contact_id": "contact_id"
     }
   },
   "UpdateContact": {
@@ -1679,31 +1690,6 @@ export const toolMetadata = {
       "contact_id": "id"
     }
   },
-  "ShowContact": {
-    "accessPath": [
-      "showContact"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "Intercom-Version"
-    ],
-    "method": "GET",
-    "routeTemplate": "/contacts/{contact_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "contact_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Get a contact",
-    "parameterDescriptions": {
-      "contact_id": "contact_id"
-    }
-  },
   "DeleteContact": {
     "accessPath": [
       "deleteContact"
@@ -1711,7 +1697,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1782,7 +1767,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1822,7 +1806,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1847,7 +1830,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1872,7 +1854,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1897,7 +1878,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -1979,7 +1959,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2032,7 +2011,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2095,7 +2073,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2291,6 +2268,32 @@ export const toolMetadata = {
       "conversation_id": "The id of the conversation to target"
     }
   },
+  "getCustomObjectInstancesByExternalId": {
+    "accessPath": [
+      "getCustomObjectInstancesByExternalId"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "Intercom-Version"
+    ],
+    "method": "GET",
+    "routeTemplate": "/custom_object_instances/{custom_object_type_identifier}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "custom_object_type_identifier"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "external_id"
+    ],
+    "description": "Get Custom Object Instance by External ID",
+    "parameterDescriptions": {
+      "custom_object_type_identifier": "The unique identifier of the custom object type that defines the structure of the custom object instance."
+    }
+  },
   "createCustomObjectInstances": {
     "accessPath": [
       "createCustomObjectInstances"
@@ -2316,31 +2319,10 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Create or Update a Custom Object Instance"
-  },
-  "getCustomObjectInstancesByExternalId": {
-    "accessPath": [
-      "getCustomObjectInstancesByExternalId"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "Intercom-Version"
-    ],
-    "method": "GET",
-    "routeTemplate": "/custom_object_instances/{custom_object_type_identifier}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "custom_object_type_identifier"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "external_id"
-    ],
-    "description": "Get Custom Object Instance by External ID"
+    "description": "Create or Update a Custom Object Instance",
+    "parameterDescriptions": {
+      "custom_object_type_identifier": "The unique identifier of the custom object type that defines the structure of the custom object instance."
+    }
   },
   "deleteCustomObjectInstancesById": {
     "accessPath": [
@@ -2349,7 +2331,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2364,7 +2345,10 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "external_id"
     ],
-    "description": "Delete a Custom Object Instance by External ID"
+    "description": "Delete a Custom Object Instance by External ID",
+    "parameterDescriptions": {
+      "custom_object_type_identifier": "The unique identifier of the custom object type that defines the structure of the custom object instance."
+    }
   },
   "getCustomObjectInstancesById": {
     "accessPath": [
@@ -2373,7 +2357,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2389,6 +2372,7 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Get Custom Object Instance by ID",
     "parameterDescriptions": {
+      "custom_object_type_identifier": "The unique identifier of the custom object type that defines the structure of the custom object instance.",
       "custom_object_instance_id": "The id or external_id of the custom object instance"
     }
   },
@@ -2399,7 +2383,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2415,6 +2398,7 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Delete a Custom Object Instance by ID",
     "parameterDescriptions": {
+      "custom_object_type_identifier": "The unique identifier of the custom object type that defines the structure of the custom object instance.",
       "custom_object_instance_id": "The Intercom defined id of the custom object instance"
     }
   },
@@ -2425,7 +2409,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2490,26 +2473,6 @@ export const toolMetadata = {
       "data_attribute_id": "The data attribute id"
     }
   },
-  "createDataEvent": {
-    "accessPath": [
-      "createDataEvent"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [
-      "Intercom-Version"
-    ],
-    "method": "POST",
-    "routeTemplate": "/events",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Submit a data event"
-  },
   "lisDataEvents": {
     "accessPath": [
       "lisDataEvents"
@@ -2517,7 +2480,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2537,6 +2499,26 @@ export const toolMetadata = {
       "type": "The value must be user",
       "summary": "summary flag"
     }
+  },
+  "createDataEvent": {
+    "accessPath": [
+      "createDataEvent"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [
+      "Intercom-Version"
+    ],
+    "method": "POST",
+    "routeTemplate": "/events",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Submit a data event"
   },
   "dataEventSummaries": {
     "accessPath": [
@@ -2591,7 +2573,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2616,7 +2597,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2641,7 +2621,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2666,7 +2645,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2711,7 +2689,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2760,7 +2737,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2819,7 +2795,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2844,7 +2819,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2869,7 +2843,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2889,7 +2862,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2914,7 +2886,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2939,7 +2910,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2964,7 +2934,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -2989,7 +2958,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3032,7 +3000,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3059,7 +3026,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3084,7 +3050,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3109,7 +3074,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3156,7 +3120,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3196,7 +3159,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3221,7 +3183,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3246,7 +3207,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3266,7 +3226,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3291,7 +3250,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3385,7 +3343,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3431,7 +3388,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3618,6 +3574,30 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Enqueue create ticket"
   },
+  "getTicket": {
+    "accessPath": [
+      "getTicket"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "Intercom-Version"
+    ],
+    "method": "GET",
+    "routeTemplate": "/tickets/{ticket_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "ticket_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Retrieve a ticket",
+    "parameterDescriptions": {
+      "ticket_id": "The unique identifier for the ticket which is given by Intercom.\n{% admonition type=\"info\" name=\"Not the Inbox ticket ID\" %}\nThis is the internal `id` field from the API response, not the `ticket_id` displayed in the Intercom Inbox (e.g., #12345). Use the `id` value from the ticket object returned by the API.\n{% /admonition %}\n"
+    }
+  },
   "updateTicket": {
     "accessPath": [
       "updateTicket"
@@ -3653,31 +3633,6 @@ export const toolMetadata = {
       "ticket_id": "The unique identifier for the ticket which is given by Intercom.\n{% admonition type=\"info\" name=\"Not the Inbox ticket ID\" %}\nThis is the internal `id` field from the API response, not the `ticket_id` displayed in the Intercom Inbox (e.g., #12345). Use the `id` value from the ticket object returned by the API.\n{% /admonition %}\n"
     }
   },
-  "getTicket": {
-    "accessPath": [
-      "getTicket"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "Intercom-Version"
-    ],
-    "method": "GET",
-    "routeTemplate": "/tickets/{ticket_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "ticket_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Retrieve a ticket",
-    "parameterDescriptions": {
-      "ticket_id": "The unique identifier for the ticket which is given by Intercom.\n{% admonition type=\"info\" name=\"Not the Inbox ticket ID\" %}\nThis is the internal `id` field from the API response, not the `ticket_id` displayed in the Intercom Inbox (e.g., #12345). Use the `id` value from the ticket object returned by the API.\n{% /admonition %}\n"
-    }
-  },
   "deleteTicket": {
     "accessPath": [
       "deleteTicket"
@@ -3685,7 +3640,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3726,6 +3680,30 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Search tickets"
   },
+  "retrieveVisitorWithUserId": {
+    "accessPath": [
+      "retrieveVisitorWithUserId"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "Intercom-Version"
+    ],
+    "method": "GET",
+    "routeTemplate": "/visitors",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "user_id"
+    ],
+    "description": "Retrieve a visitor with User ID",
+    "parameterDescriptions": {
+      "user_id": "The user_id of the Visitor you want to retrieve."
+    }
+  },
   "updateVisitor": {
     "accessPath": [
       "updateVisitor"
@@ -3745,31 +3723,6 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Update a visitor"
-  },
-  "retrieveVisitorWithUserId": {
-    "accessPath": [
-      "retrieveVisitorWithUserId"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "Intercom-Version"
-    ],
-    "method": "GET",
-    "routeTemplate": "/visitors",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "user_id"
-    ],
-    "description": "Retrieve a visitor with User ID",
-    "parameterDescriptions": {
-      "user_id": "The user_id of the Visitor you want to retrieve."
-    }
   },
   "convertVisitor": {
     "accessPath": [
@@ -3802,7 +3755,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3822,7 +3774,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3847,7 +3798,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3867,7 +3817,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"
@@ -3915,7 +3864,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3938,7 +3886,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3961,7 +3908,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3984,7 +3930,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4007,7 +3952,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Intercom-Version"

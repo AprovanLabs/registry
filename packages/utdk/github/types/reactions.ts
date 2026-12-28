@@ -2,7 +2,7 @@ import type { Reaction } from "./schemas.js";
 
 export type ReactionsOperations = {
   /**
-   * List reactions for a commit comment
+   * List the reactions to a [commit comment](https://docs.github.com/rest/commits/comments#get-a-commit-comment).
    * @see https://docs.github.com/rest/reactions/reactions#list-reactions-for-a-commit-comment
    */
   listForCommitComment: (input: {
@@ -21,7 +21,7 @@ export type ReactionsOperations = {
   }) => Promise<(Reaction)[]>;
 
   /**
-   * Create reaction for a commit comment
+   * Create a reaction to a [commit comment](https://docs.github.com/rest/commits/comments#get-a-commit-comment). A response with an HTTP `200` status means that you already added the reaction type to this commit comment.
    * @see https://docs.github.com/rest/reactions/reactions#create-reaction-for-a-commit-comment
    */
   createForCommitComment: (input: {
@@ -36,7 +36,7 @@ export type ReactionsOperations = {
   }) => Promise<Reaction>;
 
   /**
-   * Delete a commit comment reaction
+   * > [!NOTE] > You can also specify a repository by `repository_id` using the route `DELETE /repositories/:repository_id/comments/:comment_id/reactions/:reaction_id`.  Delete a reaction to a [commit comment](https://docs.github.com/rest/commits/comments#get-a-commit-comment).
    * @see https://docs.github.com/rest/reactions/reactions#delete-a-commit-comment-reaction
    */
   deleteForCommitComment: (input: {
@@ -51,7 +51,7 @@ export type ReactionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List reactions for an issue comment
+   * List the reactions to an [issue comment](https://docs.github.com/rest/issues/comments#get-an-issue-comment).
    * @see https://docs.github.com/rest/reactions/reactions#list-reactions-for-an-issue-comment
    */
   listForIssueComment: (input: {
@@ -70,7 +70,7 @@ export type ReactionsOperations = {
   }) => Promise<(Reaction)[]>;
 
   /**
-   * Create reaction for an issue comment
+   * Create a reaction to an [issue comment](https://docs.github.com/rest/issues/comments#get-an-issue-comment). A response with an HTTP `200` status means that you already added the reaction type to this issue comment.
    * @see https://docs.github.com/rest/reactions/reactions#create-reaction-for-an-issue-comment
    */
   createForIssueComment: (input: {
@@ -85,7 +85,7 @@ export type ReactionsOperations = {
   }) => Promise<Reaction>;
 
   /**
-   * Delete an issue comment reaction
+   * > [!NOTE] > You can also specify a repository by `repository_id` using the route `DELETE delete /repositories/:repository_id/issues/comments/:comment_id/reactions/:reaction_id`.  Delete a reaction to an [issue comment](https://docs.github.com/rest/issues/comments#get-an-issue-comment).
    * @see https://docs.github.com/rest/reactions/reactions#delete-an-issue-comment-reaction
    */
   deleteForIssueComment: (input: {
@@ -100,7 +100,7 @@ export type ReactionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List reactions for an issue
+   * List the reactions to an [issue](https://docs.github.com/rest/issues/issues#get-an-issue).
    * @see https://docs.github.com/rest/reactions/reactions#list-reactions-for-an-issue
    */
   listForIssue: (input: {
@@ -119,7 +119,7 @@ export type ReactionsOperations = {
   }) => Promise<(Reaction)[]>;
 
   /**
-   * Create reaction for an issue
+   * Create a reaction to an [issue](https://docs.github.com/rest/issues/issues#get-an-issue). A response with an HTTP `200` status means that you already added the reaction type to this issue.
    * @see https://docs.github.com/rest/reactions/reactions#create-reaction-for-an-issue
    */
   createForIssue: (input: {
@@ -134,7 +134,7 @@ export type ReactionsOperations = {
   }) => Promise<Reaction>;
 
   /**
-   * Delete an issue reaction
+   * > [!NOTE] > You can also specify a repository by `repository_id` using the route `DELETE /repositories/:repository_id/issues/:issue_number/reactions/:reaction_id`.  Delete a reaction to an [issue](https://docs.github.com/rest/issues/issues#get-an-issue).
    * @see https://docs.github.com/rest/reactions/reactions#delete-an-issue-reaction
    */
   deleteForIssue: (input: {
@@ -149,7 +149,7 @@ export type ReactionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List reactions for a pull request review comment
+   * List the reactions to a [pull request review comment](https://docs.github.com/rest/pulls/comments#get-a-review-comment-for-a-pull-request).
    * @see https://docs.github.com/rest/reactions/reactions#list-reactions-for-a-pull-request-review-comment
    */
   listForPullRequestReviewComment: (input: {
@@ -168,7 +168,7 @@ export type ReactionsOperations = {
   }) => Promise<(Reaction)[]>;
 
   /**
-   * Create reaction for a pull request review comment
+   * Create a reaction to a [pull request review comment](https://docs.github.com/rest/pulls/comments#get-a-review-comment-for-a-pull-request). A response with an HTTP `200` status means that you already added the reaction type to this pull request review comment.
    * @see https://docs.github.com/rest/reactions/reactions#create-reaction-for-a-pull-request-review-comment
    */
   createForPullRequestReviewComment: (input: {
@@ -183,7 +183,7 @@ export type ReactionsOperations = {
   }) => Promise<Reaction>;
 
   /**
-   * Delete a pull request comment reaction
+   * > [!NOTE] > You can also specify a repository by `repository_id` using the route `DELETE /repositories/:repository_id/pulls/comments/:comment_id/reactions/:reaction_id.`  Delete a reaction to a [pull request review comment](https://docs.github.com/rest/pulls/comments#get-a-review-comment-for-a-pull-request).
    * @see https://docs.github.com/rest/reactions/reactions#delete-a-pull-request-comment-reaction
    */
   deleteForPullRequestComment: (input: {
@@ -198,7 +198,7 @@ export type ReactionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List reactions for a release
+   * List the reactions to a [release](https://docs.github.com/rest/releases/releases#get-a-release).
    * @see https://docs.github.com/rest/reactions/reactions#list-reactions-for-a-release
    */
   listForRelease: (input: {
@@ -217,7 +217,7 @@ export type ReactionsOperations = {
   }) => Promise<(Reaction)[]>;
 
   /**
-   * Create reaction for a release
+   * Create a reaction to a [release](https://docs.github.com/rest/releases/releases#get-a-release). A response with a `Status: 200 OK` means that you already added the reaction type to this release.
    * @see https://docs.github.com/rest/reactions/reactions#create-reaction-for-a-release
    */
   createForRelease: (input: {
@@ -232,7 +232,7 @@ export type ReactionsOperations = {
   }) => Promise<Reaction>;
 
   /**
-   * Delete a release reaction
+   * > [!NOTE] > You can also specify a repository by `repository_id` using the route `DELETE delete /repositories/:repository_id/releases/:release_id/reactions/:reaction_id`.  Delete a reaction to a [release](https://docs.github.com/rest/releases/releases#get-a-release).
    * @see https://docs.github.com/rest/reactions/reactions#delete-a-release-reaction
    */
   deleteForRelease: (input: {

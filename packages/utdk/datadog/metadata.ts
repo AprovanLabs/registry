@@ -8,7 +8,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -26,7 +25,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -59,7 +57,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -82,7 +79,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -147,7 +143,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -175,7 +170,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -198,7 +192,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -229,29 +222,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a schedule"
   },
-  "DeleteFleetSchedule": {
-    "accessPath": [
-      "deleteFleetSchedule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/unstable/fleet/schedules/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a schedule",
-    "parameterDescriptions": {
-      "id": "The unique identifier of the schedule to delete."
-    }
-  },
   "GetFleetSchedule": {
     "accessPath": [
       "getFleetSchedule"
@@ -259,7 +229,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -300,6 +269,28 @@ export const toolMetadata = {
       "id": "The unique identifier of the schedule to update."
     }
   },
+  "DeleteFleetSchedule": {
+    "accessPath": [
+      "deleteFleetSchedule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/unstable/fleet/schedules/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a schedule",
+    "parameterDescriptions": {
+      "id": "The unique identifier of the schedule to delete."
+    }
+  },
   "TriggerFleetSchedule": {
     "accessPath": [
       "triggerFleetSchedule"
@@ -307,7 +298,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -330,7 +320,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -361,29 +350,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create datastore"
   },
-  "DeleteDatastore": {
-    "accessPath": [
-      "deleteDatastore"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/actions-datastores/{datastore_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "datastore_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete datastore",
-    "parameterDescriptions": {
-      "datastore_id": "The unique identifier of the datastore to retrieve."
-    }
-  },
   "GetDatastore": {
     "accessPath": [
       "getDatastore"
@@ -391,7 +357,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -432,27 +397,24 @@ export const toolMetadata = {
       "datastore_id": "The unique identifier of the datastore to retrieve."
     }
   },
-  "DeleteDatastoreItem": {
+  "DeleteDatastore": {
     "accessPath": [
-      "deleteDatastoreItem"
+      "deleteDatastore"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/actions-datastores/{datastore_id}/items",
+    "routeTemplate": "/api/v2/actions-datastores/{datastore_id}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
       "datastore_id"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Delete datastore item",
+    "description": "Delete datastore",
     "parameterDescriptions": {
       "datastore_id": "The unique identifier of the datastore to retrieve."
     }
@@ -464,7 +426,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -516,9 +477,9 @@ export const toolMetadata = {
       "datastore_id": "The unique identifier of the datastore to retrieve."
     }
   },
-  "BulkDeleteDatastoreItems": {
+  "DeleteDatastoreItem": {
     "accessPath": [
-      "bulkDeleteDatastoreItems"
+      "deleteDatastoreItem"
     ],
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "properties",
@@ -529,16 +490,16 @@ export const toolMetadata = {
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/actions-datastores/{datastore_id}/items/bulk",
+    "routeTemplate": "/api/v2/actions-datastores/{datastore_id}/items",
     "pathConflictKeys": [],
     "pathParameterKeys": [
       "datastore_id"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Bulk delete datastore items",
+    "description": "Delete datastore item",
     "parameterDescriptions": {
-      "datastore_id": "The ID of the datastore."
+      "datastore_id": "The unique identifier of the datastore to retrieve."
     }
   },
   "BulkWriteDatastoreItems": {
@@ -566,6 +527,31 @@ export const toolMetadata = {
       "datastore_id": "The unique identifier of the datastore to retrieve."
     }
   },
+  "BulkDeleteDatastoreItems": {
+    "accessPath": [
+      "bulkDeleteDatastoreItems"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/actions-datastores/{datastore_id}/items/bulk",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "datastore_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Bulk delete datastore items",
+    "parameterDescriptions": {
+      "datastore_id": "The ID of the datastore."
+    }
+  },
   "ListAppKeyRegistrations": {
     "accessPath": [
       "listAppKeyRegistrations"
@@ -573,7 +559,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -591,29 +576,6 @@ export const toolMetadata = {
       "page[number]": "The page number to return."
     }
   },
-  "UnregisterAppKey": {
-    "accessPath": [
-      "unregisterAppKey"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/actions/app_key_registrations/{app_key_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "app_key_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Unregister an App Key",
-    "parameterDescriptions": {
-      "app_key_id": "The ID of the app key"
-    }
-  },
   "GetAppKeyRegistration": {
     "accessPath": [
       "getAppKeyRegistration"
@@ -621,7 +583,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -644,7 +605,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "PUT",
@@ -656,6 +616,28 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Register a new App Key",
+    "parameterDescriptions": {
+      "app_key_id": "The ID of the app key"
+    }
+  },
+  "UnregisterAppKey": {
+    "accessPath": [
+      "unregisterAppKey"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/actions/app_key_registrations/{app_key_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "app_key_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Unregister an App Key",
     "parameterDescriptions": {
       "app_key_id": "The ID of the app key"
     }
@@ -680,29 +662,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a new Action Connection"
   },
-  "DeleteActionConnection": {
-    "accessPath": [
-      "deleteActionConnection"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/actions/connections/{connection_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "connection_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an existing Action Connection",
-    "parameterDescriptions": {
-      "connection_id": "The ID of the action connection"
-    }
-  },
   "GetActionConnection": {
     "accessPath": [
       "getActionConnection"
@@ -710,7 +669,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -751,6 +709,28 @@ export const toolMetadata = {
       "connection_id": "The ID of the action connection"
     }
   },
+  "DeleteActionConnection": {
+    "accessPath": [
+      "deleteActionConnection"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/actions/connections/{connection_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "connection_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an existing Action Connection",
+    "parameterDescriptions": {
+      "connection_id": "The ID of the action connection"
+    }
+  },
   "ListAwsScanOptions": {
     "accessPath": [
       "listAwsScanOptions"
@@ -758,7 +738,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -789,29 +768,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create AWS scan options"
   },
-  "DeleteAwsScanOptions": {
-    "accessPath": [
-      "deleteAwsScanOptions"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/agentless_scanning/accounts/aws/{account_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "account_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete AWS scan options",
-    "parameterDescriptions": {
-      "account_id": "The ID of an AWS account."
-    }
-  },
   "GetAwsScanOptions": {
     "accessPath": [
       "getAwsScanOptions"
@@ -819,7 +775,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -860,6 +815,28 @@ export const toolMetadata = {
       "account_id": "The ID of an AWS account."
     }
   },
+  "DeleteAwsScanOptions": {
+    "accessPath": [
+      "deleteAwsScanOptions"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/agentless_scanning/accounts/aws/{account_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "account_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete AWS scan options",
+    "parameterDescriptions": {
+      "account_id": "The ID of an AWS account."
+    }
+  },
   "ListAzureScanOptions": {
     "accessPath": [
       "listAzureScanOptions"
@@ -867,7 +844,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -898,29 +874,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create Azure scan options"
   },
-  "DeleteAzureScanOptions": {
-    "accessPath": [
-      "deleteAzureScanOptions"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/agentless_scanning/accounts/azure/{subscription_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "subscription_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Azure scan options",
-    "parameterDescriptions": {
-      "subscription_id": "The Azure subscription ID."
-    }
-  },
   "GetAzureScanOptions": {
     "accessPath": [
       "getAzureScanOptions"
@@ -928,7 +881,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -969,6 +921,28 @@ export const toolMetadata = {
       "subscription_id": "The Azure subscription ID."
     }
   },
+  "DeleteAzureScanOptions": {
+    "accessPath": [
+      "deleteAzureScanOptions"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/agentless_scanning/accounts/azure/{subscription_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "subscription_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Azure scan options",
+    "parameterDescriptions": {
+      "subscription_id": "The Azure subscription ID."
+    }
+  },
   "ListGcpScanOptions": {
     "accessPath": [
       "listGcpScanOptions"
@@ -976,7 +950,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1007,29 +980,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create GCP scan options"
   },
-  "DeleteGcpScanOptions": {
-    "accessPath": [
-      "deleteGcpScanOptions"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/agentless_scanning/accounts/gcp/{project_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "project_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete GCP scan options",
-    "parameterDescriptions": {
-      "project_id": "The GCP project ID."
-    }
-  },
   "GetGcpScanOptions": {
     "accessPath": [
       "getGcpScanOptions"
@@ -1037,7 +987,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1078,6 +1027,28 @@ export const toolMetadata = {
       "project_id": "The GCP project ID."
     }
   },
+  "DeleteGcpScanOptions": {
+    "accessPath": [
+      "deleteGcpScanOptions"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/agentless_scanning/accounts/gcp/{project_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "project_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete GCP scan options",
+    "parameterDescriptions": {
+      "project_id": "The GCP project ID."
+    }
+  },
   "ListAwsOnDemandTasks": {
     "accessPath": [
       "listAwsOnDemandTasks"
@@ -1085,7 +1056,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1123,7 +1093,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1146,7 +1115,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1202,29 +1170,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create an API key"
   },
-  "DeleteAPIKey": {
-    "accessPath": [
-      "deleteApiKey"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/api_keys/{api_key_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "api_key_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an API key",
-    "parameterDescriptions": {
-      "api_key_id": "The ID of the API key."
-    }
-  },
   "GetAPIKey": {
     "accessPath": [
       "getApiKey"
@@ -1232,7 +1177,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1276,6 +1220,28 @@ export const toolMetadata = {
       "api_key_id": "The ID of the API key."
     }
   },
+  "DeleteAPIKey": {
+    "accessPath": [
+      "deleteApiKey"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/api_keys/{api_key_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "api_key_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an API key",
+    "parameterDescriptions": {
+      "api_key_id": "The ID of the API key."
+    }
+  },
   "ListAPIs": {
     "accessPath": [
       "listApIs"
@@ -1283,7 +1249,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1310,7 +1275,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1333,7 +1297,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1358,7 +1321,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "openapi_spec_file"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "PUT",
@@ -1383,7 +1346,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "openapi_spec_file"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1401,7 +1364,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1432,29 +1394,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a span-based metric"
   },
-  "DeleteSpansMetric": {
-    "accessPath": [
-      "deleteSpansMetric"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/apm/config/metrics/{metric_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "metric_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a span-based metric",
-    "parameterDescriptions": {
-      "metric_id": "The name of the span-based metric."
-    }
-  },
   "GetSpansMetric": {
     "accessPath": [
       "getSpansMetric"
@@ -1462,7 +1401,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1503,6 +1441,28 @@ export const toolMetadata = {
       "metric_id": "The name of the span-based metric."
     }
   },
+  "DeleteSpansMetric": {
+    "accessPath": [
+      "deleteSpansMetric"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/apm/config/metrics/{metric_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "metric_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a span-based metric",
+    "parameterDescriptions": {
+      "metric_id": "The name of the span-based metric."
+    }
+  },
   "ListApmRetentionFilters": {
     "accessPath": [
       "listApmRetentionFilters"
@@ -1510,7 +1470,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1561,29 +1520,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Re-order retention filters"
   },
-  "DeleteApmRetentionFilter": {
-    "accessPath": [
-      "deleteApmRetentionFilter"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/apm/config/retention-filters/{filter_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "filter_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a retention filter",
-    "parameterDescriptions": {
-      "filter_id": "The ID of the retention filter."
-    }
-  },
   "GetApmRetentionFilter": {
     "accessPath": [
       "getApmRetentionFilter"
@@ -1591,7 +1527,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1632,6 +1567,28 @@ export const toolMetadata = {
       "filter_id": "The ID of the retention filter."
     }
   },
+  "DeleteApmRetentionFilter": {
+    "accessPath": [
+      "deleteApmRetentionFilter"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/apm/config/retention-filters/{filter_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "filter_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a retention filter",
+    "parameterDescriptions": {
+      "filter_id": "The ID of the retention filter."
+    }
+  },
   "GetServiceList": {
     "accessPath": [
       "getServiceList"
@@ -1639,7 +1596,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1655,26 +1611,6 @@ export const toolMetadata = {
       "filter[env]": "Filter services by environment. Can be set to `*` to return all services across all environments."
     }
   },
-  "DeleteApps": {
-    "accessPath": [
-      "deleteApps"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/app-builder/apps",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Multiple Apps"
-  },
   "ListApps": {
     "accessPath": [
       "listApps"
@@ -1682,7 +1618,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1703,6 +1638,11 @@ export const toolMetadata = {
       "filter[self_service]",
       "sort"
     ],
+    "encodings": {
+      "query:sort": {
+        "explode": false
+      }
+    },
     "description": "List Apps",
     "parameterDescriptions": {
       "limit": "The number of apps to return per page.",
@@ -1738,28 +1678,25 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create App"
   },
-  "DeleteApp": {
+  "DeleteApps": {
     "accessPath": [
-      "deleteApp"
+      "deleteApps"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
     "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/app-builder/apps/{app_id}",
+    "routeTemplate": "/api/v2/app-builder/apps",
     "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "app_id"
-    ],
+    "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Delete App",
-    "parameterDescriptions": {
-      "app_id": "The ID of the app to delete."
-    }
+    "description": "Delete Multiple Apps"
   },
   "GetApp": {
     "accessPath": [
@@ -1768,7 +1705,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1812,27 +1748,26 @@ export const toolMetadata = {
       "app_id": "The ID of the app to update."
     }
   },
-  "UnpublishApp": {
+  "DeleteApp": {
     "accessPath": [
-      "unpublishApp"
+      "deleteApp"
     ],
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/app-builder/apps/{app_id}/deployment",
+    "routeTemplate": "/api/v2/app-builder/apps/{app_id}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
       "app_id"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Unpublish App",
+    "description": "Delete App",
     "parameterDescriptions": {
-      "app_id": "The ID of the app to unpublish."
+      "app_id": "The ID of the app to delete."
     }
   },
   "PublishApp": {
@@ -1842,7 +1777,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1858,6 +1792,28 @@ export const toolMetadata = {
       "app_id": "The ID of the app to publish."
     }
   },
+  "UnpublishApp": {
+    "accessPath": [
+      "unpublishApp"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/app-builder/apps/{app_id}/deployment",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "app_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Unpublish App",
+    "parameterDescriptions": {
+      "app_id": "The ID of the app to unpublish."
+    }
+  },
   "ListApplicationKeys": {
     "accessPath": [
       "listApplicationKeys"
@@ -1865,7 +1821,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1893,29 +1848,6 @@ export const toolMetadata = {
       "include": "Resource path for related resources to include in the response. Only `owned_by` is supported."
     }
   },
-  "DeleteApplicationKey": {
-    "accessPath": [
-      "deleteApplicationKey"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/application_keys/{app_key_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "app_key_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an application key",
-    "parameterDescriptions": {
-      "app_key_id": "The ID of the application key."
-    }
-  },
   "GetApplicationKey": {
     "accessPath": [
       "getApplicationKey"
@@ -1923,7 +1855,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1967,6 +1898,28 @@ export const toolMetadata = {
       "app_key_id": "The ID of the application key."
     }
   },
+  "DeleteApplicationKey": {
+    "accessPath": [
+      "deleteApplicationKey"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/application_keys/{app_key_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "app_key_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an application key",
+    "parameterDescriptions": {
+      "app_key_id": "The ID of the application key."
+    }
+  },
   "ListAuditLogs": {
     "accessPath": [
       "listAuditLogs"
@@ -1974,7 +1927,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2030,7 +1982,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2074,29 +2025,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create an AuthN Mapping"
   },
-  "DeleteAuthNMapping": {
-    "accessPath": [
-      "deleteAuthNMapping"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/authn_mappings/{authn_mapping_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "authn_mapping_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an AuthN Mapping",
-    "parameterDescriptions": {
-      "authn_mapping_id": "The UUID of the AuthN Mapping."
-    }
-  },
   "GetAuthNMapping": {
     "accessPath": [
       "getAuthNMapping"
@@ -2104,7 +2032,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2145,6 +2072,28 @@ export const toolMetadata = {
       "authn_mapping_id": "The UUID of the AuthN Mapping."
     }
   },
+  "DeleteAuthNMapping": {
+    "accessPath": [
+      "deleteAuthNMapping"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/authn_mappings/{authn_mapping_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "authn_mapping_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an AuthN Mapping",
+    "parameterDescriptions": {
+      "authn_mapping_id": "The UUID of the AuthN Mapping."
+    }
+  },
   "SearchCases": {
     "accessPath": [
       "searchCases"
@@ -2152,7 +2101,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2203,7 +2151,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2234,29 +2181,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a project"
   },
-  "DeleteProject": {
-    "accessPath": [
-      "deleteProject"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/cases/projects/{project_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "project_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Remove a project",
-    "parameterDescriptions": {
-      "project_id": "Project UUID."
-    }
-  },
   "GetProject": {
     "accessPath": [
       "getProject"
@@ -2264,7 +2188,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2305,6 +2228,28 @@ export const toolMetadata = {
       "project_id": "Project UUID."
     }
   },
+  "DeleteProject": {
+    "accessPath": [
+      "deleteProject"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/cases/projects/{project_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "project_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Remove a project",
+    "parameterDescriptions": {
+      "project_id": "Project UUID."
+    }
+  },
   "GetProjectNotificationRules": {
     "accessPath": [
       "getProjectNotificationRules"
@@ -2312,7 +2257,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2353,31 +2297,6 @@ export const toolMetadata = {
       "project_id": "Project UUID"
     }
   },
-  "DeleteProjectNotificationRule": {
-    "accessPath": [
-      "deleteProjectNotificationRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/cases/projects/{project_id}/notification_rules/{notification_rule_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "project_id",
-      "notification_rule_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a notification rule",
-    "parameterDescriptions": {
-      "project_id": "Project UUID",
-      "notification_rule_id": "Notification Rule UUID"
-    }
-  },
   "UpdateProjectNotificationRule": {
     "accessPath": [
       "updateProjectNotificationRule"
@@ -2405,6 +2324,30 @@ export const toolMetadata = {
       "notification_rule_id": "Notification Rule UUID"
     }
   },
+  "DeleteProjectNotificationRule": {
+    "accessPath": [
+      "deleteProjectNotificationRule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/cases/projects/{project_id}/notification_rules/{notification_rule_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "project_id",
+      "notification_rule_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a notification rule",
+    "parameterDescriptions": {
+      "project_id": "Project UUID",
+      "notification_rule_id": "Notification Rule UUID"
+    }
+  },
   "GetAllCaseTypes": {
     "accessPath": [
       "getAllCaseTypes"
@@ -2412,7 +2355,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2450,7 +2392,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2468,7 +2409,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -2491,7 +2431,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2539,7 +2478,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -2564,7 +2502,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2687,7 +2624,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -2703,31 +2639,6 @@ export const toolMetadata = {
     "parameterDescriptions": {
       "case_id": "Case's UUID or key",
       "cell_id": "Timeline cell's UUID"
-    }
-  },
-  "DeleteCaseCustomAttribute": {
-    "accessPath": [
-      "deleteCaseCustomAttribute"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/cases/{case_id}/custom_attributes/{custom_attribute_key}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "case_id",
-      "custom_attribute_key"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete custom attribute from case",
-    "parameterDescriptions": {
-      "case_id": "Case's UUID or key",
-      "custom_attribute_key": "Case Custom attribute's key"
     }
   },
   "UpdateCaseCustomAttribute": {
@@ -2752,6 +2663,30 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Update case custom attribute",
+    "parameterDescriptions": {
+      "case_id": "Case's UUID or key",
+      "custom_attribute_key": "Case Custom attribute's key"
+    }
+  },
+  "DeleteCaseCustomAttribute": {
+    "accessPath": [
+      "deleteCaseCustomAttribute"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/cases/{case_id}/custom_attributes/{custom_attribute_key}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "case_id",
+      "custom_attribute_key"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete custom attribute from case",
     "parameterDescriptions": {
       "case_id": "Case's UUID or key",
       "custom_attribute_key": "Case Custom attribute's key"
@@ -2832,17 +2767,19 @@ export const toolMetadata = {
       "case_id": "Case's UUID or key"
     }
   },
-  "UnlinkJiraIssue": {
+  "CreateCaseJiraIssue": {
     "accessPath": [
-      "unlinkJiraIssue"
+      "createCaseJiraIssue"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
     "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
-    "method": "DELETE",
+    "method": "POST",
     "routeTemplate": "/api/v2/cases/{case_id}/relationships/jira_issues",
     "pathConflictKeys": [],
     "pathParameterKeys": [
@@ -2850,7 +2787,7 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Remove Jira issue link from case",
+    "description": "Create Jira issue for case",
     "parameterDescriptions": {
       "case_id": "Case's UUID or key"
     }
@@ -2880,19 +2817,16 @@ export const toolMetadata = {
       "case_id": "Case's UUID or key"
     }
   },
-  "CreateCaseJiraIssue": {
+  "UnlinkJiraIssue": {
     "accessPath": [
-      "createCaseJiraIssue"
+      "unlinkJiraIssue"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
     "effect": "action",
     "headerParameterKeys": [],
-    "method": "POST",
+    "method": "DELETE",
     "routeTemplate": "/api/v2/cases/{case_id}/relationships/jira_issues",
     "pathConflictKeys": [],
     "pathParameterKeys": [
@@ -2900,7 +2834,7 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Create Jira issue for case",
+    "description": "Remove Jira issue link from case",
     "parameterDescriptions": {
       "case_id": "Case's UUID or key"
     }
@@ -3087,7 +3021,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3148,7 +3081,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3166,7 +3098,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -3189,7 +3120,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3236,7 +3166,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -3259,7 +3188,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3314,7 +3242,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3381,31 +3308,6 @@ export const toolMetadata = {
       "change_request_id": "The identifier of the change request."
     }
   },
-  "DeleteChangeRequestDecision": {
-    "accessPath": [
-      "deleteChangeRequestDecision"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/change-management/change-request/{change_request_id}/decisions/{decision_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "change_request_id",
-      "decision_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a change request decision",
-    "parameterDescriptions": {
-      "change_request_id": "The identifier of the change request.",
-      "decision_id": "The identifier of the change request decision."
-    }
-  },
   "UpdateChangeRequestDecision": {
     "accessPath": [
       "updateChangeRequestDecision"
@@ -3429,6 +3331,30 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Update a change request decision",
+    "parameterDescriptions": {
+      "change_request_id": "The identifier of the change request.",
+      "decision_id": "The identifier of the change request decision."
+    }
+  },
+  "DeleteChangeRequestDecision": {
+    "accessPath": [
+      "deleteChangeRequestDecision"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/change-management/change-request/{change_request_id}/decisions/{decision_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "change_request_id",
+      "decision_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a change request decision",
     "parameterDescriptions": {
       "change_request_id": "The identifier of the change request.",
       "decision_id": "The identifier of the change request decision."
@@ -3484,7 +3410,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3533,9 +3458,9 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Search pipelines events"
   },
-  "DeleteTestOptimizationServiceSettings": {
+  "GetTestOptimizationServiceSettings": {
     "accessPath": [
-      "deleteTestOptimizationServiceSettings"
+      "getTestOptimizationServiceSettings"
     ],
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "properties",
@@ -3545,13 +3470,13 @@ export const toolMetadata = {
     "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
-    "method": "DELETE",
+    "method": "POST",
     "routeTemplate": "/api/v2/ci/test-optimization/settings/service",
     "pathConflictKeys": [],
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Delete Test Optimization service settings"
+    "description": "Get Test Optimization service settings"
   },
   "UpdateTestOptimizationServiceSettings": {
     "accessPath": [
@@ -3573,9 +3498,9 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Update Test Optimization service settings"
   },
-  "GetTestOptimizationServiceSettings": {
+  "DeleteTestOptimizationServiceSettings": {
     "accessPath": [
-      "getTestOptimizationServiceSettings"
+      "deleteTestOptimizationServiceSettings"
     ],
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "properties",
@@ -3585,13 +3510,13 @@ export const toolMetadata = {
     "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
-    "method": "POST",
+    "method": "DELETE",
     "routeTemplate": "/api/v2/ci/test-optimization/settings/service",
     "pathConflictKeys": [],
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Get Test Optimization service settings"
+    "description": "Delete Test Optimization service settings"
   },
   "AggregateCIAppTestEvents": {
     "accessPath": [
@@ -3623,7 +3548,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3679,7 +3603,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3710,29 +3633,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create an AWS cloud authentication persona mapping"
   },
-  "DeleteAWSCloudAuthPersonaMapping": {
-    "accessPath": [
-      "deleteAwsCloudAuthPersonaMapping"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/cloud_auth/aws/persona_mapping/{persona_mapping_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "persona_mapping_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an AWS cloud authentication persona mapping",
-    "parameterDescriptions": {
-      "persona_mapping_id": "The ID of the persona mapping"
-    }
-  },
   "GetAWSCloudAuthPersonaMapping": {
     "accessPath": [
       "getAwsCloudAuthPersonaMapping"
@@ -3740,7 +3640,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3752,6 +3651,28 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Get an AWS cloud authentication persona mapping",
+    "parameterDescriptions": {
+      "persona_mapping_id": "The ID of the persona mapping"
+    }
+  },
+  "DeleteAWSCloudAuthPersonaMapping": {
+    "accessPath": [
+      "deleteAwsCloudAuthPersonaMapping"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/cloud_auth/aws/persona_mapping/{persona_mapping_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "persona_mapping_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an AWS cloud authentication persona mapping",
     "parameterDescriptions": {
       "persona_mapping_id": "The ID of the persona mapping"
     }
@@ -3776,31 +3697,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a custom framework"
   },
-  "DeleteCustomFramework": {
-    "accessPath": [
-      "deleteCustomFramework"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/cloud_security_management/custom_frameworks/{handle}/{version}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "handle",
-      "version"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a custom framework",
-    "parameterDescriptions": {
-      "handle": "The framework handle",
-      "version": "The framework version"
-    }
-  },
   "GetCustomFramework": {
     "accessPath": [
       "getCustomFramework"
@@ -3808,7 +3704,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3853,6 +3748,30 @@ export const toolMetadata = {
       "version": "The framework version"
     }
   },
+  "DeleteCustomFramework": {
+    "accessPath": [
+      "deleteCustomFramework"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/cloud_security_management/custom_frameworks/{handle}/{version}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "handle",
+      "version"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a custom framework",
+    "parameterDescriptions": {
+      "handle": "The framework handle",
+      "version": "The framework version"
+    }
+  },
   "GetResourceEvaluationFilters": {
     "accessPath": [
       "getResourceEvaluationFilters"
@@ -3860,7 +3779,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3947,7 +3865,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3978,7 +3895,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4009,7 +3925,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4060,29 +3975,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Reorder custom allocation rules"
   },
-  "DeleteCustomAllocationRule": {
-    "accessPath": [
-      "deleteCustomAllocationRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/cost/arbitrary_rule/{rule_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "rule_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete custom allocation rule",
-    "parameterDescriptions": {
-      "rule_id": "The unique identifier of the custom allocation rule"
-    }
-  },
   "GetCustomAllocationRule": {
     "accessPath": [
       "getCustomAllocationRule"
@@ -4090,7 +3982,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4131,6 +4022,28 @@ export const toolMetadata = {
       "rule_id": "The unique identifier of the custom allocation rule"
     }
   },
+  "DeleteCustomAllocationRule": {
+    "accessPath": [
+      "deleteCustomAllocationRule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/cost/arbitrary_rule/{rule_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "rule_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete custom allocation rule",
+    "parameterDescriptions": {
+      "rule_id": "The unique identifier of the custom allocation rule"
+    }
+  },
   "ListCostAWSCURConfigs": {
     "accessPath": [
       "listCostAwscurConfigs"
@@ -4138,7 +4051,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4169,29 +4081,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create Cloud Cost Management AWS CUR config"
   },
-  "DeleteCostAWSCURConfig": {
-    "accessPath": [
-      "deleteCostAwscurConfig"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/cost/aws_cur_config/{cloud_account_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "cloud_account_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Cloud Cost Management AWS CUR config",
-    "parameterDescriptions": {
-      "cloud_account_id": "Cloud Account id."
-    }
-  },
   "GetCostAWSCURConfig": {
     "accessPath": [
       "getCostAwscurConfig"
@@ -4199,7 +4088,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4240,6 +4128,28 @@ export const toolMetadata = {
       "cloud_account_id": "Cloud Account id."
     }
   },
+  "DeleteCostAWSCURConfig": {
+    "accessPath": [
+      "deleteCostAwscurConfig"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/cost/aws_cur_config/{cloud_account_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "cloud_account_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Cloud Cost Management AWS CUR config",
+    "parameterDescriptions": {
+      "cloud_account_id": "Cloud Account id."
+    }
+  },
   "ListCostAzureUCConfigs": {
     "accessPath": [
       "listCostAzureUcConfigs"
@@ -4247,7 +4157,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4278,29 +4187,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create Cloud Cost Management Azure configs"
   },
-  "DeleteCostAzureUCConfig": {
-    "accessPath": [
-      "deleteCostAzureUcConfig"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/cost/azure_uc_config/{cloud_account_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "cloud_account_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Cloud Cost Management Azure config",
-    "parameterDescriptions": {
-      "cloud_account_id": "Cloud Account id."
-    }
-  },
   "GetCostAzureUCConfig": {
     "accessPath": [
       "getCostAzureUcConfig"
@@ -4308,7 +4194,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4349,6 +4234,28 @@ export const toolMetadata = {
       "cloud_account_id": "Cloud Account id."
     }
   },
+  "DeleteCostAzureUCConfig": {
+    "accessPath": [
+      "deleteCostAzureUcConfig"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/cost/azure_uc_config/{cloud_account_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "cloud_account_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Cloud Cost Management Azure config",
+    "parameterDescriptions": {
+      "cloud_account_id": "Cloud Account id."
+    }
+  },
   "UpsertBudget": {
     "accessPath": [
       "upsertBudget"
@@ -4376,7 +4283,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4407,29 +4313,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Validate budget"
   },
-  "DeleteBudget": {
-    "accessPath": [
-      "deleteBudget"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/cost/budget/{budget_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "budget_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete budget",
-    "parameterDescriptions": {
-      "budget_id": "Budget id."
-    }
-  },
   "GetBudget": {
     "accessPath": [
       "getBudget"
@@ -4437,7 +4320,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4453,6 +4335,28 @@ export const toolMetadata = {
       "budget_id": "Budget id."
     }
   },
+  "DeleteBudget": {
+    "accessPath": [
+      "deleteBudget"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/cost/budget/{budget_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "budget_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete budget",
+    "parameterDescriptions": {
+      "budget_id": "Budget id."
+    }
+  },
   "ListBudgets": {
     "accessPath": [
       "listBudgets"
@@ -4460,7 +4364,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4478,7 +4381,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4518,29 +4420,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Upload Custom Costs file"
   },
-  "DeleteCustomCostsFile": {
-    "accessPath": [
-      "deleteCustomCostsFile"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/cost/custom_costs/{file_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "file_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Custom Costs file",
-    "parameterDescriptions": {
-      "file_id": "File ID."
-    }
-  },
   "GetCustomCostsFile": {
     "accessPath": [
       "getCustomCostsFile"
@@ -4548,7 +4427,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4564,6 +4442,28 @@ export const toolMetadata = {
       "file_id": "File ID."
     }
   },
+  "DeleteCustomCostsFile": {
+    "accessPath": [
+      "deleteCustomCostsFile"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/cost/custom_costs/{file_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "file_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Custom Costs file",
+    "parameterDescriptions": {
+      "file_id": "File ID."
+    }
+  },
   "ListCostGCPUsageCostConfigs": {
     "accessPath": [
       "listCostGcpUsageCostConfigs"
@@ -4571,7 +4471,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4602,29 +4501,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create Google Cloud Usage Cost config"
   },
-  "DeleteCostGCPUsageCostConfig": {
-    "accessPath": [
-      "deleteCostGcpUsageCostConfig"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/cost/gcp_uc_config/{cloud_account_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "cloud_account_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Google Cloud Usage Cost config",
-    "parameterDescriptions": {
-      "cloud_account_id": "Cloud Account id."
-    }
-  },
   "GetCostGCPUsageCostConfig": {
     "accessPath": [
       "getCostGcpUsageCostConfig"
@@ -4632,7 +4508,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4673,6 +4548,28 @@ export const toolMetadata = {
       "cloud_account_id": "Cloud Account id."
     }
   },
+  "DeleteCostGCPUsageCostConfig": {
+    "accessPath": [
+      "deleteCostGcpUsageCostConfig"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/cost/gcp_uc_config/{cloud_account_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "cloud_account_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Google Cloud Usage Cost config",
+    "parameterDescriptions": {
+      "cloud_account_id": "Cloud Account id."
+    }
+  },
   "GetActiveBillingDimensions": {
     "accessPath": [
       "getActiveBillingDimensions"
@@ -4680,7 +4577,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4698,7 +4594,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4735,7 +4630,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4764,7 +4658,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4782,7 +4675,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4800,7 +4692,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4818,7 +4709,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4847,7 +4737,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4895,29 +4784,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create an application key for current user"
   },
-  "DeleteCurrentUserApplicationKey": {
-    "accessPath": [
-      "deleteCurrentUserApplicationKey"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/current_user/application_keys/{app_key_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "app_key_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an application key owned by current user",
-    "parameterDescriptions": {
-      "app_key_id": "The ID of the application key."
-    }
-  },
   "GetCurrentUserApplicationKey": {
     "accessPath": [
       "getCurrentUserApplicationKey"
@@ -4925,7 +4791,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4966,29 +4831,26 @@ export const toolMetadata = {
       "app_key_id": "The ID of the application key."
     }
   },
-  "DeleteDashboardListItems": {
+  "DeleteCurrentUserApplicationKey": {
     "accessPath": [
-      "deleteDashboardListItems"
+      "deleteCurrentUserApplicationKey"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "dashboards"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/dashboard/lists/manual/{dashboard_list_id}/dashboards",
+    "routeTemplate": "/api/v2/current_user/application_keys/{app_key_id}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
-      "dashboard_list_id"
+      "app_key_id"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Delete items from a dashboard list",
+    "description": "Delete an application key owned by current user",
     "parameterDescriptions": {
-      "dashboard_list_id": "ID of the dashboard list to delete items from."
+      "app_key_id": "The ID of the application key."
     }
   },
   "GetDashboardListItems": {
@@ -4998,7 +4860,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5064,6 +4925,31 @@ export const toolMetadata = {
       "dashboard_list_id": "ID of the dashboard list to update items from."
     }
   },
+  "DeleteDashboardListItems": {
+    "accessPath": [
+      "deleteDashboardListItems"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "dashboards"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/dashboard/lists/manual/{dashboard_list_id}/dashboards",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "dashboard_list_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete items from a dashboard list",
+    "parameterDescriptions": {
+      "dashboard_list_id": "ID of the dashboard list to delete items from."
+    }
+  },
   "GetAllDatasets": {
     "accessPath": [
       "getAllDatasets"
@@ -5071,7 +4957,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5102,29 +4987,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a dataset"
   },
-  "DeleteDataset": {
-    "accessPath": [
-      "deleteDataset"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/datasets/{dataset_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "dataset_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a dataset",
-    "parameterDescriptions": {
-      "dataset_id": "The ID of a defined dataset."
-    }
-  },
   "GetDataset": {
     "accessPath": [
       "getDataset"
@@ -5132,7 +4994,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5173,6 +5034,28 @@ export const toolMetadata = {
       "dataset_id": "The ID of a defined dataset."
     }
   },
+  "DeleteDataset": {
+    "accessPath": [
+      "deleteDataset"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/datasets/{dataset_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "dataset_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a dataset",
+    "parameterDescriptions": {
+      "dataset_id": "The ID of a defined dataset."
+    }
+  },
   "CreateDataDeletionRequest": {
     "accessPath": [
       "createDataDeletionRequest"
@@ -5205,7 +5088,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5236,7 +5118,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "PUT",
@@ -5259,7 +5140,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5304,7 +5184,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5345,31 +5224,6 @@ export const toolMetadata = {
       "gate_id": "The ID of the deployment gate."
     }
   },
-  "DeleteDeploymentRule": {
-    "accessPath": [
-      "deleteDeploymentRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/deployment_gates/{gate_id}/rules/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "gate_id",
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete deployment rule",
-    "parameterDescriptions": {
-      "gate_id": "The ID of the deployment gate.",
-      "id": "The ID of the deployment rule."
-    }
-  },
   "GetDeploymentRule": {
     "accessPath": [
       "getDeploymentRule"
@@ -5377,7 +5231,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5422,27 +5275,28 @@ export const toolMetadata = {
       "id": "The ID of the deployment rule."
     }
   },
-  "DeleteDeploymentGate": {
+  "DeleteDeploymentRule": {
     "accessPath": [
-      "deleteDeploymentGate"
+      "deleteDeploymentRule"
     ],
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/deployment_gates/{id}",
+    "routeTemplate": "/api/v2/deployment_gates/{gate_id}/rules/{id}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
+      "gate_id",
       "id"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Delete deployment gate",
+    "description": "Delete deployment rule",
     "parameterDescriptions": {
-      "id": "The ID of the deployment gate."
+      "gate_id": "The ID of the deployment gate.",
+      "id": "The ID of the deployment rule."
     }
   },
   "GetDeploymentGate": {
@@ -5452,7 +5306,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5493,6 +5346,28 @@ export const toolMetadata = {
       "id": "The ID of the deployment gate."
     }
   },
+  "DeleteDeploymentGate": {
+    "accessPath": [
+      "deleteDeploymentGate"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/deployment_gates/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete deployment gate",
+    "parameterDescriptions": {
+      "id": "The ID of the deployment gate."
+    }
+  },
   "TriggerDeploymentGatesEvaluation": {
     "accessPath": [
       "triggerDeploymentGatesEvaluation"
@@ -5520,7 +5395,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5543,7 +5417,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5601,7 +5474,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -5644,7 +5516,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5712,7 +5583,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -5755,7 +5625,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5798,7 +5667,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5840,29 +5708,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Schedule a downtime"
   },
-  "CancelDowntime": {
-    "accessPath": [
-      "cancelDowntime"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/downtime/{downtime_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "downtime_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Cancel a downtime",
-    "parameterDescriptions": {
-      "downtime_id": "ID of the downtime to cancel."
-    }
-  },
   "GetDowntime": {
     "accessPath": [
       "getDowntime"
@@ -5870,7 +5715,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5914,6 +5758,28 @@ export const toolMetadata = {
       "downtime_id": "ID of the downtime to update."
     }
   },
+  "CancelDowntime": {
+    "accessPath": [
+      "cancelDowntime"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/downtime/{downtime_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "downtime_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Cancel a downtime",
+    "parameterDescriptions": {
+      "downtime_id": "ID of the downtime to cancel."
+    }
+  },
   "SearchIssues": {
     "accessPath": [
       "searchIssues"
@@ -5934,6 +5800,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "Search error tracking issues",
     "parameterDescriptions": {
       "include": "Comma-separated list of relationship objects that should be included in the response. Possible values are `issue`, `issue.assignee`, `issue.case`, and `issue.team_owners`."
@@ -5946,7 +5817,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5959,33 +5829,15 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "Get the details of an error tracking issue",
     "parameterDescriptions": {
       "issue_id": "The identifier of the issue.",
       "include": "Comma-separated list of relationship objects that should be included in the response. Possible values are `assignee`, `case`, and `team_owners`."
-    }
-  },
-  "DeleteIssueAssignee": {
-    "accessPath": [
-      "deleteIssueAssignee"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/error-tracking/issues/{issue_id}/assignee",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "issue_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Remove the assignee of an issue",
-    "parameterDescriptions": {
-      "issue_id": "The identifier of the issue."
     }
   },
   "UpdateIssueAssignee": {
@@ -6009,6 +5861,28 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Update the assignee of an issue",
+    "parameterDescriptions": {
+      "issue_id": "The identifier of the issue."
+    }
+  },
+  "DeleteIssueAssignee": {
+    "accessPath": [
+      "deleteIssueAssignee"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/error-tracking/issues/{issue_id}/assignee",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "issue_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Remove the assignee of an issue",
     "parameterDescriptions": {
       "issue_id": "The identifier of the issue."
     }
@@ -6045,7 +5919,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6121,7 +5994,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6144,7 +6016,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6193,7 +6064,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6235,29 +6105,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create an environment"
   },
-  "DeleteFeatureFlagsEnvironment": {
-    "accessPath": [
-      "deleteFeatureFlagsEnvironment"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/feature-flags/environments/{environment_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "environment_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an environment",
-    "parameterDescriptions": {
-      "environment_id": "The ID of the environment."
-    }
-  },
   "GetFeatureFlagsEnvironment": {
     "accessPath": [
       "getFeatureFlagsEnvironment"
@@ -6265,7 +6112,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6306,6 +6152,28 @@ export const toolMetadata = {
       "environment_id": "The ID of the environment."
     }
   },
+  "DeleteFeatureFlagsEnvironment": {
+    "accessPath": [
+      "deleteFeatureFlagsEnvironment"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/feature-flags/environments/{environment_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "environment_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an environment",
+    "parameterDescriptions": {
+      "environment_id": "The ID of the environment."
+    }
+  },
   "PauseExposureSchedule": {
     "accessPath": [
       "pauseExposureSchedule"
@@ -6313,7 +6181,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6336,7 +6203,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6359,7 +6225,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6382,7 +6247,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6405,7 +6269,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6453,7 +6316,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6530,7 +6392,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6555,7 +6416,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6580,7 +6440,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6603,7 +6462,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6641,7 +6499,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6654,6 +6511,11 @@ export const toolMetadata = {
       "page[size]",
       "page[offset]"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "Get a list of incidents",
     "parameterDescriptions": {
       "include": "Specifies which types of related objects should be included in the response.",
@@ -6681,24 +6543,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create an incident"
   },
-  "DeleteGlobalIncidentHandle": {
-    "accessPath": [
-      "deleteGlobalIncidentHandle"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/incidents/config/global/incident-handles",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete global incident handle"
-  },
   "ListGlobalIncidentHandles": {
     "accessPath": [
       "listGlobalIncidentHandles"
@@ -6706,7 +6550,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6772,6 +6615,23 @@ export const toolMetadata = {
       "include": "Comma-separated list of related resources to include in the response"
     }
   },
+  "DeleteGlobalIncidentHandle": {
+    "accessPath": [
+      "deleteGlobalIncidentHandle"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/incidents/config/global/incident-handles",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete global incident handle"
+  },
   "GetGlobalIncidentSettings": {
     "accessPath": [
       "getGlobalIncidentSettings"
@@ -6779,7 +6639,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6817,7 +6676,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6828,6 +6686,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "List incident notification rules",
     "parameterDescriptions": {
       "include": "Comma-separated list of resources to include. Supported values: `created_by_user`, `last_modified_by_user`, `incident_type`, `notification_template`"
@@ -6853,32 +6716,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create an incident notification rule"
   },
-  "DeleteIncidentNotificationRule": {
-    "accessPath": [
-      "deleteIncidentNotificationRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/incidents/config/notification-rules/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "include"
-    ],
-    "description": "Delete an incident notification rule",
-    "parameterDescriptions": {
-      "id": "The ID of the notification rule.",
-      "include": "Comma-separated list of resources to include. Supported values: `created_by_user`, `last_modified_by_user`, `incident_type`, `notification_template`"
-    }
-  },
   "GetIncidentNotificationRule": {
     "accessPath": [
       "getIncidentNotificationRule"
@@ -6886,7 +6723,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6899,6 +6735,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "Get an incident notification rule",
     "parameterDescriptions": {
       "id": "The ID of the notification rule.",
@@ -6927,7 +6768,42 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "Update an incident notification rule",
+    "parameterDescriptions": {
+      "id": "The ID of the notification rule.",
+      "include": "Comma-separated list of resources to include. Supported values: `created_by_user`, `last_modified_by_user`, `incident_type`, `notification_template`"
+    }
+  },
+  "DeleteIncidentNotificationRule": {
+    "accessPath": [
+      "deleteIncidentNotificationRule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/incidents/config/notification-rules/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "include"
+    ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
+    "description": "Delete an incident notification rule",
     "parameterDescriptions": {
       "id": "The ID of the notification rule.",
       "include": "Comma-separated list of resources to include. Supported values: `created_by_user`, `last_modified_by_user`, `incident_type`, `notification_template`"
@@ -6940,7 +6816,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6952,6 +6827,14 @@ export const toolMetadata = {
       "filter[incident-type]",
       "include"
     ],
+    "encodings": {
+      "query:filter[incident-type]": {
+        "explode": false
+      },
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "List incident notification templates",
     "parameterDescriptions": {
       "filter[incident-type]": "Optional incident type ID filter.",
@@ -6978,32 +6861,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create incident notification template"
   },
-  "DeleteIncidentNotificationTemplate": {
-    "accessPath": [
-      "deleteIncidentNotificationTemplate"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/incidents/config/notification-templates/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "include"
-    ],
-    "description": "Delete a notification template",
-    "parameterDescriptions": {
-      "id": "The ID of the notification template.",
-      "include": "Comma-separated list of relationships to include. Supported values: `created_by_user`, `last_modified_by_user`, `incident_type`"
-    }
-  },
   "GetIncidentNotificationTemplate": {
     "accessPath": [
       "getIncidentNotificationTemplate"
@@ -7011,7 +6868,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7024,6 +6880,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "Get incident notification template",
     "parameterDescriptions": {
       "id": "The ID of the notification template.",
@@ -7052,7 +6913,42 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "Update incident notification template",
+    "parameterDescriptions": {
+      "id": "The ID of the notification template.",
+      "include": "Comma-separated list of relationships to include. Supported values: `created_by_user`, `last_modified_by_user`, `incident_type`"
+    }
+  },
+  "DeleteIncidentNotificationTemplate": {
+    "accessPath": [
+      "deleteIncidentNotificationTemplate"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/incidents/config/notification-templates/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "include"
+    ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
+    "description": "Delete a notification template",
     "parameterDescriptions": {
       "id": "The ID of the notification template.",
       "include": "Comma-separated list of relationships to include. Supported values: `created_by_user`, `last_modified_by_user`, `incident_type`"
@@ -7065,7 +6961,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7096,29 +6991,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create postmortem template"
   },
-  "DeleteIncidentPostmortemTemplate": {
-    "accessPath": [
-      "deleteIncidentPostmortemTemplate"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/incidents/config/postmortem-templates/{template_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "template_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete postmortem template",
-    "parameterDescriptions": {
-      "template_id": "The ID of the postmortem template"
-    }
-  },
   "GetIncidentPostmortemTemplate": {
     "accessPath": [
       "getIncidentPostmortemTemplate"
@@ -7126,7 +6998,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7167,6 +7038,28 @@ export const toolMetadata = {
       "template_id": "The ID of the postmortem template"
     }
   },
+  "DeleteIncidentPostmortemTemplate": {
+    "accessPath": [
+      "deleteIncidentPostmortemTemplate"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/incidents/config/postmortem-templates/{template_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "template_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete postmortem template",
+    "parameterDescriptions": {
+      "template_id": "The ID of the postmortem template"
+    }
+  },
   "ListIncidentTypes": {
     "accessPath": [
       "listIncidentTypes"
@@ -7174,7 +7067,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7210,29 +7102,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create an incident type"
   },
-  "DeleteIncidentType": {
-    "accessPath": [
-      "deleteIncidentType"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/incidents/config/types/{incident_type_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "incident_type_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an incident type",
-    "parameterDescriptions": {
-      "incident_type_id": "The UUID of the incident type."
-    }
-  },
   "GetIncidentType": {
     "accessPath": [
       "getIncidentType"
@@ -7240,7 +7109,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7281,6 +7149,28 @@ export const toolMetadata = {
       "incident_type_id": "The UUID of the incident type."
     }
   },
+  "DeleteIncidentType": {
+    "accessPath": [
+      "deleteIncidentType"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/incidents/config/types/{incident_type_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "incident_type_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an incident type",
+    "parameterDescriptions": {
+      "incident_type_id": "The UUID of the incident type."
+    }
+  },
   "ListIncidentUserDefinedFields": {
     "accessPath": [
       "listIncidentUserDefinedFields"
@@ -7288,7 +7178,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7337,29 +7226,6 @@ export const toolMetadata = {
       "include": "Comma-separated list of related resources to include. Supported values are \"last_modified_by_user\", \"created_by_user\", and \"incident_type\"."
     }
   },
-  "DeleteIncidentUserDefinedField": {
-    "accessPath": [
-      "deleteIncidentUserDefinedField"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/incidents/config/user-defined-fields/{field_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "field_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an incident user-defined field",
-    "parameterDescriptions": {
-      "field_id": "The ID of the incident user-defined field."
-    }
-  },
   "GetIncidentUserDefinedField": {
     "accessPath": [
       "getIncidentUserDefinedField"
@@ -7367,7 +7233,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7414,6 +7279,28 @@ export const toolMetadata = {
       "include": "Comma-separated list of related resources to include. Supported values are \"last_modified_by_user\", \"created_by_user\", and \"incident_type\"."
     }
   },
+  "DeleteIncidentUserDefinedField": {
+    "accessPath": [
+      "deleteIncidentUserDefinedField"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/incidents/config/user-defined-fields/{field_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "field_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an incident user-defined field",
+    "parameterDescriptions": {
+      "field_id": "The ID of the incident user-defined field."
+    }
+  },
   "ImportIncident": {
     "accessPath": [
       "importIncident"
@@ -7434,6 +7321,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "Import an incident",
     "parameterDescriptions": {
       "include": "Specifies which related object types to include in the response when importing an incident."
@@ -7446,7 +7338,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7461,6 +7352,14 @@ export const toolMetadata = {
       "page[size]",
       "page[offset]"
     ],
+    "encodings": {
+      "query:query": {
+        "explode": false
+      },
+      "query:sort": {
+        "explode": false
+      }
+    },
     "description": "Search for incidents",
     "parameterDescriptions": {
       "include": "Specifies which types of related objects should be included in the response.",
@@ -7470,29 +7369,6 @@ export const toolMetadata = {
       "page[offset]": "Specific offset to use as the beginning of the returned page."
     }
   },
-  "DeleteIncident": {
-    "accessPath": [
-      "deleteIncident"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/incidents/{incident_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "incident_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an existing incident",
-    "parameterDescriptions": {
-      "incident_id": "The UUID of the incident."
-    }
-  },
   "GetIncident": {
     "accessPath": [
       "getIncident"
@@ -7500,7 +7376,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7513,6 +7388,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "Get the details of an incident",
     "parameterDescriptions": {
       "incident_id": "The UUID of the incident.",
@@ -7541,10 +7421,37 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "Update an existing incident",
     "parameterDescriptions": {
       "incident_id": "The UUID of the incident.",
       "include": "Specifies which types of related objects should be included in the response."
+    }
+  },
+  "DeleteIncident": {
+    "accessPath": [
+      "deleteIncident"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/incidents/{incident_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "incident_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an existing incident",
+    "parameterDescriptions": {
+      "incident_id": "The UUID of the incident."
     }
   },
   "ListIncidentAttachments": {
@@ -7554,7 +7461,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7568,6 +7474,11 @@ export const toolMetadata = {
       "filter[attachment_type]",
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "List incident attachments",
     "parameterDescriptions": {
       "incident_id": "The UUID of the incident.",
@@ -7597,6 +7508,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "Create incident attachment",
     "parameterDescriptions": {
       "incident_id": "The UUID of the incident.",
@@ -7628,31 +7544,6 @@ export const toolMetadata = {
       "incident_id": "The ID of the incident"
     }
   },
-  "DeleteIncidentAttachment": {
-    "accessPath": [
-      "deleteIncidentAttachment"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/incidents/{incident_id}/attachments/{attachment_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "incident_id",
-      "attachment_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete incident attachment",
-    "parameterDescriptions": {
-      "incident_id": "The UUID of the incident.",
-      "attachment_id": "The ID of the attachment."
-    }
-  },
   "UpdateIncidentAttachment": {
     "accessPath": [
       "updateIncidentAttachment"
@@ -7676,11 +7567,40 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "Update incident attachment",
     "parameterDescriptions": {
       "incident_id": "The UUID of the incident.",
       "attachment_id": "The ID of the attachment.",
       "include": "Resource to include in the response. Supported value: `last_modified_by_user`."
+    }
+  },
+  "DeleteIncidentAttachment": {
+    "accessPath": [
+      "deleteIncidentAttachment"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/incidents/{incident_id}/attachments/{attachment_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "incident_id",
+      "attachment_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete incident attachment",
+    "parameterDescriptions": {
+      "incident_id": "The UUID of the incident.",
+      "attachment_id": "The ID of the attachment."
     }
   },
   "ListIncidentImpacts": {
@@ -7690,7 +7610,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7703,6 +7622,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "List an incident's impacts",
     "parameterDescriptions": {
       "incident_id": "The UUID of the incident.",
@@ -7731,6 +7655,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "include"
     ],
+    "encodings": {
+      "query:include": {
+        "explode": false
+      }
+    },
     "description": "Create an incident impact",
     "parameterDescriptions": {
       "incident_id": "The UUID of the incident.",
@@ -7744,7 +7673,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -7769,7 +7697,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7810,31 +7737,6 @@ export const toolMetadata = {
       "incident_id": "The UUID of the incident."
     }
   },
-  "DeleteIncidentIntegration": {
-    "accessPath": [
-      "deleteIncidentIntegration"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/incidents/{incident_id}/relationships/integrations/{integration_metadata_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "incident_id",
-      "integration_metadata_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an incident integration metadata",
-    "parameterDescriptions": {
-      "incident_id": "The UUID of the incident.",
-      "integration_metadata_id": "The UUID of the incident integration metadata."
-    }
-  },
   "GetIncidentIntegration": {
     "accessPath": [
       "getIncidentIntegration"
@@ -7842,7 +7744,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7887,6 +7788,30 @@ export const toolMetadata = {
       "integration_metadata_id": "The UUID of the incident integration metadata."
     }
   },
+  "DeleteIncidentIntegration": {
+    "accessPath": [
+      "deleteIncidentIntegration"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/incidents/{incident_id}/relationships/integrations/{integration_metadata_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "incident_id",
+      "integration_metadata_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an incident integration metadata",
+    "parameterDescriptions": {
+      "incident_id": "The UUID of the incident.",
+      "integration_metadata_id": "The UUID of the incident integration metadata."
+    }
+  },
   "ListIncidentTodos": {
     "accessPath": [
       "listIncidentTodos"
@@ -7894,7 +7819,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7935,31 +7859,6 @@ export const toolMetadata = {
       "incident_id": "The UUID of the incident."
     }
   },
-  "DeleteIncidentTodo": {
-    "accessPath": [
-      "deleteIncidentTodo"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/incidents/{incident_id}/relationships/todos/{todo_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "incident_id",
-      "todo_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an incident todo",
-    "parameterDescriptions": {
-      "incident_id": "The UUID of the incident.",
-      "todo_id": "The UUID of the incident todo."
-    }
-  },
   "GetIncidentTodo": {
     "accessPath": [
       "getIncidentTodo"
@@ -7967,7 +7866,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8012,6 +7910,30 @@ export const toolMetadata = {
       "todo_id": "The UUID of the incident todo."
     }
   },
+  "DeleteIncidentTodo": {
+    "accessPath": [
+      "deleteIncidentTodo"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/incidents/{incident_id}/relationships/todos/{todo_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "incident_id",
+      "todo_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an incident todo",
+    "parameterDescriptions": {
+      "incident_id": "The UUID of the incident.",
+      "todo_id": "The UUID of the incident todo."
+    }
+  },
   "ListAWSAccounts": {
     "accessPath": [
       "listAwsAccounts"
@@ -8019,7 +7941,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8055,29 +7976,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create an AWS integration"
   },
-  "DeleteAWSAccount": {
-    "accessPath": [
-      "deleteAwsAccount"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integration/aws/accounts/{aws_account_config_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "aws_account_config_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an AWS integration",
-    "parameterDescriptions": {
-      "aws_account_config_id": "Unique Datadog ID of the AWS Account Integration Config. To get the config ID for an account, use the\n[List all AWS integrations](https://docs.datadoghq.com/api/latest/aws-integration/#list-all-aws-integrations)\nendpoint and query by AWS Account ID."
-    }
-  },
   "GetAWSAccount": {
     "accessPath": [
       "getAwsAccount"
@@ -8085,7 +7983,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8126,25 +8023,24 @@ export const toolMetadata = {
       "aws_account_config_id": "Unique Datadog ID of the AWS Account Integration Config. To get the config ID for an account, use the\n[List all AWS integrations](https://docs.datadoghq.com/api/latest/aws-integration/#list-all-aws-integrations)\nendpoint and query by AWS Account ID."
     }
   },
-  "DeleteAWSAccountCCMConfig": {
+  "DeleteAWSAccount": {
     "accessPath": [
-      "deleteAwsAccountCcmConfig"
+      "deleteAwsAccount"
     ],
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/integration/aws/accounts/{aws_account_config_id}/ccm_config",
+    "routeTemplate": "/api/v2/integration/aws/accounts/{aws_account_config_id}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
       "aws_account_config_id"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Delete AWS CCM config",
+    "description": "Delete an AWS integration",
     "parameterDescriptions": {
       "aws_account_config_id": "Unique Datadog ID of the AWS Account Integration Config. To get the config ID for an account, use the\n[List all AWS integrations](https://docs.datadoghq.com/api/latest/aws-integration/#list-all-aws-integrations)\nendpoint and query by AWS Account ID."
     }
@@ -8156,7 +8052,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8168,31 +8063,6 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Get AWS CCM config",
-    "parameterDescriptions": {
-      "aws_account_config_id": "Unique Datadog ID of the AWS Account Integration Config. To get the config ID for an account, use the\n[List all AWS integrations](https://docs.datadoghq.com/api/latest/aws-integration/#list-all-aws-integrations)\nendpoint and query by AWS Account ID."
-    }
-  },
-  "UpdateAWSAccountCCMConfig": {
-    "accessPath": [
-      "updateAwsAccountCcmConfig"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/api/v2/integration/aws/accounts/{aws_account_config_id}/ccm_config",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "aws_account_config_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Update AWS CCM config",
     "parameterDescriptions": {
       "aws_account_config_id": "Unique Datadog ID of the AWS Account Integration Config. To get the config ID for an account, use the\n[List all AWS integrations](https://docs.datadoghq.com/api/latest/aws-integration/#list-all-aws-integrations)\nendpoint and query by AWS Account ID."
     }
@@ -8222,6 +8092,53 @@ export const toolMetadata = {
       "aws_account_config_id": "Unique Datadog ID of the AWS Account Integration Config. To get the config ID for an account, use the\n[List all AWS integrations](https://docs.datadoghq.com/api/latest/aws-integration/#list-all-aws-integrations)\nendpoint and query by AWS Account ID."
     }
   },
+  "UpdateAWSAccountCCMConfig": {
+    "accessPath": [
+      "updateAwsAccountCcmConfig"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "PATCH",
+    "routeTemplate": "/api/v2/integration/aws/accounts/{aws_account_config_id}/ccm_config",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "aws_account_config_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Update AWS CCM config",
+    "parameterDescriptions": {
+      "aws_account_config_id": "Unique Datadog ID of the AWS Account Integration Config. To get the config ID for an account, use the\n[List all AWS integrations](https://docs.datadoghq.com/api/latest/aws-integration/#list-all-aws-integrations)\nendpoint and query by AWS Account ID."
+    }
+  },
+  "DeleteAWSAccountCCMConfig": {
+    "accessPath": [
+      "deleteAwsAccountCcmConfig"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integration/aws/accounts/{aws_account_config_id}/ccm_config",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "aws_account_config_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete AWS CCM config",
+    "parameterDescriptions": {
+      "aws_account_config_id": "Unique Datadog ID of the AWS Account Integration Config. To get the config ID for an account, use the\n[List all AWS integrations](https://docs.datadoghq.com/api/latest/aws-integration/#list-all-aws-integrations)\nendpoint and query by AWS Account ID."
+    }
+  },
   "ListAWSNamespaces": {
     "accessPath": [
       "listAwsNamespaces"
@@ -8229,7 +8146,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8240,26 +8156,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "List available namespaces"
   },
-  "DeleteAWSEventBridgeSource": {
-    "accessPath": [
-      "deleteAwsEventBridgeSource"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integration/aws/event_bridge",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an Amazon EventBridge source"
-  },
   "ListAWSEventBridgeSources": {
     "accessPath": [
       "listAwsEventBridgeSources"
@@ -8267,7 +8163,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8298,6 +8193,26 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create an Amazon EventBridge source"
   },
+  "DeleteAWSEventBridgeSource": {
+    "accessPath": [
+      "deleteAwsEventBridgeSource"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integration/aws/event_bridge",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an Amazon EventBridge source"
+  },
   "CreateNewAWSExternalID": {
     "accessPath": [
       "createNewAwsExternalId"
@@ -8305,7 +8220,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8323,7 +8237,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8341,7 +8254,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8359,7 +8271,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8377,7 +8288,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8395,7 +8305,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8426,29 +8335,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a new entry for your service account"
   },
-  "DeleteGCPSTSAccount": {
-    "accessPath": [
-      "deleteGcpstsAccount"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integration/gcp/accounts/{account_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "account_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an STS enabled GCP Account",
-    "parameterDescriptions": {
-      "account_id": "Your GCP STS enabled service account's unique ID."
-    }
-  },
   "UpdateGCPSTSAccount": {
     "accessPath": [
       "updateGcpstsAccount"
@@ -8474,6 +8360,28 @@ export const toolMetadata = {
       "account_id": "Your GCP STS enabled service account's unique ID."
     }
   },
+  "DeleteGCPSTSAccount": {
+    "accessPath": [
+      "deleteGcpstsAccount"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integration/gcp/accounts/{account_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "account_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an STS enabled GCP Account",
+    "parameterDescriptions": {
+      "account_id": "Your GCP STS enabled service account's unique ID."
+    }
+  },
   "GetGCPSTSDelegate": {
     "accessPath": [
       "getGcpstsDelegate"
@@ -8481,7 +8389,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8517,7 +8424,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8542,7 +8448,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8584,31 +8489,6 @@ export const toolMetadata = {
       "organization_binding_id": "Your organization binding ID."
     }
   },
-  "DeleteOrganizationHandle": {
-    "accessPath": [
-      "deleteOrganizationHandle"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integration/google-chat/organizations/{organization_binding_id}/organization-handles/{handle_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "organization_binding_id",
-      "handle_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete organization handle",
-    "parameterDescriptions": {
-      "organization_binding_id": "Your organization binding ID.",
-      "handle_id": "Your organization handle ID."
-    }
-  },
   "GetOrganizationHandle": {
     "accessPath": [
       "getOrganizationHandle"
@@ -8616,7 +8496,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8662,6 +8541,30 @@ export const toolMetadata = {
       "handle_id": "Your organization handle ID."
     }
   },
+  "DeleteOrganizationHandle": {
+    "accessPath": [
+      "deleteOrganizationHandle"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integration/google-chat/organizations/{organization_binding_id}/organization-handles/{handle_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "organization_binding_id",
+      "handle_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete organization handle",
+    "parameterDescriptions": {
+      "organization_binding_id": "Your organization binding ID.",
+      "handle_id": "Your organization handle ID."
+    }
+  },
   "ListJiraAccounts": {
     "accessPath": [
       "listJiraAccounts"
@@ -8669,7 +8572,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8687,7 +8589,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -8710,7 +8611,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8741,29 +8641,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create Jira issue template"
   },
-  "DeleteJiraIssueTemplate": {
-    "accessPath": [
-      "deleteJiraIssueTemplate"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integration/jira/issue-templates/{issue_template_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "issue_template_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Jira issue template",
-    "parameterDescriptions": {
-      "issue_template_id": "The ID of the Jira issue template to delete"
-    }
-  },
   "GetJiraIssueTemplate": {
     "accessPath": [
       "getJiraIssueTemplate"
@@ -8771,7 +8648,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8812,6 +8688,28 @@ export const toolMetadata = {
       "issue_template_id": "The ID of the Jira issue template to update"
     }
   },
+  "DeleteJiraIssueTemplate": {
+    "accessPath": [
+      "deleteJiraIssueTemplate"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integration/jira/issue-templates/{issue_template_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "issue_template_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Jira issue template",
+    "parameterDescriptions": {
+      "issue_template_id": "The ID of the Jira issue template to delete"
+    }
+  },
   "GetChannelByName": {
     "accessPath": [
       "getChannelByName"
@@ -8819,7 +8717,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8846,7 +8743,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8884,29 +8780,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create tenant-based handle"
   },
-  "DeleteTenantBasedHandle": {
-    "accessPath": [
-      "deleteTenantBasedHandle"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integration/ms-teams/configuration/tenant-based-handles/{handle_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "handle_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete tenant-based handle",
-    "parameterDescriptions": {
-      "handle_id": "Your tenant-based handle id."
-    }
-  },
   "GetTenantBasedHandle": {
     "accessPath": [
       "getTenantBasedHandle"
@@ -8914,7 +8787,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8955,6 +8827,28 @@ export const toolMetadata = {
       "handle_id": "Your tenant-based handle id."
     }
   },
+  "DeleteTenantBasedHandle": {
+    "accessPath": [
+      "deleteTenantBasedHandle"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integration/ms-teams/configuration/tenant-based-handles/{handle_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "handle_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete tenant-based handle",
+    "parameterDescriptions": {
+      "handle_id": "Your tenant-based handle id."
+    }
+  },
   "ListWorkflowsWebhookHandles": {
     "accessPath": [
       "listWorkflowsWebhookHandles"
@@ -8962,7 +8856,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8998,29 +8891,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create Workflows webhook handle"
   },
-  "DeleteWorkflowsWebhookHandle": {
-    "accessPath": [
-      "deleteWorkflowsWebhookHandle"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integration/ms-teams/configuration/workflows-webhook-handles/{handle_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "handle_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Workflows webhook handle",
-    "parameterDescriptions": {
-      "handle_id": "Your Workflows webhook handle id."
-    }
-  },
   "GetWorkflowsWebhookHandle": {
     "accessPath": [
       "getWorkflowsWebhookHandle"
@@ -9028,7 +8898,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9069,6 +8938,28 @@ export const toolMetadata = {
       "handle_id": "Your Workflows webhook handle id."
     }
   },
+  "DeleteWorkflowsWebhookHandle": {
+    "accessPath": [
+      "deleteWorkflowsWebhookHandle"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integration/ms-teams/configuration/workflows-webhook-handles/{handle_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "handle_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Workflows webhook handle",
+    "parameterDescriptions": {
+      "handle_id": "Your Workflows webhook handle id."
+    }
+  },
   "ListTenancyProducts": {
     "accessPath": [
       "listTenancyProducts"
@@ -9076,7 +8967,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9099,7 +8989,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9130,29 +9019,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create tenancy config"
   },
-  "DeleteTenancyConfig": {
-    "accessPath": [
-      "deleteTenancyConfig"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integration/oci/tenancies/{tenancy_ocid}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "tenancy_ocid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete tenancy config",
-    "parameterDescriptions": {
-      "tenancy_ocid": "The OCID of the tenancy config to delete."
-    }
-  },
   "GetTenancyConfig": {
     "accessPath": [
       "getTenancyConfig"
@@ -9160,7 +9026,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9201,6 +9066,28 @@ export const toolMetadata = {
       "tenancy_ocid": "The OCID of the tenancy config to update."
     }
   },
+  "DeleteTenancyConfig": {
+    "accessPath": [
+      "deleteTenancyConfig"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integration/oci/tenancies/{tenancy_ocid}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "tenancy_ocid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete tenancy config",
+    "parameterDescriptions": {
+      "tenancy_ocid": "The OCID of the tenancy config to delete."
+    }
+  },
   "ListOpsgenieServices": {
     "accessPath": [
       "listOpsgenieServices"
@@ -9208,7 +9095,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9239,29 +9125,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a new service object"
   },
-  "DeleteOpsgenieService": {
-    "accessPath": [
-      "deleteOpsgenieService"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integration/opsgenie/services/{integration_service_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "integration_service_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a single service object",
-    "parameterDescriptions": {
-      "integration_service_id": "The UUID of the service."
-    }
-  },
   "GetOpsgenieService": {
     "accessPath": [
       "getOpsgenieService"
@@ -9269,7 +9132,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9310,6 +9172,28 @@ export const toolMetadata = {
       "integration_service_id": "The UUID of the service."
     }
   },
+  "DeleteOpsgenieService": {
+    "accessPath": [
+      "deleteOpsgenieService"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integration/opsgenie/services/{integration_service_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "integration_service_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a single service object",
+    "parameterDescriptions": {
+      "integration_service_id": "The UUID of the service."
+    }
+  },
   "ListServiceNowAssignmentGroups": {
     "accessPath": [
       "listServiceNowAssignmentGroups"
@@ -9317,7 +9201,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9340,7 +9223,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9363,7 +9245,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9394,29 +9275,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create ServiceNow template"
   },
-  "DeleteServiceNowTemplate": {
-    "accessPath": [
-      "deleteServiceNowTemplate"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integration/servicenow/handles/{template_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "template_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete ServiceNow template",
-    "parameterDescriptions": {
-      "template_id": "The ID of the ServiceNow template to delete"
-    }
-  },
   "GetServiceNowTemplate": {
     "accessPath": [
       "getServiceNowTemplate"
@@ -9424,7 +9282,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9465,6 +9322,28 @@ export const toolMetadata = {
       "template_id": "The ID of the ServiceNow template to update"
     }
   },
+  "DeleteServiceNowTemplate": {
+    "accessPath": [
+      "deleteServiceNowTemplate"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integration/servicenow/handles/{template_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "template_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete ServiceNow template",
+    "parameterDescriptions": {
+      "template_id": "The ID of the ServiceNow template to delete"
+    }
+  },
   "ListServiceNowInstances": {
     "accessPath": [
       "listServiceNowInstances"
@@ -9472,7 +9351,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9490,7 +9368,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9513,7 +9390,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9531,7 +9407,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9562,29 +9437,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Add Cloudflare account"
   },
-  "DeleteCloudflareAccount": {
-    "accessPath": [
-      "deleteCloudflareAccount"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integrations/cloudflare/accounts/{account_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "account_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Cloudflare account",
-    "parameterDescriptions": {
-      "account_id": "None"
-    }
-  },
   "GetCloudflareAccount": {
     "accessPath": [
       "getCloudflareAccount"
@@ -9592,7 +9444,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9633,6 +9484,28 @@ export const toolMetadata = {
       "account_id": "None"
     }
   },
+  "DeleteCloudflareAccount": {
+    "accessPath": [
+      "deleteCloudflareAccount"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integrations/cloudflare/accounts/{account_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "account_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Cloudflare account",
+    "parameterDescriptions": {
+      "account_id": "None"
+    }
+  },
   "ListConfluentAccount": {
     "accessPath": [
       "listConfluentAccount"
@@ -9640,7 +9513,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9671,29 +9543,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Add Confluent account"
   },
-  "DeleteConfluentAccount": {
-    "accessPath": [
-      "deleteConfluentAccount"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integrations/confluent-cloud/accounts/{account_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "account_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Confluent account",
-    "parameterDescriptions": {
-      "account_id": "Confluent Account ID."
-    }
-  },
   "GetConfluentAccount": {
     "accessPath": [
       "getConfluentAccount"
@@ -9701,7 +9550,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9742,6 +9590,28 @@ export const toolMetadata = {
       "account_id": "Confluent Account ID."
     }
   },
+  "DeleteConfluentAccount": {
+    "accessPath": [
+      "deleteConfluentAccount"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integrations/confluent-cloud/accounts/{account_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "account_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Confluent account",
+    "parameterDescriptions": {
+      "account_id": "Confluent Account ID."
+    }
+  },
   "ListConfluentResource": {
     "accessPath": [
       "listConfluentResource"
@@ -9749,7 +9619,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9790,31 +9659,6 @@ export const toolMetadata = {
       "account_id": "Confluent Account ID."
     }
   },
-  "DeleteConfluentResource": {
-    "accessPath": [
-      "deleteConfluentResource"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integrations/confluent-cloud/accounts/{account_id}/resources/{resource_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "account_id",
-      "resource_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete resource from Confluent account",
-    "parameterDescriptions": {
-      "account_id": "Confluent Account ID.",
-      "resource_id": "Confluent Account Resource ID."
-    }
-  },
   "GetConfluentResource": {
     "accessPath": [
       "getConfluentResource"
@@ -9822,7 +9666,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9867,6 +9710,30 @@ export const toolMetadata = {
       "resource_id": "Confluent Account Resource ID."
     }
   },
+  "DeleteConfluentResource": {
+    "accessPath": [
+      "deleteConfluentResource"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integrations/confluent-cloud/accounts/{account_id}/resources/{resource_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "account_id",
+      "resource_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete resource from Confluent account",
+    "parameterDescriptions": {
+      "account_id": "Confluent Account ID.",
+      "resource_id": "Confluent Account Resource ID."
+    }
+  },
   "ListFastlyAccounts": {
     "accessPath": [
       "listFastlyAccounts"
@@ -9874,7 +9741,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9905,29 +9771,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Add Fastly account"
   },
-  "DeleteFastlyAccount": {
-    "accessPath": [
-      "deleteFastlyAccount"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integrations/fastly/accounts/{account_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "account_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Fastly account",
-    "parameterDescriptions": {
-      "account_id": "Fastly Account id."
-    }
-  },
   "GetFastlyAccount": {
     "accessPath": [
       "getFastlyAccount"
@@ -9935,7 +9778,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9976,6 +9818,28 @@ export const toolMetadata = {
       "account_id": "Fastly Account id."
     }
   },
+  "DeleteFastlyAccount": {
+    "accessPath": [
+      "deleteFastlyAccount"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integrations/fastly/accounts/{account_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "account_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Fastly account",
+    "parameterDescriptions": {
+      "account_id": "Fastly Account id."
+    }
+  },
   "ListFastlyServices": {
     "accessPath": [
       "listFastlyServices"
@@ -9983,7 +9847,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10024,31 +9887,6 @@ export const toolMetadata = {
       "account_id": "Fastly Account id."
     }
   },
-  "DeleteFastlyService": {
-    "accessPath": [
-      "deleteFastlyService"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integrations/fastly/accounts/{account_id}/services/{service_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "account_id",
-      "service_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Fastly service",
-    "parameterDescriptions": {
-      "account_id": "Fastly Account id.",
-      "service_id": "Fastly Service ID."
-    }
-  },
   "GetFastlyService": {
     "accessPath": [
       "getFastlyService"
@@ -10056,7 +9894,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10101,6 +9938,30 @@ export const toolMetadata = {
       "service_id": "Fastly Service ID."
     }
   },
+  "DeleteFastlyService": {
+    "accessPath": [
+      "deleteFastlyService"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integrations/fastly/accounts/{account_id}/services/{service_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "account_id",
+      "service_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Fastly service",
+    "parameterDescriptions": {
+      "account_id": "Fastly Account id.",
+      "service_id": "Fastly Service ID."
+    }
+  },
   "ListOktaAccounts": {
     "accessPath": [
       "listOktaAccounts"
@@ -10108,7 +9969,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10139,29 +9999,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Add Okta account"
   },
-  "DeleteOktaAccount": {
-    "accessPath": [
-      "deleteOktaAccount"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/integrations/okta/accounts/{account_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "account_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Okta account",
-    "parameterDescriptions": {
-      "account_id": "None"
-    }
-  },
   "GetOktaAccount": {
     "accessPath": [
       "getOktaAccount"
@@ -10169,7 +10006,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10210,6 +10046,28 @@ export const toolMetadata = {
       "account_id": "None"
     }
   },
+  "DeleteOktaAccount": {
+    "accessPath": [
+      "deleteOktaAccount"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/integrations/okta/accounts/{account_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "account_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Okta account",
+    "parameterDescriptions": {
+      "account_id": "None"
+    }
+  },
   "GetIPAllowlist": {
     "accessPath": [
       "getIpAllowlist"
@@ -10217,7 +10075,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10255,7 +10112,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10376,7 +10232,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10470,7 +10325,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10579,7 +10433,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10604,33 +10457,6 @@ export const toolMetadata = {
       "page[limit]": "Maximum number of results to return per page."
     }
   },
-  "UpdateLLMObsDatasetRecords": {
-    "accessPath": [
-      "updateLlmObsDatasetRecords"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/api/v2/llm-obs/v1/{project_id}/datasets/{dataset_id}/records",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "project_id",
-      "dataset_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Update LLM Observability dataset records",
-    "parameterDescriptions": {
-      "project_id": "The ID of the LLM Observability project.",
-      "dataset_id": "The ID of the LLM Observability dataset."
-    }
-  },
   "CreateLLMObsDatasetRecords": {
     "accessPath": [
       "createLlmObsDatasetRecords"
@@ -10653,6 +10479,33 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Append records to an LLM Observability dataset",
+    "parameterDescriptions": {
+      "project_id": "The ID of the LLM Observability project.",
+      "dataset_id": "The ID of the LLM Observability dataset."
+    }
+  },
+  "UpdateLLMObsDatasetRecords": {
+    "accessPath": [
+      "updateLlmObsDatasetRecords"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "PATCH",
+    "routeTemplate": "/api/v2/llm-obs/v1/{project_id}/datasets/{dataset_id}/records",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "project_id",
+      "dataset_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Update LLM Observability dataset records",
     "parameterDescriptions": {
       "project_id": "The ID of the LLM Observability project.",
       "dataset_id": "The ID of the LLM Observability dataset."
@@ -10742,7 +10595,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10780,7 +10632,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10811,29 +10662,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create an archive"
   },
-  "DeleteLogsArchive": {
-    "accessPath": [
-      "deleteLogsArchive"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/logs/config/archives/{archive_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "archive_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an archive",
-    "parameterDescriptions": {
-      "archive_id": "The ID of the archive."
-    }
-  },
   "GetLogsArchive": {
     "accessPath": [
       "getLogsArchive"
@@ -10841,7 +10669,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10882,27 +10709,24 @@ export const toolMetadata = {
       "archive_id": "The ID of the archive."
     }
   },
-  "RemoveRoleFromArchive": {
+  "DeleteLogsArchive": {
     "accessPath": [
-      "removeRoleFromArchive"
+      "deleteLogsArchive"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/logs/config/archives/{archive_id}/readers",
+    "routeTemplate": "/api/v2/logs/config/archives/{archive_id}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
       "archive_id"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Revoke role from an archive",
+    "description": "Delete an archive",
     "parameterDescriptions": {
       "archive_id": "The ID of the archive."
     }
@@ -10914,7 +10738,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10955,6 +10778,31 @@ export const toolMetadata = {
       "archive_id": "The ID of the archive."
     }
   },
+  "RemoveRoleFromArchive": {
+    "accessPath": [
+      "removeRoleFromArchive"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/logs/config/archives/{archive_id}/readers",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "archive_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Revoke role from an archive",
+    "parameterDescriptions": {
+      "archive_id": "The ID of the archive."
+    }
+  },
   "ListLogsCustomDestinations": {
     "accessPath": [
       "listLogsCustomDestinations"
@@ -10962,7 +10810,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10993,29 +10840,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a custom destination"
   },
-  "DeleteLogsCustomDestination": {
-    "accessPath": [
-      "deleteLogsCustomDestination"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/logs/config/custom-destinations/{custom_destination_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "custom_destination_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a custom destination",
-    "parameterDescriptions": {
-      "custom_destination_id": "The ID of the custom destination."
-    }
-  },
   "GetLogsCustomDestination": {
     "accessPath": [
       "getLogsCustomDestination"
@@ -11023,7 +10847,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11064,6 +10887,28 @@ export const toolMetadata = {
       "custom_destination_id": "The ID of the custom destination."
     }
   },
+  "DeleteLogsCustomDestination": {
+    "accessPath": [
+      "deleteLogsCustomDestination"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/logs/config/custom-destinations/{custom_destination_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "custom_destination_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a custom destination",
+    "parameterDescriptions": {
+      "custom_destination_id": "The ID of the custom destination."
+    }
+  },
   "ListLogsMetrics": {
     "accessPath": [
       "listLogsMetrics"
@@ -11071,7 +10916,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11102,29 +10946,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a log-based metric"
   },
-  "DeleteLogsMetric": {
-    "accessPath": [
-      "deleteLogsMetric"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/logs/config/metrics/{metric_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "metric_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a log-based metric",
-    "parameterDescriptions": {
-      "metric_id": "The name of the log-based metric."
-    }
-  },
   "GetLogsMetric": {
     "accessPath": [
       "getLogsMetric"
@@ -11132,7 +10953,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11173,6 +10993,28 @@ export const toolMetadata = {
       "metric_id": "The name of the log-based metric."
     }
   },
+  "DeleteLogsMetric": {
+    "accessPath": [
+      "deleteLogsMetric"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/logs/config/metrics/{metric_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "metric_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a log-based metric",
+    "parameterDescriptions": {
+      "metric_id": "The name of the log-based metric."
+    }
+  },
   "ListRestrictionQueries": {
     "accessPath": [
       "listRestrictionQueries"
@@ -11180,7 +11022,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11225,7 +11066,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11248,7 +11088,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11264,29 +11103,6 @@ export const toolMetadata = {
       "user_id": "The ID of the user."
     }
   },
-  "DeleteRestrictionQuery": {
-    "accessPath": [
-      "deleteRestrictionQuery"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/logs/config/restriction_queries/{restriction_query_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "restriction_query_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a restriction query",
-    "parameterDescriptions": {
-      "restriction_query_id": "The ID of the restriction query."
-    }
-  },
   "GetRestrictionQuery": {
     "accessPath": [
       "getRestrictionQuery"
@@ -11294,7 +11110,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11306,31 +11121,6 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Get a restriction query",
-    "parameterDescriptions": {
-      "restriction_query_id": "The ID of the restriction query."
-    }
-  },
-  "UpdateRestrictionQuery": {
-    "accessPath": [
-      "updateRestrictionQuery"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/api/v2/logs/config/restriction_queries/{restriction_query_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "restriction_query_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Update a restriction query",
     "parameterDescriptions": {
       "restriction_query_id": "The ID of the restriction query."
     }
@@ -11360,9 +11150,9 @@ export const toolMetadata = {
       "restriction_query_id": "The ID of the restriction query."
     }
   },
-  "RemoveRoleFromRestrictionQuery": {
+  "UpdateRestrictionQuery": {
     "accessPath": [
-      "removeRoleFromRestrictionQuery"
+      "updateRestrictionQuery"
     ],
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "properties",
@@ -11372,15 +11162,37 @@ export const toolMetadata = {
     "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/logs/config/restriction_queries/{restriction_query_id}/roles",
+    "method": "PATCH",
+    "routeTemplate": "/api/v2/logs/config/restriction_queries/{restriction_query_id}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
       "restriction_query_id"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Revoke role from a restriction query",
+    "description": "Update a restriction query",
+    "parameterDescriptions": {
+      "restriction_query_id": "The ID of the restriction query."
+    }
+  },
+  "DeleteRestrictionQuery": {
+    "accessPath": [
+      "deleteRestrictionQuery"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/logs/config/restriction_queries/{restriction_query_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "restriction_query_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a restriction query",
     "parameterDescriptions": {
       "restriction_query_id": "The ID of the restriction query."
     }
@@ -11392,7 +11204,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11438,6 +11249,31 @@ export const toolMetadata = {
       "restriction_query_id": "The ID of the restriction query."
     }
   },
+  "RemoveRoleFromRestrictionQuery": {
+    "accessPath": [
+      "removeRoleFromRestrictionQuery"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/logs/config/restriction_queries/{restriction_query_id}/roles",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "restriction_query_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Revoke role from a restriction query",
+    "parameterDescriptions": {
+      "restriction_query_id": "The ID of the restriction query."
+    }
+  },
   "ListLogsGet": {
     "accessPath": [
       "listLogsGet"
@@ -11445,7 +11281,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11463,6 +11298,11 @@ export const toolMetadata = {
       "page[cursor]",
       "page[limit]"
     ],
+    "encodings": {
+      "query:filter[indexes]": {
+        "explode": false
+      }
+    },
     "description": "Search logs (GET)",
     "parameterDescriptions": {
       "filter[query]": "Search query following logs syntax.",
@@ -11505,7 +11345,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11541,26 +11380,6 @@ export const toolMetadata = {
       "page[cursor]": "Cursor for pagination. Use `page[size]` to opt-in to pagination and get the first page; for subsequent pages, use the value from `meta.pagination.next_cursor` in the response. Pagination is complete when `next_cursor` is null."
     }
   },
-  "DeleteBulkTagsMetricsConfiguration": {
-    "accessPath": [
-      "deleteBulkTagsMetricsConfiguration"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/metrics/config/bulk-tags",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete tags for multiple metrics"
-  },
   "CreateBulkTagsMetricsConfiguration": {
     "accessPath": [
       "createBulkTagsMetricsConfiguration"
@@ -11581,6 +11400,26 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Configure tags for multiple metrics"
   },
+  "DeleteBulkTagsMetricsConfiguration": {
+    "accessPath": [
+      "deleteBulkTagsMetricsConfiguration"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/metrics/config/bulk-tags",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete tags for multiple metrics"
+  },
   "ListActiveMetricConfigurations": {
     "accessPath": [
       "listActiveMetricConfigurations"
@@ -11588,7 +11427,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11614,7 +11452,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11650,7 +11487,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11673,7 +11509,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11707,7 +11542,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11723,29 +11557,6 @@ export const toolMetadata = {
       "metric_name": "The name of the metric."
     }
   },
-  "DeleteTagConfiguration": {
-    "accessPath": [
-      "deleteTagConfiguration"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/metrics/{metric_name}/tags",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "metric_name"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a tag configuration",
-    "parameterDescriptions": {
-      "metric_name": "The name of the metric."
-    }
-  },
   "ListTagConfigurationByName": {
     "accessPath": [
       "listTagConfigurationByName"
@@ -11753,7 +11564,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11765,31 +11575,6 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "List tag configuration by name",
-    "parameterDescriptions": {
-      "metric_name": "The name of the metric."
-    }
-  },
-  "UpdateTagConfiguration": {
-    "accessPath": [
-      "updateTagConfiguration"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/api/v2/metrics/{metric_name}/tags",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "metric_name"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Update a tag configuration",
     "parameterDescriptions": {
       "metric_name": "The name of the metric."
     }
@@ -11819,6 +11604,53 @@ export const toolMetadata = {
       "metric_name": "The name of the metric."
     }
   },
+  "UpdateTagConfiguration": {
+    "accessPath": [
+      "updateTagConfiguration"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "PATCH",
+    "routeTemplate": "/api/v2/metrics/{metric_name}/tags",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "metric_name"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Update a tag configuration",
+    "parameterDescriptions": {
+      "metric_name": "The name of the metric."
+    }
+  },
+  "DeleteTagConfiguration": {
+    "accessPath": [
+      "deleteTagConfiguration"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/metrics/{metric_name}/tags",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "metric_name"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a tag configuration",
+    "parameterDescriptions": {
+      "metric_name": "The name of the metric."
+    }
+  },
   "ListVolumesByMetricName": {
     "accessPath": [
       "listVolumesByMetricName"
@@ -11826,7 +11658,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11849,7 +11680,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11893,29 +11723,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a monitor notification rule"
   },
-  "DeleteMonitorNotificationRule": {
-    "accessPath": [
-      "deleteMonitorNotificationRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/monitor/notification_rule/{rule_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "rule_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a monitor notification rule",
-    "parameterDescriptions": {
-      "rule_id": "ID of the monitor notification rule to delete."
-    }
-  },
   "GetMonitorNotificationRule": {
     "accessPath": [
       "getMonitorNotificationRule"
@@ -11923,7 +11730,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11967,6 +11773,28 @@ export const toolMetadata = {
       "rule_id": "ID of the monitor notification rule to update."
     }
   },
+  "DeleteMonitorNotificationRule": {
+    "accessPath": [
+      "deleteMonitorNotificationRule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/monitor/notification_rule/{rule_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "rule_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a monitor notification rule",
+    "parameterDescriptions": {
+      "rule_id": "ID of the monitor notification rule to delete."
+    }
+  },
   "ListMonitorConfigPolicies": {
     "accessPath": [
       "listMonitorConfigPolicies"
@@ -11974,7 +11802,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12005,29 +11832,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a monitor configuration policy"
   },
-  "DeleteMonitorConfigPolicy": {
-    "accessPath": [
-      "deleteMonitorConfigPolicy"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/monitor/policy/{policy_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "policy_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a monitor configuration policy",
-    "parameterDescriptions": {
-      "policy_id": "ID of the monitor configuration policy."
-    }
-  },
   "GetMonitorConfigPolicy": {
     "accessPath": [
       "getMonitorConfigPolicy"
@@ -12035,7 +11839,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12076,6 +11879,28 @@ export const toolMetadata = {
       "policy_id": "ID of the monitor configuration policy."
     }
   },
+  "DeleteMonitorConfigPolicy": {
+    "accessPath": [
+      "deleteMonitorConfigPolicy"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/monitor/policy/{policy_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "policy_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a monitor configuration policy",
+    "parameterDescriptions": {
+      "policy_id": "ID of the monitor configuration policy."
+    }
+  },
   "ListMonitorUserTemplates": {
     "accessPath": [
       "listMonitorUserTemplates"
@@ -12083,7 +11908,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12134,29 +11958,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Validate a monitor user template"
   },
-  "DeleteMonitorUserTemplate": {
-    "accessPath": [
-      "deleteMonitorUserTemplate"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/monitor/template/{template_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "template_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a monitor user template",
-    "parameterDescriptions": {
-      "template_id": "ID of the monitor user template."
-    }
-  },
   "GetMonitorUserTemplate": {
     "accessPath": [
       "getMonitorUserTemplate"
@@ -12164,7 +11965,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12208,6 +12008,28 @@ export const toolMetadata = {
       "template_id": "ID of the monitor user template."
     }
   },
+  "DeleteMonitorUserTemplate": {
+    "accessPath": [
+      "deleteMonitorUserTemplate"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/monitor/template/{template_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "template_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a monitor user template",
+    "parameterDescriptions": {
+      "template_id": "ID of the monitor user template."
+    }
+  },
   "ValidateExistingMonitorUserTemplate": {
     "accessPath": [
       "validateExistingMonitorUserTemplate"
@@ -12240,7 +12062,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12268,7 +12089,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12297,7 +12117,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12320,7 +12139,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12345,7 +12163,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12393,7 +12210,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12441,7 +12257,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12472,7 +12287,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12503,7 +12317,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12561,29 +12374,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Validate an observability pipeline"
   },
-  "DeletePipeline": {
-    "accessPath": [
-      "deletePipeline"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/obs-pipelines/pipelines/{pipeline_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "pipeline_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a pipeline",
-    "parameterDescriptions": {
-      "pipeline_id": "The ID of the pipeline to delete."
-    }
-  },
   "GetPipeline": {
     "accessPath": [
       "getPipeline"
@@ -12591,7 +12381,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12632,6 +12421,28 @@ export const toolMetadata = {
       "pipeline_id": "The ID of the pipeline to update."
     }
   },
+  "DeletePipeline": {
+    "accessPath": [
+      "deletePipeline"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/obs-pipelines/pipelines/{pipeline_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "pipeline_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a pipeline",
+    "parameterDescriptions": {
+      "pipeline_id": "The ID of the pipeline to delete."
+    }
+  },
   "CreateOnCallEscalationPolicy": {
     "accessPath": [
       "createOnCallEscalationPolicy"
@@ -12657,29 +12468,6 @@ export const toolMetadata = {
       "include": "Comma-separated list of included relationships to be returned. Allowed values: `teams`, `steps`, `steps.targets`."
     }
   },
-  "DeleteOnCallEscalationPolicy": {
-    "accessPath": [
-      "deleteOnCallEscalationPolicy"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/on-call/escalation-policies/{policy_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "policy_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete On-Call escalation policy",
-    "parameterDescriptions": {
-      "policy_id": "The ID of the escalation policy"
-    }
-  },
   "GetOnCallEscalationPolicy": {
     "accessPath": [
       "getOnCallEscalationPolicy"
@@ -12687,7 +12475,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12734,6 +12521,28 @@ export const toolMetadata = {
       "include": "Comma-separated list of included relationships to be returned. Allowed values: `teams`, `steps`, `steps.targets`."
     }
   },
+  "DeleteOnCallEscalationPolicy": {
+    "accessPath": [
+      "deleteOnCallEscalationPolicy"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/on-call/escalation-policies/{policy_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "policy_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete On-Call escalation policy",
+    "parameterDescriptions": {
+      "policy_id": "The ID of the escalation policy"
+    }
+  },
   "CreateOnCallPage": {
     "accessPath": [
       "createOnCallPage"
@@ -12752,7 +12561,8 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Create On-Call Page"
+    "description": "Create On-Call Page",
+    "baseUrl": "https://navy.oncall.datadoghq.com"
   },
   "AcknowledgeOnCallPage": {
     "accessPath": [
@@ -12761,7 +12571,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12775,7 +12584,8 @@ export const toolMetadata = {
     "description": "Acknowledge On-Call Page",
     "parameterDescriptions": {
       "page_id": "The page ID."
-    }
+    },
+    "baseUrl": "https://navy.oncall.datadoghq.com"
   },
   "EscalateOnCallPage": {
     "accessPath": [
@@ -12784,7 +12594,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12798,7 +12607,8 @@ export const toolMetadata = {
     "description": "Escalate On-Call Page",
     "parameterDescriptions": {
       "page_id": "The page ID."
-    }
+    },
+    "baseUrl": "https://navy.oncall.datadoghq.com"
   },
   "ResolveOnCallPage": {
     "accessPath": [
@@ -12807,7 +12617,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12821,7 +12630,8 @@ export const toolMetadata = {
     "description": "Resolve On-Call Page",
     "parameterDescriptions": {
       "page_id": "The page ID."
-    }
+    },
+    "baseUrl": "https://navy.oncall.datadoghq.com"
   },
   "CreateOnCallSchedule": {
     "accessPath": [
@@ -12848,29 +12658,6 @@ export const toolMetadata = {
       "include": "Comma-separated list of included relationships to be returned. Allowed values: `teams`, `layers`, `layers.members`, `layers.members.user`."
     }
   },
-  "DeleteOnCallSchedule": {
-    "accessPath": [
-      "deleteOnCallSchedule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/on-call/schedules/{schedule_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "schedule_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete On-Call schedule",
-    "parameterDescriptions": {
-      "schedule_id": "The ID of the schedule"
-    }
-  },
   "GetOnCallSchedule": {
     "accessPath": [
       "getOnCallSchedule"
@@ -12878,7 +12665,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12925,6 +12711,28 @@ export const toolMetadata = {
       "schedule_id": "The ID of the schedule"
     }
   },
+  "DeleteOnCallSchedule": {
+    "accessPath": [
+      "deleteOnCallSchedule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/on-call/schedules/{schedule_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "schedule_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete On-Call schedule",
+    "parameterDescriptions": {
+      "schedule_id": "The ID of the schedule"
+    }
+  },
   "GetScheduleOnCallUser": {
     "accessPath": [
       "getScheduleOnCallUser"
@@ -12932,7 +12740,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12960,7 +12767,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12986,7 +12792,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13040,7 +12845,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13081,31 +12885,6 @@ export const toolMetadata = {
       "user_id": "The user ID"
     }
   },
-  "DeleteUserNotificationChannel": {
-    "accessPath": [
-      "deleteUserNotificationChannel"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/on-call/users/{user_id}/notification-channels/{channel_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "user_id",
-      "channel_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an On-Call notification channel for a user",
-    "parameterDescriptions": {
-      "user_id": "The user ID",
-      "channel_id": "The channel ID"
-    }
-  },
   "GetUserNotificationChannel": {
     "accessPath": [
       "getUserNotificationChannel"
@@ -13113,7 +12892,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13131,6 +12909,30 @@ export const toolMetadata = {
       "channel_id": "The channel ID"
     }
   },
+  "DeleteUserNotificationChannel": {
+    "accessPath": [
+      "deleteUserNotificationChannel"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/on-call/users/{user_id}/notification-channels/{channel_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "user_id",
+      "channel_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an On-Call notification channel for a user",
+    "parameterDescriptions": {
+      "user_id": "The user ID",
+      "channel_id": "The channel ID"
+    }
+  },
   "ListUserNotificationRules": {
     "accessPath": [
       "listUserNotificationRules"
@@ -13138,7 +12940,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13182,31 +12983,6 @@ export const toolMetadata = {
       "user_id": "The user ID"
     }
   },
-  "DeleteUserNotificationRule": {
-    "accessPath": [
-      "deleteUserNotificationRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/on-call/users/{user_id}/notification-rules/{rule_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "user_id",
-      "rule_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an On-Call notification rule for a user",
-    "parameterDescriptions": {
-      "user_id": "The user ID",
-      "rule_id": "The rule ID"
-    }
-  },
   "GetUserNotificationRule": {
     "accessPath": [
       "getUserNotificationRule"
@@ -13214,7 +12990,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13265,6 +13040,30 @@ export const toolMetadata = {
       "include": "Comma-separated list of included relationships to be returned. Allowed values: `channel`."
     }
   },
+  "DeleteUserNotificationRule": {
+    "accessPath": [
+      "deleteUserNotificationRule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/on-call/users/{user_id}/notification-rules/{rule_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "user_id",
+      "rule_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an On-Call notification rule for a user",
+    "parameterDescriptions": {
+      "user_id": "The user ID",
+      "rule_id": "The rule ID"
+    }
+  },
   "ListOrgConfigs": {
     "accessPath": [
       "listOrgConfigs"
@@ -13272,7 +13071,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13290,7 +13088,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13338,7 +13135,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13380,29 +13176,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create Org Connection"
   },
-  "DeleteOrgConnections": {
-    "accessPath": [
-      "deleteOrgConnections"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/org_connections/{connection_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "connection_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Org Connection",
-    "parameterDescriptions": {
-      "connection_id": "The unique identifier of the org connection."
-    }
-  },
   "UpdateOrgConnections": {
     "accessPath": [
       "updateOrgConnections"
@@ -13428,6 +13201,28 @@ export const toolMetadata = {
       "connection_id": "The unique identifier of the org connection."
     }
   },
+  "DeleteOrgConnections": {
+    "accessPath": [
+      "deleteOrgConnections"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/org_connections/{connection_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "connection_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Org Connection",
+    "parameterDescriptions": {
+      "connection_id": "The unique identifier of the org connection."
+    }
+  },
   "ListPermissions": {
     "accessPath": [
       "listPermissions"
@@ -13435,7 +13230,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13453,7 +13247,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13524,7 +13317,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13550,7 +13342,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13588,29 +13379,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a new powerpack"
   },
-  "DeletePowerpack": {
-    "accessPath": [
-      "deletePowerpack"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/powerpacks/{powerpack_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "powerpack_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a powerpack",
-    "parameterDescriptions": {
-      "powerpack_id": "Powerpack id"
-    }
-  },
   "GetPowerpack": {
     "accessPath": [
       "getPowerpack"
@@ -13618,7 +13386,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13659,6 +13426,28 @@ export const toolMetadata = {
       "powerpack_id": "ID of the powerpack."
     }
   },
+  "DeletePowerpack": {
+    "accessPath": [
+      "deletePowerpack"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/powerpacks/{powerpack_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "powerpack_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a powerpack",
+    "parameterDescriptions": {
+      "powerpack_id": "Powerpack id"
+    }
+  },
   "ListProcesses": {
     "accessPath": [
       "listProcesses"
@@ -13666,7 +13455,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13715,7 +13503,8 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Send server-side events"
+    "description": "Send server-side events",
+    "baseUrl": "https://browser-intake-datadoghq.com"
   },
   "GetAccountFacetInfo": {
     "accessPath": [
@@ -13864,7 +13653,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13937,7 +13725,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -13962,7 +13749,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14045,7 +13831,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14091,29 +13876,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create reference table"
   },
-  "DeleteTable": {
-    "accessPath": [
-      "deleteTable"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/reference-tables/tables/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete table",
-    "parameterDescriptions": {
-      "id": "Unique identifier of the reference table to delete"
-    }
-  },
   "GetTable": {
     "accessPath": [
       "getTable"
@@ -14121,7 +13883,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14162,29 +13923,26 @@ export const toolMetadata = {
       "id": "Unique identifier of the reference table to update"
     }
   },
-  "DeleteRows": {
+  "DeleteTable": {
     "accessPath": [
-      "deleteRows"
+      "deleteTable"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/reference-tables/tables/{id}/rows",
+    "routeTemplate": "/api/v2/reference-tables/tables/{id}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
       "id"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Delete rows",
+    "description": "Delete table",
     "parameterDescriptions": {
-      "id": "Unique identifier of the reference table to delete rows from"
+      "id": "Unique identifier of the reference table to delete"
     }
   },
   "GetRowsByID": {
@@ -14194,7 +13952,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14238,6 +13995,31 @@ export const toolMetadata = {
       "id": "Unique identifier of the reference table to upsert rows into"
     }
   },
+  "DeleteRows": {
+    "accessPath": [
+      "deleteRows"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/reference-tables/tables/{id}/rows",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete rows",
+    "parameterDescriptions": {
+      "id": "Unique identifier of the reference table to delete rows from"
+    }
+  },
   "CreateReferenceTableUpload": {
     "accessPath": [
       "createReferenceTableUpload"
@@ -14265,7 +14047,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14296,29 +14077,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a WAF custom rule"
   },
-  "DeleteApplicationSecurityWafCustomRule": {
-    "accessPath": [
-      "deleteApplicationSecurityWafCustomRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/remote_config/products/asm/waf/custom_rules/{custom_rule_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "custom_rule_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a WAF Custom Rule",
-    "parameterDescriptions": {
-      "custom_rule_id": "The ID of the custom rule."
-    }
-  },
   "GetApplicationSecurityWafCustomRule": {
     "accessPath": [
       "getApplicationSecurityWafCustomRule"
@@ -14326,7 +14084,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14367,6 +14124,28 @@ export const toolMetadata = {
       "custom_rule_id": "The ID of the custom rule."
     }
   },
+  "DeleteApplicationSecurityWafCustomRule": {
+    "accessPath": [
+      "deleteApplicationSecurityWafCustomRule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/remote_config/products/asm/waf/custom_rules/{custom_rule_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "custom_rule_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a WAF Custom Rule",
+    "parameterDescriptions": {
+      "custom_rule_id": "The ID of the custom rule."
+    }
+  },
   "ListApplicationSecurityWafExclusionFilters": {
     "accessPath": [
       "listApplicationSecurityWafExclusionFilters"
@@ -14374,7 +14153,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14405,29 +14183,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a WAF exclusion filter"
   },
-  "DeleteApplicationSecurityWafExclusionFilter": {
-    "accessPath": [
-      "deleteApplicationSecurityWafExclusionFilter"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/remote_config/products/asm/waf/exclusion_filters/{exclusion_filter_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "exclusion_filter_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a WAF exclusion filter",
-    "parameterDescriptions": {
-      "exclusion_filter_id": "The identifier of the WAF exclusion filter."
-    }
-  },
   "GetApplicationSecurityWafExclusionFilter": {
     "accessPath": [
       "getApplicationSecurityWafExclusionFilter"
@@ -14435,7 +14190,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14476,6 +14230,28 @@ export const toolMetadata = {
       "exclusion_filter_id": "The identifier of the WAF exclusion filter."
     }
   },
+  "DeleteApplicationSecurityWafExclusionFilter": {
+    "accessPath": [
+      "deleteApplicationSecurityWafExclusionFilter"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/remote_config/products/asm/waf/exclusion_filters/{exclusion_filter_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "exclusion_filter_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a WAF exclusion filter",
+    "parameterDescriptions": {
+      "exclusion_filter_id": "The identifier of the WAF exclusion filter."
+    }
+  },
   "ListCSMThreatsAgentRules": {
     "accessPath": [
       "listCsmThreatsAgentRules"
@@ -14483,7 +14259,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14519,32 +14294,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a Workload Protection agent rule"
   },
-  "DeleteCSMThreatsAgentRule": {
-    "accessPath": [
-      "deleteCsmThreatsAgentRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/remote_config/products/cws/agent_rules/{agent_rule_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "agent_rule_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "policy_id"
-    ],
-    "description": "Delete a Workload Protection agent rule",
-    "parameterDescriptions": {
-      "agent_rule_id": "The ID of the Agent rule",
-      "policy_id": "The ID of the Agent policy"
-    }
-  },
   "GetCSMThreatsAgentRule": {
     "accessPath": [
       "getCsmThreatsAgentRule"
@@ -14552,7 +14301,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14599,6 +14347,31 @@ export const toolMetadata = {
       "policy_id": "The ID of the Agent policy"
     }
   },
+  "DeleteCSMThreatsAgentRule": {
+    "accessPath": [
+      "deleteCsmThreatsAgentRule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/remote_config/products/cws/agent_rules/{agent_rule_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "agent_rule_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "policy_id"
+    ],
+    "description": "Delete a Workload Protection agent rule",
+    "parameterDescriptions": {
+      "agent_rule_id": "The ID of the Agent rule",
+      "policy_id": "The ID of the Agent policy"
+    }
+  },
   "ListCSMThreatsAgentPolicies": {
     "accessPath": [
       "listCsmThreatsAgentPolicies"
@@ -14606,7 +14379,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14644,7 +14416,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14655,29 +14426,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Download the Workload Protection policy"
   },
-  "DeleteCSMThreatsAgentPolicy": {
-    "accessPath": [
-      "deleteCsmThreatsAgentPolicy"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/remote_config/products/cws/policy/{policy_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "policy_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a Workload Protection policy",
-    "parameterDescriptions": {
-      "policy_id": "The ID of the Agent policy"
-    }
-  },
   "GetCSMThreatsAgentPolicy": {
     "accessPath": [
       "getCsmThreatsAgentPolicy"
@@ -14685,7 +14433,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14726,6 +14473,28 @@ export const toolMetadata = {
       "policy_id": "The ID of the Agent policy"
     }
   },
+  "DeleteCSMThreatsAgentPolicy": {
+    "accessPath": [
+      "deleteCsmThreatsAgentPolicy"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/remote_config/products/cws/policy/{policy_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "policy_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a Workload Protection policy",
+    "parameterDescriptions": {
+      "policy_id": "The ID of the Agent policy"
+    }
+  },
   "ListReplayHeatmapSnapshots": {
     "accessPath": [
       "listReplayHeatmapSnapshots"
@@ -14733,7 +14502,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14775,29 +14543,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create replay heatmap snapshot"
   },
-  "DeleteReplayHeatmapSnapshot": {
-    "accessPath": [
-      "deleteReplayHeatmapSnapshot"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/replay/heatmap/snapshots/{snapshot_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "snapshot_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete replay heatmap snapshot",
-    "parameterDescriptions": {
-      "snapshot_id": "Unique identifier of the heatmap snapshot."
-    }
-  },
   "UpdateReplayHeatmapSnapshot": {
     "accessPath": [
       "updateReplayHeatmapSnapshot"
@@ -14823,27 +14568,26 @@ export const toolMetadata = {
       "snapshot_id": "Unique identifier of the heatmap snapshot."
     }
   },
-  "DeleteRestrictionPolicy": {
+  "DeleteReplayHeatmapSnapshot": {
     "accessPath": [
-      "deleteRestrictionPolicy"
+      "deleteReplayHeatmapSnapshot"
     ],
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/restriction_policy/{resource_id}",
+    "routeTemplate": "/api/v2/replay/heatmap/snapshots/{snapshot_id}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
-      "resource_id"
+      "snapshot_id"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Delete a restriction policy",
+    "description": "Delete replay heatmap snapshot",
     "parameterDescriptions": {
-      "resource_id": "Identifier, formatted as `type:id`. Supported types: `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`."
+      "snapshot_id": "Unique identifier of the heatmap snapshot."
     }
   },
   "GetRestrictionPolicy": {
@@ -14853,7 +14597,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14897,6 +14640,28 @@ export const toolMetadata = {
       "allow_self_lockout": "Allows admins (users with the `user_access_manage` permission) to remove their own access from the resource if set to `true`. By default, this is set to `false`, preventing admins from locking themselves out."
     }
   },
+  "DeleteRestrictionPolicy": {
+    "accessPath": [
+      "deleteRestrictionPolicy"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/restriction_policy/{resource_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "resource_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a restriction policy",
+    "parameterDescriptions": {
+      "resource_id": "Identifier, formatted as `type:id`. Supported types: `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`."
+    }
+  },
   "ListRoles": {
     "accessPath": [
       "listRoles"
@@ -14904,7 +14669,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14955,7 +14719,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14966,29 +14729,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "List role templates"
   },
-  "DeleteRole": {
-    "accessPath": [
-      "deleteRole"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/roles/{role_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "role_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete role",
-    "parameterDescriptions": {
-      "role_id": "The unique identifier of the role."
-    }
-  },
   "GetRole": {
     "accessPath": [
       "getRole"
@@ -14996,7 +14736,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15037,6 +14776,28 @@ export const toolMetadata = {
       "role_id": "The unique identifier of the role."
     }
   },
+  "DeleteRole": {
+    "accessPath": [
+      "deleteRole"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/roles/{role_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "role_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete role",
+    "parameterDescriptions": {
+      "role_id": "The unique identifier of the role."
+    }
+  },
   "CloneRole": {
     "accessPath": [
       "cloneRole"
@@ -15062,31 +14823,6 @@ export const toolMetadata = {
       "role_id": "The unique identifier of the role."
     }
   },
-  "RemovePermissionFromRole": {
-    "accessPath": [
-      "removePermissionFromRole"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/roles/{role_id}/permissions",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "role_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Revoke permission",
-    "parameterDescriptions": {
-      "role_id": "The unique identifier of the role."
-    }
-  },
   "ListRolePermissions": {
     "accessPath": [
       "listRolePermissions"
@@ -15094,7 +14830,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15135,9 +14870,9 @@ export const toolMetadata = {
       "role_id": "The unique identifier of the role."
     }
   },
-  "RemoveUserFromRole": {
+  "RemovePermissionFromRole": {
     "accessPath": [
-      "removeUserFromRole"
+      "removePermissionFromRole"
     ],
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "properties",
@@ -15148,14 +14883,14 @@ export const toolMetadata = {
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/roles/{role_id}/users",
+    "routeTemplate": "/api/v2/roles/{role_id}/permissions",
     "pathConflictKeys": [],
     "pathParameterKeys": [
       "role_id"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Remove a user from a role",
+    "description": "Revoke permission",
     "parameterDescriptions": {
       "role_id": "The unique identifier of the role."
     }
@@ -15167,7 +14902,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15217,6 +14951,31 @@ export const toolMetadata = {
       "role_id": "The unique identifier of the role."
     }
   },
+  "RemoveUserFromRole": {
+    "accessPath": [
+      "removeUserFromRole"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/roles/{role_id}/users",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "role_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Remove a user from a role",
+    "parameterDescriptions": {
+      "role_id": "The unique identifier of the role."
+    }
+  },
   "AggregateRUMEvents": {
     "accessPath": [
       "aggregateRumEvents"
@@ -15248,7 +15007,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15311,7 +15069,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15352,31 +15109,6 @@ export const toolMetadata = {
       "app_id": "RUM application ID."
     }
   },
-  "DeleteRetentionFilter": {
-    "accessPath": [
-      "deleteRetentionFilter"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/rum/applications/{app_id}/retention_filters/{rf_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "app_id",
-      "rf_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a RUM retention filter",
-    "parameterDescriptions": {
-      "app_id": "RUM application ID.",
-      "rf_id": "Retention filter ID."
-    }
-  },
   "GetRetentionFilter": {
     "accessPath": [
       "getRetentionFilter"
@@ -15384,7 +15116,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15429,27 +15160,28 @@ export const toolMetadata = {
       "rf_id": "Retention filter ID."
     }
   },
-  "DeleteRUMApplication": {
+  "DeleteRetentionFilter": {
     "accessPath": [
-      "deleteRumApplication"
+      "deleteRetentionFilter"
     ],
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/rum/applications/{id}",
+    "routeTemplate": "/api/v2/rum/applications/{app_id}/retention_filters/{rf_id}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
-      "id"
+      "app_id",
+      "rf_id"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Delete a RUM application",
+    "description": "Delete a RUM retention filter",
     "parameterDescriptions": {
-      "id": "RUM application ID."
+      "app_id": "RUM application ID.",
+      "rf_id": "Retention filter ID."
     }
   },
   "GetRUMApplication": {
@@ -15459,7 +15191,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15500,6 +15231,28 @@ export const toolMetadata = {
       "id": "RUM application ID."
     }
   },
+  "DeleteRUMApplication": {
+    "accessPath": [
+      "deleteRumApplication"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/rum/applications/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a RUM application",
+    "parameterDescriptions": {
+      "id": "RUM application ID."
+    }
+  },
   "ListRumMetrics": {
     "accessPath": [
       "listRumMetrics"
@@ -15507,7 +15260,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15538,29 +15290,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a rum-based metric"
   },
-  "DeleteRumMetric": {
-    "accessPath": [
-      "deleteRumMetric"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/rum/config/metrics/{metric_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "metric_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a rum-based metric",
-    "parameterDescriptions": {
-      "metric_id": "The name of the rum-based metric."
-    }
-  },
   "GetRumMetric": {
     "accessPath": [
       "getRumMetric"
@@ -15568,7 +15297,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15609,6 +15337,28 @@ export const toolMetadata = {
       "metric_id": "The name of the rum-based metric."
     }
   },
+  "DeleteRumMetric": {
+    "accessPath": [
+      "deleteRumMetric"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/rum/config/metrics/{metric_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "metric_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a rum-based metric",
+    "parameterDescriptions": {
+      "metric_id": "The name of the rum-based metric."
+    }
+  },
   "ListRUMEvents": {
     "accessPath": [
       "listRumEvents"
@@ -15616,7 +15366,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15672,7 +15421,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15714,29 +15462,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create rum replay playlist"
   },
-  "DeleteRumReplayPlaylist": {
-    "accessPath": [
-      "deleteRumReplayPlaylist"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/rum/replay/playlists/{playlist_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "playlist_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete rum replay playlist",
-    "parameterDescriptions": {
-      "playlist_id": "Unique identifier of the playlist."
-    }
-  },
   "GetRumReplayPlaylist": {
     "accessPath": [
       "getRumReplayPlaylist"
@@ -15744,7 +15469,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15785,6 +15509,55 @@ export const toolMetadata = {
       "playlist_id": "Unique identifier of the playlist."
     }
   },
+  "DeleteRumReplayPlaylist": {
+    "accessPath": [
+      "deleteRumReplayPlaylist"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/rum/replay/playlists/{playlist_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "playlist_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete rum replay playlist",
+    "parameterDescriptions": {
+      "playlist_id": "Unique identifier of the playlist."
+    }
+  },
+  "ListRumReplayPlaylistSessions": {
+    "accessPath": [
+      "listRumReplayPlaylistSessions"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [],
+    "method": "GET",
+    "routeTemplate": "/api/v2/rum/replay/playlists/{playlist_id}/sessions",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "playlist_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "page[number]",
+      "page[size]"
+    ],
+    "description": "List rum replay playlist sessions",
+    "parameterDescriptions": {
+      "playlist_id": "Unique identifier of the playlist.",
+      "page[number]": "Page number for pagination (0-indexed).",
+      "page[size]": "Number of items per page."
+    }
+  },
   "BulkRemoveRumReplayPlaylistSessions": {
     "accessPath": [
       "bulkRemoveRumReplayPlaylistSessions"
@@ -15810,59 +15583,6 @@ export const toolMetadata = {
       "playlist_id": "Unique identifier of the playlist."
     }
   },
-  "ListRumReplayPlaylistSessions": {
-    "accessPath": [
-      "listRumReplayPlaylistSessions"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [],
-    "method": "GET",
-    "routeTemplate": "/api/v2/rum/replay/playlists/{playlist_id}/sessions",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "playlist_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "page[number]",
-      "page[size]"
-    ],
-    "description": "List rum replay playlist sessions",
-    "parameterDescriptions": {
-      "playlist_id": "Unique identifier of the playlist.",
-      "page[number]": "Page number for pagination (0-indexed).",
-      "page[size]": "Number of items per page."
-    }
-  },
-  "RemoveRumReplaySessionFromPlaylist": {
-    "accessPath": [
-      "removeRumReplaySessionFromPlaylist"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/rum/replay/playlists/{playlist_id}/sessions/{session_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "playlist_id",
-      "session_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Remove rum replay session from playlist",
-    "parameterDescriptions": {
-      "playlist_id": "Unique identifier of the playlist.",
-      "session_id": "Unique identifier of the session."
-    }
-  },
   "AddRumReplaySessionToPlaylist": {
     "accessPath": [
       "addRumReplaySessionToPlaylist"
@@ -15870,7 +15590,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "PUT",
@@ -15893,6 +15612,30 @@ export const toolMetadata = {
       "session_id": "Unique identifier of the session."
     }
   },
+  "RemoveRumReplaySessionFromPlaylist": {
+    "accessPath": [
+      "removeRumReplaySessionFromPlaylist"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/rum/replay/playlists/{playlist_id}/sessions/{session_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "playlist_id",
+      "session_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Remove rum replay session from playlist",
+    "parameterDescriptions": {
+      "playlist_id": "Unique identifier of the playlist.",
+      "session_id": "Unique identifier of the session."
+    }
+  },
   "GetSegments": {
     "accessPath": [
       "getSegments"
@@ -15900,7 +15643,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15934,7 +15676,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15952,29 +15693,6 @@ export const toolMetadata = {
     "parameterDescriptions": {
       "page[size]": "Number of items per page.",
       "page[number]": "Page number for pagination (0-indexed).",
-      "session_id": "Unique identifier of the session."
-    }
-  },
-  "DeleteRumReplaySessionWatch": {
-    "accessPath": [
-      "deleteRumReplaySessionWatch"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/rum/replay/sessions/{session_id}/watches",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "session_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete rum replay session watch",
-    "parameterDescriptions": {
       "session_id": "Unique identifier of the session."
     }
   },
@@ -16003,6 +15721,28 @@ export const toolMetadata = {
       "session_id": "Unique identifier of the session."
     }
   },
+  "DeleteRumReplaySessionWatch": {
+    "accessPath": [
+      "deleteRumReplaySessionWatch"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/rum/replay/sessions/{session_id}/watches",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "session_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete rum replay session watch",
+    "parameterDescriptions": {
+      "session_id": "Unique identifier of the session."
+    }
+  },
   "ListRumReplayViewershipHistorySessions": {
     "accessPath": [
       "listRumReplayViewershipHistorySessions"
@@ -16010,7 +15750,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16047,7 +15786,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "idp_file"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -16065,7 +15804,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16146,7 +15884,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16200,29 +15937,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a new rule"
   },
-  "DeleteScorecardRule": {
-    "accessPath": [
-      "deleteScorecardRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/scorecard/rules/{rule_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "rule_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a rule",
-    "parameterDescriptions": {
-      "rule_id": "The ID of the rule."
-    }
-  },
   "UpdateScorecardRule": {
     "accessPath": [
       "updateScorecardRule"
@@ -16248,25 +15962,27 @@ export const toolMetadata = {
       "rule_id": "The ID of the rule."
     }
   },
-  "UnassignSeatsUser": {
+  "DeleteScorecardRule": {
     "accessPath": [
-      "unassignSeatsUser"
+      "deleteScorecardRule"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/seats/users",
+    "routeTemplate": "/api/v2/scorecard/rules/{rule_id}",
     "pathConflictKeys": [],
-    "pathParameterKeys": [],
+    "pathParameterKeys": [
+      "rule_id"
+    ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Unassign seats from users"
+    "description": "Delete a rule",
+    "parameterDescriptions": {
+      "rule_id": "The ID of the rule."
+    }
   },
   "GetSeatsUsers": {
     "accessPath": [
@@ -16275,7 +15991,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16315,6 +16030,26 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Assign seats to users"
   },
+  "UnassignSeatsUser": {
+    "accessPath": [
+      "unassignSeatsUser"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/seats/users",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Unassign seats from users"
+  },
   "ListEntityRiskScores": {
     "accessPath": [
       "listEntityRiskScores"
@@ -16322,7 +16057,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16359,7 +16093,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16377,7 +16110,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16399,26 +16131,6 @@ export const toolMetadata = {
       "sort": "Sorts by @detection_changed_at."
     }
   },
-  "DetachCase": {
-    "accessPath": [
-      "detachCase"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/security/findings/cases",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Detach security findings from their case"
-  },
   "CreateCases": {
     "accessPath": [
       "createCases"
@@ -16438,6 +16150,26 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Create cases for security findings"
+  },
+  "DetachCase": {
+    "accessPath": [
+      "detachCase"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/security/findings/cases",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Detach security findings from their case"
   },
   "AttachCase": {
     "accessPath": [
@@ -16464,26 +16196,6 @@ export const toolMetadata = {
       "case_id": "Unique identifier of the case to attach security findings to"
     }
   },
-  "AttachJiraIssue": {
-    "accessPath": [
-      "attachJiraIssue"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/api/v2/security/findings/jira_issues",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Attach security findings to a Jira issue"
-  },
   "CreateJiraIssues": {
     "accessPath": [
       "createJiraIssues"
@@ -16503,6 +16215,26 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Create Jira issues for security findings"
+  },
+  "AttachJiraIssue": {
+    "accessPath": [
+      "attachJiraIssue"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "PATCH",
+    "routeTemplate": "/api/v2/security/findings/jira_issues",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Attach security findings to a Jira issue"
   },
   "SearchSecurityFindings": {
     "accessPath": [
@@ -16531,7 +16263,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16568,7 +16299,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16598,7 +16328,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16631,7 +16360,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16662,29 +16390,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a new signal-based notification rule"
   },
-  "DeleteSignalNotificationRule": {
-    "accessPath": [
-      "deleteSignalNotificationRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/security/signals/notification_rules/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a signal-based notification rule",
-    "parameterDescriptions": {
-      "id": "ID of the notification rule."
-    }
-  },
   "GetSignalNotificationRule": {
     "accessPath": [
       "getSignalNotificationRule"
@@ -16692,7 +16397,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16733,6 +16437,28 @@ export const toolMetadata = {
       "id": "ID of the notification rule."
     }
   },
+  "DeleteSignalNotificationRule": {
+    "accessPath": [
+      "deleteSignalNotificationRule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/security/signals/notification_rules/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a signal-based notification rule",
+    "parameterDescriptions": {
+      "id": "ID of the notification rule."
+    }
+  },
   "ListVulnerabilities": {
     "accessPath": [
       "listVulnerabilities"
@@ -16740,7 +16466,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16847,7 +16572,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16878,29 +16602,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a new vulnerability-based notification rule"
   },
-  "DeleteVulnerabilityNotificationRule": {
-    "accessPath": [
-      "deleteVulnerabilityNotificationRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/security/vulnerabilities/notification_rules/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a vulnerability-based notification rule",
-    "parameterDescriptions": {
-      "id": "ID of the notification rule."
-    }
-  },
   "GetVulnerabilityNotificationRule": {
     "accessPath": [
       "getVulnerabilityNotificationRule"
@@ -16908,7 +16609,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16949,6 +16649,28 @@ export const toolMetadata = {
       "id": "ID of the notification rule."
     }
   },
+  "DeleteVulnerabilityNotificationRule": {
+    "accessPath": [
+      "deleteVulnerabilityNotificationRule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/security/vulnerabilities/notification_rules/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a vulnerability-based notification rule",
+    "parameterDescriptions": {
+      "id": "ID of the notification rule."
+    }
+  },
   "ListVulnerableAssets": {
     "accessPath": [
       "listVulnerableAssets"
@@ -16956,7 +16678,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17011,7 +16732,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17042,29 +16762,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a Workload Protection agent rule (US1-FED)"
   },
-  "DeleteCloudWorkloadSecurityAgentRule": {
-    "accessPath": [
-      "deleteCloudWorkloadSecurityAgentRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/security_monitoring/cloud_workload_security/agent_rules/{agent_rule_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "agent_rule_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a Workload Protection agent rule (US1-FED)",
-    "parameterDescriptions": {
-      "agent_rule_id": "The ID of the Agent rule"
-    }
-  },
   "GetCloudWorkloadSecurityAgentRule": {
     "accessPath": [
       "getCloudWorkloadSecurityAgentRule"
@@ -17072,7 +16769,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17113,6 +16809,28 @@ export const toolMetadata = {
       "agent_rule_id": "The ID of the Agent rule"
     }
   },
+  "DeleteCloudWorkloadSecurityAgentRule": {
+    "accessPath": [
+      "deleteCloudWorkloadSecurityAgentRule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/security_monitoring/cloud_workload_security/agent_rules/{agent_rule_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "agent_rule_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a Workload Protection agent rule (US1-FED)",
+    "parameterDescriptions": {
+      "agent_rule_id": "The ID of the Agent rule"
+    }
+  },
   "ListSecurityMonitoringCriticalAssets": {
     "accessPath": [
       "listSecurityMonitoringCriticalAssets"
@@ -17120,7 +16838,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17158,7 +16875,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17174,29 +16890,6 @@ export const toolMetadata = {
       "rule_id": "The ID of the rule."
     }
   },
-  "DeleteSecurityMonitoringCriticalAsset": {
-    "accessPath": [
-      "deleteSecurityMonitoringCriticalAsset"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/security_monitoring/configuration/critical_assets/{critical_asset_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "critical_asset_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a critical asset",
-    "parameterDescriptions": {
-      "critical_asset_id": "The ID of the critical asset."
-    }
-  },
   "GetSecurityMonitoringCriticalAsset": {
     "accessPath": [
       "getSecurityMonitoringCriticalAsset"
@@ -17204,7 +16897,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17245,6 +16937,28 @@ export const toolMetadata = {
       "critical_asset_id": "The ID of the critical asset."
     }
   },
+  "DeleteSecurityMonitoringCriticalAsset": {
+    "accessPath": [
+      "deleteSecurityMonitoringCriticalAsset"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/security_monitoring/configuration/critical_assets/{critical_asset_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "critical_asset_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a critical asset",
+    "parameterDescriptions": {
+      "critical_asset_id": "The ID of the critical asset."
+    }
+  },
   "ListSecurityFilters": {
     "accessPath": [
       "listSecurityFilters"
@@ -17252,7 +16966,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17283,29 +16996,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a security filter"
   },
-  "DeleteSecurityFilter": {
-    "accessPath": [
-      "deleteSecurityFilter"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/security_monitoring/configuration/security_filters/{security_filter_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "security_filter_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a security filter",
-    "parameterDescriptions": {
-      "security_filter_id": "The ID of the security filter."
-    }
-  },
   "GetSecurityFilter": {
     "accessPath": [
       "getSecurityFilter"
@@ -17313,7 +17003,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17354,6 +17043,28 @@ export const toolMetadata = {
       "security_filter_id": "The ID of the security filter."
     }
   },
+  "DeleteSecurityFilter": {
+    "accessPath": [
+      "deleteSecurityFilter"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/security_monitoring/configuration/security_filters/{security_filter_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "security_filter_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a security filter",
+    "parameterDescriptions": {
+      "security_filter_id": "The ID of the security filter."
+    }
+  },
   "ListSecurityMonitoringSuppressions": {
     "accessPath": [
       "listSecurityMonitoringSuppressions"
@@ -17361,7 +17072,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17428,7 +17138,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17464,29 +17173,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Validate a suppression rule"
   },
-  "DeleteSecurityMonitoringSuppression": {
-    "accessPath": [
-      "deleteSecurityMonitoringSuppression"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/security_monitoring/configuration/suppressions/{suppression_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "suppression_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a suppression rule",
-    "parameterDescriptions": {
-      "suppression_id": "The ID of the suppression rule"
-    }
-  },
   "GetSecurityMonitoringSuppression": {
     "accessPath": [
       "getSecurityMonitoringSuppression"
@@ -17494,7 +17180,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17535,6 +17220,28 @@ export const toolMetadata = {
       "suppression_id": "The ID of the suppression rule"
     }
   },
+  "DeleteSecurityMonitoringSuppression": {
+    "accessPath": [
+      "deleteSecurityMonitoringSuppression"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/security_monitoring/configuration/suppressions/{suppression_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "suppression_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a suppression rule",
+    "parameterDescriptions": {
+      "suppression_id": "The ID of the suppression rule"
+    }
+  },
   "GetSuppressionVersionHistory": {
     "accessPath": [
       "getSuppressionVersionHistory"
@@ -17542,7 +17249,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17570,7 +17276,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17588,7 +17293,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "PUT",
@@ -17611,7 +17315,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "PUT",
@@ -17634,7 +17337,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17751,29 +17453,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Validate a detection rule"
   },
-  "DeleteSecurityMonitoringRule": {
-    "accessPath": [
-      "deleteSecurityMonitoringRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/security_monitoring/rules/{rule_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "rule_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an existing rule",
-    "parameterDescriptions": {
-      "rule_id": "The ID of the rule."
-    }
-  },
   "GetSecurityMonitoringRule": {
     "accessPath": [
       "getSecurityMonitoringRule"
@@ -17781,7 +17460,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17839,6 +17517,28 @@ export const toolMetadata = {
       "rule_id": "The ID of the rule."
     }
   },
+  "DeleteSecurityMonitoringRule": {
+    "accessPath": [
+      "deleteSecurityMonitoringRule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/security_monitoring/rules/{rule_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "rule_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an existing rule",
+    "parameterDescriptions": {
+      "rule_id": "The ID of the rule."
+    }
+  },
   "ConvertExistingSecurityMonitoringRule": {
     "accessPath": [
       "convertExistingSecurityMonitoringRule"
@@ -17846,7 +17546,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17895,7 +17594,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -17923,7 +17621,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18018,7 +17715,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18116,7 +17812,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18169,31 +17864,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create Scanning Group"
   },
-  "DeleteScanningGroup": {
-    "accessPath": [
-      "deleteScanningGroup"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "meta"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/sensitive-data-scanner/config/groups/{group_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "group_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Scanning Group",
-    "parameterDescriptions": {
-      "group_id": "The ID of a group of rules."
-    }
-  },
   "UpdateScanningGroup": {
     "accessPath": [
       "updateScanningGroup"
@@ -18220,6 +17890,31 @@ export const toolMetadata = {
       "group_id": "The ID of a group of rules."
     }
   },
+  "DeleteScanningGroup": {
+    "accessPath": [
+      "deleteScanningGroup"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "meta"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/sensitive-data-scanner/config/groups/{group_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "group_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Scanning Group",
+    "parameterDescriptions": {
+      "group_id": "The ID of a group of rules."
+    }
+  },
   "CreateScanningRule": {
     "accessPath": [
       "createScanningRule"
@@ -18240,31 +17935,6 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Create Scanning Rule"
-  },
-  "DeleteScanningRule": {
-    "accessPath": [
-      "deleteScanningRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "meta"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/sensitive-data-scanner/config/rules/{rule_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "rule_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Scanning Rule",
-    "parameterDescriptions": {
-      "rule_id": "The ID of the rule."
-    }
   },
   "UpdateScanningRule": {
     "accessPath": [
@@ -18292,6 +17962,31 @@ export const toolMetadata = {
       "rule_id": "The ID of the rule."
     }
   },
+  "DeleteScanningRule": {
+    "accessPath": [
+      "deleteScanningRule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "meta"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/sensitive-data-scanner/config/rules/{rule_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "rule_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Scanning Rule",
+    "parameterDescriptions": {
+      "rule_id": "The ID of the rule."
+    }
+  },
   "ListStandardPatterns": {
     "accessPath": [
       "listStandardPatterns"
@@ -18299,7 +17994,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18362,7 +18056,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18416,31 +18109,6 @@ export const toolMetadata = {
       "service_account_id": "The ID of the service account."
     }
   },
-  "DeleteServiceAccountApplicationKey": {
-    "accessPath": [
-      "deleteServiceAccountApplicationKey"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/service_accounts/{service_account_id}/application_keys/{app_key_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "service_account_id",
-      "app_key_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an application key for this service account",
-    "parameterDescriptions": {
-      "service_account_id": "The ID of the service account.",
-      "app_key_id": "The ID of the application key."
-    }
-  },
   "GetServiceAccountApplicationKey": {
     "accessPath": [
       "getServiceAccountApplicationKey"
@@ -18448,7 +18116,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18493,6 +18160,30 @@ export const toolMetadata = {
       "app_key_id": "The ID of the application key."
     }
   },
+  "DeleteServiceAccountApplicationKey": {
+    "accessPath": [
+      "deleteServiceAccountApplicationKey"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/service_accounts/{service_account_id}/application_keys/{app_key_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "service_account_id",
+      "app_key_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an application key for this service account",
+    "parameterDescriptions": {
+      "service_account_id": "The ID of the service account.",
+      "app_key_id": "The ID of the application key."
+    }
+  },
   "ListIncidentServices": {
     "accessPath": [
       "listIncidentServices"
@@ -18500,7 +18191,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18549,7 +18239,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18587,29 +18276,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create or update service definition"
   },
-  "DeleteServiceDefinition": {
-    "accessPath": [
-      "deleteServiceDefinition"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/services/definitions/{service_name}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "service_name"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a single service definition",
-    "parameterDescriptions": {
-      "service_name": "The name of the service."
-    }
-  },
   "GetServiceDefinition": {
     "accessPath": [
       "getServiceDefinition"
@@ -18617,7 +18283,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18636,27 +18301,26 @@ export const toolMetadata = {
       "schema_version": "The schema version desired in the response."
     }
   },
-  "DeleteIncidentService": {
+  "DeleteServiceDefinition": {
     "accessPath": [
-      "deleteIncidentService"
+      "deleteServiceDefinition"
     ],
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/services/{service_id}",
+    "routeTemplate": "/api/v2/services/definitions/{service_name}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
-      "service_id"
+      "service_name"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Delete an existing incident service",
+    "description": "Delete a single service definition",
     "parameterDescriptions": {
-      "service_id": "The ID of the incident service."
+      "service_name": "The name of the service."
     }
   },
   "GetIncidentService": {
@@ -18666,7 +18330,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18710,6 +18373,28 @@ export const toolMetadata = {
       "service_id": "The ID of the incident service."
     }
   },
+  "DeleteIncidentService": {
+    "accessPath": [
+      "deleteIncidentService"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/services/{service_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "service_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an existing incident service",
+    "parameterDescriptions": {
+      "service_id": "The ID of the incident service."
+    }
+  },
   "ListSecurityMonitoringHistsignals": {
     "accessPath": [
       "listSecurityMonitoringHistsignals"
@@ -18717,7 +18402,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18748,13 +18432,8 @@ export const toolMetadata = {
       "searchSecurityMonitoringHistsignals"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "filter",
-      "page",
-      "sort"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18762,7 +18441,11 @@ export const toolMetadata = {
     "pathConflictKeys": [],
     "pathParameterKeys": [],
     "queryConflictKeys": [],
-    "queryParameterKeys": [],
+    "queryParameterKeys": [
+      "filter",
+      "page",
+      "sort"
+    ],
     "description": "Search hist signals"
   },
   "GetSecurityMonitoringHistsignal": {
@@ -18772,7 +18455,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18795,7 +18477,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18857,29 +18538,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Convert a job result to a signal"
   },
-  "DeleteThreatHuntingJob": {
-    "accessPath": [
-      "deleteThreatHuntingJob"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/siem-threat-hunting/jobs/{job_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "job_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an existing job",
-    "parameterDescriptions": {
-      "job_id": "The ID of the job."
-    }
-  },
   "GetThreatHuntingJob": {
     "accessPath": [
       "getThreatHuntingJob"
@@ -18887,7 +18545,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18903,6 +18560,28 @@ export const toolMetadata = {
       "job_id": "The ID of the job."
     }
   },
+  "DeleteThreatHuntingJob": {
+    "accessPath": [
+      "deleteThreatHuntingJob"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/siem-threat-hunting/jobs/{job_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "job_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an existing job",
+    "parameterDescriptions": {
+      "job_id": "The ID of the job."
+    }
+  },
   "CancelThreatHuntingJob": {
     "accessPath": [
       "cancelThreatHuntingJob"
@@ -18910,7 +18589,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "PATCH",
@@ -18933,7 +18611,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -18989,7 +18666,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19012,7 +18688,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19035,7 +18710,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19065,7 +18739,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19091,7 +18764,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19139,7 +18811,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19225,29 +18896,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "POST request to resolve vulnerable symbols"
   },
-  "DeleteCustomRuleset": {
-    "accessPath": [
-      "deleteCustomRuleset"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/static-analysis/custom/rulesets/{ruleset_name}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "ruleset_name"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Custom Ruleset",
-    "parameterDescriptions": {
-      "ruleset_name": "The ruleset name"
-    }
-  },
   "GetCustomRuleset": {
     "accessPath": [
       "getCustomRuleset"
@@ -19255,7 +18903,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19296,6 +18943,28 @@ export const toolMetadata = {
       "ruleset_name": "The ruleset name"
     }
   },
+  "DeleteCustomRuleset": {
+    "accessPath": [
+      "deleteCustomRuleset"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/static-analysis/custom/rulesets/{ruleset_name}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "ruleset_name"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Custom Ruleset",
+    "parameterDescriptions": {
+      "ruleset_name": "The ruleset name"
+    }
+  },
   "CreateCustomRule": {
     "accessPath": [
       "createCustomRule"
@@ -19321,31 +18990,6 @@ export const toolMetadata = {
       "ruleset_name": "The ruleset name"
     }
   },
-  "DeleteCustomRule": {
-    "accessPath": [
-      "deleteCustomRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/static-analysis/custom/rulesets/{ruleset_name}/rules/{rule_name}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "ruleset_name",
-      "rule_name"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete Custom Rule",
-    "parameterDescriptions": {
-      "ruleset_name": "The ruleset name",
-      "rule_name": "The rule name"
-    }
-  },
   "GetCustomRule": {
     "accessPath": [
       "getCustomRule"
@@ -19353,7 +18997,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19371,6 +19014,30 @@ export const toolMetadata = {
       "rule_name": "The rule name"
     }
   },
+  "DeleteCustomRule": {
+    "accessPath": [
+      "deleteCustomRule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/static-analysis/custom/rulesets/{ruleset_name}/rules/{rule_name}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "ruleset_name",
+      "rule_name"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete Custom Rule",
+    "parameterDescriptions": {
+      "ruleset_name": "The ruleset name",
+      "rule_name": "The rule name"
+    }
+  },
   "ListCustomRuleRevisions": {
     "accessPath": [
       "listCustomRuleRevisions"
@@ -19378,7 +19045,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19462,7 +19128,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19509,7 +19174,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19527,7 +19191,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19579,7 +19242,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19612,7 +19274,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19638,29 +19299,6 @@ export const toolMetadata = {
       "sort": "Sort order. Prefix with '-' for descending. Supported values: created_at, -created_at, start_date, -start_date."
     }
   },
-  "DeleteStatusPage": {
-    "accessPath": [
-      "deleteStatusPage"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/statuspages/{page_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "page_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete status page",
-    "parameterDescriptions": {
-      "page_id": "The ID of the status page."
-    }
-  },
   "GetStatusPage": {
     "accessPath": [
       "getStatusPage"
@@ -19668,7 +19306,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19717,6 +19354,28 @@ export const toolMetadata = {
       "include": "Comma-separated list of resources to include. Supported values: created_by_user, last_modified_by_user."
     }
   },
+  "DeleteStatusPage": {
+    "accessPath": [
+      "deleteStatusPage"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/statuspages/{page_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "page_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete status page",
+    "parameterDescriptions": {
+      "page_id": "The ID of the status page."
+    }
+  },
   "ListComponents": {
     "accessPath": [
       "listComponents"
@@ -19724,7 +19383,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19771,31 +19429,6 @@ export const toolMetadata = {
       "include": "Comma-separated list of resources to include. Supported values: created_by_user, last_modified_by_user, status_page, group."
     }
   },
-  "DeleteComponent": {
-    "accessPath": [
-      "deleteComponent"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/statuspages/{page_id}/components/{component_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "page_id",
-      "component_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete component",
-    "parameterDescriptions": {
-      "page_id": "The ID of the status page.",
-      "component_id": "The ID of the component."
-    }
-  },
   "GetComponent": {
     "accessPath": [
       "getComponent"
@@ -19803,7 +19436,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19854,6 +19486,30 @@ export const toolMetadata = {
       "include": "Comma-separated list of resources to include. Supported values: created_by_user, last_modified_by_user, status_page, group."
     }
   },
+  "DeleteComponent": {
+    "accessPath": [
+      "deleteComponent"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/statuspages/{page_id}/components/{component_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "page_id",
+      "component_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete component",
+    "parameterDescriptions": {
+      "page_id": "The ID of the status page.",
+      "component_id": "The ID of the component."
+    }
+  },
   "CreateDegradation": {
     "accessPath": [
       "createDegradation"
@@ -19884,31 +19540,6 @@ export const toolMetadata = {
       "include": "Comma-separated list of resources to include. Supported values: created_by_user, last_modified_by_user, status_page."
     }
   },
-  "DeleteDegradation": {
-    "accessPath": [
-      "deleteDegradation"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/statuspages/{page_id}/degradations/{degradation_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "page_id",
-      "degradation_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete degradation",
-    "parameterDescriptions": {
-      "page_id": "The ID of the status page.",
-      "degradation_id": "The ID of the degradation."
-    }
-  },
   "GetDegradation": {
     "accessPath": [
       "getDegradation"
@@ -19916,7 +19547,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19969,6 +19599,30 @@ export const toolMetadata = {
       "include": "Comma-separated list of resources to include. Supported values: created_by_user, last_modified_by_user, status_page."
     }
   },
+  "DeleteDegradation": {
+    "accessPath": [
+      "deleteDegradation"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/statuspages/{page_id}/degradations/{degradation_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "page_id",
+      "degradation_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete degradation",
+    "parameterDescriptions": {
+      "page_id": "The ID of the status page.",
+      "degradation_id": "The ID of the degradation."
+    }
+  },
   "CreateMaintenance": {
     "accessPath": [
       "createMaintenance"
@@ -20006,7 +19660,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20066,7 +19719,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -20089,7 +19741,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -20112,7 +19763,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20135,7 +19785,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20158,7 +19807,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20236,7 +19884,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20267,7 +19914,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20360,7 +20006,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20403,7 +20048,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20555,7 +20199,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20578,7 +20221,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20606,7 +20248,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20661,7 +20302,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20732,29 +20372,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Validate query"
   },
-  "DeleteTagPipelinesRuleset": {
-    "accessPath": [
-      "deleteTagPipelinesRuleset"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/tags/enrichment/{ruleset_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "ruleset_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete tag pipeline ruleset",
-    "parameterDescriptions": {
-      "ruleset_id": "The unique identifier of the ruleset"
-    }
-  },
   "GetTagPipelinesRuleset": {
     "accessPath": [
       "getTagPipelinesRuleset"
@@ -20762,7 +20379,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20803,6 +20419,28 @@ export const toolMetadata = {
       "ruleset_id": "The unique identifier of the ruleset"
     }
   },
+  "DeleteTagPipelinesRuleset": {
+    "accessPath": [
+      "deleteTagPipelinesRuleset"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/tags/enrichment/{ruleset_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "ruleset_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete tag pipeline ruleset",
+    "parameterDescriptions": {
+      "ruleset_id": "The unique identifier of the ruleset"
+    }
+  },
   "ListTeams": {
     "accessPath": [
       "listTeams"
@@ -20810,7 +20448,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20827,6 +20464,11 @@ export const toolMetadata = {
       "filter[me]",
       "fields[team]"
     ],
+    "encodings": {
+      "query:fields[team]": {
+        "explode": false
+      }
+    },
     "description": "Get all teams",
     "parameterDescriptions": {
       "page[number]": "Specific page number to return.",
@@ -20865,7 +20507,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20907,29 +20548,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a team hierarchy link"
   },
-  "RemoveTeamHierarchyLink": {
-    "accessPath": [
-      "removeTeamHierarchyLink"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/team-hierarchy-links/{link_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "link_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Remove a team hierarchy link",
-    "parameterDescriptions": {
-      "link_id": "The team hierarchy link's identifier"
-    }
-  },
   "GetTeamHierarchyLink": {
     "accessPath": [
       "getTeamHierarchyLink"
@@ -20937,7 +20555,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20953,25 +20570,27 @@ export const toolMetadata = {
       "link_id": "The team hierarchy link's identifier"
     }
   },
-  "DeleteTeamConnections": {
+  "RemoveTeamHierarchyLink": {
     "accessPath": [
-      "deleteTeamConnections"
+      "removeTeamHierarchyLink"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/api/v2/team/connections",
+    "routeTemplate": "/api/v2/team-hierarchy-links/{link_id}",
     "pathConflictKeys": [],
-    "pathParameterKeys": [],
+    "pathParameterKeys": [
+      "link_id"
+    ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Delete team connections"
+    "description": "Remove a team hierarchy link",
+    "parameterDescriptions": {
+      "link_id": "The team hierarchy link's identifier"
+    }
   },
   "ListTeamConnections": {
     "accessPath": [
@@ -20980,7 +20599,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -20996,6 +20614,20 @@ export const toolMetadata = {
       "filter[connected_team_ids]",
       "filter[connection_ids]"
     ],
+    "encodings": {
+      "query:filter[sources]": {
+        "explode": false
+      },
+      "query:filter[team_ids]": {
+        "explode": false
+      },
+      "query:filter[connected_team_ids]": {
+        "explode": false
+      },
+      "query:filter[connection_ids]": {
+        "explode": false
+      }
+    },
     "description": "List team connections",
     "parameterDescriptions": {
       "page[size]": "Size for a given page. The maximum allowed value is 100.",
@@ -21026,6 +20658,26 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create team connections"
   },
+  "DeleteTeamConnections": {
+    "accessPath": [
+      "deleteTeamConnections"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/team/connections",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete team connections"
+  },
   "GetTeamSync": {
     "accessPath": [
       "getTeamSync"
@@ -21033,7 +20685,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21076,7 +20727,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21091,6 +20741,11 @@ export const toolMetadata = {
       "page[number]",
       "fields[team]"
     ],
+    "encodings": {
+      "query:fields[team]": {
+        "explode": false
+      }
+    },
     "description": "Get all member teams",
     "parameterDescriptions": {
       "super_team_id": "None",
@@ -21131,7 +20786,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -21149,29 +20803,6 @@ export const toolMetadata = {
       "member_team_id": "None"
     }
   },
-  "DeleteTeam": {
-    "accessPath": [
-      "deleteTeam"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/team/{team_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "team_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Remove a team",
-    "parameterDescriptions": {
-      "team_id": "None"
-    }
-  },
   "GetTeam": {
     "accessPath": [
       "getTeam"
@@ -21179,7 +20810,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21220,6 +20850,28 @@ export const toolMetadata = {
       "team_id": "None"
     }
   },
+  "DeleteTeam": {
+    "accessPath": [
+      "deleteTeam"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/team/{team_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "team_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Remove a team",
+    "parameterDescriptions": {
+      "team_id": "None"
+    }
+  },
   "GetTeamLinks": {
     "accessPath": [
       "getTeamLinks"
@@ -21227,7 +20879,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21268,31 +20919,6 @@ export const toolMetadata = {
       "team_id": "None"
     }
   },
-  "DeleteTeamLink": {
-    "accessPath": [
-      "deleteTeamLink"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/team/{team_id}/links/{link_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "team_id",
-      "link_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Remove a team link",
-    "parameterDescriptions": {
-      "team_id": "None",
-      "link_id": "None"
-    }
-  },
   "GetTeamLink": {
     "accessPath": [
       "getTeamLink"
@@ -21300,7 +20926,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21345,6 +20970,30 @@ export const toolMetadata = {
       "link_id": "None"
     }
   },
+  "DeleteTeamLink": {
+    "accessPath": [
+      "deleteTeamLink"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/team/{team_id}/links/{link_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "team_id",
+      "link_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Remove a team link",
+    "parameterDescriptions": {
+      "team_id": "None",
+      "link_id": "None"
+    }
+  },
   "GetTeamMemberships": {
     "accessPath": [
       "getTeamMemberships"
@@ -21352,7 +21001,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21402,31 +21050,6 @@ export const toolMetadata = {
       "team_id": "None"
     }
   },
-  "DeleteTeamMembership": {
-    "accessPath": [
-      "deleteTeamMembership"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/team/{team_id}/memberships/{user_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "team_id",
-      "user_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Remove a user from a team",
-    "parameterDescriptions": {
-      "team_id": "None",
-      "user_id": "None"
-    }
-  },
   "UpdateTeamMembership": {
     "accessPath": [
       "updateTeamMembership"
@@ -21454,6 +21077,30 @@ export const toolMetadata = {
       "user_id": "None"
     }
   },
+  "DeleteTeamMembership": {
+    "accessPath": [
+      "deleteTeamMembership"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/team/{team_id}/memberships/{user_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "team_id",
+      "user_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Remove a user from a team",
+    "parameterDescriptions": {
+      "team_id": "None",
+      "user_id": "None"
+    }
+  },
   "GetTeamNotificationRules": {
     "accessPath": [
       "getTeamNotificationRules"
@@ -21461,7 +21108,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21502,31 +21148,6 @@ export const toolMetadata = {
       "team_id": "None"
     }
   },
-  "DeleteTeamNotificationRule": {
-    "accessPath": [
-      "deleteTeamNotificationRule"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/team/{team_id}/notification-rules/{rule_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "team_id",
-      "rule_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete team notification rule",
-    "parameterDescriptions": {
-      "team_id": "None",
-      "rule_id": "None"
-    }
-  },
   "GetTeamNotificationRule": {
     "accessPath": [
       "getTeamNotificationRule"
@@ -21534,7 +21155,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21579,6 +21199,30 @@ export const toolMetadata = {
       "rule_id": "None"
     }
   },
+  "DeleteTeamNotificationRule": {
+    "accessPath": [
+      "deleteTeamNotificationRule"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/team/{team_id}/notification-rules/{rule_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "team_id",
+      "rule_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete team notification rule",
+    "parameterDescriptions": {
+      "team_id": "None",
+      "rule_id": "None"
+    }
+  },
   "GetTeamPermissionSettings": {
     "accessPath": [
       "getTeamPermissionSettings"
@@ -21586,7 +21230,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21636,7 +21279,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21678,29 +21320,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a new incident team"
   },
-  "DeleteIncidentTeam": {
-    "accessPath": [
-      "deleteIncidentTeam"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/teams/{team_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "team_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an existing incident team",
-    "parameterDescriptions": {
-      "team_id": "The ID of the incident team."
-    }
-  },
   "GetIncidentTeam": {
     "accessPath": [
       "getIncidentTeam"
@@ -21708,7 +21327,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21752,25 +21370,27 @@ export const toolMetadata = {
       "team_id": "The ID of the incident team."
     }
   },
-  "UpdateFlakyTests": {
+  "DeleteIncidentTeam": {
     "accessPath": [
-      "updateFlakyTests"
+      "deleteIncidentTeam"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "data"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
     "effect": "action",
     "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/api/v2/test/flaky-test-management/tests",
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/teams/{team_id}",
     "pathConflictKeys": [],
-    "pathParameterKeys": [],
+    "pathParameterKeys": [
+      "team_id"
+    ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Update flaky test states"
+    "description": "Delete an existing incident team",
+    "parameterDescriptions": {
+      "team_id": "The ID of the incident team."
+    }
   },
   "SearchFlakyTests": {
     "accessPath": [
@@ -21792,6 +21412,26 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Search flaky tests"
   },
+  "UpdateFlakyTests": {
+    "accessPath": [
+      "updateFlakyTests"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "data"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "PATCH",
+    "routeTemplate": "/api/v2/test/flaky-test-management/tests",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Update flaky test states"
+  },
   "GetUsageApplicationSecurityMonitoring": {
     "accessPath": [
       "getUsageApplicationSecurityMonitoring"
@@ -21799,7 +21439,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21824,7 +21463,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21849,7 +21487,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21874,7 +21511,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21909,7 +21545,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21938,7 +21573,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -21977,7 +21611,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22002,7 +21635,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22027,7 +21659,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22052,7 +21683,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22090,7 +21720,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22113,7 +21742,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22159,29 +21787,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a user"
   },
-  "DisableUser": {
-    "accessPath": [
-      "disableUser"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/users/{user_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "user_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Disable a user",
-    "parameterDescriptions": {
-      "user_id": "The ID of the user."
-    }
-  },
   "GetUser": {
     "accessPath": [
       "getUser"
@@ -22189,7 +21794,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22230,6 +21834,28 @@ export const toolMetadata = {
       "user_id": "The ID of the user."
     }
   },
+  "DisableUser": {
+    "accessPath": [
+      "disableUser"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/users/{user_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "user_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Disable a user",
+    "parameterDescriptions": {
+      "user_id": "The ID of the user."
+    }
+  },
   "ListUserOrganizations": {
     "accessPath": [
       "listUserOrganizations"
@@ -22237,7 +21863,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22260,7 +21885,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22283,7 +21907,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22306,7 +21929,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22364,31 +21986,6 @@ export const toolMetadata = {
       "experience_type": "The experience type for the widget."
     }
   },
-  "DeleteWidget": {
-    "accessPath": [
-      "deleteWidget"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/widgets/{experience_type}/{uuid}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "experience_type",
-      "uuid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a widget",
-    "parameterDescriptions": {
-      "experience_type": "The experience type for the widget.",
-      "uuid": "The UUID of the widget."
-    }
-  },
   "GetWidget": {
     "accessPath": [
       "getWidget"
@@ -22396,7 +21993,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22441,6 +22037,30 @@ export const toolMetadata = {
       "uuid": "The UUID of the widget."
     }
   },
+  "DeleteWidget": {
+    "accessPath": [
+      "deleteWidget"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/widgets/{experience_type}/{uuid}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "experience_type",
+      "uuid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a widget",
+    "parameterDescriptions": {
+      "experience_type": "The experience type for the widget.",
+      "uuid": "The UUID of the widget."
+    }
+  },
   "CreateWorkflow": {
     "accessPath": [
       "createWorkflow"
@@ -22461,29 +22081,6 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Create a Workflow"
   },
-  "DeleteWorkflow": {
-    "accessPath": [
-      "deleteWorkflow"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/api/v2/workflows/{workflow_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "workflow_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an existing Workflow",
-    "parameterDescriptions": {
-      "workflow_id": "The ID of the workflow."
-    }
-  },
   "GetWorkflow": {
     "accessPath": [
       "getWorkflow"
@@ -22491,7 +22088,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22532,6 +22128,28 @@ export const toolMetadata = {
       "workflow_id": "The ID of the workflow."
     }
   },
+  "DeleteWorkflow": {
+    "accessPath": [
+      "deleteWorkflow"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/api/v2/workflows/{workflow_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "workflow_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an existing Workflow",
+    "parameterDescriptions": {
+      "workflow_id": "The ID of the workflow."
+    }
+  },
   "ListWorkflowInstances": {
     "accessPath": [
       "listWorkflowInstances"
@@ -22539,7 +22157,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22592,7 +22209,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22617,7 +22233,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "PUT",

@@ -2,17 +2,17 @@
 
 export type PipedriveClient = {
   /**
-   * Get all activity fields
+   * Returns all activity fields.
    */
   getActivityFields: () => Promise<{ success?: boolean } & unknown & { data?: ({ id?: number | null; key?: string; name?: string; order_nr?: number; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; add_time?: string; update_time?: string | null; last_updated_by_user_id?: number | null; created_by_user_id?: number | null; active_flag?: boolean; edit_flag?: boolean; index_visible_flag?: boolean; details_visible_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean; options?: ({ [key: string]: unknown })[] | null; options_deleted?: ({ [key: string]: unknown })[]; is_subfield?: boolean; subfields?: ({ [key: string]: unknown })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Get all activity types
+   * Returns all activity types.
    */
   getActivityTypes: () => Promise<{ success?: boolean } & { data?: ({ id?: number; name?: string; icon_key?: "task" | "email" | "meeting" | "deadline" | "call" | "lunch" | "calendar" | "downarrow" | "document" | "smartphone" | "camera" | "scissors" | "cogs" | "bubble" | "uparrow" | "checkbox" | "signpost" | "shuffle" | "addressbook" | "linegraph" | "picture" | "car" | "world" | "search" | "clip" | "sound" | "brush" | "key" | "padlock" | "pricetag" | "suitcase" | "finish" | "plane" | "loop" | "wifi" | "truck" | "cart" | "bulb" | "bell" | "presentation"; color?: string; order_nr?: number; key_string?: string; active_flag?: boolean; is_custom_flag?: boolean; add_time?: string; update_time?: string })[] }>;
 
   /**
-   * Add new activity type
+   * Adds a new activity type.
    */
   addActivityType: (input: {
     /** The name of the activity type */
@@ -24,15 +24,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; name?: string; icon_key?: "task" | "email" | "meeting" | "deadline" | "call" | "lunch" | "calendar" | "downarrow" | "document" | "smartphone" | "camera" | "scissors" | "cogs" | "bubble" | "uparrow" | "checkbox" | "signpost" | "shuffle" | "addressbook" | "linegraph" | "picture" | "car" | "world" | "search" | "clip" | "sound" | "brush" | "key" | "padlock" | "pricetag" | "suitcase" | "finish" | "plane" | "loop" | "wifi" | "truck" | "cart" | "bulb" | "bell" | "presentation"; color?: string; order_nr?: number; key_string?: string; active_flag?: boolean; is_custom_flag?: boolean; add_time?: string; update_time?: string } }>;
 
   /**
-   * Delete an activity type
-   */
-  deleteActivityType: (input: {
-    /** The ID of the activity type */
-    id: number;
-  }) => Promise<{ success?: boolean } & { data?: { id?: number; name?: string; icon_key?: "task" | "email" | "meeting" | "deadline" | "call" | "lunch" | "calendar" | "downarrow" | "document" | "smartphone" | "camera" | "scissors" | "cogs" | "bubble" | "uparrow" | "checkbox" | "signpost" | "shuffle" | "addressbook" | "linegraph" | "picture" | "car" | "world" | "search" | "clip" | "sound" | "brush" | "key" | "padlock" | "pricetag" | "suitcase" | "finish" | "plane" | "loop" | "wifi" | "truck" | "cart" | "bulb" | "bell" | "presentation"; color?: string; order_nr?: number; key_string?: string; active_flag?: boolean; is_custom_flag?: boolean; add_time?: string; update_time?: string } }>;
-
-  /**
-   * Update an activity type
+   * Updates an activity type.
    */
   updateActivityType: (input: {
     /** The name of the activity type */
@@ -48,12 +40,30 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; name?: string; icon_key?: "task" | "email" | "meeting" | "deadline" | "call" | "lunch" | "calendar" | "downarrow" | "document" | "smartphone" | "camera" | "scissors" | "cogs" | "bubble" | "uparrow" | "checkbox" | "signpost" | "shuffle" | "addressbook" | "linegraph" | "picture" | "car" | "world" | "search" | "clip" | "sound" | "brush" | "key" | "padlock" | "pricetag" | "suitcase" | "finish" | "plane" | "loop" | "wifi" | "truck" | "cart" | "bulb" | "bell" | "presentation"; color?: string; order_nr?: number; key_string?: string; active_flag?: boolean; is_custom_flag?: boolean; add_time?: string; update_time?: string } }>;
 
   /**
-   * Get all add-ons for a single company
+   * Marks an activity type as deleted.
+   */
+  deleteActivityType: (input: {
+    /** The ID of the activity type */
+    id: number;
+  }) => Promise<{ success?: boolean } & { data?: { id?: number; name?: string; icon_key?: "task" | "email" | "meeting" | "deadline" | "call" | "lunch" | "calendar" | "downarrow" | "document" | "smartphone" | "camera" | "scissors" | "cogs" | "bubble" | "uparrow" | "checkbox" | "signpost" | "shuffle" | "addressbook" | "linegraph" | "picture" | "car" | "world" | "search" | "clip" | "sound" | "brush" | "key" | "padlock" | "pricetag" | "suitcase" | "finish" | "plane" | "loop" | "wifi" | "truck" | "cart" | "bulb" | "bell" | "presentation"; color?: string; order_nr?: number; key_string?: string; active_flag?: boolean; is_custom_flag?: boolean; add_time?: string; update_time?: string } }>;
+
+  /**
+   * Returns the add-ons for a single company.
    */
   getCompanyAddons: () => Promise<{ success?: boolean } & { data?: ({ [key: string]: unknown })[] }>;
 
   /**
-   * Add a call log
+   * Returns all call logs assigned to a particular user.
+   */
+  getUserCallLogs: (input: {
+    /** Pagination start */
+    start?: number;
+    /** For pagination, the limit of entries to be returned. The upper limit is 50. */
+    limit?: number;
+  }) => Promise<{ success?: boolean; data?: ({ user_id?: number; activity_id?: number; subject?: string; duration?: string; outcome: "connected" | "no_answer" | "left_message" | "left_voicemail" | "wrong_number" | "busy"; from_phone_number?: string; to_phone_number: string; start_time: string; end_time: string; person_id?: number; org_id?: number; deal_id?: number; lead_id?: string; note?: string } & { id?: string; has_recording?: boolean; company_id?: number })[]; additional_data?: { pagination?: { start?: number; limit?: number; more_items_in_collection?: boolean } } }>;
+
+  /**
+   * Adds a new call log.
    */
   addCallLog: (input: {
     /** The ID of the owner of the call log. Please note that a user without account settings access cannot create call logs for other users. */
@@ -87,25 +97,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { user_id?: number; activity_id?: number; subject?: string; duration?: string; outcome: "connected" | "no_answer" | "left_message" | "left_voicemail" | "wrong_number" | "busy"; from_phone_number?: string; to_phone_number: string; start_time: string; end_time: string; person_id?: number; org_id?: number; deal_id?: number; lead_id?: string; note?: string } & { id?: string; has_recording?: boolean; company_id?: number } }>;
 
   /**
-   * Get all call logs assigned to a particular user
-   */
-  getUserCallLogs: (input: {
-    /** Pagination start */
-    start?: number;
-    /** For pagination, the limit of entries to be returned. The upper limit is 50. */
-    limit?: number;
-  }) => Promise<{ success?: boolean; data?: ({ user_id?: number; activity_id?: number; subject?: string; duration?: string; outcome: "connected" | "no_answer" | "left_message" | "left_voicemail" | "wrong_number" | "busy"; from_phone_number?: string; to_phone_number: string; start_time: string; end_time: string; person_id?: number; org_id?: number; deal_id?: number; lead_id?: string; note?: string } & { id?: string; has_recording?: boolean; company_id?: number })[]; additional_data?: { pagination?: { start?: number; limit?: number; more_items_in_collection?: boolean } } }>;
-
-  /**
-   * Delete a call log
-   */
-  deleteCallLog: (input: {
-    /** The ID received when you create the call log */
-    id: string;
-  }) => Promise<{ success?: boolean }>;
-
-  /**
-   * Get details of a call log
+   * Returns details of a specific call log.
    */
   getCallLog: (input: {
     /** The ID received when you create the call log */
@@ -113,7 +105,15 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { user_id?: number; activity_id?: number; subject?: string; duration?: string; outcome: "connected" | "no_answer" | "left_message" | "left_voicemail" | "wrong_number" | "busy"; from_phone_number?: string; to_phone_number: string; start_time: string; end_time: string; person_id?: number; org_id?: number; deal_id?: number; lead_id?: string; note?: string } & { id?: string; has_recording?: boolean; company_id?: number } }>;
 
   /**
-   * Attach an audio file to the call log
+   * Deletes a call log. If there is an audio recording attached to it, it will also be deleted. The related activity will not be removed by this request. If you want to remove the related activities, please use the endpoint which is specific for activities.
+   */
+  deleteCallLog: (input: {
+    /** The ID received when you create the call log */
+    id: string;
+  }) => Promise<{ success?: boolean }>;
+
+  /**
+   * Adds an audio recording to the call log. That audio can be played by those who have access to the call log object.
    */
   addCallLogAudioFile: (input: {
     /** Audio file supported by the HTML5 specification */
@@ -123,7 +123,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean }>;
 
   /**
-   * Add a channel
+   * Adds a new messaging channel, only admins are able to register new channels. It will use the getConversations endpoint to fetch conversations, participants and messages afterward. To use the endpoint, you need to have **Messengers integration** OAuth scope enabled and the Messaging manifest ready for the [Messaging app extension](https://pipedrive.readme.io/docs/messaging-app-extension).
    */
   addChannel: (input: {
     /** The name of the channel */
@@ -139,7 +139,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: string; name?: string; avatar_url?: string; provider_channel_id?: string; marketplace_client_id?: string; pd_company_id?: number; pd_user_id?: number; created_at?: string; provider_type?: "facebook" | "whatsapp" | "other"; template_support?: boolean } }>;
 
   /**
-   * Delete a channel
+   * Deletes an existing messenger’s channel and all related entities (conversations and messages). To use the endpoint, you need to have **Messengers integration** OAuth scope enabled and the Messaging manifest ready for the [Messaging app extension](https://pipedrive.readme.io/docs/messaging-app-extension).
    */
   deleteChannel: (input: {
     /** The ID of the channel provided by the integration */
@@ -147,7 +147,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean }>;
 
   /**
-   * Receives an incoming message
+   * Adds a message to a conversation. To use the endpoint, you need to have **Messengers integration** OAuth scope enabled and the Messaging manifest ready for the [Messaging app extension](https://pipedrive.readme.io/docs/messaging-app-extension).
    */
   receiveMessage: (input: {
     /** The ID of the message */
@@ -173,7 +173,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id: string; channel_id: string; sender_id: string; conversation_id: string; message: string; status: "sent" | "delivered" | "read" | "failed"; created_at: string; reply_by?: string; conversation_link?: string; attachments?: ({ id: string; type: string; name?: string; size?: number; url: string; preview_url?: string; link_expires?: boolean })[] } }>;
 
   /**
-   * Delete a conversation
+   * Deletes an existing conversation. To use the endpoint, you need to have **Messengers integration** OAuth scope enabled and the Messaging manifest ready for the [Messaging app extension](https://pipedrive.readme.io/docs/messaging-app-extension).
    */
   deleteConversation: (input: {
     /** The ID of the channel provided by the integration */
@@ -183,7 +183,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean }>;
 
   /**
-   * Get all supported currencies
+   * Returns all supported currencies in given account which should be used when saving monetary values with other objects. The `code` parameter of the returning objects is the currency code according to ISO 4217 for all non-custom currencies.
    */
   getCurrencies: (input: {
     /** Optional search term that is searched for from currency's name and/or code */
@@ -191,7 +191,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: number; code?: string; name?: string; decimal_points?: number; symbol?: string; active_flag?: boolean; is_custom_flag?: boolean })[] }>;
 
   /**
-   * Get all archived deals
+   * Returns all archived deals.
    */
   getArchivedDeals: (input: {
     /** If supplied, only deals matching the given user will be returned. However, `filter_id` and `owned_by_you` takes precedence over `user_id` when supplied. */
@@ -221,7 +221,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: number; creator_user_id?: { id?: number; name?: string; email?: string; has_pic?: boolean; pic_hash?: string | null; active_flag?: boolean; value?: number }; user_id?: { id?: number; name?: string; email?: string; has_pic?: boolean; pic_hash?: string | null; active_flag?: boolean } & { value?: number }; person_id?: { active_flag?: boolean; name?: string; email?: ({ label?: string; value?: string; primary?: boolean })[]; phone?: ({ label?: string; value?: string; primary?: boolean })[]; owner_id?: number } & { value?: number }; org_id?: { name?: string; people_count?: number; owner_id?: number; address?: string; active_flag?: boolean; cc_email?: string } & { value?: number } } & { stage_id?: number; title?: string; value?: number; currency?: string; add_time?: string; update_time?: string; stage_change_time?: string; active?: boolean; deleted?: boolean; is_archived?: boolean; status?: string; probability?: number | null; next_activity_date?: string; next_activity_time?: string; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null; lost_reason?: string | null; visible_to?: string; close_time?: string | null; pipeline_id?: number; won_time?: string; first_won_time?: string; lost_time?: string; products_count?: number; files_count?: number; notes_count?: number; followers_count?: number; email_messages_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; participants_count?: number; expected_close_date?: string; last_incoming_mail_time?: string; last_outgoing_mail_time?: string; label?: string; stage_order_nr?: number; person_name?: string; org_name?: string; next_activity_subject?: string; next_activity_type?: string; next_activity_duration?: string; next_activity_note?: string; formatted_value?: string; weighted_value?: number; formatted_weighted_value?: string; weighted_value_currency?: string; rotten_time?: string | null; owner_name?: string; cc_email?: string; org_hidden?: boolean; person_hidden?: boolean; origin?: string; origin_id?: string | null; channel?: number | null; channel_id?: string | null; arr?: number | null; mrr?: number | null; acv?: number | null; arr_currency?: string | null; mrr_currency?: string | null; acv_currency?: string | null })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean }; related_objects?: { user?: { USER_ID?: { id?: number; name?: string; email?: string; has_pic?: number; pic_hash?: string | null; active_flag?: boolean } & { [key: string]: unknown } }; organization?: { ORGANIZATION_ID?: { active_flag?: boolean } & { id?: number } & { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } }; person?: { PERSON_ID?: { active_flag?: boolean } & { id?: number; name?: string; email?: ({ label?: string; value?: string; primary?: boolean })[]; phone?: ({ label?: string; value?: string; primary?: boolean })[]; owner_id?: number } } } }>;
 
   /**
-   * Get deals summary
+   * Returns a summary of all not archived deals.
    */
   getDealsSummary: (input: {
     /** Only fetch deals with a specific status. open = Open, won = Won, lost = Lost. */
@@ -237,7 +237,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { values_total?: { value?: number; count?: number; value_converted?: number; value_formatted?: string; value_converted_formatted?: string }; weighted_values_total?: { value?: number; count?: number; value_formatted?: string }; total_count?: number; total_currency_converted_value?: number; total_weighted_currency_converted_value?: number; total_currency_converted_value_formatted?: string; total_weighted_currency_converted_value_formatted?: string } }>;
 
   /**
-   * Get archived deals summary
+   * Returns a summary of all archived deals.
    */
   getArchivedDealsSummary: (input: {
     /** Only fetch deals with a specific status. open = Open, won = Won, lost = Lost. */
@@ -253,7 +253,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { values_total?: { value?: number; count?: number; value_converted?: number; value_formatted?: string; value_converted_formatted?: string }; weighted_values_total?: { value?: number; count?: number; value_formatted?: string }; total_count?: number; total_currency_converted_value?: number; total_weighted_currency_converted_value?: number; total_currency_converted_value_formatted?: string; total_weighted_currency_converted_value_formatted?: string } }>;
 
   /**
-   * Get deals timeline
+   * Returns not archived open and won deals, grouped by a defined interval of time set in a date-type dealField (`field_key`) — e.g. when month is the chosen interval, and 3 months are asked starting from January 1st, 2012, deals are returned grouped into 3 groups — January, February and March — based on the value of the given `field_key`.
    */
   getDealsTimeline: (input: {
     /** The date when the first interval starts. Format: YYYY-MM-DD. */
@@ -277,7 +277,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { period_start?: string; period_end?: string; deals?: ({ id?: number; creator_user_id?: number; user_id?: number; person_id?: number; org_id?: number } & { stage_id?: number; title?: string; value?: number; currency?: string; add_time?: string; update_time?: string; stage_change_time?: string; active?: boolean; deleted?: boolean; is_archived?: boolean; status?: string; probability?: number | null; next_activity_date?: string; next_activity_time?: string; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null; lost_reason?: string | null; visible_to?: string; close_time?: string | null; pipeline_id?: number; won_time?: string; first_won_time?: string; lost_time?: string; products_count?: number; files_count?: number; notes_count?: number; followers_count?: number; email_messages_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; participants_count?: number; expected_close_date?: string; last_incoming_mail_time?: string; last_outgoing_mail_time?: string; label?: string; stage_order_nr?: number; person_name?: string; org_name?: string; next_activity_subject?: string; next_activity_type?: string; next_activity_duration?: string; next_activity_note?: string; formatted_value?: string; weighted_value?: number; formatted_weighted_value?: string; weighted_value_currency?: string; rotten_time?: string | null; owner_name?: string; cc_email?: string; org_hidden?: boolean; person_hidden?: boolean; origin?: string; origin_id?: string | null; channel?: number | null; channel_id?: string | null; arr?: number | null; mrr?: number | null; acv?: number | null; arr_currency?: string | null; mrr_currency?: string | null; acv_currency?: string | null })[]; totals?: { count?: number; values?: { [key: string]: unknown }; weighted_values?: { [key: string]: unknown }; open_count?: number; open_values?: { [key: string]: unknown }; weighted_open_values?: { [key: string]: unknown }; won_count?: number; won_values?: { [key: string]: unknown } } } }>;
 
   /**
-   * Get archived deals timeline
+   * Returns archived open and won deals, grouped by a defined interval of time set in a date-type dealField (`field_key`) — e.g. when month is the chosen interval, and 3 months are asked starting from January 1st, 2012, deals are returned grouped into 3 groups — January, February and March — based on the value of the given `field_key`.
    */
   getArchivedDealsTimeline: (input: {
     /** The date when the first interval starts. Format: YYYY-MM-DD. */
@@ -301,7 +301,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { period_start?: string; period_end?: string; deals?: ({ id?: number; creator_user_id?: number; user_id?: number; person_id?: number; org_id?: number } & { stage_id?: number; title?: string; value?: number; currency?: string; add_time?: string; update_time?: string; stage_change_time?: string; active?: boolean; deleted?: boolean; is_archived?: boolean; status?: string; probability?: number | null; next_activity_date?: string; next_activity_time?: string; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null; lost_reason?: string | null; visible_to?: string; close_time?: string | null; pipeline_id?: number; won_time?: string; first_won_time?: string; lost_time?: string; products_count?: number; files_count?: number; notes_count?: number; followers_count?: number; email_messages_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; participants_count?: number; expected_close_date?: string; last_incoming_mail_time?: string; last_outgoing_mail_time?: string; label?: string; stage_order_nr?: number; person_name?: string; org_name?: string; next_activity_subject?: string; next_activity_type?: string; next_activity_duration?: string; next_activity_note?: string; formatted_value?: string; weighted_value?: number; formatted_weighted_value?: string; weighted_value_currency?: string; rotten_time?: string | null; owner_name?: string; cc_email?: string; org_hidden?: boolean; person_hidden?: boolean; origin?: string; origin_id?: string | null; channel?: number | null; channel_id?: string | null; arr?: number | null; mrr?: number | null; acv?: number | null; arr_currency?: string | null; mrr_currency?: string | null; acv_currency?: string | null })[]; totals?: { count?: number; values?: { [key: string]: unknown }; weighted_values?: { [key: string]: unknown }; open_count?: number; open_values?: { [key: string]: unknown }; weighted_open_values?: { [key: string]: unknown }; won_count?: number; won_values?: { [key: string]: unknown } } } }>;
 
   /**
-   * List updates about deal field values
+   * Lists updates about field values of a deal.
    */
   getDealChangelog: (input: {
     /** The ID of the deal */
@@ -313,7 +313,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ field_key?: string; old_value?: string | null; new_value?: string | null; actor_user_id?: number; time?: string; change_source?: string | null; change_source_user_agent?: string | null; is_bulk_update_flag?: boolean })[]; additional_data?: { next_cursor?: string } }>;
 
   /**
-   * Duplicate deal
+   * Duplicates a deal.
    */
   duplicateDeal: (input: {
     /** The ID of the deal */
@@ -321,7 +321,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number; creator_user_id?: number; user_id?: number; person_id?: number; org_id?: number } & { stage_id?: number; title?: string; value?: number; currency?: string; add_time?: string; update_time?: string; stage_change_time?: string; active?: boolean; deleted?: boolean; is_archived?: boolean; status?: string; probability?: number | null; next_activity_date?: string; next_activity_time?: string; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null; lost_reason?: string | null; visible_to?: string; close_time?: string | null; pipeline_id?: number; won_time?: string; first_won_time?: string; lost_time?: string; products_count?: number; files_count?: number; notes_count?: number; followers_count?: number; email_messages_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; participants_count?: number; expected_close_date?: string; last_incoming_mail_time?: string; last_outgoing_mail_time?: string; label?: string; stage_order_nr?: number; person_name?: string; org_name?: string; next_activity_subject?: string; next_activity_type?: string; next_activity_duration?: string; next_activity_note?: string; formatted_value?: string; weighted_value?: number; formatted_weighted_value?: string; weighted_value_currency?: string; rotten_time?: string | null; owner_name?: string; cc_email?: string; org_hidden?: boolean; person_hidden?: boolean; origin?: string; origin_id?: string | null; channel?: number | null; channel_id?: string | null; arr?: number | null; mrr?: number | null; acv?: number | null; arr_currency?: string | null; mrr_currency?: string | null; acv_currency?: string | null } }>;
 
   /**
-   * List files attached to a deal
+   * Lists files associated with a deal.
    */
   getDealFiles: (input: {
     /** The ID of the deal */
@@ -335,7 +335,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ id?: number; user_id?: number; deal_id?: number; person_id?: number; org_id?: number; product_id?: number; activity_id?: number; lead_id?: string; add_time?: string; update_time?: string; file_name?: string; file_size?: number; active_flag?: boolean; inline_flag?: boolean; remote_location?: string; remote_id?: string; cid?: string; s3_bucket?: string; mail_message_id?: string; mail_template_id?: string; deal_name?: string; person_name?: string; org_name?: string; product_name?: string; lead_name?: string; url?: string; name?: string; description?: string })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * List updates about a deal
+   * Lists updates about a deal.
    */
   getDealUpdates: (input: {
     /** The ID of the deal */
@@ -351,7 +351,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ object?: string; timestamp?: string; data?: { [key: string]: unknown } })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean }; related_objects?: { deal?: { DEAL_ID?: { id?: number; title?: string; status?: string; value?: number; currency?: string; stage_id?: number; pipeline_id?: number } }; organization?: { ORGANIZATION_ID?: { id?: number } & { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } }; user?: { USER_ID?: { id?: number; name?: string; email?: string; has_pic?: number; pic_hash?: string | null; active_flag?: boolean } & { [key: string]: unknown } }; person?: { PERSON_ID?: { active_flag?: boolean } & { id?: number; name?: string; email?: ({ label?: string; value?: string; primary?: boolean })[]; phone?: ({ label?: string; value?: string; primary?: boolean })[]; owner_id?: number } } } }>;
 
   /**
-   * List updates about participants of a deal
+   * List updates about participants of a deal. This is a cursor-paginated endpoint. For more information, please refer to our documentation on <a href="https://pipedrive.readme.io/docs/core-api-concepts-pagination" target="_blank" rel="noopener noreferrer">pagination</a>.
    */
   getDealParticipantsChangelog: (input: {
     /** The ID of the deal */
@@ -363,7 +363,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ actor_user_id?: number; person_id?: number; action?: string; time?: string })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * List followers of a deal
+   * Lists the followers of a deal.
    */
   getDealFollowers: (input: {
     /** The ID of the deal */
@@ -371,7 +371,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ user_id?: number; id?: number; deal_id?: number; add_time?: string })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Add a follower to a deal
+   * Adds a follower to a deal.
    */
   addDealFollower: (input: {
     /** The ID of the user */
@@ -381,7 +381,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { user_id?: number; id?: number; deal_id?: number; add_time?: string } }>;
 
   /**
-   * Delete a follower from a deal
+   * Deletes a follower from a deal.
    */
   deleteDealFollower: (input: {
     /** The ID of the deal */
@@ -391,7 +391,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number } }>;
 
   /**
-   * List mail messages associated with a deal
+   * Lists mail messages associated with a deal.
    */
   getDealMailMessages: (input: {
     /** The ID of the deal */
@@ -403,7 +403,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ object?: string; timestamp?: string; data?: { id?: number; from?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; to?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; cc?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; bcc?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; body_url?: string; account_id?: string; user_id?: number; mail_thread_id?: number; subject?: string; snippet?: string; mail_tracking_status?: "opened" | "not opened" | null; mail_link_tracking_enabled_flag?: 0 | 1; read_flag?: 0 | 1; draft?: string; draft_flag?: 0 | 1; synced_flag?: 0 | 1; deleted_flag?: 0 | 1; has_body_flag?: 0 | 1; sent_flag?: 0 | 1; sent_from_pipedrive_flag?: 0 | 1; smart_bcc_flag?: 0 | 1; message_time?: string; add_time?: string; update_time?: string; has_attachments_flag?: 0 | 1; has_inline_attachments_flag?: 0 | 1; has_real_attachments_flag?: 0 | 1 } & { nylas_id?: string; s3_bucket?: string; s3_bucket_path?: string; external_deleted_flag?: boolean; mua_message_id?: string; template_id?: number; timestamp?: string; item_type?: string; company_id?: number } })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Merge two deals
+   * Merges a deal with another deal. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/merging-two-deals" target="_blank" rel="noopener noreferrer">merging two deals</a>.
    */
   mergeDeals: (input: {
     /** The ID of the deal that the deal will be merged with */
@@ -413,7 +413,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number; creator_user_id?: number; user_id?: number; person_id?: number; org_id?: number } & { stage_id?: number; title?: string; value?: number; currency?: string; add_time?: string; update_time?: string; stage_change_time?: string; active?: boolean; deleted?: boolean; is_archived?: boolean; status?: string; probability?: number | null; next_activity_date?: string; next_activity_time?: string; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null; lost_reason?: string | null; visible_to?: string; close_time?: string | null; pipeline_id?: number; won_time?: string; first_won_time?: string; lost_time?: string; products_count?: number; files_count?: number; notes_count?: number; followers_count?: number; email_messages_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; participants_count?: number; expected_close_date?: string; last_incoming_mail_time?: string; last_outgoing_mail_time?: string; label?: string; stage_order_nr?: number; person_name?: string; org_name?: string; next_activity_subject?: string; next_activity_type?: string; next_activity_duration?: string; next_activity_note?: string; formatted_value?: string; weighted_value?: number; formatted_weighted_value?: string; weighted_value_currency?: string; rotten_time?: string | null; owner_name?: string; cc_email?: string; org_hidden?: boolean; person_hidden?: boolean; origin?: string; origin_id?: string | null; channel?: number | null; channel_id?: string | null; arr?: number | null; mrr?: number | null; acv?: number | null; arr_currency?: string | null; mrr_currency?: string | null; acv_currency?: string | null } & { merge_what_id?: number } }>;
 
   /**
-   * List participants of a deal
+   * Lists the participants associated with a deal.<br>If a company uses the [Campaigns product](https://pipedrive.readme.io/docs/campaigns-in-pipedrive-api), then this endpoint will also return the `data.marketing_status` field.
    */
   getDealParticipants: (input: {
     /** The ID of the deal */
@@ -425,7 +425,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: number; person_id?: { active_flag?: boolean; name?: string; email?: ({ value?: string; primary?: boolean; label?: string })[]; phone?: ({ value?: string; primary?: boolean; label?: string })[]; owner_id?: number; company_id?: number; value?: number }; add_time?: string; active_flag?: boolean; related_item_data?: { deal_id?: number; title?: string }; person?: { id?: number; company_id?: number; active_flag?: boolean; phone?: ({ value?: string; primary?: boolean; label?: string })[]; email?: ({ value?: string; primary?: boolean; label?: string })[]; first_char?: string; add_time?: string; update_time?: string; visible_to?: string; picture_id?: { id?: number; item_type?: string; item_id?: number; active_flag?: boolean; add_time?: string; update_time?: string; added_by_user_id?: number; pictures?: { "128"?: string; "512"?: string } } | null; label?: number | null; label_ids?: (number)[]; org_name?: string | null; owner_name?: string; cc_email?: string | null } & { owner_id?: { id?: number; name?: string; email?: string; has_pic?: number; pic_hash?: string | null; active_flag?: boolean } & { value?: number }; org_id?: { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null; label_ids?: (number)[]; value?: number; active_flag?: boolean } | null } & { name?: string; first_name?: string; last_name?: string | null } & { email_messages_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; files_count?: number; notes_count?: number; followers_count?: number } & { last_incoming_mail_time?: string | null; last_outgoing_mail_time?: string | null } & { open_deals_count?: number; related_open_deals_count?: number; closed_deals_count?: number; related_closed_deals_count?: number; won_deals_count?: number; related_won_deals_count?: number; lost_deals_count?: number; related_lost_deals_count?: number } & { next_activity_date?: string | null; next_activity_time?: string | null; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null }; added_by_user_id?: { success?: boolean } & { data?: { id?: number; name?: string; default_currency?: string; locale?: string; lang?: number; email?: string; phone?: string | null; activated?: boolean; last_login?: string; created?: string; modified?: string | null; has_created_company?: boolean; access?: ({ app?: "global" | "sales" | "campaigns" | "projects" | "account_settings" | "partnership"; admin?: boolean; permission_set_id?: string })[]; active_flag?: boolean; timezone_name?: string; timezone_offset?: string; role_id?: number; icon_url?: string | null; is_you?: boolean; is_deleted?: boolean } }; related_item_type?: string; related_item_id?: number })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean }; related_objects?: { user?: { USER_ID?: { id?: number; name?: string; email?: string; has_pic?: number; pic_hash?: string | null; active_flag?: boolean } & { [key: string]: unknown } }; organization?: { ORGANIZATION_ID?: { active_flag?: boolean } & { id?: number } & { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } }; person?: { PERSON_ID?: { active_flag?: boolean } & { id?: number; name?: string; email?: ({ label?: string; value?: string; primary?: boolean })[]; phone?: ({ label?: string; value?: string; primary?: boolean })[]; owner_id?: number } } } }>;
 
   /**
-   * Add a participant to a deal
+   * Adds a participant to a deal.
    */
   addDealParticipant: (input: {
     /** The ID of the person */
@@ -435,7 +435,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number; person_id?: { active_flag?: boolean; name?: string; email?: ({ value?: string; primary?: boolean; label?: string })[]; phone?: ({ value?: string; primary?: boolean; label?: string })[]; owner_id?: number; company_id?: number; value?: number }; add_time?: string; active_flag?: boolean; related_item_data?: { deal_id?: number; title?: string }; person?: { id?: number; company_id?: number; active_flag?: boolean; phone?: ({ value?: string; primary?: boolean; label?: string })[]; email?: ({ value?: string; primary?: boolean; label?: string })[]; first_char?: string; add_time?: string; update_time?: string; visible_to?: string; picture_id?: { id?: number; item_type?: string; item_id?: number; active_flag?: boolean; add_time?: string; update_time?: string; added_by_user_id?: number; pictures?: { "128"?: string; "512"?: string } } | null; label?: number | null; label_ids?: (number)[]; org_name?: string | null; owner_name?: string; cc_email?: string | null } & { owner_id?: { id?: number; name?: string; email?: string; has_pic?: number; pic_hash?: string | null; active_flag?: boolean } & { value?: number }; org_id?: { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null; label_ids?: (number)[]; value?: number; active_flag?: boolean } | null } & { name?: string; first_name?: string; last_name?: string | null } & { email_messages_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; files_count?: number; notes_count?: number; followers_count?: number } & { last_incoming_mail_time?: string | null; last_outgoing_mail_time?: string | null } & { open_deals_count?: number; related_open_deals_count?: number; closed_deals_count?: number; related_closed_deals_count?: number; won_deals_count?: number; related_won_deals_count?: number; lost_deals_count?: number; related_lost_deals_count?: number } & { next_activity_date?: string | null; next_activity_time?: string | null; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null }; added_by_user_id?: { success?: boolean } & { data?: { id?: number; name?: string; default_currency?: string; locale?: string; lang?: number; email?: string; phone?: string | null; activated?: boolean; last_login?: string; created?: string; modified?: string | null; has_created_company?: boolean; access?: ({ app?: "global" | "sales" | "campaigns" | "projects" | "account_settings" | "partnership"; admin?: boolean; permission_set_id?: string })[]; active_flag?: boolean; timezone_name?: string; timezone_offset?: string; role_id?: number; icon_url?: string | null; is_you?: boolean; is_deleted?: boolean } }; related_item_type?: string; related_item_id?: number }; related_objects?: { user?: { USER_ID?: { id?: number; name?: string; email?: string; has_pic?: number; pic_hash?: string | null; active_flag?: boolean } & { [key: string]: unknown } }; person?: { PERSON_ID?: { active_flag?: boolean } & { id?: number; name?: string; email?: ({ label?: string; value?: string; primary?: boolean })[]; phone?: ({ label?: string; value?: string; primary?: boolean })[]; owner_id?: number } } } }>;
 
   /**
-   * Delete a participant from a deal
+   * Deletes a participant from a deal.
    */
   deleteDealParticipant: (input: {
     /** The ID of the deal */
@@ -445,7 +445,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number } }>;
 
   /**
-   * List permitted users
+   * Lists the users permitted to access a deal.
    */
   getDealUsers: (input: {
     /** The ID of the deal */
@@ -453,7 +453,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean }>;
 
   /**
-   * Get all deal fields
+   * Returns data about all deal fields.
    */
   getDealFields: (input: {
     /** Pagination start */
@@ -463,7 +463,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & unknown & { data?: ({ id?: number | null; key?: string; name?: string; order_nr?: number; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; add_time?: string; update_time?: string | null; last_updated_by_user_id?: number | null; created_by_user_id?: number | null; active_flag?: boolean; edit_flag?: boolean; index_visible_flag?: boolean; details_visible_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean; options?: ({ [key: string]: unknown })[] | null; options_deleted?: ({ [key: string]: unknown })[]; is_subfield?: boolean; subfields?: ({ [key: string]: unknown })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Add a new deal field
+   * Adds a new deal field. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/adding-a-new-custom-field" target="_blank" rel="noopener noreferrer">adding a new custom field</a>.
    */
   addDealField: (input: {
     /** The name of the field */
@@ -477,7 +477,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number | null; key?: string; name?: string; order_nr?: number; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; add_time?: string; update_time?: string | null; last_updated_by_user_id?: number | null; created_by_user_id?: number | null; active_flag?: boolean; edit_flag?: boolean; index_visible_flag?: boolean; details_visible_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean; options?: ({ [key: string]: unknown })[] | null; options_deleted?: ({ [key: string]: unknown })[]; is_subfield?: boolean; subfields?: ({ [key: string]: unknown })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" } }>;
 
   /**
-   * Delete multiple deal fields in bulk
+   * Marks multiple deal fields as deleted.
    */
   deleteDealFields: (input: {
     /** The comma-separated field IDs to delete */
@@ -485,7 +485,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: (number)[] } }>;
 
   /**
-   * Get one deal field
+   * Returns data about a specific deal field.
    */
   getDealField: (input: {
     /** The ID of the field */
@@ -493,15 +493,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number | null; key?: string; name?: string; order_nr?: number; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; add_time?: string; update_time?: string | null; last_updated_by_user_id?: number | null; created_by_user_id?: number | null; active_flag?: boolean; edit_flag?: boolean; index_visible_flag?: boolean; details_visible_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean; options?: ({ [key: string]: unknown })[] | null; options_deleted?: ({ [key: string]: unknown })[]; is_subfield?: boolean; subfields?: ({ [key: string]: unknown })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" } }>;
 
   /**
-   * Delete a deal field
-   */
-  deleteDealField: (input: {
-    /** The ID of the field */
-    id: number;
-  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
-
-  /**
-   * Update a deal field
+   * Updates a deal field. For more information, see the tutorial for <a href=" https://pipedrive.readme.io/docs/updating-custom-field-value " target="_blank" rel="noopener noreferrer">updating custom fields' values</a>.
    */
   updateDealField: (input: {
     /** The name of the field */
@@ -515,7 +507,15 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number | null; key?: string; name?: string; order_nr?: number; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; add_time?: string; update_time?: string | null; last_updated_by_user_id?: number | null; created_by_user_id?: number | null; active_flag?: boolean; edit_flag?: boolean; index_visible_flag?: boolean; details_visible_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean; options?: ({ [key: string]: unknown })[] | null; options_deleted?: ({ [key: string]: unknown })[]; is_subfield?: boolean; subfields?: ({ [key: string]: unknown })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" } }>;
 
   /**
-   * Get all files
+   * Marks a field as deleted. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/deleting-a-custom-field" target="_blank" rel="noopener noreferrer">deleting a custom field</a>.
+   */
+  deleteDealField: (input: {
+    /** The ID of the field */
+    id: number;
+  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
+
+  /**
+   * Returns data about all files.
    */
   getFiles: (input: {
     /** Pagination start */
@@ -527,7 +527,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: number; user_id?: number; deal_id?: number; person_id?: number; org_id?: number; product_id?: number; activity_id?: number; lead_id?: string; project_id?: number; add_time?: string; update_time?: string; file_name?: string; file_size?: number; active_flag?: boolean; inline_flag?: boolean; remote_location?: string; remote_id?: string; cid?: string; s3_bucket?: string; mail_message_id?: string; mail_template_id?: string; deal_name?: string; person_name?: string; org_name?: string; product_name?: string; lead_name?: string; project_name?: string; url?: string; name?: string; description?: string })[]; additional_data?: { pagination?: { start?: number; limit?: number; more_items_in_collection?: boolean } & { next_start?: number } } }>;
 
   /**
-   * Add file
+   * Lets you upload a file and associate it with a deal, person, organization, activity, product or lead. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/adding-a-file" target="_blank" rel="noopener noreferrer">adding a file</a>.
    */
   addFile: (input: {
     /** A single file, supplied in the multipart/form-data encoding and contained within the given boundaries */
@@ -549,7 +549,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number; user_id?: number; deal_id?: number; person_id?: number; org_id?: number; product_id?: number; activity_id?: number; lead_id?: string; project_id?: number; add_time?: string; update_time?: string; file_name?: string; file_size?: number; active_flag?: boolean; inline_flag?: boolean; remote_location?: string; remote_id?: string; cid?: string; s3_bucket?: string; mail_message_id?: string; mail_template_id?: string; deal_name?: string; person_name?: string; org_name?: string; product_name?: string; lead_name?: string; project_name?: string; url?: string; name?: string; description?: string } }>;
 
   /**
-   * Create a remote file and link it to an item
+   * Creates a new empty file in the remote location (`googledrive`) that will be linked to the item you supply. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/adding-a-remote-file" target="_blank" rel="noopener noreferrer">adding a remote file</a>.
    */
   addFileAndLinkIt: (input: {
     /** The file type */
@@ -565,7 +565,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number; user_id?: number; deal_id?: number; person_id?: number; org_id?: number; product_id?: number; activity_id?: number; lead_id?: string; project_id?: number; add_time?: string; update_time?: string; file_name?: string; file_size?: number; active_flag?: boolean; inline_flag?: boolean; remote_location?: string; remote_id?: string; cid?: string; s3_bucket?: string; mail_message_id?: string; mail_template_id?: string; deal_name?: string; person_name?: string; org_name?: string; product_name?: string; lead_name?: string; project_name?: string; url?: string; name?: string; description?: string } }>;
 
   /**
-   * Link a remote file to an item
+   * Links an existing remote file (`googledrive`) to the item you supply. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/adding-a-remote-file" target="_blank" rel="noopener noreferrer">adding a remote file</a>.
    */
   linkFileToItem: (input: {
     /** The item type */
@@ -579,15 +579,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number; user_id?: number; deal_id?: number; person_id?: number; org_id?: number; product_id?: number; activity_id?: number; lead_id?: string; project_id?: number; add_time?: string; update_time?: string; file_name?: string; file_size?: number; active_flag?: boolean; inline_flag?: boolean; remote_location?: string; remote_id?: string; cid?: string; s3_bucket?: string; mail_message_id?: string; mail_template_id?: string; deal_name?: string; person_name?: string; org_name?: string; product_name?: string; lead_name?: string; project_name?: string; url?: string; name?: string; description?: string } }>;
 
   /**
-   * Delete a file
-   */
-  deleteFile: (input: {
-    /** The ID of the file */
-    id: number;
-  }) => Promise<{ success?: boolean; data?: { id?: number } }>;
-
-  /**
-   * Get one file
+   * Returns data about a specific file.
    */
   getFile: (input: {
     /** The ID of the file */
@@ -595,7 +587,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number; user_id?: number; deal_id?: number; person_id?: number; org_id?: number; product_id?: number; activity_id?: number; lead_id?: string; project_id?: number; add_time?: string; update_time?: string; file_name?: string; file_size?: number; active_flag?: boolean; inline_flag?: boolean; remote_location?: string; remote_id?: string; cid?: string; s3_bucket?: string; mail_message_id?: string; mail_template_id?: string; deal_name?: string; person_name?: string; org_name?: string; product_name?: string; lead_name?: string; project_name?: string; url?: string; name?: string; description?: string } }>;
 
   /**
-   * Update file details
+   * Updates the properties of a file.
    */
   updateFile: (input: {
     /** The visible name of the file */
@@ -607,7 +599,15 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number; user_id?: number; deal_id?: number; person_id?: number; org_id?: number; product_id?: number; activity_id?: number; lead_id?: string; project_id?: number; add_time?: string; update_time?: string; file_name?: string; file_size?: number; active_flag?: boolean; inline_flag?: boolean; remote_location?: string; remote_id?: string; cid?: string; s3_bucket?: string; mail_message_id?: string; mail_template_id?: string; deal_name?: string; person_name?: string; org_name?: string; product_name?: string; lead_name?: string; project_name?: string; url?: string; name?: string; description?: string } }>;
 
   /**
-   * Download one file
+   * Marks a file as deleted. After 30 days, the file will be permanently deleted.
+   */
+  deleteFile: (input: {
+    /** The ID of the file */
+    id: number;
+  }) => Promise<{ success?: boolean; data?: { id?: number } }>;
+
+  /**
+   * Initializes a file download.
    */
   downloadFile: (input: {
     /** The ID of the file */
@@ -615,15 +615,7 @@ export type PipedriveClient = {
   }) => Promise<string>;
 
   /**
-   * Delete multiple filters in bulk
-   */
-  deleteFilters: (input: {
-    /** The comma-separated filter IDs to delete */
-    ids: string;
-  }) => Promise<{ success?: boolean } & { data?: { id?: (number)[] } }>;
-
-  /**
-   * Get all filters
+   * Returns data about all filters.
    */
   getFilters: (input: {
     /** The types of filters to fetch */
@@ -631,7 +623,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ id?: number; name?: string; filter_code?: string | null; is_editable?: boolean; active_flag?: boolean; type?: "deals" | "leads" | "org" | "people" | "products" | "activity" | "projects"; temporary_flag?: boolean | null; user_id?: number; add_time?: string; update_time?: string | null; visible_to?: "1" | "3" | "5" | "7"; last_used_time?: string | null; custom_view_id?: number | null })[] }>;
 
   /**
-   * Add a new filter
+   * Adds a new filter, returns the ID upon success. Note that in the conditions JSON object only one first-level condition group is supported, and it must be glued with 'AND', and only two second level condition groups are supported of which one must be glued with 'AND' and the second with 'OR'. Other combinations do not work (yet) but the syntax supports introducing them in future. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/adding-a-filter" target="_blank" rel="noopener noreferrer">adding a filter</a>.
    */
   addFilter: (input: {
     /** The name of the filter */
@@ -645,20 +637,20 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; name?: string; filter_code?: string | null; is_editable?: boolean; active_flag?: boolean; type?: "deals" | "leads" | "org" | "people" | "products" | "activity" | "projects"; temporary_flag?: boolean | null; user_id?: number; add_time?: string; update_time?: string | null; visible_to?: "1" | "3" | "5" | "7"; last_used_time?: string | null; custom_view_id?: number | null; conditions?: { glue?: "and"; conditions?: ({ glue?: "and" | "or"; conditions?: ({ object?: string; field_id?: string; operator?: string; value?: string | null; extra_value?: string | null; json_value_flag?: boolean; field_code?: string | null })[] })[] } } }>;
 
   /**
-   * Get all filter helpers
+   * Marks multiple filters as deleted.
+   */
+  deleteFilters: (input: {
+    /** The comma-separated filter IDs to delete */
+    ids: string;
+  }) => Promise<{ success?: boolean } & { data?: { id?: (number)[] } }>;
+
+  /**
+   * Returns all supported filter helpers. It helps to know what conditions and helpers are available when you want to <a href="/docs/api/v1/Filters#addFilter">add</a> or <a href="/docs/api/v1/Filters#updateFilter">update</a> filters. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/adding-a-filter" target="_blank" rel="noopener noreferrer">adding a filter</a>.
    */
   getFilterHelpers: () => Promise<{ [key: string]: unknown }>;
 
   /**
-   * Delete a filter
-   */
-  deleteFilter: (input: {
-    /** The ID of the filter */
-    id: number;
-  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
-
-  /**
-   * Get one filter
+   * Returns data about a specific filter. Note that this also returns the condition lines of the filter.
    */
   getFilter: (input: {
     /** The ID of the filter */
@@ -668,7 +660,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; name?: string; filter_code?: string | null; is_editable?: boolean; active_flag?: boolean; type?: "deals" | "leads" | "org" | "people" | "products" | "activity" | "projects"; temporary_flag?: boolean | null; user_id?: number; add_time?: string; update_time?: string | null; visible_to?: "1" | "3" | "5" | "7"; last_used_time?: string | null; custom_view_id?: number | null; conditions?: { glue?: "and"; conditions?: ({ glue?: "and" | "or"; conditions?: ({ object?: string; field_id?: string; operator?: string; value?: string | null; extra_value?: string | null; json_value_flag?: boolean; field_code?: string | null })[] })[] } } }>;
 
   /**
-   * Update filter
+   * Updates an existing filter.
    */
   updateFilter: (input: {
     /** The name of the filter */
@@ -682,7 +674,15 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; name?: string; filter_code?: string | null; is_editable?: boolean; active_flag?: boolean; type?: "deals" | "leads" | "org" | "people" | "products" | "activity" | "projects"; temporary_flag?: boolean | null; user_id?: number; add_time?: string; update_time?: string | null; visible_to?: "1" | "3" | "5" | "7"; last_used_time?: string | null; custom_view_id?: number | null; conditions?: { glue?: "and"; conditions?: ({ glue?: "and" | "or"; conditions?: ({ object?: string; field_id?: string; operator?: string; value?: string | null; extra_value?: string | null; json_value_flag?: boolean; field_code?: string | null })[] })[] } } }>;
 
   /**
-   * Add a new goal
+   * Marks a filter as deleted.
+   */
+  deleteFilter: (input: {
+    /** The ID of the filter */
+    id: number;
+  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
+
+  /**
+   * Adds a new goal. Along with adding a new goal, a report is created to track the progress of your goal.
    */
   addGoal: (input: {
     /** The title of the goal */
@@ -700,7 +700,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { goal?: { id?: string; owner_id?: number; title?: string; type?: { name?: string; params?: { pipeline_id?: (number)[]; activity_type_id?: (number)[] } }; assignee?: { id?: number; type?: string }; interval?: string; duration?: { start?: string; end?: string }; expected_outcome?: { target?: number; tracking_metric?: string }; is_active?: boolean; report_ids?: (string)[] } } }>;
 
   /**
-   * Find goals
+   * Returns data about goals based on criteria. For searching, append `{searchField}={searchValue}` to the URL, where `searchField` can be any one of the lowest-level fields in dot-notation (e.g. `type.params.pipeline_id`; `title`). `searchValue` should be the value you are looking for on that field. Additionally, `is_active=<true|false>` can be provided to search for only active/inactive goals. When providing `period.start`, `period.end` must also be provided and vice versa.
    */
   getGoals: (input: {
     /** The type of the goal. If provided, everyone's goals will be returned. */
@@ -732,7 +732,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { goals?: ({ id?: string; owner_id?: number; title?: string; type?: { name?: string; params?: { pipeline_id?: (number)[]; activity_type_id?: (number)[] } }; assignee?: { id?: number; type?: string }; interval?: string; duration?: { start?: string; end?: string }; expected_outcome?: { target?: number; tracking_metric?: string }; is_active?: boolean; report_ids?: (string)[] })[] } }>;
 
   /**
-   * Update existing goal
+   * Updates an existing goal.
    */
   updateGoal: (input: {
     /** The title of the goal */
@@ -752,7 +752,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { goal?: { id?: string; owner_id?: number; title?: string; type?: { name?: string; params?: { pipeline_id?: (number)[]; activity_type_id?: (number)[] } }; assignee?: { id?: number; type?: string }; interval?: string; duration?: { start?: string; end?: string }; expected_outcome?: { target?: number; tracking_metric?: string }; is_active?: boolean; report_ids?: (string)[] } } }>;
 
   /**
-   * Delete existing goal
+   * Marks a goal as deleted.
    */
   deleteGoal: (input: {
     /** The ID of the goal */
@@ -760,7 +760,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean }>;
 
   /**
-   * Get result of a goal
+   * Gets the progress of a goal for the specified period.
    */
   getGoalResult: (input: {
     /** The ID of the goal that the results are looked for */
@@ -772,7 +772,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { progress?: number; goal?: { id?: string; owner_id?: number; title?: string; type?: { name?: string; params?: { pipeline_id?: (number)[]; activity_type_id?: (number)[] } }; assignee?: { id?: number; type?: string }; interval?: string; duration?: { start?: string; end?: string }; expected_outcome?: { target?: number; tracking_metric?: string }; is_active?: boolean; report_ids?: (string)[] } } }>;
 
   /**
-   * Get all leads
+   * Returns multiple not archived leads. Leads are sorted by the time they were created, from oldest to newest. Pagination can be controlled using `limit` and `start` query parameters. If a lead contains custom fields, the fields' values will be included in the response in the same format as with the `Deals` endpoints. If a custom field's value hasn't been set for the lead, it won't appear in the response. Please note that leads do not have a separate set of custom fields, instead they inherit the custom fields' structure from deals. 
    */
   getLeads: (input: {
     /** For pagination, the limit of entries to be returned. If not provided, 100 items will be returned. */
@@ -794,7 +794,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: string; title?: string; owner_id?: number; creator_id?: number; label_ids?: (string)[]; person_id?: number | null; organization_id?: number | null; source_name?: string; origin?: string; origin_id?: string | null; channel?: number | null; channel_id?: string | null; source_deal_id?: number | null; is_archived?: boolean; was_seen?: boolean; value?: { amount: number; currency: string } | null; expected_close_date?: string | null; next_activity_id?: number | null; add_time?: string; update_time?: string; visible_to?: "1" | "3" | "5" | "7"; cc_email?: string })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Add a lead
+   * Creates a lead. A lead always has to be linked to a person or an organization or both. All leads created through the Pipedrive API will have a lead source and origin set to `API`. Here's the tutorial for <a href="https://pipedrive.readme.io/docs/adding-a-lead" target="_blank" rel="noopener noreferrer">adding a lead</a>. If a lead contains custom fields, the fields' values will be included in the response in the same format as with the `Deals` endpoints. If a custom field's value hasn't been set for the lead, it won't appear in the response. Please note that leads do not have a separate set of custom fields, instead they inherit the custom fields' structure from deals. See an example given in the <a href="https://pipedrive.readme.io/docs/updating-custom-field-value" target="_blank" rel="noopener noreferrer">updating custom fields' values tutorial</a>.
    */
   addLead: (input: {
     /** The name of the lead */
@@ -824,7 +824,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: string; title?: string; owner_id?: number; creator_id?: number; label_ids?: (string)[]; person_id?: number | null; organization_id?: number | null; source_name?: string; origin?: string; origin_id?: string | null; channel?: number | null; channel_id?: string | null; source_deal_id?: number | null; is_archived?: boolean; was_seen?: boolean; value?: { amount: number; currency: string } | null; expected_close_date?: string | null; next_activity_id?: number | null; add_time?: string; update_time?: string; visible_to?: "1" | "3" | "5" | "7"; cc_email?: string } }>;
 
   /**
-   * Get all archived leads
+   * Returns multiple archived leads. Leads are sorted by the time they were created, from oldest to newest. Pagination can be controlled using `limit` and `start` query parameters. If a lead contains custom fields, the fields' values will be included in the response in the same format as with the `Deals` endpoints. If a custom field's value hasn't been set for the lead, it won't appear in the response. Please note that leads do not have a separate set of custom fields, instead they inherit the custom fields' structure from deals. 
    */
   getArchivedLeads: (input: {
     /** For pagination, the limit of entries to be returned. If not provided, 100 items will be returned. */
@@ -844,7 +844,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: string; title?: string; owner_id?: number; creator_id?: number; label_ids?: (string)[]; person_id?: number | null; organization_id?: number | null; source_name?: string; origin?: string; origin_id?: string | null; channel?: number | null; channel_id?: string | null; source_deal_id?: number | null; is_archived?: boolean; was_seen?: boolean; value?: { amount: number; currency: string } | null; expected_close_date?: string | null; next_activity_id?: number | null; add_time?: string; update_time?: string; visible_to?: "1" | "3" | "5" | "7"; cc_email?: string })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Get one lead
+   * Returns details of a specific lead. If a lead contains custom fields, the fields' values will be included in the response in the same format as with the `Deals` endpoints. If a custom field's value hasn't been set for the lead, it won't appear in the response. Please note that leads do not have a separate set of custom fields, instead they inherit the custom fields’ structure from deals.
    */
   getLead: (input: {
     /** The ID of the lead */
@@ -852,7 +852,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: string; title?: string; owner_id?: number; creator_id?: number; label_ids?: (string)[]; person_id?: number | null; organization_id?: number | null; source_name?: string; origin?: string; origin_id?: string | null; channel?: number | null; channel_id?: string | null; source_deal_id?: number | null; is_archived?: boolean; was_seen?: boolean; value?: { amount: number; currency: string } | null; expected_close_date?: string | null; next_activity_id?: number | null; add_time?: string; update_time?: string; visible_to?: "1" | "3" | "5" | "7"; cc_email?: string } }>;
 
   /**
-   * Update a lead
+   * Updates one or more properties of a lead. Only properties included in the request will be updated. Send `null` to unset a property (applicable for example for `value`, `person_id` or `organization_id`). If a lead contains custom fields, the fields' values will be included in the response in the same format as with the `Deals` endpoints. If a custom field's value hasn't been set for the lead, it won't appear in the response. Please note that leads do not have a separate set of custom fields, instead they inherit the custom fields’ structure from deals. See an example given in the <a href="https://pipedrive.readme.io/docs/updating-custom-field-value" target="_blank" rel="noopener noreferrer">updating custom fields’ values tutorial</a>.
    */
   updateLead: (input: {
     /** The name of the lead */
@@ -884,7 +884,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: string; title?: string; owner_id?: number; creator_id?: number; label_ids?: (string)[]; person_id?: number | null; organization_id?: number | null; source_name?: string; origin?: string; origin_id?: string | null; channel?: number | null; channel_id?: string | null; source_deal_id?: number | null; is_archived?: boolean; was_seen?: boolean; value?: { amount: number; currency: string } | null; expected_close_date?: string | null; next_activity_id?: number | null; add_time?: string; update_time?: string; visible_to?: "1" | "3" | "5" | "7"; cc_email?: string } }>;
 
   /**
-   * Delete a lead
+   * Deletes a specific lead.
    */
   deleteLead: (input: {
     /** The ID of the lead */
@@ -892,7 +892,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: string } }>;
 
   /**
-   * List permitted users
+   * Lists the users permitted to access a lead.
    */
   getLeadUsers: (input: {
     /** The ID of the lead */
@@ -900,7 +900,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: (number)[] }>;
 
   /**
-   * Search leads
+   * Searches all leads by title, notes and/or custom fields. This endpoint is a wrapper of <a href="https://developers.pipedrive.com/docs/api/v1/ItemSearch#searchItem">/v1/itemSearch</a> with a narrower OAuth scope. Found leads can be filtered by the person ID and the organization ID.
    */
   searchLeads: (input: {
     /** The search term to look for. Minimum 2 characters (or 1 if using `exact_match`). Please note that the search term has to be URL encoded. */
@@ -922,7 +922,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { items?: ({ result_score?: number; item?: { id?: string; type?: string; title?: string; owner?: { id?: number }; person?: { id?: number; name?: string }; organization?: { id?: number; name?: string }; phones?: (string)[]; emails?: (string)[]; custom_fields?: (string)[]; notes?: (string)[]; value?: number; currency?: string; visible_to?: number; is_archived?: boolean } })[] }; additional_data?: { pagination?: { start?: number; limit?: number; more_items_in_collection?: boolean; next_start?: number } } }>;
 
   /**
-   * Get all lead fields
+   * Returns data about all lead fields.
    */
   getLeadFields: (input: {
     /** Pagination start */
@@ -932,12 +932,12 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & unknown & { data?: ({ id?: number | null; key?: string; name?: string; order_nr?: number; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; add_time?: string; update_time?: string | null; last_updated_by_user_id?: number | null; created_by_user_id?: number | null; active_flag?: boolean; edit_flag?: boolean; index_visible_flag?: boolean; details_visible_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean; options?: ({ [key: string]: unknown })[] | null; options_deleted?: ({ [key: string]: unknown })[]; is_subfield?: boolean; subfields?: ({ [key: string]: unknown })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Get all lead labels
+   * Returns details of all lead labels. This endpoint does not support pagination and all labels are always returned.
    */
   getLeadLabels: () => Promise<{ success?: boolean; data?: ({ id?: string; name?: string; color?: "blue" | "brown" | "dark-gray" | "gray" | "green" | "orange" | "pink" | "purple" | "red" | "yellow"; add_time?: string; update_time?: string })[] }>;
 
   /**
-   * Add a lead label
+   * Creates a lead label.
    */
   addLeadLabel: (input: {
     /** The name of the lead label */
@@ -947,7 +947,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: string; name?: string; color?: "blue" | "brown" | "dark-gray" | "gray" | "green" | "orange" | "pink" | "purple" | "red" | "yellow"; add_time?: string; update_time?: string } }>;
 
   /**
-   * Update a lead label
+   * Updates one or more properties of a lead label. Only properties included in the request will be updated. 
    */
   updateLeadLabel: (input: {
     /** The name of the lead label */
@@ -959,7 +959,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: string; name?: string; color?: "blue" | "brown" | "dark-gray" | "gray" | "green" | "orange" | "pink" | "purple" | "red" | "yellow"; add_time?: string; update_time?: string } }>;
 
   /**
-   * Delete a lead label
+   * Deletes a specific lead label.
    */
   deleteLeadLabel: (input: {
     /** The ID of the lead label */
@@ -967,12 +967,12 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: string } }>;
 
   /**
-   * Get all lead sources
+   * Returns all lead sources. Please note that the list of lead sources is fixed, it cannot be modified. All leads created through the Pipedrive API will have a lead source `API` assigned. 
    */
   getLeadSources: () => Promise<{ success?: boolean; data?: ({ name?: string })[] }>;
 
   /**
-   * Get all teams
+   * Returns data about teams within the company.
    */
   getTeams: (input: {
     /** The field name to sort returned teams by */
@@ -982,7 +982,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ id?: number } & { name?: string; description?: string; manager_id?: number; users?: (number)[] } & { active_flag?: 0 | 1; deleted_flag?: 0 | 1 } & { add_time?: string; created_by_user_id?: number })[] }>;
 
   /**
-   * Add a new team
+   * Adds a new team to the company and returns the created object.
    */
   addTeam: (input: {
     /** The team name */
@@ -996,7 +996,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number } & { name?: string; description?: string; manager_id?: number; users?: (number)[] } & { active_flag?: 0 | 1; deleted_flag?: 0 | 1 } & { add_time?: string; created_by_user_id?: number } }>;
 
   /**
-   * Get a single team
+   * Returns data about a specific team.
    */
   getTeam: (input: {
     /** The ID of the team */
@@ -1006,7 +1006,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number } & { name?: string; description?: string; manager_id?: number; users?: (number)[] } & { active_flag?: 0 | 1; deleted_flag?: 0 | 1 } & { add_time?: string; created_by_user_id?: number } }>;
 
   /**
-   * Update a team
+   * Updates an existing team and returns the updated object.
    */
   updateTeam: (input: {
     /** The team name */
@@ -1026,7 +1026,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number } & { name?: string; description?: string; manager_id?: number; users?: (number)[] } & { active_flag?: 0 | 1; deleted_flag?: 0 | 1 } & { add_time?: string; created_by_user_id?: number } }>;
 
   /**
-   * Get all users in a team
+   * Returns a list of all user IDs within a team.
    */
   getTeamUsers: (input: {
     /** The ID of the team */
@@ -1034,7 +1034,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: (number)[] }>;
 
   /**
-   * Add users to a team
+   * Adds users to an existing team.
    */
   addTeamUser: (input: {
     /** The list of user IDs */
@@ -1044,7 +1044,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: (number)[] }>;
 
   /**
-   * Delete users from a team
+   * Deletes users from an existing team.
    */
   deleteTeamUser: (input: {
     /** The list of user IDs */
@@ -1054,7 +1054,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: (number)[] }>;
 
   /**
-   * Get all teams of a user
+   * Returns data about all teams which have the specified user as a member.
    */
   getUserTeams: (input: {
     /** The ID of the user */
@@ -1066,7 +1066,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ id?: number } & { name?: string; description?: string; manager_id?: number; users?: (number)[] } & { active_flag?: 0 | 1; deleted_flag?: 0 | 1 } & { add_time?: string; created_by_user_id?: number })[] }>;
 
   /**
-   * Get one mail message
+   * Returns data about a specific mail message.
    */
   getMailMessage: (input: {
     /** The ID of the mail message to fetch */
@@ -1076,7 +1076,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; statusCode?: number; statusText?: string; service?: string } & { data?: { id?: number; from?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; to?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; cc?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; bcc?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; body_url?: string; account_id?: string; user_id?: number; mail_thread_id?: number; subject?: string; snippet?: string; mail_tracking_status?: "opened" | "not opened" | null; mail_link_tracking_enabled_flag?: 0 | 1; read_flag?: 0 | 1; draft?: string; draft_flag?: 0 | 1; synced_flag?: 0 | 1; deleted_flag?: 0 | 1; has_body_flag?: 0 | 1; sent_flag?: 0 | 1; sent_from_pipedrive_flag?: 0 | 1; smart_bcc_flag?: 0 | 1; message_time?: string; add_time?: string; update_time?: string; has_attachments_flag?: 0 | 1; has_inline_attachments_flag?: 0 | 1; has_real_attachments_flag?: 0 | 1 } }>;
 
   /**
-   * Get mail threads
+   * Returns mail threads in a specified folder ordered by the most recent message within.
    */
   getMailThreads: (input: {
     /** The type of folder to fetch */
@@ -1088,15 +1088,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ id?: number; account_id?: string; user_id?: number; subject?: string; snippet?: string; read_flag?: 0 | 1; mail_tracking_status?: string | null; has_attachments_flag?: 0 | 1; has_inline_attachments_flag?: 0 | 1; has_real_attachments_flag?: 0 | 1; deleted_flag?: 0 | 1; synced_flag?: 0 | 1; smart_bcc_flag?: 0 | 1; mail_link_tracking_enabled_flag?: 0 | 1 } & { parties?: { to?: ({ id?: number; name?: string; latest_sent?: boolean; email_address?: string; message_time?: number; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number; linked_organization_id?: number | null })[]; from?: ({ id?: number; name?: string; latest_sent?: boolean; email_address?: string; message_time?: number; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number; linked_organization_id?: number | null })[] }; drafts_parties?: ({ [key: string]: unknown })[]; folders?: (string)[]; version?: number; snippet_draft?: string | null; snippet_sent?: string; message_count?: number; has_draft_flag?: 0 | 1; has_sent_flag?: 0 | 1; archived_flag?: 0 | 1; shared_flag?: 0 | 1; external_deleted_flag?: 0 | 1; first_message_to_me_flag?: 0 | 1; last_message_timestamp?: string; first_message_timestamp?: string; last_message_sent_timestamp?: string | null; last_message_received_timestamp?: string; add_time?: string; update_time?: string; deal_id?: number | null; deal_status?: string | null; lead_id?: string | null; all_messages_sent_flag?: 0 | 1 })[] }>;
 
   /**
-   * Delete mail thread
-   */
-  deleteMailThread: (input: {
-    /** The ID of the mail thread */
-    id: number;
-  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
-
-  /**
-   * Get one mail thread
+   * Returns a specific mail thread.
    */
   getMailThread: (input: {
     /** The ID of the mail thread */
@@ -1104,7 +1096,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; account_id?: string; user_id?: number; subject?: string; snippet?: string; read_flag?: 0 | 1; mail_tracking_status?: string | null; has_attachments_flag?: 0 | 1; has_inline_attachments_flag?: 0 | 1; has_real_attachments_flag?: 0 | 1; deleted_flag?: 0 | 1; synced_flag?: 0 | 1; smart_bcc_flag?: 0 | 1; mail_link_tracking_enabled_flag?: 0 | 1 } & { parties?: { to?: ({ id?: number; name?: string; latest_sent?: boolean; email_address?: string; message_time?: number; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number; linked_organization_id?: number | null })[]; from?: ({ id?: number; name?: string; latest_sent?: boolean; email_address?: string; message_time?: number; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number; linked_organization_id?: number | null })[] }; drafts_parties?: ({ [key: string]: unknown })[]; folders?: (string)[]; version?: number; snippet_draft?: string | null; snippet_sent?: string; message_count?: number; has_draft_flag?: 0 | 1; has_sent_flag?: 0 | 1; archived_flag?: 0 | 1; shared_flag?: 0 | 1; external_deleted_flag?: 0 | 1; first_message_to_me_flag?: 0 | 1; last_message_timestamp?: string; first_message_timestamp?: string; last_message_sent_timestamp?: string | null; last_message_received_timestamp?: string; add_time?: string; update_time?: string; deal_id?: number | null; deal_status?: string | null; lead_id?: string | null; all_messages_sent_flag?: 0 | 1 } }>;
 
   /**
-   * Update mail thread details
+   * Updates the properties of a mail thread.
    */
   updateMailThreadDetails: (input: {
     /** The ID of the deal this thread is associated with */
@@ -1122,7 +1114,15 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; account_id?: string; user_id?: number; subject?: string; snippet?: string; read_flag?: 0 | 1; mail_tracking_status?: string | null; has_attachments_flag?: 0 | 1; has_inline_attachments_flag?: 0 | 1; has_real_attachments_flag?: 0 | 1; deleted_flag?: 0 | 1; synced_flag?: 0 | 1; smart_bcc_flag?: 0 | 1; mail_link_tracking_enabled_flag?: 0 | 1 } & { parties?: { to?: ({ id?: number; name?: string; latest_sent?: boolean; email_address?: string; message_time?: number; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number; linked_organization_id?: number | null })[]; from?: ({ id?: number; name?: string; latest_sent?: boolean; email_address?: string; message_time?: number; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number; linked_organization_id?: number | null })[] }; drafts_parties?: ({ [key: string]: unknown })[]; folders?: (string)[]; version?: number; snippet_draft?: string | null; snippet_sent?: string; message_count?: number; has_draft_flag?: 0 | 1; has_sent_flag?: 0 | 1; archived_flag?: 0 | 1; shared_flag?: 0 | 1; external_deleted_flag?: 0 | 1; first_message_to_me_flag?: 0 | 1; last_message_timestamp?: string; first_message_timestamp?: string; last_message_sent_timestamp?: string | null; last_message_received_timestamp?: string; add_time?: string; update_time?: string; deal_id?: number | null; deal_status?: string | null; lead_id?: string | null; all_messages_sent_flag?: 0 | 1 } }>;
 
   /**
-   * Get all mail messages of mail thread
+   * Marks a mail thread as deleted.
+   */
+  deleteMailThread: (input: {
+    /** The ID of the mail thread */
+    id: number;
+  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
+
+  /**
+   * Returns all the mail messages inside a specified mail thread.
    */
   getMailThreadMessages: (input: {
     /** The ID of the mail thread */
@@ -1130,7 +1130,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ id?: number; account_id?: string; user_id?: number; subject?: string; snippet?: string; read_flag?: 0 | 1; mail_tracking_status?: string | null; has_attachments_flag?: 0 | 1; has_inline_attachments_flag?: 0 | 1; has_real_attachments_flag?: 0 | 1; deleted_flag?: 0 | 1; synced_flag?: 0 | 1; smart_bcc_flag?: 0 | 1; mail_link_tracking_enabled_flag?: 0 | 1 } & { from?: ({ id?: number; name?: string; latest_sent?: boolean; email_address?: string; message_time?: number; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number; linked_organization_id?: number | null })[]; to?: ({ id?: number; name?: string; latest_sent?: boolean; email_address?: string; message_time?: number; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number; linked_organization_id?: number | null })[]; cc?: ({ id?: number; name?: string; latest_sent?: boolean; email_address?: string; message_time?: number; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number; linked_organization_id?: number | null })[]; bcc?: ({ id?: number; name?: string; latest_sent?: boolean; email_address?: string; message_time?: number; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number; linked_organization_id?: number | null })[]; body_url?: string; mail_thread_id?: number; draft?: string | null; has_body_flag?: 0 | 1; sent_flag?: 0 | 1; sent_from_pipedrive_flag?: 0 | 1; message_time?: string; add_time?: string; update_time?: string })[] }>;
 
   /**
-   * Link a user with the installed video call integration
+   * A video calling provider must call this endpoint after a user has installed the video calling app so that the new user's information is sent.
    */
   saveUserProviderLink: (input: {
     /** Unique identifier linking a user to the installed integration. Generated by the integration. */
@@ -1144,7 +1144,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { message?: string } }>;
 
   /**
-   * Delete the link between a user and the installed video call integration
+   * A video calling provider must call this endpoint to remove the link between a user and the installed video calling app.
    */
   deleteUserProviderLink: (input: {
     /** Unique identifier linking a user to the installed integration */
@@ -1152,7 +1152,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { message?: string } }>;
 
   /**
-   * Get all notes
+   * Returns all notes.
    */
   getNotes: (input: {
     /** The ID of the user whose notes to fetch. If omitted, notes by all users will be returned. */
@@ -1196,7 +1196,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: number; active_flag?: boolean; add_time?: string; content?: string; deal?: { title?: string }; lead_id?: string; deal_id?: number; last_update_user_id?: number; org_id?: number; organization?: { name?: string }; person?: { name?: string }; person_id?: number; project_id?: number; project?: { title?: string }; task_id?: number; task?: { title?: string }; pinned_to_deal_flag?: boolean; pinned_to_organization_flag?: boolean; pinned_to_person_flag?: boolean; pinned_to_project_flag?: boolean; pinned_to_task_flag?: boolean; update_time?: string; user?: { email?: string; icon_url?: string; is_you?: boolean; name?: string }; user_id?: number })[]; additional_data?: { pagination?: { next_start?: number; start?: number; limit?: number; more_items_in_collection?: boolean } } }>;
 
   /**
-   * Add a note
+   * Adds a new note.
    */
   addNote: (input: {
     /** The content of the note in HTML format. Subject to sanitization on the back-end. */
@@ -1233,15 +1233,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number; active_flag?: boolean; add_time?: string; content?: string; deal?: { title?: string }; lead_id?: string; deal_id?: number; last_update_user_id?: number; org_id?: number; organization?: { name?: string }; person?: { name?: string }; person_id?: number; project_id?: number; project?: { title?: string }; task_id?: number; task?: { title?: string }; pinned_to_deal_flag?: boolean; pinned_to_organization_flag?: boolean; pinned_to_person_flag?: boolean; pinned_to_project_flag?: boolean; pinned_to_task_flag?: boolean; update_time?: string; user?: { email?: string; icon_url?: string; is_you?: boolean; name?: string }; user_id?: number } }>;
 
   /**
-   * Delete a note
-   */
-  deleteNote: (input: {
-    /** The ID of the note */
-    id: number;
-  }) => Promise<{ success?: boolean; data?: boolean }>;
-
-  /**
-   * Get one note
+   * Returns details about a specific note.
    */
   getNote: (input: {
     /** The ID of the note */
@@ -1249,7 +1241,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number; active_flag?: boolean; add_time?: string; content?: string; deal?: { title?: string }; lead_id?: string; deal_id?: number; last_update_user_id?: number; org_id?: number; organization?: { name?: string }; person?: { name?: string }; person_id?: number; project_id?: number; project?: { title?: string }; task_id?: number; task?: { title?: string }; pinned_to_deal_flag?: boolean; pinned_to_organization_flag?: boolean; pinned_to_person_flag?: boolean; pinned_to_project_flag?: boolean; pinned_to_task_flag?: boolean; update_time?: string; user?: { email?: string; icon_url?: string; is_you?: boolean; name?: string }; user_id?: number } }>;
 
   /**
-   * Update a note
+   * Updates a note.
    */
   updateNote: (input: {
     /** The content of the note in HTML format. Subject to sanitization on the back-end. */
@@ -1287,7 +1279,15 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number; active_flag?: boolean; add_time?: string; content?: string; deal?: { title?: string }; lead_id?: string; deal_id?: number; last_update_user_id?: number; org_id?: number; organization?: { name?: string }; person?: { name?: string }; person_id?: number; project_id?: number; project?: { title?: string }; task_id?: number; task?: { title?: string }; pinned_to_deal_flag?: boolean; pinned_to_organization_flag?: boolean; pinned_to_person_flag?: boolean; pinned_to_project_flag?: boolean; pinned_to_task_flag?: boolean; update_time?: string; user?: { email?: string; icon_url?: string; is_you?: boolean; name?: string }; user_id?: number } }>;
 
   /**
-   * Get all comments for a note
+   * Deletes a specific note.
+   */
+  deleteNote: (input: {
+    /** The ID of the note */
+    id: number;
+  }) => Promise<{ success?: boolean; data?: boolean }>;
+
+  /**
+   * Returns all comments associated with a note.
    */
   getNoteComments: (input: {
     /** The ID of the note */
@@ -1299,7 +1299,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ uuid?: string; active_flag?: boolean; add_time?: string; update_time?: string; content?: string; object_id?: string; object_type?: string; user_id?: number; updater_id?: number; company_id?: number })[]; additional_data?: { pagination?: { next_start?: number; start?: number; limit?: number; more_items_in_collection?: boolean } } }>;
 
   /**
-   * Add a comment to a note
+   * Adds a new comment to a note.
    */
   addNoteComment: (input: {
     /** The content of the comment in HTML format. Subject to sanitization on the back-end. */
@@ -1309,7 +1309,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { uuid?: string; active_flag?: boolean; add_time?: string; update_time?: string; content?: string; object_id?: string; object_type?: string; user_id?: number; updater_id?: number; company_id?: number } }>;
 
   /**
-   * Get one comment
+   * Returns the details of a comment.
    */
   getComment: (input: {
     /** The ID of the note */
@@ -1319,7 +1319,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { uuid?: string; active_flag?: boolean; add_time?: string; update_time?: string; content?: string; object_id?: string; object_type?: string; user_id?: number; updater_id?: number; company_id?: number } }>;
 
   /**
-   * Update a comment related to a note
+   * Updates a comment related to a note.
    */
   updateCommentForNote: (input: {
     /** The content of the comment in HTML format. Subject to sanitization on the back-end. */
@@ -1331,7 +1331,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { uuid?: string; active_flag?: boolean; add_time?: string; update_time?: string; content?: string; object_id?: string; object_type?: string; user_id?: number; updater_id?: number; company_id?: number } }>;
 
   /**
-   * Delete a comment related to a note
+   * Deletes a comment.
    */
   deleteComment: (input: {
     /** The ID of the note */
@@ -1341,12 +1341,12 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: boolean }>;
 
   /**
-   * Get all note fields
+   * Returns data about all note fields.
    */
   getNoteFields: () => Promise<{ success?: boolean } & { data?: ({ id?: number; key?: string; name?: string; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; active_flag?: boolean; edit_flag?: boolean; bulk_edit_allowed?: boolean; mandatory_flag?: boolean; options?: ({ id?: number; label?: string })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Requesting authorization
+   * Authorize a user by redirecting them to the Pipedrive OAuth authorization page and request their permissions to act on their behalf. This step is necessary to implement only when you allow app installation outside of the Marketplace.
    */
   authorize: (input: {
     /** The client ID provided to you by the Pipedrive Marketplace when you register your app */
@@ -1358,7 +1358,7 @@ export type PipedriveClient = {
   }) => Promise<undefined>;
 
   /**
-   * Getting the tokens
+   * After the customer has confirmed the app installation, you will need to exchange the `authorization_code` to a pair of access and refresh tokens. Using an access token, you can access the user's data through the API.
    */
   getTokens: (input: {
     /** Since you are trying to exchange an authorization code for a pair of tokens, you must use the value "authorization_code" */
@@ -1367,22 +1367,24 @@ export type PipedriveClient = {
     code?: string;
     /** The callback URL you provided when you registered your app */
     redirect_uri?: string;
-  }, options: { headers: { Authorization: string } }) => Promise<{ access_token?: string; token_type?: string; refresh_token?: string; scope?: string; expires_in?: number; api_domain?: string }>;
+    /** Base 64 encoded string containing the `client_id` and `client_secret` values. The header value should be `Basic <base64(client_id:client_secret)>`. */
+    Authorization?: string;
+  }, options?: { headers: { Authorization: string } }) => Promise<{ access_token?: string; token_type?: string; refresh_token?: string; scope?: string; expires_in?: number; api_domain?: string }>;
 
   /**
-   * Refreshing the tokens
+   * The `access_token` has a lifetime. After a period of time, which was returned to you in `expires_in` JSON property, the `access_token` will be invalid, and you can no longer use it to get data from our API. To refresh the `access_token`, you must use the `refresh_token`.
    */
   refreshTokens: (input: {
-    /** Since you are trying to exchange an authorization code for a pair of tokens, you must use the value "authorization_code" */
+    /** Since you are to refresh your access_token, you must use the value "refresh_token" */
     grant_type?: "authorization_code" | "refresh_token";
-    /** The authorization code that you received after the user confirmed app installation */
-    code?: string;
-    /** The callback URL you provided when you registered your app */
-    redirect_uri?: string;
-  }, options: { headers: { Authorization: string } }) => Promise<{ access_token?: string; token_type?: string; refresh_token?: string; scope?: string; expires_in?: number; api_domain?: string }>;
+    /** The refresh token that you received after you exchanged the authorization code */
+    refresh_token?: string;
+    /** Base 64 encoded string containing the `client_id` and `client_secret` values. The header value should be `Basic <base64(client_id:client_secret)>`. */
+    Authorization?: string;
+  }, options?: { headers: { Authorization: string } }) => Promise<{ access_token?: string; token_type?: string; refresh_token?: string; scope?: string; expires_in?: number; api_domain?: string }>;
 
   /**
-   * List updates about organization field values
+   * Lists updates about field values of an organization.
    */
   getOrganizationChangelog: (input: {
     /** The ID of the organization */
@@ -1394,7 +1396,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ field_key?: string; old_value?: string | null; new_value?: string | null; actor_user_id?: number; time?: string; change_source?: string | null; change_source_user_agent?: string | null; is_bulk_update_flag?: boolean })[]; additional_data?: { next_cursor?: string } }>;
 
   /**
-   * List files attached to an organization
+   * Lists files associated with an organization.
    */
   getOrganizationFiles: (input: {
     /** The ID of the organization */
@@ -1408,7 +1410,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ id?: number; user_id?: number; deal_id?: number; person_id?: number; org_id?: number; product_id?: number; activity_id?: number; lead_id?: string; add_time?: string; update_time?: string; file_name?: string; file_size?: number; active_flag?: boolean; inline_flag?: boolean; remote_location?: string; remote_id?: string; cid?: string; s3_bucket?: string; mail_message_id?: string; mail_template_id?: string; deal_name?: string; person_name?: string; org_name?: string; product_name?: string; lead_name?: string; url?: string; name?: string; description?: string })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * List updates about an organization
+   * Lists updates about an organization.
    */
   getOrganizationUpdates: (input: {
     /** The ID of the organization */
@@ -1424,7 +1426,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ object?: string; timestamp?: string; data?: { [key: string]: unknown } })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean }; related_objects?: { organization?: { ORGANIZATION_ID?: { id?: number } & { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } }; user?: { USER_ID?: { id?: number; name?: string; email?: string; has_pic?: number; pic_hash?: string | null; active_flag?: boolean } & { [key: string]: unknown } } } }>;
 
   /**
-   * List followers of an organization
+   * Lists the followers of an organization.
    */
   getOrganizationFollowers: (input: {
     /** The ID of the organization */
@@ -1432,7 +1434,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ org_id?: number } & { user_id?: number; id?: number; add_time?: string })[]; additional_data?: { pagination?: { start?: number; limit?: number; more_items_in_collection?: boolean; next_start?: number } } }>;
 
   /**
-   * Add a follower to an organization
+   * Adds a follower to an organization.
    */
   addOrganizationFollower: (input: {
     /** The ID of the user */
@@ -1442,7 +1444,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { org_id?: number } & { user_id?: number; id?: number; add_time?: string } }>;
 
   /**
-   * Delete a follower from an organization
+   * Deletes a follower from an organization. You can retrieve the `follower_id` from the <a href="https://developers.pipedrive.com/docs/api/v1/Organizations#getOrganizationFollowers">List followers of an organization</a> endpoint.
    */
   deleteOrganizationFollower: (input: {
     /** The ID of the organization */
@@ -1452,7 +1454,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number } }>;
 
   /**
-   * List mail messages associated with an organization
+   * Lists mail messages associated with an organization.
    */
   getOrganizationMailMessages: (input: {
     /** The ID of the organization */
@@ -1464,7 +1466,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ object?: string; timestamp?: string; data?: { id?: number; from?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; to?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; cc?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; bcc?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; body_url?: string; account_id?: string; user_id?: number; mail_thread_id?: number; subject?: string; snippet?: string; mail_tracking_status?: "opened" | "not opened" | null; mail_link_tracking_enabled_flag?: 0 | 1; read_flag?: 0 | 1; draft?: string; draft_flag?: 0 | 1; synced_flag?: 0 | 1; deleted_flag?: 0 | 1; has_body_flag?: 0 | 1; sent_flag?: 0 | 1; sent_from_pipedrive_flag?: 0 | 1; smart_bcc_flag?: 0 | 1; message_time?: string; add_time?: string; update_time?: string; has_attachments_flag?: 0 | 1; has_inline_attachments_flag?: 0 | 1; has_real_attachments_flag?: 0 | 1 } & { nylas_id?: string; s3_bucket?: string; s3_bucket_path?: string; external_deleted_flag?: boolean; mua_message_id?: string; template_id?: number; timestamp?: string; item_type?: string; company_id?: number } })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Merge two organizations
+   * Merges an organization with another organization. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/merging-two-organizations" target="_blank" rel="noopener noreferrer">merging two organizations</a>.
    */
   mergeOrganizations: (input: {
     /** The ID of the organization that the organization will be merged with */
@@ -1474,7 +1476,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number } }>;
 
   /**
-   * List permitted users
+   * List users permitted to access an organization.
    */
   getOrganizationUsers: (input: {
     /** The ID of the organization */
@@ -1482,7 +1484,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: (number)[] }>;
 
   /**
-   * Get all organization fields
+   * Returns data about all organization fields.
    */
   getOrganizationFields: (input: {
     /** Pagination start */
@@ -1492,7 +1494,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & unknown & { data?: ({ id?: number | null; key?: string; name?: string; order_nr?: number; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; add_time?: string; update_time?: string | null; last_updated_by_user_id?: number | null; created_by_user_id?: number | null; active_flag?: boolean; edit_flag?: boolean; index_visible_flag?: boolean; details_visible_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean; options?: ({ [key: string]: unknown })[] | null; options_deleted?: ({ [key: string]: unknown })[]; is_subfield?: boolean; subfields?: ({ [key: string]: unknown })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Add a new organization field
+   * Adds a new organization field. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/adding-a-new-custom-field" target="_blank" rel="noopener noreferrer">adding a new custom field</a>.
    */
   addOrganizationField: (input: {
     /** The name of the field */
@@ -1506,7 +1508,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number | null; key?: string; name?: string; order_nr?: number; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; add_time?: string; update_time?: string | null; last_updated_by_user_id?: number | null; created_by_user_id?: number | null; active_flag?: boolean; edit_flag?: boolean; index_visible_flag?: boolean; details_visible_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean; options?: ({ [key: string]: unknown })[] | null; options_deleted?: ({ [key: string]: unknown })[]; is_subfield?: boolean; subfields?: ({ [key: string]: unknown })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" } }>;
 
   /**
-   * Delete multiple organization fields in bulk
+   * Marks multiple fields as deleted.
    */
   deleteOrganizationFields: (input: {
     /** The comma-separated field IDs to delete */
@@ -1514,7 +1516,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: (number)[] } }>;
 
   /**
-   * Get one organization field
+   * Returns data about a specific organization field.
    */
   getOrganizationField: (input: {
     /** The ID of the field */
@@ -1522,15 +1524,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number | null; key?: string; name?: string; order_nr?: number; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; add_time?: string; update_time?: string | null; last_updated_by_user_id?: number | null; created_by_user_id?: number | null; active_flag?: boolean; edit_flag?: boolean; index_visible_flag?: boolean; details_visible_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean; options?: ({ [key: string]: unknown })[] | null; options_deleted?: ({ [key: string]: unknown })[]; is_subfield?: boolean; subfields?: ({ [key: string]: unknown })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" } }>;
 
   /**
-   * Delete an organization field
-   */
-  deleteOrganizationField: (input: {
-    /** The ID of the field */
-    id: number;
-  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
-
-  /**
-   * Update an organization field
+   * Updates an organization field. For more information, see the tutorial for <a href=" https://pipedrive.readme.io/docs/updating-custom-field-value " target="_blank" rel="noopener noreferrer">updating custom fields' values</a>.
    */
   updateOrganizationField: (input: {
     /** The name of the field */
@@ -1544,7 +1538,15 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number | null; key?: string; name?: string; order_nr?: number; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; add_time?: string; update_time?: string | null; last_updated_by_user_id?: number | null; created_by_user_id?: number | null; active_flag?: boolean; edit_flag?: boolean; index_visible_flag?: boolean; details_visible_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean; options?: ({ [key: string]: unknown })[] | null; options_deleted?: ({ [key: string]: unknown })[]; is_subfield?: boolean; subfields?: ({ [key: string]: unknown })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" } }>;
 
   /**
-   * Get all relationships for organization
+   * Marks a field as deleted. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/deleting-a-custom-field" target="_blank" rel="noopener noreferrer">deleting a custom field</a>.
+   */
+  deleteOrganizationField: (input: {
+    /** The ID of the field */
+    id: number;
+  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
+
+  /**
+   * Gets all of the relationships for a supplied organization ID.
    */
   getOrganizationRelationships: (input: {
     /** The ID of the organization to get relationships for */
@@ -1552,7 +1554,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ id?: number; type?: string; rel_owner_org_id?: { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } & { value?: number }; rel_linked_org_id?: { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } & { value?: number }; add_time?: string; update_time?: string; active_flag?: string } & { calculated_type?: string; calculated_related_org_id?: number } & { related_organization_name?: string })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean }; related_objects?: { organization?: { ORGANIZATION_ID?: { id?: number } & { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } } } }>;
 
   /**
-   * Create an organization relationship
+   * Creates and returns an organization relationship.
    */
   addOrganizationRelationship: (input: {
     /** The ID of the base organization for the returned calculated values */
@@ -1566,15 +1568,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; type?: string; rel_owner_org_id?: { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } & { value?: number }; rel_linked_org_id?: { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } & { value?: number }; add_time?: string; update_time?: string; active_flag?: string }; related_objects?: { organization?: { ORGANIZATION_ID?: { id?: number } & { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } } } }>;
 
   /**
-   * Delete an organization relationship
-   */
-  deleteOrganizationRelationship: (input: {
-    /** The ID of the organization relationship */
-    id: number;
-  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
-
-  /**
-   * Get one organization relationship
+   * Finds and returns an organization relationship from its ID.
    */
   getOrganizationRelationship: (input: {
     /** The ID of the organization relationship */
@@ -1584,7 +1578,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; type?: string; rel_owner_org_id?: { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } & { value?: number }; rel_linked_org_id?: { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } & { value?: number }; add_time?: string; update_time?: string; active_flag?: string } & { calculated_type?: string; calculated_related_org_id?: number }; related_objects?: { organization?: { ORGANIZATION_ID?: { id?: number } & { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } } } }>;
 
   /**
-   * Update an organization relationship
+   * Updates and returns an organization relationship.
    */
   updateOrganizationRelationship: (input: {
     /** The ID of the base organization for the returned calculated values */
@@ -1600,7 +1594,15 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; type?: string; rel_owner_org_id?: { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } & { value?: number }; rel_linked_org_id?: { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } & { value?: number }; add_time?: string; update_time?: string; active_flag?: string }; related_objects?: { organization?: { ORGANIZATION_ID?: { id?: number } & { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } } } }>;
 
   /**
-   * Get all permission sets
+   * Deletes an organization relationship and returns the deleted ID.
+   */
+  deleteOrganizationRelationship: (input: {
+    /** The ID of the organization relationship */
+    id: number;
+  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
+
+  /**
+   * Returns data about all permission sets.
    */
   getPermissionSets: (input: {
     /** The app to filter the permission sets by */
@@ -1608,7 +1610,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ id?: string; name?: string; description?: string; app?: "sales" | "projects" | "campaigns" | "global" | "account_settings"; type?: "admin" | "manager" | "regular" | "custom"; assignment_count?: number })[] }>;
 
   /**
-   * Get one permission set
+   * Returns data about a specific permission set.
    */
   getPermissionSet: (input: {
     /** The ID of the permission set */
@@ -1616,7 +1618,7 @@ export type PipedriveClient = {
   }) => Promise<{ id?: string; name?: string; description?: string; app?: "sales" | "projects" | "campaigns" | "global" | "account_settings"; type?: "admin" | "manager" | "regular" | "custom"; assignment_count?: number } & { contents?: (string)[] }>;
 
   /**
-   * List permission set assignments
+   * Returns the list of assignments for a permission set.
    */
   getPermissionSetAssignments: (input: {
     /** The ID of the permission set */
@@ -1628,7 +1630,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ user_id?: number; permission_set_id?: string; name?: string })[] }>;
 
   /**
-   * List updates about person field values
+   * Lists updates about field values of a person.
    */
   getPersonChangelog: (input: {
     /** The ID of the person */
@@ -1640,7 +1642,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ field_key?: string; old_value?: string | null; new_value?: string | null; actor_user_id?: number; time?: string; change_source?: string | null; change_source_user_agent?: string | null; is_bulk_update_flag?: boolean })[]; additional_data?: { next_cursor?: string } }>;
 
   /**
-   * List files attached to a person
+   * Lists files associated with a person.
    */
   getPersonFiles: (input: {
     /** The ID of the person */
@@ -1654,7 +1656,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ id?: number; user_id?: number; deal_id?: number; person_id?: number; org_id?: number; product_id?: number; activity_id?: number; lead_id?: string; add_time?: string; update_time?: string; file_name?: string; file_size?: number; active_flag?: boolean; inline_flag?: boolean; remote_location?: string; remote_id?: string; cid?: string; s3_bucket?: string; mail_message_id?: string; mail_template_id?: string; deal_name?: string; person_name?: string; org_name?: string; product_name?: string; lead_name?: string; url?: string; name?: string; description?: string })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * List updates about a person
+   * Lists updates about a person.<br>If a company uses the [Campaigns product](https://pipedrive.readme.io/docs/campaigns-in-pipedrive-api), then this endpoint's response will also include updates for the `marketing_status` field.
    */
   getPersonUpdates: (input: {
     /** The ID of the person */
@@ -1670,7 +1672,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ object?: string; timestamp?: string; data?: { [key: string]: unknown } })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean }; related_objects?: { deal?: { DEAL_ID?: { id?: number; title?: string; status?: string; value?: number; currency?: string; stage_id?: number; pipeline_id?: number } }; organization?: { ORGANIZATION_ID?: { id?: number } & { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } }; user?: { USER_ID?: { id?: number; name?: string; email?: string; has_pic?: number; pic_hash?: string | null; active_flag?: boolean } & { [key: string]: unknown } }; person?: { PERSON_ID?: { active_flag?: boolean } & { id?: number; name?: string; email?: ({ label?: string; value?: string; primary?: boolean })[]; phone?: ({ label?: string; value?: string; primary?: boolean })[]; owner_id?: number } } } }>;
 
   /**
-   * List followers of a person
+   * Lists the followers of a person.
    */
   getPersonFollowers: (input: {
     /** The ID of the person */
@@ -1678,7 +1680,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ user_id?: number; id?: number; deal_id?: number; add_time?: string })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Add a follower to a person
+   * Adds a follower to a person.
    */
   addPersonFollower: (input: {
     /** The ID of the user */
@@ -1688,7 +1690,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { user_id?: number; id?: number; person_id?: number; add_time?: string } }>;
 
   /**
-   * Delete a follower from a person
+   * Deletes a follower from a person.
    */
   deletePersonFollower: (input: {
     /** The ID of the person */
@@ -1698,7 +1700,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
 
   /**
-   * List mail messages associated with a person
+   * Lists mail messages associated with a person.
    */
   getPersonMailMessages: (input: {
     /** The ID of the person */
@@ -1710,7 +1712,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ object?: string; timestamp?: string; data?: { id?: number; from?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; to?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; cc?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; bcc?: ({ id?: number; email_address?: string; name?: string; linked_person_id?: number; linked_person_name?: string; mail_message_party_id?: number })[]; body_url?: string; account_id?: string; user_id?: number; mail_thread_id?: number; subject?: string; snippet?: string; mail_tracking_status?: "opened" | "not opened" | null; mail_link_tracking_enabled_flag?: 0 | 1; read_flag?: 0 | 1; draft?: string; draft_flag?: 0 | 1; synced_flag?: 0 | 1; deleted_flag?: 0 | 1; has_body_flag?: 0 | 1; sent_flag?: 0 | 1; sent_from_pipedrive_flag?: 0 | 1; smart_bcc_flag?: 0 | 1; message_time?: string; add_time?: string; update_time?: string; has_attachments_flag?: 0 | 1; has_inline_attachments_flag?: 0 | 1; has_real_attachments_flag?: 0 | 1 } & { nylas_id?: string; s3_bucket?: string; s3_bucket_path?: string; external_deleted_flag?: boolean; mua_message_id?: string; template_id?: number; timestamp?: string; item_type?: string; company_id?: number } })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Merge two persons
+   * Merges a person with another person. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/merging-two-persons" target="_blank" rel="noopener noreferrer">merging two persons</a>.
    */
   mergePersons: (input: {
     /** The ID of the person that will not be overwritten. This person’s data will be prioritized in case of conflict with the other person. */
@@ -1720,7 +1722,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; company_id?: number; active_flag?: boolean; phone?: ({ value?: string; primary?: boolean; label?: string })[]; email?: ({ value?: string; primary?: boolean; label?: string })[]; first_char?: string; add_time?: string; update_time?: string; visible_to?: string; picture_id?: { id?: number; item_type?: string; item_id?: number; active_flag?: boolean; add_time?: string; update_time?: string; added_by_user_id?: number; pictures?: { "128"?: string; "512"?: string } } | null; label?: number | null; label_ids?: (number)[]; org_name?: string | null; owner_name?: string; cc_email?: string | null } & { owner_id?: number; org_id?: number; merge_what_id?: number } & { name?: string; first_name?: string; last_name?: string | null } & { email_messages_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; files_count?: number; notes_count?: number; followers_count?: number } & { last_incoming_mail_time?: string | null; last_outgoing_mail_time?: string | null } & { open_deals_count?: number; related_open_deals_count?: number; closed_deals_count?: number; related_closed_deals_count?: number; won_deals_count?: number; related_won_deals_count?: number; lost_deals_count?: number; related_lost_deals_count?: number } & { next_activity_date?: string | null; next_activity_time?: string | null; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null } & { participant_open_deals_count?: number; participant_closed_deals_count?: number } }>;
 
   /**
-   * List permitted users
+   * List users permitted to access a person.
    */
   getPersonUsers: (input: {
     /** The ID of the person */
@@ -1728,15 +1730,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: (number)[] }>;
 
   /**
-   * Delete person picture
-   */
-  deletePersonPicture: (input: {
-    /** The ID of the person */
-    id: number;
-  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
-
-  /**
-   * Add person picture
+   * Adds a picture to a person. If a picture is already set, the old picture will be replaced. Added image (or the cropping parameters supplied with the request) should have an equal width and height and should be at least 128 pixels. GIF, JPG and PNG are accepted. All added images will be resized to 128 and 512 pixel wide squares.
    */
   addPersonPicture: (input: {
     /** One image supplied in the multipart/form-data encoding */
@@ -1754,7 +1748,15 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { PICTURE_ID?: { id?: number } & { item_type?: string; item_id?: number; active_flag?: boolean; add_time?: string; update_time?: string; added_by_user_id?: number; pictures?: { "128"?: string; "512"?: string } } } }>;
 
   /**
-   * List products associated with a person
+   * Deletes a person’s picture.
+   */
+  deletePersonPicture: (input: {
+    /** The ID of the person */
+    id: number;
+  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
+
+  /**
+   * Lists products associated with a person.
    */
   getPersonProducts: (input: {
     /** The ID of the person */
@@ -1766,7 +1768,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ DEAL_ID?: { deal?: { id?: number; company_id?: number; creator_user_id?: number; user_id?: number; person_id?: number; org_id?: number; stage_id?: number; title?: string; value?: number; currency?: string; add_time?: string; first_add_time?: string; update_time?: string; stage_change_time?: string; active?: boolean; deleted?: boolean; status?: string; probability?: number | null; next_activity_date?: string; next_activity_time?: string; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null; lost_reason?: string | null; visible_to?: string; close_time?: string | null; pipeline_id?: number; won_time?: string; first_won_time?: string; lost_time?: string; products_count?: number; files_count?: number; notes_count?: number; followers_count?: number; email_messages_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; participants_count?: number; expected_close_date?: string; last_incoming_mail_time?: string; last_outgoing_mail_time?: string; label?: string }; product?: { id?: number; company_id?: number; name?: string; code?: string; description?: string; unit?: string; tax?: number; category?: string; active_flag?: boolean; selectable?: boolean; first_char?: string; visible_to?: "1" | "3" | "5" | "7"; owner_id?: number; files_count?: number; add_time?: string; update_time?: string; deal_id?: number } } })[]; additional_data?: { pagination?: { start?: number; limit?: number; more_items_in_collection?: boolean; next_start?: number } } }>;
 
   /**
-   * Get all person fields
+   * Returns data about all person fields.<br>If a company uses the [Campaigns product](https://pipedrive.readme.io/docs/campaigns-in-pipedrive-api), then this endpoint will also return the `data.marketing_status` field.
    */
   getPersonFields: (input: {
     /** Pagination start */
@@ -1776,7 +1778,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & unknown & { data?: ({ id?: number | null; key?: string; name?: string; order_nr?: number; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; add_time?: string; update_time?: string | null; last_updated_by_user_id?: number | null; created_by_user_id?: number | null; active_flag?: boolean; edit_flag?: boolean; index_visible_flag?: boolean; details_visible_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean; options?: ({ [key: string]: unknown })[] | null; options_deleted?: ({ [key: string]: unknown })[]; is_subfield?: boolean; subfields?: ({ [key: string]: unknown })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Add a new person field
+   * Adds a new person field. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/adding-a-new-custom-field" target="_blank" rel="noopener noreferrer">adding a new custom field</a>.
    */
   addPersonField: (input: {
     /** The name of the field */
@@ -1790,7 +1792,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number | null; key?: string; name?: string; order_nr?: number; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; add_time?: string; update_time?: string | null; last_updated_by_user_id?: number | null; created_by_user_id?: number | null; active_flag?: boolean; edit_flag?: boolean; index_visible_flag?: boolean; details_visible_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean; options?: ({ [key: string]: unknown })[] | null; options_deleted?: ({ [key: string]: unknown })[]; is_subfield?: boolean; subfields?: ({ [key: string]: unknown })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" } }>;
 
   /**
-   * Delete multiple person fields in bulk
+   * Marks multiple fields as deleted.
    */
   deletePersonFields: (input: {
     /** The comma-separated field IDs to delete */
@@ -1798,7 +1800,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: (number)[] } }>;
 
   /**
-   * Get one person field
+   * Returns data about a specific person field.
    */
   getPersonField: (input: {
     /** The ID of the field */
@@ -1806,15 +1808,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number | null; key?: string; name?: string; order_nr?: number; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; add_time?: string; update_time?: string | null; last_updated_by_user_id?: number | null; created_by_user_id?: number | null; active_flag?: boolean; edit_flag?: boolean; index_visible_flag?: boolean; details_visible_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean; options?: ({ [key: string]: unknown })[] | null; options_deleted?: ({ [key: string]: unknown })[]; is_subfield?: boolean; subfields?: ({ [key: string]: unknown })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" } }>;
 
   /**
-   * Delete a person field
-   */
-  deletePersonField: (input: {
-    /** The ID of the field */
-    id: number;
-  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
-
-  /**
-   * Update a person field
+   * Updates a person field. For more information, see the tutorial for <a href=" https://pipedrive.readme.io/docs/updating-custom-field-value " target="_blank" rel="noopener noreferrer">updating custom fields' values</a>.
    */
   updatePersonField: (input: {
     /** The name of the field */
@@ -1828,7 +1822,15 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number | null; key?: string; name?: string; order_nr?: number; field_type?: "address" | "date" | "daterange" | "double" | "enum" | "monetary" | "org" | "people" | "phone" | "set" | "text" | "time" | "timerange" | "user" | "varchar" | "varchar_auto" | "visible_to"; add_time?: string; update_time?: string | null; last_updated_by_user_id?: number | null; created_by_user_id?: number | null; active_flag?: boolean; edit_flag?: boolean; index_visible_flag?: boolean; details_visible_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean; options?: ({ [key: string]: unknown })[] | null; options_deleted?: ({ [key: string]: unknown })[]; is_subfield?: boolean; subfields?: ({ [key: string]: unknown })[] } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" } }>;
 
   /**
-   * Get deals conversion rates in pipeline
+   * Marks a field as deleted. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/deleting-a-custom-field" target="_blank" rel="noopener noreferrer">deleting a custom field</a>.
+   */
+  deletePersonField: (input: {
+    /** The ID of the field */
+    id: number;
+  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
+
+  /**
+   * Returns all stage-to-stage conversion and pipeline-to-close rates for the given time period.
    */
   getPipelineConversionStatistics: (input: {
     /** The ID of the pipeline */
@@ -1842,7 +1844,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { stage_conversions?: ({ from_stage_id?: number; to_stage_id?: number; conversion_rate?: number })[]; won_conversion?: number; lost_conversion?: number } }>;
 
   /**
-   * Get deals in a pipeline
+   * Lists deals in a specific pipeline across all its stages. If no parameters are provided open deals owned by the authorized user will be returned. <br>This endpoint has been deprecated. Please use <a href="https://developers.pipedrive.com/docs/api/v1/Deals#getDeals" target="_blank" rel="noopener noreferrer">GET /api/v2/deals?pipeline_id={id}</a> instead.
    */
   getPipelineDeals: (input: {
     /** The ID of the pipeline */
@@ -1866,7 +1868,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: number; creator_user_id?: number; user_id?: number; person_id?: number; org_id?: number } & { stage_id?: number; title?: string; value?: number; currency?: string; add_time?: string; update_time?: string; stage_change_time?: string; active?: boolean; deleted?: boolean; is_archived?: boolean; status?: string; probability?: number | null; next_activity_date?: string; next_activity_time?: string; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null; lost_reason?: string | null; visible_to?: string; close_time?: string | null; pipeline_id?: number; won_time?: string; first_won_time?: string; lost_time?: string; products_count?: number; files_count?: number; notes_count?: number; followers_count?: number; email_messages_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; participants_count?: number; expected_close_date?: string; last_incoming_mail_time?: string; last_outgoing_mail_time?: string; label?: string; stage_order_nr?: number; person_name?: string; org_name?: string; next_activity_subject?: string; next_activity_type?: string; next_activity_duration?: string; next_activity_note?: string; formatted_value?: string; weighted_value?: number; formatted_weighted_value?: string; weighted_value_currency?: string; rotten_time?: string | null; owner_name?: string; cc_email?: string; org_hidden?: boolean; person_hidden?: boolean; origin?: string; origin_id?: string | null; channel?: number | null; channel_id?: string | null; arr?: number | null; mrr?: number | null; acv?: number | null; arr_currency?: string | null; mrr_currency?: string | null; acv_currency?: string | null })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Get deals movements in pipeline
+   * Returns statistics for deals movements for the given time period.
    */
   getPipelineMovementStatistics: (input: {
     /** The ID of the pipeline */
@@ -1880,7 +1882,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { movements_between_stages?: { count?: number }; new_deals?: { count?: number; deals_ids?: (number)[]; values?: { CURRENCY_ID?: number }; formatted_values?: { CURRENCY_ID?: string } }; deals_left_open?: { count?: number; deals_ids?: (number)[]; values?: { CURRENCY_ID?: number }; formatted_values?: { CURRENCY_ID?: string } }; won_deals?: { count?: number; deals_ids?: (number)[]; values?: { CURRENCY_ID?: number }; formatted_values?: { CURRENCY_ID?: string } }; lost_deals?: { count?: number; deals_ids?: (number)[]; values?: { CURRENCY_ID?: number }; formatted_values?: { CURRENCY_ID?: string } }; average_age_in_days?: { across_all_stages?: number; by_stages?: ({ stage_id?: number; value?: number })[] } } }>;
 
   /**
-   * Get deals where a product is attached to
+   * Returns data about deals that have a product attached to it.
    */
   getProductDeals: (input: {
     /** The ID of the product */
@@ -1894,7 +1896,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ id?: number; creator_user_id?: { id?: number; name?: string; email?: string; has_pic?: boolean; pic_hash?: string | null; active_flag?: boolean; value?: number }; user_id?: { id?: number; name?: string; email?: string; has_pic?: boolean; pic_hash?: string | null; active_flag?: boolean } & { value?: number }; person_id?: { active_flag?: boolean; name?: string; email?: ({ label?: string; value?: string; primary?: boolean })[]; phone?: ({ label?: string; value?: string; primary?: boolean })[]; owner_id?: number } & { value?: number }; org_id?: { name?: string; people_count?: number; owner_id?: number; address?: string; active_flag?: boolean; cc_email?: string } & { value?: number } } & { stage_id?: number; title?: string; value?: number; currency?: string; add_time?: string; update_time?: string; stage_change_time?: string; active?: boolean; deleted?: boolean; is_archived?: boolean; status?: string; probability?: number | null; next_activity_date?: string; next_activity_time?: string; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null; lost_reason?: string | null; visible_to?: string; close_time?: string | null; pipeline_id?: number; won_time?: string; first_won_time?: string; lost_time?: string; products_count?: number; files_count?: number; notes_count?: number; followers_count?: number; email_messages_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; participants_count?: number; expected_close_date?: string; last_incoming_mail_time?: string; last_outgoing_mail_time?: string; label?: string; stage_order_nr?: number; person_name?: string; org_name?: string; next_activity_subject?: string; next_activity_type?: string; next_activity_duration?: string; next_activity_note?: string; formatted_value?: string; weighted_value?: number; formatted_weighted_value?: string; weighted_value_currency?: string; rotten_time?: string | null; owner_name?: string; cc_email?: string; org_hidden?: boolean; person_hidden?: boolean; origin?: string; origin_id?: string | null; channel?: number | null; channel_id?: string | null; arr?: number | null; mrr?: number | null; acv?: number | null; arr_currency?: string | null; mrr_currency?: string | null; acv_currency?: string | null })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean }; related_objects?: { organization?: { ORGANIZATION_ID?: { active_flag?: boolean } & { id?: number } & { name?: string; people_count?: number; owner_id?: number; address?: string | null; cc_email?: string | null } }; person?: { PERSON_ID?: { active_flag?: boolean } & { id?: number; name?: string; email?: ({ label?: string; value?: string; primary?: boolean })[]; phone?: ({ label?: string; value?: string; primary?: boolean })[]; owner_id?: number } }; user?: { USER_ID?: { id?: number; name?: string; email?: string; has_pic?: number; pic_hash?: string | null; active_flag?: boolean } & { [key: string]: unknown } }; stage?: { id?: number; order_nr?: number; name?: string; active_flag?: boolean; deal_probability?: number; pipeline_id?: number; rotten_flag?: boolean; rotten_days?: number; add_time?: string; update_time?: string }; pipeline?: { id?: number; name?: string; url_title?: string; order_nr?: number; active?: boolean; deal_probability?: boolean; add_time?: string; update_time?: string } } }>;
 
   /**
-   * List files attached to a product
+   * Lists files associated with a product.
    */
   getProductFiles: (input: {
     /** The ID of the product */
@@ -1908,7 +1910,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ id?: number; product_id?: number; add_time?: string; update_time?: string; file_name?: string; file_size?: number; active_flag?: boolean; inline_flag?: boolean; remote_location?: string; remote_id?: string; s3_bucket?: string; product_name?: string; url?: string; name?: string; description?: string })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * List followers of a product
+   * Lists the followers of a product.
    */
   getProductFollowers: (input: {
     /** The ID of the product */
@@ -1920,7 +1922,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ user_id?: number; id?: number; product_id?: number; add_time?: string })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Add a follower to a product
+   * Adds a follower to a product.
    */
   addProductFollower: (input: {
     /** The ID of the user */
@@ -1930,7 +1932,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { user_id?: number; id?: number; product_id?: number; add_time?: string } }>;
 
   /**
-   * Delete a follower from a product
+   * Deletes a follower from a product.
    */
   deleteProductFollower: (input: {
     /** The ID of the product */
@@ -1940,7 +1942,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number } }>;
 
   /**
-   * List permitted users
+   * Lists users permitted to access a product.
    */
   getProductUsers: (input: {
     /** The ID of the product */
@@ -1948,15 +1950,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: (number)[] }>;
 
   /**
-   * Delete multiple product fields in bulk
-   */
-  deleteProductFields: (input: {
-    /** The comma-separated field IDs to delete */
-    ids: string;
-  }) => Promise<{ success?: boolean; data?: { id?: (number)[] } }>;
-
-  /**
-   * Get all product fields
+   * Returns data about all product fields.
    */
   getProductFields: (input: {
     /** Pagination start */
@@ -1966,7 +1960,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ name: string; options?: ({ [key: string]: unknown })[]; field_type: "varchar" | "varchar_auto" | "text" | "double" | "monetary" | "date" | "set" | "enum" | "user" | "org" | "people" | "phone" | "time" | "timerange" | "daterange" | "address" } & { id?: number; key?: string; order_nr?: number; add_time?: string; update_time?: string; last_updated_by_user_id?: number; created_by_user_id?: number; active_flag?: boolean; edit_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean } & { field_type?: "boolean" | "double" | "int" | "json" | "date" | "daterange" | "time" | "timerange" | "text" | "varchar" | "varchar_auto" | "varchar_options" | "address" | "enum" | "monetary" | "phone" | "set" | "activity" | "deal" | "lead" | "org" | "people" | "pipeline" | "product" | "project" | "stage" | "user" | "billing_frequency" | "picture" | "price_list" | "projects_board" | "projects_phase" | "status" | "visible_to" })[]; additional_data?: { [key: string]: unknown } }>;
 
   /**
-   * Add a new product field
+   * Adds a new product field. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/adding-a-new-custom-field" target="_blank" rel="noopener noreferrer">adding a new custom field</a>.
    */
   addProductField: (input: {
     /** The name of the field */
@@ -1978,15 +1972,15 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { name: string; options?: ({ [key: string]: unknown })[]; field_type: "varchar" | "varchar_auto" | "text" | "double" | "monetary" | "date" | "set" | "enum" | "user" | "org" | "people" | "phone" | "time" | "timerange" | "daterange" | "address" } & { id?: number; key?: string; order_nr?: number; add_time?: string; update_time?: string; last_updated_by_user_id?: number; created_by_user_id?: number; active_flag?: boolean; edit_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean } }>;
 
   /**
-   * Delete a product field
+   * Marks multiple fields as deleted.
    */
-  deleteProductField: (input: {
-    /** The ID of the product field */
-    id: number;
-  }) => Promise<{ success?: boolean; data?: { id?: number } }>;
+  deleteProductFields: (input: {
+    /** The comma-separated field IDs to delete */
+    ids: string;
+  }) => Promise<{ success?: boolean; data?: { id?: (number)[] } }>;
 
   /**
-   * Get one product field
+   * Returns data about a specific product field.
    */
   getProductField: (input: {
     /** The ID of the product field */
@@ -1994,7 +1988,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { name: string; options?: ({ [key: string]: unknown })[]; field_type: "varchar" | "varchar_auto" | "text" | "double" | "monetary" | "date" | "set" | "enum" | "user" | "org" | "people" | "phone" | "time" | "timerange" | "daterange" | "address" } & { id?: number; key?: string; order_nr?: number; add_time?: string; update_time?: string; last_updated_by_user_id?: number; created_by_user_id?: number; active_flag?: boolean; edit_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean } }>;
 
   /**
-   * Update a product field
+   * Updates a product field. For more information, see the tutorial for <a href=" https://pipedrive.readme.io/docs/updating-custom-field-value " target="_blank" rel="noopener noreferrer">updating custom fields' values</a>.
    */
   updateProductField: (input: {
     /** The name of the field */
@@ -2006,7 +2000,15 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { name: string; options?: ({ [key: string]: unknown })[]; field_type: "varchar" | "varchar_auto" | "text" | "double" | "monetary" | "date" | "set" | "enum" | "user" | "org" | "people" | "phone" | "time" | "timerange" | "daterange" | "address" } & { id?: number; key?: string; order_nr?: number; add_time?: string; update_time?: string; last_updated_by_user_id?: number; created_by_user_id?: number; active_flag?: boolean; edit_flag?: boolean; add_visible_flag?: boolean; important_flag?: boolean; bulk_edit_allowed?: boolean; searchable_flag?: boolean; filtering_allowed?: boolean; sortable_flag?: boolean; mandatory_flag?: boolean } }>;
 
   /**
-   * Get all projects
+   * Marks a product field as deleted. For more information, see the tutorial for <a href="https://pipedrive.readme.io/docs/deleting-a-custom-field" target="_blank" rel="noopener noreferrer">deleting a custom field</a>.
+   */
+  deleteProductField: (input: {
+    /** The ID of the product field */
+    id: number;
+  }) => Promise<{ success?: boolean; data?: { id?: number } }>;
+
+  /**
+   * Returns all projects. This is a cursor-paginated endpoint. For more information, please refer to our documentation on <a href="https://pipedrive.readme.io/docs/core-api-concepts-pagination" target="_blank" rel="noopener noreferrer">pagination</a>.
    */
   getProjects: (input: {
     /** For pagination, the marker (an opaque string value) representing the first item on the next page */
@@ -2024,7 +2026,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: number } & { title?: string } & { board_id?: number; phase_id?: number; description?: string; status?: string; owner_id?: number; start_date?: string; end_date?: string; deal_ids?: (number)[]; org_id?: number; person_id?: number; labels?: (number)[]; health_status?: number | null } & { add_time?: string; update_time?: string; status_change_time?: string; archive_time?: string })[]; additional_data?: { next_cursor?: string } }>;
 
   /**
-   * Add a project
+   * Adds a new project. Note that you can supply additional custom fields along with the request that are not described here. These custom fields are different for each Pipedrive account and can be recognized by long hashes as keys.
    */
   addProject: (input: {
     /** The title of the project */
@@ -2058,7 +2060,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number } & { title?: string } & { board_id?: number; phase_id?: number; description?: string; status?: string; owner_id?: number; start_date?: string; end_date?: string; deal_ids?: (number)[]; org_id?: number; person_id?: number; labels?: (number)[]; health_status?: number | null } & { add_time?: string; update_time?: string; status_change_time?: string; archive_time?: string }; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Get details of a project
+   * Returns the details of a specific project. Also note that custom fields appear as long hashes in the resulting data. These hashes can be mapped against the `key` value of project fields.
    */
   getProject: (input: {
     /** The ID of the project */
@@ -2066,7 +2068,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number } & { title?: string } & { board_id?: number; phase_id?: number; description?: string; status?: string; owner_id?: number; start_date?: string; end_date?: string; deal_ids?: (number)[]; org_id?: number; person_id?: number; labels?: (number)[]; health_status?: number | null } & { add_time?: string; update_time?: string; status_change_time?: string; archive_time?: string }; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Update a project
+   * Updates a project.
    */
   updateProject: (input: {
     /** The title of the project */
@@ -2100,7 +2102,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number } & { title?: string } & { board_id?: number; phase_id?: number; description?: string; status?: string; owner_id?: number; start_date?: string; end_date?: string; deal_ids?: (number)[]; org_id?: number; person_id?: number; labels?: (number)[]; health_status?: number | null } & { add_time?: string; update_time?: string; status_change_time?: string; archive_time?: string }; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Delete a project
+   * Marks a project as deleted.
    */
   deleteProject: (input: {
     /** The ID of the project */
@@ -2108,7 +2110,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { success?: boolean; data?: { id?: number } }; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Archive a project
+   * Archives a project.
    */
   archiveProject: (input: {
     /** The ID of the project */
@@ -2116,7 +2118,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number } & { title?: string } & { board_id?: number; phase_id?: number; description?: string; status?: string; owner_id?: number; start_date?: string; end_date?: string; deal_ids?: (number)[]; org_id?: number; person_id?: number; labels?: (number)[]; health_status?: number | null } & { add_time?: string; update_time?: string; status_change_time?: string; archive_time?: string }; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Returns project plan
+   * Returns information about items in a project plan. Items consists of tasks and activities and are linked to specific project phase and group.
    */
   getProjectPlan: (input: {
     /** The ID of the project */
@@ -2124,7 +2126,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ item_id?: number; item_type?: string; phase_id?: number; group_id?: number })[]; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Update activity in project plan
+   * Updates an activity phase or group in a project.
    */
   putProjectPlanActivity: (input: {
     /** The ID of a phase on a project board */
@@ -2138,7 +2140,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { item_id?: number; item_type?: string; phase_id?: number; group_id?: number }; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Update task in project plan
+   * Updates a task phase or group in a project.
    */
   putProjectPlanTask: (input: {
     /** The ID of a phase on a project board */
@@ -2152,7 +2154,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { item_id?: number; item_type?: string; phase_id?: number; group_id?: number }; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Returns project groups
+   * Returns all active groups under a specific project.
    */
   getProjectGroups: (input: {
     /** The ID of the project */
@@ -2160,7 +2162,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: number; name?: string; order_nr?: number })[]; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Returns project tasks
+   * Returns tasks linked to a specific project.
    */
   getProjectTasks: (input: {
     /** The ID of the project */
@@ -2168,7 +2170,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: number } & { title?: string; project_id?: number } & { description?: string; parent_task_id?: number; assignee_id?: number; assignee_ids?: (number)[]; done?: 0 | 1; due_date?: string } & { creator_id?: number; add_time?: string; update_time?: string; marked_as_done_time?: string })[]; additional_data?: { next_cursor?: string } }>;
 
   /**
-   * Returns project activities
+   * Returns activities linked to a specific project.
    */
   getProjectActivities: (input: {
     /** The ID of the project */
@@ -2176,12 +2178,12 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ due_date?: string; due_time?: string; duration?: string; deal_id?: number; lead_id?: string | null; person_id?: number; project_id?: number | null; org_id?: number; location?: string; public_description?: string } & { id?: number; done?: boolean; subject?: string; type?: string; user_id?: number; busy_flag?: boolean; company_id?: number; conference_meeting_client?: string; conference_meeting_url?: string; conference_meeting_id?: string; add_time?: string; marked_as_done_time?: string; active_flag?: boolean; update_time?: string; update_user_id?: number; source_timezone?: string; location_subpremise?: string; location_street_number?: string; location_route?: string; location_sublocality?: string; location_locality?: string; location_admin_area_level_1?: string; location_admin_area_level_2?: string; location_country?: string; location_postal_code?: string; location_formatted_address?: string })[]; additional_data?: { next_cursor?: string } }>;
 
   /**
-   * Get all project boards
+   * Returns all projects boards that are not deleted.
    */
   getProjectsBoards: () => Promise<{ success?: boolean; data?: ({ id?: number; name?: string; order_nr?: number; add_time?: string; update_time?: string })[]; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Get details of a board
+   * Returns the details of a specific project board.
    */
   getProjectsBoard: (input: {
     /** The ID of the project board */
@@ -2189,7 +2191,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number; name?: string; order_nr?: number; add_time?: string; update_time?: string }; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Get project phases
+   * Returns all active project phases under a specific board.
    */
   getProjectsPhases: (input: {
     /** ID of the board for which phases are requested */
@@ -2197,7 +2199,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: number; name?: string; board_id?: number; order_nr?: number; add_time?: string; update_time?: string })[]; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Get details of a phase
+   * Returns the details of a specific project phase.
    */
   getProjectsPhase: (input: {
     /** The ID of the project phase */
@@ -2205,7 +2207,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number; name?: string; board_id?: number; order_nr?: number; add_time?: string; update_time?: string }; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Get all project templates
+   * Returns all not deleted project templates. This is a cursor-paginated endpoint. For more information, please refer to our documentation on <a href="https://pipedrive.readme.io/docs/core-api-concepts-pagination" target="_blank" rel="noopener noreferrer">pagination</a>.
    */
   getProjectTemplates: (input: {
     /** For pagination, the marker (an opaque string value) representing the first item on the next page */
@@ -2215,7 +2217,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: number; title?: string; description?: string; projects_board_id?: number; owner_id?: number; add_time?: string; update_time?: string })[]; additional_data?: { next_cursor?: string } }>;
 
   /**
-   * Get details of a template
+   * Returns the details of a specific project template.
    */
   getProjectTemplate: (input: {
     /** The ID of the project template */
@@ -2223,7 +2225,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number; title?: string; description?: string; projects_board_id?: number; owner_id?: number; add_time?: string; update_time?: string }; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Get recents
+   * Returns data about all recent changes occurred after the given timestamp.
    */
   getRecents: (input: {
     /** The timestamp in UTC. Format: YYYY-MM-DD HH:MM:SS. */
@@ -2237,7 +2239,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ item?: "activity"; id?: number; data?: { due_date?: string; due_time?: string; duration?: string; deal_id?: number; lead_id?: string | null; person_id?: number; project_id?: number | null; org_id?: number; location?: string; public_description?: string } & { id?: number; note?: string; done?: boolean; subject?: string; type?: string; user_id?: number; participants?: ({ [key: string]: unknown })[] | null; busy_flag?: boolean; attendees?: ({ [key: string]: unknown })[] | null; company_id?: number; reference_type?: string; reference_id?: number; conference_meeting_client?: string; conference_meeting_url?: string; conference_meeting_id?: string; add_time?: string; marked_as_done_time?: string; last_notification_time?: string; last_notification_user_id?: number; notification_language_id?: number; active_flag?: boolean; update_time?: string; update_user_id?: number; gcal_event_id?: string; google_calendar_id?: string; google_calendar_etag?: string; calendar_sync_include_context?: string; source_timezone?: string; rec_rule?: string; rec_rule_extension?: string; rec_master_activity_id?: number; series?: ({ [key: string]: unknown })[]; created_by_user_id?: number; location_subpremise?: string; location_street_number?: string; location_route?: string; location_sublocality?: string; location_locality?: string; location_admin_area_level_1?: string; location_admin_area_level_2?: string; location_country?: string; location_postal_code?: string; location_formatted_address?: string; org_name?: string; person_name?: string; deal_title?: string; owner_name?: string; person_dropbox_bcc?: string; deal_dropbox_bcc?: string; assigned_to_user_id?: number; file?: { [key: string]: unknown } } } | { item?: "activityType"; id?: number; data?: { id?: number; name?: string; icon_key?: "task" | "email" | "meeting" | "deadline" | "call" | "lunch" | "calendar" | "downarrow" | "document" | "smartphone" | "camera" | "scissors" | "cogs" | "bubble" | "uparrow" | "checkbox" | "signpost" | "shuffle" | "addressbook" | "linegraph" | "picture" | "car" | "world" | "search" | "clip" | "sound" | "brush" | "key" | "padlock" | "pricetag" | "suitcase" | "finish" | "plane" | "loop" | "wifi" | "truck" | "cart" | "bulb" | "bell" | "presentation"; color?: string; order_nr?: number; key_string?: string; active_flag?: boolean; is_custom_flag?: boolean; add_time?: string; update_time?: string } } | { item?: "deal"; id?: number; data?: { id?: number; creator_user_id?: number; user_id?: number; person_id?: number; org_id?: number } & { stage_id?: number; title?: string; value?: number; currency?: string; add_time?: string; update_time?: string; stage_change_time?: string; active?: boolean; deleted?: boolean; is_archived?: boolean; status?: string; probability?: number | null; next_activity_date?: string; next_activity_time?: string; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null; lost_reason?: string | null; visible_to?: string; close_time?: string | null; pipeline_id?: number; won_time?: string; first_won_time?: string; lost_time?: string; products_count?: number; files_count?: number; notes_count?: number; followers_count?: number; email_messages_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; participants_count?: number; expected_close_date?: string; last_incoming_mail_time?: string; last_outgoing_mail_time?: string; label?: string; stage_order_nr?: number; person_name?: string; org_name?: string; next_activity_subject?: string; next_activity_type?: string; next_activity_duration?: string; next_activity_note?: string; formatted_value?: string; weighted_value?: number; formatted_weighted_value?: string; weighted_value_currency?: string; rotten_time?: string | null; owner_name?: string; cc_email?: string; org_hidden?: boolean; person_hidden?: boolean; origin?: string; origin_id?: string | null; channel?: number | null; channel_id?: string | null; arr?: number | null; mrr?: number | null; acv?: number | null; arr_currency?: string | null; mrr_currency?: string | null; acv_currency?: string | null } } | { item?: "file"; id?: number; data?: { id?: number; user_id?: number; deal_id?: number; person_id?: number; org_id?: number; product_id?: number; activity_id?: number; lead_id?: string; add_time?: string; update_time?: string; file_name?: string; file_size?: number; active_flag?: boolean; inline_flag?: boolean; remote_location?: string; remote_id?: string; cid?: string; s3_bucket?: string; mail_message_id?: string; mail_template_id?: string; deal_name?: string; person_name?: string; org_name?: string; product_name?: string; lead_name?: string; url?: string; name?: string; description?: string } } | { item?: "filter"; id?: number; data?: { id?: number; name?: string; filter_code?: string | null; is_editable?: boolean; active_flag?: boolean; type?: "deals" | "leads" | "org" | "people" | "products" | "activity" | "projects"; temporary_flag?: boolean | null; user_id?: number; add_time?: string; update_time?: string | null; visible_to?: "1" | "3" | "5" | "7"; last_used_time?: string | null; custom_view_id?: number | null } } | { item?: "note"; id?: number; data?: { id?: number; active_flag?: boolean; add_time?: string; content?: string; deal?: { title?: string }; lead_id?: string; deal_id?: number; last_update_user_id?: number; org_id?: number; organization?: { name?: string }; person?: { name?: string }; person_id?: number; project_id?: number; project?: { title?: string }; task_id?: number; task?: { title?: string }; pinned_to_deal_flag?: boolean; pinned_to_organization_flag?: boolean; pinned_to_person_flag?: boolean; pinned_to_project_flag?: boolean; pinned_to_task_flag?: boolean; update_time?: string; user?: { email?: string; icon_url?: string; is_you?: boolean; name?: string }; user_id?: number } } | { item?: "person"; id?: number; data?: { id?: number; company_id?: number; active_flag?: boolean; phone?: ({ value?: string; primary?: boolean; label?: string })[]; email?: ({ value?: string; primary?: boolean; label?: string })[]; first_char?: string; add_time?: string; update_time?: string; visible_to?: string; picture_id?: { id?: number; item_type?: string; item_id?: number; active_flag?: boolean; add_time?: string; update_time?: string; added_by_user_id?: number; pictures?: { "128"?: string; "512"?: string } } | null; label?: number | null; label_ids?: (number)[]; org_name?: string | null; owner_name?: string; cc_email?: string | null } & { owner_id?: number; org_id?: number; merge_what_id?: number } & { name?: string; first_name?: string; last_name?: string | null } & { email_messages_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; files_count?: number; notes_count?: number; followers_count?: number } & { last_incoming_mail_time?: string | null; last_outgoing_mail_time?: string | null } & { open_deals_count?: number; related_open_deals_count?: number; closed_deals_count?: number; related_closed_deals_count?: number; won_deals_count?: number; related_won_deals_count?: number; lost_deals_count?: number; related_lost_deals_count?: number } & { next_activity_date?: string | null; next_activity_time?: string | null; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null } & { participant_open_deals_count?: number; participant_closed_deals_count?: number } } | { item?: "organization"; id?: number; data?: { id?: number; company_id?: number; owner_id?: { id?: number; name?: string; email?: string; has_pic?: number; pic_hash?: string | null; active_flag?: boolean } & { value?: number }; name?: string; active_flag?: boolean; picture_id?: { value?: number } & { item_type?: string; item_id?: number; active_flag?: boolean; add_time?: string; update_time?: string; added_by_user_id?: number; pictures?: { "128"?: string; "512"?: string } }; country_code?: string | null; first_char?: string; add_time?: string; update_time?: string; visible_to?: string; label?: number; label_ids?: (number)[]; owner_name?: string; cc_email?: string } & { email_messages_count?: number; people_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; files_count?: number; notes_count?: number; followers_count?: number } & { address?: string; address_subpremise?: string; address_street_number?: string; address_route?: string; address_sublocality?: string; address_locality?: string; address_admin_area_level_1?: string; address_admin_area_level_2?: string; address_country?: string; address_postal_code?: string; address_formatted_address?: string } & { open_deals_count?: number; related_open_deals_count?: number; closed_deals_count?: number; related_closed_deals_count?: number; won_deals_count?: number; related_won_deals_count?: number; lost_deals_count?: number; related_lost_deals_count?: number } & { next_activity_date?: string | null; next_activity_time?: string | null; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null } } | { item?: "pipeline"; id?: number; data?: { id?: number; name?: string; url_title?: string; order_nr?: number; active?: boolean; deal_probability?: boolean; add_time?: string; update_time?: string } } | { item?: "product"; id?: number; data?: { id?: number; name?: string; code?: string; description?: string; unit?: string; tax?: number; category?: string; active_flag?: boolean; selectable?: boolean; first_char?: string; visible_to?: number; owner_id?: number; files_count?: number; add_time?: string; update_time?: string; prices?: ({ [key: string]: unknown })[] } } | { item?: "stage"; id?: number; data?: { id?: number; order_nr?: number; name?: string; active_flag?: boolean; deal_probability?: number; pipeline_id?: number; rotten_flag?: boolean; rotten_days?: number; add_time?: string; update_time?: string } } | { item?: "user"; id?: number; data?: { id?: number; name?: string; default_currency?: string; locale?: string; lang?: number; email?: string; phone?: string | null; activated?: boolean; last_login?: string; created?: string; modified?: string | null; has_created_company?: boolean; access?: ({ app?: "global" | "sales" | "campaigns" | "projects" | "account_settings" | "partnership"; admin?: boolean; permission_set_id?: string })[]; active_flag?: boolean; timezone_name?: string; timezone_offset?: string; role_id?: number; icon_url?: string | null; is_you?: boolean; is_deleted?: boolean } })[]; additional_data?: { since_timestamp?: string; last_timestamp_on_page?: string; pagination?: { start?: number; limit?: number; more_items_in_collection?: boolean } } }>;
 
   /**
-   * Get all roles
+   * Returns all the roles within the company.
    */
   getRoles: (input: {
     /** Pagination start */
@@ -2247,7 +2249,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ parent_role_id?: number | null; name?: string } & { id?: number; active_flag?: boolean; assignment_count?: string; sub_role_count?: string } & { level?: number })[]; additional_data?: { pagination?: { start?: number; limit?: number; more_items_in_collection?: boolean } } }>;
 
   /**
-   * Add a role
+   * Adds a new role.
    */
   addRole: (input: {
     /** The name of the role */
@@ -2257,15 +2259,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
 
   /**
-   * Delete a role
-   */
-  deleteRole: (input: {
-    /** The ID of the role */
-    id: number;
-  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
-
-  /**
-   * Get one role
+   * Returns the details of a specific role.
    */
   getRole: (input: {
     /** The ID of the role */
@@ -2273,7 +2267,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { parent_role_id?: number | null; name?: string } & { id?: number; active_flag?: boolean; assignment_count?: string; sub_role_count?: string }; additional_data?: { settings?: { deal_default_visibility?: number; lead_default_visibility?: number; org_default_visibility?: number; person_default_visibility?: number; product_default_visibility?: number; deal_access_level?: number; org_access_level?: number; person_access_level?: number; product_access_level?: number } } }>;
 
   /**
-   * Update role details
+   * Updates the parent role and/or the name of a specific role.
    */
   updateRole: (input: {
     /** The ID of the parent role */
@@ -2285,17 +2279,15 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
 
   /**
-   * Delete a role assignment
+   * Marks a role as deleted.
    */
-  deleteRoleAssignment: (input: {
-    /** The ID of the user */
-    user_id: number;
+  deleteRole: (input: {
     /** The ID of the role */
     id: number;
   }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
 
   /**
-   * List role assignments
+   * Returns all users assigned to a role.
    */
   getRoleAssignments: (input: {
     /** The ID of the role */
@@ -2307,7 +2299,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ parent_role_id?: number | null; name?: string } & { user_id?: number; role_id?: number; active_flag?: boolean; type?: string })[]; additional_data?: { pagination?: { start?: number; limit?: number; more_items_in_collection?: boolean } } }>;
 
   /**
-   * Add role assignment
+   * Assigns a user to a role.
    */
   addRoleAssignment: (input: {
     /** The ID of the user */
@@ -2317,7 +2309,17 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { user_id?: number; role_id?: number } }>;
 
   /**
-   * List role settings
+   * Removes the assigned user from a role and adds to the default role.
+   */
+  deleteRoleAssignment: (input: {
+    /** The ID of the user */
+    user_id: number;
+    /** The ID of the role */
+    id: number;
+  }) => Promise<{ success?: boolean } & { data?: { id?: number } }>;
+
+  /**
+   * Returns the visibility settings of a specific role.
    */
   getRoleSettings: (input: {
     /** The ID of the role */
@@ -2325,7 +2327,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { deal_default_visibility?: number; lead_default_visibility?: number; org_default_visibility?: number; person_default_visibility?: number; product_default_visibility?: number; deal_access_level?: number; org_access_level?: number; person_access_level?: number; product_access_level?: number } }>;
 
   /**
-   * Add or update role setting
+   * Adds or updates the visibility setting for a role.
    */
   addOrUpdateRoleSetting: (input: {
     setting_key: "deal_default_visibility" | "lead_default_visibility" | "org_default_visibility" | "person_default_visibility" | "product_default_visibility";
@@ -2336,7 +2338,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; deal_default_visibility?: 1 | 3 | 5 | 7 } }>;
 
   /**
-   * List pipeline visibility for a role
+   * Returns the list of either visible or hidden pipeline IDs for a specific role. For more information on pipeline visibility, please refer to the <a href="https://support.pipedrive.com/en/article/visibility-groups" target="_blank" rel="noopener noreferrer">Visibility groups article</a>.
    */
   getRolePipelines: (input: {
     /** The ID of the role */
@@ -2346,7 +2348,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { pipeline_ids?: (number)[]; visible?: boolean } }>;
 
   /**
-   * Update pipeline visibility for a role
+   * Updates the specified pipelines to be visible and/or hidden for a specific role. For more information on pipeline visibility, please refer to the <a href="https://support.pipedrive.com/en/article/visibility-groups" target="_blank" rel="noopener noreferrer">Visibility groups article</a>.
    */
   updateRolePipelines: (input: {
     /** The pipeline IDs to make the pipelines visible (add) and/or hidden (remove) for the specified role. It requires the following JSON structure: `{ "add": "[1]", "remove": "[3, 4]" }`. */
@@ -2356,7 +2358,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { pipeline_ids?: (number)[]; visible?: boolean } }>;
 
   /**
-   * Get deals in a stage
+   * Lists deals in a specific stage. If no parameters are provided open deals owned by the authorized user will be returned. <br>This endpoint has been deprecated. Please use <a href="https://developers.pipedrive.com/docs/api/v1/Deals#getDeals" target="_blank" rel="noopener noreferrer">GET /api/v2/deals?stage_id={id}</a> instead.
    */
   getStageDeals: (input: {
     /** The ID of the stage */
@@ -2374,7 +2376,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: number; creator_user_id?: number; user_id?: number; person_id?: number; org_id?: number } & { stage_id?: number; title?: string; value?: number; currency?: string; add_time?: string; update_time?: string; stage_change_time?: string; active?: boolean; deleted?: boolean; is_archived?: boolean; status?: string; probability?: number | null; next_activity_date?: string; next_activity_time?: string; next_activity_id?: number | null; last_activity_id?: number | null; last_activity_date?: string | null; lost_reason?: string | null; visible_to?: string; close_time?: string | null; pipeline_id?: number; won_time?: string; first_won_time?: string; lost_time?: string; products_count?: number; files_count?: number; notes_count?: number; followers_count?: number; email_messages_count?: number; activities_count?: number; done_activities_count?: number; undone_activities_count?: number; participants_count?: number; expected_close_date?: string; last_incoming_mail_time?: string; last_outgoing_mail_time?: string; label?: string; stage_order_nr?: number; person_name?: string; org_name?: string; next_activity_subject?: string; next_activity_type?: string; next_activity_duration?: string; next_activity_note?: string; formatted_value?: string; weighted_value?: number; formatted_weighted_value?: string; weighted_value_currency?: string; rotten_time?: string | null; owner_name?: string; cc_email?: string; org_hidden?: boolean; person_hidden?: boolean; origin?: string; origin_id?: string | null; channel?: number | null; channel_id?: string | null; arr?: number | null; mrr?: number | null; acv?: number | null; arr_currency?: string | null; mrr_currency?: string | null; acv_currency?: string | null })[]; additional_data?: { start?: number; limit?: number; more_items_in_collection?: boolean } }>;
 
   /**
-   * Get all tasks
+   * Returns all tasks. This is a cursor-paginated endpoint. For more information, please refer to our documentation on <a href="https://pipedrive.readme.io/docs/core-api-concepts-pagination" target="_blank" rel="noopener noreferrer">pagination</a>.
    */
   getTasks: (input: {
     /** For pagination, the marker (an opaque string value) representing the first item on the next page */
@@ -2392,7 +2394,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: ({ id?: number } & { title?: string; project_id?: number } & { description?: string; parent_task_id?: number; assignee_id?: number; assignee_ids?: (number)[]; done?: 0 | 1; due_date?: string } & { creator_id?: number; add_time?: string; update_time?: string; marked_as_done_time?: string })[]; additional_data?: { next_cursor?: string } }>;
 
   /**
-   * Add a task
+   * Adds a new task.
    */
   addTask: (input: {
     /** The title of the task */
@@ -2414,7 +2416,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number } & { title?: string; project_id?: number } & { description?: string; parent_task_id?: number; assignee_id?: number; assignee_ids?: (number)[]; done?: 0 | 1; due_date?: string } & { creator_id?: number; add_time?: string; update_time?: string; marked_as_done_time?: string }; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Get details of a task
+   * Returns the details of a specific task.
    */
   getTask: (input: {
     /** The ID of the task */
@@ -2422,7 +2424,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number } & { title?: string; project_id?: number } & { description?: string; parent_task_id?: number; assignee_id?: number; assignee_ids?: (number)[]; done?: 0 | 1; due_date?: string } & { creator_id?: number; add_time?: string; update_time?: string; marked_as_done_time?: string }; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Update a task
+   * Updates a task.
    */
   updateTask: (input: {
     /** The title of the task */
@@ -2446,7 +2448,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { id?: number } & { title?: string; project_id?: number } & { description?: string; parent_task_id?: number; assignee_id?: number; assignee_ids?: (number)[]; done?: 0 | 1; due_date?: string } & { creator_id?: number; add_time?: string; update_time?: string; marked_as_done_time?: string }; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Delete a task
+   * Marks a task as deleted. If the task has subtasks then those will also be deleted.
    */
   deleteTask: (input: {
     /** The ID of the task */
@@ -2454,12 +2456,12 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean; data?: { success?: boolean; data?: { id?: number } }; additional_data?: { [key: string]: unknown } | null }>;
 
   /**
-   * Get all users
+   * Returns data about all users within the company.
    */
   getUsers: () => Promise<{ success?: boolean } & { data?: ({ id?: number; name?: string; default_currency?: string; locale?: string; lang?: number; email?: string; phone?: string | null; activated?: boolean; last_login?: string; created?: string; modified?: string | null; has_created_company?: boolean; access?: ({ app?: "global" | "sales" | "campaigns" | "projects" | "account_settings" | "partnership"; admin?: boolean; permission_set_id?: string })[]; active_flag?: boolean; timezone_name?: string; timezone_offset?: string; role_id?: number; icon_url?: string | null; is_you?: boolean; is_deleted?: boolean })[] }>;
 
   /**
-   * Add a new user
+   * Adds a new user to the company, returns the ID upon success.
    */
   addUser: (input: {
     /** The email of the user */
@@ -2471,7 +2473,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; name?: string; default_currency?: string; locale?: string; lang?: number; email?: string; phone?: string | null; activated?: boolean; last_login?: string; created?: string; modified?: string | null; has_created_company?: boolean; access?: ({ app?: "global" | "sales" | "campaigns" | "projects" | "account_settings" | "partnership"; admin?: boolean; permission_set_id?: string })[]; active_flag?: boolean; timezone_name?: string; timezone_offset?: string; role_id?: number; icon_url?: string | null; is_you?: boolean; is_deleted?: boolean } }>;
 
   /**
-   * Find users by name
+   * Finds users by their name.
    */
   findUsersByName: (input: {
     /** The search term to look for */
@@ -2481,12 +2483,12 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ id?: number; name?: string; default_currency?: string; locale?: string; lang?: number; email?: string; phone?: string | null; activated?: boolean; last_login?: string; created?: string; modified?: string | null; has_created_company?: boolean; access?: ({ app?: "global" | "sales" | "campaigns" | "projects" | "account_settings" | "partnership"; admin?: boolean; permission_set_id?: string })[]; active_flag?: boolean; timezone_name?: string; timezone_offset?: string; role_id?: number; icon_url?: string | null; is_you?: boolean; is_deleted?: boolean })[] }>;
 
   /**
-   * Get current user data
+   * Returns data about an authorized user within the company with bound company data: company ID, company name, and domain. Note that the `locale` property means 'Date/number format' in the Pipedrive account settings, not the chosen language.
    */
   getCurrentUser: () => Promise<{ success?: boolean } & { data?: { id?: number; name?: string; default_currency?: string; locale?: string; lang?: number; email?: string; phone?: string | null; activated?: boolean; last_login?: string; created?: string; modified?: string | null; has_created_company?: boolean; access?: ({ app?: "global" | "sales" | "campaigns" | "projects" | "account_settings" | "partnership"; admin?: boolean; permission_set_id?: string })[]; active_flag?: boolean; timezone_name?: string; timezone_offset?: string; role_id?: number; icon_url?: string | null; is_you?: boolean; is_deleted?: boolean } & { company_id?: number; company_name?: string; company_domain?: string; company_country?: string; company_industry?: string; language?: { language_code?: string; country_code?: string } } }>;
 
   /**
-   * Get one user
+   * Returns data about a specific user within the company.
    */
   getUser: (input: {
     /** The ID of the user */
@@ -2494,7 +2496,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; name?: string; default_currency?: string; locale?: string; lang?: number; email?: string; phone?: string | null; activated?: boolean; last_login?: string; created?: string; modified?: string | null; has_created_company?: boolean; access?: ({ app?: "global" | "sales" | "campaigns" | "projects" | "account_settings" | "partnership"; admin?: boolean; permission_set_id?: string })[]; active_flag?: boolean; timezone_name?: string; timezone_offset?: string; role_id?: number; icon_url?: string | null; is_you?: boolean; is_deleted?: boolean } }>;
 
   /**
-   * Update user details
+   * Updates the properties of a user. Currently, only `active_flag` can be updated.
    */
   updateUser: (input: {
     /** Whether the user is active or not. `false` = Not activated, `true` = Activated */
@@ -2504,7 +2506,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { id?: number; name?: string; default_currency?: string; locale?: string; lang?: number; email?: string; phone?: string | null; activated?: boolean; last_login?: string; created?: string; modified?: string | null; has_created_company?: boolean; access?: ({ app?: "global" | "sales" | "campaigns" | "projects" | "account_settings" | "partnership"; admin?: boolean; permission_set_id?: string })[]; active_flag?: boolean; timezone_name?: string; timezone_offset?: string; role_id?: number; icon_url?: string | null; is_you?: boolean; is_deleted?: boolean } }>;
 
   /**
-   * List followers of a user
+   * Lists the followers of a specific user.
    */
   getUserFollowers: (input: {
     /** The ID of the user */
@@ -2512,7 +2514,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: (number)[] }>;
 
   /**
-   * List user permissions
+   * Lists aggregated permissions over all assigned permission sets for a user.
    */
   getUserPermissions: (input: {
     /** The ID of the user */
@@ -2520,7 +2522,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { can_add_custom_fields?: boolean; can_add_products?: boolean; can_add_prospects_as_leads?: boolean; can_bulk_edit_items?: boolean; can_change_visibility_of_items?: boolean; can_convert_deals_to_leads?: boolean; can_create_own_workflow?: boolean; can_delete_activities?: boolean; can_delete_custom_fields?: boolean; can_delete_deals?: boolean; can_edit_custom_fields?: boolean; can_edit_deals_closed_date?: boolean; can_edit_products?: boolean; can_edit_shared_filters?: boolean; can_export_data_from_lists?: boolean; can_follow_other_users?: boolean; can_merge_deals?: boolean; can_merge_organizations?: boolean; can_merge_people?: boolean; can_modify_labels?: boolean; can_see_company_wide_statistics?: boolean; can_see_deals_list_summary?: boolean; can_see_hidden_items_names?: boolean; can_see_other_users?: boolean; can_see_other_users_statistics?: boolean; can_see_security_dashboard?: boolean; can_share_filters?: boolean; can_share_insights?: boolean; can_use_api?: boolean; can_use_email_tracking?: boolean; can_use_import?: boolean } }>;
 
   /**
-   * List role assignments
+   * Lists role assignments for a user.
    */
   getUserRoleAssignments: (input: {
     /** The ID of the user */
@@ -2532,7 +2534,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: ({ parent_role_id?: number | null; name?: string } & { user_id?: number; role_id?: number; active_flag?: boolean; type?: string })[]; additional_data?: { pagination?: { start?: number; limit?: number; more_items_in_collection?: boolean } } }>;
 
   /**
-   * List user role settings
+   * Lists the settings of user's assigned role.
    */
   getUserRoleSettings: (input: {
     /** The ID of the user */
@@ -2540,22 +2542,22 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { data?: { deal_default_visibility?: number; lead_default_visibility?: number; org_default_visibility?: number; person_default_visibility?: number; product_default_visibility?: number; deal_access_level?: number; org_access_level?: number; person_access_level?: number; product_access_level?: number } }>;
 
   /**
-   * Get all user connections
+   * Returns data about all connections for the authorized user.
    */
   getUserConnections: () => Promise<{ success?: boolean } & { data?: { google?: string } }>;
 
   /**
-   * List settings of an authorized user
+   * Lists the settings of an authorized user. Example response contains a shortened list of settings.
    */
   getUserSettings: () => Promise<{ success?: boolean } & { data?: { marketplace_team?: boolean; list_limit?: number; beta_app?: boolean; prevent_salesphone_callto_override?: boolean; file_upload_destination?: string; callto_link_syntax?: string; autofill_deal_expected_close_date?: boolean; person_duplicate_condition?: string } }>;
 
   /**
-   * Get all Webhooks
+   * Returns data about all the Webhooks of a company.
    */
   getWebhooks: () => Promise<{ success?: boolean } & { status?: string } & { data?: ({ id?: number; company_id?: number; owner_id?: number; user_id?: number; event_action?: string; event_object?: string; subscription_url?: string; version?: string; is_active?: 0 | 1; add_time?: string; remove_time?: string | null; type?: "general" | "application" | "automation"; http_auth_user?: string | null; http_auth_password?: string | null; remove_reason?: string | null; last_delivery_time?: string | null; last_http_status?: number | null; admin_id?: number; name?: string })[] }>;
 
   /**
-   * Create a new Webhook
+   * Creates a new Webhook and returns its details. Note that specifying an event which triggers the Webhook combines 2 parameters - `event_action` and `event_object`. E.g., use `*.*` for getting notifications about all events, `create.deal` for any newly added deals, `delete.persons` for any deleted persons, etc. See <a href="https://pipedrive.readme.io/docs/guide-for-webhooks-v2?ref=api_reference" target="_blank" rel="noopener noreferrer">the guide for Webhooks</a> for more details.
    */
   addWebhook: (input: {
     /** A full, valid, publicly accessible URL which determines where to send the notifications. Please note that you cannot use Pipedrive API endpoints as the `subscription_url` and the chosen URL must not redirect to another link. */
@@ -2577,7 +2579,7 @@ export type PipedriveClient = {
   }) => Promise<{ success?: boolean } & { status?: string } & { data?: { id?: number; company_id?: number; owner_id?: number; user_id?: number; event_action?: string; event_object?: string; subscription_url?: string; version?: string; is_active?: 0 | 1; add_time?: string; remove_time?: string | null; type?: "general" | "application" | "automation"; http_auth_user?: string | null; http_auth_password?: string | null; remove_reason?: string | null; last_delivery_time?: string | null; last_http_status?: number | null; admin_id?: number; name?: string } }>;
 
   /**
-   * Delete existing Webhook
+   * Deletes the specified Webhook.
    */
   deleteWebhook: (input: {
     /** The ID of the Webhook to delete */

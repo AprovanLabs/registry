@@ -2,7 +2,7 @@ import type { ActionsPublicKey, ActionsSecret, ActionsVariable, EmptyObject, Min
 
 export type AgentsOperations = {
   /**
-   * List organization secrets
+   * Lists all secrets available in an organization without revealing their encrypted values.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/agents/secrets#list-organization-secrets
    */
   listOrgSecrets: (input: {
@@ -15,7 +15,7 @@ export type AgentsOperations = {
   }) => Promise<{ total_count: number; secrets: (OrganizationActionsSecret)[] }>;
 
   /**
-   * Get an organization public key
+   * Gets your public key, which you need to encrypt secrets. You need to encrypt a secret before you can create or update secrets.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/agents/secrets#get-an-organization-public-key
    */
   getOrgPublicKey: (input: {
@@ -24,7 +24,7 @@ export type AgentsOperations = {
   }) => Promise<ActionsPublicKey>;
 
   /**
-   * Get an organization secret
+   * Gets a single organization secret without revealing its encrypted value.  The authenticated user must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/secrets#get-an-organization-secret
    */
   getOrgSecret: (input: {
@@ -35,7 +35,7 @@ export type AgentsOperations = {
   }) => Promise<OrganizationActionsSecret>;
 
   /**
-   * Create or update an organization secret
+   * Creates or updates an organization secret with an encrypted value. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)."  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/secrets#create-or-update-an-organization-secret
    */
   createOrUpdateOrgSecret: (input: {
@@ -54,7 +54,7 @@ export type AgentsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Delete an organization secret
+   * Deletes a secret in an organization using the secret name.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/secrets#delete-an-organization-secret
    */
   deleteOrgSecret: (input: {
@@ -65,7 +65,7 @@ export type AgentsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List selected repositories for an organization secret
+   * Lists all repositories that have been selected when the `visibility` for repository access to a secret is set to `selected`.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/agents/secrets#list-selected-repositories-for-an-organization-secret
    */
   listSelectedReposForOrgSecret: (input: {
@@ -80,7 +80,7 @@ export type AgentsOperations = {
   }) => Promise<{ total_count: number; repositories: (MinimalRepository)[] }>;
 
   /**
-   * Set selected repositories for an organization secret
+   * Replaces all repositories for an organization secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/agents/secrets#create-or-update-an-organization-secret).  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/agents/secrets#set-selected-repositories-for-an-organization-secret
    */
   setSelectedReposForOrgSecret: (input: {
@@ -93,7 +93,7 @@ export type AgentsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Add selected repository to an organization secret
+   * Adds a repository to an organization secret when the `visibility` for repository access is set to `selected`. For more information about setting the visibility, see [Create or update an organization secret](https://docs.github.com/rest/agents/secrets#create-or-update-an-organization-secret).  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/secrets#add-selected-repository-to-an-organization-secret
    */
   addSelectedRepoToOrgSecret: (input: {
@@ -105,7 +105,7 @@ export type AgentsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Remove selected repository from an organization secret
+   * Removes a repository from an organization secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/agents/secrets#create-or-update-an-organization-secret).  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/agents/secrets#remove-selected-repository-from-an-organization-secret
    */
   removeSelectedRepoFromOrgSecret: (input: {
@@ -117,7 +117,7 @@ export type AgentsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List organization variables
+   * Lists all agent variables available in an organization. Returned variables include their values.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/agents/variables#list-organization-variables
    */
   listOrgVariables: (input: {
@@ -130,7 +130,7 @@ export type AgentsOperations = {
   }) => Promise<{ total_count: number; variables: (OrganizationActionsVariable)[] }>;
 
   /**
-   * Create an organization variable
+   * Creates an organization agent variable that you can reference in a GitHub Actions workflow.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/variables#create-an-organization-variable
    */
   createOrgVariable: (input: {
@@ -147,7 +147,7 @@ export type AgentsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Get an organization variable
+   * Gets a specific agent variable in an organization.  The authenticated user must have collaborator access to a repository to create, update, or read variables.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/variables#get-an-organization-variable
    */
   getOrgVariable: (input: {
@@ -158,7 +158,7 @@ export type AgentsOperations = {
   }) => Promise<OrganizationActionsVariable>;
 
   /**
-   * Update an organization variable
+   * Updates an organization agent variable that you can reference in a GitHub Actions workflow.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/agents/variables#update-an-organization-variable
    */
   updateOrgVariable: (input: {
@@ -172,10 +172,12 @@ export type AgentsOperations = {
     selected_repository_ids?: (number)[];
     /** The organization name. The name is not case sensitive. */
     org: string;
-  }, options: { params: { name: string } }) => Promise<undefined>;
+    /** The name of the variable. */
+    pathName: string;
+  }, options?: { params: { name: string } }) => Promise<undefined>;
 
   /**
-   * Delete an organization variable
+   * Deletes an organization agent variable using the variable name.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/variables#delete-an-organization-variable
    */
   deleteOrgVariable: (input: {
@@ -186,7 +188,7 @@ export type AgentsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List selected repositories for an organization variable
+   * Lists all repositories that can access an organization agent variable that is available to selected repositories.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/agents/variables#list-selected-repositories-for-an-organization-variable
    */
   listSelectedReposForOrgVariable: (input: {
@@ -201,7 +203,7 @@ export type AgentsOperations = {
   }) => Promise<{ total_count: number; repositories: (MinimalRepository)[] }>;
 
   /**
-   * Set selected repositories for an organization variable
+   * Replaces all repositories for an organization agent variable that is available to selected repositories. Organization variables that are available to selected repositories have their `visibility` field set to `selected`.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/agents/variables#set-selected-repositories-for-an-organization-variable
    */
   setSelectedReposForOrgVariable: (input: {
@@ -214,7 +216,7 @@ export type AgentsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Add selected repository to an organization variable
+   * Adds a repository to an organization agent variable that is available to selected repositories. Organization variables that are available to selected repositories have their `visibility` field set to `selected`.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/variables#add-selected-repository-to-an-organization-variable
    */
   addSelectedRepoToOrgVariable: (input: {
@@ -226,7 +228,7 @@ export type AgentsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Remove selected repository from an organization variable
+   * Removes a repository from an organization agent variable that is available to selected repositories. Organization variables that are available to selected repositories have their `visibility` field set to `selected`.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/agents/variables#remove-selected-repository-from-an-organization-variable
    */
   removeSelectedRepoFromOrgVariable: (input: {
@@ -238,7 +240,7 @@ export type AgentsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List repository organization secrets
+   * Lists all organization secrets shared with a repository without revealing their encrypted values.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/secrets#list-repository-organization-secrets
    */
   listRepoOrganizationSecrets: (input: {
@@ -253,7 +255,7 @@ export type AgentsOperations = {
   }) => Promise<{ total_count: number; secrets: (ActionsSecret)[] }>;
 
   /**
-   * List repository organization variables
+   * Lists all organization variables shared with a repository.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/variables#list-repository-organization-variables
    */
   listRepoOrganizationVariables: (input: {
@@ -268,7 +270,7 @@ export type AgentsOperations = {
   }) => Promise<{ total_count: number; variables: (ActionsVariable)[] }>;
 
   /**
-   * List repository secrets
+   * Lists all secrets available in a repository without revealing their encrypted values.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/secrets#list-repository-secrets
    */
   listRepoSecrets: (input: {
@@ -283,7 +285,7 @@ export type AgentsOperations = {
   }) => Promise<{ total_count: number; secrets: (ActionsSecret)[] }>;
 
   /**
-   * Get a repository public key
+   * Gets your public key, which you need to encrypt secrets. You need to encrypt a secret before you can create or update secrets.  Anyone with read access to the repository can use this endpoint.  If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/secrets#get-a-repository-public-key
    */
   getRepoPublicKey: (input: {
@@ -294,7 +296,7 @@ export type AgentsOperations = {
   }) => Promise<ActionsPublicKey>;
 
   /**
-   * Get a repository secret
+   * Gets a single repository secret without revealing its encrypted value.  The authenticated user must have collaborator access to the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/secrets#get-a-repository-secret
    */
   getRepoSecret: (input: {
@@ -307,7 +309,7 @@ export type AgentsOperations = {
   }) => Promise<ActionsSecret>;
 
   /**
-   * Create or update a repository secret
+   * Creates or updates a repository secret with an encrypted value. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)."  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/secrets#create-or-update-a-repository-secret
    */
   createOrUpdateRepoSecret: (input: {
@@ -324,7 +326,7 @@ export type AgentsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Delete a repository secret
+   * Deletes a secret in a repository using the secret name.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/secrets#delete-a-repository-secret
    */
   deleteRepoSecret: (input: {
@@ -337,7 +339,7 @@ export type AgentsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List repository variables
+   * Lists all repository variables.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/variables#list-repository-variables
    */
   listRepoVariables: (input: {
@@ -352,7 +354,7 @@ export type AgentsOperations = {
   }) => Promise<{ total_count: number; variables: (ActionsVariable)[] }>;
 
   /**
-   * Create a repository variable
+   * Creates a repository variable that you can reference in a GitHub Actions workflow.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/variables#create-a-repository-variable
    */
   createRepoVariable: (input: {
@@ -367,7 +369,7 @@ export type AgentsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Get a repository variable
+   * Gets a specific variable in a repository.  The authenticated user must have collaborator access to the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/variables#get-a-repository-variable
    */
   getRepoVariable: (input: {
@@ -380,7 +382,7 @@ export type AgentsOperations = {
   }) => Promise<ActionsVariable>;
 
   /**
-   * Update a repository variable
+   * Updates a repository variable that you can reference in a GitHub Actions workflow.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/variables#update-a-repository-variable
    */
   updateRepoVariable: (input: {
@@ -392,10 +394,12 @@ export type AgentsOperations = {
     owner: string;
     /** The name of the repository without the `.git` extension. The name is not case sensitive. */
     repo: string;
-  }, options: { params: { name: string } }) => Promise<undefined>;
+    /** The name of the variable. */
+    pathName: string;
+  }, options?: { params: { name: string } }) => Promise<undefined>;
 
   /**
-   * Delete a repository variable
+   * Deletes a repository variable using the variable name.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/agents/variables#delete-a-repository-variable
    */
   deleteRepoVariable: (input: {

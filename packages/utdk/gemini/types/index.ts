@@ -2,7 +2,7 @@ import type { Content, GenerateContentResponse, GenerationConfig, Model } from "
 
 export type GeminiClient = {
   /**
-   * List models
+   * List models available through the Gemini API.
    */
   listModels: (input: {
     pageSize?: number;
@@ -18,7 +18,7 @@ export type GeminiClient = {
   }) => Promise<Model>;
 
   /**
-   * Generate content
+   * Generate a model response given an input conversation.
    */
   generateContent: (input: {
     contents: (Content)[];

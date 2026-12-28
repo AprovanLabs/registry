@@ -2,7 +2,7 @@ import type { OrgPrivateRegistryConfiguration, OrgPrivateRegistryConfigurationWi
 
 export type PrivateRegistriesOperations = {
   /**
-   * List private registries for an organization
+   *  Lists all private registry configurations available at the organization-level without revealing their encrypted values.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/private-registries/organization-configurations#list-private-registries-for-an-organization
    */
   listOrgPrivateRegistries: (input: {
@@ -15,7 +15,7 @@ export type PrivateRegistriesOperations = {
   }) => Promise<{ total_count: number; configurations: (OrgPrivateRegistryConfiguration)[] }>;
 
   /**
-   * Create a private registry for an organization
+   *  Creates a private registry configuration with an encrypted value for an organization. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)." For OIDC-based registries (`oidc_azure`, `oidc_aws`, `oidc_jfrog`, `oidc_cloudsmith`, or `oidc_gcp`), the `encrypted_value` and `key_id` fields should be omitted.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/private-registries/organization-configurations#create-a-private-registry-for-an-organization
    */
   createOrgPrivateRegistry: (input: {
@@ -72,7 +72,7 @@ export type PrivateRegistriesOperations = {
   }) => Promise<OrgPrivateRegistryConfigurationWithSelectedRepositories>;
 
   /**
-   * Get private registries public key for an organization
+   *  Gets the org public key, which is needed to encrypt private registry secrets. You need to encrypt a secret before you can create or update secrets.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/private-registries/organization-configurations#get-private-registries-public-key-for-an-organization
    */
   getOrgPublicKey: (input: {
@@ -81,7 +81,7 @@ export type PrivateRegistriesOperations = {
   }) => Promise<{ key_id: string; key: string }>;
 
   /**
-   * Get a private registry for an organization
+   *  Get the configuration of a single private registry defined for an organization, omitting its encrypted value.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/private-registries/organization-configurations#get-a-private-registry-for-an-organization
    */
   getOrgPrivateRegistry: (input: {
@@ -92,7 +92,7 @@ export type PrivateRegistriesOperations = {
   }) => Promise<OrgPrivateRegistryConfiguration>;
 
   /**
-   * Update a private registry for an organization
+   *  Updates a private registry configuration with an encrypted value for an organization. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)." For OIDC-based registries (`oidc_azure`, `oidc_aws`, `oidc_jfrog`, `oidc_cloudsmith`, or `oidc_gcp`), the `encrypted_value` and `key_id` fields should be omitted.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/private-registries/organization-configurations#update-a-private-registry-for-an-organization
    */
   updateOrgPrivateRegistry: (input: {
@@ -151,7 +151,7 @@ export type PrivateRegistriesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Delete a private registry for an organization
+   *  Delete a private registry configuration at the organization-level.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/private-registries/organization-configurations#delete-a-private-registry-for-an-organization
    */
   deleteOrgPrivateRegistry: (input: {

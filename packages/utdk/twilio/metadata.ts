@@ -1,26 +1,6 @@
 import type { ToolRuntimeMetadataMap } from "../client.js";
 
 export const toolMetadata = {
-  "CreateAccount": {
-    "accessPath": [
-      "createAccount"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "FriendlyName"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "POST",
-    "routeTemplate": "/2010-04-01/Accounts.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Create a new Twilio Subaccount from the account making the request"
-  },
   "ListAccount": {
     "accessPath": [
       "listAccount"
@@ -28,7 +8,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -52,6 +31,26 @@ export const toolMetadata = {
       "PageToken": "The page token. This is provided by the API."
     }
   },
+  "CreateAccount": {
+    "accessPath": [
+      "createAccount"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "FriendlyName"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "POST",
+    "routeTemplate": "/2010-04-01/Accounts.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Create a new Twilio Subaccount from the account making the request"
+  },
   "FetchAccount": {
     "accessPath": [
       "fetchAccount"
@@ -59,7 +58,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -85,7 +83,7 @@ export const toolMetadata = {
       "FriendlyName",
       "Status"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -101,39 +99,6 @@ export const toolMetadata = {
       "Sid": "The Account Sid that uniquely identifies the account to update"
     }
   },
-  "CreateAddress": {
-    "accessPath": [
-      "createAddress"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "CustomerName",
-      "Street",
-      "City",
-      "Region",
-      "PostalCode",
-      "IsoCountry",
-      "FriendlyName",
-      "EmergencyEnabled",
-      "AutoCorrectAddress",
-      "StreetSecondary"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "POST",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Addresses.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will be responsible for the new Address resource."
-    }
-  },
   "ListAddress": {
     "accessPath": [
       "listAddress"
@@ -141,7 +106,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -171,28 +135,37 @@ export const toolMetadata = {
       "PageToken": "The page token. This is provided by the API."
     }
   },
-  "DeleteAddress": {
+  "CreateAddress": {
     "accessPath": [
-      "deleteAddress"
+      "createAddress"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "CustomerName",
+      "Street",
+      "City",
+      "Region",
+      "PostalCode",
+      "IsoCountry",
+      "FriendlyName",
+      "EmergencyEnabled",
+      "AutoCorrectAddress",
+      "StreetSecondary"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Addresses/{Sid}.json",
+    "method": "POST",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Addresses.json",
     "pathConflictKeys": [],
     "pathParameterKeys": [
-      "AccountSid",
-      "Sid"
+      "AccountSid"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that is responsible for the Address resource to delete.",
-      "Sid": "The Twilio-provided string that uniquely identifies the Address resource to delete."
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will be responsible for the new Address resource."
     }
   },
   "FetchAddress": {
@@ -202,7 +175,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -236,7 +208,7 @@ export const toolMetadata = {
       "AutoCorrectAddress",
       "StreetSecondary"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -251,6 +223,60 @@ export const toolMetadata = {
     "parameterDescriptions": {
       "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that is responsible for the Address resource to update.",
       "Sid": "The Twilio-provided string that uniquely identifies the Address resource to update."
+    }
+  },
+  "DeleteAddress": {
+    "accessPath": [
+      "deleteAddress"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Addresses/{Sid}.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid",
+      "Sid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that is responsible for the Address resource to delete.",
+      "Sid": "The Twilio-provided string that uniquely identifies the Address resource to delete."
+    }
+  },
+  "ListApplication": {
+    "accessPath": [
+      "listApplication"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [],
+    "method": "GET",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Applications.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "FriendlyName",
+      "PageSize",
+      "Page",
+      "PageToken"
+    ],
+    "description": "Retrieve a list of applications representing an application within the requesting account",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Application resources to read.",
+      "FriendlyName": "The string that identifies the Application resources to read.",
+      "PageSize": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
+      "Page": "The page index. This value is simply for client state.",
+      "PageToken": "The page token. This is provided by the API."
     }
   },
   "CreateApplication": {
@@ -277,7 +303,7 @@ export const toolMetadata = {
       "FriendlyName",
       "PublicApplicationConnectEnabled"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -293,63 +319,6 @@ export const toolMetadata = {
       "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource."
     }
   },
-  "ListApplication": {
-    "accessPath": [
-      "listApplication"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [],
-    "method": "GET",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Applications.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "FriendlyName",
-      "PageSize",
-      "Page",
-      "PageToken"
-    ],
-    "description": "Retrieve a list of applications representing an application within the requesting account",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Application resources to read.",
-      "FriendlyName": "The string that identifies the Application resources to read.",
-      "PageSize": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
-      "Page": "The page index. This value is simply for client state.",
-      "PageToken": "The page token. This is provided by the API."
-    }
-  },
-  "DeleteApplication": {
-    "accessPath": [
-      "deleteApplication"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Applications/{Sid}.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid",
-      "Sid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete the application by the specified application sid",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Application resources to delete.",
-      "Sid": "The Twilio-provided string that uniquely identifies the Application resource to delete."
-    }
-  },
   "FetchApplication": {
     "accessPath": [
       "fetchApplication"
@@ -357,7 +326,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -399,7 +367,7 @@ export const toolMetadata = {
       "MessageStatusCallback",
       "PublicApplicationConnectEnabled"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -417,6 +385,30 @@ export const toolMetadata = {
       "Sid": "The Twilio-provided string that uniquely identifies the Application resource to update."
     }
   },
+  "DeleteApplication": {
+    "accessPath": [
+      "deleteApplication"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Applications/{Sid}.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid",
+      "Sid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete the application by the specified application sid",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Application resources to delete.",
+      "Sid": "The Twilio-provided string that uniquely identifies the Application resource to delete."
+    }
+  },
   "FetchAuthorizedConnectApp": {
     "accessPath": [
       "fetchAuthorizedConnectApp"
@@ -424,7 +416,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -449,7 +440,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -479,7 +469,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -508,7 +497,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -532,7 +520,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -599,7 +586,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -666,7 +652,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -733,7 +718,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -800,7 +784,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -867,7 +850,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -934,7 +916,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1001,7 +982,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1015,6 +995,55 @@ export const toolMetadata = {
     "description": "Fetch the balance for an Account based on Account Sid. Balance changes may not be reflected immediately. Child accounts do not contain balance information",
     "parameterDescriptions": {
       "AccountSid": "The unique SID identifier of the Account."
+    }
+  },
+  "ListCall": {
+    "accessPath": [
+      "listCall"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [],
+    "method": "GET",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Calls.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "To",
+      "From",
+      "ParentCallSid",
+      "Status",
+      "StartTime",
+      "StartTime<",
+      "StartTime>",
+      "EndTime",
+      "EndTime<",
+      "EndTime>",
+      "PageSize",
+      "Page",
+      "PageToken"
+    ],
+    "description": "Retrieves a collection of calls made to and from your account",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Call resource(s) to read.",
+      "To": "Only show calls made to this phone number, SIP address, Client identifier or SIM SID.",
+      "From": "Only include calls from this phone number, SIP address, Client identifier or SIM SID.",
+      "ParentCallSid": "Only include calls spawned by calls with this SID.",
+      "Status": "The status of the calls to include. Can be: `queued`, `ringing`, `in-progress`, `canceled`, `completed`, `failed`, `busy`, or `no-answer`.",
+      "StartTime": "Only include calls that started on this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that started on this date.",
+      "StartTime<": "Only include calls that started before this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that started before this date.",
+      "StartTime>": "Only include calls that started on or after this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that started on or after this date.",
+      "EndTime": "Only include calls that ended on this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that ended on this date.",
+      "EndTime<": "Only include calls that ended before this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that ended before this date.",
+      "EndTime>": "Only include calls that ended on or after this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that ended on or after this date.",
+      "PageSize": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
+      "Page": "The page index. This value is simply for client state.",
+      "PageToken": "The page token. This is provided by the API."
     }
   },
   "CreateCall": {
@@ -1062,7 +1091,7 @@ export const toolMetadata = {
       "Twiml",
       "ApplicationSid"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1078,81 +1107,6 @@ export const toolMetadata = {
       "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource."
     }
   },
-  "ListCall": {
-    "accessPath": [
-      "listCall"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [],
-    "method": "GET",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Calls.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "To",
-      "From",
-      "ParentCallSid",
-      "Status",
-      "StartTime",
-      "StartTime<",
-      "StartTime>",
-      "EndTime",
-      "EndTime<",
-      "EndTime>",
-      "PageSize",
-      "Page",
-      "PageToken"
-    ],
-    "description": "Retrieves a collection of calls made to and from your account",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Call resource(s) to read.",
-      "To": "Only show calls made to this phone number, SIP address, Client identifier or SIM SID.",
-      "From": "Only include calls from this phone number, SIP address, Client identifier or SIM SID.",
-      "ParentCallSid": "Only include calls spawned by calls with this SID.",
-      "Status": "The status of the calls to include. Can be: `queued`, `ringing`, `in-progress`, `canceled`, `completed`, `failed`, `busy`, or `no-answer`.",
-      "StartTime": "Only include calls that started on this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that started on this date.",
-      "StartTime<": "Only include calls that started before this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that started before this date.",
-      "StartTime>": "Only include calls that started on or after this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that started on or after this date.",
-      "EndTime": "Only include calls that ended on this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that ended on this date.",
-      "EndTime<": "Only include calls that ended before this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that ended before this date.",
-      "EndTime>": "Only include calls that ended on or after this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that ended on or after this date.",
-      "PageSize": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
-      "Page": "The page index. This value is simply for client state.",
-      "PageToken": "The page token. This is provided by the API."
-    }
-  },
-  "DeleteCall": {
-    "accessPath": [
-      "deleteCall"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Calls/{Sid}.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid",
-      "Sid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a Call record from your account. Once the record is deleted, it will no longer appear in the API and Account Portal logs.",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Call resource(s) to delete.",
-      "Sid": "The Twilio-provided Call SID that uniquely identifies the Call resource to delete"
-    }
-  },
   "FetchCall": {
     "accessPath": [
       "fetchCall"
@@ -1160,7 +1114,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1195,7 +1148,7 @@ export const toolMetadata = {
       "Twiml",
       "TimeLimit"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1213,6 +1166,30 @@ export const toolMetadata = {
       "Sid": "The Twilio-provided string that uniquely identifies the Call resource to update"
     }
   },
+  "DeleteCall": {
+    "accessPath": [
+      "deleteCall"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Calls/{Sid}.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid",
+      "Sid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a Call record from your account. Once the record is deleted, it will no longer appear in the API and Account Portal logs.",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Call resource(s) to delete.",
+      "Sid": "The Twilio-provided Call SID that uniquely identifies the Call resource to delete"
+    }
+  },
   "ListCallEvent": {
     "accessPath": [
       "listCallEvent"
@@ -1220,7 +1197,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1252,7 +1228,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1278,7 +1253,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1310,39 +1284,6 @@ export const toolMetadata = {
       "PageToken": "The page token. This is provided by the API."
     }
   },
-  "CreateCallRecording": {
-    "accessPath": [
-      "createCallRecording"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "RecordingStatusCallbackEvent",
-      "RecordingStatusCallback",
-      "RecordingStatusCallbackMethod",
-      "Trim",
-      "RecordingChannels",
-      "RecordingTrack",
-      "RecordingConfigurationId"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "POST",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Recordings.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid",
-      "CallSid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Create a recording for the call",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource.",
-      "CallSid": "The SID of the [Call](https://www.twilio.com/docs/voice/api/call-resource) to associate the resource with."
-    }
-  },
   "ListCallRecording": {
     "accessPath": [
       "listCallRecording"
@@ -1350,7 +1291,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1381,34 +1321,37 @@ export const toolMetadata = {
       "PageToken": "The page token. This is provided by the API."
     }
   },
-  "UpdateCallRecording": {
+  "CreateCallRecording": {
     "accessPath": [
-      "updateCallRecording"
+      "createCallRecording"
     ],
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "properties",
     "bodyPropertyKeys": [
-      "Status",
-      "PauseBehavior"
+      "RecordingStatusCallbackEvent",
+      "RecordingStatusCallback",
+      "RecordingStatusCallbackMethod",
+      "Trim",
+      "RecordingChannels",
+      "RecordingTrack",
+      "RecordingConfigurationId"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Recordings/{Sid}.json",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Recordings.json",
     "pathConflictKeys": [],
     "pathParameterKeys": [
       "AccountSid",
-      "CallSid",
-      "Sid"
+      "CallSid"
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Changes the status of the recording to paused, stopped, or in-progress. Note: Pass `Twilio.CURRENT` instead of recording sid to reference current active recording.",
+    "description": "Create a recording for the call",
     "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Recording resource to update.",
-      "CallSid": "The [Call](https://www.twilio.com/docs/voice/api/call-resource) SID of the resource to update.",
-      "Sid": "The Twilio-provided string that uniquely identifies the Recording resource to update."
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource.",
+      "CallSid": "The SID of the [Call](https://www.twilio.com/docs/voice/api/call-resource) to associate the resource with."
     }
   },
   "FetchCallRecording": {
@@ -1418,7 +1361,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1438,6 +1380,36 @@ export const toolMetadata = {
       "Sid": "The Twilio-provided string that uniquely identifies the Recording resource to fetch."
     }
   },
+  "UpdateCallRecording": {
+    "accessPath": [
+      "updateCallRecording"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "Status",
+      "PauseBehavior"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "POST",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Recordings/{Sid}.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid",
+      "CallSid",
+      "Sid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Changes the status of the recording to paused, stopped, or in-progress. Note: Pass `Twilio.CURRENT` instead of recording sid to reference current active recording.",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Recording resource to update.",
+      "CallSid": "The [Call](https://www.twilio.com/docs/voice/api/call-resource) SID of the resource to update.",
+      "Sid": "The Twilio-provided string that uniquely identifies the Recording resource to update."
+    }
+  },
   "DeleteCallRecording": {
     "accessPath": [
       "deleteCallRecording"
@@ -1445,7 +1417,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1472,7 +1443,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1501,7 +1471,7 @@ export const toolMetadata = {
       "AnnounceUrl",
       "AnnounceMethod"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1525,7 +1495,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1571,7 +1540,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1602,36 +1570,6 @@ export const toolMetadata = {
       "PageToken": "The page token. This is provided by the API."
     }
   },
-  "UpdateConferenceRecording": {
-    "accessPath": [
-      "updateConferenceRecording"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "Status",
-      "PauseBehavior"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "POST",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Recordings/{Sid}.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid",
-      "ConferenceSid",
-      "Sid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Changes the status of the recording to paused, stopped, or in-progress. Note: To use `Twilio.CURRENT`, pass it as recording sid.",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Conference Recording resource to update.",
-      "ConferenceSid": "The Conference SID that identifies the conference associated with the recording to update.",
-      "Sid": "The Twilio-provided string that uniquely identifies the Conference Recording resource to update. Use `Twilio.CURRENT` to reference the current active recording."
-    }
-  },
   "FetchConferenceRecording": {
     "accessPath": [
       "fetchConferenceRecording"
@@ -1639,7 +1577,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1659,6 +1596,36 @@ export const toolMetadata = {
       "Sid": "The Twilio-provided string that uniquely identifies the Conference Recording resource to fetch."
     }
   },
+  "UpdateConferenceRecording": {
+    "accessPath": [
+      "updateConferenceRecording"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "Status",
+      "PauseBehavior"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "POST",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Recordings/{Sid}.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid",
+      "ConferenceSid",
+      "Sid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Changes the status of the recording to paused, stopped, or in-progress. Note: To use `Twilio.CURRENT`, pass it as recording sid.",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Conference Recording resource to update.",
+      "ConferenceSid": "The Conference SID that identifies the conference associated with the recording to update.",
+      "Sid": "The Twilio-provided string that uniquely identifies the Conference Recording resource to update. Use `Twilio.CURRENT` to reference the current active recording."
+    }
+  },
   "DeleteConferenceRecording": {
     "accessPath": [
       "deleteConferenceRecording"
@@ -1666,7 +1633,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1693,7 +1659,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1727,7 +1692,7 @@ export const toolMetadata = {
       "HomepageUrl",
       "Permissions"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1752,7 +1717,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1777,7 +1741,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1807,7 +1770,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1829,6 +1791,30 @@ export const toolMetadata = {
       "PageSize": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
       "Page": "The page index. This value is simply for client state.",
       "PageToken": "The page token. This is provided by the API."
+    }
+  },
+  "FetchIncomingPhoneNumber": {
+    "accessPath": [
+      "fetchIncomingPhoneNumber"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [],
+    "method": "GET",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers/{Sid}.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid",
+      "Sid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Fetch an incoming-phone-number belonging to the account used to make the request.",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the IncomingPhoneNumber resource to fetch.",
+      "Sid": "The Twilio-provided string that uniquely identifies the IncomingPhoneNumber resource to fetch."
     }
   },
   "UpdateIncomingPhoneNumber": {
@@ -1862,7 +1848,7 @@ export const toolMetadata = {
       "AddressSid",
       "BundleSid"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1876,35 +1862,13 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "argumentNames": {
+      "path:AccountSid": "pathAccountSid"
+    },
     "description": "Update an incoming-phone-number instance.",
     "parameterDescriptions": {
       "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the IncomingPhoneNumber resource to update.  For more information, see [Exchanging Numbers Between Subaccounts](https://www.twilio.com/docs/iam/api/subaccounts#exchanging-numbers).",
       "Sid": "The Twilio-provided string that uniquely identifies the IncomingPhoneNumber resource to update."
-    }
-  },
-  "FetchIncomingPhoneNumber": {
-    "accessPath": [
-      "fetchIncomingPhoneNumber"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [],
-    "method": "GET",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers/{Sid}.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid",
-      "Sid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Fetch an incoming-phone-number belonging to the account used to make the request.",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the IncomingPhoneNumber resource to fetch.",
-      "Sid": "The Twilio-provided string that uniquely identifies the IncomingPhoneNumber resource to fetch."
     }
   },
   "DeleteIncomingPhoneNumber": {
@@ -1914,7 +1878,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1939,7 +1902,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2002,7 +1964,7 @@ export const toolMetadata = {
       "PhoneNumber",
       "AreaCode"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2025,7 +1987,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2052,7 +2013,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -2079,7 +2039,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2113,7 +2072,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "InstalledAddOnSid"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2138,7 +2097,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2167,7 +2125,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2201,7 +2158,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2262,7 +2218,7 @@ export const toolMetadata = {
       "VoiceReceiveMode",
       "BundleSid"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2284,7 +2240,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2345,7 +2300,7 @@ export const toolMetadata = {
       "VoiceReceiveMode",
       "BundleSid"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2367,7 +2322,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2428,7 +2382,7 @@ export const toolMetadata = {
       "VoiceReceiveMode",
       "BundleSid"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2450,7 +2404,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2476,7 +2429,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "FriendlyName"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2500,7 +2453,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -2524,7 +2476,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2555,7 +2506,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "FriendlyName"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2570,33 +2521,6 @@ export const toolMetadata = {
       "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will be responsible for the new Key resource."
     }
   },
-  "DeleteMedia": {
-    "accessPath": [
-      "deleteMedia"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Messages/{MessageSid}/Media/{Sid}.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid",
-      "MessageSid",
-      "Sid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete the Media resource.",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that is associated with the Media resource.",
-      "MessageSid": "The SID of the Message resource that is associated with the Media resource.",
-      "Sid": "The unique identifier of the to-be-deleted Media resource."
-    }
-  },
   "FetchMedia": {
     "accessPath": [
       "fetchMedia"
@@ -2604,7 +2528,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2624,6 +2547,32 @@ export const toolMetadata = {
       "Sid": "The Twilio-provided string that uniquely identifies the Media resource to fetch."
     }
   },
+  "DeleteMedia": {
+    "accessPath": [
+      "deleteMedia"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Messages/{MessageSid}/Media/{Sid}.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid",
+      "MessageSid",
+      "Sid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete the Media resource.",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that is associated with the Media resource.",
+      "MessageSid": "The SID of the Message resource that is associated with the Media resource.",
+      "Sid": "The unique identifier of the to-be-deleted Media resource."
+    }
+  },
   "ListMedia": {
     "accessPath": [
       "listMedia"
@@ -2631,7 +2580,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2669,7 +2617,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2699,7 +2646,7 @@ export const toolMetadata = {
       "Url",
       "Method"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2726,7 +2673,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2746,6 +2692,45 @@ export const toolMetadata = {
     "parameterDescriptions": {
       "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Member resource(s) to read.",
       "QueueSid": "The SID of the Queue in which to find the members",
+      "PageSize": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
+      "Page": "The page index. This value is simply for client state.",
+      "PageToken": "The page token. This is provided by the API."
+    }
+  },
+  "ListMessage": {
+    "accessPath": [
+      "listMessage"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [],
+    "method": "GET",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Messages.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "To",
+      "From",
+      "DateSent",
+      "DateSent<",
+      "DateSent>",
+      "PageSize",
+      "Page",
+      "PageToken"
+    ],
+    "description": "Retrieve a list of Message resources associated with a Twilio Account",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) associated with the Message resources.",
+      "To": "Filter by recipient. For example: Set this parameter to `+15558881111` to retrieve a list of Message resources sent to `+15558881111`.",
+      "From": "Filter by sender. For example: Set this parameter to `+15552229999` to retrieve a list of Message resources sent by `+15552229999`.",
+      "DateSent": "Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date).",
+      "DateSent<": "Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date).",
+      "DateSent>": "Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date).",
       "PageSize": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
       "Page": "The page index. This value is simply for client state.",
       "PageToken": "The page token. This is provided by the API."
@@ -2784,7 +2769,7 @@ export const toolMetadata = {
       "MediaUrl",
       "ContentSid"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2800,71 +2785,6 @@ export const toolMetadata = {
       "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) creating the Message resource."
     }
   },
-  "ListMessage": {
-    "accessPath": [
-      "listMessage"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [],
-    "method": "GET",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Messages.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "To",
-      "From",
-      "DateSent",
-      "DateSent<",
-      "DateSent>",
-      "PageSize",
-      "Page",
-      "PageToken"
-    ],
-    "description": "Retrieve a list of Message resources associated with a Twilio Account",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) associated with the Message resources.",
-      "To": "Filter by recipient. For example: Set this parameter to `+15558881111` to retrieve a list of Message resources sent to `+15558881111`.",
-      "From": "Filter by sender. For example: Set this parameter to `+15552229999` to retrieve a list of Message resources sent by `+15552229999`.",
-      "DateSent": "Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date).",
-      "DateSent<": "Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date).",
-      "DateSent>": "Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date).",
-      "PageSize": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
-      "Page": "The page index. This value is simply for client state.",
-      "PageToken": "The page token. This is provided by the API."
-    }
-  },
-  "DeleteMessage": {
-    "accessPath": [
-      "deleteMessage"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Messages/{Sid}.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid",
-      "Sid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Deletes a Message resource from your account",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) associated with the Message resource",
-      "Sid": "The SID of the Message resource you wish to delete"
-    }
-  },
   "FetchMessage": {
     "accessPath": [
       "fetchMessage"
@@ -2872,7 +2792,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2900,7 +2819,7 @@ export const toolMetadata = {
       "Body",
       "Status"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2918,6 +2837,30 @@ export const toolMetadata = {
       "Sid": "The SID of the Message resource to be updated"
     }
   },
+  "DeleteMessage": {
+    "accessPath": [
+      "deleteMessage"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Messages/{Sid}.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid",
+      "Sid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Deletes a Message resource from your account",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) associated with the Message resource",
+      "Sid": "The SID of the Message resource you wish to delete"
+    }
+  },
   "CreateMessageFeedback": {
     "accessPath": [
       "createMessageFeedback"
@@ -2927,7 +2870,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "Outcome"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2945,31 +2888,6 @@ export const toolMetadata = {
       "MessageSid": "The SID of the Message resource for which to create MessageFeedback."
     }
   },
-  "CreateNewSigningKey": {
-    "accessPath": [
-      "createNewSigningKey"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "FriendlyName"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "POST",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/SigningKeys.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Create a new Signing Key for the account making the request.",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will be responsible for the new Key resource."
-    }
-  },
   "ListSigningKey": {
     "accessPath": [
       "listSigningKey"
@@ -2977,7 +2895,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2998,6 +2915,31 @@ export const toolMetadata = {
       "PageToken": "The page token. This is provided by the API."
     }
   },
+  "CreateNewSigningKey": {
+    "accessPath": [
+      "createNewSigningKey"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "FriendlyName"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "POST",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/SigningKeys.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Create a new Signing Key for the account making the request.",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will be responsible for the new Key resource."
+    }
+  },
   "FetchNotification": {
     "accessPath": [
       "fetchNotification"
@@ -3005,7 +2947,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3030,7 +2971,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3068,7 +3008,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3095,7 +3034,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "FriendlyName"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3120,7 +3059,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -3145,7 +3083,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3186,7 +3123,7 @@ export const toolMetadata = {
       "StatusCallback",
       "StatusCallbackMethod"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3208,7 +3145,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3248,7 +3184,7 @@ export const toolMetadata = {
       "Coaching",
       "CallSidToCoach"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3275,7 +3211,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -3293,6 +3228,43 @@ export const toolMetadata = {
       "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Participant resources to delete.",
       "ConferenceSid": "The SID of the conference with the participants to delete.",
       "CallSid": "The [Call](https://www.twilio.com/docs/voice/api/call-resource) SID or label of the participant to delete. Non URL safe characters in a label must be percent encoded, for example, a space character is represented as %20."
+    }
+  },
+  "ListParticipant": {
+    "accessPath": [
+      "listParticipant"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [],
+    "method": "GET",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Participants.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid",
+      "ConferenceSid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "Muted",
+      "Hold",
+      "Coaching",
+      "PageSize",
+      "Page",
+      "PageToken"
+    ],
+    "description": "Retrieve a list of participants belonging to the account used to make the request",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Participant resources to read.",
+      "ConferenceSid": "The SID of the conference with the participants to read.",
+      "Muted": "Whether to return only participants that are muted. Can be: `true` or `false`.",
+      "Hold": "Whether to return only participants that are on hold. Can be: `true` or `false`.",
+      "Coaching": "Whether to return only participants who are coaching another call. Can be: `true` or `false`.",
+      "PageSize": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
+      "Page": "The page index. This value is simply for client state.",
+      "PageToken": "The page token. This is provided by the API."
     }
   },
   "CreateParticipant": {
@@ -3354,7 +3326,7 @@ export const toolMetadata = {
       "ClientNotificationUrl",
       "CallerDisplayName"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3369,44 +3341,6 @@ export const toolMetadata = {
     "parameterDescriptions": {
       "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource.",
       "ConferenceSid": "The SID of the participant's conference."
-    }
-  },
-  "ListParticipant": {
-    "accessPath": [
-      "listParticipant"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [],
-    "method": "GET",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Participants.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid",
-      "ConferenceSid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "Muted",
-      "Hold",
-      "Coaching",
-      "PageSize",
-      "Page",
-      "PageToken"
-    ],
-    "description": "Retrieve a list of participants belonging to the account used to make the request",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Participant resources to read.",
-      "ConferenceSid": "The SID of the conference with the participants to read.",
-      "Muted": "Whether to return only participants that are muted. Can be: `true` or `false`.",
-      "Hold": "Whether to return only participants that are on hold. Can be: `true` or `false`.",
-      "Coaching": "Whether to return only participants who are coaching another call. Can be: `true` or `false`.",
-      "PageSize": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
-      "Page": "The page index. This value is simply for client state.",
-      "PageToken": "The page token. This is provided by the API."
     }
   },
   "CreatePayments": {
@@ -3435,7 +3369,7 @@ export const toolMetadata = {
       "RequireMatchingInputs",
       "Confirmation"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3465,7 +3399,7 @@ export const toolMetadata = {
       "Capture",
       "Status"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3492,7 +3426,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3520,7 +3453,7 @@ export const toolMetadata = {
       "FriendlyName",
       "MaxSize"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3545,7 +3478,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -3570,7 +3502,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3603,7 +3534,7 @@ export const toolMetadata = {
       "FriendlyName",
       "MaxSize"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3645,7 +3576,7 @@ export const toolMetadata = {
       "TranscriptionConfigurationId",
       "EnableProviderData"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3672,7 +3603,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "Status"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3699,7 +3630,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3727,7 +3657,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -3752,7 +3681,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3794,7 +3722,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3821,7 +3748,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -3848,7 +3774,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3880,7 +3805,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3909,7 +3833,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -3938,7 +3861,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3972,7 +3894,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4001,7 +3922,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4027,7 +3947,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -4053,7 +3972,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4084,7 +4002,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4116,7 +4033,7 @@ export const toolMetadata = {
       "SmsFallbackUrl",
       "SmsFallbackMethod"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4141,7 +4058,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4175,7 +4091,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4197,7 +4112,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "FriendlyName"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4217,7 +4132,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -4230,33 +4144,6 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": []
   },
-  "CreateSipAuthCallsCredentialListMapping": {
-    "accessPath": [
-      "createSipAuthCallsCredentialListMapping"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "CredentialListSid"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "POST",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/Auth/Calls/CredentialListMappings.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid",
-      "DomainSid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Create a new credential list mapping resource",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource.",
-      "DomainSid": "The SID of the SIP domain that will contain the new resource."
-    }
-  },
   "ListSipAuthCallsCredentialListMapping": {
     "accessPath": [
       "listSipAuthCallsCredentialListMapping"
@@ -4264,7 +4151,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4289,6 +4175,33 @@ export const toolMetadata = {
       "PageToken": "The page token. This is provided by the API."
     }
   },
+  "CreateSipAuthCallsCredentialListMapping": {
+    "accessPath": [
+      "createSipAuthCallsCredentialListMapping"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "CredentialListSid"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "POST",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/Auth/Calls/CredentialListMappings.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid",
+      "DomainSid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Create a new credential list mapping resource",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource.",
+      "DomainSid": "The SID of the SIP domain that will contain the new resource."
+    }
+  },
   "FetchSipAuthCallsCredentialListMapping": {
     "accessPath": [
       "fetchSipAuthCallsCredentialListMapping"
@@ -4296,7 +4209,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4323,7 +4235,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -4343,33 +4254,6 @@ export const toolMetadata = {
       "Sid": "The Twilio-provided string that uniquely identifies the CredentialListMapping resource to delete."
     }
   },
-  "CreateSipAuthCallsIpAccessControlListMapping": {
-    "accessPath": [
-      "createSipAuthCallsIpAccessControlListMapping"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "IpAccessControlListSid"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "POST",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/Auth/Calls/IpAccessControlListMappings.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid",
-      "DomainSid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Create a new IP Access Control List mapping",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource.",
-      "DomainSid": "The SID of the SIP domain that will contain the new resource."
-    }
-  },
   "ListSipAuthCallsIpAccessControlListMapping": {
     "accessPath": [
       "listSipAuthCallsIpAccessControlListMapping"
@@ -4377,7 +4261,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4402,6 +4285,33 @@ export const toolMetadata = {
       "PageToken": "The page token. This is provided by the API."
     }
   },
+  "CreateSipAuthCallsIpAccessControlListMapping": {
+    "accessPath": [
+      "createSipAuthCallsIpAccessControlListMapping"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "IpAccessControlListSid"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "POST",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/Auth/Calls/IpAccessControlListMappings.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid",
+      "DomainSid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Create a new IP Access Control List mapping",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource.",
+      "DomainSid": "The SID of the SIP domain that will contain the new resource."
+    }
+  },
   "FetchSipAuthCallsIpAccessControlListMapping": {
     "accessPath": [
       "fetchSipAuthCallsIpAccessControlListMapping"
@@ -4409,7 +4319,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4436,7 +4345,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -4456,33 +4364,6 @@ export const toolMetadata = {
       "Sid": "The Twilio-provided string that uniquely identifies the IpAccessControlListMapping resource to delete."
     }
   },
-  "CreateSipAuthRegistrationsCredentialListMapping": {
-    "accessPath": [
-      "createSipAuthRegistrationsCredentialListMapping"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "CredentialListSid"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "POST",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/Auth/Registrations/CredentialListMappings.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid",
-      "DomainSid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Create a new credential list mapping resource",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource.",
-      "DomainSid": "The SID of the SIP domain that will contain the new resource."
-    }
-  },
   "ListSipAuthRegistrationsCredentialListMapping": {
     "accessPath": [
       "listSipAuthRegistrationsCredentialListMapping"
@@ -4490,7 +4371,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4515,6 +4395,33 @@ export const toolMetadata = {
       "PageToken": "The page token. This is provided by the API."
     }
   },
+  "CreateSipAuthRegistrationsCredentialListMapping": {
+    "accessPath": [
+      "createSipAuthRegistrationsCredentialListMapping"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "CredentialListSid"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "POST",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/Auth/Registrations/CredentialListMappings.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid",
+      "DomainSid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Create a new credential list mapping resource",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource.",
+      "DomainSid": "The SID of the SIP domain that will contain the new resource."
+    }
+  },
   "FetchSipAuthRegistrationsCredentialListMapping": {
     "accessPath": [
       "fetchSipAuthRegistrationsCredentialListMapping"
@@ -4522,7 +4429,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4549,7 +4455,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -4576,7 +4481,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4611,7 +4515,7 @@ export const toolMetadata = {
       "Username",
       "Password"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4636,7 +4540,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4665,7 +4568,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "Password"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4692,7 +4595,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -4719,7 +4621,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4751,7 +4652,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "FriendlyName"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4774,7 +4675,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4801,7 +4701,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "FriendlyName"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4826,7 +4726,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -4844,33 +4743,6 @@ export const toolMetadata = {
       "Sid": "The credential list Sid that uniquely identifies this resource"
     }
   },
-  "CreateSipCredentialListMapping": {
-    "accessPath": [
-      "createSipCredentialListMapping"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "CredentialListSid"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "POST",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/CredentialListMappings.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid",
-      "DomainSid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Create a CredentialListMapping resource for an account.",
-    "parameterDescriptions": {
-      "AccountSid": "The unique id of the [Account](https://www.twilio.com/docs/iam/api/account) responsible for this resource.",
-      "DomainSid": "A 34 character string that uniquely identifies the SIP Domain for which the CredentialList resource will be mapped."
-    }
-  },
   "ListSipCredentialListMapping": {
     "accessPath": [
       "listSipCredentialListMapping"
@@ -4878,7 +4750,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4903,6 +4774,33 @@ export const toolMetadata = {
       "PageToken": "The page token. This is provided by the API."
     }
   },
+  "CreateSipCredentialListMapping": {
+    "accessPath": [
+      "createSipCredentialListMapping"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "CredentialListSid"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "POST",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/CredentialListMappings.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid",
+      "DomainSid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Create a CredentialListMapping resource for an account.",
+    "parameterDescriptions": {
+      "AccountSid": "The unique id of the [Account](https://www.twilio.com/docs/iam/api/account) responsible for this resource.",
+      "DomainSid": "A 34 character string that uniquely identifies the SIP Domain for which the CredentialList resource will be mapped."
+    }
+  },
   "FetchSipCredentialListMapping": {
     "accessPath": [
       "fetchSipCredentialListMapping"
@@ -4910,7 +4808,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4937,7 +4834,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -4964,7 +4860,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5008,7 +4903,7 @@ export const toolMetadata = {
       "ByocTrunkSid",
       "EmergencyCallerSid"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5031,7 +4926,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5070,7 +4964,7 @@ export const toolMetadata = {
       "ByocTrunkSid",
       "EmergencyCallerSid"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5095,7 +4989,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -5120,7 +5013,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5152,7 +5044,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "FriendlyName"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5175,7 +5067,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5202,7 +5093,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "FriendlyName"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5227,7 +5118,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -5252,7 +5142,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5279,7 +5168,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -5299,33 +5187,6 @@ export const toolMetadata = {
       "Sid": "A 34 character string that uniquely identifies the resource to delete."
     }
   },
-  "CreateSipIpAccessControlListMapping": {
-    "accessPath": [
-      "createSipIpAccessControlListMapping"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "IpAccessControlListSid"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "POST",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/IpAccessControlListMappings.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid",
-      "DomainSid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Create a new IpAccessControlListMapping resource.",
-    "parameterDescriptions": {
-      "AccountSid": "The unique id of the Account that is responsible for this resource.",
-      "DomainSid": "A 34 character string that uniquely identifies the SIP domain."
-    }
-  },
   "ListSipIpAccessControlListMapping": {
     "accessPath": [
       "listSipIpAccessControlListMapping"
@@ -5333,7 +5194,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5358,6 +5218,33 @@ export const toolMetadata = {
       "PageToken": "The page token. This is provided by the API."
     }
   },
+  "CreateSipIpAccessControlListMapping": {
+    "accessPath": [
+      "createSipIpAccessControlListMapping"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "IpAccessControlListSid"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "POST",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/IpAccessControlListMappings.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid",
+      "DomainSid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Create a new IpAccessControlListMapping resource.",
+    "parameterDescriptions": {
+      "AccountSid": "The unique id of the Account that is responsible for this resource.",
+      "DomainSid": "A 34 character string that uniquely identifies the SIP domain."
+    }
+  },
   "ListSipIpAddress": {
     "accessPath": [
       "listSipIpAddress"
@@ -5365,7 +5252,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5401,7 +5287,7 @@ export const toolMetadata = {
       "IpAddress",
       "CidrPrefixLength"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5426,7 +5312,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5457,7 +5342,7 @@ export const toolMetadata = {
       "FriendlyName",
       "CidrPrefixLength"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5484,7 +5369,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -5715,7 +5599,7 @@ export const toolMetadata = {
       "Parameter99.Name",
       "Parameter99.Value"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5742,7 +5626,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "Status"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5973,7 +5857,7 @@ export const toolMetadata = {
       "Parameter99.Name",
       "Parameter99.Value"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6000,7 +5884,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "Status"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6029,7 +5913,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "Ttl"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6052,7 +5936,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6077,7 +5960,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -6102,7 +5984,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6132,7 +6013,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6170,7 +6050,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6207,7 +6086,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6244,7 +6122,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6281,7 +6158,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6318,7 +6194,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6355,7 +6230,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6392,7 +6266,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6429,7 +6302,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6466,7 +6338,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6495,7 +6366,7 @@ export const toolMetadata = {
       "CallbackUrl",
       "FriendlyName"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6520,7 +6391,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -6537,37 +6407,6 @@ export const toolMetadata = {
       "Sid": "The Twilio-provided string that uniquely identifies the UsageTrigger resource to delete."
     }
   },
-  "CreateUsageTrigger": {
-    "accessPath": [
-      "createUsageTrigger"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "CallbackUrl",
-      "TriggerValue",
-      "UsageCategory",
-      "CallbackMethod",
-      "FriendlyName",
-      "Recurring",
-      "TriggerBy"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "POST",
-    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Usage/Triggers.json",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "AccountSid"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Create a new UsageTrigger",
-    "parameterDescriptions": {
-      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource."
-    }
-  },
   "ListUsageTrigger": {
     "accessPath": [
       "listUsageTrigger"
@@ -6575,7 +6414,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6604,6 +6442,37 @@ export const toolMetadata = {
       "PageToken": "The page token. This is provided by the API."
     }
   },
+  "CreateUsageTrigger": {
+    "accessPath": [
+      "createUsageTrigger"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "CallbackUrl",
+      "TriggerValue",
+      "UsageCategory",
+      "CallbackMethod",
+      "FriendlyName",
+      "Recurring",
+      "TriggerBy"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "POST",
+    "routeTemplate": "/2010-04-01/Accounts/{AccountSid}/Usage/Triggers.json",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "AccountSid"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Create a new UsageTrigger",
+    "parameterDescriptions": {
+      "AccountSid": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource."
+    }
+  },
   "CreateUserDefinedMessage": {
     "accessPath": [
       "createUserDefinedMessage"
@@ -6614,7 +6483,7 @@ export const toolMetadata = {
       "Content",
       "IdempotencyKey"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6643,7 +6512,7 @@ export const toolMetadata = {
       "IdempotencyKey",
       "Method"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6668,7 +6537,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",

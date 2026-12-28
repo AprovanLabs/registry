@@ -16,7 +16,7 @@ import { readDocsManifest } from "./manifest.js";
 import { loadDocsPromptAssets } from "./prompt.js";
 import { DocsPipelineError, type ProviderPackageDocsMetadata } from "./types.js";
 import type { ClientToolDefinition } from "../client-api.js";
-import type { Tool } from "@utcp/sdk";
+import type { SpecOperation } from "../spec.js";
 import type { OpenAPIV3 } from "openapi-types";
 
 export type AugmentProviderDocsOptions = {
@@ -25,7 +25,7 @@ export type AugmentProviderDocsOptions = {
   openApiDocument: OpenAPIV3.Document;
   /** Shipped SDL — when present, `docs/graphql.md` is generated from schema conventions. */
   graphqlSchemaSdl?: string;
-  tools?: Tool[];
+  tools?: SpecOperation[];
   clientToolMap?: Map<string, ClientToolDefinition>;
   docsCacheRoot: string;
   outputRoot: string;
@@ -139,7 +139,7 @@ function isParameterObject(
 function buildOperationLookup(
   provider: string,
   providerOptions: RegistryProvider["options"] | undefined,
-  tools: Tool[] | undefined,
+  tools: SpecOperation[] | undefined,
   clientToolMap: Map<string, ClientToolDefinition> | undefined,
   publicTypeMap?: ReturnType<typeof buildPublicTypeMap>,
 ): {
@@ -172,7 +172,7 @@ function buildOperationLookup(
       inputType: mapped.inputType,
       optionsOptional: mapped.optionsOptional,
       optionsType: mapped.optionsType,
-      outputType: publicTypes?.outputType ?? schemaToTypeScriptType(tool.outputs),
+      outputType: publicTypes?.outputType ?? "unknown",
       rawInputSchema: mapped.rawInputSchema,
       rawOutputSchema: publicTypes?.rawResponseSchema,
       requiredInputKeys: Array.isArray(inputSchemaRecord?.required) ? inputSchemaRecord.required : [],
@@ -181,7 +181,7 @@ function buildOperationLookup(
 
     byOperationId.set(strippedToolName, operation);
     byMethodAndPath.set(
-      getOperationKey(mapped.runtimeMetadata.method, mapped.runtimeMetadata.routeTemplate),
+      getOperationKey(mapped.runtimeMetadata.method, tool.path),
       operation
     );
   }

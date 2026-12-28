@@ -1,12 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
-import { toolCallHttpMethod } from "./client-api.js";
-import { getDocumentPathItem } from "./openapi-path.js";
 import { resolveRepoPath } from "./provider.js";
 import { schemaToTypeScriptType, type SchemaRenderContext } from "./schema.js";
 import type { RegistryProvider } from "./provider.js";
-import type { Tool } from "@utcp/sdk";
+import { OPERATION_METHODS, type SpecOperation } from "./spec.js";
 import type { OpenAPIV3 } from "openapi-types";
 
 type PublicToolTypes = {
@@ -18,7 +16,6 @@ type PublicToolTypes = {
   docsUrl?: string;
 };
 
-const OPERATION_METHODS = ["delete", "get", "head", "options", "patch", "post", "put", "trace"] as const;
 
 function isReferenceObject(value: unknown): value is OpenAPIV3.ReferenceObject {
   return Boolean(value && typeof value === "object" && "$ref" in value);
@@ -130,28 +127,6 @@ function resolveSchema(
 
   return resolved;
 }
-
-function getOperation(
-  document: OpenAPIV3.Document,
-  tool: Tool,
-): OpenAPIV3.OperationObject | undefined {
-  const method = toolCallHttpMethod(tool)?.toLowerCase();
-  const rawUrl =
-    tool.tool_call_template && typeof tool.tool_call_template.url === "string" ? tool.tool_call_template.url : undefined;
-
-  if (!method || !rawUrl) {
-    return undefined;
-  }
-
-  const { pathItem } = getDocumentPathItem(document, rawUrl);
-
-  if (!pathItem || !(method in pathItem)) {
-    return undefined;
-  }
-
-  return pathItem[method as keyof OpenAPIV3.PathItemObject] as OpenAPIV3.OperationObject | undefined;
-}
-
 
 export type ResponseExtraction =
   | { kind: "schema"; schema: ResolvedSchema; rawSchema: unknown }
@@ -355,12 +330,12 @@ export function applyProviderOpenApiOptions(
  */
 export function buildPublicTypeMap(
   document: OpenAPIV3.Document,
-  tools: Tool[],
+  tools: SpecOperation[],
   context?: SchemaRenderContext,
 ): Map<string, PublicToolTypes> {
   return new Map(
     tools.map((tool) => {
-      const operation = getOperation(document, tool);
+      const operation = tool.operation;
       const extracted = extractResponse(document, operation, { dereference: true, context });
       const docsUrl = operation?.externalDocs?.url;
 
@@ -375,16 +350,13 @@ export function buildPublicTypeMap(
       } else if (extracted.kind === "streaming") {
         outputType = "ReadableStream<Uint8Array>";
       } else {
-        // unknown — fall back to UTCP outputs if present, else unknown
-        outputType = schemaToTypeScriptType(tool.outputs);
+        outputType = "unknown";
       }
 
       return [
         tool.name,
         {
-          // `tool.inputs`/`tool.outputs` come from the UTCP conversion already
-          // dereferenced, so they are rendered without the context.
-          inputType: schemaToTypeScriptType(tool.inputs),
+          inputType: "{}",
           outputType,
           ...(rawResponseSchema !== undefined ? { rawResponseSchema } : {}),
           ...(docsUrl ? { docsUrl } : {}),

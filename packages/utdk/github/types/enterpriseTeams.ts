@@ -2,7 +2,7 @@ import type { EnterpriseTeam } from "./schemas.js";
 
 export type EnterpriseTeamsOperations = {
   /**
-   * List enterprise teams
+   * List all teams in the enterprise for the authenticated user
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-teams#list-enterprise-teams
    */
   list: (input: {
@@ -15,7 +15,7 @@ export type EnterpriseTeamsOperations = {
   }) => Promise<(EnterpriseTeam)[]>;
 
   /**
-   * Create an enterprise team
+   * To create an enterprise team, the authenticated user must be an owner of the enterprise.
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-teams#create-an-enterprise-team
    */
   create: (input: {
@@ -36,7 +36,7 @@ export type EnterpriseTeamsOperations = {
   }) => Promise<EnterpriseTeam>;
 
   /**
-   * Get an enterprise team
+   * Gets a team using the team's slug. To create the slug, GitHub replaces special characters in the name string, changes all words to lowercase, and replaces spaces with a `-` separator and adds the "ent:" prefix. For example, "My TEam Näme" would become `ent:my-team-name`.
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-teams#get-an-enterprise-team
    */
   get: (input: {
@@ -47,7 +47,7 @@ export type EnterpriseTeamsOperations = {
   }) => Promise<EnterpriseTeam>;
 
   /**
-   * Update an enterprise team
+   * To edit a team, the authenticated user must be an enterprise owner.
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-teams#update-an-enterprise-team
    */
   update: (input: {
@@ -70,7 +70,7 @@ export type EnterpriseTeamsOperations = {
   }) => Promise<EnterpriseTeam>;
 
   /**
-   * Delete an enterprise team
+   * To delete an enterprise team, the authenticated user must be an enterprise owner.  If you are an enterprise owner, deleting an enterprise team will delete all of its IdP mappings as well.
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-teams#delete-an-enterprise-team
    */
   delete: (input: {

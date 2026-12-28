@@ -1,7 +1,9 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { buildClientToolMap } from "./client-api.js";
+import { compileProvider } from "./compile.js";
+import { loadProviderConfig, type ProviderConfig } from "./provider-config.js";
+import { normalizeOpenApiDocument } from "./spec.js";
 import { augmentProviderDocs, type AugmentProviderDocsResult } from "./docs/augment.js";
 import { loadProviderDocs, type LoadProviderDocsOptions, type LoadProviderDocsResult } from "./docs/load.js";
 import { applyProviderOpenApiOptions, buildPublicTypeMap, loadOpenApiDocument } from "./openapi.js";
@@ -17,7 +19,6 @@ import {
   type RunWebhookIntelPhaseOptions,
   type RunWebhookIntelPhaseResult,
 } from "./phases/webhookIntel.js";
-import { runEnrichPhase, type RunEnrichPhaseOptions, type RunEnrichPhaseResult } from "./phases/enrich.js";
 import { runResearchPhase, type RunResearchPhaseOptions, type RunResearchPhaseResult } from "./phases/research.js";
 import { runReviewPhase, type RunReviewPhaseOptions, type RunReviewPhaseResult } from "./phases/review.js";
 import { runShipPhase, type RunShipPhaseOptions, type RunShipPhaseResult } from "./phases/ship.js";
@@ -50,7 +51,6 @@ import {
   renderRootPackageJson,
   renderRootTsconfig,
 } from "./render.js";
-import { loadProviderTools, normalizeOpenApiDocument } from "./utcp.js";
 import type { OpenAPIV3 } from "openapi-types";
 
 export {
@@ -63,9 +63,6 @@ export {
   runResearchPhase,
   type RunResearchPhaseOptions,
   type RunResearchPhaseResult,
-  runEnrichPhase,
-  type RunEnrichPhaseOptions,
-  type RunEnrichPhaseResult,
   runReviewPhase,
   type RunReviewPhaseOptions,
   type RunReviewPhaseResult,
@@ -84,6 +81,8 @@ export type GenerateRegistryTypesOptions = {
    * whatever upstream changed since the provider was last generated.
    */
   openApiDocument?: OpenAPIV3.Document;
+  /** Overrides `data/providers/<provider>.json`. */
+  config?: ProviderConfig;
 };
 
 export type GenerateRegistryTypesResult = {
@@ -152,8 +151,9 @@ export async function augmentRegistryProviderDocs(
   // Same single-document rule as generateRegistryTypes: docs describe the tools,
   // so they must be built from the document the tools were converted from.
   const openApiDocument = normalizeOpenApiDocument(applyProviderOpenApiOptions(rawOpenApiDocument, provider));
-  const { tools } = await loadProviderTools(provider, openApiDocument);
-  const clientToolMap = buildClientToolMap(openApiDocument, tools, provider);
+  const { tools, clientToolMap } = compileProvider(openApiDocument, provider, await loadProviderConfig(provider.name), {
+    manifest: false,
+  });
   const graphqlSchemaSdl = provider.graphqlSchemaUrl
     ? await readOptionalTextFile(path.join(resolveProviderOutputDir(provider.name, outputRoot), "schema.graphql"))
     : undefined;
@@ -214,12 +214,7 @@ export async function generateRegistryTypes(
   const providers = await loadRegistryProviders();
   const provider = resolveProvider(providers, options.provider);
   const rawOpenApiDocument = options.openApiDocument ?? (await loadOpenApiDocument(provider));
-  // One document, used for everything: tool conversion, the public type map,
-  // the client tool map, and the `openapi.json` we ship. The generated provider
-  // entry re-reads that file at runtime and `createClient` will re-convert it
-  // whenever `toolMetadata` is empty, so the shipped artifact has to be the
-  // exact document the build converted — un-normalized, a spec without
-  // `operationId`s converts to zero tools at runtime while converting fine here.
+  // One document, used for the compiler, the type maps, and the shipped `openapi.json`.
   const openApiDocument = normalizeOpenApiDocument(applyProviderOpenApiOptions(rawOpenApiDocument, provider));
   // A schema source and a GraphQL operation must both be present or neither —
   // check before any artifact is written so a mismatch fails the whole build,
@@ -237,13 +232,13 @@ export async function generateRegistryTypes(
   // Built from the same validated SDL the schema.graphql write uses, so the
   // index and the shipped schema never disagree about what a type looks like.
   const graphqlTypeIndex = graphqlSchemaSdl !== undefined ? buildGraphqlTypeIndex(provider.name, graphqlSchemaSdl) : undefined;
-  const { tools } = await loadProviderTools(provider, openApiDocument);
+  const config = options.config ?? (await loadProviderConfig(provider.name));
+  const { tools, clientToolMap, transport, manifest } = compileProvider(openApiDocument, provider, config);
   // Built up front so the public type map shares the renderer's named component
   // types. Without it, response `$ref`s get inlined here — unbounded work on
   // specs whose components reference each other heavily.
   const schemaTypes = createProviderSchemaTypes(openApiDocument);
   const publicTypeMap = buildPublicTypeMap(openApiDocument, tools, createSchemaRenderContext(schemaTypes));
-  const clientToolMap = buildClientToolMap(openApiDocument, tools, provider);
 
   const outputRoot = options.outputRoot ?? DEFAULT_OUTPUT_ROOT;
   const providerDir = resolveProviderOutputDir(provider.name, outputRoot);
@@ -305,9 +300,10 @@ export async function generateRegistryTypes(
           ),
         ]),
     writeTextFile(path.join(providerDir, "README.md"), renderProviderReadme(provider, { openApiDocument })),
-    writeTextFile(path.join(providerDir, "index.ts"), renderProviderEntry(provider.name, providerClientImportPath)),
+    writeTextFile(path.join(providerDir, "index.ts"), renderProviderEntry(provider.name, providerClientImportPath, transport)),
     ...(await (async () => {
       const typesDir = path.join(providerDir, "types");
+      await rm(typesDir, { recursive: true, force: true });
       const groupTypeFiles = renderProviderGroupTypes(provider, tools, publicTypeMap, clientToolMap, schemaTypes);
       const indexContent = renderProviderTypesIndex(provider, tools, publicTypeMap, clientToolMap, schemaTypes);
       const typePaths = await Promise.all(
@@ -322,6 +318,7 @@ export async function generateRegistryTypes(
       path.join(providerDir, "metadata.ts"),
       renderProviderMetadata(provider, clientToolMap, providerClientImportPath),
     ),
+    writeTextFile(path.join(providerDir, "manifest.json"), serializeManifest(manifest)),
     writeTextFile(path.join(providerDir, "openapi.json"), JSON.stringify(openApiDocument, null, 2).concat("\n")),
     ...(graphqlSchemaSdl !== undefined
       ? [writeTextFile(path.join(providerDir, "schema.graphql"), graphqlSchemaSdl)]
@@ -348,6 +345,54 @@ export async function generateRegistryTypes(
   };
 }
 
+/** One tool per line keeps the manifest compact and diffs readable. */
+function serializeManifest(manifest: ReturnType<typeof compileProvider>["manifest"]): string {
+  const { tools, ...header } = manifest;
+  const fields = Object.entries(header).map(([key, value]) => `${JSON.stringify(key)}:${JSON.stringify(value)}`);
+  return `{${fields.join(",\n")},\n"tools":[\n${tools.map((tool) => JSON.stringify(tool)).join(",\n")}\n]}\n`;
+}
+
+/**
+ * Recompiles an already generated provider from the `openapi.json` it ships.
+ * Only client code, types, metadata, and the manifest are rewritten.
+ */
+export async function regenerateProvider(options: {
+  provider: string;
+  outputRoot?: string;
+  config?: ProviderConfig;
+}): Promise<GenerateRegistryTypesResult> {
+  const outputRoot = options.outputRoot ?? DEFAULT_OUTPUT_ROOT;
+  const providerDir = resolveProviderOutputDir(options.provider, outputRoot);
+  const packageJson = JSON.parse(await readFile(path.join(providerDir, "package.json"), "utf8")) as {
+    utdk?: { provider?: string; openapi?: { url?: string } };
+  };
+  const providers = await loadRegistryProviders();
+  const name = packageJson.utdk?.provider ?? options.provider;
+  const provider = providers.find((entry) => entry.name === name) ?? { name, url: packageJson.utdk?.openapi?.url ?? "" };
+  const raw = JSON.parse(await readFile(path.join(providerDir, "openapi.json"), "utf8")) as OpenAPIV3.Document;
+  const openApiDocument = normalizeOpenApiDocument(applyProviderOpenApiOptions(raw, provider));
+  const config = options.config ?? (await loadProviderConfig(name));
+  const { tools, clientToolMap, transport, manifest } = compileProvider(openApiDocument, provider, config);
+  const schemaTypes = createProviderSchemaTypes(openApiDocument);
+  const publicTypeMap = buildPublicTypeMap(openApiDocument, tools, createSchemaRenderContext(schemaTypes));
+  const clientImportPath = getProviderClientImportPath(name);
+  const typesDir = path.join(providerDir, "types");
+  const groupTypeFiles = renderProviderGroupTypes(provider, tools, publicTypeMap, clientToolMap, schemaTypes);
+  const indexContent = renderProviderTypesIndex(provider, tools, publicTypeMap, clientToolMap, schemaTypes);
+  await rm(typesDir, { recursive: true, force: true });
+  const outputPaths = await Promise.all([
+    writeTextFile(path.join(providerDir, "index.ts"), renderProviderEntry(name, clientImportPath, transport)),
+    writeTextFile(path.join(providerDir, "metadata.ts"), renderProviderMetadata(provider, clientToolMap, clientImportPath)),
+    writeTextFile(path.join(providerDir, "manifest.json"), serializeManifest(manifest)),
+    ...[...groupTypeFiles.entries()].map(([fileName, content]) => writeTextFile(path.join(typesDir, fileName), content)),
+    writeTextFile(path.join(typesDir, "index.ts"), indexContent),
+  ]);
+  if ((raw as { swagger?: unknown }).swagger !== undefined) {
+    outputPaths.push(await writeTextFile(path.join(providerDir, "openapi.json"), JSON.stringify(openApiDocument, null, 2).concat("\n")));
+  }
+  return { provider: name, outputPaths, toolCount: tools.length, graphqlIndex: null };
+}
+
 export type FullPipelineOptions = {
   provider: string;
   outputRoot?: string;
@@ -356,7 +401,6 @@ export type FullPipelineOptions = {
 export type FullPipelineResult = {
   scaffold: GenerateRegistryTypesResult;
   research: RunResearchPhaseResult | { error: string };
-  enrich: RunEnrichPhaseResult | { error: string };
   docs: AugmentRegistryProviderDocsResult | { error: string };
   review: RunReviewPhaseResult | { error: string };
   ship: RunShipPhaseResult | { error: string };
@@ -376,9 +420,8 @@ export async function runFullPipeline(options: FullPipelineOptions): Promise<Ful
     outputRoot: options.outputRoot,
   });
 
-  const [research, enrich, docs] = await Promise.all([
+  const [research, docs] = await Promise.all([
     safeRun(() => runResearchPhase({ provider: options.provider, outputRoot: options.outputRoot })),
-    safeRun(() => runEnrichPhase({ provider: options.provider, outputRoot: options.outputRoot })),
     safeRun(() => augmentRegistryProviderDocs({ provider: options.provider, outputRoot: options.outputRoot })),
   ]);
 
@@ -407,5 +450,5 @@ export async function runFullPipeline(options: FullPipelineOptions): Promise<Ful
     );
   }
 
-  return { scaffold, research, enrich, docs, review, ship };
+  return { scaffold, research, docs, review, ship };
 }

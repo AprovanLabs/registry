@@ -8,7 +8,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -22,6 +21,11 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get access requests",
     "parameterDescriptions": {
       "target": "Globally unique identifier for the target object.",
@@ -57,7 +61,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -80,7 +83,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -103,7 +105,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -119,8 +120,15 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a list of agents in a workspace",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
@@ -133,7 +141,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -147,8 +154,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get an agent",
     "parameterDescriptions": {
+      "agent_gid": "Globally unique identifier for the agent.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -159,7 +173,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -173,8 +186,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get an allocation",
     "parameterDescriptions": {
+      "allocation_gid": "Globally unique identifier for the allocation.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -201,8 +221,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update an allocation",
     "parameterDescriptions": {
+      "allocation_gid": "Globally unique identifier for the allocation.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -213,7 +240,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -226,7 +252,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete an allocation"
+    "description": "Delete an allocation",
+    "parameterDescriptions": {
+      "allocation_gid": "Globally unique identifier for the allocation.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getAllocations": {
     "accessPath": [
@@ -235,7 +265,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -252,8 +281,14 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple allocations",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "parent": "Globally unique identifier for the project to filter allocations by.",
       "assignee": "Globally unique identifier for the user or placeholder the allocation is assigned to.",
       "workspace": "Globally unique identifier for the workspace.",
@@ -283,8 +318,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create an allocation",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -295,7 +336,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -309,8 +349,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get an attachment",
     "parameterDescriptions": {
+      "attachment_gid": "Globally unique identifier for the attachment.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -321,7 +368,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -334,7 +380,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete an attachment"
+    "description": "Delete an attachment",
+    "parameterDescriptions": {
+      "attachment_gid": "Globally unique identifier for the attachment.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getAttachmentsForObject": {
     "accessPath": [
@@ -343,7 +393,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -358,8 +407,14 @@ export const toolMetadata = {
       "parent",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get attachments from an object",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "parent": "Globally unique identifier for object to fetch statuses from. Must be a GID for a `project`, `project_brief`, or `task`.",
@@ -380,7 +435,7 @@ export const toolMetadata = {
       "name",
       "connect_to_app"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -392,8 +447,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Upload an attachment",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -404,7 +465,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -424,7 +484,18 @@ export const toolMetadata = {
       "limit",
       "offset"
     ],
-    "description": "Get audit log events"
+    "description": "Get audit log events",
+    "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "start_at": "Filter to events created after this time (inclusive).",
+      "end_at": "Filter to events created before this time (exclusive).",
+      "event_type": "Filter to events of this type.\nRefer to the [supported audit log events](/docs/audit-log-events#supported-audit-log-events) for a full list of values.",
+      "actor_type": "Filter to events with an actor of this type.\nThis only needs to be included if querying for actor types without an ID. If `actor_gid` is included, this should be excluded.",
+      "actor_gid": "Filter to events triggered by the actor with this ID.",
+      "resource_gid": "Filter to events with this resource ID.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*"
+    }
   },
   "createBatchRequest": {
     "accessPath": [
@@ -447,8 +518,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Submit parallel requests",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -459,7 +536,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -473,6 +549,7 @@ export const toolMetadata = {
     ],
     "description": "Get all budgets",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "parent": "Globally unique identifier for the budget's parent object. This currently can only be a `project`."
     }
   },
@@ -496,7 +573,10 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Create a budget"
+    "description": "Create a budget",
+    "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getBudget": {
     "accessPath": [
@@ -505,7 +585,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -519,8 +598,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a budget",
     "parameterDescriptions": {
+      "budget_gid": "Globally unique identifier for the budget.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -547,8 +633,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a budget",
     "parameterDescriptions": {
+      "budget_gid": "Globally unique identifier for the budget.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -559,7 +652,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -572,7 +664,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a budget"
+    "description": "Delete a budget",
+    "parameterDescriptions": {
+      "budget_gid": "Globally unique identifier for the budget.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getCustomFieldSettingsForProject": {
     "accessPath": [
@@ -581,7 +677,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -597,8 +692,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a project's custom fields",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -609,7 +713,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -625,8 +728,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a portfolio's custom fields",
     "parameterDescriptions": {
+      "portfolio_gid": "Globally unique identifier for the portfolio.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -637,7 +749,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -653,8 +764,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a goal's custom fields",
     "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -665,7 +785,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -679,8 +798,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a team's custom fields",
     "parameterDescriptions": {
+      "team_gid": "Globally unique identifier for the team.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -705,8 +831,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a custom field",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -717,7 +849,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -731,8 +862,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a custom field",
     "parameterDescriptions": {
+      "custom_field_gid": "Globally unique identifier for the custom field.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -759,8 +897,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a custom field",
     "parameterDescriptions": {
+      "custom_field_gid": "Globally unique identifier for the custom field.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -771,7 +916,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -784,7 +928,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a custom field"
+    "description": "Delete a custom field",
+    "parameterDescriptions": {
+      "custom_field_gid": "Globally unique identifier for the custom field.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getCustomFieldsForWorkspace": {
     "accessPath": [
@@ -793,7 +941,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -809,8 +956,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a workspace's custom fields",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -837,8 +993,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create an enum option",
     "parameterDescriptions": {
+      "custom_field_gid": "Globally unique identifier for the custom field.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -865,8 +1028,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Reorder a custom field's enum",
     "parameterDescriptions": {
+      "custom_field_gid": "Globally unique identifier for the custom field.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -893,8 +1063,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update an enum option",
     "parameterDescriptions": {
+      "enum_option_gid": "Globally unique identifier for the enum option.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -905,7 +1082,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -920,8 +1096,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get all custom types associated with an object",
     "parameterDescriptions": {
+      "project": "Globally unique identifier for the project, which is used as a filter when retrieving all custom types.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -932,7 +1117,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -946,8 +1130,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a custom type",
     "parameterDescriptions": {
+      "custom_type_gid": "Globally unique identifier for the custom type.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -958,7 +1149,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -972,8 +1162,16 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get events on a resource",
     "parameterDescriptions": {
+      "resource": "A resource ID to subscribe to. The resource can be a task, project, or goal.",
+      "sync": "A sync token received from the last request, or none on first sync. Events will be returned from the point in time that the sync token was generated.\n*Note: On your first request, omit the sync token. The response will be the same as for an expired sync token, and will include a new valid sync token.If the sync token is too old (which may happen from time to time) the API will return a `412 Precondition Failed` error, and include a fresh sync token in the response.*",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1024,7 +1222,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1038,8 +1235,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a goal relationship",
     "parameterDescriptions": {
+      "goal_relationship_gid": "Globally unique identifier for the goal relationship.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1066,8 +1270,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a goal relationship",
     "parameterDescriptions": {
+      "goal_relationship_gid": "Globally unique identifier for the goal relationship.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1078,7 +1289,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1094,6 +1304,11 @@ export const toolMetadata = {
       "resource_subtype",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get goal relationships",
     "parameterDescriptions": {
       "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
@@ -1127,8 +1342,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Add a supporting goal relationship",
     "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1154,7 +1376,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Removes a supporting goal relationship"
+    "description": "Removes a supporting goal relationship",
+    "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getGoal": {
     "accessPath": [
@@ -1163,7 +1389,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1177,8 +1402,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a goal",
     "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1205,8 +1437,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a goal",
     "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1217,7 +1456,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1230,7 +1468,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a goal"
+    "description": "Delete a goal",
+    "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getGoals": {
     "accessPath": [
@@ -1239,7 +1481,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1260,8 +1501,14 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get goals",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "portfolio": "Globally unique identifier for supporting portfolio.",
       "project": "Globally unique identifier for supporting project.",
       "task": "Globally unique identifier for supporting task.",
@@ -1295,8 +1542,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a goal",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1323,8 +1576,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a goal metric",
     "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1351,8 +1611,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a goal metric",
     "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1379,8 +1646,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Add a collaborator to a goal",
     "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1407,8 +1681,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Remove a collaborator from a goal",
     "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1419,7 +1700,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1433,8 +1713,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get parent goals from a goal",
     "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1460,7 +1747,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Add a custom field to a goal"
+    "description": "Add a custom field to a goal",
+    "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "removeCustomFieldSettingForGoal": {
     "accessPath": [
@@ -1484,7 +1775,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Remove a custom field from a goal"
+    "description": "Remove a custom field from a goal",
+    "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getJob": {
     "accessPath": [
@@ -1493,7 +1788,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1507,8 +1801,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a job by id",
     "parameterDescriptions": {
+      "job_gid": "Globally unique identifier for the job.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1519,7 +1820,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1536,8 +1836,14 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple memberships",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "parent": "Globally unique identifier for `goal`, `project`, `portfolio`, `custom_type`, or `custom_field`. This parameter is optional when `resource_subtype` is provided along with `member` of type `team`.",
       "member": "Globally unique identifier for `team` or `user`. When used with `resource_subtype` and without `parent`, `member` must be of type `team`. For user-type memberships `parent` parameter is required to disambiguate the workspace from which memberships should be retrieved.",
       "resource_subtype": "The type of membership to return. Required when `parent` is absent. Currently supported value is `project_membership` (when `member` is a team GID, returns all project memberships for that team).",
@@ -1566,7 +1872,10 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Create a membership"
+    "description": "Create a membership",
+    "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getMembership": {
     "accessPath": [
@@ -1575,7 +1884,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1588,7 +1896,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Get a membership"
+    "description": "Get a membership",
+    "parameterDescriptions": {
+      "membership_gid": "Globally unique identifier for the membership.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "updateMembership": {
     "accessPath": [
@@ -1612,7 +1924,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Update a membership"
+    "description": "Update a membership",
+    "parameterDescriptions": {
+      "membership_gid": "Globally unique identifier for the membership.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "deleteMembership": {
     "accessPath": [
@@ -1621,7 +1937,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1634,7 +1949,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a membership"
+    "description": "Delete a membership",
+    "parameterDescriptions": {
+      "membership_gid": "Globally unique identifier for the membership.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getOooEntry": {
     "accessPath": [
@@ -1643,7 +1962,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1657,8 +1975,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get an OOO entry",
     "parameterDescriptions": {
+      "ooo_entry_gid": "Globally unique identifier for the OOO entry.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1685,8 +2010,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update an OOO entry",
     "parameterDescriptions": {
+      "ooo_entry_gid": "Globally unique identifier for the OOO entry.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1697,7 +2029,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1710,7 +2041,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete an OOO entry"
+    "description": "Delete an OOO entry",
+    "parameterDescriptions": {
+      "ooo_entry_gid": "Globally unique identifier for the OOO entry.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getOooEntries": {
     "accessPath": [
@@ -1719,7 +2054,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1737,8 +2071,14 @@ export const toolMetadata = {
       "end_date",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get OOO entries for a user",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "user": "Globally unique identifier for the user to filter OOO entries by.",
       "workspace": "Globally unique identifier for the workspace.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
@@ -1769,8 +2109,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create an OOO entry",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1795,8 +2141,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create an organization export request",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1807,7 +2159,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1821,8 +2172,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get details on an org export request",
     "parameterDescriptions": {
+      "organization_export_gid": "Globally unique identifier for the organization export.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1833,7 +2191,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1850,8 +2207,19 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple portfolio memberships",
     "parameterDescriptions": {
+      "portfolio": "The portfolio to filter results on.",
+      "workspace": "The workspace to filter results on.",
+      "user": "A string identifying a user. This can either be the string \"me\", an email, or the gid of a user.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1862,7 +2230,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1876,8 +2243,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a portfolio membership",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1888,7 +2261,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1905,8 +2277,18 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get memberships from a portfolio",
     "parameterDescriptions": {
+      "portfolio_gid": "Globally unique identifier for the portfolio.",
+      "user": "A string identifying a user. This can either be the string \"me\", an email, or the gid of a user.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1917,7 +2299,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1933,8 +2314,14 @@ export const toolMetadata = {
       "owner",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple portfolios",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "workspace": "The workspace or organization to filter portfolios on.",
@@ -1963,8 +2350,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a portfolio",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -1975,7 +2368,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1989,8 +2381,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a portfolio",
     "parameterDescriptions": {
+      "portfolio_gid": "Globally unique identifier for the portfolio.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2017,8 +2416,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a portfolio",
     "parameterDescriptions": {
+      "portfolio_gid": "Globally unique identifier for the portfolio.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2029,7 +2435,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -2042,7 +2447,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a portfolio"
+    "description": "Delete a portfolio",
+    "parameterDescriptions": {
+      "portfolio_gid": "Globally unique identifier for the portfolio.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getItemsForPortfolio": {
     "accessPath": [
@@ -2051,7 +2460,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2067,8 +2475,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get portfolio items",
     "parameterDescriptions": {
+      "portfolio_gid": "Globally unique identifier for the portfolio.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2094,7 +2511,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Add a portfolio item"
+    "description": "Add a portfolio item",
+    "parameterDescriptions": {
+      "portfolio_gid": "Globally unique identifier for the portfolio.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "removeItemForPortfolio": {
     "accessPath": [
@@ -2118,7 +2539,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Remove a portfolio item"
+    "description": "Remove a portfolio item",
+    "parameterDescriptions": {
+      "portfolio_gid": "Globally unique identifier for the portfolio.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "addCustomFieldSettingForPortfolio": {
     "accessPath": [
@@ -2142,7 +2567,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Add a custom field to a portfolio"
+    "description": "Add a custom field to a portfolio",
+    "parameterDescriptions": {
+      "portfolio_gid": "Globally unique identifier for the portfolio.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "removeCustomFieldSettingForPortfolio": {
     "accessPath": [
@@ -2166,7 +2595,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Remove a custom field from a portfolio"
+    "description": "Remove a custom field from a portfolio",
+    "parameterDescriptions": {
+      "portfolio_gid": "Globally unique identifier for the portfolio.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "addMembersForPortfolio": {
     "accessPath": [
@@ -2191,8 +2624,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Add users to a portfolio",
     "parameterDescriptions": {
+      "portfolio_gid": "Globally unique identifier for the portfolio.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2219,8 +2659,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Remove users from a portfolio",
     "parameterDescriptions": {
+      "portfolio_gid": "Globally unique identifier for the portfolio.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2247,8 +2694,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Duplicate a portfolio",
     "parameterDescriptions": {
+      "portfolio_gid": "Globally unique identifier for the portfolio.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2259,7 +2713,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2273,8 +2726,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a project brief",
     "parameterDescriptions": {
+      "project_brief_gid": "Globally unique identifier for the project brief.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2301,8 +2761,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a project brief",
     "parameterDescriptions": {
+      "project_brief_gid": "Globally unique identifier for the project brief.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2313,7 +2780,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -2326,7 +2792,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a project brief"
+    "description": "Delete a project brief",
+    "parameterDescriptions": {
+      "project_brief_gid": "Globally unique identifier for the project brief.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "createProjectBrief": {
     "accessPath": [
@@ -2351,8 +2821,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a project brief",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2363,7 +2840,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2377,8 +2853,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a project membership",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2389,7 +2871,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2406,8 +2887,18 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get memberships from a project",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "user": "A string identifying a user. This can either be the string \"me\", an email, or the gid of a user.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2418,7 +2909,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2432,8 +2922,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a project portfolio setting",
     "parameterDescriptions": {
+      "project_portfolio_setting_gid": "Globally unique identifier for the project portfolio setting.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2460,8 +2957,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a project portfolio setting",
     "parameterDescriptions": {
+      "project_portfolio_setting_gid": "Globally unique identifier for the project portfolio setting.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2472,7 +2976,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2488,8 +2991,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get project portfolio settings for a project",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2500,7 +3012,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2516,8 +3027,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get project portfolio settings for a portfolio",
     "parameterDescriptions": {
+      "portfolio_gid": "Globally unique identifier for the portfolio.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2528,7 +3048,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2542,8 +3061,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a project status",
     "parameterDescriptions": {
+      "project_status_gid": "The project status update to get.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2554,7 +3080,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -2567,7 +3092,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a project status"
+    "description": "Delete a project status",
+    "parameterDescriptions": {
+      "project_status_gid": "The project status update to get.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getProjectStatusesForProject": {
     "accessPath": [
@@ -2576,7 +3105,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2592,6 +3120,11 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get statuses from a project",
     "parameterDescriptions": {
       "project_gid": "Globally unique identifier for the project.",
@@ -2624,8 +3157,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a project status",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2636,7 +3176,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2650,8 +3189,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a project template",
     "parameterDescriptions": {
+      "project_template_gid": "Globally unique identifier for the project template.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2662,7 +3208,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -2675,7 +3220,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a project template"
+    "description": "Delete a project template",
+    "parameterDescriptions": {
+      "project_template_gid": "Globally unique identifier for the project template.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getProjectTemplates": {
     "accessPath": [
@@ -2684,7 +3233,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2700,8 +3248,14 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple project templates",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "workspace": "The workspace to filter results on.",
       "team": "The team to filter projects on.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
@@ -2716,7 +3270,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2732,8 +3285,15 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a team's project templates",
     "parameterDescriptions": {
+      "team_gid": "Globally unique identifier for the team.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
@@ -2762,8 +3322,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Instantiate a project from a project template",
     "parameterDescriptions": {
+      "project_template_gid": "Globally unique identifier for the project template.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2774,7 +3341,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2791,8 +3357,14 @@ export const toolMetadata = {
       "archived",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple projects",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "workspace": "The workspace or organization to filter projects on.",
@@ -2822,8 +3394,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a project",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2834,7 +3412,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2848,8 +3425,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a project",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2876,8 +3460,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a project",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2888,7 +3479,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -2901,7 +3491,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a project"
+    "description": "Delete a project",
+    "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "duplicateProject": {
     "accessPath": [
@@ -2926,8 +3520,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Duplicate a project",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2938,7 +3539,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2954,8 +3554,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get projects a task is in",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -2966,7 +3575,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2983,8 +3591,15 @@ export const toolMetadata = {
       "archived",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a team's projects",
     "parameterDescriptions": {
+      "team_gid": "Globally unique identifier for the team.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "archived": "Only return projects whose `archived` field takes on the value of this parameter.",
@@ -3014,8 +3629,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a project in a team",
     "parameterDescriptions": {
+      "team_gid": "Globally unique identifier for the team.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3026,7 +3648,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3043,8 +3664,15 @@ export const toolMetadata = {
       "archived",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get all projects in a workspace",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "archived": "Only return projects whose `archived` field takes on the value of this parameter.",
@@ -3074,8 +3702,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a project in a workspace",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3086,7 +3721,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3127,8 +3761,42 @@ export const toolMetadata = {
       "start_on.after",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Search projects in a workspace",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "text": "Performs full-text search on the project name.",
+      "sort_by": "One of `due_date`, `created_at`, `completed_at`, or `modified_at`, defaults to `modified_at`.",
+      "sort_ascending": "Default `false`.",
+      "completed": "Filter on project completion status.",
+      "teams.any": "Comma-separated list of team IDs.",
+      "owner.any": "Comma-separated list of user identifiers to filter on as project owners. This can either be the string \"me\", an email, or the gid of a user.",
+      "members.any": "Comma-separated list of user identifiers to filter on as members. This can either be the string \"me\", an email, or the gid of a user.",
+      "members.not": "Comma-separated list of user identifiers to exclude as members. This can either be the string \"me\", an email, or the gid of a user.",
+      "portfolios.any": "Comma-separated list of portfolio IDs to filter on.",
+      "completed_on": "ISO 8601 date string or `null`.",
+      "completed_on.before": "ISO 8601 date string.",
+      "completed_on.after": "ISO 8601 date string.",
+      "completed_at.before": "ISO 8601 datetime string.",
+      "completed_at.after": "ISO 8601 datetime string.",
+      "created_on": "ISO 8601 date string or `null`.",
+      "created_on.before": "ISO 8601 date string.",
+      "created_on.after": "ISO 8601 date string.",
+      "created_at.before": "ISO 8601 datetime string.",
+      "created_at.after": "ISO 8601 datetime string.",
+      "due_on": "ISO 8601 date string or `null`.",
+      "due_on.before": "ISO 8601 date string.",
+      "due_on.after": "ISO 8601 date string.",
+      "due_at.before": "ISO 8601 datetime string.",
+      "due_at.after": "ISO 8601 datetime string.",
+      "start_on": "ISO 8601 date string or `null`.",
+      "start_on.before": "ISO 8601 date string.",
+      "start_on.after": "ISO 8601 date string.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3155,8 +3823,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Add a custom field to a project",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3182,7 +3857,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Remove a custom field from a project"
+    "description": "Remove a custom field from a project",
+    "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getTaskCountsForProject": {
     "accessPath": [
@@ -3191,7 +3870,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3205,8 +3883,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get task count of a project",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3233,8 +3918,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Add users to a project",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3261,8 +3953,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Remove users from a project",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3289,8 +3988,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Add followers to a project",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3317,8 +4023,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Remove followers from a project",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3345,8 +4058,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a project template from a project",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3357,7 +4077,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3373,8 +4092,14 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple rates",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "parent": "Globally unique identifier for `project`.",
       "resource": "Globally unique identifier for `user` or `placeholder`.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
@@ -3403,8 +4128,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a rate",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3415,7 +4146,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3429,8 +4159,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a rate",
     "parameterDescriptions": {
+      "rate_gid": "Globally unique identifier for the rate.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3457,8 +4194,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a rate",
     "parameterDescriptions": {
+      "rate_gid": "Globally unique identifier for the rate.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3469,7 +4213,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -3482,7 +4225,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a rate"
+    "description": "Delete a rate",
+    "parameterDescriptions": {
+      "rate_gid": "Globally unique identifier for the rate.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getReactionsOnObject": {
     "accessPath": [
@@ -3491,7 +4238,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3508,6 +4254,9 @@ export const toolMetadata = {
     ],
     "description": "Get reactions with an emoji base on an object.",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "target": "Globally unique identifier for object to fetch reactions from. Must be a GID for a status update or story.",
       "emoji_base": "Only return reactions with this emoji base character."
     }
@@ -3519,7 +4268,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3535,8 +4283,14 @@ export const toolMetadata = {
       "archived",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple roles",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "workspace": "The workspace or organization to filter roles on.",
@@ -3565,8 +4319,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a role",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3577,7 +4337,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3591,8 +4350,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a role",
     "parameterDescriptions": {
+      "role_gid": "Globally unique identifier for the role.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3619,8 +4385,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a role",
     "parameterDescriptions": {
+      "role_gid": "Globally unique identifier for the role.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3631,7 +4404,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -3644,7 +4416,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a role"
+    "description": "Delete a role",
+    "parameterDescriptions": {
+      "role_gid": "Globally unique identifier for the role.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "triggerRule": {
     "accessPath": [
@@ -3666,7 +4442,10 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Trigger a rule"
+    "description": "Trigger a rule",
+    "parameterDescriptions": {
+      "rule_trigger_gid": "The ID of the incoming web request trigger. This value is a path parameter that is automatically generated for the API endpoint."
+    }
   },
   "getSection": {
     "accessPath": [
@@ -3675,7 +4454,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3689,8 +4467,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a section",
     "parameterDescriptions": {
+      "section_gid": "The globally unique identifier for the section.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3717,8 +4502,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a section",
     "parameterDescriptions": {
+      "section_gid": "The globally unique identifier for the section.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3729,7 +4521,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -3742,7 +4533,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a section"
+    "description": "Delete a section",
+    "parameterDescriptions": {
+      "section_gid": "The globally unique identifier for the section.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getSectionsForProject": {
     "accessPath": [
@@ -3751,7 +4546,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3767,8 +4561,15 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get sections in a project",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
@@ -3797,8 +4598,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a section in a project",
     "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3824,7 +4632,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Add task to section"
+    "description": "Add task to section",
+    "parameterDescriptions": {
+      "section_gid": "The globally unique identifier for the section.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "insertSectionForProject": {
     "accessPath": [
@@ -3848,7 +4660,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Move or Insert sections"
+    "description": "Move or Insert sections",
+    "parameterDescriptions": {
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getStatus": {
     "accessPath": [
@@ -3857,7 +4673,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3871,8 +4686,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a status update",
     "parameterDescriptions": {
+      "status_update_gid": "The status update to get.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3883,7 +4705,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -3896,7 +4717,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a status update"
+    "description": "Delete a status update",
+    "parameterDescriptions": {
+      "status_update_gid": "The status update to get.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getStatusesForObject": {
     "accessPath": [
@@ -3905,7 +4730,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3921,8 +4745,16 @@ export const toolMetadata = {
       "created_since",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get status updates from an object",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "parent": "Globally unique identifier for object to fetch statuses from. Must be a GID for a project, portfolio, or goal.",
       "created_since": "Only return statuses that have been created since the given time.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
@@ -3951,8 +4783,16 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a status update",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -3963,7 +4803,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3977,8 +4816,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a story",
     "parameterDescriptions": {
+      "story_gid": "Globally unique identifier for the story.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4005,8 +4851,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a story",
     "parameterDescriptions": {
+      "story_gid": "Globally unique identifier for the story.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4017,7 +4870,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -4030,7 +4882,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a story"
+    "description": "Delete a story",
+    "parameterDescriptions": {
+      "story_gid": "Globally unique identifier for the story.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getStoriesForTask": {
     "accessPath": [
@@ -4039,7 +4895,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4055,8 +4910,15 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get stories from a task",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
@@ -4085,8 +4947,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a story on a task",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4097,7 +4966,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4113,8 +4981,15 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get stories from a goal",
     "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
@@ -4143,8 +5018,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a story on a goal",
     "parameterDescriptions": {
+      "goal_gid": "Globally unique identifier for the goal.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4155,7 +5037,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4170,8 +5051,14 @@ export const toolMetadata = {
       "workspace",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple tags",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "workspace": "The workspace to filter tags on.",
@@ -4199,8 +5086,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a tag",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4211,7 +5104,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4225,8 +5117,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a tag",
     "parameterDescriptions": {
+      "tag_gid": "Globally unique identifier for the tag.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4253,8 +5152,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a tag",
     "parameterDescriptions": {
+      "tag_gid": "Globally unique identifier for the tag.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4265,7 +5171,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -4278,7 +5183,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a tag"
+    "description": "Delete a tag",
+    "parameterDescriptions": {
+      "tag_gid": "Globally unique identifier for the tag.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getTagsForTask": {
     "accessPath": [
@@ -4287,7 +5196,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4303,8 +5211,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a task's tags",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4315,7 +5232,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4331,8 +5247,15 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get tags in a workspace",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
@@ -4361,8 +5284,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a tag in a workspace",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4373,7 +5303,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4388,8 +5317,14 @@ export const toolMetadata = {
       "project",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple task templates",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "project": "The project to filter task templates on.",
@@ -4403,7 +5338,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4417,8 +5351,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a task template",
     "parameterDescriptions": {
+      "task_template_gid": "Globally unique identifier for the task template.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4429,7 +5370,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -4442,7 +5382,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a task template"
+    "description": "Delete a task template",
+    "parameterDescriptions": {
+      "task_template_gid": "Globally unique identifier for the task template.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "instantiateTask": {
     "accessPath": [
@@ -4467,8 +5411,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Instantiate a task from a task template",
     "parameterDescriptions": {
+      "task_template_gid": "Globally unique identifier for the task template.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4479,7 +5430,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4499,8 +5449,14 @@ export const toolMetadata = {
       "modified_since",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple tasks",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "assignee": "The assignee to filter tasks on. If searching for unassigned tasks, assignee.any = null can be specified.\n*Note: If you specify `assignee`, you must also specify the `workspace` to filter on.*",
@@ -4533,8 +5489,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a task",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4545,7 +5507,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4559,8 +5520,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a task",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4587,8 +5555,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a task",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4599,7 +5574,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -4612,7 +5586,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a task"
+    "description": "Delete a task",
+    "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "duplicateTask": {
     "accessPath": [
@@ -4637,8 +5615,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Duplicate a task",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4649,7 +5634,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4666,8 +5650,18 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get tasks from a project",
     "parameterDescriptions": {
+      "completed_since": "Only return tasks that are either incomplete or that have been completed since this time. Accepts a date-time string or the keyword *now*.\n",
+      "project_gid": "Globally unique identifier for the project.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4678,7 +5672,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4695,8 +5688,18 @@ export const toolMetadata = {
       "completed_since",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get tasks from a section",
     "parameterDescriptions": {
+      "section_gid": "The globally unique identifier for the section.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
+      "completed_since": "Only return tasks that are either incomplete or that have been completed since this time. Accepts a date-time string or the keyword *now*.\n",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4707,7 +5710,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4723,8 +5725,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get tasks from a tag",
     "parameterDescriptions": {
+      "tag_gid": "Globally unique identifier for the tag.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4735,7 +5746,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4752,8 +5762,18 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get tasks from a user task list",
     "parameterDescriptions": {
+      "completed_since": "Only return tasks that are either incomplete or that have been completed since this time. Accepts a date-time string or the keyword *now*.\n",
+      "user_task_list_gid": "Globally unique identifier for the user task list.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4764,7 +5784,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4780,8 +5799,15 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get subtasks from a task",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
@@ -4810,8 +5836,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a subtask",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4838,8 +5871,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Set the parent of a task",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4850,7 +5890,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4866,8 +5905,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get dependencies from a task",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4893,7 +5941,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Set dependencies for a task"
+    "description": "Set dependencies for a task",
+    "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "removeDependenciesForTask": {
     "accessPath": [
@@ -4917,7 +5969,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Unlink dependencies from a task"
+    "description": "Unlink dependencies from a task",
+    "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getDependentsForTask": {
     "accessPath": [
@@ -4926,7 +5982,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4942,8 +5997,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get dependents from a task",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -4969,7 +6033,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Set dependents for a task"
+    "description": "Set dependents for a task",
+    "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "removeDependentsForTask": {
     "accessPath": [
@@ -4993,7 +6061,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Unlink dependents from a task"
+    "description": "Unlink dependents from a task",
+    "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "addProjectForTask": {
     "accessPath": [
@@ -5017,7 +6089,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Add a project to a task"
+    "description": "Add a project to a task",
+    "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "removeProjectForTask": {
     "accessPath": [
@@ -5041,7 +6117,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Remove a project from a task"
+    "description": "Remove a project from a task",
+    "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "addTagForTask": {
     "accessPath": [
@@ -5065,7 +6145,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Add a tag to a task"
+    "description": "Add a tag to a task",
+    "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "removeTagForTask": {
     "accessPath": [
@@ -5089,7 +6173,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Remove a tag from a task"
+    "description": "Remove a tag from a task",
+    "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "addFollowersForTask": {
     "accessPath": [
@@ -5114,8 +6202,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Add followers to a task",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5142,8 +6237,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Remove followers from a task",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5154,7 +6256,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5166,7 +6267,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Get a task for a given custom ID"
+    "description": "Get a task for a given custom ID",
+    "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "custom_id": "Generated custom ID for a task."
+    }
   },
   "searchTasksForWorkspace": {
     "accessPath": [
@@ -5175,7 +6280,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5242,8 +6346,68 @@ export const toolMetadata = {
       "sort_ascending",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Search tasks in a workspace",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "text": "Performs full-text search on both task name and description",
+      "resource_subtype": "Filters results by the task's resource_subtype",
+      "assignee.any": "Comma-separated list of user identifiers. This can either be the string \"me\", an email, or the gid of a user.",
+      "assignee.not": "Comma-separated list of user identifiers. This can either be the string \"me\", an email, or the gid of a user.",
+      "portfolios.any": "Comma-separated list of portfolio IDs",
+      "projects.any": "Comma-separated list of project IDs",
+      "projects.not": "Comma-separated list of project IDs",
+      "projects.all": "Comma-separated list of project IDs",
+      "sections.any": "Comma-separated list of section or column IDs",
+      "sections.not": "Comma-separated list of section or column IDs",
+      "sections.all": "Comma-separated list of section or column IDs",
+      "tags.any": "Comma-separated list of tag IDs",
+      "tags.not": "Comma-separated list of tag IDs",
+      "tags.all": "Comma-separated list of tag IDs",
+      "teams.any": "Comma-separated list of team IDs",
+      "followers.any": "Comma-separated list of user identifiers. This can either be the string \"me\", an email, or the gid of a user.",
+      "followers.not": "Comma-separated list of user identifiers. This can either be the string \"me\", an email, or the gid of a user.",
+      "created_by.any": "Comma-separated list of user identifiers. This can either be the string \"me\", an email, or the gid of a user.",
+      "created_by.not": "Comma-separated list of user identifiers. This can either be the string \"me\", an email, or the gid of a user.",
+      "assigned_by.any": "Comma-separated list of user identifiers. This can either be the string \"me\", an email, or the gid of a user.",
+      "assigned_by.not": "Comma-separated list of user identifiers. This can either be the string \"me\", an email, or the gid of a user.",
+      "liked_by.not": "Comma-separated list of user identifiers. This can either be the string \"me\", an email, or the gid of a user.",
+      "commented_on_by.not": "Comma-separated list of user identifiers. This can either be the string \"me\", an email, or the gid of a user.",
+      "due_on.before": "ISO 8601 date string",
+      "due_on.after": "ISO 8601 date string",
+      "due_on": "ISO 8601 date string or `null`",
+      "due_at.before": "ISO 8601 datetime string",
+      "due_at.after": "ISO 8601 datetime string",
+      "start_on.before": "ISO 8601 date string",
+      "start_on.after": "ISO 8601 date string",
+      "start_on": "ISO 8601 date string or `null`",
+      "created_on.before": "ISO 8601 date string",
+      "created_on.after": "ISO 8601 date string",
+      "created_on": "ISO 8601 date string or `null`",
+      "created_at.before": "ISO 8601 datetime string",
+      "created_at.after": "ISO 8601 datetime string",
+      "completed_on.before": "ISO 8601 date string",
+      "completed_on.after": "ISO 8601 date string",
+      "completed_on": "ISO 8601 date string or `null`",
+      "completed_at.before": "ISO 8601 datetime string",
+      "completed_at.after": "ISO 8601 datetime string",
+      "modified_on.before": "ISO 8601 date string",
+      "modified_on.after": "ISO 8601 date string",
+      "modified_on": "ISO 8601 date string or `null`",
+      "modified_at.before": "ISO 8601 datetime string",
+      "modified_at.after": "ISO 8601 datetime string",
+      "is_blocking": "Filter to incomplete tasks with dependents",
+      "is_blocked": "Filter to tasks with incomplete dependencies",
+      "has_attachment": "Filter to tasks with attachments",
+      "completed": "Filter to completed tasks",
+      "is_subtask": "Filter to subtasks",
+      "sort_by": "One of `due_date`, `created_at`, `completed_at`, `likes`, or `modified_at`, defaults to `modified_at`",
+      "sort_ascending": "Default `false`",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5254,7 +6418,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5268,8 +6431,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a team membership",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5280,7 +6449,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5297,8 +6465,16 @@ export const toolMetadata = {
       "workspace",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get team memberships",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "team": "Globally unique identifier for the team.",
       "user": "A string identifying a user. This can either be the string \"me\", an email, or the gid of a user. This parameter must be used with the workspace parameter.",
       "workspace": "Globally unique identifier for the workspace. This parameter must be used with the user parameter.",
@@ -5312,7 +6488,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5328,8 +6503,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get memberships from a team",
     "parameterDescriptions": {
+      "team_gid": "Globally unique identifier for the team.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5340,7 +6524,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5357,8 +6540,17 @@ export const toolMetadata = {
       "workspace",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get memberships from a user",
     "parameterDescriptions": {
+      "user_gid": "A string identifying a user. This can either be the string \"me\", an email, or the gid of a user.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "workspace": "Globally unique identifier for the workspace.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
@@ -5384,8 +6576,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a team",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5396,7 +6594,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5410,8 +6607,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a team",
     "parameterDescriptions": {
+      "team_gid": "Globally unique identifier for the team.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5438,8 +6642,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a team",
     "parameterDescriptions": {
+      "team_gid": "Globally unique identifier for the team.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5450,7 +6661,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5466,8 +6676,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get teams in a workspace",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5478,7 +6697,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5495,8 +6713,18 @@ export const toolMetadata = {
       "organization",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get teams for a user",
     "parameterDescriptions": {
+      "user_gid": "A string identifying a user. This can either be the string \"me\", an email, or the gid of a user.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
+      "organization": "The workspace or organization to filter teams on.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5523,8 +6751,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Add a user to a team",
     "parameterDescriptions": {
+      "team_gid": "Globally unique identifier for the team.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5550,7 +6785,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Remove a user from a team"
+    "description": "Remove a user from a team",
+    "parameterDescriptions": {
+      "team_gid": "Globally unique identifier for the team.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getTimePeriod": {
     "accessPath": [
@@ -5559,7 +6798,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5573,8 +6811,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a time period",
     "parameterDescriptions": {
+      "time_period_gid": "Globally unique identifier for the time period.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5585,7 +6830,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5602,8 +6846,16 @@ export const toolMetadata = {
       "workspace",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get time periods",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "start_on": "ISO 8601 date string",
       "end_on": "ISO 8601 date string",
       "workspace": "Globally unique identifier for the workspace.",
@@ -5617,7 +6869,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5631,8 +6882,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a time tracking category",
     "parameterDescriptions": {
+      "time_tracking_category_gid": "Globally unique identifier for the time tracking category.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5659,8 +6917,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a time tracking category",
     "parameterDescriptions": {
+      "time_tracking_category_gid": "Globally unique identifier for the time tracking category.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5671,7 +6936,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -5684,7 +6948,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a time tracking category"
+    "description": "Delete a time tracking category",
+    "parameterDescriptions": {
+      "time_tracking_category_gid": "Globally unique identifier for the time tracking category.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getTimeTrackingEntriesForTimeTrackingCategory": {
     "accessPath": [
@@ -5693,7 +6961,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5711,8 +6978,15 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get time tracking entries for a time tracking category",
     "parameterDescriptions": {
+      "time_tracking_category_gid": "Globally unique identifier for the time tracking category.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "start_date": "The start date for filtering time tracking entries by their entry date.",
       "end_date": "The end date for filtering time tracking entries by their entry date.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
@@ -5727,7 +7001,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5743,8 +7016,14 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get time tracking categories for a workspace",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "workspace": "Globally unique identifier for the workspace.",
       "is_archived": "Filter by archived status. If not provided, defaults to returning non-archived categories.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
@@ -5773,8 +7052,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a time tracking category",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5785,7 +7070,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5801,8 +7085,15 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get time tracking entries for a task",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
@@ -5831,8 +7122,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a time tracking entry",
     "parameterDescriptions": {
+      "task_gid": "The task to operate on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5843,7 +7141,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5857,8 +7154,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a time tracking entry",
     "parameterDescriptions": {
+      "time_tracking_entry_gid": "Globally unique identifier for the time tracking entry.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5885,8 +7189,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a time tracking entry",
     "parameterDescriptions": {
+      "time_tracking_entry_gid": "Globally unique identifier for the time tracking entry.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -5897,7 +7208,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -5910,7 +7220,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a time tracking entry"
+    "description": "Delete a time tracking entry",
+    "parameterDescriptions": {
+      "time_tracking_entry_gid": "Globally unique identifier for the time tracking entry.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getTimeTrackingEntries": {
     "accessPath": [
@@ -5919,7 +7233,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5941,8 +7254,14 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple time tracking entries",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "task": "Globally unique identifier for the task to filter time tracking entries by.",
       "attributable_to": "Globally unique identifier for the project the time tracking entries are attributed to.",
       "portfolio": "Globally unique identifier for the portfolio to filter time tracking entries by.",
@@ -5963,7 +7282,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5977,8 +7295,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a timesheet approval status",
     "parameterDescriptions": {
+      "timesheet_approval_status_gid": "Globally unique identifier for the timesheet approval status.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6005,8 +7330,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a timesheet approval status",
     "parameterDescriptions": {
+      "timesheet_approval_status_gid": "Globally unique identifier for the timesheet approval status.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6017,7 +7349,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6036,8 +7367,14 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple timesheet approval statuses",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "workspace": "Globally unique identifier for the workspace.",
       "user": "Globally unique identifier for the user to filter timesheet approval statuses by.",
       "from_date": "The start date for filtering timesheet approval statuses.",
@@ -6069,8 +7406,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Create a timesheet approval status",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6081,7 +7424,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6099,8 +7441,19 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get objects via typeahead",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "resource_type": "The type of values the typeahead should return. You can choose from one of the following: `actor`, `agent`, `custom_field`, `goal`, `project`, `project_template`, `portfolio`, `tag`, `task`, `team`, and `user`. Note that unlike in the names of endpoints, the types listed here are in singular form (e.g. `task`). Using multiple types is not yet supported. The `agent` type returns only agents, currently limited to AI Teammates, which are Asana's first-party agents. The `actor` type returns a combined set of users and agents.",
+      "type": "*Deprecated: new integrations should prefer the resource_type field.*",
+      "query": "The string that will be used to search for relevant objects. If an empty string is passed in, the API will return results.",
+      "count": "The number of results to return. The default is 20 if this parameter is omitted, with a minimum of 1 and a maximum of 100. If there are fewer results found than requested, all will be returned.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6111,7 +7464,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6125,8 +7477,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a user task list",
     "parameterDescriptions": {
+      "user_task_list_gid": "Globally unique identifier for the user task list.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6137,7 +7496,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6152,8 +7510,16 @@ export const toolMetadata = {
       "workspace",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a user's task list",
     "parameterDescriptions": {
+      "user_gid": "A string identifying a user. This can either be the string \"me\", an email, or the gid of a user.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "workspace": "The workspace in which to get the user task list.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6164,7 +7530,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6180,8 +7545,18 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple users",
     "parameterDescriptions": {
+      "workspace": "The workspace or organization ID to filter users on.",
+      "team": "The team ID to filter users on.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6192,7 +7567,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6207,8 +7581,16 @@ export const toolMetadata = {
       "workspace",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a user",
     "parameterDescriptions": {
+      "user_gid": "A string identifying a user. This can either be the string \"me\", an email, or the gid of a user.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "workspace": "The workspace to filter results on.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6236,8 +7618,16 @@ export const toolMetadata = {
       "workspace",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a user",
     "parameterDescriptions": {
+      "user_gid": "A string identifying a user. This can either be the string \"me\", an email, or the gid of a user.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "workspace": "The workspace to filter results on.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6248,7 +7638,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6266,8 +7655,19 @@ export const toolMetadata = {
       "workspace",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a user's favorites",
     "parameterDescriptions": {
+      "user_gid": "A string identifying a user. This can either be the string \"me\", an email, or the gid of a user.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
+      "resource_type": "The resource type of favorites to be returned.",
+      "workspace": "The workspace in which to get favorites.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6278,7 +7678,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6293,8 +7692,16 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get users in a team",
     "parameterDescriptions": {
+      "team_gid": "Globally unique identifier for the team.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6305,7 +7712,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6320,8 +7726,16 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get users in a workspace or organization",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6332,7 +7746,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6347,8 +7760,16 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a user in a workspace or organization",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "user_gid": "A string identifying a user. This can either be the string \"me\", an email, or the gid of a user.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6376,8 +7797,16 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a user in a workspace or organization",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "user_gid": "A string identifying a user. This can either be the string \"me\", an email, or the gid of a user.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6388,7 +7817,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6404,8 +7832,14 @@ export const toolMetadata = {
       "resource",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple webhooks",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
       "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "workspace": "The workspace to query for webhooks in.",
@@ -6434,8 +7868,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Establish a webhook",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6446,7 +7886,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6460,8 +7899,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a webhook",
     "parameterDescriptions": {
+      "webhook_gid": "Globally unique identifier for the webhook.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6488,8 +7934,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a webhook",
     "parameterDescriptions": {
+      "webhook_gid": "Globally unique identifier for the webhook.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6500,7 +7953,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -6513,7 +7965,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Delete a webhook"
+    "description": "Delete a webhook",
+    "parameterDescriptions": {
+      "webhook_gid": "Globally unique identifier for the webhook.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getWorkspaceMembership": {
     "accessPath": [
@@ -6522,7 +7978,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6536,8 +7991,14 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a workspace membership",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6548,7 +8009,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6564,8 +8024,17 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get workspace memberships for a user",
     "parameterDescriptions": {
+      "user_gid": "A string identifying a user. This can either be the string \"me\", an email, or the gid of a user.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6576,7 +8045,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6593,8 +8061,18 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get the workspace memberships for a workspace",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "user": "A string identifying a user. This can either be the string \"me\", an email, or the gid of a user.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6605,7 +8083,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6619,8 +8096,16 @@ export const toolMetadata = {
       "offset",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get multiple workspaces",
     "parameterDescriptions": {
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "limit": "Results per page.\nThe number of objects to return per page. The value must be between 1 and 100.",
+      "offset": "Offset token.\nAn offset to the next page returned by the API. A pagination request will return an offset token, which can be used as an input parameter to the next request. If an offset is not passed in, the API will return the first page of results.\n*Note: You can only pass in an offset that was returned to you via a previously paginated request.*",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6631,7 +8116,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6645,8 +8129,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Get a workspace",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6673,8 +8164,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Update a workspace",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6701,8 +8199,15 @@ export const toolMetadata = {
       "opt_pretty",
       "opt_fields"
     ],
+    "encodings": {
+      "query:opt_fields": {
+        "explode": false
+      }
+    },
     "description": "Add a user to a workspace or organization",
     "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
       "opt_fields": "This endpoint returns a resource which excludes some properties by default. To include those optional properties, set this query parameter to a comma-separated list of the properties you wish to include."
     }
   },
@@ -6728,7 +8233,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "opt_pretty"
     ],
-    "description": "Remove a user from a workspace or organization"
+    "description": "Remove a user from a workspace or organization",
+    "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging."
+    }
   },
   "getWorkspaceEvents": {
     "accessPath": [
@@ -6737,7 +8246,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6751,6 +8259,11 @@ export const toolMetadata = {
       "opt_pretty",
       "sync"
     ],
-    "description": "Get workspace events"
+    "description": "Get workspace events",
+    "parameterDescriptions": {
+      "workspace_gid": "Globally unique identifier for the workspace or organization.",
+      "opt_pretty": "Provides “pretty” output.\nProvides the response in a “pretty” format. In the case of JSON this means doing proper line breaking and indentation to make it readable. This will take extra time and increase the response size so it is advisable only to use this during debugging.",
+      "sync": "A sync token received from the last request, or none on first sync. Events will be returned from the point in time that the sync token was generated.\n*Note: On your first request, omit the sync token. The response will be the same as for an expired sync token, and will include a new valid sync token. If the sync token is too old (which may happen from time to time) the API will return a `412 Precondition Failed` error, and include a fresh sync token in the response.*"
+    }
   }
 } satisfies ToolRuntimeMetadataMap;

@@ -10,7 +10,7 @@ export type MercuryClient = {
   }) => Promise<Account>;
 
   /**
-   * Get cards for account
+   * Retrieve all debit and credit cards associated with a specific account.
    */
   getAccountCards: (input: {
     /** ID for a Mercury account. */
@@ -18,7 +18,7 @@ export type MercuryClient = {
   }) => Promise<AccountCardsResponse>;
 
   /**
-   * Request to send money
+   * Create a "request to send money" that will require approval based on your organization's approval policies.
    */
   requestSendMoney: (input: {
     /** Amount of USD you want to send, must be a positive number. */
@@ -38,7 +38,7 @@ export type MercuryClient = {
   }) => Promise<SendMoneyApprovalRequestResponse>;
 
   /**
-   * Get account statements
+   * Retrieve a paginated list of monthly statements for a specific account. Supports cursor-based pagination with limit, order, start_after, and end_before query parameters, as well as date range filtering with start and end parameters.
    */
   getAccountStatements: (input: {
     /** ID for a Mercury account. */
@@ -68,7 +68,7 @@ export type MercuryClient = {
   }) => Promise<Transaction>;
 
   /**
-   * List account transactions
+   * Retrieve a paginated list of transactions for a specific account. Supports filtering by date range, status, and search terms.
    */
   listAccountTransactions: (input: {
     /** ID for a Mercury account. */
@@ -95,7 +95,7 @@ export type MercuryClient = {
   }) => Promise<TransactionsResponse>;
 
   /**
-   * Send money to a recipient
+   * Send money from an account to a recipient. Creates a transaction that will be processed immediately or may require approval.
    */
   createTransaction: (input: {
     /** Amount of USD you want to send, must be a positive number. */
@@ -117,7 +117,7 @@ export type MercuryClient = {
   }) => Promise<Transaction>;
 
   /**
-   * Get all accounts
+   * Retrieve a paginated list of accounts. Supports cursor-based pagination with limit, order, start_after, and end_before query parameters.
    */
   getAccounts: (input: {
     /** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
@@ -131,7 +131,7 @@ export type MercuryClient = {
   }) => Promise<AccountsPaginatedResponse>;
 
   /**
-   * Get an attachment
+   * Retrieve attachment details including download URL
    */
   getAttachment: (input: {
     /** ID for the attachment. */
@@ -139,7 +139,7 @@ export type MercuryClient = {
   }) => Promise<ApiV1ArAttachmentResponseData>;
 
   /**
-   * List all customers
+   * Retrieve a paginated list of customers. Supports cursor-based pagination with limit, order, start_after, and end_before query parameters.
    */
   listCustomers: (input: {
     /** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
@@ -153,7 +153,7 @@ export type MercuryClient = {
   }) => Promise<ApiV1ArCustomerPaginatedResponseData>;
 
   /**
-   * Create a customer
+   * Create a new customer for the organization
    */
   createCustomer: (input: {
     address?: ApiV1ArCustomerAddressInput & unknown | null;
@@ -163,15 +163,7 @@ export type MercuryClient = {
   }) => Promise<ApiV1ArCustomerResponseData>;
 
   /**
-   * Delete a customer
-   */
-  deleteCustomer: (input: {
-    /** The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. */
-    customerId: string;
-  }) => Promise<undefined>;
-
-  /**
-   * Get a customer
+   * Retrieve details of a specific customer by their ID
    */
   getCustomer: (input: {
     /** The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. */
@@ -179,7 +171,7 @@ export type MercuryClient = {
   }) => Promise<ApiV1ArCustomerResponseData>;
 
   /**
-   * Update a customer
+   * Update an existing customer
    */
   updateCustomer: (input: {
     address?: ApiV1ArCustomerAddressInput & unknown | null;
@@ -193,7 +185,15 @@ export type MercuryClient = {
   }) => Promise<ApiV1ArCustomerResponseData>;
 
   /**
-   * List all invoices
+   * Delete a customer. This action cannot be undone.
+   */
+  deleteCustomer: (input: {
+    /** The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. */
+    customerId: string;
+  }) => Promise<undefined>;
+
+  /**
+   * Retrieve a paginated list of invoices. Supports cursor-based pagination with limit, order, start_after, and end_before query parameters.
    */
   listInvoices: (input: {
     /** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
@@ -207,7 +207,7 @@ export type MercuryClient = {
   }) => Promise<ApiV1ArInvoicesPaginatedResponse>;
 
   /**
-   * Create an invoice
+   * Create a new invoice for the organization
    */
   createInvoice: (input: {
     /**  Whether or not the invoice can be paid via ACH debit. */
@@ -238,7 +238,7 @@ export type MercuryClient = {
   }) => Promise<ApiV1ArInvoiceResponse>;
 
   /**
-   * Get an invoice
+   * Retrieve details of an invoice by its ID
    */
   getInvoice: (input: {
     /** ID for the invoice. */
@@ -246,7 +246,7 @@ export type MercuryClient = {
   }) => Promise<ApiV1ArInvoiceResponse>;
 
   /**
-   * Update an invoice
+   * Update an existing invoice
    */
   updateInvoice: (input: {
     /**  Whether or not the invoice can be paid via ACH debit. */
@@ -276,7 +276,7 @@ export type MercuryClient = {
   }) => Promise<ApiV1ArInvoiceResponse>;
 
   /**
-   * List invoice attachments
+   * Retrieve a list of all attachments for a specific invoice
    */
   listInvoiceAttachments: (input: {
     /** ID for the invoice. */
@@ -284,7 +284,7 @@ export type MercuryClient = {
   }) => Promise<ApiV1ArAttachmentsResponseData>;
 
   /**
-   * Cancel an invoice
+   * Cancel an invoice. This action cannot be undone.
    */
   cancelInvoice: (input: {
     /** ID for the invoice. */
@@ -292,7 +292,7 @@ export type MercuryClient = {
   }) => Promise<undefined>;
 
   /**
-   * Download invoice PDF
+   * Downloads a PDF file for the specified invoice. The response includes a Content-Disposition header set to 'attachment' with the filename.
    */
   getInvoicePdf: (input: {
     /** ID for the invoice. */
@@ -300,15 +300,7 @@ export type MercuryClient = {
   }) => Promise<PdfDocument>;
 
   /**
-   * Delete a Chart of Accounts Template
-   */
-  deleteBooksAgentCoaTemplate: (input: {
-    /** unique id for a chart of accounts template */
-    coaTemplateId: string;
-  }) => Promise<(unknown)[]>;
-
-  /**
-   * Retrieve a Chart of Accounts Template
+   * Retrieve details of a specific Chart of Accounts template.
    */
   getBooksAgentCoaTemplate: (input: {
     /** unique id for a chart of accounts template */
@@ -318,7 +310,15 @@ export type MercuryClient = {
   }) => Promise<GetBooksApiAgentCoaTemplateResponse>;
 
   /**
-   * List all Chart of Accounts Templates
+   * Delete a specific Chart of Accounts template.
+   */
+  deleteBooksAgentCoaTemplate: (input: {
+    /** unique id for a chart of accounts template */
+    coaTemplateId: string;
+  }) => Promise<(unknown)[]>;
+
+  /**
+   * Retrieve a paginated list of all default and agent-owned Chart of Accounts templates. These templates can be used when creating new Books instances for clients.
    */
   getBooksAgentCoaTemplates: (input: {
     /** token for pagination */
@@ -330,7 +330,7 @@ export type MercuryClient = {
   }) => Promise<GetBooksApiAgentCoaTemplatesResponse>;
 
   /**
-   * Create a Chart of Accounts Template
+   * Create a new agent-owned Chart of Accounts template. These templates can be used when creating new Books instances for clients.
    */
   postBooksAgentCoaTemplates: (input: {
     accountingBasis: BooksAccountingBasis & unknown;
@@ -341,15 +341,7 @@ export type MercuryClient = {
   }) => Promise<CreateBooksApiAgentCoaTemplateResponse>;
 
   /**
-   * Delete a Ledger Template
-   */
-  deleteBooksAgentLedgerTemplate: (input: {
-    /** unique id for a ledger */
-    ledgerId: string;
-  }) => Promise<(unknown)[]>;
-
-  /**
-   * Update a Ledger Template
+   * Update an existing ledger within an agent-owned Chart of Accounts template.
    */
   putBooksAgentLedgerTemplate: (input: {
     /**  The name of the ledger. */
@@ -361,7 +353,15 @@ export type MercuryClient = {
   }) => Promise<UpdateBooksApiAgentLedgerTemplateResponse>;
 
   /**
-   * Create a Ledger Template
+   * Delete an existing ledger within an agent-owned Chart of Accounts template.
+   */
+  deleteBooksAgentLedgerTemplate: (input: {
+    /** unique id for a ledger */
+    ledgerId: string;
+  }) => Promise<(unknown)[]>;
+
+  /**
+   * Create a new ledger within an agent-owned Chart of Accounts template.
    */
   postBooksAgentLedgerTemplates: (input: {
     /**  The COA Template Id. */
@@ -381,15 +381,6 @@ export type MercuryClient = {
     /**  Determines the display order in reports, ordered digit by digit. */
     sortCode: string;
   }) => Promise<CreateBooksApiAgentLedgerTemplateResponse>;
-
-  /**
-   * Bulk delete journal entries
-   */
-  deleteBooksJournalEntries: (input: {
-    /**  A list of journal entry ids to delete */
-    journalEntryIds: (string)[];
-    booksId: string;
-  }) => Promise<(unknown)[]>;
 
   /**
    * List all journal entries
@@ -446,6 +437,15 @@ export type MercuryClient = {
   }) => Promise<(unknown)[]>;
 
   /**
+   * Bulk delete journal entries
+   */
+  deleteBooksJournalEntries: (input: {
+    /**  A list of journal entry ids to delete */
+    journalEntryIds: (string)[];
+    booksId: string;
+  }) => Promise<(unknown)[]>;
+
+  /**
    * Retrieve a Journal Entry
    */
   getBooksJournalEntry: (input: {
@@ -456,7 +456,7 @@ export type MercuryClient = {
   }) => Promise<GetBooksApiJournalEntryResponse>;
 
   /**
-   * List cards
+   * Retrieve a paginated list of cards.
    */
   listCards: (input: {
     /** Filter cards by one or more account IDs. */
@@ -480,7 +480,7 @@ export type MercuryClient = {
   }) => Promise<CardListResponse>;
 
   /**
-   * Create a card
+   * Issue a new virtual card.
    */
   createCard: (input: {
     /**  The deposit account the new card will draw funds from. */
@@ -495,7 +495,7 @@ export type MercuryClient = {
   }) => Promise<Card>;
 
   /**
-   * Get a card
+   * Retrieve details of a specific card by its ID.
    */
   getCard: (input: {
     /** Unique identifier for a card */
@@ -503,7 +503,7 @@ export type MercuryClient = {
   }) => Promise<Card>;
 
   /**
-   * Update a card
+   * Update a card's nickname or spending limits.
    */
   updateCard: (input: {
     nickname: NicknameUpdate & unknown;
@@ -513,7 +513,7 @@ export type MercuryClient = {
   }) => Promise<Card>;
 
   /**
-   * Cancel a card
+   * Permanently cancel a card. This action cannot be undone.
    */
   cancelCard: (input: {
     /** Unique identifier for a card */
@@ -521,7 +521,7 @@ export type MercuryClient = {
   }) => Promise<Card>;
 
   /**
-   * Freeze a card
+   * Temporarily freeze a card. The card must be active.
    */
   freezeCard: (input: {
     /** Unique identifier for a card */
@@ -529,7 +529,7 @@ export type MercuryClient = {
   }) => Promise<Card>;
 
   /**
-   * Unfreeze a card
+   * Unfreeze a previously frozen card, restoring it to active status.
    */
   unfreezeCard: (input: {
     /** Unique identifier for a card */
@@ -537,7 +537,7 @@ export type MercuryClient = {
   }) => Promise<Card>;
 
   /**
-   * List all categories
+   * Retrieve a paginated list of all available custom expense categories for the organization. Supports cursor-based pagination with limit, order, start_after, and end_before query parameters.
    */
   listCategories: (input: {
     /** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
@@ -551,7 +551,7 @@ export type MercuryClient = {
   }) => Promise<CategoriesPaginatedResponse>;
 
   /**
-   * Create a new category
+   * Create a new custom expense category for the organization.
    */
   createCategory: (input: {
     name: CategoryName & unknown;
@@ -564,7 +564,7 @@ export type MercuryClient = {
   }) => Promise<CategoryData>;
 
   /**
-   * Edit a category
+   * Update an existing custom expense category for the organization.
    */
   editCategory: (input: {
     name?: CategoryName & unknown | null;
@@ -579,7 +579,7 @@ export type MercuryClient = {
   }) => Promise<CategoryData>;
 
   /**
-   * List all credit accounts
+   * Retrieve a list of all credit accounts for the organization.
    */
   listCredit: () => Promise<CreditAccountsResponse>;
 
@@ -608,12 +608,12 @@ export type MercuryClient = {
   }) => Promise<ApiEventResponse>;
 
   /**
-   * Get organization information
+   * Retrieve information about your organization including EIN, legal business name, and DBAs.
    */
   getOrganization: () => Promise<OrganizationResponse>;
 
   /**
-   * Get recipient by ID
+   * Retrieve details of a specific recipient by ID
    */
   getRecipient: (input: {
     /** ID for a Mercury account. */
@@ -621,7 +621,7 @@ export type MercuryClient = {
   }) => Promise<RecipientInfo>;
 
   /**
-   * Edit information about a specific recipient
+   * Update an existing recipient's information
    */
   updateRecipient: (input: {
     /** Deprecated. Use checkInfo instead. */
@@ -642,7 +642,7 @@ export type MercuryClient = {
   }) => Promise<RecipientInfo>;
 
   /**
-   * Upload a recipient attachment
+   * Upload a tax form attachment for a recipient. The file is uploaded via multipart/form-data. Supported file types include PDF, images (PNG, JPG, GIF), and common document formats. The attachment will be associated as a tax document for the recipient.
    */
   uploadRecipientAttachment: (input: {
     /** The file to upload (tax form document) */
@@ -652,7 +652,7 @@ export type MercuryClient = {
   }) => Promise<undefined>;
 
   /**
-   * Get all recipients
+   * Retrieve a paginated list of all recipients. Use cursor parameters (start_after, end_before) for pagination.
    */
   getRecipients: (input: {
     /** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
@@ -666,7 +666,7 @@ export type MercuryClient = {
   }) => Promise<RecipientsPaginatedResponse>;
 
   /**
-   * Add a new recipient
+   * Create a new recipient for making payments
    */
   createRecipient: (input: {
     /** Deprecated. Use checkInfo instead. */
@@ -685,7 +685,7 @@ export type MercuryClient = {
   }) => Promise<RecipientInfo>;
 
   /**
-   * List all recipient attachments
+   * Retrieve a paginated list of all recipient tax form attachments across all recipients in the organization. Use cursor parameters (start_after, end_before) for pagination.
    */
   listRecipientsAttachments: (input: {
     /** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
@@ -699,7 +699,7 @@ export type MercuryClient = {
   }) => Promise<RecipientsAttachmentsPaginatedResponse>;
 
   /**
-   * List send money approval requests
+   * Retrieve a paginated list of send money approval requests for the authenticated organization. Supports filtering by account and status.
    */
   listSendMoneyApprovalRequests: (input: {
     /** ID for a Mercury account. */
@@ -722,12 +722,12 @@ export type MercuryClient = {
   }) => Promise<SendMoneyApprovalRequestResponse>;
 
   /**
-   * Get all SAFEs
+   * Retrieve all SAFE (Simple Agreement for Future Equity) requests for your organization.
    */
   getSafeRequests: () => Promise<(ApiSafeRequest)[]>;
 
   /**
-   * Get SAFE by ID
+   * Retrieve a specific SAFE request by its ID.
    */
   getSafeRequest: (input: {
     /** ID for the SAFE request */
@@ -735,7 +735,7 @@ export type MercuryClient = {
   }) => Promise<ApiSafeRequest>;
 
   /**
-   * Download SAFE document
+   * Download the PDF document for a specific SAFE request. Returns binary PDF data with a Content-Disposition header.
    */
   getSafeRequestDocument: (input: {
     /** ID for the SAFE request */
@@ -743,7 +743,7 @@ export type MercuryClient = {
   }) => Promise<PdfDocument>;
 
   /**
-   * Download account statement PDF
+   * Downloads a PDF file for the specified account statement. The response includes a Content-Disposition header for proper file download handling. Returns binary PDF data.
    */
   getStatementPdf: (input: {
     /** ID for the account statement */
@@ -751,7 +751,7 @@ export type MercuryClient = {
   }) => Promise<PdfDocument>;
 
   /**
-   * Get a transaction by ID
+   * Retrieve a single transaction by its ID. Returns full transaction details including attachments, check images, and related metadata.
    */
   getTransactionById: (input: {
     /** ID for this transaction */
@@ -759,7 +759,7 @@ export type MercuryClient = {
   }) => Promise<Transaction>;
 
   /**
-   * Update transaction metadata
+   * Update the note and/or category of an existing transaction. Use null values to clear existing data.
    */
   updateTransaction: (input: {
     categoryId: CategoryId & unknown;
@@ -769,7 +769,7 @@ export type MercuryClient = {
   }) => Promise<Transaction>;
 
   /**
-   * Upload a transaction attachment
+   * Upload a file attachment to a transaction. The file is uploaded via multipart/form-data. Supported file types include PDF, images (PNG, JPG, GIF), and common document formats.
    */
   uploadTransactionAttachment: (input: {
     /** Type of attachment: 'receipt', 'bill', or 'other'. Defaults to 'other'. */
@@ -781,7 +781,7 @@ export type MercuryClient = {
   }) => Promise<undefined>;
 
   /**
-   * List all transactions
+   * Retrieve a paginated list of all transactions across all accounts. Supports advanced filtering by date ranges, status, categories, and cursor-based pagination.
    */
   listTransactions: (input: {
     status?: ("pending" | "sent" | "cancelled" | "failed" | "reversed" | "blocked")[];
@@ -813,7 +813,7 @@ export type MercuryClient = {
   }) => Promise<TransactionsPaginatedResponse>;
 
   /**
-   * Create an internal transfer
+   * Transfer funds between two accounts within the same organization. Supports transfers between depository accounts (checking/savings), from a depository account to a treasury/investment account, and from a treasury/investment account to a depository account. Creates paired debit and credit transactions.
    */
   createInternalTransfer: (input: {
     amount: PositiveDollar;
@@ -824,7 +824,7 @@ export type MercuryClient = {
   }) => Promise<InternalTransferApiResponse>;
 
   /**
-   * Get all treasury accounts
+   * Retrieve a paginated list of all treasury accounts associated with the authenticated organization. Use cursor parameters (start_after, end_before) for pagination.
    */
   getTreasury: (input: {
     /** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
@@ -838,7 +838,7 @@ export type MercuryClient = {
   }) => Promise<TreasuryAccountsPaginatedResponse>;
 
   /**
-   * Get treasury account statements
+   * Retrieve a paginated list of statements for a specific treasury account. Supports cursor-based pagination and filtering by document type.
    */
   getTreasuryStatements: (input: {
     /** ID for a Mercury account. */
@@ -856,7 +856,7 @@ export type MercuryClient = {
   }) => Promise<TreasuryStatementsPaginatedResponse>;
 
   /**
-   * Get treasury transactions
+   * Retrieve paginated treasury transactions for a specific treasury account.
    */
   getTreasuryTransactions: (input: {
     /** ID for a Mercury account. */
@@ -892,7 +892,7 @@ export type MercuryClient = {
   }) => Promise<UserDetails>;
 
   /**
-   * Get webhook endpoints
+   * Retrieve a paginated list of all webhook endpoints for your organization. Supports filtering by status.
    */
   getWebhooks: (input: {
     status?: ("active" | "paused" | "disabled" | "deleted")[];
@@ -907,7 +907,7 @@ export type MercuryClient = {
   }) => Promise<ApiWebhooksPaginatedResponse>;
 
   /**
-   * Create a new webhook endpoint
+   * Register a new webhook endpoint to receive event notifications
    */
   createWebhook: (input: {
     /**  Optional array of event types to subscribe to. Nothing means subscribe to all event types. */
@@ -919,15 +919,7 @@ export type MercuryClient = {
   }) => Promise<ApiWebhookResponse>;
 
   /**
-   * Delete a webhook endpoint
-   */
-  deleteWebhook: (input: {
-    /** ID for the webhook */
-    webhookEndpointId: string;
-  }) => Promise<undefined>;
-
-  /**
-   * Get webhook endpoint by ID
+   * Retrieve details of a specific webhook endpoint by ID
    */
   getWebhook: (input: {
     /** ID for the webhook */
@@ -935,7 +927,7 @@ export type MercuryClient = {
   }) => Promise<ApiWebhookResponse>;
 
   /**
-   * Update an existing webhook endpoint
+   * Update the configuration of an existing webhook endpoint. A webhook that has been disabled due to consecutive delivery failures can be reactivated by setting its status to 'active'.
    */
   updateWebhook: (input: {
     /**  Event types to subscribe to. Send null to subscribe to all event types. Send an array to subscribe to specific types. Omit to leave unchanged. */
@@ -950,7 +942,15 @@ export type MercuryClient = {
   }) => Promise<ApiWebhookResponse>;
 
   /**
-   * Verify a webhook endpoint
+   * Delete a webhook endpoint
+   */
+  deleteWebhook: (input: {
+    /** ID for the webhook */
+    webhookEndpointId: string;
+  }) => Promise<undefined>;
+
+  /**
+   * Send a test event to verify the webhook endpoint is properly configured and reachable. The request body accepts an optional 'eventType' field to specify which event type to test (e.g., 'transaction.created', 'transaction.updated'). If omitted from the request body, defaults to 'transaction.created'.
    */
   verifyWebhook: (input: {
     eventType?: WebhookEventType & unknown | null;

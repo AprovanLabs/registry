@@ -2,7 +2,7 @@ import type { AddChapterResponseModel, AddKnowledgeBaseResponseModel, AddProject
 
 export type ElevenlabsClient = {
   /**
-   * List Generated Items
+   * Returns a list of your generated audio.
    */
   getSpeechHistory: (input: {
     /** How many history items to return at maximum. Can not exceed 1000, defaults to 100. */
@@ -23,44 +23,54 @@ export type ElevenlabsClient = {
     search?: string | null;
     /** Source of the generated history item */
     source?: "TTS" | "STS" | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetSpeechHistoryResponseModel>;
 
   /**
-   * Get History Item
+   * Retrieves a history item.
    */
   getSpeechHistoryItemById: (input: {
     /** History item ID to be used, you can use GET https://api.elevenlabs.io/v1/history to receive a list of history items and their IDs. */
     history_item_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SpeechHistoryItemResponseModel>;
 
   /**
-   * Delete History Item
+   * Delete a history item by its ID
    */
   deleteSpeechHistoryItem: (input: {
     /** History item ID to be used, you can use GET https://api.elevenlabs.io/v1/history to receive a list of history items and their IDs. */
     history_item_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DeleteHistoryItemResponse>;
 
   /**
-   * Get Audio From History Item
+   * Returns the audio of an history item.
    */
   getAudioFullFromSpeechHistoryItem: (input: {
     /** History item ID to be used, you can use GET https://api.elevenlabs.io/v1/history to receive a list of history items and their IDs. */
     history_item_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Download History Items
+   * Download one or more history items. If one history item ID is provided, we will return a single audio file. If more than one history item IDs are provided, we will provide the history items packed into a .zip file.
    */
   downloadSpeechHistoryItems: (input: {
     /** A list of history items to download, you can get IDs of history items and other metadata using the GET https://api.elevenlabs.io/v1/history endpoint. */
     history_item_ids: (string)[];
     /** Output format to transcode the audio file, can be wav or default. */
     output_format?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Sound Generation
+   * Turn text into sound effects for your videos, voice-overs or video games using the most advanced sound effects models in the world.
    */
   soundGeneration: (input: {
     /** The text that will get converted into a sound effect. */
@@ -75,10 +85,12 @@ export type ElevenlabsClient = {
     model_id?: string;
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: AllowedOutputFormats;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Audio Isolation
+   * Removes background noise from audio
    */
   audioIsolation: (input: {
     /** The audio file from which vocals/speech will be isolated from. */
@@ -87,10 +99,12 @@ export type ElevenlabsClient = {
     file_format?: "pcm_s16le_16" | "other" | null;
     /** Optional preview image base64 for tracking this generation. */
     preview_b64?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Get Audio Isolation History
+   * Returns a list of all your audio isolation generations.
    */
   getAudioIsolationHistory: (input: {
     /** How many history items to return at maximum. Defaults to 100. */
@@ -99,48 +113,58 @@ export type ElevenlabsClient = {
     page?: number;
     /** Optional search term used for filtering audio isolation history (title/text). */
     search?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetAudioIsolationHistoryResponseModel>;
 
   /**
-   * Delete Audio Isolation History Item
+   * Deletes a specific audio isolation history item and the associated media files.
    */
   deleteAudioIsolationHistoryItem: (input: {
     /** Identifier of the audio isolation history item. */
     history_item_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Audio Isolation Stream
+   * Removes background noise from audio and streams the result
    */
   audioIsolationStream: (input: {
     /** The audio file from which vocals/speech will be isolated from. */
     audio: string;
     /** The format of input audio. Options are 'pcm_s16le_16' or 'other' For `pcm_s16le_16`, the input audio must be 16-bit PCM at a 16kHz sample rate, single channel (mono), and little-endian byte order. Latency will be lower than with passing an encoded waveform. */
     file_format?: "pcm_s16le_16" | "other" | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Delete Sample
+   * Removes a sample by its ID.
    */
   deleteSample: (input: {
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
     /** Sample ID to be used, you can use GET https://api.elevenlabs.io/v1/voices/{voice_id} to list all the available samples for a voice. */
     sample_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DeleteSampleResponseModel>;
 
   /**
-   * Get Audio From Sample
+   * Returns the audio corresponding to a sample attached to a voice.
    */
   getAudioFromSample: (input: {
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
     /** Sample ID to be used, you can use GET https://api.elevenlabs.io/v1/voices/{voice_id} to list all the available samples for a voice. */
     sample_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Text To Speech
+   * Converts text into speech using a voice of your choice and returns audio.
    */
   textToSpeechFull: (input: {
     /** The text that will get converted into speech. */
@@ -177,10 +201,12 @@ export type ElevenlabsClient = {
     optimize_streaming_latency?: number | null;
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM and WAV formats with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: "alaw_8000" | "mp3_22050_32" | "mp3_24000_48" | "mp3_44100_128" | "mp3_44100_192" | "mp3_44100_32" | "mp3_44100_64" | "mp3_44100_96" | "opus_48000_128" | "opus_48000_192" | "opus_48000_32" | "opus_48000_64" | "opus_48000_96" | "pcm_16000" | "pcm_22050" | "pcm_24000" | "pcm_32000" | "pcm_44100" | "pcm_48000" | "pcm_8000" | "ulaw_8000" | "wav_16000" | "wav_22050" | "wav_24000" | "wav_32000" | "wav_44100" | "wav_48000" | "wav_8000";
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Text To Speech With Timestamps
+   * Generate speech from text with precise character-level timing information for audio-text synchronization.
    */
   textToSpeechFullWithTimestamps: (input: {
     /** The text that will get converted into speech. */
@@ -217,10 +243,12 @@ export type ElevenlabsClient = {
     optimize_streaming_latency?: number | null;
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM and WAV formats with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: "alaw_8000" | "mp3_22050_32" | "mp3_24000_48" | "mp3_44100_128" | "mp3_44100_192" | "mp3_44100_32" | "mp3_44100_64" | "mp3_44100_96" | "opus_48000_128" | "opus_48000_192" | "opus_48000_32" | "opus_48000_64" | "opus_48000_96" | "pcm_16000" | "pcm_22050" | "pcm_24000" | "pcm_32000" | "pcm_44100" | "pcm_48000" | "pcm_8000" | "ulaw_8000" | "wav_16000" | "wav_22050" | "wav_24000" | "wav_32000" | "wav_44100" | "wav_48000" | "wav_8000";
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AudioWithTimestampsResponseModel>;
 
   /**
-   * Text To Speech Streaming
+   * Converts text into speech using a voice of your choice and returns audio as an audio stream.
    */
   textToSpeechStream: (input: {
     /** The text that will get converted into speech. */
@@ -257,10 +285,12 @@ export type ElevenlabsClient = {
     optimize_streaming_latency?: number | null;
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: "mp3_22050_32" | "mp3_24000_48" | "mp3_44100_32" | "mp3_44100_64" | "mp3_44100_96" | "mp3_44100_128" | "mp3_44100_192" | "pcm_8000" | "pcm_16000" | "pcm_22050" | "pcm_24000" | "pcm_32000" | "pcm_44100" | "pcm_48000" | "ulaw_8000" | "alaw_8000" | "opus_48000_32" | "opus_48000_64" | "opus_48000_96" | "opus_48000_128" | "opus_48000_192";
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Text To Speech Streaming With Timestamps
+   * Converts text into speech using a voice of your choice and returns a stream of JSONs containing audio as a base64 encoded string together with information on when which character was spoken.
    */
   textToSpeechStreamWithTimestamps: (input: {
     /** The text that will get converted into speech. */
@@ -297,10 +327,12 @@ export type ElevenlabsClient = {
     optimize_streaming_latency?: number | null;
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: "mp3_22050_32" | "mp3_24000_48" | "mp3_44100_32" | "mp3_44100_64" | "mp3_44100_96" | "mp3_44100_128" | "mp3_44100_192" | "pcm_8000" | "pcm_16000" | "pcm_22050" | "pcm_24000" | "pcm_32000" | "pcm_44100" | "pcm_48000" | "ulaw_8000" | "alaw_8000" | "opus_48000_32" | "opus_48000_64" | "opus_48000_96" | "opus_48000_128" | "opus_48000_192";
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<StreamingAudioChunkWithTimestampsResponseModel>;
 
   /**
-   * Text To Dialogue (Multi-Voice)
+   * Converts a list of text and voice ID pairs into speech (dialogue) and returns audio.
    */
   textToDialogue: (input: {
     /** A list of dialogue inputs, each containing text and a voice ID which will be converted into speech. The maximum number of unique voice IDs is 10. For reliable generation, keep the total character count across all `inputs[].text` values at or below 2,000 characters per request. Longer requests can terminate early in streaming responses or return a validation error. */
@@ -319,10 +351,12 @@ export type ElevenlabsClient = {
     apply_text_normalization?: "auto" | "on" | "off";
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM and WAV formats with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: "alaw_8000" | "mp3_22050_32" | "mp3_24000_48" | "mp3_44100_128" | "mp3_44100_192" | "mp3_44100_32" | "mp3_44100_64" | "mp3_44100_96" | "opus_48000_128" | "opus_48000_192" | "opus_48000_32" | "opus_48000_64" | "opus_48000_96" | "pcm_16000" | "pcm_22050" | "pcm_24000" | "pcm_32000" | "pcm_44100" | "pcm_48000" | "pcm_8000" | "ulaw_8000" | "wav_16000" | "wav_22050" | "wav_24000" | "wav_32000" | "wav_44100" | "wav_48000" | "wav_8000";
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Text To Dialogue (Multi-Voice) Streaming
+   * Converts a list of text and voice ID pairs into speech (dialogue) and returns an audio stream.
    */
   textToDialogueStream: (input: {
     /** A list of dialogue inputs, each containing text and a voice ID which will be converted into speech. The maximum number of unique voice IDs is 10. For reliable generation, keep the total character count across all `inputs[].text` values at or below 2,000 characters per request. Longer requests can terminate early in streaming responses or return a validation error. */
@@ -341,10 +375,12 @@ export type ElevenlabsClient = {
     apply_text_normalization?: "auto" | "on" | "off";
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: AllowedOutputFormats;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Text To Dialogue Streaming With Timestamps
+   * Converts a list of text and voice ID pairs into speech (dialogue) and returns a stream of JSON blobs containing audio as a base64 encoded string and timestamps
    */
   textToDialogueStreamWithTimestamps: (input: {
     /** A list of dialogue inputs, each containing text and a voice ID which will be converted into speech. The maximum number of unique voice IDs is 10. For reliable generation, keep the total character count across all `inputs[].text` values at or below 2,000 characters per request. Longer requests can terminate early in streaming responses or return a validation error. */
@@ -363,10 +399,12 @@ export type ElevenlabsClient = {
     apply_text_normalization?: "auto" | "on" | "off";
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: AllowedOutputFormats;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<StreamingAudioChunkWithTimestampsAndVoiceSegmentsResponseModel>;
 
   /**
-   * Text To Dialogue With Timestamps
+   * Generate dialogue from text with precise character-level timing information for audio-text synchronization.
    */
   textToDialogueFullWithTimestamps: (input: {
     /** A list of dialogue inputs, each containing text and a voice ID which will be converted into speech. The maximum number of unique voice IDs is 10. For reliable generation, keep the total character count across all `inputs[].text` values at or below 2,000 characters per request. Longer requests can terminate early in streaming responses or return a validation error. */
@@ -385,10 +423,12 @@ export type ElevenlabsClient = {
     apply_text_normalization?: "auto" | "on" | "off";
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM and WAV formats with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: "alaw_8000" | "mp3_22050_32" | "mp3_24000_48" | "mp3_44100_128" | "mp3_44100_192" | "mp3_44100_32" | "mp3_44100_64" | "mp3_44100_96" | "opus_48000_128" | "opus_48000_192" | "opus_48000_32" | "opus_48000_64" | "opus_48000_96" | "pcm_16000" | "pcm_22050" | "pcm_24000" | "pcm_32000" | "pcm_44100" | "pcm_48000" | "pcm_8000" | "ulaw_8000" | "wav_16000" | "wav_22050" | "wav_24000" | "wav_32000" | "wav_44100" | "wav_48000" | "wav_8000";
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AudioWithTimestampsAndVoiceSegmentsResponseModel>;
 
   /**
-   * Speech To Speech
+   * Transform audio from one voice to another. Maintain full control over emotion, timing and delivery.
    */
   speechToSpeechFull: (input: {
     /** The audio file which holds the content and emotion that will control the generated speech. */
@@ -411,10 +451,12 @@ export type ElevenlabsClient = {
     optimize_streaming_latency?: number | null;
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM and WAV formats with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: "alaw_8000" | "mp3_22050_32" | "mp3_24000_48" | "mp3_44100_128" | "mp3_44100_192" | "mp3_44100_32" | "mp3_44100_64" | "mp3_44100_96" | "opus_48000_128" | "opus_48000_192" | "opus_48000_32" | "opus_48000_64" | "opus_48000_96" | "pcm_16000" | "pcm_22050" | "pcm_24000" | "pcm_32000" | "pcm_44100" | "pcm_48000" | "pcm_8000" | "ulaw_8000" | "wav_16000" | "wav_22050" | "wav_24000" | "wav_32000" | "wav_44100" | "wav_48000" | "wav_8000";
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Speech To Speech Streaming
+   * Stream audio from one voice to another. Maintain full control over emotion, timing and delivery.
    */
   speechToSpeechStream: (input: {
     /** The audio file which holds the content and emotion that will control the generated speech. */
@@ -437,10 +479,12 @@ export type ElevenlabsClient = {
     optimize_streaming_latency?: number | null;
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: "mp3_22050_32" | "mp3_24000_48" | "mp3_44100_32" | "mp3_44100_64" | "mp3_44100_96" | "mp3_44100_128" | "mp3_44100_192" | "pcm_8000" | "pcm_16000" | "pcm_22050" | "pcm_24000" | "pcm_32000" | "pcm_44100" | "pcm_48000" | "ulaw_8000" | "alaw_8000" | "opus_48000_32" | "opus_48000_64" | "opus_48000_96" | "opus_48000_128" | "opus_48000_192";
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * [Deprecated] Generate A Voice Preview From Description
+   * **Deprecated.** Use `POST /v1/text-to-voice/design` instead. Generate a custom voice based on voice description. This method returns a list of voice previews. Each preview has a generated_voice_id and a sample of the voice as base64 encoded mp3 audio. To create the voice use `POST /v1/text-to-voice` with the chosen `generated_voice_id`.
    */
   textToVoice: (input: {
     /** Description to use for the created voice. */
@@ -461,10 +505,12 @@ export type ElevenlabsClient = {
     should_enhance?: boolean;
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: AllowedOutputFormats;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<VoicePreviewsResponseModel>;
 
   /**
-   * Create A New Voice From Voice Preview
+   * Create a voice from previously generated voice preview. This endpoint should be called after you fetched a generated_voice_id using POST /v1/text-to-voice/design or POST /v1/text-to-voice/:voice_id/remix.
    */
   createVoice: (input: {
     /** Name to use for the created voice. */
@@ -477,10 +523,12 @@ export type ElevenlabsClient = {
     labels?: { [key: string]: string | undefined } | null;
     /** List of voice ids that the user has played but not selected. Used for RLHF. */
     played_not_selected_voice_ids?: (string)[] | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<VoiceResponseModel>;
 
   /**
-   * Design A Voice.
+   * Design a voice via a prompt. This method returns a list of voice previews. Each preview has a generated_voice_id and a sample of the voice as base64 encoded mp3 audio. To create a voice use the generated_voice_id of the preferred preview with the /v1/text-to-voice endpoint.
    */
   textToVoiceDesign: (input: {
     /** Description to use for the created voice. */
@@ -513,10 +561,12 @@ export type ElevenlabsClient = {
     prompt_strength?: number | null;
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: AllowedOutputFormats;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<VoicePreviewsResponseModel>;
 
   /**
-   * Remix A Voice.
+   * Remix an existing voice via a prompt. This method returns a list of voice previews. Each preview has a generated_voice_id and a sample of the voice as base64 encoded mp3 audio. To create a voice use the generated_voice_id of the preferred preview with the /v1/text-to-voice endpoint.
    */
   textToVoiceRemix: (input: {
     /** Description of the changes to make to the voice. */
@@ -543,41 +593,53 @@ export type ElevenlabsClient = {
     voice_id: string;
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: AllowedOutputFormats;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<VoicePreviewsResponseModel>;
 
   /**
-   * Text To Voice Preview Streaming
+   * Stream a voice preview that was created via the /v1/text-to-voice/design endpoint.
    */
   textToVoicePreviewStream: (input: {
     /** The generated_voice_id to stream. */
     generated_voice_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Get User Info
+   * Gets information about the user
    */
-  getUserInfo: (options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<UserResponseModel>;
+  getUserInfo: (input?: {
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  } | { headers?: { "xi-api-key"?: string | null } }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<UserResponseModel>;
 
   /**
-   * Get User Subscription Info
+   * Gets extended information about the users subscription
    */
-  getUserSubscriptionInfo: (options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ExtendedSubscriptionResponseModel>;
+  getUserSubscriptionInfo: (input?: {
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  } | { headers?: { "xi-api-key"?: string | null } }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ExtendedSubscriptionResponseModel>;
 
   /**
-   * Get Default Voice Settings.
+   * Gets the default settings for voices. "similarity_boost" corresponds to"Clarity + Similarity Enhancement" in the web app and "stability" corresponds to "Stability" slider in the web app.
    */
   getVoiceSettingsDefault: () => Promise<VoiceSettingsResponseModel>;
 
   /**
-   * Get Voice Settings
+   * Returns the settings for a specific voice. "similarity_boost" corresponds to"Clarity + Similarity Enhancement" in the web app and "stability" corresponds to "Stability" slider in the web app.
    */
   getVoiceSettings: (input: {
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<VoiceSettingsResponseModel>;
 
   /**
-   * Edit Voice Settings
+   * Edit your settings for a specific voice. "similarity_boost" corresponds to "Clarity + Similarity Enhancement" in the web app and "stability" corresponds to "Stability" slider in the web app.
    */
   editVoiceSettings: (input: {
     /** Determines how stable the voice is and the randomness between each generation. Lower values introduce broader emotional range for the voice. Higher values can result in a monotonous voice with limited emotion. */
@@ -592,18 +654,22 @@ export type ElevenlabsClient = {
     speed?: number | null;
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<EditVoiceSettingsResponseModel>;
 
   /**
-   * List Voices
+   * Returns a list of all available voices for a user. Stops working once the user's workspace exceeds 500 voices.
    */
   getVoices: (input: {
     /** If set to true, legacy premade voices will be included in responses from /v1/voices */
     show_legacy?: boolean | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetVoicesResponseModel>;
 
   /**
-   * Get Voices V2
+   * Gets a list of all available voices for a user with search, filtering and pagination.
    */
   getUserVoicesV2: (input: {
     /** The next page token to use for pagination. Returned from the previous request. Use this in combination with the has_more flag for reliable pagination. */
@@ -628,28 +694,34 @@ export type ElevenlabsClient = {
     include_total_count?: boolean;
     /** Voice IDs to lookup by. Maximum 100 voice IDs. */
     voice_ids?: (string)[] | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetVoicesV2ResponseModel>;
 
   /**
-   * Get Voice
+   * Returns metadata about a specific voice.
    */
   getVoiceById: (input: {
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
     /** This parameter is now deprecated. It is ignored and will be removed in a future version. */
     with_settings?: boolean;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<VoiceResponseModel>;
 
   /**
-   * Delete Voice
+   * Deletes a voice by its ID.
    */
   deleteVoice: (input: {
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DeleteVoiceResponseModel>;
 
   /**
-   * Add Voice
+   * Add a new voice to your collection of voices in VoiceLab.
    */
   addVoice: (input: {
     /** The name that identifies this voice. This will be displayed in the dropdown of the website. */
@@ -662,10 +734,12 @@ export type ElevenlabsClient = {
     description?: string | null;
     /** Labels for the voice. Keys can be language, accent, gender, or age. */
     labels?: { [key: string]: string | undefined } | string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddVoiceIvcResponseModel>;
 
   /**
-   * Edit Voice
+   * Edit a voice created by you.
    */
   editVoice: (input: {
     /** The name that identifies this voice. This will be displayed in the dropdown of the website. */
@@ -682,10 +756,12 @@ export type ElevenlabsClient = {
     moderate_metadata?: boolean;
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<EditVoiceResponseModel>;
 
   /**
-   * Add Shared Voice
+   * Add a shared voice to your collection of voices.
    */
   addSharingVoice: (input: {
     /** The name that identifies this voice. This will be displayed in the dropdown of the website. */
@@ -695,10 +771,12 @@ export type ElevenlabsClient = {
     public_user_id: string;
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddVoiceResponseModel>;
 
   /**
-   * Create Podcast
+   * Create and auto-convert a podcast project. Currently, the LLM cost is covered by us but you will still be charged for the audio generation. In the future, you will be charged for both the LLM and audio generation costs.
    */
   createPodcast: (input: {
     /** The ID of the model to be used for this Studio project, you can query GET /v1/models to list all available models. */
@@ -725,10 +803,14 @@ export type ElevenlabsClient = {
     callback_url?: string | null;
     /**      This parameter controls text normalization with four modes: 'auto', 'on', 'apply_english' and 'off'.     When set to 'auto', the system will automatically decide whether to apply text normalization     (e.g., spelling out numbers). With 'on', text normalization will always be applied, while     with 'off', it will be skipped. 'apply_english' is the same as 'on' but will assume that text is in English.      */
     apply_text_normalization?: "auto" | "on" | "off" | "apply_english" | null;
+    /** Used for moderation. Your workspace must be allowlisted to use this feature. */
+    "safety-identifier"?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "safety-identifier"?: string | null; "xi-api-key"?: string | null } }) => Promise<PodcastProjectResponseModel>;
 
   /**
-   * Video To Music
+   * Generate background music from one or more video files. Videos are combined in order. Optional description and style tags influence the generated music.
    */
   videoToMusic: (input: {
     /**              One or more video files sent via FormData array (multipart/form-data). They will be combined into one codec in order.             A maximum of 10 videos is allowed, where the total size of the combined video is limited to 200MB.             In total, the video can be up to 600 seconds long. Note that combining multiple videos may increase the request duration significantly. If possible, combine the videos beforehand.              */
@@ -743,10 +825,12 @@ export type ElevenlabsClient = {
     sign_with_c2pa?: boolean;
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: AllowedOutputFormats;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Create Pronunciation Dictionaries
+   * Create a set of pronunciation dictionaries acting on a project. This will automatically mark text within this project as requiring reconverting where the new dictionary would apply or the old one no longer does.
    */
   updatePronunciationDictionaries: (input: {
     /** A list of pronunciation dictionary locators (pronunciation_dictionary_id, version_id) encoded as a list of JSON strings for pronunciation dictionaries to be applied to the text. A list of json encoded strings is required as adding projects may occur through formData as opposed to jsonBody. To specify multiple dictionaries use multiple --form lines in your curl, such as --form 'pronunciation_dictionary_locators="{\"pronunciation_dictionary_id\":\"Vmd4Zor6fplcA7WrINey\",\"version_id\":\"hRPaxjlTdR7wFMhV4w0b\"}"' --form 'pronunciation_dictionary_locators="{\"pronunciation_dictionary_id\":\"JzWtcGQMJ6bnlWwyMo7e\",\"version_id\":\"lbmwxiLu4q6txYxgdZqn\"}"'. */
@@ -755,15 +839,20 @@ export type ElevenlabsClient = {
     invalidate_affected_text?: boolean;
     /** The ID of the Studio project. */
     project_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<CreatePronunciationDictionaryResponseModel>;
 
   /**
-   * List Studio Projects
+   * Returns a list of your Studio projects with metadata.
    */
-  getProjects: (options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetProjectsResponseModel>;
+  getProjects: (input?: {
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  } | { headers?: { "xi-api-key"?: string | null } }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetProjectsResponseModel>;
 
   /**
-   * Create Studio Project
+   * Creates a new Studio project, it can be either initialized as blank, from a document or from a URL.
    */
   addProject: (input: {
     /** The name of the Studio project, used for identification only. */
@@ -824,10 +913,24 @@ export type ElevenlabsClient = {
     voice_settings?: (string)[];
     /** If true, creates a corresponding read for direct publishing in draft state */
     create_publishing_read?: boolean | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddProjectResponseModel>;
 
   /**
-   * Update Studio Project
+   * Returns information about a specific Studio project. This endpoint returns more detailed information about a project than `GET /v1/studio`.
+   */
+  getProjectById: (input: {
+    /** The ID of the Studio project. */
+    project_id: string;
+    /** The share ID of the project */
+    share_id?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ProjectExtendedResponseModel>;
+
+  /**
+   * Updates the specified Studio project by setting the values of the parameters passed.
    */
   editProject: (input: {
     /** The name of the Studio project, used for identification only. */
@@ -846,28 +949,22 @@ export type ElevenlabsClient = {
     volume_normalization?: boolean;
     /** The ID of the Studio project. */
     project_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<EditProjectResponseModel>;
 
   /**
-   * Get Studio Project
-   */
-  getProjectById: (input: {
-    /** The ID of the Studio project. */
-    project_id: string;
-    /** The share ID of the project */
-    share_id?: string | null;
-  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ProjectExtendedResponseModel>;
-
-  /**
-   * Delete Studio Project
+   * Deletes a Studio project.
    */
   deleteProject: (input: {
     /** The ID of the Studio project. */
     project_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DeleteProjectResponseModel>;
 
   /**
-   * Update Studio Project Content
+   * Updates Studio project content.
    */
   editProjectContent: (input: {
     /** An optional URL from which we will extract content to initialize the Studio project. If this is set, 'from_url' and 'from_content' must be null. If neither 'from_url', 'from_document', 'from_content' are provided we will initialize the Studio project as blank. */
@@ -880,36 +977,44 @@ export type ElevenlabsClient = {
     auto_convert?: boolean;
     /** The ID of the Studio project. */
     project_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<EditProjectResponseModel>;
 
   /**
-   * Convert Studio Project
+   * Starts conversion of a Studio project and all of its chapters.
    */
   convertProjectEndpoint: (input: {
     /** The ID of the Studio project. */
     project_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ConvertProjectResponseModel>;
 
   /**
-   * List Studio Project Snapshots
+   * Retrieves a list of snapshots for a Studio project.
    */
   getProjectSnapshots: (input: {
     /** The ID of the Studio project. */
     project_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ProjectSnapshotsResponseModel>;
 
   /**
-   * Get Project Snapshot
+   * Returns the project snapshot.
    */
   getProjectSnapshotEndpoint: (input: {
     /** The ID of the Studio project. */
     project_id: string;
     /** The ID of the Studio project snapshot. */
     project_snapshot_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ProjectSnapshotExtendedResponseModel>;
 
   /**
-   * Stream Studio Project Audio
+   * Stream the audio from a Studio project snapshot.
    */
   streamProjectSnapshotAudioEndpoint: (input: {
     /** Whether to convert the audio to mpeg format. */
@@ -918,28 +1023,34 @@ export type ElevenlabsClient = {
     project_id: string;
     /** The ID of the Studio project snapshot. */
     project_snapshot_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Stream Archive With Studio Project Audio
+   * Returns a compressed archive of the Studio project's audio.
    */
   streamProjectSnapshotArchiveEndpoint: (input: {
     /** The ID of the Studio project. */
     project_id: string;
     /** The ID of the Studio project snapshot. */
     project_snapshot_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * List Chapters
+   * Returns a list of a Studio project's chapters.
    */
   getChapters: (input: {
     /** The ID of the Studio project. */
     project_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetChaptersResponseModel>;
 
   /**
-   * Create Chapter
+   * Creates a new chapter either as blank or from a URL.
    */
   addChapter: (input: {
     /** The name of the chapter, used for identification only. */
@@ -948,20 +1059,24 @@ export type ElevenlabsClient = {
     from_url?: string | null;
     /** The ID of the Studio project. */
     project_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddChapterResponseModel>;
 
   /**
-   * Get Chapter
+   * Returns information about a specific chapter.
    */
   getChapterByIdEndpoint: (input: {
     /** The ID of the Studio project. */
     project_id: string;
     /** The ID of the chapter. */
     chapter_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ChapterWithContentResponseModel>;
 
   /**
-   * Update Chapter
+   * Updates a chapter.
    */
   editChapter: (input: {
     /** The name of the chapter, used for identification only. */
@@ -972,40 +1087,48 @@ export type ElevenlabsClient = {
     project_id: string;
     /** The ID of the chapter. */
     chapter_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<EditChapterResponseModel>;
 
   /**
-   * Delete Chapter
+   * Deletes a chapter.
    */
   deleteChapterEndpoint: (input: {
     /** The ID of the Studio project. */
     project_id: string;
     /** The ID of the chapter. */
     chapter_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DeleteChapterResponseModel>;
 
   /**
-   * Convert Chapter
+   * Starts conversion of a specific chapter.
    */
   convertChapterEndpoint: (input: {
     /** The ID of the Studio project. */
     project_id: string;
     /** The ID of the chapter. */
     chapter_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ConvertChapterResponseModel>;
 
   /**
-   * List Chapter Snapshots
+   * Gets information about all the snapshots of a chapter. Each snapshot can be downloaded as audio. Whenever a chapter is converted a snapshot will automatically be created.
    */
   getChapterSnapshots: (input: {
     /** The ID of the Studio project. */
     project_id: string;
     /** The ID of the chapter. */
     chapter_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ChapterSnapshotsResponseModel>;
 
   /**
-   * Get Chapter Snapshot
+   * Returns the chapter snapshot.
    */
   getChapterSnapshotEndpoint: (input: {
     /** The ID of the Studio project. */
@@ -1014,10 +1137,12 @@ export type ElevenlabsClient = {
     chapter_id: string;
     /** The ID of the chapter snapshot. */
     chapter_snapshot_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ChapterSnapshotExtendedResponseModel>;
 
   /**
-   * Stream Chapter Audio
+   * Stream the audio from a chapter snapshot. Use `GET /v1/studio/projects/{project_id}/chapters/{chapter_id}/snapshots` to return the snapshots of a chapter.
    */
   streamChapterSnapshotAudio: (input: {
     /** Whether to convert the audio to mpeg format. */
@@ -1028,36 +1153,44 @@ export type ElevenlabsClient = {
     chapter_id: string;
     /** The ID of the chapter snapshot. */
     chapter_snapshot_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Get Project Muted Tracks
+   * Returns a list of chapter IDs that have muted tracks in a project.
    */
   getProjectMutedTracksEndpoint: (input: {
     /** The ID of the Studio project. */
     project_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ProjectMutedTracksResponseModel>;
 
   /**
-   * Get The Dubbing Resource For An Id.
+   * Given a dubbing ID generated from the '/v1/dubbing' endpoint with studio enabled, returns the dubbing resource.
    */
   getDubbingResource: (input: {
     /** ID of the dubbing project. */
     dubbing_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DubbingResource>;
 
   /**
-   * Add A Language To The Resource
+   * Adds the given ElevenLab Turbo V2/V2.5 language code to the resource. Does not automatically generate transcripts/translations/audio.
    */
   addLanguage: (input: {
     /** The Target language. */
     language: string | null;
     /** ID of the dubbing project. */
     dubbing_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<LanguageAddedResponse>;
 
   /**
-   * Create A Segment For The Speaker
+   * Creates a new segment in dubbing resource with a start and end time for the speaker in every available language. Does not automatically generate transcripts/translations/audio.
    */
   createClip: (input: {
     start_time: number;
@@ -1068,10 +1201,12 @@ export type ElevenlabsClient = {
     dubbing_id: string;
     /** ID of the speaker. */
     speaker_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SegmentCreateResponse>;
 
   /**
-   * Modify A Single Segment
+   * Modifies a single segment with new text and/or start/end times. Will update the values for only a specific language of a segment. Does not automatically regenerate the dub.
    */
   updateSegmentLanguage: (input: {
     start_time?: number | null;
@@ -1083,40 +1218,48 @@ export type ElevenlabsClient = {
     segment_id: string;
     /** ID of the language. */
     language: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SegmentUpdateResponse>;
 
   /**
-   * Move Segments Between Speakers
+   * Change the attribution of one or more segments to a different speaker.
    */
   migrateSegments: (input: {
     segment_ids: (string)[];
     speaker_id: string;
     /** ID of the dubbing project. */
     dubbing_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SegmentMigrationResponse>;
 
   /**
-   * Deletes A Single Segment
+   * Deletes a single segment from the dubbing.
    */
   deleteSegment: (input: {
     /** ID of the dubbing project. */
     dubbing_id: string;
     /** ID of the segment */
     segment_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SegmentDeleteResponse>;
 
   /**
-   * Transcribes Segments
+   * Regenerate the transcriptions for the specified segments. Does not automatically regenerate translations or dubs.
    */
   transcribe: (input: {
     /** Transcribe this specific list of segments. */
     segments: (string)[];
     /** ID of the dubbing project. */
     dubbing_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SegmentTranscriptionResponse>;
 
   /**
-   * Translates All Or Some Segments And Languages
+   * Regenerate the translations for either the entire resource or the specified segments/languages. Will automatically transcribe missing transcriptions. Will not automatically regenerate the dubs.
    */
   translate: (input: {
     /** Translate only this list of segments. */
@@ -1125,10 +1268,12 @@ export type ElevenlabsClient = {
     languages: (string)[] | null;
     /** ID of the dubbing project. */
     dubbing_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SegmentTranslationResponse>;
 
   /**
-   * Dubs All Or Some Segments And Languages
+   * Regenerate the dubs for either the entire resource or the specified segments/languages. Will automatically transcribe and translate any missing transcriptions and translations.
    */
   dub: (input: {
     /** Dub only this list of segments. */
@@ -1137,10 +1282,12 @@ export type ElevenlabsClient = {
     languages: (string)[] | null;
     /** ID of the dubbing project. */
     dubbing_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SegmentDubResponse>;
 
   /**
-   * Update Metadata For A Speaker
+   * Amend the metadata associated with a speaker, such as their voice. Both voice cloning and using voices from the ElevenLabs library are supported.
    */
   updateSpeaker: (input: {
     /** Name to attribute to this speaker. */
@@ -1159,6 +1306,8 @@ export type ElevenlabsClient = {
     dubbing_id: string;
     /** ID of the speaker. */
     speaker_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SpeakerUpdatedResponse>;
 
   /**
@@ -1177,20 +1326,24 @@ export type ElevenlabsClient = {
     voice_style?: number | null;
     /** ID of the dubbing project. */
     dubbing_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SpeakerCreatedResponse>;
 
   /**
-   * Search The Elevenlabs Library For Voices Similar To A Speaker.
+   * Fetch the top 10 similar voices to a speaker, including the voice IDs, names, descriptions, and, where possible, a sample audio recording.
    */
   getSimilarVoicesForSpeaker: (input: {
     /** ID of the dubbing project. */
     dubbing_id: string;
     /** ID of the speaker. */
     speaker_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SimilarVoicesForSpeakerResponse>;
 
   /**
-   * Render Audio Or Video For The Given Language
+   * Regenerate the output media for a language using the latest Studio state. Please ensure all segments have been dubbed before rendering, otherwise they will be omitted. Renders are generated asynchronously, and to check the status of all renders please use the 'Get Dubbing Resource' endpoint.
    */
   render: (input: {
     /** The type of the render. One of ['mp4', 'aac', 'mp3', 'wav', 'aaf', 'tracks_zip', 'clips_zip'] */
@@ -1201,10 +1354,12 @@ export type ElevenlabsClient = {
     dubbing_id: string;
     /** The target language code to render, eg. 'es'. To render the source track use 'original'. */
     language: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DubbingRenderResponseModel>;
 
   /**
-   * List Dubs
+   * List the dubs you have access to.
    */
   listDubs: (input: {
     /** Used for fetching next page. Cursor is returned in the response. */
@@ -1219,10 +1374,12 @@ export type ElevenlabsClient = {
     order_by?: string;
     /** The order direction to use for results from this query. */
     order_direction?: "DESCENDING" | "ASCENDING";
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DubbingMetadataPageResponseModel>;
 
   /**
-   * Dub A Video Or An Audio File
+   * Dubs a provided audio or video file into given language.
    */
   createDubbing: (input: {
     /** A list of file paths to audio recordings intended for voice cloning */
@@ -1267,36 +1424,44 @@ export type ElevenlabsClient = {
     csv_fps?: number | null;
     /** HCaptcha token used to prevent spam, generated on the frontend either automatically or when the client solves the hCaptcha challenge.  */
     hcaptcha_token?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DoDubbingResponseModel>;
 
   /**
-   * Get Dubbing
+   * Returns metadata about a dubbing project, including whether it's still in progress or not
    */
   getDubbedMetadata: (input: {
     /** ID of the dubbing project. */
     dubbing_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DubbingMetadataResponse>;
 
   /**
-   * Delete Dubbing
+   * Deletes a dubbing project.
    */
   deleteDubbing: (input: {
     /** ID of the dubbing project. */
     dubbing_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DeleteDubbingResponseModel>;
 
   /**
-   * Get Dubbed File
+   * Returns dub as a streamed MP3 or MP4 file. If this dub has been edited using Dubbing Studio you need to use the resource render endpoint as this endpoint only returns the original automatic dub result.
    */
   getDubbedFile: (input: {
     /** ID of the dubbing project. */
     dubbing_id: string;
     /** ID of the language. */
     language_code: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Get Dubbed Transcript
+   * Returns transcript for the dub as an SRT or WEBVTT file.
    */
   getDubbedTranscriptFile: (input: {
     /** ID of the dubbing project. */
@@ -1305,10 +1470,12 @@ export type ElevenlabsClient = {
     language_code: string;
     /** Format to return transcript in. For subtitles use either 'srt' or 'webvtt', and for a full transcript use 'json'. The 'json' format is not yet supported for Dubbing Studio. */
     format_type?: "srt" | "webvtt" | "json";
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DubbingTranscriptResponseModel | string>;
 
   /**
-   * Retrieve A Transcript
+   * Fetch the transcript for one of the languages in a dub.
    */
   getDubbingTranscripts: (input: {
     /** ID of the dubbing project. */
@@ -1317,15 +1484,20 @@ export type ElevenlabsClient = {
     language_code: string;
     /** Format to return transcript in. For subtitles use either 'srt' or 'webvtt', and for a full transcript use 'json'. The 'json' format is not yet supported for Dubbing Studio. */
     format_type: "srt" | "webvtt" | "json";
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DubbingTranscriptsResponseModel>;
 
   /**
-   * Get Models
+   * Gets a list of available models.
    */
-  getModels: (options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<(ModelResponseModel)[]>;
+  getModels: (input?: {
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  } | { headers?: { "xi-api-key"?: string | null } }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<(ModelResponseModel)[]>;
 
   /**
-   * Creates Audio Native Enabled Project.
+   * Creates Audio Native enabled project, optionally starts conversion and returns project ID and embeddable HTML snippet.
    */
   createAudioNativeProject: (input: {
     /** Project name. */
@@ -1356,18 +1528,22 @@ export type ElevenlabsClient = {
     apply_text_normalization?: "auto" | "on" | "off" | "apply_english" | null;
     /** A list of pronunciation dictionary locators (pronunciation_dictionary_id, version_id) encoded as a list of JSON strings for pronunciation dictionaries to be applied to the text. A list of json encoded strings is required as adding projects may occur through formData as opposed to jsonBody. To specify multiple dictionaries use multiple --form lines in your curl, such as --form 'pronunciation_dictionary_locators="{\"pronunciation_dictionary_id\":\"Vmd4Zor6fplcA7WrINey\",\"version_id\":\"hRPaxjlTdR7wFMhV4w0b\"}"' --form 'pronunciation_dictionary_locators="{\"pronunciation_dictionary_id\":\"JzWtcGQMJ6bnlWwyMo7e\",\"version_id\":\"lbmwxiLu4q6txYxgdZqn\"}"'. */
     pronunciation_dictionary_locators?: (string)[];
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AudioNativeCreateProjectResponseModel>;
 
   /**
-   * Get Audio Native Project Settings
+   * Get player settings for the specific project.
    */
   getAudioNativeProjectSettingsEndpoint: (input: {
     /** The ID of the Studio project. */
     project_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetAudioNativeProjectSettingsResponseModel>;
 
   /**
-   * Update Audio-Native Project Content
+   * Updates content for the specific AudioNative Project.
    */
   audioNativeProjectUpdateContentEndpoint: (input: {
     /** Either txt or HTML input file containing the article content. HTML should be formatted as follows '&lt;html&gt;&lt;body&gt;&lt;div&gt;&lt;p&gt;Your content&lt;/p&gt;&lt;h5&gt;More of your content&lt;/h5&gt;&lt;p&gt;Some more of your content&lt;/p&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;' */
@@ -1378,10 +1554,12 @@ export type ElevenlabsClient = {
     auto_publish?: boolean;
     /** The ID of the Studio project. */
     project_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AudioNativeEditContentResponseModel>;
 
   /**
-   * Update Audio-Native Content From Url
+   * Finds an AudioNative project matching the provided URL, extracts content from the URL, updates the project content, and queues it for conversion and auto-publishing.
    */
   audioNativeUpdateContentFromUrl: (input: {
     /** URL of the page to extract content from. */
@@ -1390,10 +1568,12 @@ export type ElevenlabsClient = {
     author?: string | null;
     /** Title used in the player and inserted at the top of the uploaded article. If not provided, the default title set in the Player settings is used. */
     title?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AudioNativeEditContentResponseModel>;
 
   /**
-   * Get Voices
+   * Retrieves a list of shared voices.
    */
   getLibraryVoices: (input: {
     /** How many shared voices to return at maximum. Can not exceed 100, defaults to 30. */
@@ -1431,10 +1611,12 @@ export type ElevenlabsClient = {
     /** Sort criteria */
     sort?: string | null;
     page?: number;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetLibraryVoicesResponseModel>;
 
   /**
-   * Get Similar Library Voices
+   * Returns a list of shared voices similar to the provided audio sample. If neither similarity_threshold nor top_k is provided, we will apply default values.
    */
   getSimilarLibraryVoices: (input: {
     audio_file?: string;
@@ -1442,10 +1624,12 @@ export type ElevenlabsClient = {
     similarity_threshold?: number | null;
     /** Number of most similar voices to return. If similarity_threshold is provided, less than this number of voices may be returned. Values range from 1 to 100. */
     top_k?: number | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetLibraryVoicesResponseModel>;
 
   /**
-   * Get Characters Usage Metrics (Deprecated)
+   * (Deprecated) This endpoint is deprecated. Use /v1/workspace/analytics/query/usage-by-product-over-time instead, which exposes the bucket size as `interval_seconds` (an integer in seconds) rather than `aggregation_interval`. Returns the usage metrics for the current user or the entire workspace they are part of. The response provides a time axis based on the specified aggregation interval (default: day), with usage values for each interval along that axis. Usage is broken down by the selected breakdown type. For example, breakdown type "voice" will return the usage of each voice for each interval along the time axis.
    */
   usageCharacters: (input: {
     /** UTC Unix timestamp for the start of the usage window, in milliseconds. To include the first day of the window, the timestamp should be at 00:00:00 of that day. */
@@ -1462,10 +1646,12 @@ export type ElevenlabsClient = {
     aggregation_bucket_size?: number | null;
     /** Which metric to aggregate. */
     metric?: MetricType;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<UsageCharactersResponseModel>;
 
   /**
-   * Add A Pronunciation Dictionary
+   * Creates a new pronunciation dictionary from a lexicon .PLS file
    */
   addFromFile: (input: {
     /** The name of the pronunciation dictionary, used for identification only. */
@@ -1476,10 +1662,12 @@ export type ElevenlabsClient = {
     description?: string | null;
     /** Should be one of 'admin', 'editor' or 'viewer'. If not provided, defaults to no access. */
     workspace_access?: "admin" | "editor" | "commenter" | "viewer" | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddPronunciationDictionaryResponseModel>;
 
   /**
-   * Add A Pronunciation Dictionary
+   * Creates a new pronunciation dictionary from provided rules.
    */
   addFromRules: (input: {
     /** List of pronunciation rules. Rule can be either:     an alias rule: {'string_to_replace': 'a', 'type': 'alias', 'alias': 'b', }     or a phoneme rule: {'string_to_replace': 'a', 'type': 'phoneme', 'phoneme': 'b', 'alphabet': 'ipa' } */
@@ -1490,10 +1678,22 @@ export type ElevenlabsClient = {
     description?: string | null;
     /** Should be one of 'admin', 'editor' or 'viewer'. If not provided, defaults to no access. */
     workspace_access?: "admin" | "editor" | "commenter" | "viewer" | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddPronunciationDictionaryResponseModel>;
 
   /**
-   * Update Pronunciation Dictionary
+   * Get metadata for a pronunciation dictionary
+   */
+  getPronunciationDictionaryMetadata: (input: {
+    /** The id of the pronunciation dictionary */
+    pronunciation_dictionary_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetPronunciationDictionaryWithRulesResponseModel>;
+
+  /**
+   * Partially update the pronunciation dictionary without changing the version
    */
   patchPronunciationDictionary: (input: {
     /** Whether to archive the pronunciation dictionary. */
@@ -1502,58 +1702,60 @@ export type ElevenlabsClient = {
     name?: string;
     /** The id of the pronunciation dictionary */
     pronunciation_dictionary_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetPronunciationDictionaryMetadataResponseModel>;
 
   /**
-   * Get Metadata For A Pronunciation Dictionary
-   */
-  getPronunciationDictionaryMetadata: (input: {
-    /** The id of the pronunciation dictionary */
-    pronunciation_dictionary_id: string;
-  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetPronunciationDictionaryWithRulesResponseModel>;
-
-  /**
-   * Set Rules On The Pronunciation Dictionary
+   * Replaces all existing rules on the pronunciation dictionary with the provided ones.
    */
   setRules: (input: {
     /** List of pronunciation rules. Rule can be either:     an alias rule: {'string_to_replace': 'a', 'type': 'alias', 'alias': 'b', }     or a phoneme rule: {'string_to_replace': 'a', 'type': 'phoneme', 'phoneme': 'b', 'alphabet': 'ipa' } */
     rules: (PronunciationDictionaryAliasRuleRequestModel | PronunciationDictionaryPhonemeRuleRequestModel)[];
     /** The id of the pronunciation dictionary */
     pronunciation_dictionary_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<PronunciationDictionaryRulesResponseModel>;
 
   /**
-   * Add Rules To The Pronunciation Dictionary
+   * Add rules to the pronunciation dictionary. If a rule with the same string_to_replace already exists, it will be replaced.
    */
   addRules: (input: {
     /** List of pronunciation rules. Rule can be either:     an alias rule: {'string_to_replace': 'a', 'type': 'alias', 'alias': 'b', }     or a phoneme rule: {'string_to_replace': 'a', 'type': 'phoneme', 'phoneme': 'b', 'alphabet': 'ipa' } */
     rules: (PronunciationDictionaryAliasRuleRequestModel | PronunciationDictionaryPhonemeRuleRequestModel)[];
     /** The id of the pronunciation dictionary */
     pronunciation_dictionary_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<PronunciationDictionaryRulesResponseModel>;
 
   /**
-   * Remove Rules From The Pronunciation Dictionary
+   * Remove rules from the pronunciation dictionary
    */
   removeRules: (input: {
     /** List of strings to remove from the pronunciation dictionary. */
     rule_strings: (string)[];
     /** The id of the pronunciation dictionary */
     pronunciation_dictionary_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<PronunciationDictionaryRulesResponseModel>;
 
   /**
-   * Get A Pls File With A Pronunciation Dictionary Version Rules
+   * Get a PLS file with a pronunciation dictionary version rules
    */
   getPronunciationDictionaryVersionPls: (input: {
     /** The id of the pronunciation dictionary */
     dictionary_id: string;
     /** The id of the pronunciation dictionary version */
     version_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Get Pronunciation Dictionaries
+   * Get a list of the pronunciation dictionaries you have access to and their metadata
    */
   getPronunciationDictionariesMetadata: (input: {
     /** Used for fetching next page. Cursor is returned in the response. */
@@ -1564,25 +1766,31 @@ export type ElevenlabsClient = {
     sort?: "creation_time_unix" | "name" | null;
     /** Which direction to sort the voices in. 'ascending' or 'descending'. */
     sort_direction?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetPronunciationDictionariesMetadataResponseModel>;
 
   /**
-   * Revoke Api Key
+   * Revoke the API key used to authenticate this request. Requires the query parameter `api_key_name=self` as an explicit confirmation.
    */
   revoke: (input: {
     /** Must be set to `self` to revoke the API key used to authenticate this request. Required as an explicit confirmation to avoid accidental revocation. */
     api_key_name: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Get Service Account Api Keys Route
+   * Get all API keys for a service account
    */
   getServiceAccountApiKeysRoute: (input: {
     service_account_user_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<WorkspaceApiKeyListResponseModel>;
 
   /**
-   * Create Service Account Api Key
+   * Create a new API key for a service account
    */
   createServiceAccountApiKey: (input: {
     name: string;
@@ -1593,10 +1801,12 @@ export type ElevenlabsClient = {
     /** List of IP addresses or CIDR ranges allowed to use this API key. Each entry may be a CIDR range (e.g. '10.0.0.0/24') or a bare IP address (normalized to /32 or /128). On create, omit or pass null to allow all IPs. On update, omit to leave the whitelist unchanged, or pass "clear" to remove it. */
     allowed_ips?: (string)[] | null;
     service_account_user_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<WorkspaceCreateApiKeyResponseModel>;
 
   /**
-   * Edit Service Account Api Key
+   * Update an existing API key for a service account
    */
   editServiceAccountApiKey: (input: {
     /** Whether to enable or disable the API key. */
@@ -1611,18 +1821,22 @@ export type ElevenlabsClient = {
     allowed_ips?: (string)[] | "clear" | "no_update";
     service_account_user_id: string;
     api_key_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Delete Service Account Api Key
+   * Delete an existing API key for a service account
    */
   deleteServiceAccountApiKey: (input: {
     service_account_user_id: string;
     api_key_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Get Workspace Audit Logs
+   * Returns the audit log for the workspace. Requires enterprise tier and the audit_log_read permission.
    */
   getWorkspaceAuditLogs: (input: {
     /** Maximum number of entries per page */
@@ -1639,77 +1853,100 @@ export type ElevenlabsClient = {
     class_name?: string | null;
     /** Filter by audit activity name (e.g. Subscription Creation) */
     activity_name?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<WorkspaceAuditLogsPageResponse>;
 
   /**
-   * Create Workspace Auth Connection
+   * Get all auth connections for the workspace
+   */
+  listAuthConnections: (input?: {
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  } | { headers?: { "xi-api-key"?: string | null } }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ListAuthConnectionsResponse>;
+
+  /**
+   * Create a new OAuth2 auth connection for the workspace
    */
   createAuthConnection: (input: {
     /** Auth connection to create */
     body: CreateOAuth2ClientCredsRequest | CreateCustomHeaderAuthRequest | CreateBasicAuthRequest | CreateBearerAuthRequest | CreateOAuth2JwtRequest | CreatePrivateKeyJwtRequest | CreateMtlsAuthRequest;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<OAuth2ClientCredsResponse | BasicAuthResponse | BearerAuthResponse | OAuth2JwtResponse | PrivateKeyJwtResponse | MtlsAuthResponse | CustomHeaderAuthResponse | ApiIntegrationOAuth2AuthCodeResponse | ApiIntegrationOAuth2CustomAppResponse | WhatsAppAuthResponse | SlackBotAuthResponse>;
 
   /**
-   * Get Workspace Auth Connections
-   */
-  listAuthConnections: (options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ListAuthConnectionsResponse>;
-
-  /**
-   * Update Workspace Auth Connection
+   * Update an auth connection
    */
   updateAuthConnection: (input: {
     /** Updated auth connection fields */
     body: UpdateOAuth2ClientCredsRequest | UpdateBasicAuthRequest | UpdateOAuth2JwtRequest;
     auth_connection_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<OAuth2ClientCredsResponse | BasicAuthResponse | BearerAuthResponse | OAuth2JwtResponse | PrivateKeyJwtResponse | MtlsAuthResponse | CustomHeaderAuthResponse | ApiIntegrationOAuth2AuthCodeResponse | ApiIntegrationOAuth2CustomAppResponse | WhatsAppAuthResponse | SlackBotAuthResponse>;
 
   /**
-   * Delete Workspace Auth Connection
+   * Delete an auth connection
    */
   deleteAuthConnection: (input: {
     auth_connection_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Get Workspace Service Accounts
+   * List all service accounts in the workspace
    */
-  getWorkspaceServiceAccounts: (options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<WorkspaceServiceAccountListResponseModel>;
+  getWorkspaceServiceAccounts: (input?: {
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  } | { headers?: { "xi-api-key"?: string | null } }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<WorkspaceServiceAccountListResponseModel>;
 
   /**
-   * Get All Groups
+   * Get all groups in the workspace
    */
-  getGroupsEndpoint: (options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<{ [key: string]: WorkspaceGroupResponseModel | undefined }>;
+  getGroupsEndpoint: (input?: {
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  } | { headers?: { "xi-api-key"?: string | null } }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<{ [key: string]: WorkspaceGroupResponseModel | undefined }>;
 
   /**
-   * Search User Groups
+   * Searches for user groups in the workspace. Multiple or no groups may be returned.
    */
   searchGroups: (input: {
     /** Name of the target group. */
     name: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<(WorkspaceGroupByNameResponseModel)[]>;
 
   /**
-   * Delete Member From User Group
+   * Removes a member from the specified group. Requires `group_members_manage` permission.
    */
   removeMember: (input: {
     /** The email of the target workspace member. */
     email: string;
     /** The ID of the target group. */
     group_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DeleteWorkspaceGroupMemberResponseModel>;
 
   /**
-   * Add Member To User Group
+   * Adds a member of your workspace to the specified group. Requires `group_members_manage` permission.
    */
   addMember: (input: {
     /** The email of the target workspace member. */
     email: string;
     /** The ID of the target group. */
     group_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddWorkspaceGroupMemberResponseModel>;
 
   /**
-   * Invite User
+   * Sends an email invitation to join your workspace to the provided email. If the user doesn't have an account they will be prompted to create one. If the user accepts this invite they will be added as a user to your workspace and your subscription using one of your seats. This endpoint may only be called by workspace members with the WORKSPACE_MEMBERS_INVITE permission. If the user is already in the workspace a 400 error will be returned.
    */
   inviteUser: (input: {
     /** The email of the customer */
@@ -1720,10 +1957,12 @@ export type ElevenlabsClient = {
     seat_type?: SeatType | null;
     /** The group ids of the user */
     group_ids?: (string)[] | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddWorkspaceInviteResponseModel>;
 
   /**
-   * Invite Multiple Users
+   * Sends email invitations to join your workspace to the provided emails. Requires all email addresses to be part of a verified domain. If the users don't have an account they will be prompted to create one. If the users accept these invites they will be added as users to your workspace and your subscription using one of your seats. This endpoint may only be called by workspace members with the WORKSPACE_MEMBERS_INVITE permission.
    */
   inviteUsersBulk: (input: {
     /** The email of the customer */
@@ -1732,18 +1971,22 @@ export type ElevenlabsClient = {
     seat_type?: SeatType | null;
     /** The group ids of the user */
     group_ids?: (string)[] | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddWorkspaceInviteResponseModel>;
 
   /**
-   * Delete Existing Invitation
+   * Invalidates an existing email invitation. The invitation will still show up in the inbox it has been delivered to, but activating it to join the workspace won't work. This endpoint may only be called by workspace members with the WORKSPACE_MEMBERS_INVITE permission.
    */
   deleteInvite: (input: {
     /** The email of the customer */
     email: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DeleteWorkspaceInviteResponseModel>;
 
   /**
-   * Update Member
+   * Updates attributes of a workspace member. Apart from the email identifier, all parameters will remain unchanged unless specified. This endpoint may only be called by workspace administrators.
    */
   updateWorkspaceMember: (input: {
     /** Email of the target user. */
@@ -1754,20 +1997,24 @@ export type ElevenlabsClient = {
     workspace_role?: SeatType | null;
     /** The workspace seat type */
     workspace_seat_type?: SeatType | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<UpdateWorkspaceMemberResponseModel>;
 
   /**
-   * Get Resource
+   * Gets the metadata of a resource by ID.
    */
   getResourceMetadata: (input: {
     /** The ID of the target resource. */
     resource_id: string;
     /** Resource type of the target resource. */
     resource_type: WorkspaceResourceType;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ResourceMetadataResponseModel>;
 
   /**
-   * Share Workspace Resource
+   * Grants a role (one of 'admin', 'editor', 'commenter', or 'viewer') on a workspace resource to a user, group, or workspace (service account) API key. This overrides any existing role the target has on the resource. To target a user or service account, pass only the user email; the user must be in your workspace. To target a group, pass only the group id. To target a workspace (service account) API key, pass the api key id; the resource will be shared with the service account associated with that key. You must have admin access to the resource to share it.
    */
   shareResourceEndpoint: (input: {
     /** Role to grant to the target: one of 'admin', 'editor', 'commenter', or 'viewer'. */
@@ -1782,10 +2029,12 @@ export type ElevenlabsClient = {
     workspace_api_key_id?: string | null;
     /** The ID of the target resource. */
     resource_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Unshare Workspace Resource
+   * Removes any existing role on a workspace resource from a user, group, or workspace (service account) API key. To target a user or service account, pass only the user email; the user must be in your workspace. To target a group, pass only the group id. To target a workspace (service account) API key, pass the api key id; the resource will be unshared from the service account associated with that key. You must have admin access to the resource to unshare it. You cannot remove permissions from the user who created the resource.
    */
   unshareResourceEndpoint: (input: {
     /** Resource type of the target resource. */
@@ -1798,26 +2047,32 @@ export type ElevenlabsClient = {
     workspace_api_key_id?: string | null;
     /** The ID of the target resource. */
     resource_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * List Workspace Webhooks
+   * List all webhooks for a workspace
    */
   getWorkspaceWebhooksRoute: (input: {
     /** Whether to include active usages of the webhook, only usable by admins */
     include_usages?: boolean;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<WorkspaceWebhookListResponseModel>;
 
   /**
-   * Create Workspace Webhook
+   * Create a new webhook for the workspace with the specified authentication type.
    */
   createWorkspaceWebhookRoute: (input: {
     /** Webhook settings object containing auth_type and corresponding configuration */
     settings: WebhookHmacSettings;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<WorkspaceCreateWebhookResponseModel>;
 
   /**
-   * Update Workspace Webhook
+   * Update the specified workspace webhook
    */
   editWorkspaceWebhookRoute: (input: {
     /** Whether to disable or enable the webhook */
@@ -1830,18 +2085,22 @@ export type ElevenlabsClient = {
     request_headers?: { [key: string]: string | undefined } | null;
     /** The unique ID for the webhook */
     webhook_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<PatchWorkspaceWebhookResponseModel>;
 
   /**
-   * Delete Workspace Webhook
+   * Delete the specified workspace webhook
    */
   deleteWorkspaceWebhookRoute: (input: {
     /** The unique ID for the webhook */
     webhook_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DeleteWorkspaceWebhookResponseModel>;
 
   /**
-   * Speech To Text
+   * Transcribe an audio or video file. If webhook is set to true, the request will be processed asynchronously and results sent to configured webhooks. When use_multi_channel is true and the provided audio has multiple channels, a 'transcripts' object with separate transcripts for each channel is returned. Otherwise, returns a single transcript. The optional webhook_metadata parameter allows you to attach custom data that will be included in webhook responses for request correlation and tracking.
    */
   speechToText: (input: {
     /** The ID of the model to use for transcription. */
@@ -1894,43 +2153,53 @@ export type ElevenlabsClient = {
     keyterms?: (string)[];
     /** When enable_logging is set to false zero retention mode will be used for the request. This will mean log and transcript storage features are unavailable for this request. Zero retention mode may only be used by enterprise customers. */
     enable_logging?: boolean;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SpeechToTextChunkResponseModel | MultichannelSpeechToTextResponseModel>;
 
   /**
-   * Get Transcript By Id
+   * Retrieve a previously generated transcript by its ID.
    */
   getTranscriptById: (input: {
     /** The unique ID of the transcript to retrieve */
     transcription_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SpeechToTextChunkResponseModel | MultichannelSpeechToTextResponseModel>;
 
   /**
-   * Delete Transcript By Id
+   * Delete a previously generated transcript by its ID.
    */
   deleteTranscriptById: (input: {
     /** The unique ID of the transcript to delete */
     transcription_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Create Single Use Token
+   * Generate a time limited single-use token with embedded authentication for frontend clients.
    */
   getSingleUseToken: (input: {
     token_type: SingleUseTokenType;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SingleUseTokenResponseModel>;
 
   /**
-   * Create Forced Alignment
+   * Force align an audio file to text. Use this endpoint to get the timing information for each character and word in an audio file based on a provided text transcript.
    */
   forcedAlignment: (input: {
     /** The file to align. All major audio formats are supported. The file size must be less than 1GB. */
     file: string;
     /** The text to align with the audio. The input text can be in any format, however diarization is not supported at this time. */
     text: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ForcedAlignmentResponseModel>;
 
   /**
-   * Get Signed Url
+   * Get a signed url to start a conversation with an agent with an agent that requires authorization
    */
   getConversationSignedLink: (input: {
     /** Agent id (agent_…) or speech engine external id (seng_), resolved to the same underlying resource. */
@@ -1941,10 +2210,12 @@ export type ElevenlabsClient = {
     branch_id?: string | null;
     /** The environment to use for resolving environment variables (e.g. 'production', 'staging'). Defaults to 'production'. */
     environment?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ConversationSignedUrlResponseModel>;
 
   /**
-   * Get Signed Url
+   * Get a signed url to start a conversation with an agent with an agent that requires authorization
    */
   getSignedUrlDeprecated: (input: {
     /** Agent id (agent_…) or speech engine external id (seng_), resolved to the same underlying resource. */
@@ -1955,10 +2226,12 @@ export type ElevenlabsClient = {
     branch_id?: string | null;
     /** The environment to use for resolving environment variables (e.g. 'production', 'staging'). Defaults to 'production'. */
     environment?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ConversationSignedUrlResponseModel>;
 
   /**
-   * Get Webrtc Token
+   * Get a WebRTC session token for real-time communication.
    */
   getLivekitToken: (input: {
     /** Agent id (agent_…) or speech engine external id (seng_), resolved to the same underlying resource. */
@@ -1969,10 +2242,12 @@ export type ElevenlabsClient = {
     branch_id?: string | null;
     /** The environment to use for resolving environment variables (e.g. 'production', 'staging'). Defaults to 'production'. */
     environment?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<TokenResponseModel>;
 
   /**
-   * Handle An Outbound Call Via Twilio
+   * Handle an outbound call via Twilio
    */
   handleTwilioOutboundCall: (input: {
     agent_id: string;
@@ -1982,10 +2257,12 @@ export type ElevenlabsClient = {
     /** Whether let Twilio record the call. */
     call_recording_enabled?: boolean | null;
     telephony_call_config?: TelephonyCallConfig;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<TwilioOutboundCallResponse>;
 
   /**
-   * Register A Twilio Call And Return Twiml
+   * Register a Twilio call and return TwiML to connect the call
    */
   registerTwilioCall: (input: {
     agent_id: string;
@@ -1993,10 +2270,12 @@ export type ElevenlabsClient = {
     to_number: string;
     direction?: TelephonyDirection;
     conversation_initiation_client_data?: ConversationInitiationClientDataRequestInput | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Handle An Outbound Call Via Exotel
+   * Handle an outbound call via Exotel Connect API
    */
   handleExotelOutboundCall: (input: {
     agent_id: string;
@@ -2004,10 +2283,12 @@ export type ElevenlabsClient = {
     to_number: string;
     conversation_initiation_client_data?: ConversationInitiationClientDataRequestInput | null;
     telephony_call_config?: TelephonyCallConfig;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ExotelOutboundCallResponse>;
 
   /**
-   * Make An Outbound Call Via Whatsapp
+   * Make an outbound call via WhatsApp
    */
   whatsappOutboundCall: (input: {
     whatsapp_phone_number_id: string;
@@ -2016,10 +2297,12 @@ export type ElevenlabsClient = {
     whatsapp_call_permission_request_template_language_code: string;
     agent_id: string;
     conversation_initiation_client_data?: ConversationInitiationClientDataRequestInput | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<WhatsAppOutboundCallResponse>;
 
   /**
-   * Send An Outbound Message Via Whatsapp
+   * Send an outbound message via WhatsApp
    */
   whatsappOutboundMessage: (input: {
     whatsapp_phone_number_id: string;
@@ -2029,10 +2312,12 @@ export type ElevenlabsClient = {
     template_params: (WhatsAppTemplateHeaderComponentParams | WhatsAppTemplateBodyComponentParams | WhatsAppTemplateButtonComponentParams)[];
     agent_id: string;
     conversation_initiation_client_data?: ConversationInitiationClientDataRequestInput | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<WhatsAppOutboundMessageResponse>;
 
   /**
-   * Create Agent
+   * Create an agent from a config object
    */
   createAgentRoute: (input: {
     /** Conversation configuration for an agent */
@@ -2047,18 +2332,22 @@ export type ElevenlabsClient = {
     tags?: (string)[] | null;
     /** Deprecated: all agents are versioned. This parameter is ignored. */
     enable_versioning?: boolean;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<CreateAgentResponseModel>;
 
   /**
-   * Get Agent Summaries
+   * Returns summaries for the specified agents.
    */
   getAgentSummariesRoute: (input: {
     /** List of agent IDs to fetch summaries for */
     agent_ids: (string)[];
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<{ [key: string]: AgentSummaryBatchSuccessfulResponseModel | BatchFailureResponseModel | undefined }>;
 
   /**
-   * Get Agent
+   * Retrieve config for an agent
    */
   getAgentRoute: (input: {
     /** The id of an agent. This is returned on agent creation. */
@@ -2067,10 +2356,12 @@ export type ElevenlabsClient = {
     version_id?: string | null;
     /** The ID of the branch to use */
     branch_id?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetAgentResponseModel>;
 
   /**
-   * Patches An Agent Settings
+   * Patches an Agent settings
    */
   patchAgentSettingsRoute: (input: {
     /** Conversation configuration for an agent */
@@ -2091,46 +2382,56 @@ export type ElevenlabsClient = {
     enable_versioning_if_not_enabled?: boolean;
     /** The ID of the branch to use */
     branch_id?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetAgentResponseModel>;
 
   /**
-   * Delete Agent
+   * Delete an agent
    */
   deleteAgentRoute: (input: {
     /** The id of an agent. This is returned on agent creation. */
     agent_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Get Agent Widget Config
+   * Retrieve the widget configuration for an agent
    */
   getAgentWidgetRoute: (input: {
     /** The id of an agent. This is returned on agent creation. */
     agent_id: string;
     /** An expiring token that enables a websocket conversation to start. These can be generated for an agent using the /v1/convai/conversation/get-signed-url endpoint */
     conversation_signature?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetAgentEmbedResponseModel>;
 
   /**
-   * Get Shareable Agent Link
+   * Get the current link used to share the agent with others
    */
   getAgentLinkRoute: (input: {
     /** The id of an agent. This is returned on agent creation. */
     agent_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetAgentLinkResponseModel>;
 
   /**
-   * Post Agent Avatar
+   * Sets the avatar for an agent displayed in the widget
    */
   postAgentAvatarRoute: (input: {
     /** An image file to be used as the agent's avatar. */
     avatar_file: string;
     /** The id of an agent. This is returned on agent creation. */
     agent_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<PostAgentAvatarResponseModel>;
 
   /**
-   * List Agents
+   * Returns a list of your agents and their metadata.
    */
   getAgentsRoute: (input: {
     /** How many Agents to return at maximum. Can not exceed 100, defaults to 30. */
@@ -2149,17 +2450,21 @@ export type ElevenlabsClient = {
     sort_by?: AgentSortBy | null;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetAgentsPageResponseModel>;
 
   /**
-   * Returns The Size Of The Agent'S Knowledge Base
+   * Returns the number of pages in the agent's knowledge base.
    */
   getAgentKnowledgeBaseSize: (input: {
     agent_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetAgentKnowledgebaseSizeResponseModel>;
 
   /**
-   * Calculate Expected Llm Usage For An Agent
+   * Calculates expected number of LLM tokens needed for the specified agent.
    */
   getAgentLlmExpectedCostCalculation: (input: {
     /** Length of the prompt in characters. */
@@ -2169,20 +2474,24 @@ export type ElevenlabsClient = {
     /** Whether RAG is enabled. */
     rag_enabled?: boolean | null;
     agent_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<LlmUsageCalculatorResponseModel>;
 
   /**
-   * Duplicate Agent
+   * Create a new agent by duplicating an existing one
    */
   duplicateAgentRoute: (input: {
     /** A name to make the agent easier to find */
     name?: string | null;
     /** The id of an agent. This is returned on agent creation. */
     agent_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<CreateAgentResponseModel>;
 
   /**
-   * Simulates A Conversation
+   * Run a conversation between the agent and a simulated user.
    */
   runConversationSimulationRoute: (input: {
     /** A specification detailing how the conversation should be simulated */
@@ -2193,10 +2502,12 @@ export type ElevenlabsClient = {
     new_turns_limit?: number;
     /** The id of an agent. This is returned on agent creation. */
     agent_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AgentSimulatedChatTestResponseModel>;
 
   /**
-   * Simulates A Conversation (Stream)
+   * Run a conversation between the agent and a simulated user and stream back the response. Response is streamed back as partial lists of messages that should be concatenated and once the conversation has complete a single final message with the conversation analysis will be sent.
    */
   runConversationSimulationRouteStream: (input: {
     /** A specification detailing how the conversation should be simulated */
@@ -2207,100 +2518,122 @@ export type ElevenlabsClient = {
     new_turns_limit?: number;
     /** The id of an agent. This is returned on agent creation. */
     agent_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Create Agent Response Test
+   * Creates a new agent response test.
    */
   createAgentResponseTestRoute: (input: {
     /** Create Chat Response Test Request Information */
     body: CreateResponseUnitTestRequest | CreateToolCallUnitTestRequest | CreateSimulationTestRequest;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<CreateAgentTestResponseModel>;
 
   /**
-   * Create Agent Test Folder
+   * Creates a folder for organizing agent tests.
    */
   createAgentTestFolderRoute: (input: {
     /** The name of the folder to create */
     name: string;
     /** The ID of the parent folder. If not provided, the folder will be created at the root level. */
     parent_folder_id?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<CreateAgentTestFolderResponseModel>;
 
   /**
-   * Get Agent Test Folder By Id
+   * Gets an agent test folder by ID, including its folder path.
    */
   getAgentTestFolderRoute: (input: {
     /** The folder ID. */
     folder_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetAgentTestFolderResponseModel>;
 
   /**
-   * Update Agent Test Folder
+   * Updates an agent test folder. Currently only supports updating the folder name.
    */
   updateAgentTestFolderRoute: (input: {
     /** The new name for the folder */
     name: string;
     /** The folder ID. */
     folder_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetAgentTestFolderResponseModel>;
 
   /**
-   * Delete Agent Test Folder
+   * Deletes an agent test folder by ID. Use force=true to delete a non-empty folder and all its contents.
    */
   deleteAgentTestFolderRoute: (input: {
     /** The folder ID. */
     folder_id: string;
     /** Force delete. Required for deleting non-empty folders. */
     force?: boolean;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Bulk Move Tests To Folder
+   * Moves multiple tests or folders from one folder to another.
    */
   agentTestingBulkMoveRoute: (input: {
     /** The IDs of tests or folders to move. */
     entity_ids: (string)[];
     /** The folder to move the entities to. If not set, the entities will be moved to the root folder. */
     move_to?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Get Agent Response Test By Id
+   * Gets an agent response test by ID.
    */
   getAgentResponseTestRoute: (input: {
     /** The id of a chat response test. This is returned on test creation. */
     test_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetResponseUnitTestResponseModel | GetToolCallUnitTestResponseModel | GetSimulationTestResponseModel>;
 
   /**
-   * Update Agent Response Test
+   * Updates an agent response test by ID.
    */
   updateAgentResponseTestRoute: (input: {
     /** Agent test to update */
     body: UpdateResponseUnitTestRequest | UpdateToolCallUnitTestRequest | UpdateSimulationTestRequest;
     /** The id of a chat response test. This is returned on test creation. */
     test_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetResponseUnitTestResponseModel | GetToolCallUnitTestResponseModel | GetSimulationTestResponseModel>;
 
   /**
-   * Delete Agent Response Test
+   * Deletes an agent response test by ID.
    */
   deleteChatResponseTestRoute: (input: {
     /** The id of a chat response test. This is returned on test creation. */
     test_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Get Agent Response Test Summaries By Ids
+   * Gets multiple agent response tests by their IDs. Returns a dictionary mapping test IDs to test summaries.
    */
   getAgentResponseTestsSummariesRoute: (input: {
     /** List of test IDs to fetch. No duplicates allowed. */
     test_ids: (string)[];
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetTestsSummariesByIdsResponseModel>;
 
   /**
-   * List Agent Response Tests
+   * Lists all agent response tests with pagination support and optional search filtering.
    */
   listChatResponseTestsRoute: (input: {
     /** Used for fetching next page. Cursor is returned in the response. */
@@ -2319,10 +2652,12 @@ export type ElevenlabsClient = {
     sort_mode?: "default" | "folders_first";
     /** Filter test visibility. Use `shared_with_me` to return only tests/folders shared with the current user that they did not create. */
     sharing_mode?: TestSharingMode;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetTestsPageResponseModel>;
 
   /**
-   * List Test Invocations
+   * Lists all test invocations with pagination support and optional search filtering.
    */
   listTestInvocationsRoute: (input: {
     /** Filter by agent ID */
@@ -2331,10 +2666,12 @@ export type ElevenlabsClient = {
     page_size?: number;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetTestInvocationsPageResponseModel>;
 
   /**
-   * Run Tests On The Agent
+   * Run selected tests on the agent with provided configuration. If the agent configuration is provided, it will be used to override default agent configuration.
    */
   runAgentTestSuiteRoute: (input: {
     /** List of tests to run on the agent */
@@ -2347,18 +2684,22 @@ export type ElevenlabsClient = {
     repeat_count?: number;
     /** The id of an agent. This is returned on agent creation. */
     agent_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetTestSuiteInvocationResponseModel>;
 
   /**
-   * Get Test Invocation
+   * Gets a test invocation by ID.
    */
   getTestInvocationRoute: (input: {
     /** The id of a test invocation. This is returned when tests are run. */
     test_invocation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetTestSuiteInvocationResponseModel>;
 
   /**
-   * Resubmit Tests
+   * Resubmits specific test runs from a test invocation.
    */
   resubmitTestsRoute: (input: {
     /** List of test run IDs to resubmit */
@@ -2371,10 +2712,12 @@ export type ElevenlabsClient = {
     branch_id?: string | null;
     /** The id of a test invocation. This is returned when tests are run. */
     test_invocation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Get Conversations
+   * Get all conversations of agents that user owns. With option to restrict to a specific agent.
    */
   getConversationHistoriesRoute: (input: {
     /** Used for fetching next page. Cursor is returned in the response. */
@@ -2429,10 +2772,12 @@ export type ElevenlabsClient = {
     tag_ids?: (string)[] | null;
     /** Filter conversations to only those that entered the given node. */
     workflow_node_entered_id?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetConversationsPageResponseModel>;
 
   /**
-   * Get Conversation Users
+   * Get distinct users from conversations with pagination.
    */
   getConversationUsersRoute: (input: {
     /** Agent id (agent_…) or speech engine external id (seng_), resolved to the same underlying resource. */
@@ -2451,28 +2796,34 @@ export type ElevenlabsClient = {
     sort_by?: UsersSortBy;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetConversationUsersPageResponseModel>;
 
   /**
-   * Get Conversation Details
+   * Get the details of a particular conversation
    */
   getConversationHistoryRoute: (input: {
     /** The id of the conversation you're taking the action on. */
     conversation_id: string;
     /** Response format. Defaults to 'json'. Set to 'opentelemetry' for an OTLP-compatible trace payload using the same structure as the post-call webhook. */
     format?: "json" | "opentelemetry";
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetConversationResponseModel>;
 
   /**
-   * Delete Conversation
+   * Delete a particular conversation
    */
   deleteConversationRoute: (input: {
     /** The id of the conversation you're taking the action on. */
     conversation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Get Sip Messages For A Conversation
+   * Get SIP messages associated with a conversation's phone call
    */
   getConversationSipMessages: (input: {
     /** The id of the conversation you're taking the action on. */
@@ -2480,18 +2831,22 @@ export type ElevenlabsClient = {
     page_size?: number;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetSipLogMessagesResponse>;
 
   /**
-   * Get Conversation Audio
+   * Get the audio recording of a particular conversation
    */
   getConversationAudioRoute: (input: {
     /** The id of the conversation you're taking the action on. */
     conversation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Send Conversation Feedback
+   * Send the feedback for the given conversation
    */
   postConversationFeedbackRoute: (input: {
     /** Either 'like' or 'dislike' to indicate the feedback for the conversation. */
@@ -2501,7 +2856,7 @@ export type ElevenlabsClient = {
   }) => Promise<unknown>;
 
   /**
-   * Text Search Conversation Messages
+   * Search through conversation transcript messages by full-text and fuzzy search
    */
   textSearchConversationMessagesRoute: (input: {
     /** The search query text for full-text and fuzzy matching */
@@ -2552,10 +2907,12 @@ export type ElevenlabsClient = {
     sort_by?: MessageSearchSortBy;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<MessagesSearchResponse>;
 
   /**
-   * Smart Search Conversation Messages
+   * Search conversation transcripts by semantic similarity to surface relevant messages based on meaning and intent, rather than exact keyword matches
    */
   smartSearchConversationMessagesRoute: (input: {
     /** The search query text for semantic similarity matching */
@@ -2566,54 +2923,66 @@ export type ElevenlabsClient = {
     page_size?: number;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<MessagesSearchResponse>;
 
   /**
-   * Assign Conversation Tags
+   * Assign one or more conversation tags to a conversation. Tags that are already assigned are ignored. Tags must belong to the same workspace.
    */
   assignConversationTagsRoute: (input: {
     /** Tag IDs to add to the conversation. Re-assigning an existing tag is a no-op. */
     tag_ids: (string)[];
     conversation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Unassign Conversation Tag
+   * Remove a single conversation tag from a conversation.
    */
   unassignConversationTagRoute: (input: {
     conversation_id: string;
     tag_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * List Conversation Tags
+   * List conversation tags for the workspace, ordered by most recently created first.
    */
   listConversationTagsRoute: (input: {
     /** How many conversation tags to return. Can not exceed 100. */
     page_size?: number;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetConversationTagsPageResponseModel>;
 
   /**
-   * Create Conversation Tag
+   * Create a new conversation tag for the workspace.
    */
   createConversationTagRoute: (input: {
     /** Display title of the tag. */
     title: string;
     /** Optional free-text description. */
     description?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ConversationTagResponseModel>;
 
   /**
-   * Get Conversation Tag
+   * Get a conversation tag by ID.
    */
   getConversationTagRoute: (input: {
     tag_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ConversationTagResponseModel>;
 
   /**
-   * Update Conversation Tag
+   * Update a conversation tag's title and/or description. Restricted to the tag owner or a workspace admin.
    */
   updateConversationTagRoute: (input: {
     /** If provided, replaces the tag title. Omit to leave unchanged. */
@@ -2621,46 +2990,49 @@ export type ElevenlabsClient = {
     /** If provided, replaces the tag description. Omit to leave unchanged. */
     description?: string | null;
     tag_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ConversationTagResponseModel>;
 
   /**
-   * Delete Conversation Tag
+   * Delete a conversation tag. Restricted to the tag owner or a workspace admin.
    */
   deleteConversationTagRoute: (input: {
     tag_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Import Phone Number
+   * Retrieve all Phone Numbers
+   */
+  listPhoneNumbersRoute: (input?: {
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  } | { headers?: { "xi-api-key"?: string | null } }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<(GetPhoneNumberTwilioResponseModel | GetPhoneNumberExotelResponseModel | GetPhoneNumberSipTrunkResponseModel)[]>;
+
+  /**
+   * Import Phone Number from provider configuration (Twilio, Exotel, or SIP trunk)
    */
   createPhoneNumberRoute: (input: {
     /** Create Phone Request Information */
     body: CreateTwilioPhoneNumberRequest | CreateExotelPhoneNumberRequest | CreateSipTrunkPhoneNumberRequestV2;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<CreatePhoneNumberResponseModel>;
 
   /**
-   * List Phone Numbers
-   */
-  listPhoneNumbersRoute: (options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<(GetPhoneNumberTwilioResponseModel | GetPhoneNumberExotelResponseModel | GetPhoneNumberSipTrunkResponseModel)[]>;
-
-  /**
-   * Get Phone Number
+   * Retrieve Phone Number details by ID
    */
   getPhoneNumberRoute: (input: {
     /** The id of an agent. This is returned on agent creation. */
     phone_number_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetPhoneNumberTwilioResponseModel | GetPhoneNumberExotelResponseModel | GetPhoneNumberSipTrunkResponseModel>;
 
   /**
-   * Delete Phone Number
-   */
-  deletePhoneNumberRoute: (input: {
-    /** The id of an agent. This is returned on agent creation. */
-    phone_number_id: string;
-  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
-
-  /**
-   * Update Phone Number
+   * Update assigned agent of a phone number
    */
   updatePhoneNumberRoute: (input: {
     agent_id?: string | null;
@@ -2675,10 +3047,22 @@ export type ElevenlabsClient = {
     branch_id?: string | null;
     /** The id of an agent. This is returned on agent creation. */
     phone_number_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetPhoneNumberTwilioResponseModel | GetPhoneNumberExotelResponseModel | GetPhoneNumberSipTrunkResponseModel>;
 
   /**
-   * Get Sip Messages For A Phone Number
+   * Delete Phone Number by ID
+   */
+  deletePhoneNumberRoute: (input: {
+    /** The id of an agent. This is returned on agent creation. */
+    phone_number_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
+
+  /**
+   * Get SIP messages for a phone number
    */
   listSipMessages: (input: {
     /** The id of an agent. This is returned on agent creation. */
@@ -2686,10 +3070,12 @@ export type ElevenlabsClient = {
     page_size?: number;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetSipLogMessagesResponse>;
 
   /**
-   * Calculate Expected Llm Usage
+   * Returns a list of LLM models and the expected cost for using them based on the provided values.
    */
   getPublicLlmExpectedCostCalculation: (input: {
     /** Length of the prompt in characters. */
@@ -2701,58 +3087,56 @@ export type ElevenlabsClient = {
   }) => Promise<LlmUsageCalculatorResponseModel>;
 
   /**
-   * List Available Llms
+   * Returns a list of available LLM models that can be used with agents, including their capabilities and any deprecation status. The response is filtered based on the data residency of the deployment and any compliance requirements (e.g. HIPAA) of the workspace subscription.
    */
-  listAvailableLlms: (options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<LlmListResponseModelInput>;
+  listAvailableLlms: (input?: {
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  } | { headers?: { "xi-api-key"?: string | null } }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<LlmListResponseModelInput>;
 
   /**
-   * Upload File
+   * Upload an image or PDF file for a conversation. Returns a unique file ID that can be used to reference the file in the conversation.
    */
   uploadFileRoute: (input: {
     /** Image or PDF file to upload */
     file: string;
     conversation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ConvAiFileUploadResponseModel>;
 
   /**
-   * Delete File Upload
+   * Remove a file upload from a conversation. Only possible if the file hasn't already been used in the conversation.
    */
   cancelFileUploadRoute: (input: {
     file_id: string;
     conversation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ConvAiFileUploadResponseModel>;
 
   /**
-   * Get Live Count
+   * Get the live count of the ongoing conversations.
    */
   getLiveCount: (input: {
     /** The id of an agent to restrict the analytics to. */
     agent_id?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetLiveCountResponse>;
 
   /**
-   * Get Knowledge Base Summaries By Ids
+   * Gets multiple knowledge base document summaries by their IDs.
    */
   getAgentKnowledgeBaseSummariesRoute: (input: {
     /** The ids of knowledge base documents. */
     document_ids: (string)[];
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<{ [key: string]: KnowledgeBaseSummaryBatchSuccessfulResponseModel | BatchFailureResponseModel | undefined }>;
 
   /**
-   * Add To Knowledge Base
-   */
-  addDocumentationToKnowledgeBase: (input: {
-    /** A custom, human-readable name for the document. */
-    name?: string | null;
-    /** URL to a page of documentation that the agent will have access to in order to interact with users. */
-    url?: string;
-    /** Documentation that the agent will have access to in order to interact with users. */
-    file?: string;
-    agent_id?: string;
-  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddKnowledgeBaseResponseModel>;
-
-  /**
-   * Get Knowledge Base List
+   * Get a list of available knowledge base documents
    */
   getKnowledgeBaseListRoute: (input: {
     /** How many documents to return at maximum. Can not exceed 100, defaults to 30. */
@@ -2777,10 +3161,27 @@ export type ElevenlabsClient = {
     sort_by?: KnowledgeBaseSortBy | null;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetKnowledgeBaseListResponseModel>;
 
   /**
-   * Create Url Document
+   * Uploads a file or reference a webpage to use as part of the shared knowledge base
+   */
+  addDocumentationToKnowledgeBase: (input: {
+    /** A custom, human-readable name for the document. */
+    name?: string | null;
+    /** URL to a page of documentation that the agent will have access to in order to interact with users. */
+    url?: string;
+    /** Documentation that the agent will have access to in order to interact with users. */
+    file?: string;
+    agent_id?: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddKnowledgeBaseResponseModel>;
+
+  /**
+   * Create a knowledge base document generated by scraping the given webpage.
    */
   createUrlDocumentRoute: (input: {
     /** URL to a page of documentation that the agent will have access to in order to interact with users. */
@@ -2793,10 +3194,12 @@ export type ElevenlabsClient = {
     enable_auto_sync?: boolean;
     /** Whether to automatically remove the document if the URL becomes unavailable. Only applicable when auto-sync is enabled. */
     auto_remove?: boolean;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddKnowledgeBaseResponseModel>;
 
   /**
-   * Create File Document
+   * Create a knowledge base document generated form the uploaded file.
    */
   createFileDocumentRoute: (input: {
     /** Documentation that the agent will have access to in order to interact with users. */
@@ -2805,10 +3208,12 @@ export type ElevenlabsClient = {
     name?: string | null;
     /** If set, the created document or folder will be placed inside the given folder. */
     parent_folder_id?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddKnowledgeBaseResponseModel>;
 
   /**
-   * Create Text Document
+   * Create a knowledge base document containing the provided text.
    */
   createTextDocumentRoute: (input: {
     /** Text content to be added to the knowledge base. */
@@ -2817,10 +3222,12 @@ export type ElevenlabsClient = {
     name?: string | null;
     /** If set, the created document or folder will be placed inside the given folder. */
     parent_folder_id?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddKnowledgeBaseResponseModel>;
 
   /**
-   * Create Folder
+   * Create a folder used for grouping documents together.
    */
   createFolderRoute: (input: {
     /** A custom, human-readable name for the document. */
@@ -2831,10 +3238,23 @@ export type ElevenlabsClient = {
     enable_auto_sync?: boolean;
     /** Whether to automatically remove the document if the URL becomes unavailable. Only applicable when auto-sync is enabled. */
     auto_remove?: boolean;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddKnowledgeBaseResponseModel>;
 
   /**
-   * Update Document
+   * Get details about a specific documentation making up the agent's knowledge base
+   */
+  getDocumentationFromKnowledgeBase: (input: {
+    /** The id of a document from the knowledge base. This is returned on document addition. */
+    documentation_id: string;
+    agent_id?: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetKnowledgeBaseUrlResponseModel | GetKnowledgeBaseFileResponseModel | GetKnowledgeBaseTextResponseModel | GetKnowledgeBaseFolderResponseModel>;
+
+  /**
+   * Update the name and/or content of a document.
    */
   updateDocumentRoute: (input: {
     /** A custom, human-readable name for the document. */
@@ -2843,87 +3263,97 @@ export type ElevenlabsClient = {
     content?: string | null;
     /** The id of a document from the knowledge base. This is returned on document addition. */
     documentation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetKnowledgeBaseUrlResponseModel | GetKnowledgeBaseFileResponseModel | GetKnowledgeBaseTextResponseModel | GetKnowledgeBaseFolderResponseModel>;
 
   /**
-   * Get Documentation From Knowledge Base
-   */
-  getDocumentationFromKnowledgeBase: (input: {
-    /** The id of a document from the knowledge base. This is returned on document addition. */
-    documentation_id: string;
-    agent_id?: string;
-  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetKnowledgeBaseUrlResponseModel | GetKnowledgeBaseFileResponseModel | GetKnowledgeBaseTextResponseModel | GetKnowledgeBaseFolderResponseModel>;
-
-  /**
-   * Delete Knowledge Base Document Or Folder
+   * Delete a document or folder from the knowledge base.
    */
   deleteKnowledgeBaseDocument: (input: {
     /** The id of a document from the knowledge base. This is returned on document addition. */
     documentation_id: string;
     /** If set to true, the document or folder will be deleted regardless of whether it is used by any agents and it will be removed from the dependent agents. For non-empty folders, this will also delete all child documents and folders. */
     force?: boolean;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Update File Document
+   * Update the source file of a file document. The document name, content, and metadata are updated to reflect the new file. Any manual content edits will be overwritten.
    */
   updateFileDocumentRoute: (input: {
     /** Documentation that the agent will have access to in order to interact with users. */
     file: string;
     /** The id of a document from the knowledge base. This is returned on document addition. */
     documentation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetKnowledgeBaseUrlResponseModel | GetKnowledgeBaseFileResponseModel | GetKnowledgeBaseTextResponseModel | GetKnowledgeBaseFolderResponseModel>;
 
   /**
-   * Compute Rag Indexes In Batch
+   * Provides total size and other information of RAG indexes used by knowledgebase documents
+   */
+  getRagIndexOverview: (input?: {
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  } | { headers?: { "xi-api-key"?: string | null } }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<RagIndexOverviewResponseModel>;
+
+  /**
+   * Retrieves and/or creates RAG indexes for multiple knowledge base documents in a single request. Maximum 100 items per request.
    */
   getOrCreateRagIndexes: (input: {
     /** List of requested RAG indexes. Minimum 1, maximum 100 items. */
     items: (GetOrCreateRagIndexRequestModel)[];
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<{ [key: string]: RagIndexBatchSuccessfulResponseModel | BatchFailureResponseModel | undefined }>;
 
   /**
-   * Get Rag Index Overview.
-   */
-  getRagIndexOverview: (options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<RagIndexOverviewResponseModel>;
-
-  /**
-   * Refresh Url Document Content
+   * Manually refresh a URL document by re-fetching its content from the source URL.
    */
   refreshUrlDocumentRoute: (input: {
     /** The id of a document from the knowledge base. This is returned on document addition. */
     documentation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetKnowledgeBaseUrlResponseModel | GetKnowledgeBaseFileResponseModel | GetKnowledgeBaseTextResponseModel | GetKnowledgeBaseFolderResponseModel>;
 
   /**
-   * Compute Rag Index.
+   * Provides information about all RAG indexes of the specified knowledgebase document.
+   */
+  getRagIndexes: (input: {
+    /** The id of a document from the knowledge base. This is returned on document addition. */
+    documentation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<RagDocumentIndexesResponseModel>;
+
+  /**
+   * In case the document is not RAG indexed, it triggers rag indexing task, otherwise it just returns the current status.
    */
   ragIndexStatus: (input: {
     model: EmbeddingModelEnum;
     /** The id of a document from the knowledge base. This is returned on document addition. */
     documentation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<RagDocumentIndexResponseModel>;
 
   /**
-   * Get Rag Indexes Of The Specified Knowledgebase Document.
-   */
-  getRagIndexes: (input: {
-    /** The id of a document from the knowledge base. This is returned on document addition. */
-    documentation_id: string;
-  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<RagDocumentIndexesResponseModel>;
-
-  /**
-   * Delete Rag Index.
+   * Delete RAG index for the knowledgebase document.
    */
   deleteRagIndex: (input: {
     /** The id of a document from the knowledge base. This is returned on document addition. */
     documentation_id: string;
     /** The id of RAG index of document from the knowledge base. */
     rag_index_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<RagDocumentIndexResponseModel>;
 
   /**
-   * Search Knowledge Base Content
+   * Fuzzy text search over knowledge base document content
    */
   searchKnowledgeBaseContentRoute: (input: {
     /** The search query text */
@@ -2934,10 +3364,12 @@ export type ElevenlabsClient = {
     types?: (KnowledgeBaseDocumentType)[] | null;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<KnowledgeBaseContentSearchResponseModel>;
 
   /**
-   * Get Dependent Agents List
+   * Get a list of agents depending on this knowledge base document
    */
   getKnowledgeBaseDependentAgents: (input: {
     /** The id of a document from the knowledge base. This is returned on document addition. */
@@ -2948,26 +3380,32 @@ export type ElevenlabsClient = {
     page_size?: number;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetKnowledgeBaseDependentAgentsResponseModel>;
 
   /**
-   * Get Document Content
+   * Get the entire content of a document from the knowledge base
    */
   getKnowledgeBaseContent: (input: {
     /** The id of a document from the knowledge base. This is returned on document addition. */
     documentation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Get Document Source File Url
+   * Get a signed URL to download the original source file of a file-type document from the knowledge base
    */
   getKnowledgeBaseSourceFileUrl: (input: {
     /** The id of a document from the knowledge base. This is returned on document addition. */
     documentation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<KnowledgeBaseSourceFileUrlResponseModel>;
 
   /**
-   * Get Documentation Chunk From Knowledge Base
+   * Get details about a specific documentation part used by RAG.
    */
   getDocumentationChunkFromKnowledgeBase: (input: {
     /** The id of a document from the knowledge base. This is returned on document addition. */
@@ -2976,10 +3414,12 @@ export type ElevenlabsClient = {
     chunk_id: string;
     /** The embedding model used to retrieve the chunk. */
     embedding_model?: EmbeddingModelEnum | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<KnowledgeBaseDocumentChunkResponseModel>;
 
   /**
-   * Get All Rag Chunks For A Document
+   * Get all RAG chunks for a specific knowledge base document.
    */
   getDocumentationChunksFromKnowledgeBase: (input: {
     /** The id of a document from the knowledge base. This is returned on document addition. */
@@ -2990,48 +3430,46 @@ export type ElevenlabsClient = {
     page_size?: number;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<KnowledgeBaseDocumentChunksResponseModel>;
 
   /**
-   * Move Entity To Folder
+   * Moves the entity from one folder to another.
    */
   postKnowledgeBaseMoveRoute: (input: {
     /** The folder to move the entities to. If not set, the entities will be moved to the root folder. */
     move_to?: string | null;
     /** The id of a document from the knowledge base. This is returned on document addition. */
     document_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Bulk Move Entities To Folder
+   * Moves multiple entities from one folder to another.
    */
   postKnowledgeBaseBulkMoveRoute: (input: {
     /** The ids of documents or folders from the knowledge base. */
     document_ids: (string)[];
     /** The folder to move the entities to. If not set, the entities will be moved to the root folder. */
     move_to?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Get Agent Conversation Topics
+   * Returns the latest topic discovery run results for a given agent.
    */
   getAgentTopicsRoute: (input: {
     /** ID of the agent */
     agent_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetAgentTopicsResponseModel>;
 
   /**
-   * Add Tool
-   */
-  addToolRoute: (input: {
-    /** Configuration for the tool */
-    tool_config: WebhookToolConfigInput | ClientToolConfigInput | SystemToolConfigInput | McpToolConfigInput;
-    /** Mock responses with optional parameter conditions. Evaluated top-to-bottom; first match wins. */
-    response_mocks?: (ToolResponseMockConfigInput)[] | null;
-  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ToolResponseModel>;
-
-  /**
-   * Get Tools
+   * Get all available tools in the workspace.
    */
   getToolsRoute: (input: {
     /** If specified, the endpoint returns only tools whose names start with this string. */
@@ -3050,18 +3488,34 @@ export type ElevenlabsClient = {
     sort_by?: ToolSortBy | null;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ToolsResponseModel>;
 
   /**
-   * Get Tool
+   * Add a new tool to the available tools in the workspace.
+   */
+  addToolRoute: (input: {
+    /** Configuration for the tool */
+    tool_config: WebhookToolConfigInput | ClientToolConfigInput | SystemToolConfigInput | McpToolConfigInput;
+    /** Mock responses with optional parameter conditions. Evaluated top-to-bottom; first match wins. */
+    response_mocks?: (ToolResponseMockConfigInput)[] | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ToolResponseModel>;
+
+  /**
+   * Get tool that is available in the workspace.
    */
   getToolRoute: (input: {
     /** ID of the requested tool. */
     tool_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ToolResponseModel>;
 
   /**
-   * Update Tool
+   * Update tool that is available in the workspace.
    */
   updateToolRoute: (input: {
     /** Configuration for the tool */
@@ -3070,20 +3524,24 @@ export type ElevenlabsClient = {
     response_mocks?: (ToolResponseMockConfigInput)[] | null;
     /** ID of the requested tool. */
     tool_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ToolResponseModel>;
 
   /**
-   * Delete Tool
+   * Delete tool from the workspace.
    */
   deleteToolRoute: (input: {
     /** ID of the requested tool. */
     tool_id: string;
     /** If set to true, the tool will be deleted regardless of whether it is used by any agents and it will be removed from the dependent agents and branches. */
     force?: boolean;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Get Dependent Agents List
+   * Get a list of agents depending on this tool
    */
   getToolDependentAgentsRoute: (input: {
     /** ID of the requested tool. */
@@ -3092,10 +3550,12 @@ export type ElevenlabsClient = {
     cursor?: string | null;
     /** How many documents to return at maximum. Can not exceed 100, defaults to 30. */
     page_size?: number;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetToolDependentAgentsResponseModel>;
 
   /**
-   * Get Tool Executions
+   * Get paginated list of tool executions for a specific tool.
    */
   getToolExecutionsRoute: (input: {
     /** ID of the requested tool. */
@@ -3114,15 +3574,20 @@ export type ElevenlabsClient = {
     start_time?: number | null;
     /** Filter executions until this Unix timestamp (inclusive). */
     end_time?: number | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetToolExecutionsPageResponseModel>;
 
   /**
-   * Get Convai Settings
+   * Retrieve Convai settings for the workspace
    */
-  getSettingsRoute: (options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetConvAiSettingsResponseModel>;
+  getSettingsRoute: (input?: {
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  } | { headers?: { "xi-api-key"?: string | null } }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetConvAiSettingsResponseModel>;
 
   /**
-   * Update Convai Settings
+   * Update Convai settings for the workspace
    */
   updateSettingsRoute: (input: {
     conversation_initiation_client_data_webhook?: ConversationInitiationClientDataWebhook | null;
@@ -3133,31 +3598,29 @@ export type ElevenlabsClient = {
     /** Days to retain conversation embeddings. None means use the system default (30 days). */
     conversation_embedding_retention_days?: number | null;
     default_livekit_stack?: LivekitStackType;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetConvAiSettingsResponseModel>;
 
   /**
-   * Get Convai Dashboard Settings
+   * Retrieve Convai dashboard settings for the workspace
    */
-  getDashboardSettingsRoute: (options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetConvAiDashboardSettingsResponseModel>;
+  getDashboardSettingsRoute: (input?: {
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  } | { headers?: { "xi-api-key"?: string | null } }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetConvAiDashboardSettingsResponseModel>;
 
   /**
-   * Update Convai Dashboard Settings
+   * Update Convai dashboard settings for the workspace
    */
   updateDashboardSettingsRoute: (input: {
     charts?: (DashboardCallSuccessChartModel | DashboardCriteriaChartModel | DashboardDataCollectionChartModel)[];
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetConvAiDashboardSettingsResponseModel>;
 
   /**
-   * Create Convai Workspace Secret
-   */
-  createSecretRoute: (input: {
-    type: string;
-    name: string;
-    value: string;
-  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<PostWorkspaceSecretResponseModel>;
-
-  /**
-   * Get Convai Workspace Secrets
+   * Get all workspace secrets for the user
    */
   getSecretsRoute: (input: {
     /** How many documents to return at maximum. Can not exceed 100. If not provided, returns all secrets. */
@@ -3168,34 +3631,53 @@ export type ElevenlabsClient = {
     search?: string | null;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetWorkspaceSecretsResponseModel>;
 
   /**
-   * Get Convai Workspace Secret
+   * Create a new secret for the workspace
+   */
+  createSecretRoute: (input: {
+    type: string;
+    name: string;
+    value: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<PostWorkspaceSecretResponseModel>;
+
+  /**
+   * Get a workspace secret by ID
    */
   getSecretRoute: (input: {
     secret_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ConvAiWorkspaceStoredSecretConfig>;
 
   /**
-   * Delete Convai Workspace Secret
-   */
-  deleteSecretRoute: (input: {
-    secret_id: string;
-  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
-
-  /**
-   * Update Convai Workspace Secret
+   * Update an existing secret for the workspace
    */
   updateSecretRoute: (input: {
     type: string;
     name: string;
     value: string;
     secret_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<PostWorkspaceSecretResponseModel>;
 
   /**
-   * Get Secret Dependencies By Type
+   * Delete a workspace secret if it's not in use
+   */
+  deleteSecretRoute: (input: {
+    secret_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
+
+  /**
+   * Get paginated list of resources that depend on a specific secret, filtered by resource type.
    */
   getSecretDependenciesRoute: (input: {
     secret_id: string;
@@ -3204,10 +3686,12 @@ export type ElevenlabsClient = {
     page_size?: number;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetSecretDependenciesResponseModel>;
 
   /**
-   * Submit A Batch Call Request.
+   * Submit a batch call request to schedule calls for multiple recipients.
    */
   createBatchCall: (input: {
     call_name: string;
@@ -3222,48 +3706,60 @@ export type ElevenlabsClient = {
     telephony_call_config?: TelephonyCallConfig;
     /** Maximum number of simultaneous calls for this batch. When set, dispatch is governed by this limit rather than workspace/agent capacity percentages. */
     target_concurrency_limit?: number | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<BatchCallResponse>;
 
   /**
-   * Get All Batch Calls For A Workspace.
+   * Get all batch calls for the current workspace.
    */
   getWorkspaceBatchCalls: (input: {
     limit?: number;
     last_doc?: string | null;
     /** Filter batch calls to a single agent. */
     agent_id?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<WorkspaceBatchCallsResponse>;
 
   /**
-   * Get A Batch Call By Id.
+   * Get detailed information about a batch call including all recipients.
    */
   getBatchCall: (input: {
     batch_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<BatchCallDetailedResponse>;
 
   /**
-   * Delete A Batch Call.
+   * Permanently delete a batch call and all recipient records. Conversations remain in history.
    */
   deleteBatchCall: (input: {
     batch_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Cancel A Batch Call.
+   * Cancel a running batch call and set all recipients to cancelled status.
    */
   cancelBatchCall: (input: {
     batch_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<BatchCallResponse>;
 
   /**
-   * Retry A Batch Call.
+   * Retry a batch call, calling failed and no-response recipients again.
    */
   retryBatchCall: (input: {
     batch_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<BatchCallResponse>;
 
   /**
-   * Handle An Outbound Call Via Sip Trunk
+   * Handle an outbound call via SIP trunk
    */
   handleSipTrunkOutboundCall: (input: {
     agent_id: string;
@@ -3271,39 +3767,40 @@ export type ElevenlabsClient = {
     to_number: string;
     conversation_initiation_client_data?: ConversationInitiationClientDataRequestInput | null;
     telephony_call_config?: TelephonyCallConfig;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SipTrunkOutboundCallResponse>;
 
   /**
-   * Create Mcp Server
+   * Retrieve all MCP server configurations available in the workspace.
+   */
+  listMcpServersRoute: (input?: {
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  } | { headers?: { "xi-api-key"?: string | null } }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<McpServersResponseModel>;
+
+  /**
+   * Create a new MCP server configuration in the workspace.
    */
   createMcpServerRoute: (input: {
     /** Configuration details for the MCP Server. */
     config: McpServerConfigInput;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<McpServerResponseModel>;
 
   /**
-   * List Mcp Servers
-   */
-  listMcpServersRoute: (options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<McpServersResponseModel>;
-
-  /**
-   * Get Mcp Server
+   * Retrieve a specific MCP server configuration from the workspace.
    */
   getMcpRoute: (input: {
     /** ID of the MCP Server. */
     mcp_server_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<McpServerResponseModel>;
 
   /**
-   * Delete Mcp Server
-   */
-  deleteMcpServerRoute: (input: {
-    /** ID of the MCP Server. */
-    mcp_server_id: string;
-  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
-
-  /**
-   * Update Mcp Server Configuration
+   * Update the configuration settings for an MCP server.
    */
   updateMcpServerConfigRoute: (input: {
     /** The approval mode to set for the MCP server */
@@ -3332,28 +3829,44 @@ export type ElevenlabsClient = {
     auth_connection?: AuthConnectionLocator | EnvironmentAuthConnectionLocator | null;
     /** ID of the MCP Server. */
     mcp_server_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<McpServerResponseModel>;
 
   /**
-   * List Mcp Server Tools
+   * Delete a specific MCP server configuration from the workspace.
+   */
+  deleteMcpServerRoute: (input: {
+    /** ID of the MCP Server. */
+    mcp_server_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
+
+  /**
+   * Retrieve all tools available for a specific MCP server configuration.
    */
   listMcpServerToolsRoute: (input: {
     /** ID of the MCP Server. */
     mcp_server_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ListMcpToolsResponseModel>;
 
   /**
-   * Update Mcp Server Approval Policy
+   * Update the approval policy configuration for an MCP server. DEPRECATED: Use PATCH /mcp-servers/{id} endpoint instead.
    */
   updateMcpServerApprovalPolicyRoute: (input: {
     /** The approval mode to set for the MCP server */
     approval_policy: McpApprovalPolicy;
     /** ID of the MCP Server. */
     mcp_server_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<McpServerResponseModel>;
 
   /**
-   * Create Mcp Server Tool Approval
+   * Add approval for a specific MCP tool when using per-tool approval mode.
    */
   addMcpServerToolApprovalRoute: (input: {
     /** The name of the MCP tool */
@@ -3366,20 +3879,24 @@ export type ElevenlabsClient = {
     approval_policy?: McpToolApprovalPolicy;
     /** ID of the MCP Server. */
     mcp_server_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<McpServerResponseModel>;
 
   /**
-   * Delete Mcp Server Tool Approval
+   * Remove approval for a specific MCP tool when using per-tool approval mode.
    */
   removeMcpServerToolApprovalRoute: (input: {
     /** ID of the MCP Server. */
     mcp_server_id: string;
     /** Name of the MCP tool to remove approval for. */
     tool_name: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<McpServerResponseModel>;
 
   /**
-   * Create Mcp Tool Configuration Override
+   * Create configuration overrides for a specific MCP tool.
    */
   addMcpToolConfigOverrideRoute: (input: {
     /** DEPRECATED: use `pre_tool_speech` instead. If set, overrides the server's force_pre_tool_speech setting for this tool. */
@@ -3406,20 +3923,24 @@ export type ElevenlabsClient = {
     tool_name: string;
     /** ID of the MCP Server. */
     mcp_server_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<McpServerResponseModel>;
 
   /**
-   * Get Mcp Tool Configuration Override
+   * Retrieve configuration overrides for a specific MCP tool.
    */
   getMcpToolConfigOverrideRoute: (input: {
     /** ID of the MCP Server. */
     mcp_server_id: string;
     /** Name of the MCP tool to retrieve config overrides for. */
     tool_name: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<McpToolConfigOverrideOutput>;
 
   /**
-   * Update Mcp Tool Configuration Override
+   * Update configuration overrides for a specific MCP tool.
    */
   updateMcpToolConfigOverrideRoute: (input: {
     /** DEPRECATED: use `pre_tool_speech` instead. If set, overrides the server's force_pre_tool_speech setting for this tool. */
@@ -3446,49 +3967,76 @@ export type ElevenlabsClient = {
     mcp_server_id: string;
     /** Name of the MCP tool to update config overrides for. */
     tool_name: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<McpServerResponseModel>;
 
   /**
-   * Delete Mcp Tool Configuration Override
+   * Remove configuration overrides for a specific MCP tool.
    */
   removeMcpToolConfigOverrideRoute: (input: {
     /** ID of the MCP Server. */
     mcp_server_id: string;
     /** Name of the MCP tool to remove config overrides for. */
     tool_name: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<McpServerResponseModel>;
 
   /**
-   * Get Whatsapp Account
+   * Get a WhatsApp account
    */
   getWhatsappAccount: (input: {
     phone_number_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetWhatsAppAccountResponse>;
 
   /**
-   * Update Whatsapp Account
+   * Update a WhatsApp account
    */
   updateWhatsappAccount: (input: {
     assigned_agent_id?: string | null;
     enable_messaging?: boolean | null;
     enable_audio_message_response?: boolean | null;
     phone_number_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Delete Whatsapp Account
+   * Delete a WhatsApp account
    */
   deleteWhatsappAccount: (input: {
     phone_number_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * List Whatsapp Accounts
+   * List all WhatsApp accounts
    */
-  listWhatsappAccounts: (options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ListWhatsAppAccountsResponse>;
+  listWhatsappAccounts: (input?: {
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  } | { headers?: { "xi-api-key"?: string | null } }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ListWhatsAppAccountsResponse>;
 
   /**
-   * Create A New Branch
+   * Returns a list of branches an agent has
+   */
+  getBranchesRoute: (input: {
+    /** The id of an agent. This is returned on agent creation. */
+    agent_id: string;
+    /** Whether archived branches should be included */
+    include_archived?: boolean;
+    /** How many results at most should be returned */
+    limit?: number;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ListResponseAgentBranchSummary>;
+
+  /**
+   * Create a new branch from a given version of any branch
    */
   createBranchRoute: (input: {
     /** ID of the version to branch from */
@@ -3505,32 +4053,24 @@ export type ElevenlabsClient = {
     workflow?: AgentWorkflowRequestModel | null;
     /** The id of an agent. This is returned on agent creation. */
     agent_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<CreateAgentBranchResponseModel>;
 
   /**
-   * List Agent Branches
-   */
-  getBranchesRoute: (input: {
-    /** The id of an agent. This is returned on agent creation. */
-    agent_id: string;
-    /** Whether archived branches should be included */
-    include_archived?: boolean;
-    /** How many results at most should be returned */
-    limit?: number;
-  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ListResponseAgentBranchSummary>;
-
-  /**
-   * Get Agent Branch
+   * Get information about a single agent branch
    */
   getBranchRoute: (input: {
     /** The id of an agent. This is returned on agent creation. */
     agent_id: string;
     /** Unique identifier for the branch. */
     branch_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AgentBranchResponse>;
 
   /**
-   * Update Agent Branch
+   * Update agent branch properties such as archiving status and protection level
    */
   updateBranchRoute: (input: {
     /** New name for the branch. Must be unique within the agent. */
@@ -3543,20 +4083,24 @@ export type ElevenlabsClient = {
     agent_id: string;
     /** Unique identifier for the branch. */
     branch_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AgentBranchResponse>;
 
   /**
-   * Get Agent Version Metadata
+   * Get metadata for a specific agent version
    */
   getVersionMetadataRoute: (input: {
     /** The id of an agent. This is returned on agent creation. */
     agent_id: string;
     /** Unique identifier for the version. */
     version_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AgentVersionMetadata>;
 
   /**
-   * Merge A Branch Into A Target Branch
+   * Merge a branch into a target branch
    */
   mergeBranchIntoTarget: (input: {
     /** Whether to archive the source branch after merging */
@@ -3569,20 +4113,24 @@ export type ElevenlabsClient = {
     source_branch_id: string;
     /** The ID of the target branch to merge into. */
     target_branch_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Create Or Update Deployments
+   * Create a new deployment for an agent
    */
   createAgentDeploymentRoute: (input: {
     /** Request to create a new deployment */
     deployment_request: AgentDeploymentRequest;
     /** The id of an agent. This is returned on agent creation. */
     agent_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AgentDeploymentResponse>;
 
   /**
-   * Create Agent Draft
+   * Create a new draft for an agent
    */
   createAgentDraftRoute: (input: {
     /** Conversation config for the draft */
@@ -3599,20 +4147,24 @@ export type ElevenlabsClient = {
     agent_id: string;
     /** The ID of the agent branch to use */
     branch_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * Delete Agent Draft
+   * Delete a draft for an agent
    */
   deleteAgentDraftRoute: (input: {
     /** The id of an agent. This is returned on agent creation. */
     agent_id: string;
     /** The ID of the agent branch to use */
     branch_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<unknown>;
 
   /**
-   * List Speech Engines
+   * Returns a paginated list of Speech Engine resources.
    */
   listSpeechEngines: (input: {
     /** How many Speech Engines to return at maximum. Can not exceed 100, defaults to 30. */
@@ -3625,10 +4177,12 @@ export type ElevenlabsClient = {
     sort_by?: AgentSortBy | null;
     /** Used for fetching next page. Cursor is returned in the response. */
     cursor?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ListSpeechEnginesResponse>;
 
   /**
-   * Create Speech Engine
+   * Create a new Speech Engine resource
    */
   createSpeechEngine: (input: {
     /** Name of the speech engine */
@@ -3653,18 +4207,22 @@ export type ElevenlabsClient = {
     tags?: (string)[];
     /** Override settings the client may set during conversation initiation */
     overrides?: SpeechEngineConversationInitiationClientDataConfig;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SpeechEngineResponse>;
 
   /**
-   * Get Speech Engine
+   * Retrieve a Speech Engine resource
    */
   getSpeechEngine: (input: {
     /** The speech engine ID (accepts seng_ or agent_ prefix) */
     speech_engine_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SpeechEngineResponse>;
 
   /**
-   * Update Speech Engine
+   * Update a Speech Engine resource (partial update)
    */
   updateSpeechEngine: (input: {
     name?: string | null;
@@ -3680,33 +4238,32 @@ export type ElevenlabsClient = {
     overrides?: SpeechEngineConversationInitiationClientDataConfig | null;
     /** The speech engine ID (accepts seng_ or agent_ prefix) */
     speech_engine_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SpeechEngineResponse>;
 
   /**
-   * Delete Speech Engine
+   * Delete a Speech Engine resource
    */
   deleteSpeechEngine: (input: {
     /** The speech engine ID (accepts seng_ or agent_ prefix) */
     speech_engine_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Run Conversation Analysis
+   * Run the analysis for a conversation using the agent's current evaluation criteria and data collection settings.
    */
   runConversationAnalysis: (input: {
     /** ID of the conversation */
     conversation_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<GetConversationResponseModel>;
 
   /**
-   * Create Environment Variable
-   */
-  createEnvironmentVariable: (input: {
-    body: CreateStringEnvironmentVariableRequest | CreateSecretEnvironmentVariableRequest | CreateAuthConnectionEnvironmentVariableRequest;
-  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<EnvironmentVariableResponse>;
-
-  /**
-   * List Environment Variables
+   * List all environment variables for the workspace with optional filtering
    */
   listEnvironmentVariables: (input: {
     /** Pagination cursor from previous response */
@@ -3719,26 +4276,41 @@ export type ElevenlabsClient = {
     environment?: string | null;
     /** Filter by variable type */
     type?: "string" | "secret" | "auth_connection" | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<EnvironmentVariablesListResponse>;
 
   /**
-   * Get Environment Variable
+   * Create a new environment variable for the workspace
    */
-  getEnvironmentVariable: (input: {
-    env_var_id: string;
+  createEnvironmentVariable: (input: {
+    body: CreateStringEnvironmentVariableRequest | CreateSecretEnvironmentVariableRequest | CreateAuthConnectionEnvironmentVariableRequest;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<EnvironmentVariableResponse>;
 
   /**
-   * Update Environment Variable
+   * Get a specific environment variable by ID
+   */
+  getEnvironmentVariable: (input: {
+    env_var_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<EnvironmentVariableResponse>;
+
+  /**
+   * Replace an environment variable's values. Use null to remove an environment (except production).
    */
   updateEnvironmentVariable: (input: {
     /** Values to replace. Set to null to remove an environment (except 'production'). */
     values: { [key: string]: string | EnvironmentVariableSecretValueRequest | EnvironmentVariableAuthConnectionValueRequest | null | undefined };
     env_var_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<EnvironmentVariableResponse>;
 
   /**
-   * Generate Composition Plan
+   * Generate a composition plan from a prompt.
    */
   composePlan: (input: {
     /** A simple text prompt to compose a plan from. */
@@ -3749,10 +4321,12 @@ export type ElevenlabsClient = {
     source_composition_plan?: MusicPrompt | null;
     /** The model to use for the generation. */
     model_id?: "music_v1";
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<MusicPrompt>;
 
   /**
-   * Compose Music
+   * Compose a song from a prompt or a composition plan.
    */
   generate: (input: {
     /** A simple text prompt to generate a song from. Cannot be used in conjunction with `composition_plan`. */
@@ -3787,10 +4361,12 @@ export type ElevenlabsClient = {
     sign_with_c2pa?: boolean;
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: AllowedOutputFormats;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Compose Music With A Detailed Response
+   * Compose a song from a prompt or a composition plan.
    */
   composeDetailed: (input: {
     /** A simple text prompt to generate a song from. Cannot be used in conjunction with `composition_plan`. */
@@ -3828,10 +4404,12 @@ export type ElevenlabsClient = {
     model_style_prefix?: "music" | "sfx";
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: AllowedOutputFormats;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Stream Composed Music
+   * Stream a composed song from a prompt or a composition plan.
    */
   streamCompose: (input: {
     /** A simple text prompt to generate a song from. Cannot be used in conjunction with `composition_plan`. */
@@ -3862,20 +4440,24 @@ export type ElevenlabsClient = {
     store_for_inpainting?: boolean;
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: AllowedOutputFormats;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Upload Music
+   * Upload a music file to be later used for inpainting. Only available to enterprise clients with access to the inpainting feature. Price for uploading is the same as the one for song generation. All uploaded content gets inspected for copyright infringement. If copyrighted content is detected, half of the request cost is still charged.
    */
   uploadSong: (input: {
     /** The audio file to upload. */
     file: string;
     /** Whether to generate and return the composition plan for the uploaded song. If True, the response will include the composition_plan but will increase the latency. */
     extract_composition_plan?: boolean;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<MusicUploadResponse>;
 
   /**
-   * Stem Separation
+   * Separate an audio file into individual stems. This endpoint might have high latency, depending on the length of the audio file.
    */
   separateSongStems: (input: {
     /** The audio file to separate into stems. */
@@ -3886,17 +4468,12 @@ export type ElevenlabsClient = {
     sign_with_c2pa?: boolean;
     /** Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs. */
     output_format?: AllowedOutputFormats;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<string>;
 
   /**
-   * Create Order
-   */
-  publicCreateOrder: (input: {
-    body?: CreateOrderRequest | null;
-  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<CreateOrderResponse>;
-
-  /**
-   * List Orders
+   * Lists Productions orders in the workspace. Supports filtering by status and date range, with pagination.
    */
   publicListOrders: (input: {
     /** Maximum number of orders to return per page. */
@@ -3909,27 +4486,42 @@ export type ElevenlabsClient = {
     start_date?: string | null;
     /** Filter orders created on or before this date. */
     end_date?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<ListOrdersResponse>;
 
   /**
-   * Get Order
+   * Creates a new Productions order in the workspace. The order starts in the open state and can be configured with items before submission.
+   */
+  publicCreateOrder: (input: {
+    body?: CreateOrderRequest | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
+  }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<CreateOrderResponse>;
+
+  /**
+   * Retrieves full details for a Productions order.  Quote and pricing information may not be available immediately; if you wish to see the quote before submission, you may need to poll the order details until it is ready.
    */
   publicGetOrder: (input: {
     /** The ID of the order. */
     order_id: OrderId;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<OrderResponse>;
 
   /**
-   * Update Order
+   * Updates an open order.
    */
   publicUpdateOrder: (input: {
     request: UpdateOrderRequest;
     /** The ID of the order. */
     order_id: OrderId;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<UpdateOrderResponse>;
 
   /**
-   * Register Media
+   * Registers a media file with an order, either by uploading it directly or by providing a URL to fetch it from. Exactly one of `media` or `media_url` must be provided. The registered media can then be referenced when adding order items.
    */
   publicRegisterMedia: (input: {
     /** The language code of the media content (e.g. 'en', 'es-ES'). Must be a supported source language for some order item kind. */
@@ -3944,63 +4536,77 @@ export type ElevenlabsClient = {
     media_url_content_type?: string | null;
     /** The ID of the order to which this media will be attached. */
     order_id: OrderId;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<RegisterMediaResponse>;
 
   /**
-   * Get Media Info
+   * Retrieves metadata and a time-limited download URL for a previously uploaded media file.
    */
   publicGetMediaInfo: (input: {
     /** The ID of the order. */
     order_id: OrderId;
     /** The ID of the media file. */
     media_id: MediaId;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<OrderMediaResponse>;
 
   /**
-   * Upsert Order Item
+   * Adds or updates an order item on an open order. Returns the item ID and the quoted price.
    */
   publicUpsertOrderItem: (input: {
     request: UpsertOrderItemRequest;
     /** The ID of the order. */
     order_id: OrderId;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<UpsertOrderItemResponse>;
 
   /**
-   * Remove Order Item
+   * Removes an order item from an open order.
    */
   publicRemoveOrderItem: (input: {
     /** The ID of the order. */
     order_id: OrderId;
     /** The ID of the order item. */
     item_id: ItemId;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<RemoveOrderItemResponse>;
 
   /**
-   * Submit Order
+   * Submits an open order for processing. The order must have at least one item. Once submitted, items can no longer be modified.  Upon submission, the workspace will be charged for the order. The quote is based on information extracted from the uploaded media, such as its duration. The quote may not be available immediately; if you wish to see the quote before submission, you may need to poll the order details until the quote is ready.
    */
   publicSubmitOrder: (input: {
     /** The ID of the order. */
     order_id: OrderId;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SubmitOrderResponse>;
 
   /**
-   * Get Order Deliverables
+   * Retrieves the delivered files for a completed order. Returns an empty list if the order is not yet completed.
    */
   publicGetOrderDeliverables: (input: {
     /** The ID of the order. */
     order_id: OrderId;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<OrderDeliverablesResponse>;
 
   /**
-   * Get Available Languages
+   * Returns the available languages for a given order item kind.
    */
   publicGetAvailableLanguages: (input: {
     /** The kind of order item. */
     order_item_kind: OrderItemKind;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<LanguagesResponse>;
 
   /**
-   * Create Pvc Voice
+   * Creates a new PVC voice with metadata but no samples
    */
   createPvcVoice: (input: {
     /** The name that identifies this voice. This will be displayed in the dropdown of the website. */
@@ -4011,10 +4617,12 @@ export type ElevenlabsClient = {
     description?: string | null;
     /** Labels for the voice. Keys can be language, accent, gender, or age. */
     labels?: { [key: string]: string | undefined } | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddVoiceResponseModel>;
 
   /**
-   * Edit Pvc Voice
+   * Edit PVC voice metadata
    */
   editPvcVoice: (input: {
     /** The name that identifies this voice. This will be displayed in the dropdown of the website. */
@@ -4027,10 +4635,12 @@ export type ElevenlabsClient = {
     labels?: { [key: string]: string | undefined } | null;
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddVoiceResponseModel>;
 
   /**
-   * Add Samples To Pvc Voice
+   * Add audio samples to a PVC voice
    */
   addPvcVoiceSamples: (input: {
     /** Audio files used to create the voice. */
@@ -4039,10 +4649,12 @@ export type ElevenlabsClient = {
     remove_background_noise?: boolean;
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<(SampleResponseModel)[]>;
 
   /**
-   * Update Pvc Voice Sample
+   * Update a PVC voice sample - apply noise removal, select speaker, change trim times or file name.
    */
   editPvcVoiceSample: (input: {
     /** If set will remove background noise for voice samples using our audio isolation model. If the samples do not include background noise, it can make the quality worse. */
@@ -4059,20 +4671,24 @@ export type ElevenlabsClient = {
     voice_id: string;
     /** Sample ID to be used */
     sample_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<AddVoiceResponseModel>;
 
   /**
-   * Delete Pvc Voice Sample
+   * Delete a sample from a PVC voice.
    */
   deletePvcVoiceSample: (input: {
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
     /** Sample ID to be used */
     sample_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<DeleteVoiceSampleResponseModel>;
 
   /**
-   * Retrieve Voice Sample Audio
+   * Retrieve the first 30 seconds of voice sample audio with or without noise removal.
    */
   getPvcSampleAudio: (input: {
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
@@ -4081,40 +4697,48 @@ export type ElevenlabsClient = {
     sample_id: string;
     /** If set will remove background noise for voice samples using our audio isolation model. If the samples do not include background noise, it can make the quality worse. */
     remove_background_noise?: boolean;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<VoiceSamplePreviewResponseModel>;
 
   /**
-   * Retrieve Voice Sample Visual Waveform
+   * Retrieve the visual waveform of a voice sample.
    */
   getPvcSampleVisualWaveform: (input: {
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
     /** Sample ID to be used */
     sample_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<VoiceSampleVisualWaveformResponseModel>;
 
   /**
-   * Retrieve Speaker Separation Status
+   * Retrieve the status of the speaker separation process and the list of detected speakers if complete.
    */
   getPvcSampleSpeakers: (input: {
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
     /** Sample ID to be used */
     sample_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SpeakerSeparationResponseModel>;
 
   /**
-   * Start Speaker Separation
+   * Start speaker separation process for a sample
    */
   startSpeakerSeparation: (input: {
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
     /** Sample ID to be used */
     sample_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<StartSpeakerSeparationResponseModel>;
 
   /**
-   * Retrieve Separated Speaker Audio
+   * Retrieve the separated audio for a specific speaker.
    */
   getSpeakerAudio: (input: {
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
@@ -4123,38 +4747,46 @@ export type ElevenlabsClient = {
     sample_id: string;
     /** Speaker ID to be used, you can use GET https://api.elevenlabs.io/v1/voices/{voice_id}/samples/{sample_id}/speakers to list all the available speakers for a sample. */
     speaker_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<SpeakerAudioResponseModel>;
 
   /**
-   * Get Pvc Voice Captcha
+   * Get captcha for PVC voice verification.
    */
   getPvcVoiceCaptcha: (input: {
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<undefined>;
 
   /**
-   * Verify Pvc Voice Captcha
+   * Submit captcha verification for PVC voice.
    */
   verifyPvcVoiceCaptcha: (input: {
     /** Audio recording of the user */
     recording: string;
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<VerifyPvcVoiceCaptchaResponseModel>;
 
   /**
-   * Run Pvc Training
+   * Start PVC training process for a voice.
    */
   runPvcVoiceTraining: (input: {
     /** The model ID to use for the conversion. */
     model_id?: string | null;
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<StartPvcVoiceTrainingResponseModel>;
 
   /**
-   * Request Manual Verification
+   * Request manual verification for a PVC voice.
    */
   requestPvcManualVerification: (input: {
     /** Verification documents */
@@ -4163,10 +4795,12 @@ export type ElevenlabsClient = {
     extra_text?: string | null;
     /** Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list all the available voices. */
     voice_id: string;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<RequestPvcManualVerificationResponseModel>;
 
   /**
-   * Get Workspace Usage
+   * Returns credit usage broken down by product type over time. The response is a tabular structure with columns, column_types, column_units, and rows.
    */
   usageByProductOverTime: (input: {
     /** Start of the time range as a Unix timestamp in milliseconds. Must be at least 2020-01-01. */
@@ -4177,10 +4811,12 @@ export type ElevenlabsClient = {
     interval_seconds?: number;
     group_by?: ("product_type" | "model" | "voice_id" | "user_id" | "fiat_currency" | "fiat_charge_type" | "region" | "reporting_workspace_id" | "request_source" | "resource_id" | "subresource_id" | "request_queue_type" | "voice_multiplier" | "hashed_xi_api_key" | "billing_group_id")[] | null;
     filters?: (ColumnFilter)[] | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<WorkspaceAnalyticsQueryResponseModel>;
 
   /**
-   * List Api Requests
+   * Returns a list of API requests. Supports filtering by time range, column filters, and search terms. At least one of start_time or end_time must be provided. An optional sort parameter controls timestamp ordering. Results are ordered by timestamp. Descending if end_time is used, ascending if start_time is used. The response is a tabular structure with columns, column_types, column_units, and rows.
    */
   requestsList: (input: {
     /** Start of the time range as a Unix timestamp in milliseconds. */
@@ -4192,6 +4828,8 @@ export type ElevenlabsClient = {
     sort?: "asc" | "desc" | null;
     filters?: (ColumnFilter)[] | null;
     search?: string | null;
+    /** Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. */
+    "xi-api-key"?: string | null;
   }, options?: { headers?: { "xi-api-key"?: string | null } }) => Promise<WorkspaceAnalyticsQueryResponseModel>;
 
   /**

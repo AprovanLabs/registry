@@ -1,16 +1,15 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DocsPipelineError } from "./docs/types.js";
 import { runAuthIntelPhase } from "./phases/authIntel.js";
 import { runWebhookIntelPhase } from "./phases/webhookIntel.js";
-import { runEnrichPhase } from "./phases/enrich.js";
 import { runResearchPhase } from "./phases/research.js";
 import { runReviewPhase } from "./phases/review.js";
 import { runShipPhase } from "./phases/ship.js";
 import { DEFAULT_OUTPUT_ROOT } from "./provider.js";
 import { runSmokeTest } from "./verification/smoke.js";
-import { augmentRegistryProviderDocs, loadRegistryProviderDocs, runFullPipeline } from "./index.js";
+import { augmentRegistryProviderDocs, loadRegistryProviderDocs, regenerateProvider, runFullPipeline } from "./index.js";
 
 // Load the package-local .env (LLM provider config) regardless of runner —
 // tsx does not read .env files on its own. Existing env vars win.
@@ -34,8 +33,8 @@ function loadLocalEnv(): void {
 
 loadLocalEnv();
 
-type CliCommand = "generate" | "load-docs" | "augment-docs";
-type PipelinePhase = "research" | "enrich" | "auth" | "webhooks" | "review" | "ship";
+type CliCommand = "generate" | "regenerate" | "load-docs" | "augment-docs";
+type PipelinePhase = "research" | "auth" | "webhooks" | "review" | "ship";
 
 type ParsedCommand = {
   command: CliCommand;
@@ -62,7 +61,6 @@ function getOptionValue(argv: string[], index: number, flag: string): string {
 function isValidPhase(value: string): value is PipelinePhase {
   return (
     value === "research" ||
-    value === "enrich" ||
     value === "auth" ||
     value === "webhooks" ||
     value === "review" ||
@@ -72,7 +70,7 @@ function isValidPhase(value: string): value is PipelinePhase {
 
 function parseCommand(argv: string[]): ParsedCommand {
   const [first, second, ...tail] = argv;
-  const explicitCommand = first === "load-docs" || first === "augment-docs" || first === "generate";
+  const explicitCommand = first === "load-docs" || first === "augment-docs" || first === "generate" || first === "regenerate";
   const command: CliCommand = explicitCommand ? (first as CliCommand) : "generate";
   const candidateProvider = explicitCommand ? second : first;
   // When the command is implicit ("<provider> --flag ..."), the second token
@@ -100,7 +98,7 @@ function parseCommand(argv: string[]): ParsedCommand {
     if (token === "--phase") {
       const value = getOptionValue(rest, index, token);
       if (!isValidPhase(value)) {
-        throw new Error(`Unknown phase: ${value}. Valid phases are: research, enrich, auth, webhooks, review, ship.`);
+        throw new Error(`Unknown phase: ${value}. Valid phases are: research, auth, webhooks, review, ship.`);
       }
       parsed.phase = value;
       index += 1;
@@ -147,6 +145,16 @@ function parseCommand(argv: string[]): ParsedCommand {
   return parsed;
 }
 
+function generatedProviders(outputRoot: string, relative = ""): string[] {
+  const dir = path.join(outputRoot, relative);
+  const found = relative && existsSync(path.join(dir, "metadata.ts")) && existsSync(path.join(dir, "openapi.json")) ? [relative] : [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || ["dist", "node_modules", "types", "__tests__", "common", ".turbo"].includes(entry.name)) continue;
+    found.push(...generatedProviders(outputRoot, relative ? `${relative}/${entry.name}` : entry.name));
+  }
+  return found.sort();
+}
+
 function writeJson(payload: unknown): void {
   process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
 }
@@ -165,6 +173,16 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (parsed.command === "regenerate") {
+    const outputRoot = parsed.outputRoot ?? DEFAULT_OUTPUT_ROOT;
+    const providers = parsed.provider === "all" ? generatedProviders(outputRoot) : [parsed.provider];
+    for (const provider of providers) {
+      const { toolCount } = await regenerateProvider({ provider, outputRoot });
+      process.stdout.write(`${JSON.stringify({ ok: true, command: "regenerate", provider, toolCount })}\n`);
+    }
+    return;
+  }
+
   if (parsed.command === "generate") {
     if (parsed.phase === "research") {
       const result = await runResearchPhase({
@@ -172,15 +190,6 @@ async function main(): Promise<void> {
         outputRoot: parsed.outputRoot,
       });
       writeJson({ ok: true, command: "generate", phase: "research", provider: parsed.provider, result });
-      return;
-    }
-
-    if (parsed.phase === "enrich") {
-      const result = await runEnrichPhase({
-        provider: parsed.provider,
-        outputRoot: parsed.outputRoot,
-      });
-      writeJson({ ok: true, command: "generate", phase: "enrich", provider: parsed.provider, result });
       return;
     }
 

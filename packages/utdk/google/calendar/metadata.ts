@@ -34,37 +34,15 @@ export const toolMetadata = {
       "quotaUser",
       "userIp"
     ],
-    "description": "Creates a secondary calendar."
-  },
-  "calendar.calendars.delete": {
-    "accessPath": [
-      "calendarCalendarsDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/calendar/v3/calendars/{calendarId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "calendarId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp"
-    ],
-    "description": "Deletes a secondary calendar. Use calendars.clear for clearing all events on primary calendars.",
+    "description": "Creates a secondary calendar.",
     "parameterDescriptions": {
-      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword."
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead."
     }
   },
   "calendar.calendars.get": {
@@ -74,7 +52,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -95,46 +72,13 @@ export const toolMetadata = {
     ],
     "description": "Returns metadata for a calendar.",
     "parameterDescriptions": {
-      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword."
-    }
-  },
-  "calendar.calendars.patch": {
-    "accessPath": [
-      "calendarCalendarsPatch"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "conferenceProperties",
-      "description",
-      "etag",
-      "id",
-      "kind",
-      "location",
-      "summary",
-      "timeZone"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/calendar/v3/calendars/{calendarId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "calendarId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp"
-    ],
-    "description": "Updates metadata for a calendar. This method supports patch semantics.",
-    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword."
     }
   },
@@ -175,6 +119,97 @@ export const toolMetadata = {
     ],
     "description": "Updates metadata for a calendar.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword."
+    }
+  },
+  "calendar.calendars.patch": {
+    "accessPath": [
+      "calendarCalendarsPatch"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "conferenceProperties",
+      "description",
+      "etag",
+      "id",
+      "kind",
+      "location",
+      "summary",
+      "timeZone"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "PATCH",
+    "routeTemplate": "/calendar/v3/calendars/{calendarId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "calendarId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp"
+    ],
+    "description": "Updates metadata for a calendar. This method supports patch semantics.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword."
+    }
+  },
+  "calendar.calendars.delete": {
+    "accessPath": [
+      "calendarCalendarsDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/calendar/v3/calendars/{calendarId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "calendarId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp"
+    ],
+    "description": "Deletes a secondary calendar. Use calendars.clear for clearing all events on primary calendars.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword."
     }
   },
@@ -185,7 +220,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -210,6 +244,13 @@ export const toolMetadata = {
     ],
     "description": "Returns the rules in the access control list for the calendar.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
       "maxResults": "Maximum number of entries returned on one result page. By default the value is 100 entries. The page size can never be larger than 250 entries. Optional.",
       "pageToken": "Token specifying which result page to return. Optional.",
@@ -252,6 +293,13 @@ export const toolMetadata = {
     ],
     "description": "Creates an access control rule.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
       "sendNotifications": "Whether to send notifications about the calendar sharing change. Optional. The default is True."
     }
@@ -299,44 +347,18 @@ export const toolMetadata = {
     ],
     "description": "Watch for changes to ACL resources.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
       "maxResults": "Maximum number of entries returned on one result page. By default the value is 100 entries. The page size can never be larger than 250 entries. Optional.",
       "pageToken": "Token specifying which result page to return. Optional.",
       "showDeleted": "Whether to include deleted ACLs in the result. Deleted ACLs are represented by role equal to \"none\". Deleted ACLs will always be included if syncToken is provided. Optional. The default is False.",
       "syncToken": "Token obtained from the nextSyncToken field returned on the last page of results from the previous list request. It makes the result of this list request contain only entries that have changed since then. All entries deleted since the previous list request will always be in the result set and it is not allowed to set showDeleted to False.\nIf the syncToken expires, the server will respond with a 410 GONE response code and the client should clear its storage and perform a full synchronization without any syncToken.\nLearn more about incremental synchronization.\nOptional. The default is to return all entries."
-    }
-  },
-  "calendar.acl.delete": {
-    "accessPath": [
-      "calendarAclDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/calendar/v3/calendars/{calendarId}/acl/{ruleId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "calendarId",
-      "ruleId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp"
-    ],
-    "description": "Deletes an access control rule.",
-    "parameterDescriptions": {
-      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
-      "ruleId": "ACL rule identifier."
     }
   },
   "calendar.acl.get": {
@@ -346,7 +368,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -368,49 +389,15 @@ export const toolMetadata = {
     ],
     "description": "Returns an access control rule.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
       "ruleId": "ACL rule identifier."
-    }
-  },
-  "calendar.acl.patch": {
-    "accessPath": [
-      "calendarAclPatch"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "etag",
-      "id",
-      "kind",
-      "role",
-      "scope"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/calendar/v3/calendars/{calendarId}/acl/{ruleId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "calendarId",
-      "ruleId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp",
-      "sendNotifications"
-    ],
-    "description": "Updates an access control rule. This method supports patch semantics.",
-    "parameterDescriptions": {
-      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
-      "ruleId": "ACL rule identifier.",
-      "sendNotifications": "Whether to send notifications about the calendar sharing change. Note that there are no notifications on access removal. Optional. The default is True."
     }
   },
   "calendar.acl.update": {
@@ -449,9 +436,103 @@ export const toolMetadata = {
     ],
     "description": "Updates an access control rule.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
       "ruleId": "ACL rule identifier.",
       "sendNotifications": "Whether to send notifications about the calendar sharing change. Note that there are no notifications on access removal. Optional. The default is True."
+    }
+  },
+  "calendar.acl.patch": {
+    "accessPath": [
+      "calendarAclPatch"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "etag",
+      "id",
+      "kind",
+      "role",
+      "scope"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "PATCH",
+    "routeTemplate": "/calendar/v3/calendars/{calendarId}/acl/{ruleId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "calendarId",
+      "ruleId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp",
+      "sendNotifications"
+    ],
+    "description": "Updates an access control rule. This method supports patch semantics.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
+      "ruleId": "ACL rule identifier.",
+      "sendNotifications": "Whether to send notifications about the calendar sharing change. Note that there are no notifications on access removal. Optional. The default is True."
+    }
+  },
+  "calendar.acl.delete": {
+    "accessPath": [
+      "calendarAclDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/calendar/v3/calendars/{calendarId}/acl/{ruleId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "calendarId",
+      "ruleId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp"
+    ],
+    "description": "Deletes an access control rule.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
+      "ruleId": "ACL rule identifier."
     }
   },
   "calendar.calendars.clear": {
@@ -461,7 +542,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -482,6 +562,13 @@ export const toolMetadata = {
     ],
     "description": "Clears a primary calendar. This operation deletes all events associated with the primary calendar of an account.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword."
     }
   },
@@ -492,7 +579,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -531,6 +617,13 @@ export const toolMetadata = {
     ],
     "description": "Returns events on the specified calendar.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
       "alwaysIncludeEmail": "Deprecated and ignored. A value will always be returned in the email field for the organizer, creator and attendees, even if no real email address is available (i.e. a generated, non-working value will be provided).",
       "eventTypes": "Event types to return. Optional. Possible values are: \n- \"default\" \n- \"focusTime\" \n- \"outOfOffice\"This parameter can be repeated multiple times to return events of different types. Currently, this is the only allowed value for this field: \n- [\"default\", \"focusTime\", \"outOfOffice\"] This value will be the default.\n\nIf you're enrolled in the Working Location developer preview program, in addition to the default value above you can also set the \"workingLocation\" event type: \n- [\"default\", \"focusTime\", \"outOfOffice\", \"workingLocation\"] \n- [\"workingLocation\"] Additional combinations of these 4 event types will be made available in later releases. Developer Preview.",
@@ -626,6 +719,13 @@ export const toolMetadata = {
     ],
     "description": "Creates an event.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
       "conferenceDataVersion": "Version number of conference data supported by the API client. Version 0 assumes no conference data support and ignores conference data in the event's body. Version 1 enables support for copying of ConferenceData as well as for creating new conferences using the createRequest field of conferenceData. The default is 0.",
       "maxAttendees": "The maximum number of attendees to include in the response. If there are more than the specified number of attendees, only the participant is returned. Optional.",
@@ -705,6 +805,13 @@ export const toolMetadata = {
     ],
     "description": "Imports an event. This operation is used to add a private copy of an existing event to a calendar.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
       "conferenceDataVersion": "Version number of conference data supported by the API client. Version 0 assumes no conference data support and ignores conference data in the event's body. Version 1 enables support for copying of ConferenceData as well as for creating new conferences using the createRequest field of conferenceData. The default is 0.",
       "supportsAttachments": "Whether API client performing operation supports event attachments. Optional. The default is False."
@@ -717,7 +824,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -741,6 +847,13 @@ export const toolMetadata = {
     ],
     "description": "Creates an event based on a simple text string.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
       "text": "The text describing the event to be created.",
       "sendNotifications": "Deprecated. Please use sendUpdates instead.\n\nWhether to send notifications about the creation of the event. Note that some emails might still be sent even if you set the value to false. The default is false.",
@@ -804,6 +917,13 @@ export const toolMetadata = {
     ],
     "description": "Watch for changes to Events resources.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
       "alwaysIncludeEmail": "Deprecated and ignored. A value will always be returned in the email field for the organizer, creator and attendees, even if no real email address is available (i.e. a generated, non-working value will be provided).",
       "eventTypes": "Event types to return. Optional. Possible values are: \n- \"default\" \n- \"focusTime\" \n- \"outOfOffice\"This parameter can be repeated multiple times to return events of different types. Currently, this is the only allowed value for this field: \n- [\"default\", \"focusTime\", \"outOfOffice\"] This value will be the default.\n\nIf you're enrolled in the Working Location developer preview program, in addition to the default value above you can also set the \"workingLocation\" event type: \n- [\"default\", \"focusTime\", \"outOfOffice\", \"workingLocation\"] \n- [\"workingLocation\"] Additional combinations of these 4 event types will be made available in later releases. Developer Preview.",
@@ -825,43 +945,6 @@ export const toolMetadata = {
       "updatedMin": "Lower bound for an event's last modification time (as a RFC3339 timestamp) to filter by. When specified, entries deleted since this time will always be included regardless of showDeleted. Optional. The default is not to filter by last modification time."
     }
   },
-  "calendar.events.delete": {
-    "accessPath": [
-      "calendarEventsDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/calendar/v3/calendars/{calendarId}/events/{eventId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "calendarId",
-      "eventId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp",
-      "sendNotifications",
-      "sendUpdates"
-    ],
-    "description": "Deletes an event.",
-    "parameterDescriptions": {
-      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
-      "eventId": "Event identifier.",
-      "sendNotifications": "Deprecated. Please use sendUpdates instead.\n\nWhether to send notifications about the deletion of the event. Note that some emails might still be sent even if you set the value to false. The default is false.",
-      "sendUpdates": "Guests who should receive notifications about the deletion of the event."
-    }
-  },
   "calendar.events.get": {
     "accessPath": [
       "calendarEventsGet"
@@ -869,7 +952,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -894,97 +976,18 @@ export const toolMetadata = {
     ],
     "description": "Returns an event based on its Google Calendar ID. To retrieve an event using its iCalendar ID, call the events.list method using the iCalUID parameter.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
       "eventId": "Event identifier.",
       "alwaysIncludeEmail": "Deprecated and ignored. A value will always be returned in the email field for the organizer, creator and attendees, even if no real email address is available (i.e. a generated, non-working value will be provided).",
       "maxAttendees": "The maximum number of attendees to include in the response. If there are more than the specified number of attendees, only the participant is returned. Optional.",
       "timeZone": "Time zone used in the response. Optional. The default is the time zone of the calendar."
-    }
-  },
-  "calendar.events.patch": {
-    "accessPath": [
-      "calendarEventsPatch"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "anyoneCanAddSelf",
-      "attachments",
-      "attendees",
-      "attendeesOmitted",
-      "colorId",
-      "conferenceData",
-      "created",
-      "creator",
-      "description",
-      "end",
-      "endTimeUnspecified",
-      "etag",
-      "eventType",
-      "extendedProperties",
-      "gadget",
-      "guestsCanInviteOthers",
-      "guestsCanModify",
-      "guestsCanSeeOtherGuests",
-      "hangoutLink",
-      "htmlLink",
-      "iCalUID",
-      "id",
-      "kind",
-      "location",
-      "locked",
-      "organizer",
-      "originalStartTime",
-      "privateCopy",
-      "recurrence",
-      "recurringEventId",
-      "reminders",
-      "sequence",
-      "source",
-      "start",
-      "status",
-      "summary",
-      "transparency",
-      "updated",
-      "visibility",
-      "workingLocationProperties"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/calendar/v3/calendars/{calendarId}/events/{eventId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "calendarId",
-      "eventId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp",
-      "alwaysIncludeEmail",
-      "conferenceDataVersion",
-      "maxAttendees",
-      "sendNotifications",
-      "sendUpdates",
-      "supportsAttachments"
-    ],
-    "description": "Updates an event. This method supports patch semantics.",
-    "parameterDescriptions": {
-      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
-      "eventId": "Event identifier.",
-      "alwaysIncludeEmail": "Deprecated and ignored. A value will always be returned in the email field for the organizer, creator and attendees, even if no real email address is available (i.e. a generated, non-working value will be provided).",
-      "conferenceDataVersion": "Version number of conference data supported by the API client. Version 0 assumes no conference data support and ignores conference data in the event's body. Version 1 enables support for copying of ConferenceData as well as for creating new conferences using the createRequest field of conferenceData. The default is 0.",
-      "maxAttendees": "The maximum number of attendees to include in the response. If there are more than the specified number of attendees, only the participant is returned. Optional.",
-      "sendNotifications": "Deprecated. Please use sendUpdates instead.\n\nWhether to send notifications about the event update (for example, description changes, etc.). Note that some emails might still be sent even if you set the value to false. The default is false.",
-      "sendUpdates": "Guests who should receive notifications about the event update (for example, title changes, etc.).",
-      "supportsAttachments": "Whether API client performing operation supports event attachments. Optional. The default is False."
     }
   },
   "calendar.events.update": {
@@ -1063,6 +1066,13 @@ export const toolMetadata = {
     ],
     "description": "Updates an event.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
       "eventId": "Event identifier.",
       "alwaysIncludeEmail": "Deprecated and ignored. A value will always be returned in the email field for the organizer, creator and attendees, even if no real email address is available (i.e. a generated, non-working value will be provided).",
@@ -1073,6 +1083,142 @@ export const toolMetadata = {
       "supportsAttachments": "Whether API client performing operation supports event attachments. Optional. The default is False."
     }
   },
+  "calendar.events.patch": {
+    "accessPath": [
+      "calendarEventsPatch"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "anyoneCanAddSelf",
+      "attachments",
+      "attendees",
+      "attendeesOmitted",
+      "colorId",
+      "conferenceData",
+      "created",
+      "creator",
+      "description",
+      "end",
+      "endTimeUnspecified",
+      "etag",
+      "eventType",
+      "extendedProperties",
+      "gadget",
+      "guestsCanInviteOthers",
+      "guestsCanModify",
+      "guestsCanSeeOtherGuests",
+      "hangoutLink",
+      "htmlLink",
+      "iCalUID",
+      "id",
+      "kind",
+      "location",
+      "locked",
+      "organizer",
+      "originalStartTime",
+      "privateCopy",
+      "recurrence",
+      "recurringEventId",
+      "reminders",
+      "sequence",
+      "source",
+      "start",
+      "status",
+      "summary",
+      "transparency",
+      "updated",
+      "visibility",
+      "workingLocationProperties"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "PATCH",
+    "routeTemplate": "/calendar/v3/calendars/{calendarId}/events/{eventId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "calendarId",
+      "eventId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp",
+      "alwaysIncludeEmail",
+      "conferenceDataVersion",
+      "maxAttendees",
+      "sendNotifications",
+      "sendUpdates",
+      "supportsAttachments"
+    ],
+    "description": "Updates an event. This method supports patch semantics.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
+      "eventId": "Event identifier.",
+      "alwaysIncludeEmail": "Deprecated and ignored. A value will always be returned in the email field for the organizer, creator and attendees, even if no real email address is available (i.e. a generated, non-working value will be provided).",
+      "conferenceDataVersion": "Version number of conference data supported by the API client. Version 0 assumes no conference data support and ignores conference data in the event's body. Version 1 enables support for copying of ConferenceData as well as for creating new conferences using the createRequest field of conferenceData. The default is 0.",
+      "maxAttendees": "The maximum number of attendees to include in the response. If there are more than the specified number of attendees, only the participant is returned. Optional.",
+      "sendNotifications": "Deprecated. Please use sendUpdates instead.\n\nWhether to send notifications about the event update (for example, description changes, etc.). Note that some emails might still be sent even if you set the value to false. The default is false.",
+      "sendUpdates": "Guests who should receive notifications about the event update (for example, title changes, etc.).",
+      "supportsAttachments": "Whether API client performing operation supports event attachments. Optional. The default is False."
+    }
+  },
+  "calendar.events.delete": {
+    "accessPath": [
+      "calendarEventsDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/calendar/v3/calendars/{calendarId}/events/{eventId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "calendarId",
+      "eventId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp",
+      "sendNotifications",
+      "sendUpdates"
+    ],
+    "description": "Deletes an event.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
+      "eventId": "Event identifier.",
+      "sendNotifications": "Deprecated. Please use sendUpdates instead.\n\nWhether to send notifications about the deletion of the event. Note that some emails might still be sent even if you set the value to false. The default is false.",
+      "sendUpdates": "Guests who should receive notifications about the deletion of the event."
+    }
+  },
   "calendar.events.instances": {
     "accessPath": [
       "calendarEventsInstances"
@@ -1080,7 +1226,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1111,6 +1256,13 @@ export const toolMetadata = {
     ],
     "description": "Returns instances of the specified recurring event.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
       "eventId": "Recurring event identifier.",
       "alwaysIncludeEmail": "Deprecated and ignored. A value will always be returned in the email field for the organizer, creator and attendees, even if no real email address is available (i.e. a generated, non-working value will be provided).",
@@ -1131,7 +1283,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1156,6 +1307,13 @@ export const toolMetadata = {
     ],
     "description": "Moves an event to another calendar, i.e. changes an event's organizer.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier of the source calendar where the event currently is on.",
       "eventId": "Event identifier.",
       "destination": "Calendar identifier of the target calendar where the event is to be moved to.",
@@ -1198,7 +1356,16 @@ export const toolMetadata = {
       "quotaUser",
       "userIp"
     ],
-    "description": "Stop watching resources through this channel"
+    "description": "Stop watching resources through this channel",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead."
+    }
   },
   "calendar.colors.get": {
     "accessPath": [
@@ -1207,7 +1374,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1224,7 +1390,16 @@ export const toolMetadata = {
       "quotaUser",
       "userIp"
     ],
-    "description": "Returns the color definitions for calendars and events."
+    "description": "Returns the color definitions for calendars and events.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead."
+    }
   },
   "calendar.freebusy.query": {
     "accessPath": [
@@ -1257,7 +1432,16 @@ export const toolMetadata = {
       "quotaUser",
       "userIp"
     ],
-    "description": "Returns free/busy information for a set of calendars."
+    "description": "Returns free/busy information for a set of calendars.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead."
+    }
   },
   "calendar.calendarList.list": {
     "accessPath": [
@@ -1266,7 +1450,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1291,6 +1474,13 @@ export const toolMetadata = {
     ],
     "description": "Returns the calendars on the user's calendar list.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "maxResults": "Maximum number of entries returned on one result page. By default the value is 100 entries. The page size can never be larger than 250 entries. Optional.",
       "minAccessRole": "The minimum access role for the user in the returned entries. Optional. The default is no restriction.",
       "pageToken": "Token specifying which result page to return. Optional.",
@@ -1346,6 +1536,13 @@ export const toolMetadata = {
     ],
     "description": "Inserts an existing calendar into the user's calendar list.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "colorRgbFormat": "Whether to use the foregroundColor and backgroundColor fields to write the calendar colors (RGB). If this feature is used, the index-based colorId field will be set to the best matching option automatically. Optional. The default is False."
     }
   },
@@ -1392,43 +1589,19 @@ export const toolMetadata = {
     ],
     "description": "Watch for changes to CalendarList resources.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "maxResults": "Maximum number of entries returned on one result page. By default the value is 100 entries. The page size can never be larger than 250 entries. Optional.",
       "minAccessRole": "The minimum access role for the user in the returned entries. Optional. The default is no restriction.",
       "pageToken": "Token specifying which result page to return. Optional.",
       "showDeleted": "Whether to include deleted calendar list entries in the result. Optional. The default is False.",
       "showHidden": "Whether to show hidden entries. Optional. The default is False.",
       "syncToken": "Token obtained from the nextSyncToken field returned on the last page of results from the previous list request. It makes the result of this list request contain only entries that have changed since then. If only read-only fields such as calendar properties or ACLs have changed, the entry won't be returned. All entries deleted and hidden since the previous list request will always be in the result set and it is not allowed to set showDeleted neither showHidden to False.\nTo ensure client state consistency minAccessRole query parameter cannot be specified together with nextSyncToken.\nIf the syncToken expires, the server will respond with a 410 GONE response code and the client should clear its storage and perform a full synchronization without any syncToken.\nLearn more about incremental synchronization.\nOptional. The default is to return all entries."
-    }
-  },
-  "calendar.calendarList.delete": {
-    "accessPath": [
-      "calendarCalendarListDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/calendar/v3/users/me/calendarList/{calendarId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "calendarId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp"
-    ],
-    "description": "Removes a calendar from the user's calendar list.",
-    "parameterDescriptions": {
-      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword."
     }
   },
   "calendar.calendarList.get": {
@@ -1438,7 +1611,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1459,60 +1631,14 @@ export const toolMetadata = {
     ],
     "description": "Returns a calendar from the user's calendar list.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword."
-    }
-  },
-  "calendar.calendarList.patch": {
-    "accessPath": [
-      "calendarCalendarListPatch"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "accessRole",
-      "backgroundColor",
-      "colorId",
-      "conferenceProperties",
-      "defaultReminders",
-      "deleted",
-      "description",
-      "etag",
-      "foregroundColor",
-      "hidden",
-      "id",
-      "kind",
-      "location",
-      "notificationSettings",
-      "primary",
-      "selected",
-      "summary",
-      "summaryOverride",
-      "timeZone"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/calendar/v3/users/me/calendarList/{calendarId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "calendarId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp",
-      "colorRgbFormat"
-    ],
-    "description": "Updates an existing calendar on the user's calendar list. This method supports patch semantics.",
-    "parameterDescriptions": {
-      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
-      "colorRgbFormat": "Whether to use the foregroundColor and backgroundColor fields to write the calendar colors (RGB). If this feature is used, the index-based colorId field will be set to the best matching option automatically. Optional. The default is False."
     }
   },
   "calendar.calendarList.update": {
@@ -1564,8 +1690,112 @@ export const toolMetadata = {
     ],
     "description": "Updates an existing calendar on the user's calendar list.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
       "colorRgbFormat": "Whether to use the foregroundColor and backgroundColor fields to write the calendar colors (RGB). If this feature is used, the index-based colorId field will be set to the best matching option automatically. Optional. The default is False."
+    }
+  },
+  "calendar.calendarList.patch": {
+    "accessPath": [
+      "calendarCalendarListPatch"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "accessRole",
+      "backgroundColor",
+      "colorId",
+      "conferenceProperties",
+      "defaultReminders",
+      "deleted",
+      "description",
+      "etag",
+      "foregroundColor",
+      "hidden",
+      "id",
+      "kind",
+      "location",
+      "notificationSettings",
+      "primary",
+      "selected",
+      "summary",
+      "summaryOverride",
+      "timeZone"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "PATCH",
+    "routeTemplate": "/calendar/v3/users/me/calendarList/{calendarId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "calendarId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp",
+      "colorRgbFormat"
+    ],
+    "description": "Updates an existing calendar on the user's calendar list. This method supports patch semantics.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword.",
+      "colorRgbFormat": "Whether to use the foregroundColor and backgroundColor fields to write the calendar colors (RGB). If this feature is used, the index-based colorId field will be set to the best matching option automatically. Optional. The default is False."
+    }
+  },
+  "calendar.calendarList.delete": {
+    "accessPath": [
+      "calendarCalendarListDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/calendar/v3/users/me/calendarList/{calendarId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "calendarId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp"
+    ],
+    "description": "Removes a calendar from the user's calendar list.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "calendarId": "Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the \"primary\" keyword."
     }
   },
   "calendar.settings.list": {
@@ -1575,7 +1805,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1597,6 +1826,13 @@ export const toolMetadata = {
     ],
     "description": "Returns all user settings for the authenticated user.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "maxResults": "Maximum number of entries returned on one result page. By default the value is 100 entries. The page size can never be larger than 250 entries. Optional.",
       "pageToken": "Token specifying which result page to return. Optional.",
       "syncToken": "Token obtained from the nextSyncToken field returned on the last page of results from the previous list request. It makes the result of this list request contain only entries that have changed since then.\nIf the syncToken expires, the server will respond with a 410 GONE response code and the client should clear its storage and perform a full synchronization without any syncToken.\nLearn more about incremental synchronization.\nOptional. The default is to return all entries."
@@ -1642,6 +1878,13 @@ export const toolMetadata = {
     ],
     "description": "Watch for changes to Settings resources.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "maxResults": "Maximum number of entries returned on one result page. By default the value is 100 entries. The page size can never be larger than 250 entries. Optional.",
       "pageToken": "Token specifying which result page to return. Optional.",
       "syncToken": "Token obtained from the nextSyncToken field returned on the last page of results from the previous list request. It makes the result of this list request contain only entries that have changed since then.\nIf the syncToken expires, the server will respond with a 410 GONE response code and the client should clear its storage and perform a full synchronization without any syncToken.\nLearn more about incremental synchronization.\nOptional. The default is to return all entries."
@@ -1654,7 +1897,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1675,6 +1917,13 @@ export const toolMetadata = {
     ],
     "description": "Returns a single user setting.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "setting": "The id of the user setting."
     }
   }

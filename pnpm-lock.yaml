@@ -198,12 +198,6 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^0.111.0
         version: 0.111.0(zod@4.4.3)
-      '@utcp/http':
-        specifier: ^1.1.1
-        version: 1.1.1
-      '@utcp/sdk':
-        specifier: ^1.1.0
-        version: 1.1.0
       '@utdk/common':
         specifier: workspace:*
         version: link:../utdk/common
@@ -515,12 +509,6 @@ importers:
 
   packages/utdk:
     dependencies:
-      '@utcp/http':
-        specifier: ^1.1.1
-        version: 1.1.1
-      '@utcp/sdk':
-        specifier: ^1.1.0
-        version: 1.1.0
       '@utdk/common':
         specifier: workspace:*
         version: link:common

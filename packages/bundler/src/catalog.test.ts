@@ -77,8 +77,8 @@ function exportedSubpaths(): Set<string> {
 }
 
 /**
- * `producthunt` ships an `openapi.json` that is a synthetic "sniffed" UTCP
- * manual rather than an OpenAPI document, so it converts to zero operations.
+ * `producthunt` ships an `openapi.json` that is a synthetic "sniffed" API
+ * spec rather than an OpenAPI document, so it converts to zero operations.
  * It stays on disk as a record of the ingest attempt but must not be offered.
  */
 const DELIBERATELY_UNCATALOGUED = new Set(["producthunt"]);

@@ -1,4 +1,4 @@
-import type { Address, AgeRangeType, BatchCreateContactsResponse, BatchGetContactGroupsResponse, BatchUpdateContactsResponse, Biography, Birthday, BraggingRights, CalendarUrl, ClientData, ContactGroup, ContactToCreate, CoverPhoto, DeleteContactPhotoResponse, EmailAddress, Empty, Event, ExternalId, FileAs, Gender, GetPeopleResponse, ImClient, Interest, ListConnectionsResponse, ListContactGroupsResponse, ListDirectoryPeopleResponse, ListOtherContactsResponse, Locale, Location, Membership, MiscKeyword, ModifyContactGroupMembersResponse, Name, Nickname, Occupation, Organization, Person, PersonMetadata, PhoneNumber, Photo, Relation, RelationshipInterest, RelationshipStatus, Residence, SearchDirectoryPeopleResponse, SearchResponse, SipAddress, Skill, Tagline, UpdateContactPhotoResponse, Url, UserDefined } from "./schemas.js";
+import type { Address, BatchCreateContactsResponse, BatchGetContactGroupsResponse, BatchUpdateContactsResponse, Biography, Birthday, BraggingRights, CalendarUrl, ClientData, ContactGroup, ContactToCreate, DeleteContactPhotoResponse, EmailAddress, Empty, Event, ExternalId, FileAs, Gender, GetPeopleResponse, ImClient, Interest, ListConnectionsResponse, ListContactGroupsResponse, ListDirectoryPeopleResponse, ListOtherContactsResponse, Locale, Location, Membership, MiscKeyword, ModifyContactGroupMembersResponse, Name, Nickname, Occupation, Organization, Person, PersonMetadata, PhoneNumber, Relation, Residence, SearchDirectoryPeopleResponse, SearchResponse, SipAddress, Skill, UpdateContactPhotoResponse, Url, UserDefined } from "./schemas.js";
 
 export type GooglePeopleClient = {
   /**
@@ -319,10 +319,6 @@ export type GooglePeopleClient = {
   peoplePeopleCreateContact: (input: {
     /** The person's street addresses. */
     addresses?: (Address)[];
-    /** Output only. **DEPRECATED** (Please use `person.ageRanges` instead) The person's age range. */
-    ageRange?: "AGE_RANGE_UNSPECIFIED" | "LESS_THAN_EIGHTEEN" | "EIGHTEEN_TO_TWENTY" | "TWENTY_ONE_OR_OLDER";
-    /** Output only. The person's age ranges. */
-    ageRanges?: (AgeRangeType)[];
     /** The person's biographies. This field is a singleton for contact sources. */
     biographies?: (Biography)[];
     /** The person's birthdays. This field is a singleton for contact sources. */
@@ -333,8 +329,6 @@ export type GooglePeopleClient = {
     calendarUrls?: (CalendarUrl)[];
     /** The person's client data. */
     clientData?: (ClientData)[];
-    /** Output only. The person's cover photos. */
-    coverPhotos?: (CoverPhoto)[];
     /** The person's email addresses. For `people.connections.list` and `otherContacts.list` the number of email addresses is limited to 100. If a Person has more email addresses the entire set can be obtained by calling GetPeople. */
     emailAddresses?: (EmailAddress)[];
     /** The [HTTP entity tag](https://en.wikipedia.org/wiki/HTTP_ETag) of the resource. Used for web cache validation. */
@@ -371,14 +365,8 @@ export type GooglePeopleClient = {
     organizations?: (Organization)[];
     /** The person's phone numbers. For `people.connections.list` and `otherContacts.list` the number of phone numbers is limited to 100. If a Person has more phone numbers the entire set can be obtained by calling GetPeople. */
     phoneNumbers?: (PhoneNumber)[];
-    /** Output only. The person's photos. */
-    photos?: (Photo)[];
     /** The person's relations. */
     relations?: (Relation)[];
-    /** Output only. **DEPRECATED**: No data will be returned The person's relationship interests. */
-    relationshipInterests?: (RelationshipInterest)[];
-    /** Output only. **DEPRECATED**: No data will be returned The person's relationship statuses. */
-    relationshipStatuses?: (RelationshipStatus)[];
     /** **DEPRECATED**: (Please use `person.locations` instead) The person's residences. */
     residences?: (Residence)[];
     /** The resource name for the person, assigned by the server. An ASCII string in the form of `people/{person_id}`. */
@@ -387,8 +375,6 @@ export type GooglePeopleClient = {
     sipAddresses?: (SipAddress)[];
     /** The person's skills. */
     skills?: (Skill)[];
-    /** Output only. **DEPRECATED**: No data will be returned The person's taglines. */
-    taglines?: (Tagline)[];
     /** The person's associated URLs. */
     urls?: (Url)[];
     /** The person's user defined data. */
@@ -540,38 +526,6 @@ export type GooglePeopleClient = {
   }) => Promise<SearchDirectoryPeopleResponse>;
 
   /**
-   * Delete an existing contact group owned by the authenticated user by specifying a contact group resource name. Mutate requests for the same user should be sent sequentially to avoid increased latency and failures.
-   */
-  peopleContactGroupsDelete: (input: {
-    /** Required. The resource name of the contact group to delete. */
-    resourceName: string;
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-    /** Optional. Set to true to also delete the contacts in the specified group. */
-    deleteContacts?: boolean;
-  }) => Promise<Empty>;
-
-  /**
    * Provides information about a person by specifying a resource name. Use `people/me` to indicate the authenticated user. The request returns a 400 error if 'personFields' is not specified.
    */
   peoplePeopleGet: (input: {
@@ -642,6 +596,38 @@ export type GooglePeopleClient = {
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
   }) => Promise<ContactGroup>;
+
+  /**
+   * Delete an existing contact group owned by the authenticated user by specifying a contact group resource name. Mutate requests for the same user should be sent sequentially to avoid increased latency and failures.
+   */
+  peopleContactGroupsDelete: (input: {
+    /** Required. The resource name of the contact group to delete. */
+    resourceName: string;
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+    /** Optional. Set to true to also delete the contacts in the specified group. */
+    deleteContacts?: boolean;
+  }) => Promise<Empty>;
 
   /**
    * Provides a list of the authenticated user's contacts. Sync tokens expire 7 days after the full sync. A request with an expired sync token will get an error with an [google.rpc.ErrorInfo](https://cloud.google.com/apis/design/errors#error_info) with reason "EXPIRED_SYNC_TOKEN". In the case of such an error clients should make a full sync request without a `sync_token`. The first page of a full sync request has an additional quota. If the quota is exceeded, a 429 error will be returned. This quota is fixed and can not be increased. When the `sync_token` is specified, resources deleted since the last sync will be returned as a person with `PersonMetadata.deleted` set to true. When the `page_token` or `sync_token` is specified, all other request parameters must match the first call. Writes may have a propagation delay of several minutes for sync requests. Incremental syncs are not intended for read-after-write use cases. See example usage at [List the user's contacts that have changed](/people/v1/contacts#list_the_users_contacts_that_have_changed).
@@ -829,10 +815,6 @@ export type GooglePeopleClient = {
   peoplePeopleUpdateContact: (input: {
     /** The person's street addresses. */
     addresses?: (Address)[];
-    /** Output only. **DEPRECATED** (Please use `person.ageRanges` instead) The person's age range. */
-    ageRange?: "AGE_RANGE_UNSPECIFIED" | "LESS_THAN_EIGHTEEN" | "EIGHTEEN_TO_TWENTY" | "TWENTY_ONE_OR_OLDER";
-    /** Output only. The person's age ranges. */
-    ageRanges?: (AgeRangeType)[];
     /** The person's biographies. This field is a singleton for contact sources. */
     biographies?: (Biography)[];
     /** The person's birthdays. This field is a singleton for contact sources. */
@@ -843,8 +825,6 @@ export type GooglePeopleClient = {
     calendarUrls?: (CalendarUrl)[];
     /** The person's client data. */
     clientData?: (ClientData)[];
-    /** Output only. The person's cover photos. */
-    coverPhotos?: (CoverPhoto)[];
     /** The person's email addresses. For `people.connections.list` and `otherContacts.list` the number of email addresses is limited to 100. If a Person has more email addresses the entire set can be obtained by calling GetPeople. */
     emailAddresses?: (EmailAddress)[];
     /** The [HTTP entity tag](https://en.wikipedia.org/wiki/HTTP_ETag) of the resource. Used for web cache validation. */
@@ -881,14 +861,8 @@ export type GooglePeopleClient = {
     organizations?: (Organization)[];
     /** The person's phone numbers. For `people.connections.list` and `otherContacts.list` the number of phone numbers is limited to 100. If a Person has more phone numbers the entire set can be obtained by calling GetPeople. */
     phoneNumbers?: (PhoneNumber)[];
-    /** Output only. The person's photos. */
-    photos?: (Photo)[];
     /** The person's relations. */
     relations?: (Relation)[];
-    /** Output only. **DEPRECATED**: No data will be returned The person's relationship interests. */
-    relationshipInterests?: (RelationshipInterest)[];
-    /** Output only. **DEPRECATED**: No data will be returned The person's relationship statuses. */
-    relationshipStatuses?: (RelationshipStatus)[];
     /** **DEPRECATED**: (Please use `person.locations` instead) The person's residences. */
     residences?: (Residence)[];
     /** The resource name for the person, assigned by the server. An ASCII string in the form of `people/{person_id}`. */
@@ -897,12 +871,12 @@ export type GooglePeopleClient = {
     sipAddresses?: (SipAddress)[];
     /** The person's skills. */
     skills?: (Skill)[];
-    /** Output only. **DEPRECATED**: No data will be returned The person's taglines. */
-    taglines?: (Tagline)[];
     /** The person's associated URLs. */
     urls?: (Url)[];
     /** The person's user defined data. */
     userDefined?: (UserDefined)[];
+    /** The resource name for the person, assigned by the server. An ASCII string in the form of `people/{person_id}`. */
+    pathResourceName: string;
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -931,7 +905,7 @@ export type GooglePeopleClient = {
     sources?: ("READ_SOURCE_TYPE_UNSPECIFIED" | "READ_SOURCE_TYPE_PROFILE" | "READ_SOURCE_TYPE_CONTACT" | "READ_SOURCE_TYPE_DOMAIN_CONTACT")[];
     /** Required. A field mask to restrict which fields on the person are updated. Multiple fields can be specified by separating them with commas. All updated fields will be replaced. Valid values are: * addresses * biographies * birthdays * calendarUrls * clientData * emailAddresses * events * externalIds * genders * imClients * interests * locales * locations * memberships * miscKeywords * names * nicknames * occupations * organizations * phoneNumbers * relations * sipAddresses * urls * userDefined */
     updatePersonFields?: string;
-  }, options: { params: { resourceName: string } }) => Promise<Person>;
+  }, options?: { params: { resourceName: string } }) => Promise<Person>;
 
   /**
    * Update a contact's photo. Mutate requests for the same user should be sent sequentially to avoid increased latency and failures.

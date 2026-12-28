@@ -11,7 +11,9 @@ export type SlackClient = {
     /** The id of the request to approve. */
     request_id?: string;
     team_id?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.apps:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * List approved apps for an org or workspace.
@@ -52,7 +54,9 @@ export type SlackClient = {
     /** The id of the request to restrict. */
     request_id?: string;
     team_id?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.apps:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * List restricted apps for an org or workspace.
@@ -76,7 +80,9 @@ export type SlackClient = {
   adminConversationsArchive: (input: {
     /** The channel to archive. */
     channel_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `admin.conversations:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Convert a public channel to a private channel.
@@ -85,7 +91,9 @@ export type SlackClient = {
   adminConversationsConvertToPrivate: (input: {
     /** The channel to convert to private. */
     channel_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `admin.conversations:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Create a public or private channel-based conversation.
@@ -102,7 +110,9 @@ export type SlackClient = {
     org_wide?: boolean;
     /** The workspace to create the channel in. Note: this argument is required unless you set `org_wide=true`. */
     team_id?: string;
-  }, options: { headers: { token: string } }) => Promise<{ channel_id?: DefsChannelId; ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `admin.conversations:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ channel_id?: DefsChannelId; ok: DefsOkTrue }>;
 
   /**
    * Delete a public or private channel.
@@ -111,7 +121,9 @@ export type SlackClient = {
   adminConversationsDelete: (input: {
     /** The channel to delete. */
     channel_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `admin.conversations:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Disconnect a connected channel from one or more workspaces.
@@ -122,7 +134,9 @@ export type SlackClient = {
     channel_id: string;
     /** The team to be removed from the channel. Currently only a single team id can be specified. */
     leaving_team_ids?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `admin.conversations:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * List all disconnected channels—i.e., channels that were once connected to other workspaces and then disconnected—and the corresponding original channel IDs for key revocation with EKM.
@@ -148,7 +162,9 @@ export type SlackClient = {
   adminConversationsGetConversationPrefs: (input: {
     /** The channel to get preferences for. */
     channel_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; prefs?: { can_thread?: { type?: (string)[]; user?: (string)[] }; who_can_post?: { type?: (string)[]; user?: (string)[] } } }>;
+    /** Authentication token. Requires scope: `admin.conversations:read` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; prefs?: { can_thread?: { type?: (string)[]; user?: (string)[] }; who_can_post?: { type?: (string)[]; user?: (string)[] } } }>;
 
   /**
    * Get all the workspaces a given public or private channel is connected to within this Enterprise org.
@@ -161,7 +177,9 @@ export type SlackClient = {
     cursor?: string;
     /** The maximum number of items to return. Must be between 1 - 1000 both inclusive. */
     limit?: number;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; response_metadata?: { next_cursor: string }; team_ids: (DefsTeam)[] }>;
+    /** Authentication token. Requires scope: `admin.conversations:read` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; response_metadata?: { next_cursor: string }; team_ids: (DefsTeam)[] }>;
 
   /**
    * Invite a user to a public or private channel.
@@ -172,7 +190,9 @@ export type SlackClient = {
     channel_id: string;
     /** The users to invite. */
     user_ids: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `admin.conversations:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Rename a public or private channel.
@@ -182,7 +202,9 @@ export type SlackClient = {
     /** The channel to rename. */
     channel_id: string;
     name: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `admin.conversations:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Add an allowlist of IDP groups for accessing a channel
@@ -245,7 +267,9 @@ export type SlackClient = {
     sort?: string;
     /** Sort direction. Possible values are `asc` for ascending order like (1, 2, 3) or (a, b, c), and `desc` for descending order like (3, 2, 1) or (c, b, a) */
     sort_dir?: string;
-  }, options: { headers: { token: string } }) => Promise<{ channels: (ObjsChannel)[]; next_cursor: string }>;
+    /** Authentication token. Requires scope: `admin.conversations:read` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ channels: (ObjsChannel)[]; next_cursor: string }>;
 
   /**
    * Set the posting permissions for a public or private channel.
@@ -256,7 +280,9 @@ export type SlackClient = {
     channel_id: string;
     /** The prefs for this channel in a stringified JSON format. */
     prefs: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `admin.conversations:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Set the workspaces in an Enterprise grid org that connect to a public or private channel.
@@ -271,7 +297,9 @@ export type SlackClient = {
     target_team_ids?: string;
     /** The workspace to which the channel belongs. Omit this argument if the channel is a cross-workspace shared channel. */
     team_id?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.conversations:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Unarchive a public or private channel.
@@ -280,7 +308,9 @@ export type SlackClient = {
   adminConversationsUnarchive: (input: {
     /** The channel to unarchive. */
     channel_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `admin.conversations:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Add an emoji.
@@ -354,7 +384,9 @@ export type SlackClient = {
     invite_request_id: string;
     /** ID for the workspace where the invite request was made. */
     team_id?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.invites:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * List all approved workspace invite requests.
@@ -367,7 +399,9 @@ export type SlackClient = {
     cursor?: string;
     /** The number of results that will be returned by the API on each invocation. Must be between 1 - 1000, both inclusive */
     limit?: number;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.invites:read` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * List all denied workspace invite requests.
@@ -380,7 +414,9 @@ export type SlackClient = {
     cursor?: string;
     /** The number of results that will be returned by the API on each invocation. Must be between 1 - 1000 both inclusive */
     limit?: number;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.invites:read` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Deny a workspace invite request.
@@ -391,7 +427,9 @@ export type SlackClient = {
     invite_request_id: string;
     /** ID for the workspace where the invite request was made. */
     team_id?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.invites:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * List all pending workspace invite requests.
@@ -404,7 +442,9 @@ export type SlackClient = {
     cursor?: string;
     /** The number of results that will be returned by the API on each invocation. Must be between 1 - 1000, both inclusive */
     limit?: number;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.invites:read` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * List all of the admins on a given workspace.
@@ -433,7 +473,9 @@ export type SlackClient = {
     team_domain: string;
     /** Team name (for example, Slack Softball Team). */
     team_name: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.teams:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * List all teams on an Enterprise organization
@@ -444,7 +486,9 @@ export type SlackClient = {
     limit?: number;
     /** Set `cursor` to `next_cursor` returned by the previous call to list items in the next page. */
     cursor?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.teams:read` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * List all of the owners on a given workspace.
@@ -466,7 +510,9 @@ export type SlackClient = {
    */
   adminTeamsSettingsInfo: (input: {
     team_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.teams:read` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Set the default channels of a workspace.
@@ -490,7 +536,9 @@ export type SlackClient = {
     description: string;
     /** ID for the workspace to set the description for. */
     team_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.teams:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * An API method that allows admins to set the discoverability of a given workspace
@@ -501,7 +549,9 @@ export type SlackClient = {
     discoverability: string;
     /** The ID of the workspace to set discoverability on. */
     team_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.teams:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Sets the icon of a workspace.
@@ -525,7 +575,9 @@ export type SlackClient = {
     name: string;
     /** ID for the workspace to set the name for. */
     team_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.teams:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Add one or more default channels to an IDP group.
@@ -538,7 +590,9 @@ export type SlackClient = {
     team_id?: string;
     /** ID of the IDP group to add default channels for. */
     usergroup_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.usergroups:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Associate one or more default workspaces with an organization-wide IDP group.
@@ -551,7 +605,9 @@ export type SlackClient = {
     team_ids: string;
     /** An encoded usergroup (IDP Group) ID. */
     usergroup_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.teams:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * List the channels linked to an org-level IDP group (user group).
@@ -564,7 +620,9 @@ export type SlackClient = {
     team_id?: string;
     /** Flag to include or exclude the count of members per channel. */
     include_num_members?: boolean;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.usergroups:read` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Remove one or more default channels from an org-level IDP group (user group).
@@ -575,7 +633,9 @@ export type SlackClient = {
     channel_ids: string;
     /** ID of the IDP Group */
     usergroup_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.usergroups:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Add an Enterprise user to a workspace.
@@ -592,7 +652,9 @@ export type SlackClient = {
     team_id: string;
     /** The ID of the user to add to the workspace. */
     user_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.users:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Invite a user to a workspace.
@@ -617,7 +679,9 @@ export type SlackClient = {
     resend?: boolean;
     /** The ID (`T1234`) of the workspace. */
     team_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.users:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * List users on a workspace
@@ -630,7 +694,9 @@ export type SlackClient = {
     cursor?: string;
     /** Limit for how many users to be retrieved per page */
     limit?: number;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.users:read` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Remove a user from a workspace.
@@ -641,7 +707,9 @@ export type SlackClient = {
     team_id: string;
     /** The ID of the user to remove. */
     user_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.users:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Invalidate a single session for a user by session_id
@@ -651,7 +719,9 @@ export type SlackClient = {
     session_id: number;
     /** ID of the team that the session belongs to */
     team_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.users:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Wipes all valid sessions on all devices for a given user
@@ -664,7 +734,9 @@ export type SlackClient = {
     user_id: string;
     /** Only expire web sessions (default: false) */
     web_only?: boolean;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.users:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Set an existing guest, regular user, or owner to be an admin user.
@@ -675,7 +747,9 @@ export type SlackClient = {
     team_id: string;
     /** The ID of the user to designate as an admin. */
     user_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.users:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Set an expiration for a guest user
@@ -688,7 +762,9 @@ export type SlackClient = {
     team_id: string;
     /** The ID of the user to set an expiration for. */
     user_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.users:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Set an existing guest, regular user, or admin user to be a workspace owner.
@@ -699,7 +775,9 @@ export type SlackClient = {
     team_id: string;
     /** Id of the user to promote to owner. */
     user_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.users:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Set an existing guest user, admin user, or owner to be a regular user.
@@ -710,7 +788,9 @@ export type SlackClient = {
     team_id: string;
     /** The ID of the user to designate as a regular user. */
     user_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `admin.users:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Checks API calling code.
@@ -731,7 +811,9 @@ export type SlackClient = {
     event_context: string;
     cursor?: string;
     limit?: number;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `authorizations:read` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Returns list of permissions this app has on a team.
@@ -833,7 +915,10 @@ export type SlackClient = {
    * Checks authentication & identity.
    * @see https://api.slack.com/methods/auth.test
    */
-  authTest: (options: { headers: { token: string } }) => Promise<{ bot_id?: DefsBotId; is_enterprise_install?: boolean; ok: DefsOkTrue; team: string; team_id: DefsTeam; url: string; user: string; user_id: DefsUserId }>;
+  authTest: (input?: {
+    /** Authentication token. Requires scope: `none` */
+    token?: string;
+  } | { headers: { token: string } }, options?: { headers: { token: string } }) => Promise<{ bot_id?: DefsBotId; is_enterprise_install?: boolean; ok: DefsOkTrue; team: string; team_id: DefsTeam; url: string; user: string; user_id: DefsUserId }>;
 
   /**
    * Gets information about a bot user.
@@ -867,7 +952,9 @@ export type SlackClient = {
     title?: string;
     /** The list of users to register as participants in the Call. [Read more on how to specify users here](/apis/calls#users). */
     users?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `calls:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Ends a Call.
@@ -878,7 +965,9 @@ export type SlackClient = {
     duration?: number;
     /** `id` returned when registering the call using the [`calls.add`](/methods/calls.add) method. */
     id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `calls:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Returns information about a Call.
@@ -887,7 +976,9 @@ export type SlackClient = {
   callsInfo: (input: {
     /** `id` of the Call returned by the [`calls.add`](/methods/calls.add) method. */
     id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `calls:read` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Registers new participants added to a Call.
@@ -898,7 +989,9 @@ export type SlackClient = {
     id: string;
     /** The list of users to add as participants in the Call. [Read more on how to specify users here](/apis/calls#users). */
     users: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `calls:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Registers participants removed from a Call.
@@ -909,7 +1002,9 @@ export type SlackClient = {
     id: string;
     /** The list of users to remove as participants in the Call. [Read more on how to specify users here](/apis/calls#users). */
     users: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `calls:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Updates information about a Call.
@@ -924,7 +1019,9 @@ export type SlackClient = {
     join_url?: string;
     /** The name of the Call. */
     title?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `calls:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Deletes a message.
@@ -937,6 +1034,8 @@ export type SlackClient = {
     channel?: string;
     /** Timestamp of the message to be deleted. */
     ts?: number;
+    /** Authentication token. Requires scope: `chat:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ channel: DefsChannel; ok: DefsOkTrue; ts: DefsTs }>;
 
   /**
@@ -950,7 +1049,9 @@ export type SlackClient = {
     channel: string;
     /** `scheduled_message_id` returned from call to chat.scheduleMessage */
     scheduled_message_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `chat:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Retrieve a permalink URL for a specific extant message
@@ -974,6 +1075,8 @@ export type SlackClient = {
     channel?: string;
     /** Text of the message to send. */
     text?: string;
+    /** Authentication token. Requires scope: `chat:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ channel?: DefsChannel; ok: DefsOkTrue; ts?: DefsTs }>;
 
   /**
@@ -1005,7 +1108,9 @@ export type SlackClient = {
     user: string;
     /** Set your bot's user name. Must be used in conjunction with `as_user` set to false, otherwise ignored. See [authorship](#authorship) below. */
     username?: string;
-  }, options: { headers: { token: string } }) => Promise<{ message_ts: DefsTs; ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `chat:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ message_ts: DefsTs; ok: DefsOkTrue }>;
 
   /**
    * Sends a message to a channel.
@@ -1042,7 +1147,9 @@ export type SlackClient = {
     unfurl_media?: boolean;
     /** Set your bot's user name. Must be used in conjunction with `as_user` set to false, otherwise ignored. See [authorship](#authorship) below. */
     username?: string;
-  }, options: { headers: { token: string } }) => Promise<{ channel: DefsChannel; message: ObjsMessage; ok: DefsOkTrue; ts: DefsTs }>;
+    /** Authentication token. Requires scope: `chat:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ channel: DefsChannel; message: ObjsMessage; ok: DefsOkTrue; ts: DefsTs }>;
 
   /**
    * Schedules a message to be sent to a channel.
@@ -1073,6 +1180,8 @@ export type SlackClient = {
     unfurl_links?: boolean;
     /** Pass false to disable unfurling of media content. */
     unfurl_media?: boolean;
+    /** Authentication token. Requires scope: `chat:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ channel: DefsChannel; message: { bot_id: DefsBotId; bot_profile?: ObjsBotProfile; team: DefsTeam; text: string; type: string; user: DefsUserId; username?: string }; ok: DefsOkTrue; post_at: number; scheduled_message_id: string }>;
 
   /**
@@ -1090,6 +1199,8 @@ export type SlackClient = {
     limit?: number;
     /** For pagination purposes, this is the `cursor` value returned from a previous call to `chat.scheduledmessages.list` indicating where you want to start this call from. */
     cursor?: string;
+    /** Authentication token. Requires scope: `none` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ ok: DefsOkTrue; response_metadata: { next_cursor: string }; scheduled_messages: ({ channel_id: DefsChannelId; date_created: number; id: string; post_at: number; text?: string })[] }>;
 
   /**
@@ -1109,7 +1220,9 @@ export type SlackClient = {
     user_auth_required?: boolean;
     /** Send users to this custom URL where they will complete authentication in your app to fully trigger unfurling. Value should be properly URL-encoded. */
     user_auth_url?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `links:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Updates a message.
@@ -1132,7 +1245,9 @@ export type SlackClient = {
     text?: string;
     /** Timestamp of the message to be updated. */
     ts: string;
-  }, options: { headers: { token: string } }) => Promise<{ channel: string; message: { attachments?: ({ [key: string]: unknown })[]; blocks?: { [key: string]: unknown }; text: string }; ok: DefsOkTrue; text: string; ts: string }>;
+    /** Authentication token. Requires scope: `chat:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ channel: string; message: { attachments?: ({ [key: string]: unknown })[]; blocks?: { [key: string]: unknown }; text: string }; ok: DefsOkTrue; text: string; ts: string }>;
 
   /**
    * Archives a conversation.
@@ -1141,6 +1256,8 @@ export type SlackClient = {
   conversationsArchive: (input: {
     /** ID of conversation to archive */
     channel?: string;
+    /** Authentication token. Requires scope: `conversations:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
@@ -1150,6 +1267,8 @@ export type SlackClient = {
   conversationsClose: (input: {
     /** Conversation to close. */
     channel?: string;
+    /** Authentication token. Requires scope: `conversations:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ already_closed?: boolean; no_op?: boolean; ok: DefsOkTrue }>;
 
   /**
@@ -1161,6 +1280,8 @@ export type SlackClient = {
     is_private?: boolean;
     /** Name of the public or private channel to create */
     name?: string;
+    /** Authentication token. Requires scope: `conversations:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ channel: ObjsConversation; ok: DefsOkTrue }>;
 
   /**
@@ -1208,6 +1329,8 @@ export type SlackClient = {
     channel?: string;
     /** A comma separated list of user IDs. Up to 1000 users may be listed. */
     users?: string;
+    /** Authentication token. Requires scope: `conversations:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ channel: ObjsConversation; ok: DefsOkTrue }>;
 
   /**
@@ -1217,6 +1340,8 @@ export type SlackClient = {
   conversationsJoin: (input: {
     /** ID of conversation to join */
     channel?: string;
+    /** Authentication token. Requires scope: `channels:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ channel: ObjsConversation; ok: DefsOkTrue; response_metadata?: { warnings?: (string)[] }; warning?: string }>;
 
   /**
@@ -1228,6 +1353,8 @@ export type SlackClient = {
     channel?: string;
     /** User ID to be removed. */
     user?: string;
+    /** Authentication token. Requires scope: `conversations:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
@@ -1237,6 +1364,8 @@ export type SlackClient = {
   conversationsLeave: (input: {
     /** Conversation to leave */
     channel?: string;
+    /** Authentication token. Requires scope: `conversations:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ not_in_channel?: true; ok: DefsOkTrue }>;
 
   /**
@@ -1265,6 +1394,8 @@ export type SlackClient = {
     channel?: string;
     /** Unique identifier of message you want marked as most recently seen in this conversation. */
     ts?: number;
+    /** Authentication token. Requires scope: `conversations:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
@@ -1293,6 +1424,8 @@ export type SlackClient = {
     return_im?: boolean;
     /** Comma separated lists of users. If only one user is included, this creates a 1:1 DM.  The ordering of the users is preserved whenever a multi-person direct message is returned. Supply a `channel` when not supplying `users`. */
     users?: string;
+    /** Authentication token. Requires scope: `conversations:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ already_open?: boolean; channel: unknown; no_op?: boolean; ok: DefsOkTrue }>;
 
   /**
@@ -1304,6 +1437,8 @@ export type SlackClient = {
     channel?: string;
     /** New name for conversation. */
     name?: string;
+    /** Authentication token. Requires scope: `conversations:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ channel: ObjsConversation; ok: DefsOkTrue }>;
 
   /**
@@ -1338,6 +1473,8 @@ export type SlackClient = {
     channel?: string;
     /** A new, specialer purpose */
     purpose?: string;
+    /** Authentication token. Requires scope: `conversations:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ channel: ObjsConversation; ok: DefsOkTrue }>;
 
   /**
@@ -1349,6 +1486,8 @@ export type SlackClient = {
     channel?: string;
     /** The new topic string. Does not support formatting or linkification. */
     topic?: string;
+    /** Authentication token. Requires scope: `conversations:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ channel: ObjsConversation; ok: DefsOkTrue }>;
 
   /**
@@ -1358,6 +1497,8 @@ export type SlackClient = {
   conversationsUnarchive: (input: {
     /** ID of conversation to unarchive */
     channel?: string;
+    /** Authentication token. Requires scope: `conversations:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
@@ -1369,19 +1510,27 @@ export type SlackClient = {
     dialog: string;
     /** Exchange a trigger to post to the user. */
     trigger_id: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `none` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Ends the current user's Do Not Disturb session immediately.
    * @see https://api.slack.com/methods/dnd.endDnd
    */
-  dndEndDnd: (options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+  dndEndDnd: (input?: {
+    /** Authentication token. Requires scope: `dnd:write` */
+    token?: string;
+  } | { headers: { token: string } }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Ends the current user's snooze mode immediately.
    * @see https://api.slack.com/methods/dnd.endSnooze
    */
-  dndEndSnooze: (options: { headers: { token: string } }) => Promise<{ dnd_enabled: boolean; next_dnd_end_ts: number; next_dnd_start_ts: number; ok: DefsOkTrue; snooze_enabled: boolean }>;
+  dndEndSnooze: (input?: {
+    /** Authentication token. Requires scope: `dnd:write` */
+    token?: string;
+  } | { headers: { token: string } }, options?: { headers: { token: string } }) => Promise<{ dnd_enabled: boolean; next_dnd_end_ts: number; next_dnd_start_ts: number; ok: DefsOkTrue; snooze_enabled: boolean }>;
 
   /**
    * Retrieves a user's current Do Not Disturb status.
@@ -1434,6 +1583,8 @@ export type SlackClient = {
     file?: string;
     /** The comment to delete. */
     id?: string;
+    /** Authentication token. Requires scope: `files:write:user` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
@@ -1443,6 +1594,8 @@ export type SlackClient = {
   filesDelete: (input: {
     /** ID of file to delete. */
     file?: string;
+    /** Authentication token. Requires scope: `files:write:user` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
@@ -1596,6 +1749,8 @@ export type SlackClient = {
   filesRevokePublicUrl: (input: {
     /** File to revoke */
     file?: string;
+    /** Authentication token. Requires scope: `files:write:user` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ file: ObjsFile; ok: DefsOkTrue }>;
 
   /**
@@ -1605,6 +1760,8 @@ export type SlackClient = {
   filesSharedPublicUrl: (input: {
     /** File to share */
     file?: string;
+    /** Authentication token. Requires scope: `files:write:user` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ file: ObjsFile; ok: DefsOkTrue }>;
 
   /**
@@ -1705,7 +1862,9 @@ export type SlackClient = {
     channel: string;
     /** Timestamp of the message to pin. */
     timestamp?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `pins:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Lists items pinned to a channel.
@@ -1727,7 +1886,9 @@ export type SlackClient = {
     channel: string;
     /** Timestamp of the message to un-pin. */
     timestamp?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `pins:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Adds a reaction to an item.
@@ -1740,7 +1901,9 @@ export type SlackClient = {
     name: string;
     /** Timestamp of the message to add reaction to. */
     timestamp: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `reactions:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Gets reactions for an item.
@@ -1795,7 +1958,9 @@ export type SlackClient = {
     name: string;
     /** Timestamp of the message to remove reaction from. */
     timestamp?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `reactions:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Creates a reminder.
@@ -1808,7 +1973,9 @@ export type SlackClient = {
     time: string;
     /** The user who will receive the reminder. If no user is specified, the reminder will go to user who created it. */
     user?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; reminder: ObjsReminder }>;
+    /** Authentication token. Requires scope: `reminders:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; reminder: ObjsReminder }>;
 
   /**
    * Marks a reminder as complete.
@@ -1817,6 +1984,8 @@ export type SlackClient = {
   remindersComplete: (input: {
     /** The ID of the reminder to be marked as complete */
     reminder?: string;
+    /** Authentication token. Requires scope: `reminders:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
@@ -1826,6 +1995,8 @@ export type SlackClient = {
   remindersDelete: (input: {
     /** The ID of the reminder */
     reminder?: string;
+    /** Authentication token. Requires scope: `reminders:write` */
+    token?: string;
   }, options?: { headers?: { token?: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
@@ -1894,7 +2065,9 @@ export type SlackClient = {
     file_comment?: string;
     /** Timestamp of the message to add star to. */
     timestamp?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `stars:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Lists stars for a user.
@@ -1924,7 +2097,9 @@ export type SlackClient = {
     file_comment?: string;
     /** Timestamp of the message to remove star from. */
     timestamp?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `stars:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Gets the access logs for the current team.
@@ -2006,7 +2181,9 @@ export type SlackClient = {
     include_count?: boolean;
     /** A name for the User Group. Must be unique among User Groups. */
     name: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; usergroup: ObjsSubteam }>;
+    /** Authentication token. Requires scope: `usergroups:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; usergroup: ObjsSubteam }>;
 
   /**
    * Disable an existing User Group
@@ -2017,7 +2194,9 @@ export type SlackClient = {
     include_count?: boolean;
     /** The encoded ID of the User Group to disable. */
     usergroup: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; usergroup: ObjsSubteam }>;
+    /** Authentication token. Requires scope: `usergroups:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; usergroup: ObjsSubteam }>;
 
   /**
    * Enable a User Group
@@ -2028,7 +2207,9 @@ export type SlackClient = {
     include_count?: boolean;
     /** The encoded ID of the User Group to enable. */
     usergroup: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; usergroup: ObjsSubteam }>;
+    /** Authentication token. Requires scope: `usergroups:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; usergroup: ObjsSubteam }>;
 
   /**
    * List all User Groups for a team
@@ -2062,7 +2243,9 @@ export type SlackClient = {
     name?: string;
     /** The encoded ID of the User Group to update. */
     usergroup: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; usergroup: ObjsSubteam }>;
+    /** Authentication token. Requires scope: `usergroups:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; usergroup: ObjsSubteam }>;
 
   /**
    * List all users in a User Group
@@ -2088,7 +2271,9 @@ export type SlackClient = {
     usergroup: string;
     /** A comma separated string of encoded user IDs that represent the entire list of users for the User Group. */
     users: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; usergroup: ObjsSubteam }>;
+    /** Authentication token. Requires scope: `usergroups:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; usergroup: ObjsSubteam }>;
 
   /**
    * List conversations the calling user may access.
@@ -2203,13 +2388,18 @@ export type SlackClient = {
     user?: string;
     /** Value to set a single key to. Usable only if `profile` is not passed. */
     value?: string;
-  }, options: { headers: { token: string } }) => Promise<{ email_pending?: string; ok: DefsOkTrue; profile: ObjsUserProfile; username: string }>;
+    /** Authentication token. Requires scope: `users.profile:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ email_pending?: string; ok: DefsOkTrue; profile: ObjsUserProfile; username: string }>;
 
   /**
    * Marked a user as active. Deprecated and non-functional.
    * @see https://api.slack.com/methods/users.setActive
    */
-  usersSetActive: (options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+  usersSetActive: (input?: {
+    /** Authentication token. Requires scope: `users:write` */
+    token?: string;
+  } | { headers: { token: string } }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Set the user profile photo
@@ -2235,7 +2425,9 @@ export type SlackClient = {
   usersSetPresence: (input: {
     /** Either `auto` or `away` */
     presence: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
+    /** Authentication token. Requires scope: `users:write` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue }>;
 
   /**
    * Open a view for a user.
@@ -2246,7 +2438,9 @@ export type SlackClient = {
     trigger_id: string;
     /** A [view payload](/reference/surfaces/views). This must be a JSON-encoded string. */
     view: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `none` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Publish a static view for a User.
@@ -2259,7 +2453,9 @@ export type SlackClient = {
     view: string;
     /** A string that represents view state to protect against possible race conditions. */
     hash?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `none` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Push a view onto the stack of a root view.
@@ -2270,7 +2466,9 @@ export type SlackClient = {
     trigger_id: string;
     /** A [view payload](/reference/surfaces/views). This must be a JSON-encoded string. */
     view: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `none` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Update an existing view.
@@ -2285,7 +2483,9 @@ export type SlackClient = {
     view?: string;
     /** A string that represents view state to protect against possible race conditions. */
     hash?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `none` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Indicate that an app's step in a workflow completed execution.
@@ -2296,7 +2496,9 @@ export type SlackClient = {
     workflow_step_execute_id: string;
     /** Key-value object of outputs from your step. Keys of this object reflect the configured `key` properties of your [`outputs`](/reference/workflows/workflow_step#output) array from your `workflow_step` object. */
     outputs?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `workflow.steps:execute` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Indicate that an app's step in a workflow failed to execute.
@@ -2307,7 +2509,9 @@ export type SlackClient = {
     workflow_step_execute_id: string;
     /** A JSON-based object with a `message` property that should contain a human readable error message. */
     error: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `workflow.steps:execute` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 
   /**
    * Update the configuration for a workflow extension step.
@@ -2324,7 +2528,9 @@ export type SlackClient = {
     step_name?: string;
     /** An optional field that can be used to override app image that is shown in the Workflow Builder. */
     step_image_url?: string;
-  }, options: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
+    /** Authentication token. Requires scope: `workflow.steps:execute` */
+    token?: string;
+  }, options?: { headers: { token: string } }) => Promise<{ ok: DefsOkTrue; [key: string]: unknown }>;
 };
 
 export * from "./schemas.js";

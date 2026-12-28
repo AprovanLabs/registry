@@ -2,16 +2,15 @@ import type { Account, AccountLink, AccountSession, ApplePayDomain, ApplicationF
 
 export type StripeClient = {
   /**
-   * Retrieve account
+   * <p>Retrieves the details of an account.</p>
    */
   getAccount: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Account>;
 
   /**
-   * Create an account link
+   * <p>Creates an AccountLink object that includes a single-use Stripe URL that the platform can redirect their user to in order to take them through the Connect Onboarding flow.</p>
    */
   postAccountLinks: (input: {
     /** The identifier of the account to create an account link for. */
@@ -31,7 +30,7 @@ export type StripeClient = {
   }) => Promise<AccountLink>;
 
   /**
-   * Create an Account Session
+   * <p>Creates a AccountSession object that includes a single-use token that the platform can use on their front-end to grant client-side API access.</p>
    */
   postAccountSessions: (input: {
     /** The identifier of the account to create an Account Session for. */
@@ -43,10 +42,9 @@ export type StripeClient = {
   }) => Promise<AccountSession>;
 
   /**
-   * List all connected accounts
+   * <p>Returns a list of accounts connected to your platform via <a href="/docs/connect">Connect</a>. If you’re not a platform, the list is empty.</p>
    */
   getAccounts: (input: {
-    body?: { [key: string]: unknown };
     /** Only return connected accounts that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -104,25 +102,16 @@ export type StripeClient = {
   }) => Promise<Account>;
 
   /**
-   * Delete an account
-   */
-  deleteAccountsAccount: (input: {
-    body?: { [key: string]: unknown };
-    account: string;
-  }) => Promise<DeletedAccount>;
-
-  /**
-   * Retrieve account
+   * <p>Retrieves the details of an account.</p>
    */
   getAccountsAccount: (input: {
-    body?: { [key: string]: unknown };
     account: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Account>;
 
   /**
-   * Update an account
+   * <p>Updates a <a href="/connect/accounts">connected account</a> by setting the values of the parameters passed. Any parameters not provided are left unchanged.</p>  <p>For accounts where <a href="/api/accounts/object#account_object-controller-requirement_collection">controller.requirement_collection</a> is <code>application</code>, which includes Custom accounts, you can update any information on the account.</p>  <p>For accounts where <a href="/api/accounts/object#account_object-controller-requirement_collection">controller.requirement_collection</a> is <code>stripe</code>, which includes Standard and Express accounts, you can update all information until you create an <a href="/api/account_links">Account Link</a> or <a href="/api/account_sessions">Account Session</a> to start Connect onboarding, after which some properties can no longer be updated.</p>  <p>To update your own account, use the <a href="https://dashboard.stripe.com/settings/account">Dashboard</a>. Refer to our <a href="/docs/connect/updating-accounts">Connect</a> documentation to learn more about updating accounts.</p>
    */
   postAccountsAccount: (input: {
     /** An [account token](https://api.stripe.com#create_account_token), used to securely provide details to the account. */
@@ -159,7 +148,15 @@ export type StripeClient = {
   }) => Promise<Account>;
 
   /**
-   * Create an external account
+   * <p>With <a href="/connect">Connect</a>, you can delete accounts you manage.</p>  <p>Test-mode accounts can be deleted at any time.</p>  <p>Live-mode accounts that have access to the standard dashboard and Stripe is responsible for negative account balances cannot be deleted, which includes Standard accounts. All other Live-mode accounts, can be deleted when all <a href="/api/balance/balance_object">balances</a> are zero.</p>  <p>If you want to delete your own account, use the <a href="https://dashboard.stripe.com/settings/account">account information tab in your account settings</a> instead.</p>
+   */
+  deleteAccountsAccount: (input: {
+    body?: { [key: string]: unknown };
+    account: string;
+  }) => Promise<DeletedAccount>;
+
+  /**
+   * <p>Create an external account for a given account.</p>
    */
   postAccountsAccountBankAccounts: (input: {
     /** Either a token, like the ones returned by [Stripe.js](https://stripe.com/docs/js), or a dictionary containing a user's bank account details. */
@@ -176,20 +173,9 @@ export type StripeClient = {
   }) => Promise<ExternalAccount>;
 
   /**
-   * Delete an external account
-   */
-  deleteAccountsAccountBankAccountsId: (input: {
-    body?: { [key: string]: unknown };
-    account: string;
-    /** Unique identifier for the external account to be deleted. */
-    id: string;
-  }) => Promise<DeletedExternalAccount>;
-
-  /**
-   * Retrieve an external account
+   * <p>Retrieve a specified external account for a given account.</p>
    */
   getAccountsAccountBankAccountsId: (input: {
-    body?: { [key: string]: unknown };
     account: string;
     /** Unique identifier for the external account to be retrieved. */
     id: string;
@@ -238,20 +224,28 @@ export type StripeClient = {
   }) => Promise<ExternalAccount>;
 
   /**
-   * List all account capabilities
+   * <p>Delete a specified external account for a given account.</p>
+   */
+  deleteAccountsAccountBankAccountsId: (input: {
+    body?: { [key: string]: unknown };
+    account: string;
+    /** Unique identifier for the external account to be deleted. */
+    id: string;
+  }) => Promise<DeletedExternalAccount>;
+
+  /**
+   * <p>Returns a list of capabilities associated with the account. The capabilities are returned sorted by creation date, with the most recent capability appearing first.</p>
    */
   getAccountsAccountCapabilities: (input: {
-    body?: { [key: string]: unknown };
     account: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<{ data: (Capability)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve an Account Capability
+   * <p>Retrieves information about the specified Account Capability.</p>
    */
   getAccountsAccountCapabilitiesCapability: (input: {
-    body?: { [key: string]: unknown };
     account: string;
     capability: string;
     /** Specifies which fields in the response should be expanded. */
@@ -259,7 +253,7 @@ export type StripeClient = {
   }) => Promise<Capability>;
 
   /**
-   * Update an Account Capability
+   * <p>Updates an existing Account Capability. Request or remove a capability by updating its <code>requested</code> parameter.</p>
    */
   postAccountsAccountCapabilitiesCapability: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -271,10 +265,9 @@ export type StripeClient = {
   }) => Promise<Capability>;
 
   /**
-   * List all external accounts
+   * <p>List external accounts for an account.</p>
    */
   getAccountsAccountExternalAccounts: (input: {
-    body?: { [key: string]: unknown };
     account: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -289,7 +282,7 @@ export type StripeClient = {
   }) => Promise<{ data: (BankAccount | Card)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create an external account
+   * <p>Create an external account for a given account.</p>
    */
   postAccountsAccountExternalAccounts: (input: {
     /** Either a token, like the ones returned by [Stripe.js](https://stripe.com/docs/js), or a dictionary containing a user's bank account details. */
@@ -306,20 +299,9 @@ export type StripeClient = {
   }) => Promise<ExternalAccount>;
 
   /**
-   * Delete an external account
-   */
-  deleteAccountsAccountExternalAccountsId: (input: {
-    body?: { [key: string]: unknown };
-    account: string;
-    /** Unique identifier for the external account to be deleted. */
-    id: string;
-  }) => Promise<DeletedExternalAccount>;
-
-  /**
-   * Retrieve an external account
+   * <p>Retrieve a specified external account for a given account.</p>
    */
   getAccountsAccountExternalAccountsId: (input: {
-    body?: { [key: string]: unknown };
     account: string;
     /** Unique identifier for the external account to be retrieved. */
     id: string;
@@ -368,7 +350,17 @@ export type StripeClient = {
   }) => Promise<ExternalAccount>;
 
   /**
-   * Create a login link
+   * <p>Delete a specified external account for a given account.</p>
+   */
+  deleteAccountsAccountExternalAccountsId: (input: {
+    body?: { [key: string]: unknown };
+    account: string;
+    /** Unique identifier for the external account to be deleted. */
+    id: string;
+  }) => Promise<DeletedExternalAccount>;
+
+  /**
+   * <p>Creates a login link for a connected account to access the Express Dashboard.</p>  <p><strong>You can only create login links for accounts that use the <a href="/connect/express-dashboard">Express Dashboard</a> and are connected to your platform</strong>.</p>
    */
   postAccountsAccountLoginLinks: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -377,10 +369,9 @@ export type StripeClient = {
   }) => Promise<LoginLink>;
 
   /**
-   * List all persons
+   * <p>Returns a list of people associated with the account’s legal entity. The people are returned sorted by creation date, with the most recent people appearing first.</p>
    */
   getAccountsAccountPeople: (input: {
-    body?: { [key: string]: unknown };
     account: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -395,7 +386,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Person)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a person
+   * <p>Creates a new person.</p>
    */
   postAccountsAccountPeople: (input: {
     /** Details on the legal guardian's or authorizer's acceptance of the required Stripe agreements. */
@@ -460,19 +451,9 @@ export type StripeClient = {
   }) => Promise<Person>;
 
   /**
-   * Delete a person
-   */
-  deleteAccountsAccountPeoplePerson: (input: {
-    body?: { [key: string]: unknown };
-    account: string;
-    person: string;
-  }) => Promise<DeletedPerson>;
-
-  /**
-   * Retrieve a person
+   * <p>Retrieves an existing person.</p>
    */
   getAccountsAccountPeoplePerson: (input: {
-    body?: { [key: string]: unknown };
     account: string;
     person: string;
     /** Specifies which fields in the response should be expanded. */
@@ -480,7 +461,7 @@ export type StripeClient = {
   }) => Promise<Person>;
 
   /**
-   * Update a person
+   * <p>Updates an existing person.</p>
    */
   postAccountsAccountPeoplePerson: (input: {
     /** Details on the legal guardian's or authorizer's acceptance of the required Stripe agreements. */
@@ -546,10 +527,18 @@ export type StripeClient = {
   }) => Promise<Person>;
 
   /**
-   * List all persons
+   * <p>Deletes an existing person’s relationship to the account’s legal entity. Any person with a relationship for an account can be deleted through the API, except if the person is the <code>account_opener</code>. If your integration is using the <code>executive</code> parameter, you cannot delete the only verified <code>executive</code> on file.</p>
+   */
+  deleteAccountsAccountPeoplePerson: (input: {
+    body?: { [key: string]: unknown };
+    account: string;
+    person: string;
+  }) => Promise<DeletedPerson>;
+
+  /**
+   * <p>Returns a list of people associated with the account’s legal entity. The people are returned sorted by creation date, with the most recent people appearing first.</p>
    */
   getAccountsAccountPersons: (input: {
-    body?: { [key: string]: unknown };
     account: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -564,7 +553,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Person)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a person
+   * <p>Creates a new person.</p>
    */
   postAccountsAccountPersons: (input: {
     /** Details on the legal guardian's or authorizer's acceptance of the required Stripe agreements. */
@@ -629,19 +618,9 @@ export type StripeClient = {
   }) => Promise<Person>;
 
   /**
-   * Delete a person
-   */
-  deleteAccountsAccountPersonsPerson: (input: {
-    body?: { [key: string]: unknown };
-    account: string;
-    person: string;
-  }) => Promise<DeletedPerson>;
-
-  /**
-   * Retrieve a person
+   * <p>Retrieves an existing person.</p>
    */
   getAccountsAccountPersonsPerson: (input: {
-    body?: { [key: string]: unknown };
     account: string;
     person: string;
     /** Specifies which fields in the response should be expanded. */
@@ -649,7 +628,7 @@ export type StripeClient = {
   }) => Promise<Person>;
 
   /**
-   * Update a person
+   * <p>Updates an existing person.</p>
    */
   postAccountsAccountPersonsPerson: (input: {
     /** Details on the legal guardian's or authorizer's acceptance of the required Stripe agreements. */
@@ -715,7 +694,16 @@ export type StripeClient = {
   }) => Promise<Person>;
 
   /**
-   * Reject an account
+   * <p>Deletes an existing person’s relationship to the account’s legal entity. Any person with a relationship for an account can be deleted through the API, except if the person is the <code>account_opener</code>. If your integration is using the <code>executive</code> parameter, you cannot delete the only verified <code>executive</code> on file.</p>
+   */
+  deleteAccountsAccountPersonsPerson: (input: {
+    body?: { [key: string]: unknown };
+    account: string;
+    person: string;
+  }) => Promise<DeletedPerson>;
+
+  /**
+   * <p>With <a href="/connect">Connect</a>, you can reject accounts that you have flagged as suspicious.</p>  <p>Only accounts where your platform is liable for negative account balances, which includes Custom and Express accounts, can be rejected. Test-mode accounts can be rejected at any time. Live-mode accounts can only be rejected after all balances are zero.</p>
    */
   postAccountsAccountReject: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -729,7 +717,6 @@ export type StripeClient = {
    * <p>List apple pay domains.</p>
    */
   getApplePayDomains: (input: {
-    body?: { [key: string]: unknown };
     domain_name?: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -751,6 +738,15 @@ export type StripeClient = {
   }) => Promise<ApplePayDomain>;
 
   /**
+   * <p>Retrieve an apple pay domain.</p>
+   */
+  getApplePayDomainsDomain: (input: {
+    domain: string;
+    /** Specifies which fields in the response should be expanded. */
+    expand?: (string)[];
+  }) => Promise<ApplePayDomain>;
+
+  /**
    * <p>Delete an apple pay domain.</p>
    */
   deleteApplePayDomainsDomain: (input: {
@@ -759,20 +755,9 @@ export type StripeClient = {
   }) => Promise<DeletedApplePayDomain>;
 
   /**
-   * <p>Retrieve an apple pay domain.</p>
-   */
-  getApplePayDomainsDomain: (input: {
-    body?: { [key: string]: unknown };
-    domain: string;
-    /** Specifies which fields in the response should be expanded. */
-    expand?: (string)[];
-  }) => Promise<ApplePayDomain>;
-
-  /**
-   * List all application fees
+   * <p>Returns a list of application fees you’ve previously collected. The application fees are returned in sorted order, with the most recent fees appearing first.</p>
    */
   getApplicationFees: (input: {
-    body?: { [key: string]: unknown };
     /** Only return application fees for the charge specified by this charge ID. */
     charge?: string;
     /** Only return applications fees that were created during the given date interval. */
@@ -788,10 +773,9 @@ export type StripeClient = {
   }) => Promise<{ data: (ApplicationFee)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve an application fee refund
+   * <p>By default, you can see the 10 most recent refunds stored directly on the application fee object, but you can also retrieve details about a specific refund stored on the application fee.</p>
    */
   getApplicationFeesFeeRefundsId: (input: {
-    body?: { [key: string]: unknown };
     fee: string;
     id: string;
     /** Specifies which fields in the response should be expanded. */
@@ -799,7 +783,7 @@ export type StripeClient = {
   }) => Promise<FeeRefund>;
 
   /**
-   * Update an application fee refund
+   * <p>Updates the specified application fee refund by setting the values of the parameters passed. Any parameters not provided will be left unchanged.</p>  <p>This request only accepts metadata as an argument.</p>
    */
   postApplicationFeesFeeRefundsId: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -811,10 +795,9 @@ export type StripeClient = {
   }) => Promise<FeeRefund>;
 
   /**
-   * Retrieve an application fee
+   * <p>Retrieves the details of an application fee that your account has collected. The same information is returned when refunding the application fee.</p>
    */
   getApplicationFeesId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
@@ -829,10 +812,9 @@ export type StripeClient = {
   }) => Promise<ApplicationFee>;
 
   /**
-   * List all application fee refunds
+   * <p>You can see a list of the refunds belonging to a specific application fee. Note that the 10 most recent refunds are always available by default on the application fee object. If you need more than those 10, you can use this API method and the <code>limit</code> and <code>starting_after</code> parameters to page through additional refunds.</p>
    */
   getApplicationFeesIdRefunds: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -845,7 +827,7 @@ export type StripeClient = {
   }) => Promise<{ data: (FeeRefund)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create an application fee refund
+   * <p>Refunds an application fee that has previously been collected but not yet refunded. Funds will be refunded to the Stripe account from which the fee was originally collected.</p>  <p>You can optionally refund only part of an application fee. You can do so multiple times, until the entire fee has been refunded.</p>  <p>Once entirely refunded, an application fee can’t be refunded again. This method will raise an error when called on an already-refunded application fee, or when trying to refund more money than is left on an application fee.</p>
    */
   postApplicationFeesIdRefunds: (input: {
     /** A positive integer, in _cents (or local equivalent)_, representing how much of this fee to refund. Can refund only up to the remaining unrefunded amount of the fee. */
@@ -858,10 +840,9 @@ export type StripeClient = {
   }) => Promise<FeeRefund>;
 
   /**
-   * List secrets
+   * <p>List all secrets stored on the given scope.</p>
    */
   getAppsSecrets: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -875,7 +856,7 @@ export type StripeClient = {
   }) => Promise<{ data: (AppsSecret)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Set a Secret
+   * <p>Create or replace a secret in the secret store.</p>
    */
   postAppsSecrets: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -891,7 +872,7 @@ export type StripeClient = {
   }) => Promise<AppsSecret>;
 
   /**
-   * Delete a Secret
+   * <p>Deletes a secret from the secret store by name and scope.</p>
    */
   postAppsSecretsDelete: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -903,10 +884,9 @@ export type StripeClient = {
   }) => Promise<AppsSecret>;
 
   /**
-   * Find a Secret
+   * <p>Finds a secret in the secret store by name and scope.</p>
    */
   getAppsSecretsFind: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
     /** A name for the secret that's unique within the scope. */
@@ -916,19 +896,17 @@ export type StripeClient = {
   }) => Promise<AppsSecret>;
 
   /**
-   * Retrieve balance
+   * <p>Retrieves the current account balance, based on the authentication that was used to make the request.  For a sample request, see <a href="/docs/connect/account-balances#accounting-for-negative-balances">Accounting for negative balances</a>.</p>
    */
   getBalance: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Balance>;
 
   /**
-   * List all balance transactions
+   * <p>Returns a list of transactions that have contributed to the Stripe account balance (e.g., charges, transfers, and so forth). The transactions are returned in sorted order, with the most recent transactions appearing first.</p>  <p>Note that this endpoint was previously called “Balance history” and used the path <code>/v1/balance/history</code>.</p>
    */
   getBalanceHistory: (input: {
-    body?: { [key: string]: unknown };
     /** Only return transactions that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** Only return transactions in a certain currency. Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). */
@@ -950,26 +928,24 @@ export type StripeClient = {
   }) => Promise<{ data: (BalanceTransaction)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a balance transaction
+   * <p>Retrieves the balance transaction with the given ID.</p>  <p>Note that this endpoint previously used the path <code>/v1/balance/history/:id</code>.</p>
    */
   getBalanceHistoryId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<BalanceTransaction>;
 
   /**
-   * Retrieve balance settings
+   * <p>Retrieves balance settings for a given connected account.  Related guide: <a href="/connect/authentication">Making API calls for connected accounts</a></p>
    */
   getBalanceSettings: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<BalanceSettings>;
 
   /**
-   * Update balance settings
+   * <p>Updates balance settings for a given connected account.  Related guide: <a href="/connect/authentication">Making API calls for connected accounts</a></p>
    */
   postBalanceSettings: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -979,10 +955,9 @@ export type StripeClient = {
   }) => Promise<BalanceSettings>;
 
   /**
-   * List all balance transactions
+   * <p>Returns a list of transactions that have contributed to the Stripe account balance (e.g., charges, transfers, and so forth). The transactions are returned in sorted order, with the most recent transactions appearing first.</p>  <p>Note that this endpoint was previously called “Balance history” and used the path <code>/v1/balance/history</code>.</p>
    */
   getBalanceTransactions: (input: {
-    body?: { [key: string]: unknown };
     /** Only return transactions that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** Only return transactions in a certain currency. Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). */
@@ -1004,20 +979,18 @@ export type StripeClient = {
   }) => Promise<{ data: (BalanceTransaction)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a balance transaction
+   * <p>Retrieves the balance transaction with the given ID.</p>  <p>Note that this endpoint previously used the path <code>/v1/balance/history/:id</code>.</p>
    */
   getBalanceTransactionsId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<BalanceTransaction>;
 
   /**
-   * List billing alerts
+   * <p>Lists billing active and inactive alerts</p>
    */
   getBillingAlerts: (input: {
-    body?: { [key: string]: unknown };
     /** Filter results to only include this type of alert. */
     alert_type?: "usage_threshold";
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -1033,7 +1006,7 @@ export type StripeClient = {
   }) => Promise<{ data: (BillingAlert)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a billing alert
+   * <p>Creates a billing alert</p>
    */
   postBillingAlerts: (input: {
     /** The type of alert to create. */
@@ -1047,17 +1020,16 @@ export type StripeClient = {
   }) => Promise<BillingAlert>;
 
   /**
-   * Retrieve a billing alert
+   * <p>Retrieves a billing alert given an ID</p>
    */
   getBillingAlertsId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<BillingAlert>;
 
   /**
-   * Activate a billing alert
+   * <p>Reactivates this alert, allowing it to trigger again.</p>
    */
   postBillingAlertsIdActivate: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -1066,7 +1038,7 @@ export type StripeClient = {
   }) => Promise<BillingAlert>;
 
   /**
-   * Archive a billing alert
+   * <p>Archives this alert, removing it from the list view and APIs. This is non-reversible.</p>
    */
   postBillingAlertsIdArchive: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -1075,7 +1047,7 @@ export type StripeClient = {
   }) => Promise<BillingAlert>;
 
   /**
-   * Deactivate a billing alert
+   * <p>Deactivates this alert, preventing it from triggering.</p>
    */
   postBillingAlertsIdDeactivate: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -1084,10 +1056,9 @@ export type StripeClient = {
   }) => Promise<BillingAlert>;
 
   /**
-   * Retrieve the credit balance summary for a customer
+   * <p>Retrieves the credit balance summary for a customer.</p>
    */
   getBillingCreditBalanceSummary: (input: {
-    body?: { [key: string]: unknown };
     /** The customer whose credit balance summary you're retrieving. */
     customer?: string;
     /** The account representing the customer whose credit balance summary you're retrieving. */
@@ -1099,10 +1070,9 @@ export type StripeClient = {
   }) => Promise<BillingCreditBalanceSummary>;
 
   /**
-   * List credit balance transactions
+   * <p>Retrieve a list of credit balance transactions.</p>
    */
   getBillingCreditBalanceTransactions: (input: {
-    body?: { [key: string]: unknown };
     /** The credit grant for which to fetch credit balance transactions. */
     credit_grant?: string;
     /** The customer whose credit balance transactions you're retrieving. */
@@ -1120,10 +1090,9 @@ export type StripeClient = {
   }) => Promise<{ data: (BillingCreditBalanceTransaction)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a credit balance transaction
+   * <p>Retrieves a credit balance transaction.</p>
    */
   getBillingCreditBalanceTransactionsId: (input: {
-    body?: { [key: string]: unknown };
     /** Unique identifier for the object. */
     id: string;
     /** Specifies which fields in the response should be expanded. */
@@ -1131,10 +1100,9 @@ export type StripeClient = {
   }) => Promise<BillingCreditBalanceTransaction>;
 
   /**
-   * List credit grants
+   * <p>Retrieve a list of credit grants.</p>
    */
   getBillingCreditGrants: (input: {
-    body?: { [key: string]: unknown };
     /** Only return credit grants for this customer. */
     customer?: string;
     /** Only return credit grants for this account representing the customer. */
@@ -1150,7 +1118,7 @@ export type StripeClient = {
   }) => Promise<{ data: (BillingCreditGrant)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a credit grant
+   * <p>Creates a credit grant.</p>
    */
   postBillingCreditGrants: (input: {
     /** Amount of this credit grant. */
@@ -1178,10 +1146,9 @@ export type StripeClient = {
   }) => Promise<BillingCreditGrant>;
 
   /**
-   * Retrieve a credit grant
+   * <p>Retrieves a credit grant.</p>
    */
   getBillingCreditGrantsId: (input: {
-    body?: { [key: string]: unknown };
     /** Unique identifier for the object. */
     id: string;
     /** Specifies which fields in the response should be expanded. */
@@ -1189,7 +1156,7 @@ export type StripeClient = {
   }) => Promise<BillingCreditGrant>;
 
   /**
-   * Update a credit grant
+   * <p>Updates a credit grant.</p>
    */
   postBillingCreditGrantsId: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -1203,7 +1170,7 @@ export type StripeClient = {
   }) => Promise<BillingCreditGrant>;
 
   /**
-   * Expire a credit grant
+   * <p>Expires a credit grant.</p>
    */
   postBillingCreditGrantsIdExpire: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -1213,7 +1180,7 @@ export type StripeClient = {
   }) => Promise<BillingCreditGrant>;
 
   /**
-   * Void a credit grant
+   * <p>Voids a credit grant.</p>
    */
   postBillingCreditGrantsIdVoid: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -1223,7 +1190,7 @@ export type StripeClient = {
   }) => Promise<BillingCreditGrant>;
 
   /**
-   * Create a billing meter event adjustment
+   * <p>Creates a billing meter event adjustment.</p>
    */
   postBillingMeterEventAdjustments: (input: {
     /** Specifies which event to cancel. */
@@ -1237,7 +1204,7 @@ export type StripeClient = {
   }) => Promise<BillingMeterEventAdjustment>;
 
   /**
-   * Create a billing meter event
+   * <p>Creates a billing meter event.</p>
    */
   postBillingMeterEvents: (input: {
     /** The name of the meter event. Corresponds with the `event_name` field on a meter. */
@@ -1253,10 +1220,9 @@ export type StripeClient = {
   }) => Promise<BillingMeterEvent>;
 
   /**
-   * List billing meters
+   * <p>Retrieve a list of billing meters.</p>
    */
   getBillingMeters: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -1270,7 +1236,7 @@ export type StripeClient = {
   }) => Promise<{ data: (BillingMeter)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a billing meter
+   * <p>Creates a billing meter.</p>
    */
   postBillingMeters: (input: {
     /** Fields that specify how to map a meter event to a customer. */
@@ -1290,17 +1256,16 @@ export type StripeClient = {
   }) => Promise<BillingMeter>;
 
   /**
-   * Retrieve a billing meter
+   * <p>Retrieves a billing meter given an ID.</p>
    */
   getBillingMetersId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<BillingMeter>;
 
   /**
-   * Update a billing meter
+   * <p>Updates a billing meter.</p>
    */
   postBillingMetersId: (input: {
     /** The meter’s name. Not visible to the customer. */
@@ -1311,7 +1276,7 @@ export type StripeClient = {
   }) => Promise<BillingMeter>;
 
   /**
-   * Deactivate a billing meter
+   * <p>When a meter is deactivated, no more meter events will be accepted for this meter. You can’t attach a deactivated meter to a price.</p>
    */
   postBillingMetersIdDeactivate: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -1320,10 +1285,9 @@ export type StripeClient = {
   }) => Promise<BillingMeter>;
 
   /**
-   * List billing meter event summaries
+   * <p>Retrieve a list of billing meter event summaries.</p>
    */
   getBillingMetersIdEventSummaries: (input: {
-    body?: { [key: string]: unknown };
     /** Unique identifier for the object. */
     id: string;
     /** The customer for which to fetch event summaries. */
@@ -1345,7 +1309,7 @@ export type StripeClient = {
   }) => Promise<{ data: (BillingMeterEventSummary)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Reactivate a billing meter
+   * <p>When a meter is reactivated, events for this meter can be accepted and you can attach the meter to a price.</p>
    */
   postBillingMetersIdReactivate: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -1354,10 +1318,9 @@ export type StripeClient = {
   }) => Promise<BillingMeter>;
 
   /**
-   * List portal configurations
+   * <p>Returns a list of configurations that describe the functionality of the customer portal.</p>
    */
   getBillingPortalConfigurations: (input: {
-    body?: { [key: string]: unknown };
     /** Only return configurations that are active or inactive (e.g., pass `true` to only list active configurations). */
     active?: boolean;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -1373,7 +1336,7 @@ export type StripeClient = {
   }) => Promise<{ data: (BillingPortalConfiguration)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a portal configuration
+   * <p>Creates a configuration that describes the functionality and behavior of a PortalSession</p>
    */
   postBillingPortalConfigurations: (input: {
     /** The business information shown to customers in the portal. */
@@ -1393,17 +1356,16 @@ export type StripeClient = {
   }) => Promise<BillingPortalConfiguration>;
 
   /**
-   * Retrieve a portal configuration
+   * <p>Retrieves a configuration that describes the functionality of the customer portal.</p>
    */
   getBillingPortalConfigurationsConfiguration: (input: {
-    body?: { [key: string]: unknown };
     configuration: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<BillingPortalConfiguration>;
 
   /**
-   * Update a portal configuration
+   * <p>Updates a configuration that describes the functionality of the customer portal.</p>
    */
   postBillingPortalConfigurationsConfiguration: (input: {
     /** Whether the configuration is active and can be used to create portal sessions. */
@@ -1426,7 +1388,7 @@ export type StripeClient = {
   }) => Promise<BillingPortalConfiguration>;
 
   /**
-   * Create a portal session
+   * <p>Creates a session of the customer portal.</p>
    */
   postBillingPortalSessions: (input: {
     /** The ID of an existing [configuration](https://docs.stripe.com/api/customer_portal/configurations) to use for this session, describing its functionality and features. If not specified, the session uses the default configuration. */
@@ -1448,10 +1410,9 @@ export type StripeClient = {
   }) => Promise<BillingPortalSession>;
 
   /**
-   * List all charges
+   * <p>Returns a list of charges you’ve previously created. The charges are returned in sorted order, with the most recent charges appearing first.</p>
    */
   getCharges: (input: {
-    body?: { [key: string]: unknown };
     /** Only return charges that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** Only return charges for the customer specified by this customer ID. */
@@ -1515,10 +1476,9 @@ export type StripeClient = {
   }) => Promise<Charge>;
 
   /**
-   * Search charges
+   * <p>Search for charges you’ve previously created using Stripe’s <a href="/docs/search#search-query-language">Search Query Language</a>. Don’t use search in read-after-write flows where strict consistency is necessary. Under normal operating conditions, data is searchable in less than a minute. Occasionally, propagation of new or updated data can be up to an hour behind during outages. Search functionality is not available to merchants in India.</p>
    */
   getChargesSearch: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
     /** A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. */
@@ -1530,17 +1490,16 @@ export type StripeClient = {
   }) => Promise<{ data: (Charge)[]; has_more: boolean; next_page?: string | null; object: "search_result"; total_count?: number; url: string }>;
 
   /**
-   * Retrieve a charge
+   * <p>Retrieves the details of a charge that has previously been created. Supply the unique charge ID that was returned from your previous request, and Stripe will return the corresponding charge information. The same information is returned when creating or refunding the charge.</p>
    */
   getChargesCharge: (input: {
-    body?: { [key: string]: unknown };
     charge: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Charge>;
 
   /**
-   * Update a charge
+   * <p>Updates the specified charge by setting the values of the parameters passed. Any parameters not provided will be left unchanged.</p>
    */
   postChargesCharge: (input: {
     /** The ID of an existing customer that will be associated with this request. This field may only be updated if there is no existing associated customer with this charge. */
@@ -1563,7 +1522,7 @@ export type StripeClient = {
   }) => Promise<Charge>;
 
   /**
-   * Capture a payment
+   * <p>Capture the payment of an existing, uncaptured charge that was created with the <code>capture</code> option set to false.</p>  <p>Uncaptured payments expire a set number of days after they are created (<a href="/docs/charges/placing-a-hold">7 by default</a>), after which they are marked as refunded and capture attempts will fail.</p>  <p>Don’t use this method to capture a PaymentIntent-initiated charge. Use <a href="/docs/api/payment_intents/capture">Capture a PaymentIntent</a>.</p>
    */
   postChargesChargeCapture: (input: {
     /** The amount to capture, which must be less than or equal to the original amount. */
@@ -1591,7 +1550,6 @@ export type StripeClient = {
    * <p>Retrieve a dispute for a specified charge.</p>
    */
   getChargesChargeDispute: (input: {
-    body?: { [key: string]: unknown };
     charge: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
@@ -1616,7 +1574,7 @@ export type StripeClient = {
   }) => Promise<Dispute>;
 
   /**
-   * Create a refund
+   * <p>When you create a new refund, you must specify either a Charge or a PaymentIntent object.</p>  <p>This action refunds a previously created charge that’s not refunded yet. Funds are refunded to the credit or debit card that’s originally charged.</p>  <p>You can optionally refund only part of a charge. You can repeat this until the entire charge is refunded.</p>  <p>After you entirely refund a charge, you can’t refund it again. This method raises an error when it’s called on an already-refunded charge, or when you attempt to refund more money than is left on a charge.</p>
    */
   postChargesChargeRefund: (input: {
     /** A positive integer in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal) representing how much of this charge to refund. Can refund only up to the remaining, unrefunded amount of the charge. */
@@ -1640,10 +1598,9 @@ export type StripeClient = {
   }) => Promise<Charge>;
 
   /**
-   * List all refunds
+   * <p>You can see a list of the refunds belonging to a specific charge. Note that the 10 most recent refunds are always available by default on the charge object. If you need more than those 10, you can use this API method and the <code>limit</code> and <code>starting_after</code> parameters to page through additional refunds.</p>
    */
   getChargesChargeRefunds: (input: {
-    body?: { [key: string]: unknown };
     charge: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -1656,7 +1613,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Refund)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create customer balance refund
+   * <p>When you create a new refund, you must specify a Charge or a PaymentIntent object on which to create it.</p>  <p>Creating a new refund will refund a charge that has previously been created but not yet refunded. Funds will be refunded to the credit or debit card that was originally charged.</p>  <p>You can optionally refund only part of a charge. You can do so multiple times, until the entire charge has been refunded.</p>  <p>Once entirely refunded, a charge can’t be refunded again. This method will raise an error when called on an already-refunded charge, or when trying to refund more money than is left on a charge.</p>
    */
   postChargesChargeRefunds: (input: {
     amount?: number;
@@ -1688,7 +1645,6 @@ export type StripeClient = {
    * <p>Retrieves the details of an existing refund.</p>
    */
   getChargesChargeRefundsRefund: (input: {
-    body?: { [key: string]: unknown };
     charge: string;
     refund: string;
     /** Specifies which fields in the response should be expanded. */
@@ -1707,10 +1663,9 @@ export type StripeClient = {
   }) => Promise<Refund>;
 
   /**
-   * List all Checkout Sessions
+   * <p>Returns a list of Checkout Sessions.</p>
    */
   getCheckoutSessions: (input: {
-    body?: { [key: string]: unknown };
     /** Only return Checkout Sessions that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** Only return the Checkout Sessions for the Customer specified. */
@@ -1738,7 +1693,7 @@ export type StripeClient = {
   }) => Promise<{ data: (CheckoutSession)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a Checkout Session
+   * <p>Creates a Checkout Session object.</p>
    */
   postCheckoutSessions: (input: {
     /** Settings for price localization with [Adaptive Pricing](https://docs.stripe.com/payments/checkout/adaptive-pricing). */
@@ -1846,17 +1801,16 @@ export type StripeClient = {
   }) => Promise<CheckoutSession>;
 
   /**
-   * Retrieve a Checkout Session
+   * <p>Retrieves a Checkout Session object.</p>
    */
   getCheckoutSessionsSession: (input: {
-    body?: { [key: string]: unknown };
     session: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<CheckoutSession>;
 
   /**
-   * Update a Checkout Session
+   * <p>Updates a Checkout Session object.</p>  <p>Related guide: <a href="/payments/advanced/dynamic-updates">Dynamically update a Checkout Session</a></p>
    */
   postCheckoutSessionsSession: (input: {
     /** Information about the customer collected within the Checkout Session. Can only be set when updating `embedded` or `custom` sessions. */
@@ -1873,7 +1827,7 @@ export type StripeClient = {
   }) => Promise<CheckoutSession>;
 
   /**
-   * Expire a Checkout Session
+   * <p>A Checkout Session can be expired when it is in one of these statuses: <code>open</code> </p>  <p>After it expires, a customer can’t complete a Checkout Session and customers loading the Checkout Session see a message saying the Checkout Session is expired.</p>
    */
   postCheckoutSessionsSessionExpire: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -1882,10 +1836,9 @@ export type StripeClient = {
   }) => Promise<CheckoutSession>;
 
   /**
-   * Retrieve a Checkout Session's line items
+   * <p>When retrieving a Checkout Session, there is an includable <strong>line_items</strong> property containing the first handful of those items. There is also a URL where you can retrieve the full (paginated) list of line items.</p>
    */
   getCheckoutSessionsSessionLineItems: (input: {
-    body?: { [key: string]: unknown };
     session: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -1898,10 +1851,9 @@ export type StripeClient = {
   }) => Promise<{ data: (Item)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * List orders
+   * <p>Lists all Climate order objects. The orders are returned sorted by creation date, with the most recently created orders appearing first.</p>
    */
   getClimateOrders: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -1913,7 +1865,7 @@ export type StripeClient = {
   }) => Promise<{ data: (ClimateOrder)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create an order
+   * <p>Creates a Climate order object for a given Climate product. The order will be processed immediately after creation and payment will be deducted your Stripe balance.</p>
    */
   postClimateOrders: (input: {
     /** Requested amount of carbon removal units. Either this or `metric_tons` must be specified. */
@@ -1933,10 +1885,9 @@ export type StripeClient = {
   }) => Promise<ClimateOrder>;
 
   /**
-   * Retrieve an order
+   * <p>Retrieves the details of a Climate order object with the given ID.</p>
    */
   getClimateOrdersOrder: (input: {
-    body?: { [key: string]: unknown };
     /** Unique identifier of the order. */
     order: string;
     /** Specifies which fields in the response should be expanded. */
@@ -1944,7 +1895,7 @@ export type StripeClient = {
   }) => Promise<ClimateOrder>;
 
   /**
-   * Update an order
+   * <p>Updates the specified order by setting the values of the parameters passed.</p>
    */
   postClimateOrdersOrder: (input: {
     /** Publicly sharable reference for the end beneficiary of carbon removal. Assumed to be the Stripe account if not set. */
@@ -1958,7 +1909,7 @@ export type StripeClient = {
   }) => Promise<ClimateOrder>;
 
   /**
-   * Cancel an order
+   * <p>Cancels a Climate order. You can cancel an order within 24 hours of creation. Stripe refunds the reservation <code>amount_subtotal</code>, but not the <code>amount_fees</code> for user-triggered cancellations. Frontier might cancel reservations if suppliers fail to deliver. If Frontier cancels the reservation, Stripe provides 90 days advance notice and refunds the <code>amount_total</code>.</p>
    */
   postClimateOrdersOrderCancel: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -1968,10 +1919,9 @@ export type StripeClient = {
   }) => Promise<ClimateOrder>;
 
   /**
-   * List products
+   * <p>Lists all available Climate product objects.</p>
    */
   getClimateProducts: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -1983,20 +1933,18 @@ export type StripeClient = {
   }) => Promise<{ data: (ClimateProduct)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a product
+   * <p>Retrieves the details of a Climate product with the given ID.</p>
    */
   getClimateProductsProduct: (input: {
-    body?: { [key: string]: unknown };
     product: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<ClimateProduct>;
 
   /**
-   * List suppliers
+   * <p>Lists all available Climate supplier objects.</p>
    */
   getClimateSuppliers: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -2008,30 +1956,27 @@ export type StripeClient = {
   }) => Promise<{ data: (ClimateSupplier)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a supplier
+   * <p>Retrieves a Climate supplier object.</p>
    */
   getClimateSuppliersSupplier: (input: {
-    body?: { [key: string]: unknown };
     supplier: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<ClimateSupplier>;
 
   /**
-   * Retrieve a ConfirmationToken
+   * <p>Retrieves an existing ConfirmationToken object</p>
    */
   getConfirmationTokensConfirmationToken: (input: {
-    body?: { [key: string]: unknown };
     confirmation_token: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<ConfirmationToken>;
 
   /**
-   * List Country Specs
+   * <p>Lists all Country Spec objects available in the API.</p>
    */
   getCountrySpecs: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -2043,20 +1988,18 @@ export type StripeClient = {
   }) => Promise<{ data: (CountrySpec)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a Country Spec
+   * <p>Returns a Country Spec for a given Country code.</p>
    */
   getCountrySpecsCountry: (input: {
-    body?: { [key: string]: unknown };
     country: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<CountrySpec>;
 
   /**
-   * List all coupons
+   * <p>Returns a list of your coupons.</p>
    */
   getCoupons: (input: {
-    body?: { [key: string]: unknown };
     /** A filter on the list, based on the object `created` field. The value can be a string with an integer Unix timestamp, or it can be a dictionary with a number of different query options. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -2070,7 +2013,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Coupon)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a coupon
+   * <p>You can create coupons easily via the <a href="https://dashboard.stripe.com/coupons">coupon management</a> page of the Stripe dashboard. Coupon creation is also accessible via the API if you need to create coupons on the fly.</p>  <p>A coupon has either a <code>percent_off</code> or an <code>amount_off</code> and <code>currency</code>. If you set an <code>amount_off</code>, that amount will be subtracted from any invoice’s subtotal. For example, an invoice with a subtotal of <currency>100</currency> will have a final total of <currency>0</currency> if a coupon with an <code>amount_off</code> of <amount>200</amount> is applied to it and an invoice with a subtotal of <currency>300</currency> will have a final total of <currency>100</currency> if a coupon with an <code>amount_off</code> of <amount>200</amount> is applied to it.</p>
    */
   postCoupons: (input: {
     /** A positive integer representing the amount to subtract from an invoice total (required if `percent_off` is not passed). */
@@ -2102,25 +2045,16 @@ export type StripeClient = {
   }) => Promise<Coupon>;
 
   /**
-   * Delete a coupon
-   */
-  deleteCouponsCoupon: (input: {
-    body?: { [key: string]: unknown };
-    coupon: string;
-  }) => Promise<DeletedCoupon>;
-
-  /**
-   * Retrieve a coupon
+   * <p>Retrieves the coupon with the given ID.</p>
    */
   getCouponsCoupon: (input: {
-    body?: { [key: string]: unknown };
     coupon: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Coupon>;
 
   /**
-   * Update a coupon
+   * <p>Updates the metadata of a coupon. Other coupon details (currency, duration, amount_off) are, by design, not editable.</p>
    */
   postCouponsCoupon: (input: {
     /** Coupons defined in each available currency option (only supported if the coupon is amount-based). Each key must be a three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html) and a [supported currency](https://stripe.com/docs/currencies). */
@@ -2135,10 +2069,17 @@ export type StripeClient = {
   }) => Promise<Coupon>;
 
   /**
-   * List all credit notes
+   * <p>You can delete coupons via the <a href="https://dashboard.stripe.com/coupons">coupon management</a> page of the Stripe dashboard. However, deleting a coupon does not affect any customers who have already applied the coupon; it means that new customers can’t redeem the coupon. You can also delete coupons via the API.</p>
+   */
+  deleteCouponsCoupon: (input: {
+    body?: { [key: string]: unknown };
+    coupon: string;
+  }) => Promise<DeletedCoupon>;
+
+  /**
+   * <p>Returns a list of credit notes.</p>
    */
   getCreditNotes: (input: {
-    body?: { [key: string]: unknown };
     /** Only return credit notes that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** Only return credit notes for the customer specified by this customer ID. */
@@ -2158,7 +2099,7 @@ export type StripeClient = {
   }) => Promise<{ data: (CreditNote)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a credit note
+   * <p>Issue a credit note to adjust the amount of a finalized invoice. A credit note will first reduce the invoice’s <code>amount_remaining</code> (and <code>amount_due</code>), but not below zero. This amount is indicated by the credit note’s <code>pre_payment_amount</code>. The excess amount is indicated by <code>post_payment_amount</code>, and it can result in any combination of the following:</p>  <ul> <li>Refunds: create a new refund (using <code>refund_amount</code>) or link existing refunds (using <code>refunds</code>).</li> <li>Customer balance credit: credit the customer’s balance (using <code>credit_amount</code>) which will be automatically applied to their next invoice when it’s finalized.</li> <li>Outside of Stripe credit: record the amount that is or will be credited outside of Stripe (using <code>out_of_band_amount</code>).</li> </ul>  <p>The sum of refunds, customer balance credits, and outside of Stripe credits must equal the <code>post_payment_amount</code>.</p>  <p>You may issue multiple credit notes for an invoice. Each credit note may increment the invoice’s <code>pre_payment_credit_notes_amount</code>, <code>post_payment_credit_notes_amount</code>, or both, depending on the invoice’s <code>amount_remaining</code> at the time of credit note creation.</p>
    */
   postCreditNotes: (input: {
     /** The integer amount in cents (or local equivalent) representing the total amount of the credit note. One of `amount`, `lines`, or `shipping_cost` must be provided. */
@@ -2192,10 +2133,9 @@ export type StripeClient = {
   }) => Promise<CreditNote>;
 
   /**
-   * Preview a credit note
+   * <p>Get a preview of a credit note without creating it.</p>
    */
   getCreditNotesPreview: (input: {
-    body?: { [key: string]: unknown };
     /** The integer amount in cents (or local equivalent) representing the total amount of the credit note. One of `amount`, `lines`, or `shipping_cost` must be provided. */
     amount?: number;
     /** The integer amount in cents (or local equivalent) representing the amount to credit the customer's balance, which will be automatically applied to their next invoice. */
@@ -2227,10 +2167,9 @@ export type StripeClient = {
   }) => Promise<CreditNote>;
 
   /**
-   * Retrieve a credit note preview's line items
+   * <p>When retrieving a credit note preview, you’ll get a <strong>lines</strong> property containing the first handful of those items. This URL you can retrieve the full (paginated) list of line items.</p>
    */
   getCreditNotesPreviewLines: (input: {
-    body?: { [key: string]: unknown };
     /** The integer amount in cents (or local equivalent) representing the total amount of the credit note. One of `amount`, `lines`, or `shipping_cost` must be provided. */
     amount?: number;
     /** The integer amount in cents (or local equivalent) representing the amount to credit the customer's balance, which will be automatically applied to their next invoice. */
@@ -2268,10 +2207,9 @@ export type StripeClient = {
   }) => Promise<{ data: (CreditNoteLineItem)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a credit note's line items
+   * <p>When retrieving a credit note, you’ll get a <strong>lines</strong> property containing the first handful of those items. There is also a URL where you can retrieve the full (paginated) list of line items.</p>
    */
   getCreditNotesCreditNoteLines: (input: {
-    body?: { [key: string]: unknown };
     credit_note: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -2284,17 +2222,16 @@ export type StripeClient = {
   }) => Promise<{ data: (CreditNoteLineItem)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a credit note
+   * <p>Retrieves the credit note object with the given identifier.</p>
    */
   getCreditNotesId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<CreditNote>;
 
   /**
-   * Update a credit note
+   * <p>Updates an existing credit note.</p>
    */
   postCreditNotesId: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -2307,7 +2244,7 @@ export type StripeClient = {
   }) => Promise<CreditNote>;
 
   /**
-   * Void a credit note
+   * <p>Marks a credit note as void. Learn more about <a href="/docs/billing/invoices/credit-notes#voiding">voiding credit notes</a>.</p>
    */
   postCreditNotesIdVoid: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -2316,7 +2253,7 @@ export type StripeClient = {
   }) => Promise<CreditNote>;
 
   /**
-   * Create a Customer Session
+   * <p>Creates a Customer Session object that includes a single-use client secret that you can use on your front-end to grant client-side API access for certain customer resources.</p>
    */
   postCustomerSessions: (input: {
     /** Configuration for each component. At least 1 component must be enabled. */
@@ -2330,10 +2267,9 @@ export type StripeClient = {
   }) => Promise<CustomerSession>;
 
   /**
-   * List all customers
+   * <p>Returns a list of your customers. The customers are returned sorted by creation date, with the most recent customers appearing first.</p>
    */
   getCustomers: (input: {
-    body?: { [key: string]: unknown };
     /** Only return customers that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** A case-sensitive filter on the list based on the customer's `email` field. The value must be a string. */
@@ -2351,7 +2287,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Customer)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a customer
+   * <p>Creates a new customer object.</p>
    */
   postCustomers: (input: {
     /** The customer's address. Learn about [country-specific requirements for calculating tax](https://docs.stripe.com/invoicing/taxes?dashboard-or-api=dashboard#set-up-customer). */
@@ -2399,10 +2335,9 @@ export type StripeClient = {
   }) => Promise<Customer>;
 
   /**
-   * Search customers
+   * <p>Search for customers you’ve previously created using Stripe’s <a href="/docs/search#search-query-language">Search Query Language</a>. Don’t use search in read-after-write flows where strict consistency is necessary. Under normal operating conditions, data is searchable in less than a minute. Occasionally, propagation of new or updated data can be up to an hour behind during outages. Search functionality is not available to merchants in India.</p>
    */
   getCustomersSearch: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
     /** A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. */
@@ -2414,25 +2349,16 @@ export type StripeClient = {
   }) => Promise<{ data: (Customer)[]; has_more: boolean; next_page?: string | null; object: "search_result"; total_count?: number; url: string }>;
 
   /**
-   * Delete a customer
-   */
-  deleteCustomersCustomer: (input: {
-    body?: { [key: string]: unknown };
-    customer: string;
-  }) => Promise<DeletedCustomer>;
-
-  /**
-   * Retrieve a customer
+   * <p>Retrieves a Customer object.</p>
    */
   getCustomersCustomer: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Customer | DeletedCustomer>;
 
   /**
-   * Update a customer
+   * <p>Updates the specified customer by setting the values of the parameters passed. Any parameters not provided are left unchanged. For example, if you pass the <strong>source</strong> parameter, that becomes the customer’s active source (such as a card) to be used for all charges in the future. When you update a customer to a new valid card source by passing the <strong>source</strong> parameter: for each of the customer’s current subscriptions, if the subscription bills automatically and is in the <code>past_due</code> state, then the latest open invoice for the subscription with automatic collection enabled is retried. This retry doesn’t count as an automatic retry, and doesn’t affect the next regularly scheduled payment for the invoice. Changing the <strong>default_source</strong> for a customer doesn’t trigger this behavior.</p>  <p>This request accepts mostly the same arguments as the customer creation call.</p>
    */
   postCustomersCustomer: (input: {
     /** The customer's address. Learn about [country-specific requirements for calculating tax](https://docs.stripe.com/invoicing/taxes?dashboard-or-api=dashboard#set-up-customer). */
@@ -2488,10 +2414,17 @@ export type StripeClient = {
   }) => Promise<Customer>;
 
   /**
-   * List customer balance transactions
+   * <p>Permanently deletes a customer. It cannot be undone. Also immediately cancels any active subscriptions on the customer.</p>
+   */
+  deleteCustomersCustomer: (input: {
+    body?: { [key: string]: unknown };
+    customer: string;
+  }) => Promise<DeletedCustomer>;
+
+  /**
+   * <p>Returns a list of transactions that updated the customer’s <a href="/docs/billing/customer/balance">balances</a>.</p>
    */
   getCustomersCustomerBalanceTransactions: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     /** Only return customer balance transactions that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
@@ -2508,7 +2441,7 @@ export type StripeClient = {
   }) => Promise<{ data: (CustomerBalanceTransaction)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a customer balance transaction
+   * <p>Creates an immutable transaction that updates the customer’s credit <a href="/docs/billing/customer/balance">balance</a>.</p>
    */
   postCustomersCustomerBalanceTransactions: (input: {
     /** The integer amount in **cents (or local equivalent)** to apply to the customer's credit balance. */
@@ -2525,10 +2458,9 @@ export type StripeClient = {
   }) => Promise<CustomerBalanceTransaction>;
 
   /**
-   * Retrieve a customer balance transaction
+   * <p>Retrieves a specific customer balance transaction that updated the customer’s <a href="/docs/billing/customer/balance">balances</a>.</p>
    */
   getCustomersCustomerBalanceTransactionsTransaction: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     transaction: string;
     /** Specifies which fields in the response should be expanded. */
@@ -2536,7 +2468,7 @@ export type StripeClient = {
   }) => Promise<CustomerBalanceTransaction>;
 
   /**
-   * Update a customer credit balance transaction
+   * <p>Most credit balance transaction fields are immutable, but you may update its <code>description</code> and <code>metadata</code>.</p>
    */
   postCustomersCustomerBalanceTransactionsTransaction: (input: {
     /** An arbitrary string attached to the object. Often useful for displaying to users. */
@@ -2550,10 +2482,9 @@ export type StripeClient = {
   }) => Promise<CustomerBalanceTransaction>;
 
   /**
-   * List all bank accounts
+   * <p>You can see a list of the bank accounts belonging to a Customer. Note that the 10 most recent sources are always available by default on the Customer. If you need more than those 10, you can use this API method and the <code>limit</code> and <code>starting_after</code> parameters to page through additional bank accounts.</p>
    */
   getCustomersCustomerBankAccounts: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -2566,7 +2497,7 @@ export type StripeClient = {
   }) => Promise<{ data: (BankAccount)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a card
+   * <p>When you create a new credit card, you must specify a customer or recipient on which to create it.</p>  <p>If the card’s owner has no default card, then the new card will become the default. However, if the owner already has a default, then it will not change. To change the default, you should <a href="/api/customers/update">update the customer</a> to have a new <code>default_source</code>.</p>
    */
   postCustomersCustomerBankAccounts: (input: {
     /** A token returned by [Stripe.js](https://stripe.com/docs/js) representing the user’s Alipay account details. */
@@ -2585,20 +2516,9 @@ export type StripeClient = {
   }) => Promise<PaymentSource>;
 
   /**
-   * Delete a customer source
-   */
-  deleteCustomersCustomerBankAccountsId: (input: {
-    /** Specifies which fields in the response should be expanded. */
-    expand?: (string)[];
-    customer: string;
-    id: string;
-  }) => Promise<PaymentSource | DeletedPaymentSource>;
-
-  /**
-   * Retrieve a bank account
+   * <p>By default, you can see the 10 most recent sources stored on a Customer directly on the object, but you can also retrieve details about a specific bank account stored on the Stripe account.</p>
    */
   getCustomersCustomerBankAccountsId: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     id: string;
     /** Specifies which fields in the response should be expanded. */
@@ -2641,7 +2561,17 @@ export type StripeClient = {
   }) => Promise<Card | BankAccount | Source>;
 
   /**
-   * Verify a bank account
+   * <p>Delete a specified source for a given customer.</p>
+   */
+  deleteCustomersCustomerBankAccountsId: (input: {
+    /** Specifies which fields in the response should be expanded. */
+    expand?: (string)[];
+    customer: string;
+    id: string;
+  }) => Promise<PaymentSource | DeletedPaymentSource>;
+
+  /**
+   * <p>Verify a specified bank account for a given customer.</p>
    */
   postCustomersCustomerBankAccountsIdVerify: (input: {
     /** Two positive integers, in *cents*, equal to the values of the microdeposits sent to the bank account. */
@@ -2653,10 +2583,9 @@ export type StripeClient = {
   }) => Promise<BankAccount>;
 
   /**
-   * List all cards
+   * <p>You can see a list of the cards belonging to a customer. Note that the 10 most recent sources are always available on the <code>Customer</code> object. If you need more than those 10, you can use this API method and the <code>limit</code> and <code>starting_after</code> parameters to page through additional cards.</p>
    */
   getCustomersCustomerCards: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -2669,7 +2598,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Card)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a card
+   * <p>When you create a new credit card, you must specify a customer or recipient on which to create it.</p>  <p>If the card’s owner has no default card, then the new card will become the default. However, if the owner already has a default, then it will not change. To change the default, you should <a href="/api/customers/update">update the customer</a> to have a new <code>default_source</code>.</p>
    */
   postCustomersCustomerCards: (input: {
     /** A token returned by [Stripe.js](https://stripe.com/docs/js) representing the user’s Alipay account details. */
@@ -2688,20 +2617,9 @@ export type StripeClient = {
   }) => Promise<PaymentSource>;
 
   /**
-   * Delete a customer source
-   */
-  deleteCustomersCustomerCardsId: (input: {
-    /** Specifies which fields in the response should be expanded. */
-    expand?: (string)[];
-    customer: string;
-    id: string;
-  }) => Promise<PaymentSource | DeletedPaymentSource>;
-
-  /**
-   * Retrieve a card
+   * <p>You can always see the 10 most recent cards directly on a customer; this method lets you retrieve details about a specific card stored on the customer.</p>
    */
   getCustomersCustomerCardsId: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     id: string;
     /** Specifies which fields in the response should be expanded. */
@@ -2744,17 +2662,26 @@ export type StripeClient = {
   }) => Promise<Card | BankAccount | Source>;
 
   /**
-   * Retrieve a cash balance
+   * <p>Delete a specified source for a given customer.</p>
+   */
+  deleteCustomersCustomerCardsId: (input: {
+    /** Specifies which fields in the response should be expanded. */
+    expand?: (string)[];
+    customer: string;
+    id: string;
+  }) => Promise<PaymentSource | DeletedPaymentSource>;
+
+  /**
+   * <p>Retrieves a customer’s cash balance.</p>
    */
   getCustomersCustomerCashBalance: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<CashBalance>;
 
   /**
-   * Update a cash balance's settings
+   * <p>Changes the settings on a customer’s cash balance.</p>
    */
   postCustomersCustomerCashBalance: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -2765,10 +2692,9 @@ export type StripeClient = {
   }) => Promise<CashBalance>;
 
   /**
-   * List cash balance transactions
+   * <p>Returns a list of transactions that modified the customer’s <a href="/docs/payments/customer-balance">cash balance</a>.</p>
    */
   getCustomersCustomerCashBalanceTransactions: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -2781,33 +2707,31 @@ export type StripeClient = {
   }) => Promise<{ data: (CustomerCashBalanceTransaction)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a cash balance transaction
+   * <p>Retrieves a specific cash balance transaction, which updated the customer’s <a href="/docs/payments/customer-balance">cash balance</a>.</p>
    */
   getCustomersCustomerCashBalanceTransactionsTransaction: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     transaction: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<CustomerCashBalanceTransaction>;
 
-  /**
-   * Delete a customer discount
-   */
-  deleteCustomersCustomerDiscount: (input: {
-    body?: { [key: string]: unknown };
-    customer: string;
-  }) => Promise<DeletedDiscount>;
-
   getCustomersCustomerDiscount: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Discount>;
 
   /**
-   * Create or retrieve funding instructions for a customer cash balance
+   * <p>Removes the currently applied discount on a customer.</p>
+   */
+  deleteCustomersCustomerDiscount: (input: {
+    body?: { [key: string]: unknown };
+    customer: string;
+  }) => Promise<DeletedDiscount>;
+
+  /**
+   * <p>Retrieve funding instructions for a customer cash balance. If funding instructions do not yet exist for the customer, new funding instructions will be created. If funding instructions have already been created for a given customer, the same funding instructions will be retrieved. In other words, we will return the same funding instructions each time.</p>
    */
   postCustomersCustomerFundingInstructions: (input: {
     /** Additional parameters for `bank_transfer` funding types */
@@ -2822,10 +2746,9 @@ export type StripeClient = {
   }) => Promise<FundingInstructions>;
 
   /**
-   * List a Customer's PaymentMethods
+   * <p>Returns a list of PaymentMethods for a given Customer</p>
    */
   getCustomersCustomerPaymentMethods: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     /** This field indicates whether this payment method can be shown again to its customer in a checkout flow. Stripe products such as Checkout and Elements use this field to determine whether a payment method can be shown as a saved payment method in a checkout flow. */
     allow_redisplay?: "always" | "limited" | "unspecified";
@@ -2842,10 +2765,9 @@ export type StripeClient = {
   }) => Promise<{ data: (PaymentMethod)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a Customer's PaymentMethod
+   * <p>Retrieves a PaymentMethod object for a given Customer.</p>
    */
   getCustomersCustomerPaymentMethodsPaymentMethod: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     payment_method: string;
     /** Specifies which fields in the response should be expanded. */
@@ -2856,7 +2778,6 @@ export type StripeClient = {
    * <p>List sources for a specified customer.</p>
    */
   getCustomersCustomerSources: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -2871,7 +2792,7 @@ export type StripeClient = {
   }) => Promise<{ data: (BankAccount | Card | Source)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a card
+   * <p>When you create a new credit card, you must specify a customer or recipient on which to create it.</p>  <p>If the card’s owner has no default card, then the new card will become the default. However, if the owner already has a default, then it will not change. To change the default, you should <a href="/api/customers/update">update the customer</a> to have a new <code>default_source</code>.</p>
    */
   postCustomersCustomerSources: (input: {
     /** A token returned by [Stripe.js](https://stripe.com/docs/js) representing the user’s Alipay account details. */
@@ -2890,20 +2811,9 @@ export type StripeClient = {
   }) => Promise<PaymentSource>;
 
   /**
-   * Delete a customer source
-   */
-  deleteCustomersCustomerSourcesId: (input: {
-    /** Specifies which fields in the response should be expanded. */
-    expand?: (string)[];
-    customer: string;
-    id: string;
-  }) => Promise<PaymentSource | DeletedPaymentSource>;
-
-  /**
    * <p>Retrieve a specified source for a given customer.</p>
    */
   getCustomersCustomerSourcesId: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     id: string;
     /** Specifies which fields in the response should be expanded. */
@@ -2946,7 +2856,17 @@ export type StripeClient = {
   }) => Promise<Card | BankAccount | Source>;
 
   /**
-   * Verify a bank account
+   * <p>Delete a specified source for a given customer.</p>
+   */
+  deleteCustomersCustomerSourcesId: (input: {
+    /** Specifies which fields in the response should be expanded. */
+    expand?: (string)[];
+    customer: string;
+    id: string;
+  }) => Promise<PaymentSource | DeletedPaymentSource>;
+
+  /**
+   * <p>Verify a specified bank account for a given customer.</p>
    */
   postCustomersCustomerSourcesIdVerify: (input: {
     /** Two positive integers, in *cents*, equal to the values of the microdeposits sent to the bank account. */
@@ -2958,10 +2878,9 @@ export type StripeClient = {
   }) => Promise<BankAccount>;
 
   /**
-   * List active subscriptions
+   * <p>You can see a list of the customer’s active subscriptions. Note that the 10 most recent active subscriptions are always available by default on the customer object. If you need more than those 10, you can use the limit and starting_after parameters to page through additional subscriptions.</p>
    */
   getCustomersCustomerSubscriptions: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -2974,7 +2893,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Subscription)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a subscription
+   * <p>Creates a new subscription on an existing customer.</p>
    */
   postCustomersCustomerSubscriptions: (input: {
     /** A list of prices and quantities that will generate invoice items appended to the next invoice for this subscription. You may pass up to 20 items. */
@@ -3039,24 +2958,9 @@ export type StripeClient = {
   }) => Promise<Subscription>;
 
   /**
-   * Cancel a subscription
-   */
-  deleteCustomersCustomerSubscriptionsSubscriptionExposedId: (input: {
-    /** Specifies which fields in the response should be expanded. */
-    expand?: (string)[];
-    /** Can be set to `true` if `at_period_end` is not set to `true`. Will generate a final invoice that invoices for any un-invoiced metered usage and new/pending proration invoice items. */
-    invoice_now?: boolean;
-    /** Can be set to `true` if `at_period_end` is not set to `true`. Will generate a proration invoice item that credits remaining unused time until the subscription period end. */
-    prorate?: boolean;
-    customer: string;
-    subscription_exposed_id: string;
-  }) => Promise<Subscription>;
-
-  /**
-   * Retrieve a subscription
+   * <p>Retrieves the subscription with the given ID.</p>
    */
   getCustomersCustomerSubscriptionsSubscriptionExposedId: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     subscription_exposed_id: string;
     /** Specifies which fields in the response should be expanded. */
@@ -3064,7 +2968,7 @@ export type StripeClient = {
   }) => Promise<Subscription>;
 
   /**
-   * Update a subscription on a customer
+   * <p>Updates an existing subscription on a customer to match the specified parameters. When changing plans or quantities, we will optionally prorate the price we charge next month to make up for any price changes. To preview how the proration will be calculated, use the <a href="#upcoming_invoice">upcoming invoice</a> endpoint.</p>
    */
   postCustomersCustomerSubscriptionsSubscriptionExposedId: (input: {
     /** A list of prices and quantities that will generate invoice items appended to the next invoice for this subscription. You may pass up to 20 items. */
@@ -3130,16 +3034,20 @@ export type StripeClient = {
   }) => Promise<Subscription>;
 
   /**
-   * Delete a customer discount
+   * <p>Cancels a customer’s subscription. If you set the <code>at_period_end</code> parameter to <code>true</code>, the subscription will remain active until the end of the period, at which point it will be canceled and not renewed. Otherwise, with the default <code>false</code> value, the subscription is terminated immediately. In either case, the customer will not be charged again for the subscription.</p>  <p>Note, however, that any pending invoice items that you’ve created will still be charged for at the end of the period, unless manually <a href="/api/invoiceitems/delete">deleted</a>. If you’ve set the subscription to cancel at the end of the period, any pending prorations will also be left in place and collected at the end of the period. But if the subscription is set to cancel immediately, pending prorations will be removed.</p>  <p>By default, upon subscription cancellation, Stripe will stop automatic collection of all finalized invoices for the customer. This is intended to prevent unexpected payment attempts after the customer has canceled a subscription. However, you can resume automatic collection of the invoices manually after subscription cancellation to have us proceed. Or, you could check for unpaid invoices before allowing the customer to cancel the subscription at all.</p>
    */
-  deleteCustomersCustomerSubscriptionsSubscriptionExposedIdDiscount: (input: {
-    body?: { [key: string]: unknown };
+  deleteCustomersCustomerSubscriptionsSubscriptionExposedId: (input: {
+    /** Specifies which fields in the response should be expanded. */
+    expand?: (string)[];
+    /** Can be set to `true` if `at_period_end` is not set to `true`. Will generate a final invoice that invoices for any un-invoiced metered usage and new/pending proration invoice items. */
+    invoice_now?: boolean;
+    /** Can be set to `true` if `at_period_end` is not set to `true`. Will generate a proration invoice item that credits remaining unused time until the subscription period end. */
+    prorate?: boolean;
     customer: string;
     subscription_exposed_id: string;
-  }) => Promise<DeletedDiscount>;
+  }) => Promise<Subscription>;
 
   getCustomersCustomerSubscriptionsSubscriptionExposedIdDiscount: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     subscription_exposed_id: string;
     /** Specifies which fields in the response should be expanded. */
@@ -3147,10 +3055,18 @@ export type StripeClient = {
   }) => Promise<Discount>;
 
   /**
-   * List all Customer tax IDs
+   * <p>Removes the currently applied discount on a customer.</p>
+   */
+  deleteCustomersCustomerSubscriptionsSubscriptionExposedIdDiscount: (input: {
+    body?: { [key: string]: unknown };
+    customer: string;
+    subscription_exposed_id: string;
+  }) => Promise<DeletedDiscount>;
+
+  /**
+   * <p>Returns a list of tax IDs for a customer.</p>
    */
   getCustomersCustomerTaxIds: (input: {
-    body?: { [key: string]: unknown };
     customer: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -3163,7 +3079,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TaxId)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a Customer tax ID
+   * <p>Creates a new <code>tax_id</code> object for a customer.</p>
    */
   postCustomersCustomerTaxIds: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3176,7 +3092,17 @@ export type StripeClient = {
   }) => Promise<TaxId>;
 
   /**
-   * Delete a Customer tax ID
+   * <p>Retrieves the <code>tax_id</code> object with the given identifier.</p>
+   */
+  getCustomersCustomerTaxIdsId: (input: {
+    customer: string;
+    id: string;
+    /** Specifies which fields in the response should be expanded. */
+    expand?: (string)[];
+  }) => Promise<TaxId>;
+
+  /**
+   * <p>Deletes an existing <code>tax_id</code> object.</p>
    */
   deleteCustomersCustomerTaxIdsId: (input: {
     body?: { [key: string]: unknown };
@@ -3185,21 +3111,9 @@ export type StripeClient = {
   }) => Promise<DeletedTaxId>;
 
   /**
-   * Retrieve a Customer tax ID
-   */
-  getCustomersCustomerTaxIdsId: (input: {
-    body?: { [key: string]: unknown };
-    customer: string;
-    id: string;
-    /** Specifies which fields in the response should be expanded. */
-    expand?: (string)[];
-  }) => Promise<TaxId>;
-
-  /**
-   * List all disputes
+   * <p>Returns a list of your disputes.</p>
    */
   getDisputes: (input: {
-    body?: { [key: string]: unknown };
     /** Only return disputes associated to the charge specified by this charge ID. */
     charge?: string;
     /** Only return disputes that were created during the given date interval. */
@@ -3217,17 +3131,16 @@ export type StripeClient = {
   }) => Promise<{ data: (Dispute)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a dispute
+   * <p>Retrieves the dispute with the given ID.</p>
    */
   getDisputesDispute: (input: {
-    body?: { [key: string]: unknown };
     dispute: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Dispute>;
 
   /**
-   * Update a dispute
+   * <p>When you get a dispute, contacting your customer is always the best first step. If that doesn’t work, you can submit evidence to help us resolve the dispute in your favor. You can do this in your <a href="https://dashboard.stripe.com/disputes">dashboard</a>, but if you prefer, you can use the API to submit evidence programmatically.</p>  <p>Depending on your dispute type, different evidence fields will give you a better chance of winning your dispute. To figure out which evidence fields to provide, see our <a href="/docs/disputes/categories">guide to dispute types</a>.</p>
    */
   postDisputesDispute: (input: {
     /** Evidence to upload, to respond to a dispute. Updating any field in the hash will submit all fields in the hash for review. The combined character count of all fields is limited to 150,000. */
@@ -3242,7 +3155,7 @@ export type StripeClient = {
   }) => Promise<Dispute>;
 
   /**
-   * Close a dispute
+   * <p>Closing the dispute for a charge indicates that you do not have any evidence to submit and are essentially dismissing the dispute, acknowledging it as lost.</p>  <p>The status of the dispute will change from <code>needs_response</code> to <code>lost</code>. <em>Closing a dispute is irreversible</em>.</p>
    */
   postDisputesDisputeClose: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3251,10 +3164,9 @@ export type StripeClient = {
   }) => Promise<Dispute>;
 
   /**
-   * List all active entitlements
+   * <p>Retrieve a list of active entitlements for a customer</p>
    */
   getEntitlementsActiveEntitlements: (input: {
-    body?: { [key: string]: unknown };
     /** The ID of the customer. */
     customer: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -3268,10 +3180,9 @@ export type StripeClient = {
   }) => Promise<{ data: (EntitlementsActiveEntitlement)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve an active entitlement
+   * <p>Retrieve an active entitlement</p>
    */
   getEntitlementsActiveEntitlementsId: (input: {
-    body?: { [key: string]: unknown };
     /** The ID of the entitlement. */
     id: string;
     /** Specifies which fields in the response should be expanded. */
@@ -3279,10 +3190,9 @@ export type StripeClient = {
   }) => Promise<EntitlementsActiveEntitlement>;
 
   /**
-   * List all features
+   * <p>Retrieve a list of features</p>
    */
   getEntitlementsFeatures: (input: {
-    body?: { [key: string]: unknown };
     /** If set, filter results to only include features with the given archive status. */
     archived?: boolean;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -3298,7 +3208,7 @@ export type StripeClient = {
   }) => Promise<{ data: (EntitlementsFeature)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a feature
+   * <p>Creates a feature</p>
    */
   postEntitlementsFeatures: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3312,10 +3222,9 @@ export type StripeClient = {
   }) => Promise<EntitlementsFeature>;
 
   /**
-   * Retrieve a feature
+   * <p>Retrieves a feature</p>
    */
   getEntitlementsFeaturesId: (input: {
-    body?: { [key: string]: unknown };
     /** The ID of the feature. */
     id: string;
     /** Specifies which fields in the response should be expanded. */
@@ -3323,7 +3232,7 @@ export type StripeClient = {
   }) => Promise<EntitlementsFeature>;
 
   /**
-   * Updates a feature
+   * <p>Update a feature’s metadata or permanently deactivate it.</p>
    */
   postEntitlementsFeaturesId: (input: {
     /** Inactive features cannot be attached to new products and will not be returned from the features list endpoint. */
@@ -3338,7 +3247,7 @@ export type StripeClient = {
   }) => Promise<EntitlementsFeature>;
 
   /**
-   * Create an ephemeral key
+   * <p>Creates a short-lived API key for a given resource.</p>
    */
   postEphemeralKeys: (input: {
     /** The ID of the Customer you'd like to modify using the resulting ephemeral key. */
@@ -3354,7 +3263,7 @@ export type StripeClient = {
   }) => Promise<EphemeralKey>;
 
   /**
-   * Immediately invalidate an ephemeral key
+   * <p>Invalidates a short-lived API key for a given resource.</p>
    */
   deleteEphemeralKeysKey: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3363,10 +3272,9 @@ export type StripeClient = {
   }) => Promise<EphemeralKey>;
 
   /**
-   * List all events
+   * <p>List events, going back up to 30 days. Each event data is rendered according to Stripe API version at its creation time, specified in <a href="https://docs.stripe.com/api/events/object">event object</a> <code>api_version</code> attribute (not according to your current Stripe API version or <code>Stripe-Version</code> header).</p>
    */
   getEvents: (input: {
-    body?: { [key: string]: unknown };
     /** Only return events that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** Filter events by whether all webhooks were successfully delivered. If false, events which are still pending or have failed all delivery attempts to a webhook endpoint will be returned. */
@@ -3386,20 +3294,18 @@ export type StripeClient = {
   }) => Promise<{ data: (Event)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve an event
+   * <p>Retrieves the details of an event if it was created in the last 30 days. Supply the unique identifier of the event, which you might have received in a webhook.</p>
    */
   getEventsId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Event>;
 
   /**
-   * List all exchange rates
+   * <p>[Deprecated] The <code>ExchangeRate</code> APIs are deprecated. Please use the <a href="https://docs.stripe.com/payments/currencies/localize-prices/fx-quotes-api">FX Quotes API</a> instead.</p>  <p>Returns a list of objects that contain the rates at which foreign currencies are converted to one another. Only shows the currencies for which Stripe supports.</p>
    */
   getExchangeRates: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is the currency that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with the exchange rate for currency X your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -3411,10 +3317,9 @@ export type StripeClient = {
   }) => Promise<{ data: (ExchangeRate)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve an exchange rate
+   * <p>[Deprecated] The <code>ExchangeRate</code> APIs are deprecated. Please use the <a href="https://docs.stripe.com/payments/currencies/localize-prices/fx-quotes-api">FX Quotes API</a> instead.</p>  <p>Retrieves the exchange rates from the given currency to every supported currency.</p>
    */
   getExchangeRatesRateId: (input: {
-    body?: { [key: string]: unknown };
     rate_id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
@@ -3460,10 +3365,9 @@ export type StripeClient = {
   }) => Promise<ExternalAccount>;
 
   /**
-   * List all file links
+   * <p>Returns a list of file links.</p>
    */
   getFileLinks: (input: {
-    body?: { [key: string]: unknown };
     /** Only return links that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -3481,7 +3385,7 @@ export type StripeClient = {
   }) => Promise<{ data: (FileLink)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a file link
+   * <p>Creates a new file link object.</p>
    */
   postFileLinks: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3495,17 +3399,16 @@ export type StripeClient = {
   }) => Promise<FileLink>;
 
   /**
-   * Retrieve a file link
+   * <p>Retrieves the file link with the given ID.</p>
    */
   getFileLinksLink: (input: {
-    body?: { [key: string]: unknown };
     link: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<FileLink>;
 
   /**
-   * Update a file link
+   * <p>Updates an existing file link object. Expired links can no longer be updated.</p>
    */
   postFileLinksLink: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3518,10 +3421,9 @@ export type StripeClient = {
   }) => Promise<FileLink>;
 
   /**
-   * List all files
+   * <p>Returns a list of the files that your account has access to. Stripe sorts and returns the files by their creation dates, placing the most recently created files at the top.</p>
    */
   getFiles: (input: {
-    body?: { [key: string]: unknown };
     /** Only return files that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -3537,7 +3439,7 @@ export type StripeClient = {
   }) => Promise<{ data: (File)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a file
+   * <p>To upload a file to Stripe, you need to send a request of type <code>multipart/form-data</code>. Include the file you want to upload in the request, and the parameters for creating a file.</p>  <p>All of Stripe’s officially supported Client libraries support sending <code>multipart/form-data</code>.</p>
    */
   postFiles: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3551,20 +3453,18 @@ export type StripeClient = {
   }) => Promise<File>;
 
   /**
-   * Retrieve a file
+   * <p>Retrieves the details of an existing file object. After you supply a unique file ID, Stripe returns the corresponding file object. Learn how to <a href="/docs/file-upload#download-file-contents">access file contents</a>.</p>
    */
   getFilesFile: (input: {
-    body?: { [key: string]: unknown };
     file: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<File>;
 
   /**
-   * List Accounts
+   * <p>Returns a list of Financial Connections <code>Account</code> objects.</p>
    */
   getFinancialConnectionsAccounts: (input: {
-    body?: { [key: string]: unknown };
     /** If present, only return accounts that belong to the specified account holder. `account_holder[customer]` and `account_holder[account]` are mutually exclusive. */
     account_holder?: { account?: string; customer?: string; customer_account?: string };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -3580,17 +3480,16 @@ export type StripeClient = {
   }) => Promise<{ data: (FinancialConnectionsAccount)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve an Account
+   * <p>Retrieves the details of an Financial Connections <code>Account</code>.</p>
    */
   getFinancialConnectionsAccountsAccount: (input: {
-    body?: { [key: string]: unknown };
     account: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<FinancialConnectionsAccount>;
 
   /**
-   * Disconnect an Account
+   * <p>Disables your access to a Financial Connections <code>Account</code>. You will no longer be able to access data associated with the account (e.g. balances, transactions).</p>
    */
   postFinancialConnectionsAccountsAccountDisconnect: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3599,10 +3498,9 @@ export type StripeClient = {
   }) => Promise<FinancialConnectionsAccount>;
 
   /**
-   * List Account Owners
+   * <p>Lists all owners for a given <code>Account</code></p>
    */
   getFinancialConnectionsAccountsAccountOwners: (input: {
-    body?: { [key: string]: unknown };
     account: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -3617,7 +3515,7 @@ export type StripeClient = {
   }) => Promise<{ data: (FinancialConnectionsAccountOwner)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Refresh Account data
+   * <p>Refreshes the data associated with a Financial Connections <code>Account</code>.</p>
    */
   postFinancialConnectionsAccountsAccountRefresh: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3628,7 +3526,7 @@ export type StripeClient = {
   }) => Promise<FinancialConnectionsAccount>;
 
   /**
-   * Subscribe to data refreshes for an Account
+   * <p>Subscribes to periodic refreshes of data associated with a Financial Connections <code>Account</code>. When the account status is active, data is typically refreshed once a day.</p>
    */
   postFinancialConnectionsAccountsAccountSubscribe: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3639,7 +3537,7 @@ export type StripeClient = {
   }) => Promise<FinancialConnectionsAccount>;
 
   /**
-   * Unsubscribe from data refreshes for an Account
+   * <p>Unsubscribes from periodic refreshes of data associated with a Financial Connections <code>Account</code>.</p>
    */
   postFinancialConnectionsAccountsAccountUnsubscribe: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3650,7 +3548,7 @@ export type StripeClient = {
   }) => Promise<FinancialConnectionsAccount>;
 
   /**
-   * Create a Session
+   * <p>To launch the Financial Connections authorization flow, create a <code>Session</code>. The session’s <code>client_secret</code> can be used to launch the flow using Stripe.js.</p>
    */
   postFinancialConnectionsSessions: (input: {
     /** The account holder to link accounts for. */
@@ -3668,20 +3566,18 @@ export type StripeClient = {
   }) => Promise<FinancialConnectionsSession>;
 
   /**
-   * Retrieve a Session
+   * <p>Retrieves the details of a Financial Connections <code>Session</code></p>
    */
   getFinancialConnectionsSessionsSession: (input: {
-    body?: { [key: string]: unknown };
     session: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<FinancialConnectionsSession>;
 
   /**
-   * List Transactions
+   * <p>Returns a list of Financial Connections <code>Transaction</code> objects.</p>
    */
   getFinancialConnectionsTransactions: (input: {
-    body?: { [key: string]: unknown };
     /** The ID of the Financial Connections Account whose transactions will be retrieved. */
     account: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -3699,20 +3595,18 @@ export type StripeClient = {
   }) => Promise<{ data: (FinancialConnectionsTransaction)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a Transaction
+   * <p>Retrieves the details of a Financial Connections <code>Transaction</code></p>
    */
   getFinancialConnectionsTransactionsTransaction: (input: {
-    body?: { [key: string]: unknown };
     transaction: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<FinancialConnectionsTransaction>;
 
   /**
-   * List all ForwardingRequests
+   * <p>Lists all ForwardingRequest objects.</p>
    */
   getForwardingRequests: (input: {
-    body?: { [key: string]: unknown };
     /** Similar to other List endpoints, filters results based on created timestamp. You can pass gt, gte, lt, and lte timestamp values. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number };
     /** A pagination cursor to fetch the previous page of the list. The value must be a ForwardingRequest ID. */
@@ -3726,7 +3620,7 @@ export type StripeClient = {
   }) => Promise<{ data: (ForwardingRequest)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a ForwardingRequest
+   * <p>Creates a ForwardingRequest object.</p>
    */
   postForwardingRequests: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3744,20 +3638,18 @@ export type StripeClient = {
   }) => Promise<ForwardingRequest>;
 
   /**
-   * Retrieve a ForwardingRequest
+   * <p>Retrieves a ForwardingRequest object.</p>
    */
   getForwardingRequestsId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<ForwardingRequest>;
 
   /**
-   * List VerificationReports
+   * <p>List all verification reports.</p>
    */
   getIdentityVerificationReports: (input: {
-    body?: { [key: string]: unknown };
     /** A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems. */
     client_reference_id?: string;
     /** Only return VerificationReports that were created during the given date interval. */
@@ -3777,20 +3669,18 @@ export type StripeClient = {
   }) => Promise<{ data: (IdentityVerificationReport)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a VerificationReport
+   * <p>Retrieves an existing VerificationReport</p>
    */
   getIdentityVerificationReportsReport: (input: {
-    body?: { [key: string]: unknown };
     report: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<IdentityVerificationReport>;
 
   /**
-   * List VerificationSessions
+   * <p>Returns a list of VerificationSessions</p>
    */
   getIdentityVerificationSessions: (input: {
-    body?: { [key: string]: unknown };
     /** A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems. */
     client_reference_id?: string;
     /** Only return VerificationSessions that were created during the given date interval. */
@@ -3812,7 +3702,7 @@ export type StripeClient = {
   }) => Promise<{ data: (IdentityVerificationSession)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a VerificationSession
+   * <p>Creates a VerificationSession object.</p>  <p>After the VerificationSession is created, display a verification modal using the session <code>client_secret</code> or send your users to the session’s <code>url</code>.</p>  <p>If your API key is in test mode, verification checks won’t actually process, though everything else will occur as if in live mode.</p>  <p>Related guide: <a href="/docs/identity/verify-identity-documents">Verify your users’ identity documents</a></p>
    */
   postIdentityVerificationSessions: (input: {
     /** A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems. */
@@ -3840,17 +3730,16 @@ export type StripeClient = {
   }) => Promise<IdentityVerificationSession>;
 
   /**
-   * Retrieve a VerificationSession
+   * <p>Retrieves the details of a VerificationSession that was previously created.</p>  <p>When the session status is <code>requires_input</code>, you can use this method to retrieve a valid <code>client_secret</code> or <code>url</code> to allow re-submission.</p>
    */
   getIdentityVerificationSessionsSession: (input: {
-    body?: { [key: string]: unknown };
     session: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<IdentityVerificationSession>;
 
   /**
-   * Update a VerificationSession
+   * <p>Updates a VerificationSession object.</p>  <p>When the session status is <code>requires_input</code>, you can use this method to update the verification check and options.</p>
    */
   postIdentityVerificationSessionsSession: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3867,7 +3756,7 @@ export type StripeClient = {
   }) => Promise<IdentityVerificationSession>;
 
   /**
-   * Cancel a VerificationSession
+   * <p>A VerificationSession object can be canceled when it is in <code>requires_input</code> <a href="/docs/identity/how-sessions-work">status</a>.</p>  <p>Once canceled, future submission attempts are disabled. This cannot be undone. <a href="/docs/identity/verification-sessions#cancel">Learn more</a>.</p>
    */
   postIdentityVerificationSessionsSessionCancel: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3876,7 +3765,7 @@ export type StripeClient = {
   }) => Promise<IdentityVerificationSession>;
 
   /**
-   * Redact a VerificationSession
+   * <p>Redact a VerificationSession to remove all collected information from Stripe. This will redact the VerificationSession and all objects related to it, including VerificationReports, Events, request logs, etc.</p>  <p>A VerificationSession object can be redacted when it is in <code>requires_input</code> or <code>verified</code> <a href="/docs/identity/how-sessions-work">status</a>. Redacting a VerificationSession in <code>requires_action</code> state will automatically cancel it.</p>  <p>The redaction process may take up to four days. When the redaction process is in progress, the VerificationSession’s <code>redaction.status</code> field will be set to <code>processing</code>; when the process is finished, it will change to <code>redacted</code> and an <code>identity.verification_session.redacted</code> event will be emitted.</p>  <p>Redaction is irreversible. Redacted objects are still accessible in the Stripe API, but all the fields that contain personal data will be replaced by the string <code>[redacted]</code> or a similar placeholder. The <code>metadata</code> field will also be erased. Redacted objects cannot be updated or used for any purpose.</p>  <p><a href="/docs/identity/verification-sessions#redact">Learn more</a>.</p>
    */
   postIdentityVerificationSessionsSessionRedact: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3885,10 +3774,9 @@ export type StripeClient = {
   }) => Promise<IdentityVerificationSession>;
 
   /**
-   * List all payments for an invoice
+   * <p>When retrieving an invoice, there is an includable payments property containing the first handful of those items. There is also a URL where you can retrieve the full (paginated) list of payments.</p>
    */
   getInvoicePayments: (input: {
-    body?: { [key: string]: unknown };
     /** Only return invoice payments that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -3908,20 +3796,18 @@ export type StripeClient = {
   }) => Promise<{ data: (InvoicePayment)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve an InvoicePayment
+   * <p>Retrieves the invoice payment with the given ID.</p>
    */
   getInvoicePaymentsInvoicePayment: (input: {
-    body?: { [key: string]: unknown };
     invoice_payment: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<InvoicePayment>;
 
   /**
-   * List all invoice rendering templates
+   * <p>List all templates, ordered by creation date, with the most recently created template appearing first.</p>
    */
   getInvoiceRenderingTemplates: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -3934,10 +3820,9 @@ export type StripeClient = {
   }) => Promise<{ data: (InvoiceRenderingTemplate)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve an invoice rendering template
+   * <p>Retrieves an invoice rendering template with the given ID. It by default returns the latest version of the template. Optionally, specify a version to see previous versions.</p>
    */
   getInvoiceRenderingTemplatesTemplate: (input: {
-    body?: { [key: string]: unknown };
     template: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
@@ -3945,7 +3830,7 @@ export type StripeClient = {
   }) => Promise<InvoiceRenderingTemplate>;
 
   /**
-   * Archive an invoice rendering template
+   * <p>Updates the status of an invoice rendering template to ‘archived’ so no new Stripe objects (customers, invoices, etc.) can reference it. The template can also no longer be updated. However, if the template is already set on a Stripe object, it will continue to be applied on invoices generated by it.</p>
    */
   postInvoiceRenderingTemplatesTemplateArchive: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3954,7 +3839,7 @@ export type StripeClient = {
   }) => Promise<InvoiceRenderingTemplate>;
 
   /**
-   * Unarchive an invoice rendering template
+   * <p>Unarchive an invoice rendering template so it can be used on new Stripe objects again.</p>
    */
   postInvoiceRenderingTemplatesTemplateUnarchive: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -3963,10 +3848,9 @@ export type StripeClient = {
   }) => Promise<InvoiceRenderingTemplate>;
 
   /**
-   * List all invoice items
+   * <p>Returns a list of your invoice items. Invoice items are returned sorted by creation date, with the most recently created invoice items appearing first.</p>
    */
   getInvoiceitems: (input: {
-    body?: { [key: string]: unknown };
     /** Only return invoice items that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** The identifier of the customer whose invoice items to return. If none is provided, returns all invoice items. */
@@ -3988,7 +3872,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Invoiceitem)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create an invoice item
+   * <p>Creates an item to be added to a draft invoice (up to 250 items per invoice). If no invoice is specified, the item will be on the next invoice created for the customer specified.</p>
    */
   postInvoiceitems: (input: {
     /** The integer amount in cents (or local equivalent) of the charge to be applied to the upcoming invoice. Passing in a negative `amount` will reduce the `amount_due` on the invoice. */
@@ -4034,25 +3918,16 @@ export type StripeClient = {
   }) => Promise<Invoiceitem>;
 
   /**
-   * Delete an invoice item
-   */
-  deleteInvoiceitemsInvoiceitem: (input: {
-    body?: { [key: string]: unknown };
-    invoiceitem: string;
-  }) => Promise<DeletedInvoiceitem>;
-
-  /**
-   * Retrieve an invoice item
+   * <p>Retrieves the invoice item with the given ID.</p>
    */
   getInvoiceitemsInvoiceitem: (input: {
-    body?: { [key: string]: unknown };
     invoiceitem: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Invoiceitem>;
 
   /**
-   * Update an invoice item
+   * <p>Updates the amount or description of an invoice item on an upcoming invoice. Updating an invoice item is only possible before the invoice it’s attached to is closed.</p>
    */
   postInvoiceitemsInvoiceitem: (input: {
     /** The integer amount in cents (or local equivalent) of the charge to be applied to the upcoming invoice. If you want to apply a credit to the customer's account, pass a negative amount. */
@@ -4089,10 +3964,17 @@ export type StripeClient = {
   }) => Promise<Invoiceitem>;
 
   /**
-   * List all invoices
+   * <p>Deletes an invoice item, removing it from an invoice. Deleting invoice items is only possible when they’re not attached to invoices, or if it’s attached to a draft invoice.</p>
+   */
+  deleteInvoiceitemsInvoiceitem: (input: {
+    body?: { [key: string]: unknown };
+    invoiceitem: string;
+  }) => Promise<DeletedInvoiceitem>;
+
+  /**
+   * <p>You can list all invoices, or list the invoices for a specific customer. The invoices are returned sorted by creation date, with the most recently created invoices appearing first.</p>
    */
   getInvoices: (input: {
-    body?: { [key: string]: unknown };
     /** The collection method of the invoice to retrieve. Either `charge_automatically` or `send_invoice`. */
     collection_method?: "charge_automatically" | "send_invoice";
     /** Only return invoices that were created during the given date interval. */
@@ -4117,7 +3999,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Invoice)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create an invoice
+   * <p>This endpoint creates a draft invoice for a given customer. The invoice remains a draft until you <a href="/api/invoices/finalize">finalize</a> the invoice, which allows you to <a href="/api/invoices/pay">pay</a> or <a href="/api/invoices/send">send</a> the invoice to your customers.</p>
    */
   postInvoices: (input: {
     /** The account tax IDs associated with the invoice. Only editable when the invoice is a draft. */
@@ -4189,7 +4071,7 @@ export type StripeClient = {
   }) => Promise<Invoice>;
 
   /**
-   * Create a preview invoice
+   * <p>At any time, you can preview the upcoming invoice for a subscription or subscription schedule. This will show you all the charges that are pending, including subscription renewal charges, invoice item charges, etc. It will also show you any discounts that are applicable to the invoice.</p>  <p>You can also preview the effects of creating or updating a subscription or subscription schedule, including a preview of any prorations that will take place. To ensure that the actual proration is calculated exactly the same as the previewed proration, you should pass the <code>subscription_details.proration_date</code> parameter when doing the actual subscription update.</p>  <p>The recommended way to get only the prorations being previewed on the invoice is to consider line items where <code>parent.subscription_item_details.proration</code> is <code>true</code>.</p>  <p>Note that when you are viewing an upcoming invoice, you are simply viewing a preview – the invoice has not yet been created. As such, the upcoming invoice will not show up in invoice listing calls, and you cannot use the API to pay or edit the invoice. If you want to change the amount that your customer will be billed, you can add, remove, or update pending invoice items, or update the customer’s discount.</p>  <p>Note: Currency conversion calculations use the latest exchange rates. Exchange rates may vary between the time of the preview and the time of the actual invoice creation. <a href="https://docs.stripe.com/currencies/conversions">Learn more</a></p>
    */
   postInvoicesCreatePreview: (input: {
     /** Settings for automatic tax lookup for this invoice preview. */
@@ -4225,10 +4107,9 @@ export type StripeClient = {
   }) => Promise<Invoice>;
 
   /**
-   * Search invoices
+   * <p>Search for invoices you’ve previously created using Stripe’s <a href="/docs/search#search-query-language">Search Query Language</a>. Don’t use search in read-after-write flows where strict consistency is necessary. Under normal operating conditions, data is searchable in less than a minute. Occasionally, propagation of new or updated data can be up to an hour behind during outages. Search functionality is not available to merchants in India.</p>
    */
   getInvoicesSearch: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
     /** A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. */
@@ -4240,25 +4121,16 @@ export type StripeClient = {
   }) => Promise<{ data: (Invoice)[]; has_more: boolean; next_page?: string | null; object: "search_result"; total_count?: number; url: string }>;
 
   /**
-   * Delete a draft invoice
-   */
-  deleteInvoicesInvoice: (input: {
-    body?: { [key: string]: unknown };
-    invoice: string;
-  }) => Promise<DeletedInvoice>;
-
-  /**
-   * Retrieve an invoice
+   * <p>Retrieves the invoice with the given ID.</p>
    */
   getInvoicesInvoice: (input: {
-    body?: { [key: string]: unknown };
     invoice: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Invoice>;
 
   /**
-   * Update an invoice
+   * <p>Draft invoices are fully editable. Once an invoice is <a href="/docs/billing/invoices/workflow#finalized">finalized</a>, monetary values, as well as <code>collection_method</code>, become uneditable.</p>  <p>If you would like to stop the Stripe Billing engine from automatically finalizing, reattempting payments on, sending reminders for, or <a href="/docs/billing/invoices/reconciliation">automatically reconciling</a> invoices, pass <code>auto_advance=false</code>.</p>
    */
   postInvoicesInvoice: (input: {
     /** The account tax IDs associated with the invoice. Only editable when the invoice is a draft. */
@@ -4319,7 +4191,15 @@ export type StripeClient = {
   }) => Promise<Invoice>;
 
   /**
-   * Bulk add invoice line items
+   * <p>Permanently deletes a one-off invoice draft. This cannot be undone. Attempts to delete invoices that are no longer in a draft state will fail; once an invoice has been finalized or if an invoice is for a subscription, it must be <a href="/api/invoices/void">voided</a>.</p>
+   */
+  deleteInvoicesInvoice: (input: {
+    body?: { [key: string]: unknown };
+    invoice: string;
+  }) => Promise<DeletedInvoice>;
+
+  /**
+   * <p>Adds multiple line items to an invoice. This is only possible when an invoice is still a draft.</p>
    */
   postInvoicesInvoiceAddLines: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -4332,7 +4212,7 @@ export type StripeClient = {
   }) => Promise<Invoice>;
 
   /**
-   * Attach a payment to an Invoice
+   * <p>Attaches a PaymentIntent or an Out of Band Payment to the invoice, adding it to the list of <code>payments</code>.</p>  <p>For the PaymentIntent, when the PaymentIntent’s status changes to <code>succeeded</code>, the payment is credited to the invoice, increasing its <code>amount_paid</code>. When the invoice is fully paid, the invoice’s status becomes <code>paid</code>.</p>  <p>If the PaymentIntent’s status is already <code>succeeded</code> when it’s attached, it’s credited to the invoice immediately.</p>  <p>See: <a href="/docs/invoicing/partial-payments">Partial payments</a> to learn more.</p>
    */
   postInvoicesInvoiceAttachPayment: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -4345,7 +4225,7 @@ export type StripeClient = {
   }) => Promise<Invoice>;
 
   /**
-   * Finalize an invoice
+   * <p>Stripe automatically finalizes drafts before sending and attempting payment on invoices. However, if you’d like to finalize a draft invoice manually, you can do so using this method.</p>
    */
   postInvoicesInvoiceFinalize: (input: {
     /** Controls whether Stripe performs [automatic collection](https://docs.stripe.com/invoicing/integration/automatic-advancement-collection) of the invoice. If `false`, the invoice's state doesn't automatically advance without an explicit action. */
@@ -4356,10 +4236,9 @@ export type StripeClient = {
   }) => Promise<Invoice>;
 
   /**
-   * Retrieve an invoice's line items
+   * <p>When retrieving an invoice, you’ll get a <strong>lines</strong> property containing the total count of line items and the first handful of those items. There is also a URL where you can retrieve the full (paginated) list of line items.</p>
    */
   getInvoicesInvoiceLines: (input: {
-    body?: { [key: string]: unknown };
     invoice: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -4372,7 +4251,7 @@ export type StripeClient = {
   }) => Promise<{ data: (LineItem)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Update an invoice's line item
+   * <p>Updates an invoice’s line item. Some fields, such as <code>tax_amounts</code>, only live on the invoice line item, so they can only be updated through this endpoint. Other fields, such as <code>amount</code>, live on both the invoice item and the invoice line item, so updates on this endpoint will propagate to the invoice item as well. Updating an invoice’s line item is only possible before the invoice is finalized.</p>
    */
   postInvoicesInvoiceLinesLineItemId: (input: {
     /** The integer amount in cents (or local equivalent) of the charge to be applied to the upcoming invoice. If you want to apply a credit to the customer's account, pass a negative amount. */
@@ -4408,7 +4287,7 @@ export type StripeClient = {
   }) => Promise<LineItem>;
 
   /**
-   * Mark an invoice as uncollectible
+   * <p>Marking an invoice as uncollectible is useful for keeping track of bad debts that can be written off for accounting purposes.</p>
    */
   postInvoicesInvoiceMarkUncollectible: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -4417,7 +4296,7 @@ export type StripeClient = {
   }) => Promise<Invoice>;
 
   /**
-   * Pay an invoice
+   * <p>Stripe automatically creates and then attempts to collect payment on invoices for customers on subscriptions according to your <a href="https://dashboard.stripe.com/account/billing/automatic">subscriptions settings</a>. However, if you’d like to attempt payment on an invoice out of the normal collection schedule or for some other reason, you can do so.</p>
    */
   postInvoicesInvoicePay: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -4438,7 +4317,7 @@ export type StripeClient = {
   }) => Promise<Invoice>;
 
   /**
-   * Bulk remove invoice line items
+   * <p>Removes multiple line items from an invoice. This is only possible when an invoice is still a draft.</p>
    */
   postInvoicesInvoiceRemoveLines: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -4451,7 +4330,7 @@ export type StripeClient = {
   }) => Promise<Invoice>;
 
   /**
-   * Send an invoice for manual payment
+   * <p>Stripe will automatically send invoices to customers according to your <a href="https://dashboard.stripe.com/account/billing/automatic">subscriptions settings</a>. However, if you’d like to manually send an invoice to your customer out of the normal schedule, you can do so. When sending invoices that have already been paid, there will be no reference to the payment in the email.</p>  <p>Requests made in test-mode result in no emails being sent, despite sending an <code>invoice.sent</code> event.</p>
    */
   postInvoicesInvoiceSend: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -4460,7 +4339,7 @@ export type StripeClient = {
   }) => Promise<Invoice>;
 
   /**
-   * Bulk update invoice line items
+   * <p>Updates multiple line items on an invoice. This is only possible when an invoice is still a draft.</p>
    */
   postInvoicesInvoiceUpdateLines: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -4473,7 +4352,7 @@ export type StripeClient = {
   }) => Promise<Invoice>;
 
   /**
-   * Void an invoice
+   * <p>Mark a finalized invoice as void. This cannot be undone. Voiding an invoice is similar to <a href="/api/invoices/delete">deletion</a>, however it only applies to finalized invoices and maintains a papertrail where the invoice can still be found.</p>  <p>Consult with local regulations to determine whether and how an invoice might be amended, canceled, or voided in the jurisdiction you’re doing business in. You might need to <a href="/api/invoices/create">issue another invoice</a> or <a href="/api/credit_notes/create">credit note</a> instead. Stripe recommends that you consult with your legal counsel for advice specific to your business.</p>
    */
   postInvoicesInvoiceVoid: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -4482,10 +4361,9 @@ export type StripeClient = {
   }) => Promise<Invoice>;
 
   /**
-   * List all authorizations
+   * <p>Returns a list of Issuing <code>Authorization</code> objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.</p>
    */
   getIssuingAuthorizations: (input: {
-    body?: { [key: string]: unknown };
     /** Only return authorizations that belong to the given card. */
     card?: string;
     /** Only return authorizations that belong to the given cardholder. */
@@ -4505,17 +4383,16 @@ export type StripeClient = {
   }) => Promise<{ data: (IssuingAuthorization)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve an authorization
+   * <p>Retrieves an Issuing <code>Authorization</code> object.</p>
    */
   getIssuingAuthorizationsAuthorization: (input: {
-    body?: { [key: string]: unknown };
     authorization: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<IssuingAuthorization>;
 
   /**
-   * Update an authorization
+   * <p>Updates the specified Issuing <code>Authorization</code> object by setting the values of the parameters passed. Any parameters not provided will be left unchanged.</p>
    */
   postIssuingAuthorizationsAuthorization: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -4526,7 +4403,7 @@ export type StripeClient = {
   }) => Promise<IssuingAuthorization>;
 
   /**
-   * Approve an authorization
+   * <p>[Deprecated] Approves a pending Issuing <code>Authorization</code> object. This request should be made within the timeout window of the <a href="/docs/issuing/controls/real-time-authorizations">real-time authorization</a> flow.  This method is deprecated. Instead, <a href="/docs/issuing/controls/real-time-authorizations#authorization-handling">respond directly to the webhook request to approve an authorization</a>.</p>
    */
   postIssuingAuthorizationsAuthorizationApprove: (input: {
     /** If the authorization's `pending_request.is_amount_controllable` property is `true`, you may provide this value to control how much to hold for the authorization. Must be positive (use [`decline`](https://docs.stripe.com/api/issuing/authorizations/decline) to decline an authorization request). */
@@ -4539,7 +4416,7 @@ export type StripeClient = {
   }) => Promise<IssuingAuthorization>;
 
   /**
-   * Decline an authorization
+   * <p>[Deprecated] Declines a pending Issuing <code>Authorization</code> object. This request should be made within the timeout window of the <a href="/docs/issuing/controls/real-time-authorizations">real time authorization</a> flow. This method is deprecated. Instead, <a href="/docs/issuing/controls/real-time-authorizations#authorization-handling">respond directly to the webhook request to decline an authorization</a>.</p>
    */
   postIssuingAuthorizationsAuthorizationDecline: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -4550,10 +4427,9 @@ export type StripeClient = {
   }) => Promise<IssuingAuthorization>;
 
   /**
-   * List all cardholders
+   * <p>Returns a list of Issuing <code>Cardholder</code> objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.</p>
    */
   getIssuingCardholders: (input: {
-    body?: { [key: string]: unknown };
     /** Only return cardholders that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** Only return cardholders that have the given email address. */
@@ -4575,7 +4451,7 @@ export type StripeClient = {
   }) => Promise<{ data: (IssuingCardholder)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a cardholder
+   * <p>Creates a new Issuing <code>Cardholder</code> object that can be issued cards.</p>
    */
   postIssuingCardholders: (input: {
     /** The cardholder's billing address. */
@@ -4605,17 +4481,16 @@ export type StripeClient = {
   }) => Promise<IssuingCardholder>;
 
   /**
-   * Retrieve a cardholder
+   * <p>Retrieves an Issuing <code>Cardholder</code> object.</p>
    */
   getIssuingCardholdersCardholder: (input: {
-    body?: { [key: string]: unknown };
     cardholder: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<IssuingCardholder>;
 
   /**
-   * Update a cardholder
+   * <p>Updates the specified Issuing <code>Cardholder</code> object by setting the values of the parameters passed. Any parameters not provided will be left unchanged.</p>
    */
   postIssuingCardholdersCardholder: (input: {
     /** The cardholder's billing address. */
@@ -4642,10 +4517,9 @@ export type StripeClient = {
   }) => Promise<IssuingCardholder>;
 
   /**
-   * List all cards
+   * <p>Returns a list of Issuing <code>Card</code> objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.</p>
    */
   getIssuingCards: (input: {
-    body?: { [key: string]: unknown };
     /** Only return cards belonging to the Cardholder with the provided ID. */
     cardholder?: string;
     /** Only return cards that were issued during the given date interval. */
@@ -4672,7 +4546,7 @@ export type StripeClient = {
   }) => Promise<{ data: (IssuingCard)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a card
+   * <p>Creates an Issuing <code>Card</code> object.</p>
    */
   postIssuingCards: (input: {
     /** The [Cardholder](https://docs.stripe.com/api#issuing_cardholder_object) object with which the card will be associated. */
@@ -4712,17 +4586,16 @@ export type StripeClient = {
   }) => Promise<IssuingCard>;
 
   /**
-   * Retrieve a card
+   * <p>Retrieves an Issuing <code>Card</code> object.</p>
    */
   getIssuingCardsCard: (input: {
-    body?: { [key: string]: unknown };
     card: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<IssuingCard>;
 
   /**
-   * Update a card
+   * <p>Updates the specified Issuing <code>Card</code> object by setting the values of the parameters passed. Any parameters not provided will be left unchanged.</p>
    */
   postIssuingCardsCard: (input: {
     /** Reason why the `status` of this card is `canceled`. */
@@ -4744,10 +4617,9 @@ export type StripeClient = {
   }) => Promise<IssuingCard>;
 
   /**
-   * List all disputes
+   * <p>Returns a list of Issuing <code>Dispute</code> objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.</p>
    */
   getIssuingDisputes: (input: {
-    body?: { [key: string]: unknown };
     /** Only return Issuing disputes that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -4765,7 +4637,7 @@ export type StripeClient = {
   }) => Promise<{ data: (IssuingDispute)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a dispute
+   * <p>Creates an Issuing <code>Dispute</code> object. Individual pieces of evidence within the <code>evidence</code> object are optional at this point. Stripe only validates that required evidence is present during submission. Refer to <a href="/docs/issuing/purchases/disputes#dispute-reasons-and-evidence">Dispute reasons and evidence</a> for more details about evidence requirements.</p>
    */
   postIssuingDisputes: (input: {
     /** The dispute amount in the card's currency and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). If not set, defaults to the full transaction amount. */
@@ -4783,17 +4655,16 @@ export type StripeClient = {
   }) => Promise<IssuingDispute>;
 
   /**
-   * Retrieve a dispute
+   * <p>Retrieves an Issuing <code>Dispute</code> object.</p>
    */
   getIssuingDisputesDispute: (input: {
-    body?: { [key: string]: unknown };
     dispute: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<IssuingDispute>;
 
   /**
-   * Update a dispute
+   * <p>Updates the specified Issuing <code>Dispute</code> object by setting the values of the parameters passed. Any parameters not provided will be left unchanged. Properties on the <code>evidence</code> object can be unset by passing in an empty string.</p>
    */
   postIssuingDisputesDispute: (input: {
     /** The dispute amount in the card's currency and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). */
@@ -4808,7 +4679,7 @@ export type StripeClient = {
   }) => Promise<IssuingDispute>;
 
   /**
-   * Submit a dispute
+   * <p>Submits an Issuing <code>Dispute</code> to the card network. Stripe validates that all evidence fields required for the dispute’s reason are present. For more details, see <a href="/docs/issuing/purchases/disputes#dispute-reasons-and-evidence">Dispute reasons and evidence</a>.</p>
    */
   postIssuingDisputesDisputeSubmit: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -4819,10 +4690,9 @@ export type StripeClient = {
   }) => Promise<IssuingDispute>;
 
   /**
-   * List all personalization designs
+   * <p>Returns a list of personalization design objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.</p>
    */
   getIssuingPersonalizationDesigns: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -4840,7 +4710,7 @@ export type StripeClient = {
   }) => Promise<{ data: (IssuingPersonalizationDesign)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a personalization design
+   * <p>Creates a personalization design object.</p>
    */
   postIssuingPersonalizationDesigns: (input: {
     /** The file for the card logo, for use with physical bundles that support card logos. Must have a `purpose` value of `issuing_logo`. */
@@ -4864,17 +4734,16 @@ export type StripeClient = {
   }) => Promise<IssuingPersonalizationDesign>;
 
   /**
-   * Retrieve a personalization design
+   * <p>Retrieves a personalization design object.</p>
    */
   getIssuingPersonalizationDesignsPersonalizationDesign: (input: {
-    body?: { [key: string]: unknown };
     personalization_design: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<IssuingPersonalizationDesign>;
 
   /**
-   * Update a personalization design
+   * <p>Updates a card personalization object.</p>
    */
   postIssuingPersonalizationDesignsPersonalizationDesign: (input: {
     /** The file for the card logo, for use with physical bundles that support card logos. Must have a `purpose` value of `issuing_logo`. */
@@ -4899,10 +4768,9 @@ export type StripeClient = {
   }) => Promise<IssuingPersonalizationDesign>;
 
   /**
-   * List all physical bundles
+   * <p>Returns a list of physical bundle objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.</p>
    */
   getIssuingPhysicalBundles: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -4918,27 +4786,25 @@ export type StripeClient = {
   }) => Promise<{ data: (IssuingPhysicalBundle)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a physical bundle
+   * <p>Retrieves a physical bundle object.</p>
    */
   getIssuingPhysicalBundlesPhysicalBundle: (input: {
-    body?: { [key: string]: unknown };
     physical_bundle: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<IssuingPhysicalBundle>;
 
   /**
-   * Retrieve a settlement
+   * <p>Retrieves an Issuing <code>Settlement</code> object.</p>
    */
   getIssuingSettlementsSettlement: (input: {
-    body?: { [key: string]: unknown };
     settlement: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<IssuingSettlement>;
 
   /**
-   * Update a settlement
+   * <p>Updates the specified Issuing <code>Settlement</code> object by setting the values of the parameters passed. Any parameters not provided will be left unchanged.</p>
    */
   postIssuingSettlementsSettlement: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -4949,10 +4815,9 @@ export type StripeClient = {
   }) => Promise<IssuingSettlement>;
 
   /**
-   * List all issuing tokens for card
+   * <p>Lists all Issuing <code>Token</code> objects for a given card.</p>
    */
   getIssuingTokens: (input: {
-    body?: { [key: string]: unknown };
     /** The Issuing card identifier to list tokens for. */
     card: string;
     /** Only return Issuing tokens that were created during the given date interval. */
@@ -4970,17 +4835,16 @@ export type StripeClient = {
   }) => Promise<{ data: (IssuingToken)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve an issuing token
+   * <p>Retrieves an Issuing <code>Token</code> object.</p>
    */
   getIssuingTokensToken: (input: {
-    body?: { [key: string]: unknown };
     token: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<IssuingToken>;
 
   /**
-   * Update a token status
+   * <p>Attempts to update the specified Issuing <code>Token</code> object to the status specified.</p>
    */
   postIssuingTokensToken: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -4991,10 +4855,9 @@ export type StripeClient = {
   }) => Promise<IssuingToken>;
 
   /**
-   * List all transactions
+   * <p>Returns a list of Issuing <code>Transaction</code> objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.</p>
    */
   getIssuingTransactions: (input: {
-    body?: { [key: string]: unknown };
     /** Only return transactions that belong to the given card. */
     card?: string;
     /** Only return transactions that belong to the given cardholder. */
@@ -5014,17 +4877,16 @@ export type StripeClient = {
   }) => Promise<{ data: (IssuingTransaction)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a transaction
+   * <p>Retrieves an Issuing <code>Transaction</code> object.</p>
    */
   getIssuingTransactionsTransaction: (input: {
-    body?: { [key: string]: unknown };
     transaction: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<IssuingTransaction>;
 
   /**
-   * Update a transaction
+   * <p>Updates the specified Issuing <code>Transaction</code> object by setting the values of the parameters passed. Any parameters not provided will be left unchanged.</p>
    */
   postIssuingTransactionsTransaction: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -5035,7 +4897,7 @@ export type StripeClient = {
   }) => Promise<IssuingTransaction>;
 
   /**
-   * Create a Session
+   * <p>To launch the Financial Connections authorization flow, create a <code>Session</code>. The session’s <code>client_secret</code> can be used to launch the flow using Stripe.js.</p>
    */
   postLinkAccountSessions: (input: {
     /** The account holder to link accounts for. */
@@ -5053,20 +4915,18 @@ export type StripeClient = {
   }) => Promise<FinancialConnectionsSession>;
 
   /**
-   * Retrieve a Session
+   * <p>Retrieves the details of a Financial Connections <code>Session</code></p>
    */
   getLinkAccountSessionsSession: (input: {
-    body?: { [key: string]: unknown };
     session: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<FinancialConnectionsSession>;
 
   /**
-   * List Accounts
+   * <p>Returns a list of Financial Connections <code>Account</code> objects.</p>
    */
   getLinkedAccounts: (input: {
-    body?: { [key: string]: unknown };
     /** If present, only return accounts that belong to the specified account holder. `account_holder[customer]` and `account_holder[account]` are mutually exclusive. */
     account_holder?: { account?: string; customer?: string; customer_account?: string };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -5082,17 +4942,16 @@ export type StripeClient = {
   }) => Promise<{ data: (FinancialConnectionsAccount)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve an Account
+   * <p>Retrieves the details of an Financial Connections <code>Account</code>.</p>
    */
   getLinkedAccountsAccount: (input: {
-    body?: { [key: string]: unknown };
     account: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<FinancialConnectionsAccount>;
 
   /**
-   * Disconnect an Account
+   * <p>Disables your access to a Financial Connections <code>Account</code>. You will no longer be able to access data associated with the account (e.g. balances, transactions).</p>
    */
   postLinkedAccountsAccountDisconnect: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -5101,10 +4960,9 @@ export type StripeClient = {
   }) => Promise<FinancialConnectionsAccount>;
 
   /**
-   * List Account Owners
+   * <p>Lists all owners for a given <code>Account</code></p>
    */
   getLinkedAccountsAccountOwners: (input: {
-    body?: { [key: string]: unknown };
     account: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -5119,7 +4977,7 @@ export type StripeClient = {
   }) => Promise<{ data: (FinancialConnectionsAccountOwner)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Refresh Account data
+   * <p>Refreshes the data associated with a Financial Connections <code>Account</code>.</p>
    */
   postLinkedAccountsAccountRefresh: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -5130,20 +4988,18 @@ export type StripeClient = {
   }) => Promise<FinancialConnectionsAccount>;
 
   /**
-   * Retrieve a Mandate
+   * <p>Retrieves a Mandate object.</p>
    */
   getMandatesMandate: (input: {
-    body?: { [key: string]: unknown };
     mandate: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Mandate>;
 
   /**
-   * List Payment Attempt Records
+   * <p>List all the Payment Attempt Records attached to the specified Payment Record.</p>
    */
   getPaymentAttemptRecords: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
     /** A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. */
@@ -5155,10 +5011,9 @@ export type StripeClient = {
   }) => Promise<{ data: (PaymentAttemptRecord)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a Payment Attempt Record
+   * <p>Retrieves a Payment Attempt Record with the given ID</p>
    */
   getPaymentAttemptRecordsId: (input: {
-    body?: { [key: string]: unknown };
     /** The ID of the Payment Attempt Record. */
     id: string;
     /** Specifies which fields in the response should be expanded. */
@@ -5166,10 +5021,9 @@ export type StripeClient = {
   }) => Promise<PaymentAttemptRecord>;
 
   /**
-   * List all PaymentIntents
+   * <p>Returns a list of PaymentIntents.</p>
    */
   getPaymentIntents: (input: {
-    body?: { [key: string]: unknown };
     /** A filter on the list, based on the object `created` field. The value can be a string with an integer Unix timestamp or a dictionary with a number of different query options. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** Only return PaymentIntents for the customer that this customer ID specifies. */
@@ -5187,7 +5041,7 @@ export type StripeClient = {
   }) => Promise<{ data: (PaymentIntent)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a PaymentIntent
+   * <p>Creates a PaymentIntent object.</p>  <p>After the PaymentIntent is created, attach a payment method and <a href="/docs/api/payment_intents/confirm">confirm</a> to continue the payment. Learn more about <a href="/docs/payments/payment-intents">the available payment flows with the Payment Intents API</a>.</p>  <p>When you use <code>confirm=true</code> during creation, it’s equivalent to creating and confirming the PaymentIntent in the same call. You can use any parameters available in the <a href="/docs/api/payment_intents/confirm">confirm API</a> when you supply <code>confirm=true</code>.</p>
    */
   postPaymentIntents: (input: {
     /** Amount intended to be collected by this PaymentIntent. A positive integer representing how much to charge in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency). The minimum amount is $0.50 US or [equivalent in charge currency](https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts). The amount value supports up to eight digits (e.g., a value of 99999999 for a USD charge of $999,999.99). */
@@ -5267,10 +5121,9 @@ export type StripeClient = {
   }) => Promise<PaymentIntent>;
 
   /**
-   * Search PaymentIntents
+   * <p>Search for PaymentIntents you’ve previously created using Stripe’s <a href="/docs/search#search-query-language">Search Query Language</a>. Don’t use search in read-after-write flows where strict consistency is necessary. Under normal operating conditions, data is searchable in less than a minute. Occasionally, propagation of new or updated data can be up to an hour behind during outages. Search functionality is not available to merchants in India.</p>
    */
   getPaymentIntentsSearch: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
     /** A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. */
@@ -5282,10 +5135,9 @@ export type StripeClient = {
   }) => Promise<{ data: (PaymentIntent)[]; has_more: boolean; next_page?: string | null; object: "search_result"; total_count?: number; url: string }>;
 
   /**
-   * Retrieve a PaymentIntent
+   * <p>Retrieves the details of a PaymentIntent that has previously been created. </p>  <p>You can retrieve a PaymentIntent client-side using a publishable key when the <code>client_secret</code> is in the query string. </p>  <p>If you retrieve a PaymentIntent with a publishable key, it only returns a subset of properties. Refer to the <a href="#payment_intent_object">payment intent</a> object reference for more details.</p>
    */
   getPaymentIntentsIntent: (input: {
-    body?: { [key: string]: unknown };
     intent: string;
     /** The client secret of the PaymentIntent. We require it if you use a publishable key to retrieve the source. */
     client_secret?: string;
@@ -5294,7 +5146,7 @@ export type StripeClient = {
   }) => Promise<PaymentIntent>;
 
   /**
-   * Update a PaymentIntent
+   * <p>Updates properties on a PaymentIntent object without confirming.</p>  <p>Depending on which properties you update, you might need to confirm the PaymentIntent again. For example, updating the <code>payment_method</code> always requires you to confirm the PaymentIntent again. If you prefer to update and confirm at the same time, we recommend updating properties through the <a href="/docs/api/payment_intents/confirm">confirm API</a> instead.</p>
    */
   postPaymentIntentsIntent: (input: {
     /** Amount intended to be collected by this PaymentIntent. A positive integer representing how much to charge in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency). The minimum amount is $0.50 US or [equivalent in charge currency](https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts). The amount value supports up to eight digits (e.g., a value of 99999999 for a USD charge of $999,999.99). */
@@ -5351,10 +5203,9 @@ export type StripeClient = {
   }) => Promise<PaymentIntent>;
 
   /**
-   * List all PaymentIntent LineItems
+   * <p>Lists all LineItems of a given PaymentIntent.</p>
    */
   getPaymentIntentsIntentAmountDetailsLineItems: (input: {
-    body?: { [key: string]: unknown };
     intent: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -5367,7 +5218,7 @@ export type StripeClient = {
   }) => Promise<{ data: (PaymentIntentAmountDetailsLineItem)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Reconcile a customer_balance PaymentIntent
+   * <p>Manually reconcile the remaining amount for a <code>customer_balance</code> PaymentIntent.</p>
    */
   postPaymentIntentsIntentApplyCustomerBalance: (input: {
     /** Amount that you intend to apply to this PaymentIntent from the customer’s cash balance. If the PaymentIntent was created by an Invoice, the full amount of the PaymentIntent is applied regardless of this parameter.  A positive integer representing how much to charge in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal) (for example, 100 cents to charge 1 USD or 100 to charge 100 JPY, a zero-decimal currency). The maximum amount is the amount of the PaymentIntent.  When you omit the amount, it defaults to the remaining amount requested on the PaymentIntent. */
@@ -5380,7 +5231,7 @@ export type StripeClient = {
   }) => Promise<PaymentIntent>;
 
   /**
-   * Cancel a PaymentIntent
+   * <p>You can cancel a PaymentIntent object when it’s in one of these statuses: <code>requires_payment_method</code>, <code>requires_capture</code>, <code>requires_confirmation</code>, <code>requires_action</code> or, <a href="/docs/payments/intents">in rare cases</a>, <code>processing</code>. </p>  <p>After it’s canceled, no additional charges are made by the PaymentIntent and any operations on the PaymentIntent fail with an error. For PaymentIntents with a <code>status</code> of <code>requires_capture</code>, the remaining <code>amount_capturable</code> is automatically refunded. </p>  <p>You can directly cancel the PaymentIntent for a Checkout Session only when the PaymentIntent has a status of <code>requires_capture</code>. Otherwise, you must <a href="/docs/api/checkout/sessions/expire">expire the Checkout Session</a>.</p>
    */
   postPaymentIntentsIntentCancel: (input: {
     /** Reason for canceling this PaymentIntent. Possible values are: `duplicate`, `fraudulent`, `requested_by_customer`, or `abandoned` */
@@ -5391,7 +5242,7 @@ export type StripeClient = {
   }) => Promise<PaymentIntent>;
 
   /**
-   * Capture a PaymentIntent
+   * <p>Capture the funds of an existing uncaptured PaymentIntent when its status is <code>requires_capture</code>.</p>  <p>Uncaptured PaymentIntents are cancelled a set number of days (7 by default) after their creation.</p>  <p>Learn more about <a href="/docs/payments/capture-later">separate authorization and capture</a>.</p>
    */
   postPaymentIntentsIntentCapture: (input: {
     /** Provides industry-specific information about the amount. */
@@ -5420,7 +5271,7 @@ export type StripeClient = {
   }) => Promise<PaymentIntent>;
 
   /**
-   * Confirm a PaymentIntent
+   * <p>Confirm that your customer intends to pay with current or provided payment method. Upon confirmation, the PaymentIntent will attempt to initiate a payment.</p>  <p>If the selected payment method requires additional authentication steps, the PaymentIntent will transition to the <code>requires_action</code> status and suggest additional actions via <code>next_action</code>. If payment fails, the PaymentIntent transitions to the <code>requires_payment_method</code> status or the <code>canceled</code> status if the confirmation limit is reached. If payment succeeds, the PaymentIntent will transition to the <code>succeeded</code> status (or <code>requires_capture</code>, if <code>capture_method</code> is set to <code>manual</code>).</p>  <p>If the <code>confirmation_method</code> is <code>automatic</code>, payment may be attempted using our <a href="/docs/stripe-js/reference#stripe-handle-card-payment">client SDKs</a> and the PaymentIntent’s <a href="#payment_intent_object-client_secret">client_secret</a>. After <code>next_action</code>s are handled by the client, no additional confirmation is required to complete the payment.</p>  <p>If the <code>confirmation_method</code> is <code>manual</code>, all payment attempts must be initiated using a secret key.</p>  <p>If any actions are required for the payment, the PaymentIntent will return to the <code>requires_confirmation</code> state after those actions are completed. Your server needs to then explicitly re-confirm the PaymentIntent to initiate the next payment attempt.</p>  <p>There is a variable upper limit on how many times a PaymentIntent can be confirmed. After this limit is reached, any further calls to this endpoint will transition the PaymentIntent to the <code>canceled</code> state.</p>
    */
   postPaymentIntentsIntentConfirm: (input: {
     /** Provides industry-specific information about the amount. */
@@ -5472,7 +5323,7 @@ export type StripeClient = {
   }) => Promise<PaymentIntent>;
 
   /**
-   * Increment an authorization
+   * <p>Perform an incremental authorization on an eligible <a href="/docs/api/payment_intents/object">PaymentIntent</a>. To be eligible, the PaymentIntent’s status must be <code>requires_capture</code> and <a href="/docs/api/charges/object#charge_object-payment_method_details-card_present-incremental_authorization_supported">incremental_authorization_supported</a> must be <code>true</code>.</p>  <p>Incremental authorizations attempt to increase the authorized amount on your customer’s card to the new, higher <code>amount</code> provided. Similar to the initial authorization, incremental authorizations can be declined. A single PaymentIntent can call this endpoint multiple times to further increase the authorized amount.</p>  <p>If the incremental authorization succeeds, the PaymentIntent object returns with the updated <a href="/docs/api/payment_intents/object#payment_intent_object-amount">amount</a>. If the incremental authorization fails, a <a href="/docs/error-codes#card-declined">card_declined</a> error returns, and no other fields on the PaymentIntent or Charge update. The PaymentIntent object remains capturable for the previously authorized amount.</p>  <p>Each PaymentIntent can have a maximum of 10 incremental authorization attempts, including declines. After it’s captured, a PaymentIntent can no longer be incremented.</p>  <p>Learn more about incremental authorizations with <a href="/docs/terminal/features/incremental-authorizations">in-person payments</a> and <a href="/docs/payments/incremental-authorization?platform=web&ui=elements">online payments</a>.</p>
    */
   postPaymentIntentsIntentIncrementAuthorization: (input: {
     /** The updated total amount that you intend to collect from the cardholder. This amount must be greater than the currently authorized amount. */
@@ -5499,7 +5350,7 @@ export type StripeClient = {
   }) => Promise<PaymentIntent>;
 
   /**
-   * Verify microdeposits on a PaymentIntent
+   * <p>Verifies microdeposits on a PaymentIntent object.</p>
    */
   postPaymentIntentsIntentVerifyMicrodeposits: (input: {
     /** Two positive integers, in *cents*, equal to the values of the microdeposits sent to the bank account. */
@@ -5514,10 +5365,9 @@ export type StripeClient = {
   }) => Promise<PaymentIntent>;
 
   /**
-   * List all payment links
+   * <p>Returns a list of your payment links.</p>
    */
   getPaymentLinks: (input: {
-    body?: { [key: string]: unknown };
     /** Only return payment links that are active or inactive (e.g., pass `false` to list all inactive payment links). */
     active?: boolean;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -5531,7 +5381,7 @@ export type StripeClient = {
   }) => Promise<{ data: (PaymentLink)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a payment link
+   * <p>Creates a payment link.</p>
    */
   postPaymentLinks: (input: {
     /** Behavior after the purchase is complete. */
@@ -5600,17 +5450,16 @@ export type StripeClient = {
   }) => Promise<PaymentLink>;
 
   /**
-   * Retrieve payment link
+   * <p>Retrieve a payment link.</p>
    */
   getPaymentLinksPaymentLink: (input: {
-    body?: { [key: string]: unknown };
     payment_link: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<PaymentLink>;
 
   /**
-   * Update a payment link
+   * <p>Updates a payment link.</p>
    */
   postPaymentLinksPaymentLink: (input: {
     /** Whether the payment link's `url` is active. If `false`, customers visiting the URL will be shown a page saying that the link has been deactivated. */
@@ -5667,10 +5516,9 @@ export type StripeClient = {
   }) => Promise<PaymentLink>;
 
   /**
-   * Retrieve a payment link's line items
+   * <p>When retrieving a payment link, there is an includable <strong>line_items</strong> property containing the first handful of those items. There is also a URL where you can retrieve the full (paginated) list of line items.</p>
    */
   getPaymentLinksPaymentLinkLineItems: (input: {
-    body?: { [key: string]: unknown };
     payment_link: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -5683,10 +5531,9 @@ export type StripeClient = {
   }) => Promise<{ data: (Item)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * List payment method configurations
+   * <p>List payment method configurations</p>
    */
   getPaymentMethodConfigurations: (input: {
-    body?: { [key: string]: unknown };
     /** Whether the configuration is active. */
     active?: boolean;
     /** The Connect application to filter by. */
@@ -5702,7 +5549,7 @@ export type StripeClient = {
   }) => Promise<{ data: (PaymentMethodConfiguration)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a payment method configuration
+   * <p>Creates a payment method configuration</p>
    */
   postPaymentMethodConfigurations: (input: {
     /** Canadian pre-authorized debit payments, check this [page](https://docs.stripe.com/payments/acss-debit) for more details like country availability. */
@@ -5834,17 +5681,16 @@ export type StripeClient = {
   }) => Promise<PaymentMethodConfiguration>;
 
   /**
-   * Retrieve payment method configuration
+   * <p>Retrieve payment method configuration</p>
    */
   getPaymentMethodConfigurationsConfiguration: (input: {
-    body?: { [key: string]: unknown };
     configuration: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<PaymentMethodConfiguration>;
 
   /**
-   * Update payment method configuration
+   * <p>Update payment method configuration</p>
    */
   postPaymentMethodConfigurationsConfiguration: (input: {
     /** Canadian pre-authorized debit payments, check this [page](https://docs.stripe.com/payments/acss-debit) for more details like country availability. */
@@ -5977,10 +5823,9 @@ export type StripeClient = {
   }) => Promise<PaymentMethodConfiguration>;
 
   /**
-   * List payment method domains
+   * <p>Lists the details of existing payment method domains.</p>
    */
   getPaymentMethodDomains: (input: {
-    body?: { [key: string]: unknown };
     /** The domain name that this payment method domain object represents. */
     domain_name?: string;
     /** Whether this payment method domain is enabled. If the domain is not enabled, payment methods will not appear in Elements or Embedded Checkout */
@@ -5996,7 +5841,7 @@ export type StripeClient = {
   }) => Promise<{ data: (PaymentMethodDomain)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a payment method domain
+   * <p>Creates a payment method domain.</p>
    */
   postPaymentMethodDomains: (input: {
     /** The domain name that this payment method domain object represents. */
@@ -6008,17 +5853,16 @@ export type StripeClient = {
   }) => Promise<PaymentMethodDomain>;
 
   /**
-   * Retrieve a payment method domain
+   * <p>Retrieves the details of an existing payment method domain.</p>
    */
   getPaymentMethodDomainsPaymentMethodDomain: (input: {
-    body?: { [key: string]: unknown };
     payment_method_domain: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<PaymentMethodDomain>;
 
   /**
-   * Update a payment method domain
+   * <p>Updates an existing payment method domain.</p>
    */
   postPaymentMethodDomainsPaymentMethodDomain: (input: {
     /** Whether this payment method domain is enabled. If the domain is not enabled, payment methods that require a payment method domain will not appear in Elements or Embedded Checkout. */
@@ -6029,7 +5873,7 @@ export type StripeClient = {
   }) => Promise<PaymentMethodDomain>;
 
   /**
-   * Validate an existing payment method domain
+   * <p>Some payment methods might require additional steps to register a domain. If the requirements weren’t satisfied when the domain was created, the payment method will be inactive on the domain. The payment method doesn’t appear in Elements or Embedded Checkout for this domain until it is active.</p>  <p>To activate a payment method on an existing payment method domain, complete the required registration steps specific to the payment method, and then validate the payment method domain with this endpoint.</p>  <p>Related guides: <a href="/docs/payments/payment-methods/pmd-registration">Payment method domains</a>.</p>
    */
   postPaymentMethodDomainsPaymentMethodDomainValidate: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -6038,10 +5882,9 @@ export type StripeClient = {
   }) => Promise<PaymentMethodDomain>;
 
   /**
-   * List PaymentMethods
+   * <p>Returns a list of all PaymentMethods.</p>
    */
   getPaymentMethods: (input: {
-    body?: { [key: string]: unknown };
     /** This field indicates whether this payment method can be shown again to its customer in a checkout flow. Stripe products such as Checkout and Elements use this field to determine whether a payment method can be shown as a saved payment method in a checkout flow. */
     allow_redisplay?: "always" | "limited" | "unspecified";
     /** The ID of the customer whose PaymentMethods will be retrieved. */
@@ -6061,7 +5904,7 @@ export type StripeClient = {
   }) => Promise<{ data: (PaymentMethod)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Shares a PaymentMethod
+   * <p>Creates a PaymentMethod object. Read the <a href="/docs/stripe-js/reference#stripe-create-payment-method">Stripe.js reference</a> to learn how to create PaymentMethods via Stripe.js.</p>  <p>Instead of creating a PaymentMethod directly, we recommend using the <a href="/docs/payments/accept-a-payment">PaymentIntents</a> API to accept a payment immediately or the <a href="/docs/payments/save-and-reuse">SetupIntent</a> API to collect payment method details ahead of a future payment.</p>
    */
   postPaymentMethods: (input: {
     /** If this is an `acss_debit` PaymentMethod, this hash contains details about the ACSS Debit payment method. */
@@ -6195,17 +6038,16 @@ export type StripeClient = {
   }) => Promise<PaymentMethod>;
 
   /**
-   * Retrieve a PaymentMethod
+   * <p>Retrieves a PaymentMethod object attached to the StripeAccount. To retrieve a payment method attached to a Customer, you should use <a href="/docs/api/payment_methods/customer">Retrieve a Customer’s PaymentMethods</a></p>
    */
   getPaymentMethodsPaymentMethod: (input: {
-    body?: { [key: string]: unknown };
     payment_method: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<PaymentMethod>;
 
   /**
-   * Update a PaymentMethod
+   * <p>Updates a PaymentMethod object. A PaymentMethod must be attached to a customer to be updated.</p>
    */
   postPaymentMethodsPaymentMethod: (input: {
     /** This field indicates whether this payment method can be shown again to its customer in a checkout flow. Stripe products such as Checkout and Elements use this field to determine whether a payment method can be shown as a saved payment method in a checkout flow. The field defaults to `unspecified`. */
@@ -6226,7 +6068,7 @@ export type StripeClient = {
   }) => Promise<PaymentMethod>;
 
   /**
-   * Attach a PaymentMethod to a Customer
+   * <p>Attaches a PaymentMethod object to a Customer.</p>  <p>To attach a new PaymentMethod to a customer for future payments, we recommend you use a <a href="/docs/api/setup_intents">SetupIntent</a> or a PaymentIntent with <a href="/docs/api/payment_intents/create#create_payment_intent-setup_future_usage">setup_future_usage</a>. These approaches will perform any necessary steps to set up the PaymentMethod for future payments. Using the <code>/v1/payment_methods/:id/attach</code> endpoint without first using a SetupIntent or PaymentIntent with <code>setup_future_usage</code> does not optimize the PaymentMethod for future use, which makes later declines and payment friction more likely. See <a href="/docs/payments/payment-intents#future-usage">Optimizing cards for future payments</a> for more information about setting up future payments.</p>  <p>To use this PaymentMethod as the default for invoice or subscription payments, set <a href="/docs/api/customers/update#update_customer-invoice_settings-default_payment_method"><code>invoice_settings.default_payment_method</code></a>, on the Customer to the PaymentMethod’s ID.</p>
    */
   postPaymentMethodsPaymentMethodAttach: (input: {
     /** The ID of the customer to which to attach the PaymentMethod. */
@@ -6239,7 +6081,7 @@ export type StripeClient = {
   }) => Promise<PaymentMethod>;
 
   /**
-   * Detach a PaymentMethod from a Customer
+   * <p>Detaches a PaymentMethod object from a Customer. After a PaymentMethod is detached, it can no longer be used for a payment or re-attached to a Customer.</p>
    */
   postPaymentMethodsPaymentMethodDetach: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -6248,7 +6090,7 @@ export type StripeClient = {
   }) => Promise<PaymentMethod>;
 
   /**
-   * Report a payment
+   * <p>Report a new Payment Record. You may report a Payment Record as it is  initialized and later report updates through the other report_* methods, or report Payment  Records in a terminal state directly, through this method.</p>
    */
   postPaymentRecordsReportPayment: (input: {
     /** The amount you initially requested for this payment. */
@@ -6280,10 +6122,9 @@ export type StripeClient = {
   }) => Promise<PaymentRecord>;
 
   /**
-   * Retrieve a Payment Record
+   * <p>Retrieves a Payment Record with the given ID</p>
    */
   getPaymentRecordsId: (input: {
-    body?: { [key: string]: unknown };
     /** The ID of the Payment Record. */
     id: string;
     /** Specifies which fields in the response should be expanded. */
@@ -6291,7 +6132,7 @@ export type StripeClient = {
   }) => Promise<PaymentRecord>;
 
   /**
-   * Report a payment attempt
+   * <p>Report a new payment attempt on the specified Payment Record. A new payment  attempt can only be specified if all other payment attempts are canceled or failed.</p>
    */
   postPaymentRecordsIdReportPaymentAttempt: (input: {
     /** An arbitrary string attached to the object. Often useful for displaying to users. */
@@ -6317,7 +6158,7 @@ export type StripeClient = {
   }) => Promise<PaymentRecord>;
 
   /**
-   * Report payment attempt canceled
+   * <p>Report that the most recent payment attempt on the specified Payment Record  was canceled.</p>
    */
   postPaymentRecordsIdReportPaymentAttemptCanceled: (input: {
     /** When the reported payment was canceled. Measured in seconds since the Unix epoch. */
@@ -6331,7 +6172,7 @@ export type StripeClient = {
   }) => Promise<PaymentRecord>;
 
   /**
-   * Report payment attempt failed
+   * <p>Report that the most recent payment attempt on the specified Payment Record  failed or errored.</p>
    */
   postPaymentRecordsIdReportPaymentAttemptFailed: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -6345,7 +6186,7 @@ export type StripeClient = {
   }) => Promise<PaymentRecord>;
 
   /**
-   * Report payment attempt guaranteed
+   * <p>Report that the most recent payment attempt on the specified Payment Record  was guaranteed.</p>
    */
   postPaymentRecordsIdReportPaymentAttemptGuaranteed: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -6359,7 +6200,7 @@ export type StripeClient = {
   }) => Promise<PaymentRecord>;
 
   /**
-   * Report payment attempt informational
+   * <p>Report informational updates on the specified Payment Record.</p>
    */
   postPaymentRecordsIdReportPaymentAttemptInformational: (input: {
     /** Customer information for this payment. */
@@ -6377,7 +6218,7 @@ export type StripeClient = {
   }) => Promise<PaymentRecord>;
 
   /**
-   * Report a refund
+   * <p>Report that the most recent payment attempt on the specified Payment Record  was refunded.</p>
    */
   postPaymentRecordsIdReportRefund: (input: {
     /** A positive integer in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal) representing how much of this payment to refund. Can refund only up to the remaining, unrefunded amount of the payment. */
@@ -6399,10 +6240,9 @@ export type StripeClient = {
   }) => Promise<PaymentRecord>;
 
   /**
-   * List all payouts
+   * <p>Returns a list of existing payouts sent to third-party bank accounts or payouts that Stripe sent to you. The payouts return in sorted order, with the most recently created payouts appearing first.</p>
    */
   getPayouts: (input: {
-    body?: { [key: string]: unknown };
     /** Only return payouts that are expected to arrive during the given date interval. */
     arrival_date?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** Only return payouts that were created during the given date interval. */
@@ -6422,7 +6262,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Payout)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a payout
+   * <p>To send funds to your own bank account, create a new payout object. Your <a href="#balance">Stripe balance</a> must cover the payout amount. If it doesn’t, you receive an “Insufficient Funds” error.</p>  <p>If your API key is in test mode, money won’t actually be sent, though every other action occurs as if you’re in live mode.</p>  <p>If you create a manual payout on a Stripe account that uses multiple payment source types, you need to specify the source type balance that the payout draws from. The <a href="/api/balances/object">balance object</a> details available and pending amounts by source type.</p>
    */
   postPayouts: (input: {
     /** A positive integer in cents representing how much to payout. */
@@ -6448,17 +6288,16 @@ export type StripeClient = {
   }) => Promise<Payout>;
 
   /**
-   * Retrieve a payout
+   * <p>Retrieves the details of an existing payout. Supply the unique payout ID from either a payout creation request or the payout list. Stripe returns the corresponding payout information.</p>
    */
   getPayoutsPayout: (input: {
-    body?: { [key: string]: unknown };
     payout: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Payout>;
 
   /**
-   * Update a payout
+   * <p>Updates the specified payout by setting the values of the parameters you pass. We don’t change parameters that you don’t provide. This request only accepts the metadata as arguments.</p>
    */
   postPayoutsPayout: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -6469,7 +6308,7 @@ export type StripeClient = {
   }) => Promise<Payout>;
 
   /**
-   * Cancel a payout
+   * <p>You can cancel a previously created payout if its status is <code>pending</code>. Stripe refunds the funds to your available balance. You can’t cancel automatic Stripe payouts.</p>
    */
   postPayoutsPayoutCancel: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -6478,7 +6317,7 @@ export type StripeClient = {
   }) => Promise<Payout>;
 
   /**
-   * Reverse a payout
+   * <p>Reverses a payout by debiting the destination bank account. At this time, you can only reverse payouts for connected accounts to US and Canadian bank accounts. If the payout is manual and in the <code>pending</code> status, use <code>/v1/payouts/:id/cancel</code> instead.</p>  <p>By requesting a reversal through <code>/v1/payouts/:id/reverse</code>, you confirm that the authorized signatory of the selected bank account authorizes the debit on the bank account and that no other authorization is required.</p>
    */
   postPayoutsPayoutReverse: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -6489,10 +6328,9 @@ export type StripeClient = {
   }) => Promise<Payout>;
 
   /**
-   * List all plans
+   * <p>Returns a list of your plans.</p>
    */
   getPlans: (input: {
-    body?: { [key: string]: unknown };
     /** Only return plans that are active or inactive (e.g., pass `false` to list all inactive plans). */
     active?: boolean;
     /** A filter on the list, based on the object `created` field. The value can be a string with an integer Unix timestamp, or it can be a dictionary with a number of different query options. */
@@ -6510,7 +6348,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Plan)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a plan
+   * <p>You can now model subscriptions more flexibly using the <a href="#prices">Prices API</a>. It replaces the Plans API and is backwards compatible to simplify your migration.</p>
    */
   postPlans: (input: {
     /** Whether the plan is currently available for new subscriptions. Defaults to `true`. */
@@ -6551,25 +6389,16 @@ export type StripeClient = {
   }) => Promise<Plan>;
 
   /**
-   * Delete a plan
-   */
-  deletePlansPlan: (input: {
-    body?: { [key: string]: unknown };
-    plan: string;
-  }) => Promise<DeletedPlan>;
-
-  /**
-   * Retrieve a plan
+   * <p>Retrieves the plan with the given ID.</p>
    */
   getPlansPlan: (input: {
-    body?: { [key: string]: unknown };
     plan: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Plan>;
 
   /**
-   * Update a plan
+   * <p>Updates the specified plan by setting the values of the parameters passed. Any parameters not provided are left unchanged. By design, you cannot change a plan’s ID, amount, currency, or billing cycle.</p>
    */
   postPlansPlan: (input: {
     /** Whether the plan is currently available for new subscriptions. */
@@ -6588,10 +6417,17 @@ export type StripeClient = {
   }) => Promise<Plan>;
 
   /**
-   * List all prices
+   * <p>Deleting plans means new subscribers can’t be added. Existing subscribers aren’t affected.</p>
+   */
+  deletePlansPlan: (input: {
+    body?: { [key: string]: unknown };
+    plan: string;
+  }) => Promise<DeletedPlan>;
+
+  /**
+   * <p>Returns a list of your active prices, excluding <a href="/docs/products-prices/pricing-models#inline-pricing">inline prices</a>. For the list of inactive prices, set <code>active</code> to false.</p>
    */
   getPrices: (input: {
-    body?: { [key: string]: unknown };
     /** Only return prices that are active or inactive (e.g., pass `false` to list all inactive prices). */
     active?: boolean;
     /** A filter on the list, based on the object `created` field. The value can be a string with an integer Unix timestamp, or it can be a dictionary with a number of different query options. */
@@ -6617,7 +6453,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Price)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a price
+   * <p>Creates a new <a href="https://docs.stripe.com/api/prices">Price</a> for an existing <a href="https://docs.stripe.com/api/products">Product</a>. The Price can be recurring or one-time.</p>
    */
   postPrices: (input: {
     /** Whether the price can be used for new purchases. Defaults to `true`. */
@@ -6661,10 +6497,9 @@ export type StripeClient = {
   }) => Promise<Price>;
 
   /**
-   * Search prices
+   * <p>Search for prices you’ve previously created using Stripe’s <a href="/docs/search#search-query-language">Search Query Language</a>. Don’t use search in read-after-write flows where strict consistency is necessary. Under normal operating conditions, data is searchable in less than a minute. Occasionally, propagation of new or updated data can be up to an hour behind during outages. Search functionality is not available to merchants in India.</p>
    */
   getPricesSearch: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
     /** A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. */
@@ -6676,17 +6511,16 @@ export type StripeClient = {
   }) => Promise<{ data: (Price)[]; has_more: boolean; next_page?: string | null; object: "search_result"; total_count?: number; url: string }>;
 
   /**
-   * Retrieve a price
+   * <p>Retrieves the price with the given ID.</p>
    */
   getPricesPrice: (input: {
-    body?: { [key: string]: unknown };
     price: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Price>;
 
   /**
-   * Update a price
+   * <p>Updates the specified price by setting the values of the parameters passed. Any parameters not provided are left unchanged.</p>
    */
   postPricesPrice: (input: {
     /** Whether the price can be used for new purchases. Defaults to `true`. */
@@ -6709,10 +6543,9 @@ export type StripeClient = {
   }) => Promise<Price>;
 
   /**
-   * List all products
+   * <p>Returns a list of your products. The products are returned sorted by creation date, with the most recently created products appearing first.</p>
    */
   getProducts: (input: {
-    body?: { [key: string]: unknown };
     /** Only return products that are active or inactive (e.g., pass `false` to list all inactive products). */
     active?: boolean;
     /** Only return products that were created during the given date interval. */
@@ -6734,7 +6567,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Product)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a product
+   * <p>Creates a new product object.</p>
    */
   postProducts: (input: {
     /** Whether the product is currently available for purchase. Defaults to `true`. */
@@ -6770,10 +6603,9 @@ export type StripeClient = {
   }) => Promise<Product>;
 
   /**
-   * Search products
+   * <p>Search for products you’ve previously created using Stripe’s <a href="/docs/search#search-query-language">Search Query Language</a>. Don’t use search in read-after-write flows where strict consistency is necessary. Under normal operating conditions, data is searchable in less than a minute. Occasionally, propagation of new or updated data can be up to an hour behind during outages. Search functionality is not available to merchants in India.</p>
    */
   getProductsSearch: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
     /** A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. */
@@ -6785,25 +6617,16 @@ export type StripeClient = {
   }) => Promise<{ data: (Product)[]; has_more: boolean; next_page?: string | null; object: "search_result"; total_count?: number; url: string }>;
 
   /**
-   * Delete a product
-   */
-  deleteProductsId: (input: {
-    body?: { [key: string]: unknown };
-    id: string;
-  }) => Promise<DeletedProduct>;
-
-  /**
-   * Retrieve a product
+   * <p>Retrieves the details of an existing product. Supply the unique product ID from either a product creation request or the product list, and Stripe will return the corresponding product information.</p>
    */
   getProductsId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Product>;
 
   /**
-   * Update a product
+   * <p>Updates the specific product by setting the values of the parameters passed. Any parameters not provided will be left unchanged.</p>
    */
   postProductsId: (input: {
     /** Whether the product is available for purchase. */
@@ -6838,10 +6661,17 @@ export type StripeClient = {
   }) => Promise<Product>;
 
   /**
-   * List all features attached to a product
+   * <p>Delete a product. Deleting a product is only possible if it has no prices associated with it. Additionally, deleting a product with <code>type=good</code> is only possible if it has no SKUs associated with it.</p>
+   */
+  deleteProductsId: (input: {
+    body?: { [key: string]: unknown };
+    id: string;
+  }) => Promise<DeletedProduct>;
+
+  /**
+   * <p>Retrieve a list of features for a product</p>
    */
   getProductsProductFeatures: (input: {
-    body?: { [key: string]: unknown };
     product: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -6854,7 +6684,7 @@ export type StripeClient = {
   }) => Promise<{ data: (ProductFeature)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Attach a feature to a product
+   * <p>Creates a product_feature, which represents a feature attachment to a product</p>
    */
   postProductsProductFeatures: (input: {
     /** The ID of the [Feature](https://docs.stripe.com/api/entitlements/feature) object attached to this product. */
@@ -6865,19 +6695,9 @@ export type StripeClient = {
   }) => Promise<ProductFeature>;
 
   /**
-   * Remove a feature from a product
-   */
-  deleteProductsProductFeaturesId: (input: {
-    body?: { [key: string]: unknown };
-    id: string;
-    product: string;
-  }) => Promise<DeletedProductFeature>;
-
-  /**
-   * Retrieve a product_feature
+   * <p>Retrieves a product_feature, which represents a feature attachment to a product</p>
    */
   getProductsProductFeaturesId: (input: {
-    body?: { [key: string]: unknown };
     /** The ID of the product_feature. */
     id: string;
     /** The ID of the product. */
@@ -6887,10 +6707,18 @@ export type StripeClient = {
   }) => Promise<ProductFeature>;
 
   /**
-   * List all promotion codes
+   * <p>Deletes the feature attachment to a product</p>
+   */
+  deleteProductsProductFeaturesId: (input: {
+    body?: { [key: string]: unknown };
+    id: string;
+    product: string;
+  }) => Promise<DeletedProductFeature>;
+
+  /**
+   * <p>Returns a list of your promotion codes.</p>
    */
   getPromotionCodes: (input: {
-    body?: { [key: string]: unknown };
     /** Filter promotion codes by whether they are active. */
     active?: boolean;
     /** Only return promotion codes that have this case-insensitive code. */
@@ -6914,7 +6742,7 @@ export type StripeClient = {
   }) => Promise<{ data: (PromotionCode)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a promotion code
+   * <p>A promotion code points to an underlying promotion. You can optionally restrict the code to a specific customer, redemption limit, and expiration date.</p>
    */
   postPromotionCodes: (input: {
     /** Whether the promotion code is currently active. */
@@ -6940,17 +6768,16 @@ export type StripeClient = {
   }) => Promise<PromotionCode>;
 
   /**
-   * Retrieve a promotion code
+   * <p>Retrieves the promotion code with the given ID. In order to retrieve a promotion code by the customer-facing <code>code</code> use <a href="/docs/api/promotion_codes/list">list</a> with the desired <code>code</code>.</p>
    */
   getPromotionCodesPromotionCode: (input: {
-    body?: { [key: string]: unknown };
     promotion_code: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<PromotionCode>;
 
   /**
-   * Update a promotion code
+   * <p>Updates the specified promotion code by setting the values of the parameters passed. Most fields are, by design, not editable.</p>
    */
   postPromotionCodesPromotionCode: (input: {
     /** Whether the promotion code is currently active. A promotion code can only be reactivated when the coupon is still valid and the promotion code is otherwise redeemable. */
@@ -6965,10 +6792,9 @@ export type StripeClient = {
   }) => Promise<PromotionCode>;
 
   /**
-   * List all quotes
+   * <p>Returns a list of your quotes.</p>
    */
   getQuotes: (input: {
-    body?: { [key: string]: unknown };
     /** The ID of the customer whose quotes you're retrieving. */
     customer?: string;
     /** The ID of the account representing the customer whose quotes you're retrieving. */
@@ -6988,7 +6814,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Quote)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a quote
+   * <p>A quote models prices and services for a customer. Default options for <code>header</code>, <code>description</code>, <code>footer</code>, and <code>expires_at</code> can be set in the dashboard via the <a href="https://dashboard.stripe.com/settings/billing/quote">quote template</a>.</p>
    */
   postQuotes: (input: {
     /** The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's Stripe account. There cannot be any line items with recurring prices when using this field. */
@@ -7036,17 +6862,16 @@ export type StripeClient = {
   }) => Promise<Quote>;
 
   /**
-   * Retrieve a quote
+   * <p>Retrieves the quote with the given ID.</p>
    */
   getQuotesQuote: (input: {
-    body?: { [key: string]: unknown };
     quote: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Quote>;
 
   /**
-   * Update a quote
+   * <p>A quote models prices and services for a customer.</p>
    */
   postQuotesQuote: (input: {
     /** The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's Stripe account. There cannot be any line items with recurring prices when using this field. */
@@ -7091,7 +6916,7 @@ export type StripeClient = {
   }) => Promise<Quote>;
 
   /**
-   * Accept a quote
+   * <p>Accepts the specified quote.</p>
    */
   postQuotesQuoteAccept: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -7100,7 +6925,7 @@ export type StripeClient = {
   }) => Promise<Quote>;
 
   /**
-   * Cancel a quote
+   * <p>Cancels the quote.</p>
    */
   postQuotesQuoteCancel: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -7109,10 +6934,9 @@ export type StripeClient = {
   }) => Promise<Quote>;
 
   /**
-   * Retrieve a quote's upfront line items
+   * <p>When retrieving a quote, there is an includable <a href="https://stripe.com/docs/api/quotes/object#quote_object-computed-upfront-line_items"><strong>computed.upfront.line_items</strong></a> property containing the first handful of those items. There is also a URL where you can retrieve the full (paginated) list of upfront line items.</p>
    */
   getQuotesQuoteComputedUpfrontLineItems: (input: {
-    body?: { [key: string]: unknown };
     quote: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -7125,7 +6949,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Item)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Finalize a quote
+   * <p>Finalizes the quote.</p>
    */
   postQuotesQuoteFinalize: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -7136,10 +6960,9 @@ export type StripeClient = {
   }) => Promise<Quote>;
 
   /**
-   * Retrieve a quote's line items
+   * <p>When retrieving a quote, there is an includable <strong>line_items</strong> property containing the first handful of those items. There is also a URL where you can retrieve the full (paginated) list of line items.</p>
    */
   getQuotesQuoteLineItems: (input: {
-    body?: { [key: string]: unknown };
     quote: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -7152,20 +6975,18 @@ export type StripeClient = {
   }) => Promise<{ data: (Item)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Download quote PDF
+   * <p>Download the PDF for a finalized quote. Explanation for special handling can be found <a href="https://docs.stripe.com/quotes/overview#quote_pdf">here</a></p>
    */
   getQuotesQuotePdf: (input: {
-    body?: { [key: string]: unknown };
     quote: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<string>;
 
   /**
-   * List all early fraud warnings
+   * <p>Returns a list of early fraud warnings.</p>
    */
   getRadarEarlyFraudWarnings: (input: {
-    body?: { [key: string]: unknown };
     /** Only return early fraud warnings for the charge specified by this charge ID. */
     charge?: string;
     /** Only return early fraud warnings that were created during the given date interval. */
@@ -7183,17 +7004,16 @@ export type StripeClient = {
   }) => Promise<{ data: (RadarEarlyFraudWarning)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve an early fraud warning
+   * <p>Retrieves the details of an early fraud warning that has previously been created. </p>  <p>Please refer to the <a href="#early_fraud_warning_object">early fraud warning</a> object reference for more details.</p>
    */
   getRadarEarlyFraudWarningsEarlyFraudWarning: (input: {
-    body?: { [key: string]: unknown };
     early_fraud_warning: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<RadarEarlyFraudWarning>;
 
   /**
-   * Create a Payment Evaluation
+   * <p>Request a Radar API fraud risk score from Stripe for a payment before sending it for external processor authorization.</p>
    */
   postRadarPaymentEvaluations: (input: {
     /** Details about the Client Device Metadata to associate with the payment evaluation. */
@@ -7209,10 +7029,9 @@ export type StripeClient = {
   }) => Promise<RadarPaymentEvaluation>;
 
   /**
-   * List all value list items
+   * <p>Returns a list of <code>ValueListItem</code> objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.</p>
    */
   getRadarValueListItems: (input: {
-    body?: { [key: string]: unknown };
     /** Only return items that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -7230,7 +7049,7 @@ export type StripeClient = {
   }) => Promise<{ data: (RadarValueListItem)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a value list item
+   * <p>Creates a new <code>ValueListItem</code> object, which is added to the specified parent value list.</p>
    */
   postRadarValueListItems: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -7242,7 +7061,16 @@ export type StripeClient = {
   }) => Promise<RadarValueListItem>;
 
   /**
-   * Delete a value list item
+   * <p>Retrieves a <code>ValueListItem</code> object.</p>
+   */
+  getRadarValueListItemsItem: (input: {
+    item: string;
+    /** Specifies which fields in the response should be expanded. */
+    expand?: (string)[];
+  }) => Promise<RadarValueListItem>;
+
+  /**
+   * <p>Deletes a <code>ValueListItem</code> object, removing it from its parent value list.</p>
    */
   deleteRadarValueListItemsItem: (input: {
     body?: { [key: string]: unknown };
@@ -7250,20 +7078,9 @@ export type StripeClient = {
   }) => Promise<DeletedRadarValueListItem>;
 
   /**
-   * Retrieve a value list item
-   */
-  getRadarValueListItemsItem: (input: {
-    body?: { [key: string]: unknown };
-    item: string;
-    /** Specifies which fields in the response should be expanded. */
-    expand?: (string)[];
-  }) => Promise<RadarValueListItem>;
-
-  /**
-   * List all value lists
+   * <p>Returns a list of <code>ValueList</code> objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.</p>
    */
   getRadarValueLists: (input: {
-    body?: { [key: string]: unknown };
     /** The alias used to reference the value list when writing rules. */
     alias?: string;
     /** A value contained within a value list - returns all value lists containing this value. */
@@ -7281,7 +7098,7 @@ export type StripeClient = {
   }) => Promise<{ data: (RadarValueList)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a value list
+   * <p>Creates a new <code>ValueList</code> object, which can then be referenced in rules.</p>
    */
   postRadarValueLists: (input: {
     /** The name of the value list for use in rules. */
@@ -7297,25 +7114,16 @@ export type StripeClient = {
   }) => Promise<RadarValueList>;
 
   /**
-   * Delete a value list
-   */
-  deleteRadarValueListsValueList: (input: {
-    body?: { [key: string]: unknown };
-    value_list: string;
-  }) => Promise<DeletedRadarValueList>;
-
-  /**
-   * Retrieve a value list
+   * <p>Retrieves a <code>ValueList</code> object.</p>
    */
   getRadarValueListsValueList: (input: {
-    body?: { [key: string]: unknown };
     value_list: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<RadarValueList>;
 
   /**
-   * Update a value list
+   * <p>Updates a <code>ValueList</code> object by setting the values of the parameters passed. Any parameters not provided will be left unchanged. Note that <code>item_type</code> is immutable.</p>
    */
   postRadarValueListsValueList: (input: {
     /** The name of the value list for use in rules. */
@@ -7330,10 +7138,17 @@ export type StripeClient = {
   }) => Promise<RadarValueList>;
 
   /**
-   * List all refunds
+   * <p>Deletes a <code>ValueList</code> object, also deleting any items contained within the value list. To be deleted, a value list must not be referenced in any rules.</p>
+   */
+  deleteRadarValueListsValueList: (input: {
+    body?: { [key: string]: unknown };
+    value_list: string;
+  }) => Promise<DeletedRadarValueList>;
+
+  /**
+   * <p>Returns a list of all refunds you created. We return the refunds in sorted order, with the most recent refunds appearing first. The 10 most recent refunds are always available by default on the Charge object.</p>
    */
   getRefunds: (input: {
-    body?: { [key: string]: unknown };
     /** Only return refunds for the charge specified by this charge ID. */
     charge?: string;
     /** Only return refunds that were created during the given date interval. */
@@ -7351,7 +7166,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Refund)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create customer balance refund
+   * <p>When you create a new refund, you must specify a Charge or a PaymentIntent object on which to create it.</p>  <p>Creating a new refund will refund a charge that has previously been created but not yet refunded. Funds will be refunded to the credit or debit card that was originally charged.</p>  <p>You can optionally refund only part of a charge. You can do so multiple times, until the entire charge has been refunded.</p>  <p>Once entirely refunded, a charge can’t be refunded again. This method will raise an error when called on an already-refunded charge, or when trying to refund more money than is left on a charge.</p>
    */
   postRefunds: (input: {
     amount?: number;
@@ -7380,17 +7195,16 @@ export type StripeClient = {
   }) => Promise<Refund>;
 
   /**
-   * Retrieve a refund
+   * <p>Retrieves the details of an existing refund.</p>
    */
   getRefundsRefund: (input: {
-    body?: { [key: string]: unknown };
     refund: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Refund>;
 
   /**
-   * Update a refund
+   * <p>Updates the refund that you specify by setting the values of the passed parameters. Any parameters that you don’t provide remain unchanged.</p>  <p>This request only accepts <code>metadata</code> as an argument.</p>
    */
   postRefundsRefund: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -7401,7 +7215,7 @@ export type StripeClient = {
   }) => Promise<Refund>;
 
   /**
-   * Cancel a refund
+   * <p>Cancels a refund with a status of <code>requires_action</code>.</p>  <p>You can’t cancel refunds in other states. Only refunds for payment methods that require customer action can enter the <code>requires_action</code> state.</p>
    */
   postRefundsRefundCancel: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -7410,10 +7224,9 @@ export type StripeClient = {
   }) => Promise<Refund>;
 
   /**
-   * List all Report Runs
+   * <p>Returns a list of Report Runs, with the most recent appearing first.</p>
    */
   getReportingReportRuns: (input: {
-    body?: { [key: string]: unknown };
     /** Only return Report Runs that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -7427,7 +7240,7 @@ export type StripeClient = {
   }) => Promise<{ data: (ReportingReportRun)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a Report Run
+   * <p>Creates a new object and begin running the report. (Certain report types require a <a href="https://stripe.com/docs/keys#test-live-modes">live-mode API key</a>.)</p>
    */
   postReportingReportRuns: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -7439,39 +7252,35 @@ export type StripeClient = {
   }) => Promise<ReportingReportRun>;
 
   /**
-   * Retrieve a Report Run
+   * <p>Retrieves the details of an existing Report Run.</p>
    */
   getReportingReportRunsReportRun: (input: {
-    body?: { [key: string]: unknown };
     report_run: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<ReportingReportRun>;
 
   /**
-   * List all Report Types
+   * <p>Returns a full list of Report Types.</p>
    */
   getReportingReportTypes: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<{ data: (ReportingReportType)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a Report Type
+   * <p>Retrieves the details of a Report Type. (Certain report types require a <a href="https://stripe.com/docs/keys#test-live-modes">live-mode API key</a>.)</p>
    */
   getReportingReportTypesReportType: (input: {
-    body?: { [key: string]: unknown };
     report_type: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<ReportingReportType>;
 
   /**
-   * List all open reviews
+   * <p>Returns a list of <code>Review</code> objects that have <code>open</code> set to <code>true</code>. The objects are sorted in descending order by creation date, with the most recently created object appearing first.</p>
    */
   getReviews: (input: {
-    body?: { [key: string]: unknown };
     /** Only return reviews that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -7485,17 +7294,16 @@ export type StripeClient = {
   }) => Promise<{ data: (Review)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a review
+   * <p>Retrieves a <code>Review</code> object.</p>
    */
   getReviewsReview: (input: {
-    body?: { [key: string]: unknown };
     review: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Review>;
 
   /**
-   * Approve a review
+   * <p>Approves a <code>Review</code> object, closing it and removing it from the list of reviews.</p>
    */
   postReviewsReviewApprove: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -7504,10 +7312,9 @@ export type StripeClient = {
   }) => Promise<Review>;
 
   /**
-   * List all SetupAttempts
+   * <p>Returns a list of SetupAttempts that associate with a provided SetupIntent.</p>
    */
   getSetupAttempts: (input: {
-    body?: { [key: string]: unknown };
     /** A filter on the list, based on the object `created` field. The value can be a string with an integer Unix timestamp or a dictionary with a number of different query options. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -7523,10 +7330,9 @@ export type StripeClient = {
   }) => Promise<{ data: (SetupAttempt)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * List all SetupIntents
+   * <p>Returns a list of SetupIntents.</p>
    */
   getSetupIntents: (input: {
-    body?: { [key: string]: unknown };
     /** If present, the SetupIntent's payment method will be attached to the in-context Stripe Account.  It can only be used for this Stripe Account’s own money movement flows like InboundTransfer and OutboundTransfers. It cannot be set to true when setting up a PaymentMethod for a Customer, and defaults to false when attaching a PaymentMethod to a Customer. */
     attach_to_self?: boolean;
     /** A filter on the list, based on the object `created` field. The value can be a string with an integer Unix timestamp, or it can be a dictionary with a number of different query options. */
@@ -7548,7 +7354,7 @@ export type StripeClient = {
   }) => Promise<{ data: (SetupIntent)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a SetupIntent
+   * <p>Creates a SetupIntent object.</p>  <p>After you create the SetupIntent, attach a payment method and <a href="/docs/api/setup_intents/confirm">confirm</a> it to collect any required permissions to charge the payment method later.</p>
    */
   postSetupIntents: (input: {
     /** If present, the SetupIntent's payment method will be attached to the in-context Stripe Account.  It can only be used for this Stripe Account’s own money movement flows like InboundTransfer and OutboundTransfers. It cannot be set to true when setting up a PaymentMethod for a Customer, and defaults to false when attaching a PaymentMethod to a Customer. */
@@ -7598,10 +7404,9 @@ export type StripeClient = {
   }) => Promise<SetupIntent>;
 
   /**
-   * Retrieve a SetupIntent
+   * <p>Retrieves the details of a SetupIntent that has previously been created. </p>  <p>Client-side retrieval using a publishable key is allowed when the <code>client_secret</code> is provided in the query string. </p>  <p>When retrieved with a publishable key, only a subset of properties will be returned. Please refer to the <a href="#setup_intent_object">SetupIntent</a> object reference for more details.</p>
    */
   getSetupIntentsIntent: (input: {
-    body?: { [key: string]: unknown };
     intent: string;
     /** The client secret of the SetupIntent. We require this string if you use a publishable key to retrieve the SetupIntent. */
     client_secret?: string;
@@ -7610,7 +7415,7 @@ export type StripeClient = {
   }) => Promise<SetupIntent>;
 
   /**
-   * Update a SetupIntent
+   * <p>Updates a SetupIntent object.</p>
    */
   postSetupIntentsIntent: (input: {
     /** If present, the SetupIntent's payment method will be attached to the in-context Stripe Account.  It can only be used for this Stripe Account’s own money movement flows like InboundTransfer and OutboundTransfers. It cannot be set to true when setting up a PaymentMethod for a Customer, and defaults to false when attaching a PaymentMethod to a Customer. */
@@ -7643,7 +7448,7 @@ export type StripeClient = {
   }) => Promise<SetupIntent>;
 
   /**
-   * Cancel a SetupIntent
+   * <p>You can cancel a SetupIntent object when it’s in one of these statuses: <code>requires_payment_method</code>, <code>requires_confirmation</code>, or <code>requires_action</code>. </p>  <p>After you cancel it, setup is abandoned and any operations on the SetupIntent fail with an error. You can’t cancel the SetupIntent for a Checkout Session. <a href="/docs/api/checkout/sessions/expire">Expire the Checkout Session</a> instead.</p>
    */
   postSetupIntentsIntentCancel: (input: {
     /** Reason for canceling this SetupIntent. Possible values are: `abandoned`, `requested_by_customer`, or `duplicate` */
@@ -7654,7 +7459,7 @@ export type StripeClient = {
   }) => Promise<SetupIntent>;
 
   /**
-   * Confirm a SetupIntent
+   * <p>Confirm that your customer intends to set up the current or provided payment method. For example, you would confirm a SetupIntent when a customer hits the “Save” button on a payment method management page on your website.</p>  <p>If the selected payment method does not require any additional steps from the customer, the SetupIntent will transition to the <code>succeeded</code> status.</p>  <p>Otherwise, it will transition to the <code>requires_action</code> status and suggest additional actions via <code>next_action</code>. If setup fails, the SetupIntent will transition to the <code>requires_payment_method</code> status or the <code>canceled</code> status if the confirmation limit is reached.</p>
    */
   postSetupIntentsIntentConfirm: (input: {
     /** The client secret of the SetupIntent. */
@@ -7678,7 +7483,7 @@ export type StripeClient = {
   }) => Promise<SetupIntent>;
 
   /**
-   * Verify microdeposits on a SetupIntent
+   * <p>Verifies microdeposits on a SetupIntent object.</p>
    */
   postSetupIntentsIntentVerifyMicrodeposits: (input: {
     /** Two positive integers, in *cents*, equal to the values of the microdeposits sent to the bank account. */
@@ -7693,10 +7498,9 @@ export type StripeClient = {
   }) => Promise<SetupIntent>;
 
   /**
-   * List all shipping rates
+   * <p>Returns a list of your shipping rates.</p>
    */
   getShippingRates: (input: {
-    body?: { [key: string]: unknown };
     /** Only return shipping rates that are active or inactive. */
     active?: boolean;
     /** A filter on the list, based on the object `created` field. The value can be a string with an integer Unix timestamp, or it can be a dictionary with a number of different query options. */
@@ -7714,7 +7518,7 @@ export type StripeClient = {
   }) => Promise<{ data: (ShippingRate)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a shipping rate
+   * <p>Creates a new shipping rate object.</p>
    */
   postShippingRates: (input: {
     /** The estimated range for how long shipping will take, meant to be displayable to the customer. This will appear on CheckoutSessions. */
@@ -7736,17 +7540,16 @@ export type StripeClient = {
   }) => Promise<ShippingRate>;
 
   /**
-   * Retrieve a shipping rate
+   * <p>Returns the shipping rate object with the given ID.</p>
    */
   getShippingRatesShippingRateToken: (input: {
-    body?: { [key: string]: unknown };
     shipping_rate_token: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<ShippingRate>;
 
   /**
-   * Update a shipping rate
+   * <p>Updates an existing shipping rate object.</p>
    */
   postShippingRatesShippingRateToken: (input: {
     /** Whether the shipping rate can be used for new purchases. Defaults to `true`. */
@@ -7763,7 +7566,7 @@ export type StripeClient = {
   }) => Promise<ShippingRate>;
 
   /**
-   * Update an existing Sigma Query
+   * <p>Update an existing Sigma query that previously exists</p>
    */
   postSigmaSavedQueriesId: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -7777,10 +7580,9 @@ export type StripeClient = {
   }) => Promise<SigmaSigmaApiQuery>;
 
   /**
-   * List all scheduled query runs
+   * <p>Returns a list of scheduled query runs.</p>
    */
   getSigmaScheduledQueryRuns: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -7792,17 +7594,16 @@ export type StripeClient = {
   }) => Promise<{ data: (ScheduledQueryRun)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a scheduled query run
+   * <p>Retrieves the details of an scheduled query run.</p>
    */
   getSigmaScheduledQueryRunsScheduledQueryRun: (input: {
-    body?: { [key: string]: unknown };
     scheduled_query_run: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<ScheduledQueryRun>;
 
   /**
-   * Shares a source
+   * <p>Creates a new source object.</p>
    */
   postSources: (input: {
     /** Amount associated with the source. This is the amount for which the source will be chargeable once ready. Required for `single_use` sources. Not supported for `receiver` type sources, where charge amount may not be specified until funds land. */
@@ -7838,10 +7639,9 @@ export type StripeClient = {
   }) => Promise<Source>;
 
   /**
-   * Retrieve a source
+   * <p>Retrieves an existing source object. Supply the unique source ID from a source creation request and Stripe will return the corresponding up-to-date source object information.</p>
    */
   getSourcesSource: (input: {
-    body?: { [key: string]: unknown };
     source: string;
     /** The client secret of the source. Required if a publishable key is used to retrieve the source. */
     client_secret?: string;
@@ -7850,7 +7650,7 @@ export type StripeClient = {
   }) => Promise<Source>;
 
   /**
-   * Update a source
+   * <p>Updates the specified source by setting the values of the parameters passed. Any parameters not provided will be left unchanged.</p>  <p>This request accepts the <code>metadata</code> and <code>owner</code> as arguments. It is also possible to update type specific information for selected payment methods. Please refer to our <a href="/docs/sources">payment method guides</a> for more detail.</p>
    */
   postSourcesSource: (input: {
     /** Amount associated with the source. */
@@ -7869,10 +7669,9 @@ export type StripeClient = {
   }) => Promise<Source>;
 
   /**
-   * Retrieve a Source MandateNotification
+   * <p>Retrieves a new Source MandateNotification.</p>
    */
   getSourcesSourceMandateNotificationsMandateNotification: (input: {
-    body?: { [key: string]: unknown };
     mandate_notification: string;
     source: string;
     /** Specifies which fields in the response should be expanded. */
@@ -7883,7 +7682,6 @@ export type StripeClient = {
    * <p>List source transactions for a given source.</p>
    */
   getSourcesSourceSourceTransactions: (input: {
-    body?: { [key: string]: unknown };
     source: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -7896,10 +7694,9 @@ export type StripeClient = {
   }) => Promise<{ data: (SourceTransaction)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a source transaction
+   * <p>Retrieve an existing source transaction object. Supply the unique source ID from a source creation request and the source transaction ID and Stripe will return the corresponding up-to-date source object information.</p>
    */
   getSourcesSourceSourceTransactionsSourceTransaction: (input: {
-    body?: { [key: string]: unknown };
     source: string;
     source_transaction: string;
     /** Specifies which fields in the response should be expanded. */
@@ -7918,10 +7715,9 @@ export type StripeClient = {
   }) => Promise<Source>;
 
   /**
-   * List all subscription items
+   * <p>Returns a list of your subscription items for a given subscription.</p>
    */
   getSubscriptionItems: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -7935,7 +7731,7 @@ export type StripeClient = {
   }) => Promise<{ data: (SubscriptionItem)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a subscription item
+   * <p>Adds a new item to an existing subscription. No existing items will be changed or replaced.</p>
    */
   postSubscriptionItems: (input: {
     /** Define thresholds at which an invoice will be sent, and the subscription advanced to a new billing period. Pass an empty string to remove previously-defined thresholds. */
@@ -7965,32 +7761,16 @@ export type StripeClient = {
   }) => Promise<SubscriptionItem>;
 
   /**
-   * Delete a subscription item
-   */
-  deleteSubscriptionItemsItem: (input: {
-    /** Delete all usage for the given subscription item. Allowed only when the current plan's `usage_type` is `metered`. */
-    clear_usage?: boolean;
-    /** Controls how Stripe handles payment when a subscription update requires payment and `collection_method=charge_automatically`. */
-    payment_behavior?: "allow_incomplete" | "default_incomplete" | "error_if_incomplete" | "pending_if_incomplete";
-    /** Determines how to handle [prorations](https://docs.stripe.com/billing/subscriptions/prorations) when the billing cycle changes (e.g., when switching plans, resetting `billing_cycle_anchor=now`, or starting a trial), or if an item's `quantity` changes. The default value is `create_prorations`. */
-    proration_behavior?: "always_invoice" | "create_prorations" | "none";
-    /** If set, the proration will be calculated as though the subscription was updated at the given time. This can be used to apply the same proration that was previewed with the [upcoming invoice](/api/invoices/create_preview) endpoint. */
-    proration_date?: number;
-    item: string;
-  }) => Promise<DeletedSubscriptionItem>;
-
-  /**
-   * Retrieve a subscription item
+   * <p>Retrieves the subscription item with the given ID.</p>
    */
   getSubscriptionItemsItem: (input: {
-    body?: { [key: string]: unknown };
     item: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<SubscriptionItem>;
 
   /**
-   * Update a subscription item
+   * <p>Updates the plan or quantity of an item on a current subscription.</p>
    */
   postSubscriptionItemsItem: (input: {
     /** Define thresholds at which an invoice will be sent, and the subscription advanced to a new billing period. Pass an empty string to remove previously-defined thresholds. */
@@ -8021,10 +7801,24 @@ export type StripeClient = {
   }) => Promise<SubscriptionItem>;
 
   /**
-   * List all schedules
+   * <p>Deletes an item from the subscription. Removing a subscription item from a subscription will not cancel the subscription.</p>
+   */
+  deleteSubscriptionItemsItem: (input: {
+    /** Delete all usage for the given subscription item. Allowed only when the current plan's `usage_type` is `metered`. */
+    clear_usage?: boolean;
+    /** Controls how Stripe handles payment when a subscription update requires payment and `collection_method=charge_automatically`. */
+    payment_behavior?: "allow_incomplete" | "default_incomplete" | "error_if_incomplete" | "pending_if_incomplete";
+    /** Determines how to handle [prorations](https://docs.stripe.com/billing/subscriptions/prorations) when the billing cycle changes (e.g., when switching plans, resetting `billing_cycle_anchor=now`, or starting a trial), or if an item's `quantity` changes. The default value is `create_prorations`. */
+    proration_behavior?: "always_invoice" | "create_prorations" | "none";
+    /** If set, the proration will be calculated as though the subscription was updated at the given time. This can be used to apply the same proration that was previewed with the [upcoming invoice](/api/invoices/create_preview) endpoint. */
+    proration_date?: number;
+    item: string;
+  }) => Promise<DeletedSubscriptionItem>;
+
+  /**
+   * <p>Retrieves the list of your subscription schedules.</p>
    */
   getSubscriptionSchedules: (input: {
-    body?: { [key: string]: unknown };
     /** Only return subscription schedules that were created canceled the given date interval. */
     canceled_at?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** Only return subscription schedules that completed during the given date interval. */
@@ -8050,7 +7844,7 @@ export type StripeClient = {
   }) => Promise<{ data: (SubscriptionSchedule)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a schedule
+   * <p>Creates a new subscription schedule object. Each customer can have up to 500 active or scheduled subscriptions.</p>
    */
   postSubscriptionSchedules: (input: {
     /** Controls how prorations and invoices for subscriptions are calculated and orchestrated. */
@@ -8076,17 +7870,16 @@ export type StripeClient = {
   }) => Promise<SubscriptionSchedule>;
 
   /**
-   * Retrieve a schedule
+   * <p>Retrieves the details of an existing subscription schedule. You only need to supply the unique subscription schedule identifier that was returned upon subscription schedule creation.</p>
    */
   getSubscriptionSchedulesSchedule: (input: {
-    body?: { [key: string]: unknown };
     schedule: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<SubscriptionSchedule>;
 
   /**
-   * Update a schedule
+   * <p>Updates an existing subscription schedule.</p>
    */
   postSubscriptionSchedulesSchedule: (input: {
     /** Object representing the subscription schedule's default settings. */
@@ -8105,7 +7898,7 @@ export type StripeClient = {
   }) => Promise<SubscriptionSchedule>;
 
   /**
-   * Cancel a schedule
+   * <p>Cancels a subscription schedule and its associated subscription immediately (if the subscription schedule has an active subscription). A subscription schedule can only be canceled if its status is <code>not_started</code> or <code>active</code>.</p>
    */
   postSubscriptionSchedulesScheduleCancel: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -8118,7 +7911,7 @@ export type StripeClient = {
   }) => Promise<SubscriptionSchedule>;
 
   /**
-   * Release a schedule
+   * <p>Releases the subscription schedule immediately, which will stop scheduling of its phases, but leave any existing subscription in place. A schedule can only be released if its status is <code>not_started</code> or <code>active</code>. If the subscription schedule is currently associated with a subscription, releasing it will remove its <code>subscription</code> property and set the subscription’s ID to the <code>released_subscription</code> property.</p>
    */
   postSubscriptionSchedulesScheduleRelease: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -8129,10 +7922,9 @@ export type StripeClient = {
   }) => Promise<SubscriptionSchedule>;
 
   /**
-   * List subscriptions
+   * <p>By default, returns a list of subscriptions that have not been canceled. In order to list canceled subscriptions, specify <code>status=canceled</code>.</p>
    */
   getSubscriptions: (input: {
-    body?: { [key: string]: unknown };
     /** Filter subscriptions by their automatic tax settings. */
     automatic_tax?: { enabled: boolean };
     /** The collection method of the subscriptions to retrieve. Either `charge_automatically` or `send_invoice`. */
@@ -8164,7 +7956,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Subscription)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a subscription
+   * <p>Creates a new subscription on an existing customer. Each customer can have up to 500 active or scheduled subscriptions.</p>  <p>When you create a subscription with <code>collection_method=charge_automatically</code>, the first invoice is finalized as part of the request. The <code>payment_behavior</code> parameter determines the exact behavior of the initial payment.</p>  <p>To start subscriptions where the first invoice always begins in a <code>draft</code> status, use <a href="/docs/billing/subscriptions/subscription-schedules#managing">subscription schedules</a> instead. Schedules provide the flexibility to model more complex billing configurations that change over time.</p>
    */
   postSubscriptions: (input: {
     /** A list of prices and quantities that will generate invoice items appended to the next invoice for this subscription. You may pass up to 20 items. */
@@ -8242,10 +8034,9 @@ export type StripeClient = {
   }) => Promise<Subscription>;
 
   /**
-   * Search subscriptions
+   * <p>Search for subscriptions you’ve previously created using Stripe’s <a href="/docs/search#search-query-language">Search Query Language</a>. Don’t use search in read-after-write flows where strict consistency is necessary. Under normal operating conditions, data is searchable in less than a minute. Occasionally, propagation of new or updated data can be up to an hour behind during outages. Search functionality is not available to merchants in India.</p>
    */
   getSubscriptionsSearch: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
     /** A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. */
@@ -8257,32 +8048,16 @@ export type StripeClient = {
   }) => Promise<{ data: (Subscription)[]; has_more: boolean; next_page?: string | null; object: "search_result"; total_count?: number; url: string }>;
 
   /**
-   * Cancel a subscription
-   */
-  deleteSubscriptionsSubscriptionExposedId: (input: {
-    /** Details about why this subscription was cancelled */
-    cancellation_details?: { comment?: string | ""; feedback?: "" | "customer_service" | "low_quality" | "missing_features" | "other" | "switched_service" | "too_complex" | "too_expensive" | "unused" };
-    /** Specifies which fields in the response should be expanded. */
-    expand?: (string)[];
-    /** Will generate a final invoice that invoices for any un-invoiced metered usage and new/pending proration invoice items. Defaults to `false`. */
-    invoice_now?: boolean;
-    /** Will generate a proration invoice item that credits remaining unused time until the subscription period end. Defaults to `false`. */
-    prorate?: boolean;
-    subscription_exposed_id: string;
-  }) => Promise<Subscription>;
-
-  /**
-   * Retrieve a subscription
+   * <p>Retrieves the subscription with the given ID.</p>
    */
   getSubscriptionsSubscriptionExposedId: (input: {
-    body?: { [key: string]: unknown };
     subscription_exposed_id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Subscription>;
 
   /**
-   * Update a subscription
+   * <p>Updates an existing subscription to match the specified parameters. When changing prices or quantities, we optionally prorate the price we charge next month to make up for any price changes. To preview how the proration is calculated, use the <a href="/docs/api/invoices/create_preview">create preview</a> endpoint.</p>  <p>By default, we prorate subscription changes. For example, if a customer signs up on May 1 for a <currency>100</currency> price, they’ll be billed <currency>100</currency> immediately. If on May 15 they switch to a <currency>200</currency> price, then on June 1 they’ll be billed <currency>250</currency> (<currency>200</currency> for a renewal of her subscription, plus a <currency>50</currency> prorating adjustment for half of the previous month’s <currency>100</currency> difference). Similarly, a downgrade generates a credit that is applied to the next invoice. We also prorate when you make quantity changes.</p>  <p>Switching prices does not normally change the billing date or generate an immediate charge unless:</p>  <ul> <li>The billing interval is changed (for example, from monthly to yearly).</li> <li>The subscription moves from free to paid.</li> <li>A trial starts or ends.</li> </ul>  <p>In these cases, we apply a credit for the unused time on the previous price, immediately charge the customer using the new price, and reset the billing date. Learn about how <a href="/docs/billing/subscriptions/upgrade-downgrade#immediate-payment">Stripe immediately attempts payment for subscription changes</a>.</p>  <p>If you want to charge for an upgrade immediately, pass <code>proration_behavior</code> as <code>always_invoice</code> to create prorations, automatically invoice the customer for those proration adjustments, and attempt to collect payment. If you pass <code>create_prorations</code>, the prorations are created but not automatically invoiced. If you want to bill the customer for the prorations before the subscription’s renewal date, you need to manually <a href="/docs/api/invoices/create">invoice the customer</a>.</p>  <p>If you don’t want to prorate, set the <code>proration_behavior</code> option to <code>none</code>. With this option, the customer is billed <currency>100</currency> on May 1 and <currency>200</currency> on June 1. Similarly, if you set <code>proration_behavior</code> to <code>none</code> when switching between different billing intervals (for example, from monthly to yearly), we don’t generate any credits for the old subscription’s unused time. We still reset the billing date and bill immediately for the new subscription.</p>  <p>Updating the quantity on a subscription many times in an hour may result in <a href="/docs/rate-limits">rate limiting</a>. If you need to bill for a frequently changing quantity, consider integrating <a href="/docs/billing/subscriptions/usage-based">usage-based billing</a> instead.</p>
    */
   postSubscriptionsSubscriptionExposedId: (input: {
     /** A list of prices and quantities that will generate invoice items appended to the next invoice for this subscription. You may pass up to 20 items. */
@@ -8353,7 +8128,22 @@ export type StripeClient = {
   }) => Promise<Subscription>;
 
   /**
-   * Delete a subscription discount
+   * <p>Cancels a customer’s subscription immediately. The customer won’t be charged again for the subscription. After it’s canceled, the subscription is largely immutable. You can still update its <a href="/metadata">metadata</a> and <code>cancellation_details</code>.</p>  <p>Any pending invoice items that you’ve created are still charged at the end of the period, unless manually <a href="/api/invoiceitems/delete">deleted</a>. If you’ve set the subscription to cancel at the end of the period, any pending prorations are also left in place and collected at the end of the period. But if the subscription is set to cancel immediately, pending prorations are removed if <code>invoice_now</code> and <code>prorate</code> are both set to true.</p>  <p>By default, upon subscription cancellation, Stripe stops automatic collection of all finalized invoices for the customer. This is intended to prevent unexpected payment attempts after the customer has canceled a subscription. However, you can resume automatic collection of the invoices manually after subscription cancellation to have us proceed. Or, you could check for unpaid invoices before allowing the customer to cancel the subscription at all.</p>
+   */
+  deleteSubscriptionsSubscriptionExposedId: (input: {
+    /** Details about why this subscription was cancelled */
+    cancellation_details?: { comment?: string | ""; feedback?: "" | "customer_service" | "low_quality" | "missing_features" | "other" | "switched_service" | "too_complex" | "too_expensive" | "unused" };
+    /** Specifies which fields in the response should be expanded. */
+    expand?: (string)[];
+    /** Will generate a final invoice that invoices for any un-invoiced metered usage and new/pending proration invoice items. Defaults to `false`. */
+    invoice_now?: boolean;
+    /** Will generate a proration invoice item that credits remaining unused time until the subscription period end. Defaults to `false`. */
+    prorate?: boolean;
+    subscription_exposed_id: string;
+  }) => Promise<Subscription>;
+
+  /**
+   * <p>Removes the currently applied discount on a subscription.</p>
    */
   deleteSubscriptionsSubscriptionExposedIdDiscount: (input: {
     body?: { [key: string]: unknown };
@@ -8361,7 +8151,7 @@ export type StripeClient = {
   }) => Promise<DeletedDiscount>;
 
   /**
-   * Migrate a subscription
+   * <p>Upgrade the billing_mode of an existing subscription.</p>
    */
   postSubscriptionsSubscriptionMigrate: (input: {
     /** Controls how prorations and invoices for subscriptions are calculated and orchestrated. */
@@ -8372,7 +8162,7 @@ export type StripeClient = {
   }) => Promise<Subscription>;
 
   /**
-   * Resume a subscription
+   * <p>Initiates resumption of a paused subscription, optionally resetting the billing cycle anchor and creating prorations. Resume is only available for subscriptions that use <code>charge_automatically</code> collection. If Stripe doesn’t generate a resumption invoice, the subscription becomes <code>active</code> immediately. When a resumption invoice is generated, Stripe finalizes it immediately. If the invoice is paid or marked uncollectible, the subscription becomes <code>active</code>. If the invoice is manually voided, the subscription stays <code>paused</code>. If there is no payment attempt within 23 hours, Stripe voids the invoice and the subscription stays <code>paused</code>. Learn more about <a href="/docs/billing/subscriptions/pause#resume-subscriptions">resuming subscriptions</a>.</p>
    */
   postSubscriptionsSubscriptionResume: (input: {
     /** The billing cycle anchor that applies when the subscription is resumed. Either `now` or `unchanged`. The default is `now`. For more information, see the billing cycle [documentation](https://docs.stripe.com/billing/subscriptions/billing-cycle). */
@@ -8387,10 +8177,9 @@ export type StripeClient = {
   }) => Promise<Subscription>;
 
   /**
-   * Find a Tax Association
+   * <p>Finds a tax association object by PaymentIntent id.</p>
    */
   getTaxAssociationsFind: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
     /** Valid [PaymentIntent](https://docs.stripe.com/api/payment_intents/object) id */
@@ -8398,7 +8187,7 @@ export type StripeClient = {
   }) => Promise<TaxAssociation>;
 
   /**
-   * Create a Calculation
+   * <p>Calculates tax based on the input and returns a Tax <code>Calculation</code> object.</p>
    */
   postTaxCalculations: (input: {
     /** Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). */
@@ -8420,20 +8209,18 @@ export type StripeClient = {
   }) => Promise<TaxCalculation>;
 
   /**
-   * Retrieve a Calculation
+   * <p>Retrieves a Tax <code>Calculation</code> object, if the calculation hasn’t expired.</p>
    */
   getTaxCalculationsCalculation: (input: {
-    body?: { [key: string]: unknown };
     calculation: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TaxCalculation>;
 
   /**
-   * Retrieve a Calculation's line items
+   * <p>Retrieves the line items of a tax calculation as a collection, if the calculation hasn’t expired.</p>
    */
   getTaxCalculationsCalculationLineItems: (input: {
-    body?: { [key: string]: unknown };
     calculation: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -8446,10 +8233,9 @@ export type StripeClient = {
   }) => Promise<{ data: (TaxCalculationLineItem)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * List registrations
+   * <p>Returns a list of Tax <code>Registration</code> objects.</p>
    */
   getTaxRegistrations: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -8463,7 +8249,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TaxRegistration)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a registration
+   * <p>Creates a new Tax <code>Registration</code> object.</p>
    */
   postTaxRegistrations: (input: {
     /** Time at which the Tax Registration becomes active. It can be either `now` to indicate the current time, or a future timestamp measured in seconds since the Unix epoch. */
@@ -8479,17 +8265,16 @@ export type StripeClient = {
   }) => Promise<TaxRegistration>;
 
   /**
-   * Retrieve a registration
+   * <p>Returns a Tax <code>Registration</code> object.</p>
    */
   getTaxRegistrationsId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TaxRegistration>;
 
   /**
-   * Update a registration
+   * <p>Updates an existing Tax <code>Registration</code> object.</p>  <p>A registration cannot be deleted after it has been created. If you wish to end a registration you may do so by setting <code>expires_at</code>.</p>
    */
   postTaxRegistrationsId: (input: {
     /** Time at which the registration becomes active. It can be either `now` to indicate the current time, or a timestamp measured in seconds since the Unix epoch. */
@@ -8502,16 +8287,15 @@ export type StripeClient = {
   }) => Promise<TaxRegistration>;
 
   /**
-   * Retrieve settings
+   * <p>Retrieves Tax <code>Settings</code> for a merchant.</p>
    */
   getTaxSettings: (input: {
-    body?: { [key: string]: unknown };
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TaxSettings>;
 
   /**
-   * Update settings
+   * <p>Updates Tax <code>Settings</code> parameters used in tax calculations. All parameters are editable but none can be removed once set.</p>
    */
   postTaxSettings: (input: {
     /** Default configuration to be used on Stripe Tax calculations. */
@@ -8523,7 +8307,7 @@ export type StripeClient = {
   }) => Promise<TaxSettings>;
 
   /**
-   * Create a Transaction from a Calculation
+   * <p>Creates a Tax Transaction from a calculation, if that calculation hasn’t expired. Calculations expire after 90 days.</p>
    */
   postTaxTransactionsCreateFromCalculation: (input: {
     /** Tax Calculation ID to be used as input when creating the transaction. */
@@ -8539,7 +8323,7 @@ export type StripeClient = {
   }) => Promise<TaxTransaction>;
 
   /**
-   * Create a reversal Transaction
+   * <p>Partially or fully reverses a previously created <code>Transaction</code>.</p>
    */
   postTaxTransactionsCreateReversal: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -8561,20 +8345,18 @@ export type StripeClient = {
   }) => Promise<TaxTransaction>;
 
   /**
-   * Retrieve a Transaction
+   * <p>Retrieves a Tax <code>Transaction</code> object.</p>
    */
   getTaxTransactionsTransaction: (input: {
-    body?: { [key: string]: unknown };
     transaction: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TaxTransaction>;
 
   /**
-   * Retrieve a Transaction's line items
+   * <p>Retrieves the line items of a committed standalone transaction as a collection.</p>
    */
   getTaxTransactionsTransactionLineItems: (input: {
-    body?: { [key: string]: unknown };
     transaction: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -8587,10 +8369,9 @@ export type StripeClient = {
   }) => Promise<{ data: (TaxTransactionLineItem)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * List all tax codes
+   * <p>A list of <a href="https://stripe.com/docs/tax/tax-categories">all tax codes available</a> to add to Products in order to allow specific tax calculations.</p>
    */
   getTaxCodes: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -8602,20 +8383,18 @@ export type StripeClient = {
   }) => Promise<{ data: (TaxCode)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a tax code
+   * <p>Retrieves the details of an existing tax code. Supply the unique tax code ID and Stripe will return the corresponding tax code information.</p>
    */
   getTaxCodesId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TaxCode>;
 
   /**
-   * List all tax IDs
+   * <p>Returns a list of tax IDs.</p>
    */
   getTaxIds: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -8629,7 +8408,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TaxId)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a tax ID
+   * <p>Creates a new account or customer <code>tax_id</code> object.</p>
    */
   postTaxIds: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -8643,7 +8422,16 @@ export type StripeClient = {
   }) => Promise<TaxId>;
 
   /**
-   * Delete a tax ID
+   * <p>Retrieves an account or customer <code>tax_id</code> object.</p>
+   */
+  getTaxIdsId: (input: {
+    id: string;
+    /** Specifies which fields in the response should be expanded. */
+    expand?: (string)[];
+  }) => Promise<TaxId>;
+
+  /**
+   * <p>Deletes an existing account or customer <code>tax_id</code> object.</p>
    */
   deleteTaxIdsId: (input: {
     body?: { [key: string]: unknown };
@@ -8651,20 +8439,9 @@ export type StripeClient = {
   }) => Promise<DeletedTaxId>;
 
   /**
-   * Retrieve a tax ID
-   */
-  getTaxIdsId: (input: {
-    body?: { [key: string]: unknown };
-    id: string;
-    /** Specifies which fields in the response should be expanded. */
-    expand?: (string)[];
-  }) => Promise<TaxId>;
-
-  /**
-   * List all tax rates
+   * <p>Returns a list of your tax rates. Tax rates are returned sorted by creation date, with the most recently created tax rates appearing first.</p>
    */
   getTaxRates: (input: {
-    body?: { [key: string]: unknown };
     /** Optional flag to filter by tax rates that are either active or inactive (archived). */
     active?: boolean;
     /** Optional range for filtering created date. */
@@ -8682,7 +8459,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TaxRate)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a tax rate
+   * <p>Creates a new tax rate.</p>
    */
   postTaxRates: (input: {
     /** Flag determining whether the tax rate is active or inactive (archived). Inactive tax rates cannot be used with new applications or Checkout Sessions, but will still work for subscriptions and invoices that already have it set. */
@@ -8710,17 +8487,16 @@ export type StripeClient = {
   }) => Promise<TaxRate>;
 
   /**
-   * Retrieve a tax rate
+   * <p>Retrieves a tax rate with the given ID</p>
    */
   getTaxRatesTaxRate: (input: {
-    body?: { [key: string]: unknown };
     tax_rate: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TaxRate>;
 
   /**
-   * Update a tax rate
+   * <p>Updates an existing tax rate.</p>
    */
   postTaxRatesTaxRate: (input: {
     /** Flag determining whether the tax rate is active or inactive (archived). Inactive tax rates cannot be used with new applications or Checkout Sessions, but will still work for subscriptions and invoices that already have it set. */
@@ -8745,10 +8521,9 @@ export type StripeClient = {
   }) => Promise<TaxRate>;
 
   /**
-   * List all Configurations
+   * <p>Returns a list of <code>Configuration</code> objects.</p>
    */
   getTerminalConfigurations: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -8762,7 +8537,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TerminalConfiguration)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a Configuration
+   * <p>Creates a new <code>Configuration</code> object.</p>
    */
   postTerminalConfigurations: (input: {
     /** An object containing device type specific settings for BBPOS WisePad 3 readers. */
@@ -8800,25 +8575,16 @@ export type StripeClient = {
   }) => Promise<TerminalConfiguration>;
 
   /**
-   * Delete a Configuration
-   */
-  deleteTerminalConfigurationsConfiguration: (input: {
-    body?: { [key: string]: unknown };
-    configuration: string;
-  }) => Promise<DeletedTerminalConfiguration>;
-
-  /**
-   * Retrieve a Configuration
+   * <p>Retrieves a <code>Configuration</code> object.</p>
    */
   getTerminalConfigurationsConfiguration: (input: {
-    body?: { [key: string]: unknown };
     configuration: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TerminalConfiguration | DeletedTerminalConfiguration>;
 
   /**
-   * Update a Configuration
+   * <p>Updates a new <code>Configuration</code> object.</p>
    */
   postTerminalConfigurationsConfiguration: (input: {
     /** An object containing device type specific settings for BBPOS WisePad 3 readers. */
@@ -8857,7 +8623,15 @@ export type StripeClient = {
   }) => Promise<TerminalConfiguration | DeletedTerminalConfiguration>;
 
   /**
-   * Create a Connection Token
+   * <p>Deletes a <code>Configuration</code> object.</p>
+   */
+  deleteTerminalConfigurationsConfiguration: (input: {
+    body?: { [key: string]: unknown };
+    configuration: string;
+  }) => Promise<DeletedTerminalConfiguration>;
+
+  /**
+   * <p>To connect to a reader the Stripe Terminal SDK needs to retrieve a short-lived connection token from Stripe, proxied through your server. On your backend, add an endpoint that creates and returns a connection token.</p>
    */
   postTerminalConnectionTokens: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -8867,10 +8641,9 @@ export type StripeClient = {
   }) => Promise<TerminalConnectionToken>;
 
   /**
-   * List all Locations
+   * <p>Returns a list of <code>Location</code> objects.</p>
    */
   getTerminalLocations: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -8882,7 +8655,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TerminalLocation)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a Location
+   * <p>Creates a new <code>Location</code> object. For further details, including which address fields are required in each country, see the <a href="/docs/terminal/fleet/locations">Manage locations</a> guide.</p>
    */
   postTerminalLocations: (input: {
     /** The full address of the location. */
@@ -8908,25 +8681,16 @@ export type StripeClient = {
   }) => Promise<TerminalLocation>;
 
   /**
-   * Delete a Location
-   */
-  deleteTerminalLocationsLocation: (input: {
-    body?: { [key: string]: unknown };
-    location: string;
-  }) => Promise<DeletedTerminalLocation>;
-
-  /**
-   * Retrieve a Location
+   * <p>Retrieves a <code>Location</code> object.</p>
    */
   getTerminalLocationsLocation: (input: {
-    body?: { [key: string]: unknown };
     location: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TerminalLocation | DeletedTerminalLocation>;
 
   /**
-   * Update a Location
+   * <p>Updates a <code>Location</code> object by setting the values of the parameters passed. Any parameters not provided will be left unchanged.</p>
    */
   postTerminalLocationsLocation: (input: {
     /** The full address of the location. You can't change the location's `country`. If you need to modify the `country` field, create a new `Location` object and re-register any existing readers to that location. */
@@ -8953,7 +8717,15 @@ export type StripeClient = {
   }) => Promise<TerminalLocation | DeletedTerminalLocation>;
 
   /**
-   * Create an Onboarding Link
+   * <p>Deletes a <code>Location</code> object.</p>
+   */
+  deleteTerminalLocationsLocation: (input: {
+    body?: { [key: string]: unknown };
+    location: string;
+  }) => Promise<DeletedTerminalLocation>;
+
+  /**
+   * <p>Creates a new <code>OnboardingLink</code> object that contains a redirect_url used for onboarding onto Tap to Pay on iPhone.</p>
    */
   postTerminalOnboardingLinks: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -8967,10 +8739,9 @@ export type StripeClient = {
   }) => Promise<TerminalOnboardingLink>;
 
   /**
-   * List all Readers
+   * <p>Returns a list of <code>Reader</code> objects.</p>
    */
   getTerminalReaders: (input: {
-    body?: { [key: string]: unknown };
     /** Filters readers by device type */
     device_type?: "bbpos_chipper2x" | "bbpos_wisepad3" | "bbpos_wisepos_e" | "mobile_phone_reader" | "simulated_stripe_s700" | "simulated_stripe_s710" | "simulated_verifone_m425" | "simulated_verifone_p630" | "simulated_verifone_ux700" | "simulated_verifone_v660p" | "simulated_wisepos_e" | "stripe_m2" | "stripe_s700" | "stripe_s710" | "verifone_P400" | "verifone_m425" | "verifone_p630" | "verifone_ux700" | "verifone_v660p";
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -8990,7 +8761,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TerminalReader)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a Reader
+   * <p>Creates a new <code>Reader</code> object.</p>
    */
   postTerminalReaders: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9006,25 +8777,16 @@ export type StripeClient = {
   }) => Promise<TerminalReader>;
 
   /**
-   * Delete a Reader
-   */
-  deleteTerminalReadersReader: (input: {
-    body?: { [key: string]: unknown };
-    reader: string;
-  }) => Promise<DeletedTerminalReader>;
-
-  /**
-   * Retrieve a Reader
+   * <p>Retrieves a <code>Reader</code> object.</p>
    */
   getTerminalReadersReader: (input: {
-    body?: { [key: string]: unknown };
     reader: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TerminalReader | DeletedTerminalReader>;
 
   /**
-   * Update a Reader
+   * <p>Updates a <code>Reader</code> object by setting the values of the parameters passed. Any parameters not provided will be left unchanged.</p>
    */
   postTerminalReadersReader: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9037,7 +8799,15 @@ export type StripeClient = {
   }) => Promise<TerminalReader | DeletedTerminalReader>;
 
   /**
-   * Cancel the current reader action
+   * <p>Deletes a <code>Reader</code> object.</p>
+   */
+  deleteTerminalReadersReader: (input: {
+    body?: { [key: string]: unknown };
+    reader: string;
+  }) => Promise<DeletedTerminalReader>;
+
+  /**
+   * <p>Cancels the current reader action. See <a href="/docs/terminal/payments/collect-card-payment?terminal-sdk-platform=server-driven#programmatic-cancellation">Programmatic Cancellation</a> for more details.</p>
    */
   postTerminalReadersReaderCancelAction: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9046,7 +8816,7 @@ export type StripeClient = {
   }) => Promise<TerminalReader>;
 
   /**
-   * Collect inputs using a Reader
+   * <p>Initiates an <a href="/docs/terminal/features/collect-inputs">input collection flow</a> on a Reader to display input forms and collect information from your customers.</p>
    */
   postTerminalReadersReaderCollectInputs: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9059,7 +8829,7 @@ export type StripeClient = {
   }) => Promise<TerminalReader>;
 
   /**
-   * Hand off a PaymentIntent to a Reader and collect card details
+   * <p>Initiates a payment flow on a Reader and updates the PaymentIntent with card details before manual confirmation. See <a href="/docs/terminal/payments/collect-card-payment?terminal-sdk-platform=server-driven&process=inspect#collect-a-paymentmethod">Collecting a Payment method</a> for more details.</p>
    */
   postTerminalReadersReaderCollectPaymentMethod: (input: {
     /** Configuration overrides for this collection, such as tipping, surcharging, and customer cancellation settings. */
@@ -9072,7 +8842,7 @@ export type StripeClient = {
   }) => Promise<TerminalReader>;
 
   /**
-   * Confirm a PaymentIntent on the Reader
+   * <p>Finalizes a payment on a Reader. See <a href="/docs/terminal/payments/collect-card-payment?terminal-sdk-platform=server-driven&process=inspect#confirm-the-paymentintent">Confirming a Payment</a> for more details.</p>
    */
   postTerminalReadersReaderConfirmPaymentIntent: (input: {
     /** Configuration overrides for this confirmation, such as surcharge settings and return URL. */
@@ -9085,7 +8855,7 @@ export type StripeClient = {
   }) => Promise<TerminalReader>;
 
   /**
-   * Hand-off a PaymentIntent to a Reader
+   * <p>Initiates a payment flow on a Reader. See <a href="/docs/terminal/payments/collect-card-payment?terminal-sdk-platform=server-driven&process=immediately#process-payment">process the payment</a> for more details.</p>
    */
   postTerminalReadersReaderProcessPaymentIntent: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9098,7 +8868,7 @@ export type StripeClient = {
   }) => Promise<TerminalReader>;
 
   /**
-   * Hand-off a SetupIntent to a Reader
+   * <p>Initiates a SetupIntent flow on a Reader. See <a href="/docs/terminal/features/saving-payment-details/save-directly">Save directly without charging</a> for more details.</p>
    */
   postTerminalReadersReaderProcessSetupIntent: (input: {
     /** This field indicates whether this payment method can be shown again to its customer in a checkout flow. Stripe products such as Checkout and Elements use this field to determine whether a payment method can be shown as a saved payment method in a checkout flow. */
@@ -9113,7 +8883,7 @@ export type StripeClient = {
   }) => Promise<TerminalReader>;
 
   /**
-   * Refund a Charge or a PaymentIntent in-person
+   * <p>Initiates an in-person refund on a Reader. See <a href="/docs/terminal/payments/regional?integration-country=CA#refund-an-interac-payment">Refund an Interac Payment</a> for more details.</p>
    */
   postTerminalReadersReaderRefundPayment: (input: {
     /** A positive integer in __cents__ representing how much of this charge to refund. */
@@ -9136,7 +8906,7 @@ export type StripeClient = {
   }) => Promise<TerminalReader>;
 
   /**
-   * Set reader display
+   * <p>Sets the reader display to show <a href="/docs/terminal/features/display">cart details</a>.</p>
    */
   postTerminalReadersReaderSetReaderDisplay: (input: {
     /** Cart details to display on the reader screen, including line items, amounts, and currency. */
@@ -9149,7 +8919,7 @@ export type StripeClient = {
   }) => Promise<TerminalReader>;
 
   /**
-   * Create a refund using a Terminal-supported device.
+   * <p>Internal endpoint for terminal use to create a refund for a card_present or card charge.</p>  <p>You can optionally refund only part of a charge.</p>
    */
   postTerminalRefunds: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9157,7 +8927,7 @@ export type StripeClient = {
   }) => Promise<TerminalRefund>;
 
   /**
-   * Create a test Confirmation Token
+   * <p>Creates a test mode Confirmation Token server side for your integration tests.</p>
    */
   postTestHelpersConfirmationTokens: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9177,7 +8947,7 @@ export type StripeClient = {
   }) => Promise<ConfirmationToken>;
 
   /**
-   * Fund a test mode cash balance
+   * <p>Create an incoming testmode bank transfer</p>
    */
   postTestHelpersCustomersCustomerFundCashBalance: (input: {
     /** Amount to be used for this test cash balance transaction. A positive integer representing how much to fund in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal) (e.g., 100 cents to fund $1.00 or 100 to fund ¥100, a zero-decimal currency). */
@@ -9192,7 +8962,7 @@ export type StripeClient = {
   }) => Promise<CustomerCashBalanceTransaction>;
 
   /**
-   * Create a test-mode authorization
+   * <p>Create a test-mode authorization.</p>
    */
   postTestHelpersIssuingAuthorizations: (input: {
     /** The total amount to attempt to authorize. This amount is in the provided currency, or defaults to the card's currency, and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). */
@@ -9232,7 +9002,7 @@ export type StripeClient = {
   }) => Promise<IssuingAuthorization>;
 
   /**
-   * Capture a test-mode authorization
+   * <p>Capture a test-mode authorization.</p>
    */
   postTestHelpersIssuingAuthorizationsAuthorizationCapture: (input: {
     /** The amount to capture from the authorization. If not provided, the full amount of the authorization will be captured. This amount is in the authorization currency and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). */
@@ -9247,7 +9017,7 @@ export type StripeClient = {
   }) => Promise<IssuingAuthorization>;
 
   /**
-   * Expire a test-mode authorization
+   * <p>Expire a test-mode Authorization.</p>
    */
   postTestHelpersIssuingAuthorizationsAuthorizationExpire: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9256,7 +9026,7 @@ export type StripeClient = {
   }) => Promise<IssuingAuthorization>;
 
   /**
-   * Finalize a test-mode authorization's amount
+   * <p>Finalize the amount on an Authorization prior to capture, when the initial authorization was for an estimated amount.</p>
    */
   postTestHelpersIssuingAuthorizationsAuthorizationFinalizeAmount: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9271,7 +9041,7 @@ export type StripeClient = {
   }) => Promise<IssuingAuthorization>;
 
   /**
-   * Respond to fraud challenge
+   * <p>Respond to a fraud challenge on a testmode Issuing authorization, simulating either a confirmation of fraud or a correction of legitimacy.</p>
    */
   postTestHelpersIssuingAuthorizationsAuthorizationFraudChallengesRespond: (input: {
     /** Whether to simulate the user confirming that the transaction was legitimate (true) or telling Stripe that it was fraudulent (false). */
@@ -9282,7 +9052,7 @@ export type StripeClient = {
   }) => Promise<IssuingAuthorization>;
 
   /**
-   * Increment a test-mode authorization
+   * <p>Increment a test-mode Authorization.</p>
    */
   postTestHelpersIssuingAuthorizationsAuthorizationIncrement: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9295,7 +9065,7 @@ export type StripeClient = {
   }) => Promise<IssuingAuthorization>;
 
   /**
-   * Reverse a test-mode authorization
+   * <p>Reverse a test-mode Authorization.</p>
    */
   postTestHelpersIssuingAuthorizationsAuthorizationReverse: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9306,7 +9076,7 @@ export type StripeClient = {
   }) => Promise<IssuingAuthorization>;
 
   /**
-   * Deliver a testmode card
+   * <p>Updates the shipping status of the specified Issuing <code>Card</code> object to <code>delivered</code>.</p>
    */
   postTestHelpersIssuingCardsCardShippingDeliver: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9315,7 +9085,7 @@ export type StripeClient = {
   }) => Promise<IssuingCard>;
 
   /**
-   * Fail a testmode card
+   * <p>Updates the shipping status of the specified Issuing <code>Card</code> object to <code>failure</code>.</p>
    */
   postTestHelpersIssuingCardsCardShippingFail: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9324,7 +9094,7 @@ export type StripeClient = {
   }) => Promise<IssuingCard>;
 
   /**
-   * Return a testmode card
+   * <p>Updates the shipping status of the specified Issuing <code>Card</code> object to <code>returned</code>.</p>
    */
   postTestHelpersIssuingCardsCardShippingReturn: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9333,7 +9103,7 @@ export type StripeClient = {
   }) => Promise<IssuingCard>;
 
   /**
-   * Ship a testmode card
+   * <p>Updates the shipping status of the specified Issuing <code>Card</code> object to <code>shipped</code>.</p>
    */
   postTestHelpersIssuingCardsCardShippingShip: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9342,7 +9112,7 @@ export type StripeClient = {
   }) => Promise<IssuingCard>;
 
   /**
-   * Submit a testmode card
+   * <p>Updates the shipping status of the specified Issuing <code>Card</code> object to <code>submitted</code>. This method requires Stripe Version ‘2024-09-30.acacia’ or later.</p>
    */
   postTestHelpersIssuingCardsCardShippingSubmit: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9351,7 +9121,7 @@ export type StripeClient = {
   }) => Promise<IssuingCard>;
 
   /**
-   * Activate a testmode personalization design
+   * <p>Updates the <code>status</code> of the specified testmode personalization design object to <code>active</code>.</p>
    */
   postTestHelpersIssuingPersonalizationDesignsPersonalizationDesignActivate: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9360,7 +9130,7 @@ export type StripeClient = {
   }) => Promise<IssuingPersonalizationDesign>;
 
   /**
-   * Deactivate a testmode personalization design
+   * <p>Updates the <code>status</code> of the specified testmode personalization design object to <code>inactive</code>.</p>
    */
   postTestHelpersIssuingPersonalizationDesignsPersonalizationDesignDeactivate: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9369,7 +9139,7 @@ export type StripeClient = {
   }) => Promise<IssuingPersonalizationDesign>;
 
   /**
-   * Reject a testmode personalization design
+   * <p>Updates the <code>status</code> of the specified testmode personalization design object to <code>rejected</code>.</p>
    */
   postTestHelpersIssuingPersonalizationDesignsPersonalizationDesignReject: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9380,7 +9150,7 @@ export type StripeClient = {
   }) => Promise<IssuingPersonalizationDesign>;
 
   /**
-   * Create a test-mode settlement
+   * <p>Allows the user to create an Issuing settlement.</p>
    */
   postTestHelpersIssuingSettlements: (input: {
     /** The Bank Identification Number reflecting this settlement record. */
@@ -9406,7 +9176,7 @@ export type StripeClient = {
   }) => Promise<IssuingSettlement>;
 
   /**
-   * Complete a test-mode settlement
+   * <p>Allows the user to mark an Issuing settlement as complete.</p>
    */
   postTestHelpersIssuingSettlementsSettlementComplete: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9416,7 +9186,7 @@ export type StripeClient = {
   }) => Promise<IssuingSettlement>;
 
   /**
-   * Create a test-mode force capture
+   * <p>Allows the user to capture an arbitrary amount, also known as a forced capture.</p>
    */
   postTestHelpersIssuingTransactionsCreateForceCapture: (input: {
     /** The total amount to attempt to capture. This amount is in the provided currency, or defaults to the cards currency, and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). */
@@ -9434,7 +9204,7 @@ export type StripeClient = {
   }) => Promise<IssuingTransaction>;
 
   /**
-   * Create a test-mode unlinked refund
+   * <p>Allows the user to refund an arbitrary amount, also known as a unlinked refund.</p>
    */
   postTestHelpersIssuingTransactionsCreateUnlinkedRefund: (input: {
     /** The total amount to attempt to refund. This amount is in the provided currency, or defaults to the cards currency, and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). */
@@ -9452,7 +9222,7 @@ export type StripeClient = {
   }) => Promise<IssuingTransaction>;
 
   /**
-   * Refund a test-mode transaction
+   * <p>Refund a test-mode Transaction.</p>
    */
   postTestHelpersIssuingTransactionsTransactionRefund: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9463,7 +9233,7 @@ export type StripeClient = {
   }) => Promise<IssuingTransaction>;
 
   /**
-   * Expire a pending refund.
+   * <p>Expire a refund with a status of <code>requires_action</code>.</p>
    */
   postTestHelpersRefundsRefundExpire: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9472,7 +9242,7 @@ export type StripeClient = {
   }) => Promise<Refund>;
 
   /**
-   * Simulate presenting a payment method
+   * <p>Presents a payment method on a simulated reader. Can be used to simulate accepting a payment, saving a card or refunding a transaction.</p>
    */
   postTestHelpersTerminalReadersReaderPresentPaymentMethod: (input: {
     /** Simulated on-reader tip amount. */
@@ -9491,7 +9261,7 @@ export type StripeClient = {
   }) => Promise<TerminalReader>;
 
   /**
-   * Simulate a successful input collection
+   * <p>Use this endpoint to trigger a successful input collection on a simulated reader.</p>
    */
   postTestHelpersTerminalReadersReaderSucceedInputCollection: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9502,7 +9272,7 @@ export type StripeClient = {
   }) => Promise<TerminalReader>;
 
   /**
-   * Simulate an input collection timeout
+   * <p>Use this endpoint to complete an input collection with a timeout error on a simulated reader.</p>
    */
   postTestHelpersTerminalReadersReaderTimeoutInputCollection: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9511,10 +9281,9 @@ export type StripeClient = {
   }) => Promise<TerminalReader>;
 
   /**
-   * List all test clocks
+   * <p>Returns a list of your test clocks.</p>
    */
   getTestHelpersTestClocks: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -9526,7 +9295,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TestHelpersTestClock)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a test clock
+   * <p>Creates a new test clock that can be attached to new customers and quotes.</p>
    */
   postTestHelpersTestClocks: (input: {
     /** Existing customer this test clock will be attached to. Once attached, customers can't be removed from a test clock. */
@@ -9540,7 +9309,16 @@ export type StripeClient = {
   }) => Promise<TestHelpersTestClock>;
 
   /**
-   * Delete a test clock
+   * <p>Retrieves a test clock.</p>
+   */
+  getTestHelpersTestClocksTestClock: (input: {
+    test_clock: string;
+    /** Specifies which fields in the response should be expanded. */
+    expand?: (string)[];
+  }) => Promise<TestHelpersTestClock>;
+
+  /**
+   * <p>Deletes a test clock.</p>
    */
   deleteTestHelpersTestClocksTestClock: (input: {
     body?: { [key: string]: unknown };
@@ -9548,17 +9326,7 @@ export type StripeClient = {
   }) => Promise<DeletedTestHelpersTestClock>;
 
   /**
-   * Retrieve a test clock
-   */
-  getTestHelpersTestClocksTestClock: (input: {
-    body?: { [key: string]: unknown };
-    test_clock: string;
-    /** Specifies which fields in the response should be expanded. */
-    expand?: (string)[];
-  }) => Promise<TestHelpersTestClock>;
-
-  /**
-   * Advance a test clock
+   * <p>Starts advancing a test clock to a specified time in the future. Advancement is done when status changes to <code>Ready</code>.</p>
    */
   postTestHelpersTestClocksTestClockAdvance: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9569,7 +9337,7 @@ export type StripeClient = {
   }) => Promise<TestHelpersTestClock>;
 
   /**
-   * Test mode: Fail an InboundTransfer
+   * <p>Transitions a test mode created InboundTransfer to the <code>failed</code> status. The InboundTransfer must already be in the <code>processing</code> state.</p>
    */
   postTestHelpersTreasuryInboundTransfersIdFail: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9580,7 +9348,7 @@ export type StripeClient = {
   }) => Promise<TreasuryInboundTransfer>;
 
   /**
-   * Test mode: Return an InboundTransfer
+   * <p>Marks the test mode InboundTransfer object as returned and links the InboundTransfer to a ReceivedDebit. The InboundTransfer must already be in the <code>succeeded</code> state.</p>
    */
   postTestHelpersTreasuryInboundTransfersIdReturn: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9589,7 +9357,7 @@ export type StripeClient = {
   }) => Promise<TreasuryInboundTransfer>;
 
   /**
-   * Test mode: Succeed an InboundTransfer
+   * <p>Transitions a test mode created InboundTransfer to the <code>succeeded</code> status. The InboundTransfer must already be in the <code>processing</code> state.</p>
    */
   postTestHelpersTreasuryInboundTransfersIdSucceed: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9598,7 +9366,7 @@ export type StripeClient = {
   }) => Promise<TreasuryInboundTransfer>;
 
   /**
-   * Test mode: Update an OutboundPayment
+   * <p>Updates a test mode created OutboundPayment with tracking details. The OutboundPayment must not be cancelable, and cannot be in the <code>canceled</code> or <code>failed</code> states.</p>
    */
   postTestHelpersTreasuryOutboundPaymentsId: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9609,7 +9377,7 @@ export type StripeClient = {
   }) => Promise<TreasuryOutboundPayment>;
 
   /**
-   * Test mode: Fail an OutboundPayment
+   * <p>Transitions a test mode created OutboundPayment to the <code>failed</code> status. The OutboundPayment must already be in the <code>processing</code> state.</p>
    */
   postTestHelpersTreasuryOutboundPaymentsIdFail: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9618,7 +9386,7 @@ export type StripeClient = {
   }) => Promise<TreasuryOutboundPayment>;
 
   /**
-   * Test mode: Post an OutboundPayment
+   * <p>Transitions a test mode created OutboundPayment to the <code>posted</code> status. The OutboundPayment must already be in the <code>processing</code> state.</p>
    */
   postTestHelpersTreasuryOutboundPaymentsIdPost: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9627,7 +9395,7 @@ export type StripeClient = {
   }) => Promise<TreasuryOutboundPayment>;
 
   /**
-   * Test mode: Return an OutboundPayment
+   * <p>Transitions a test mode created OutboundPayment to the <code>returned</code> status. The OutboundPayment must already be in the <code>processing</code> state.</p>
    */
   postTestHelpersTreasuryOutboundPaymentsIdReturn: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9638,7 +9406,7 @@ export type StripeClient = {
   }) => Promise<TreasuryOutboundPayment>;
 
   /**
-   * Test mode: Update an OutboundTransfer
+   * <p>Updates a test mode created OutboundTransfer with tracking details. The OutboundTransfer must not be cancelable, and cannot be in the <code>canceled</code> or <code>failed</code> states.</p>
    */
   postTestHelpersTreasuryOutboundTransfersOutboundTransfer: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9649,7 +9417,7 @@ export type StripeClient = {
   }) => Promise<TreasuryOutboundTransfer>;
 
   /**
-   * Test mode: Fail an OutboundTransfer
+   * <p>Transitions a test mode created OutboundTransfer to the <code>failed</code> status. The OutboundTransfer must already be in the <code>processing</code> state.</p>
    */
   postTestHelpersTreasuryOutboundTransfersOutboundTransferFail: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9658,7 +9426,7 @@ export type StripeClient = {
   }) => Promise<TreasuryOutboundTransfer>;
 
   /**
-   * Test mode: Post an OutboundTransfer
+   * <p>Transitions a test mode created OutboundTransfer to the <code>posted</code> status. The OutboundTransfer must already be in the <code>processing</code> state.</p>
    */
   postTestHelpersTreasuryOutboundTransfersOutboundTransferPost: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9667,7 +9435,7 @@ export type StripeClient = {
   }) => Promise<TreasuryOutboundTransfer>;
 
   /**
-   * Test mode: Return an OutboundTransfer
+   * <p>Transitions a test mode created OutboundTransfer to the <code>returned</code> status. The OutboundTransfer must already be in the <code>processing</code> state.</p>
    */
   postTestHelpersTreasuryOutboundTransfersOutboundTransferReturn: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9678,7 +9446,7 @@ export type StripeClient = {
   }) => Promise<TreasuryOutboundTransfer>;
 
   /**
-   * Test mode: Create a ReceivedCredit
+   * <p>Use this endpoint to simulate a test mode ReceivedCredit initiated by a third party. In live mode, you can’t directly create ReceivedCredits initiated by third parties.</p>
    */
   postTestHelpersTreasuryReceivedCredits: (input: {
     /** Amount (in cents) to be transferred. */
@@ -9698,7 +9466,7 @@ export type StripeClient = {
   }) => Promise<TreasuryReceivedCredit>;
 
   /**
-   * Test mode: Create a ReceivedDebit
+   * <p>Use this endpoint to simulate a test mode ReceivedDebit initiated by a third party. In live mode, you can’t directly create ReceivedDebits initiated by third parties.</p>
    */
   postTestHelpersTreasuryReceivedDebits: (input: {
     /** Amount (in cents) to be transferred. */
@@ -9718,7 +9486,7 @@ export type StripeClient = {
   }) => Promise<TreasuryReceivedDebit>;
 
   /**
-   * Create a CVC update token
+   * <p>Creates a single-use token that represents a bank account’s details. You can use this token with any v1 API method in place of a bank account dictionary. You can only use this token once. To do so, attach it to a <a href="#accounts">connected account</a> where <a href="/api/accounts/object#account_object-controller-requirement_collection">controller.requirement_collection</a> is <code>application</code>, which includes Custom accounts.</p>
    */
   postTokens: (input: {
     /** Information for the account this token represents. */
@@ -9740,20 +9508,18 @@ export type StripeClient = {
   }) => Promise<Token>;
 
   /**
-   * Retrieve a token
+   * <p>Retrieves the token with the given ID.</p>
    */
   getTokensToken: (input: {
-    body?: { [key: string]: unknown };
     token: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Token>;
 
   /**
-   * List all top-ups
+   * <p>Returns a list of top-ups.</p>
    */
   getTopups: (input: {
-    body?: { [key: string]: unknown };
     /** A positive integer representing how much to transfer. */
     amount?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** A filter on the list, based on the object `created` field. The value can be a string with an integer Unix timestamp, or it can be a dictionary with a number of different query options. */
@@ -9771,7 +9537,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Topup)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a top-up
+   * <p>Top up the balance of an account</p>
    */
   postTopups: (input: {
     /** A positive integer representing how much to transfer. */
@@ -9793,17 +9559,16 @@ export type StripeClient = {
   }) => Promise<Topup>;
 
   /**
-   * Retrieve a top-up
+   * <p>Retrieves the details of a top-up that has previously been created. Supply the unique top-up ID that was returned from your previous request, and Stripe will return the corresponding top-up information.</p>
    */
   getTopupsTopup: (input: {
-    body?: { [key: string]: unknown };
     topup: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Topup>;
 
   /**
-   * Update a top-up
+   * <p>Updates the metadata of a top-up. Other top-up details are not editable by design.</p>
    */
   postTopupsTopup: (input: {
     /** An arbitrary string attached to the object. Often useful for displaying to users. */
@@ -9816,7 +9581,7 @@ export type StripeClient = {
   }) => Promise<Topup>;
 
   /**
-   * Cancel a top-up
+   * <p>Cancels a top-up. Only pending top-ups can be canceled.</p>
    */
   postTopupsTopupCancel: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9825,10 +9590,9 @@ export type StripeClient = {
   }) => Promise<Topup>;
 
   /**
-   * List all transfers
+   * <p>Returns a list of existing transfers sent to connected accounts. The transfers are returned in sorted order, with the most recently created transfers appearing first.</p>
    */
   getTransfers: (input: {
-    body?: { [key: string]: unknown };
     /** Only return transfers that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** Only return transfers for the destination specified by this account ID. */
@@ -9846,7 +9610,7 @@ export type StripeClient = {
   }) => Promise<{ data: (Transfer)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a transfer
+   * <p>To send funds from your Stripe account to a connected account, you create a new transfer object. Your <a href="#balance">Stripe balance</a> must be able to cover the transfer amount, or you’ll receive an “Insufficient Funds” error.</p>
    */
   postTransfers: (input: {
     /** A positive integer in cents (or local equivalent) representing how much to transfer. */
@@ -9870,10 +9634,9 @@ export type StripeClient = {
   }) => Promise<Transfer>;
 
   /**
-   * List all reversals
+   * <p>You can see a list of the reversals belonging to a specific transfer. Note that the 10 most recent reversals are always available by default on the transfer object. If you need more than those 10, you can use this API method and the <code>limit</code> and <code>starting_after</code> parameters to page through additional reversals.</p>
    */
   getTransfersIdReversals: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
@@ -9886,7 +9649,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TransferReversal)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a transfer reversal
+   * <p>When you create a new reversal, you must specify a transfer to create it on.</p>  <p>When reversing transfers, you can optionally reverse part of the transfer. You can do so as many times as you wish until the entire transfer has been reversed.</p>  <p>Once entirely reversed, a transfer can’t be reversed again. This method will return an error when called on an already-reversed transfer, or when trying to reverse more money than is left on a transfer.</p>
    */
   postTransfersIdReversals: (input: {
     /** A positive integer in cents (or local equivalent) representing how much of this transfer to reverse. Can only reverse up to the unreversed amount remaining of the transfer. Partial transfer reversals are only allowed for transfers to Stripe Accounts. Defaults to the entire transfer amount. */
@@ -9903,17 +9666,16 @@ export type StripeClient = {
   }) => Promise<TransferReversal>;
 
   /**
-   * Retrieve a transfer
+   * <p>Retrieves the details of an existing transfer. Supply the unique transfer ID from either a transfer creation request or the transfer list, and Stripe will return the corresponding transfer information.</p>
    */
   getTransfersTransfer: (input: {
-    body?: { [key: string]: unknown };
     transfer: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<Transfer>;
 
   /**
-   * Update a transfer
+   * <p>Updates the specified transfer by setting the values of the parameters passed. Any parameters not provided will be left unchanged.</p>  <p>This request accepts only metadata as an argument.</p>
    */
   postTransfersTransfer: (input: {
     /** An arbitrary string attached to the object. Often useful for displaying to users. */
@@ -9926,10 +9688,9 @@ export type StripeClient = {
   }) => Promise<Transfer>;
 
   /**
-   * Retrieve a reversal
+   * <p>By default, you can see the 10 most recent reversals stored directly on the transfer object, but you can also retrieve details about a specific reversal stored on the transfer.</p>
    */
   getTransfersTransferReversalsId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     transfer: string;
     /** Specifies which fields in the response should be expanded. */
@@ -9937,7 +9698,7 @@ export type StripeClient = {
   }) => Promise<TransferReversal>;
 
   /**
-   * Update a reversal
+   * <p>Updates the specified reversal by setting the values of the parameters passed. Any parameters not provided will be left unchanged.</p>  <p>This request only accepts metadata and description as arguments.</p>
    */
   postTransfersTransferReversalsId: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9949,10 +9710,9 @@ export type StripeClient = {
   }) => Promise<TransferReversal>;
 
   /**
-   * List all CreditReversals
+   * <p>Returns a list of CreditReversals.</p>
    */
   getTreasuryCreditReversals: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -9970,7 +9730,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TreasuryCreditReversal)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a CreditReversal
+   * <p>Reverses a ReceivedCredit and creates a CreditReversal object.</p>
    */
   postTreasuryCreditReversals: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -9982,20 +9742,18 @@ export type StripeClient = {
   }) => Promise<TreasuryCreditReversal>;
 
   /**
-   * Retrieve a CreditReversal
+   * <p>Retrieves the details of an existing CreditReversal by passing the unique CreditReversal ID from either the CreditReversal creation request or CreditReversal list</p>
    */
   getTreasuryCreditReversalsCreditReversal: (input: {
-    body?: { [key: string]: unknown };
     credit_reversal: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TreasuryCreditReversal>;
 
   /**
-   * List all DebitReversals
+   * <p>Returns a list of DebitReversals.</p>
    */
   getTreasuryDebitReversals: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -10015,7 +9773,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TreasuryDebitReversal)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a DebitReversal
+   * <p>Reverses a ReceivedDebit and creates a DebitReversal object.</p>
    */
   postTreasuryDebitReversals: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -10027,20 +9785,18 @@ export type StripeClient = {
   }) => Promise<TreasuryDebitReversal>;
 
   /**
-   * Retrieve a DebitReversal
+   * <p>Retrieves a DebitReversal object.</p>
    */
   getTreasuryDebitReversalsDebitReversal: (input: {
-    body?: { [key: string]: unknown };
     debit_reversal: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TreasuryDebitReversal>;
 
   /**
-   * List all FinancialAccounts
+   * <p>Returns a list of FinancialAccounts.</p>
    */
   getTreasuryFinancialAccounts: (input: {
-    body?: { [key: string]: unknown };
     /** Only return FinancialAccounts that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** An object ID cursor for use in pagination. */
@@ -10056,7 +9812,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TreasuryFinancialAccount)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a FinancialAccount
+   * <p>Creates a new FinancialAccount. Each connected account can have up to three FinancialAccounts by default.</p>
    */
   postTreasuryFinancialAccounts: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -10074,17 +9830,16 @@ export type StripeClient = {
   }) => Promise<TreasuryFinancialAccount>;
 
   /**
-   * Retrieve a FinancialAccount
+   * <p>Retrieves the details of a FinancialAccount.</p>
    */
   getTreasuryFinancialAccountsFinancialAccount: (input: {
-    body?: { [key: string]: unknown };
     financial_account: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TreasuryFinancialAccount>;
 
   /**
-   * Update a FinancialAccount
+   * <p>Updates the details of a FinancialAccount.</p>
    */
   postTreasuryFinancialAccountsFinancialAccount: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -10103,7 +9858,7 @@ export type StripeClient = {
   }) => Promise<TreasuryFinancialAccount>;
 
   /**
-   * Close a FinancialAccount
+   * <p>Closes a FinancialAccount. A FinancialAccount can only be closed if it has a zero balance, has no pending InboundTransfers, and has canceled all attached Issuing cards.</p>
    */
   postTreasuryFinancialAccountsFinancialAccountClose: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -10114,17 +9869,16 @@ export type StripeClient = {
   }) => Promise<TreasuryFinancialAccount>;
 
   /**
-   * Retrieve FinancialAccount Features
+   * <p>Retrieves Features information associated with the FinancialAccount.</p>
    */
   getTreasuryFinancialAccountsFinancialAccountFeatures: (input: {
-    body?: { [key: string]: unknown };
     financial_account: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TreasuryFinancialAccountFeatures>;
 
   /**
-   * Update FinancialAccount Features
+   * <p>Updates the Features associated with a FinancialAccount.</p>
    */
   postTreasuryFinancialAccountsFinancialAccountFeatures: (input: {
     /** Encodes the FinancialAccount's ability to be used with the Issuing product, including attaching cards to and drawing funds from the FinancialAccount. */
@@ -10147,10 +9901,9 @@ export type StripeClient = {
   }) => Promise<TreasuryFinancialAccountFeatures>;
 
   /**
-   * List all InboundTransfers
+   * <p>Returns a list of InboundTransfers sent from the specified FinancialAccount.</p>
    */
   getTreasuryInboundTransfers: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -10166,7 +9919,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TreasuryInboundTransfer)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create an InboundTransfer
+   * <p>Creates an InboundTransfer.</p>
    */
   postTreasuryInboundTransfers: (input: {
     /** Amount (in cents) to be transferred. */
@@ -10188,17 +9941,16 @@ export type StripeClient = {
   }) => Promise<TreasuryInboundTransfer>;
 
   /**
-   * Retrieve an InboundTransfer
+   * <p>Retrieves the details of an existing InboundTransfer.</p>
    */
   getTreasuryInboundTransfersId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TreasuryInboundTransfer>;
 
   /**
-   * Cancel an InboundTransfer
+   * <p>Cancels an InboundTransfer.</p>
    */
   postTreasuryInboundTransfersInboundTransferCancel: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -10207,10 +9959,9 @@ export type StripeClient = {
   }) => Promise<TreasuryInboundTransfer>;
 
   /**
-   * List all OutboundPayments
+   * <p>Returns a list of OutboundPayments sent from the specified FinancialAccount.</p>
    */
   getTreasuryOutboundPayments: (input: {
-    body?: { [key: string]: unknown };
     /** Only return OutboundPayments that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** Only return OutboundPayments sent to this customer. */
@@ -10230,7 +9981,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TreasuryOutboundPayment)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create an OutboundPayment
+   * <p>Creates an OutboundPayment.</p>
    */
   postTreasuryOutboundPayments: (input: {
     /** Amount (in cents) to be transferred. */
@@ -10260,17 +10011,16 @@ export type StripeClient = {
   }) => Promise<TreasuryOutboundPayment>;
 
   /**
-   * Retrieve an OutboundPayment
+   * <p>Retrieves the details of an existing OutboundPayment by passing the unique OutboundPayment ID from either the OutboundPayment creation request or OutboundPayment list.</p>
    */
   getTreasuryOutboundPaymentsId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TreasuryOutboundPayment>;
 
   /**
-   * Cancel an OutboundPayment
+   * <p>Cancel an OutboundPayment.</p>
    */
   postTreasuryOutboundPaymentsIdCancel: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -10279,10 +10029,9 @@ export type StripeClient = {
   }) => Promise<TreasuryOutboundPayment>;
 
   /**
-   * List all OutboundTransfers
+   * <p>Returns a list of OutboundTransfers sent from the specified FinancialAccount.</p>
    */
   getTreasuryOutboundTransfers: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -10298,7 +10047,7 @@ export type StripeClient = {
   }) => Promise<{ data: (TreasuryOutboundTransfer)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create an OutboundTransfer
+   * <p>Creates an OutboundTransfer.</p>
    */
   postTreasuryOutboundTransfers: (input: {
     /** Amount (in cents) to be transferred. */
@@ -10324,17 +10073,16 @@ export type StripeClient = {
   }) => Promise<TreasuryOutboundTransfer>;
 
   /**
-   * Retrieve an OutboundTransfer
+   * <p>Retrieves the details of an existing OutboundTransfer by passing the unique OutboundTransfer ID from either the OutboundTransfer creation request or OutboundTransfer list.</p>
    */
   getTreasuryOutboundTransfersOutboundTransfer: (input: {
-    body?: { [key: string]: unknown };
     outbound_transfer: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TreasuryOutboundTransfer>;
 
   /**
-   * Cancel an OutboundTransfer
+   * <p>An OutboundTransfer can be canceled if the funds have not yet been paid out.</p>
    */
   postTreasuryOutboundTransfersOutboundTransferCancel: (input: {
     /** Specifies which fields in the response should be expanded. */
@@ -10343,10 +10091,9 @@ export type StripeClient = {
   }) => Promise<TreasuryOutboundTransfer>;
 
   /**
-   * List all ReceivedCredits
+   * <p>Returns a list of ReceivedCredits.</p>
    */
   getTreasuryReceivedCredits: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -10364,20 +10111,18 @@ export type StripeClient = {
   }) => Promise<{ data: (TreasuryReceivedCredit)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a ReceivedCredit
+   * <p>Retrieves the details of an existing ReceivedCredit by passing the unique ReceivedCredit ID from the ReceivedCredit list.</p>
    */
   getTreasuryReceivedCreditsId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TreasuryReceivedCredit>;
 
   /**
-   * List all ReceivedDebits
+   * <p>Returns a list of ReceivedDebits.</p>
    */
   getTreasuryReceivedDebits: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -10393,20 +10138,18 @@ export type StripeClient = {
   }) => Promise<{ data: (TreasuryReceivedDebit)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a ReceivedDebit
+   * <p>Retrieves the details of an existing ReceivedDebit by passing the unique ReceivedDebit ID from the ReceivedDebit list</p>
    */
   getTreasuryReceivedDebitsId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TreasuryReceivedDebit>;
 
   /**
-   * List all TransactionEntries
+   * <p>Retrieves a list of TransactionEntry objects.</p>
    */
   getTreasuryTransactionEntries: (input: {
-    body?: { [key: string]: unknown };
     /** Only return TransactionEntries that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     effective_at?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
@@ -10427,20 +10170,18 @@ export type StripeClient = {
   }) => Promise<{ data: (TreasuryTransactionEntry)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a TransactionEntry
+   * <p>Retrieves a TransactionEntry object.</p>
    */
   getTreasuryTransactionEntriesId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TreasuryTransactionEntry>;
 
   /**
-   * List all Transactions
+   * <p>Retrieves a list of Transaction objects.</p>
    */
   getTreasuryTransactions: (input: {
-    body?: { [key: string]: unknown };
     /** Only return Transactions that were created during the given date interval. */
     created?: { gt?: number; gte?: number; lt?: number; lte?: number } | number;
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
@@ -10462,20 +10203,18 @@ export type StripeClient = {
   }) => Promise<{ data: (TreasuryTransaction)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Retrieve a Transaction
+   * <p>Retrieves the details of an existing Transaction.</p>
    */
   getTreasuryTransactionsId: (input: {
-    body?: { [key: string]: unknown };
     id: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<TreasuryTransaction>;
 
   /**
-   * List all webhook endpoints
+   * <p>Returns a list of your webhook endpoints.</p>
    */
   getWebhookEndpoints: (input: {
-    body?: { [key: string]: unknown };
     /** A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. */
     ending_before?: string;
     /** Specifies which fields in the response should be expanded. */
@@ -10487,7 +10226,7 @@ export type StripeClient = {
   }) => Promise<{ data: (WebhookEndpoint)[]; has_more: boolean; object: "list"; url: string }>;
 
   /**
-   * Create a webhook endpoint
+   * <p>A webhook endpoint must have a <code>url</code> and a list of <code>enabled_events</code>. You may optionally specify the Boolean <code>connect</code> parameter. If set to true, then a Connect webhook endpoint that notifies the specified <code>url</code> about events from all connected accounts is created; otherwise an account webhook endpoint that notifies the specified <code>url</code> only about events from your account is created. You can also create webhook endpoints in the <a href="https://dashboard.stripe.com/account/webhooks">webhooks settings</a> section of the Dashboard.</p>
    */
   postWebhookEndpoints: (input: {
     /** Events sent to this endpoint will be generated with this Stripe Version instead of your account's default Stripe Version. */
@@ -10507,25 +10246,16 @@ export type StripeClient = {
   }) => Promise<WebhookEndpoint>;
 
   /**
-   * Delete a webhook endpoint
-   */
-  deleteWebhookEndpointsWebhookEndpoint: (input: {
-    body?: { [key: string]: unknown };
-    webhook_endpoint: string;
-  }) => Promise<DeletedWebhookEndpoint>;
-
-  /**
-   * Retrieve a webhook endpoint
+   * <p>Retrieves the webhook endpoint with the given ID.</p>
    */
   getWebhookEndpointsWebhookEndpoint: (input: {
-    body?: { [key: string]: unknown };
     webhook_endpoint: string;
     /** Specifies which fields in the response should be expanded. */
     expand?: (string)[];
   }) => Promise<WebhookEndpoint>;
 
   /**
-   * Update a webhook endpoint
+   * <p>Updates the webhook endpoint. You may edit the <code>url</code>, the list of <code>enabled_events</code>, and the status of your endpoint.</p>
    */
   postWebhookEndpointsWebhookEndpoint: (input: {
     /** An optional description of what the webhook is used for. */
@@ -10542,6 +10272,14 @@ export type StripeClient = {
     url?: string;
     webhook_endpoint: string;
   }) => Promise<WebhookEndpoint>;
+
+  /**
+   * <p>You can also delete webhook endpoints via the <a href="https://dashboard.stripe.com/account/webhooks">webhook endpoint management</a> page of the Stripe dashboard.</p>
+   */
+  deleteWebhookEndpointsWebhookEndpoint: (input: {
+    body?: { [key: string]: unknown };
+    webhook_endpoint: string;
+  }) => Promise<DeletedWebhookEndpoint>;
 };
 
 export * from "./schemas.js";

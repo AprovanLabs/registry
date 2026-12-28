@@ -1,6 +1,6 @@
 {
   "name": "@utdk/clients",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "type": "module",
   "description": "Generated UTDK provider clients",
   "files": [
@@ -16,8 +16,6 @@
   },
   "dependencies": {
     "@utdk/protocol": "workspace:*",
-    "@utcp/http": "^1.1.1",
-    "@utcp/sdk": "^1.1.0",
     "@utdk/events": "workspace:*",
     "@utdk/llm": "workspace:*",
     "@utdk/keyvalue": "workspace:*",
@@ -43,6 +41,7 @@
     },
     "./registry.json": "./dist/registry.json",
     "./*/openapi.json": "./dist/*/openapi.json",
+    "./*/manifest.json": "./dist/*/manifest.json",
     "./*/package.json": "./dist/*/package.json",
     "./airtable": {
       "types": "./dist/airtable/index.d.ts",

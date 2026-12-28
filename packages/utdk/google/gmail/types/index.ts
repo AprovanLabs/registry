@@ -1,4 +1,4 @@
-import type { AutoForwarding, CseIdentity, CseKeyPair, CsePrivateKeyMetadata, Delegate, DisableCseKeyPairRequest, Draft, EnableCseKeyPairRequest, Filter, FilterAction, FilterCriteria, ForwardingAddress, ImapSettings, Label, LabelColor, LanguageSettings, ListCseIdentitiesResponse, ListCseKeyPairsResponse, ListDelegatesResponse, ListDraftsResponse, ListFiltersResponse, ListForwardingAddressesResponse, ListHistoryResponse, ListLabelsResponse, ListMessagesResponse, ListSendAsResponse, ListSmimeInfoResponse, ListThreadsResponse, Message, MessagePart, MessagePartBody, ObliterateCseKeyPairRequest, PopSettings, Profile, SendAs, SmimeInfo, SmtpMsa, Thread, VacationSettings, WatchResponse } from "./schemas.js";
+import type { AutoForwarding, CseIdentity, CseKeyPair, CsePrivateKeyMetadata, Delegate, DisableCseKeyPairRequest, Draft, EnableCseKeyPairRequest, Filter, FilterAction, FilterCriteria, ForwardingAddress, ImapSettings, Label, LabelColor, LanguageSettings, ListCseIdentitiesResponse, ListCseKeyPairsResponse, ListDelegatesResponse, ListDraftsResponse, ListFiltersResponse, ListForwardingAddressesResponse, ListHistoryResponse, ListLabelsResponse, ListMessagesResponse, ListSendAsResponse, ListSmimeInfoResponse, ListThreadsResponse, Message, MessagePartBody, ObliterateCseKeyPairRequest, PopSettings, Profile, SendAs, SmimeInfo, SmtpMsa, Thread, VacationSettings, WatchResponse } from "./schemas.js";
 
 export type GoogleGmailClient = {
   /**
@@ -43,10 +43,7 @@ export type GoogleGmailClient = {
    * Creates a new draft with the `DRAFT` label.
    */
   gmailUsersDraftsCreate: (input: {
-    /** The immutable ID of the draft. */
-    id?: string;
-    /** The message content of the draft. */
-    message?: Message;
+    body?: Draft;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     userId: string;
     /** V1 error format. */
@@ -77,10 +74,7 @@ export type GoogleGmailClient = {
    * Sends the specified, existing draft to the recipients in the `To`, `Cc`, and `Bcc` headers.
    */
   gmailUsersDraftsSend: (input: {
-    /** The immutable ID of the draft. */
-    id?: string;
-    /** The message content of the draft. */
-    message?: Message;
+    body?: Draft;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     userId: string;
     /** V1 error format. */
@@ -106,38 +100,6 @@ export type GoogleGmailClient = {
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
   }) => Promise<Message>;
-
-  /**
-   * Immediately and permanently deletes the specified draft. Does not simply trash it.
-   */
-  gmailUsersDraftsDelete: (input: {
-    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
-    userId: string;
-    /** The ID of the draft to delete. */
-    id: string;
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-  }) => Promise<undefined>;
 
   /**
    * Gets the specified draft.
@@ -177,12 +139,11 @@ export type GoogleGmailClient = {
    * Replaces a draft's content.
    */
   gmailUsersDraftsUpdate: (input: {
-    /** The immutable ID of the draft. */
-    id?: string;
-    /** The message content of the draft. */
-    message?: Message;
+    body?: Draft;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     userId: string;
+    /** The ID of the draft to update. */
+    id: string;
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -205,7 +166,39 @@ export type GoogleGmailClient = {
     upload_protocol?: string;
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
-  }, options: { params: { id: string } }) => Promise<Draft>;
+  }) => Promise<Draft>;
+
+  /**
+   * Immediately and permanently deletes the specified draft. Does not simply trash it.
+   */
+  gmailUsersDraftsDelete: (input: {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
+    userId: string;
+    /** The ID of the draft to delete. */
+    id: string;
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+  }) => Promise<undefined>;
 
   /**
    * Lists the history of all changes to the given mailbox. History results are returned in chronological order (increasing `historyId`).
@@ -328,38 +321,6 @@ export type GoogleGmailClient = {
   }) => Promise<Label>;
 
   /**
-   * Immediately and permanently deletes the specified label and removes it from any messages and threads that it is applied to.
-   */
-  gmailUsersLabelsDelete: (input: {
-    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
-    userId: string;
-    /** The ID of the label to delete. */
-    id: string;
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-  }) => Promise<undefined>;
-
-  /**
    * Gets the specified label.
    */
   gmailUsersLabelsGet: (input: {
@@ -392,56 +353,6 @@ export type GoogleGmailClient = {
   }) => Promise<Label>;
 
   /**
-   * Patch the specified label.
-   */
-  gmailUsersLabelsPatch: (input: {
-    /** The color to assign to the label. Color is only available for labels that have their `type` set to `user`. */
-    color?: LabelColor;
-    /** The immutable ID of the label. */
-    id?: string;
-    /** The visibility of the label in the label list in the Gmail web interface. */
-    labelListVisibility?: "labelShow" | "labelShowIfUnread" | "labelHide";
-    /** The visibility of messages with this label in the message list in the Gmail web interface. */
-    messageListVisibility?: "show" | "hide";
-    /** The total number of messages with the label. */
-    messagesTotal?: number;
-    /** The number of unread messages with the label. */
-    messagesUnread?: number;
-    /** The display name of the label. */
-    name?: string;
-    /** The total number of threads with the label. */
-    threadsTotal?: number;
-    /** The number of unread threads with the label. */
-    threadsUnread?: number;
-    /** The owner type for the label. User labels are created by the user and can be modified and deleted by the user and can be applied to any message or thread. System labels are internally created and cannot be added, modified, or deleted. System labels may be able to be applied to or removed from messages and threads under some circumstances but this is not guaranteed. For example, users can apply and remove the `INBOX` and `UNREAD` labels from messages and threads, but cannot apply or remove the `DRAFTS` or `SENT` labels from messages or threads. */
-    type?: "system" | "user";
-    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
-    userId: string;
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-  }, options: { params: { id: string } }) => Promise<Label>;
-
-  /**
    * Updates the specified label.
    */
   gmailUsersLabelsUpdate: (input: {
@@ -467,6 +378,8 @@ export type GoogleGmailClient = {
     type?: "system" | "user";
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     userId: string;
+    /** The ID of the label to update. */
+    pathId: string;
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -489,7 +402,91 @@ export type GoogleGmailClient = {
     upload_protocol?: string;
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
-  }, options: { params: { id: string } }) => Promise<Label>;
+  }, options?: { params: { id: string } }) => Promise<Label>;
+
+  /**
+   * Patch the specified label.
+   */
+  gmailUsersLabelsPatch: (input: {
+    /** The color to assign to the label. Color is only available for labels that have their `type` set to `user`. */
+    color?: LabelColor;
+    /** The immutable ID of the label. */
+    id?: string;
+    /** The visibility of the label in the label list in the Gmail web interface. */
+    labelListVisibility?: "labelShow" | "labelShowIfUnread" | "labelHide";
+    /** The visibility of messages with this label in the message list in the Gmail web interface. */
+    messageListVisibility?: "show" | "hide";
+    /** The total number of messages with the label. */
+    messagesTotal?: number;
+    /** The number of unread messages with the label. */
+    messagesUnread?: number;
+    /** The display name of the label. */
+    name?: string;
+    /** The total number of threads with the label. */
+    threadsTotal?: number;
+    /** The number of unread threads with the label. */
+    threadsUnread?: number;
+    /** The owner type for the label. User labels are created by the user and can be modified and deleted by the user and can be applied to any message or thread. System labels are internally created and cannot be added, modified, or deleted. System labels may be able to be applied to or removed from messages and threads under some circumstances but this is not guaranteed. For example, users can apply and remove the `INBOX` and `UNREAD` labels from messages and threads, but cannot apply or remove the `DRAFTS` or `SENT` labels from messages or threads. */
+    type?: "system" | "user";
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
+    userId: string;
+    /** The ID of the label to update. */
+    pathId: string;
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+  }, options?: { params: { id: string } }) => Promise<Label>;
+
+  /**
+   * Immediately and permanently deletes the specified label and removes it from any messages and threads that it is applied to.
+   */
+  gmailUsersLabelsDelete: (input: {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
+    userId: string;
+    /** The ID of the label to delete. */
+    id: string;
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+  }) => Promise<undefined>;
 
   /**
    * Lists the messages in the user's mailbox.
@@ -535,24 +532,7 @@ export type GoogleGmailClient = {
    * Directly inserts a message into only this user's mailbox similar to `IMAP APPEND`, bypassing most scanning and classification. Does not send a message.
    */
   gmailUsersMessagesInsert: (input: {
-    /** The ID of the last history record that modified this message. */
-    historyId?: string;
-    /** The immutable ID of the message. */
-    id?: string;
-    /** The internal message creation timestamp (epoch ms), which determines ordering in the inbox. For normal SMTP-received email, this represents the time the message was originally accepted by Google, which is more reliable than the `Date` header. However, for API-migrated mail, it can be configured by client to be based on the `Date` header. */
-    internalDate?: string;
-    /** List of IDs of labels applied to this message. */
-    labelIds?: (string)[];
-    /** The parsed email structure in the message parts. */
-    payload?: MessagePart;
-    /** The entire email message in an RFC 2822 formatted and base64url encoded string. Returned in `messages.get` and `drafts.get` responses when the `format=RAW` parameter is supplied. */
-    raw?: string;
-    /** Estimated size in bytes of the message. */
-    sizeEstimate?: number;
-    /** A short part of the message text. */
-    snippet?: string;
-    /** The ID of the thread the message belongs to. To add a message or draft to a thread, the following criteria must be met: 1. The requested `threadId` must be specified on the `Message` or `Draft.Message` you supply with your request. 2. The `References` and `In-Reply-To` headers must be set in compliance with the [RFC 2822](https://tools.ietf.org/html/rfc2822) standard. 3. The `Subject` headers must match.  */
-    threadId?: string;
+    body?: Message;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     userId: string;
     /** V1 error format. */
@@ -655,24 +635,7 @@ export type GoogleGmailClient = {
    * Imports a message into only this user's mailbox, with standard email delivery scanning and classification similar to receiving via SMTP. This method doesn't perform SPF checks, so it might not work for some spam messages, such as those attempting to perform domain spoofing. This method does not send a message. Note: This function doesn't trigger forwarding rules or filters set up by the user.
    */
   gmailUsersMessagesImport: (input: {
-    /** The ID of the last history record that modified this message. */
-    historyId?: string;
-    /** The immutable ID of the message. */
-    id?: string;
-    /** The internal message creation timestamp (epoch ms), which determines ordering in the inbox. For normal SMTP-received email, this represents the time the message was originally accepted by Google, which is more reliable than the `Date` header. However, for API-migrated mail, it can be configured by client to be based on the `Date` header. */
-    internalDate?: string;
-    /** List of IDs of labels applied to this message. */
-    labelIds?: (string)[];
-    /** The parsed email structure in the message parts. */
-    payload?: MessagePart;
-    /** The entire email message in an RFC 2822 formatted and base64url encoded string. Returned in `messages.get` and `drafts.get` responses when the `format=RAW` parameter is supplied. */
-    raw?: string;
-    /** Estimated size in bytes of the message. */
-    sizeEstimate?: number;
-    /** A short part of the message text. */
-    snippet?: string;
-    /** The ID of the thread the message belongs to. To add a message or draft to a thread, the following criteria must be met: 1. The requested `threadId` must be specified on the `Message` or `Draft.Message` you supply with your request. 2. The `References` and `In-Reply-To` headers must be set in compliance with the [RFC 2822](https://tools.ietf.org/html/rfc2822) standard. 3. The `Subject` headers must match.  */
-    threadId?: string;
+    body?: Message;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     userId: string;
     /** V1 error format. */
@@ -711,24 +674,7 @@ export type GoogleGmailClient = {
    * Sends the specified message to the recipients in the `To`, `Cc`, and `Bcc` headers. For example usage, see [Sending email](https://developers.google.com/gmail/api/guides/sending).
    */
   gmailUsersMessagesSend: (input: {
-    /** The ID of the last history record that modified this message. */
-    historyId?: string;
-    /** The immutable ID of the message. */
-    id?: string;
-    /** The internal message creation timestamp (epoch ms), which determines ordering in the inbox. For normal SMTP-received email, this represents the time the message was originally accepted by Google, which is more reliable than the `Date` header. However, for API-migrated mail, it can be configured by client to be based on the `Date` header. */
-    internalDate?: string;
-    /** List of IDs of labels applied to this message. */
-    labelIds?: (string)[];
-    /** The parsed email structure in the message parts. */
-    payload?: MessagePart;
-    /** The entire email message in an RFC 2822 formatted and base64url encoded string. Returned in `messages.get` and `drafts.get` responses when the `format=RAW` parameter is supplied. */
-    raw?: string;
-    /** Estimated size in bytes of the message. */
-    sizeEstimate?: number;
-    /** A short part of the message text. */
-    snippet?: string;
-    /** The ID of the thread the message belongs to. To add a message or draft to a thread, the following criteria must be met: 1. The requested `threadId` must be specified on the `Message` or `Draft.Message` you supply with your request. 2. The `References` and `In-Reply-To` headers must be set in compliance with the [RFC 2822](https://tools.ietf.org/html/rfc2822) standard. 3. The `Subject` headers must match.  */
-    threadId?: string;
+    body?: Message;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     userId: string;
     /** V1 error format. */
@@ -754,38 +700,6 @@ export type GoogleGmailClient = {
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
   }) => Promise<Message>;
-
-  /**
-   * Immediately and permanently deletes the specified message. This operation cannot be undone. Prefer `messages.trash` instead.
-   */
-  gmailUsersMessagesDelete: (input: {
-    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
-    userId: string;
-    /** The ID of the message to delete. */
-    id: string;
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-  }) => Promise<undefined>;
 
   /**
    * Gets the specified message.
@@ -822,6 +736,38 @@ export type GoogleGmailClient = {
     /** When given and format is `METADATA`, only include headers specified. */
     metadataHeaders?: (string)[];
   }) => Promise<Message>;
+
+  /**
+   * Immediately and permanently deletes the specified message. This operation cannot be undone. Prefer `messages.trash` instead.
+   */
+  gmailUsersMessagesDelete: (input: {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
+    userId: string;
+    /** The ID of the message to delete. */
+    id: string;
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+  }) => Promise<undefined>;
 
   /**
    * Modifies the labels on the specified message.
@@ -1122,38 +1068,6 @@ export type GoogleGmailClient = {
   }) => Promise<CseIdentity>;
 
   /**
-   * Deletes a client-side encryption identity. The authenticated user can no longer use the identity to send encrypted messages. You cannot restore the identity after you delete it. Instead, use the CreateCseIdentity method to create another identity with the same configuration.
-   */
-  gmailUsersSettingsCseIdentitiesDelete: (input: {
-    /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
-    userId: string;
-    /** The primary email address associated with the client-side encryption identity configuration that's removed. */
-    cseEmailAddress: string;
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-  }) => Promise<undefined>;
-
-  /**
    * Retrieves a client-side encryption identity configuration.
    */
   gmailUsersSettingsCseIdentitiesGet: (input: {
@@ -1186,15 +1100,13 @@ export type GoogleGmailClient = {
   }) => Promise<CseIdentity>;
 
   /**
-   * Associates a different key pair with an existing client-side encryption identity. The updated key pair must validate against Google's [S/MIME certificate profiles](https://support.google.com/a/answer/7300887).
+   * Deletes a client-side encryption identity. The authenticated user can no longer use the identity to send encrypted messages. You cannot restore the identity after you delete it. Instead, use the CreateCseIdentity method to create another identity with the same configuration.
    */
-  gmailUsersSettingsCseIdentitiesPatch: (input: {
-    /** The email address for the sending identity. The email address must be the primary email address of the authenticated user. */
-    emailAddress?: string;
-    /** If a key pair is associated, the identifier of the key pair, CseKeyPair. */
-    primaryKeyPairId?: string;
+  gmailUsersSettingsCseIdentitiesDelete: (input: {
     /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
     userId: string;
+    /** The primary email address associated with the client-side encryption identity configuration that's removed. */
+    cseEmailAddress: string;
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -1217,7 +1129,43 @@ export type GoogleGmailClient = {
     upload_protocol?: string;
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
-  }, options: { params: { emailAddress: string } }) => Promise<CseIdentity>;
+  }) => Promise<undefined>;
+
+  /**
+   * Associates a different key pair with an existing client-side encryption identity. The updated key pair must validate against Google's [S/MIME certificate profiles](https://support.google.com/a/answer/7300887).
+   */
+  gmailUsersSettingsCseIdentitiesPatch: (input: {
+    /** The email address for the sending identity. The email address must be the primary email address of the authenticated user. */
+    emailAddress?: string;
+    /** If a key pair is associated, the identifier of the key pair, CseKeyPair. */
+    primaryKeyPairId?: string;
+    /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
+    userId: string;
+    /** The email address of the client-side encryption identity to update. */
+    pathEmailAddress: string;
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+  }, options?: { params: { emailAddress: string } }) => Promise<CseIdentity>;
 
   /**
    * Lists client-side encryption key pairs for an authenticated user.
@@ -1257,20 +1205,10 @@ export type GoogleGmailClient = {
    * Creates and uploads a client-side encryption S/MIME public key certificate chain and private key metadata for the authenticated user.
    */
   gmailUsersSettingsCseKeypairsCreate: (input: {
-    /** Output only. If a key pair is set to `DISABLED`, the time that the key pair's state changed from `ENABLED` to `DISABLED`. This field is present only when the key pair is in state `DISABLED`. */
-    disableTime?: string;
-    /** Output only. The current state of the key pair. */
-    enablementState?: "stateUnspecified" | "enabled" | "disabled";
-    /** Output only. The immutable ID for the client-side encryption S/MIME key pair. */
-    keyPairId?: string;
-    /** Output only. The public key and its certificate chain, in [PEM](https://en.wikipedia.org/wiki/Privacy-Enhanced_Mail) format. */
-    pem?: string;
     /** Input only. The public key and its certificate chain. The chain must be in [PKCS#7](https://en.wikipedia.org/wiki/PKCS_7) format and use PEM encoding and ASCII armor. */
     pkcs7?: string;
     /** Metadata for instances of this key pair's private key. */
     privateKeyMetadata?: (CsePrivateKeyMetadata)[];
-    /** Output only. The email address identities that are specified on the leaf certificate. */
-    subjectEmailAddresses?: (string)[];
     /** The requester's primary email address. To indicate the authenticated user, you can use the special value `me`. */
     userId: string;
     /** V1 error format. */
@@ -1493,38 +1431,6 @@ export type GoogleGmailClient = {
   }) => Promise<Delegate>;
 
   /**
-   * Removes the specified delegate (which can be of any verification status), and revokes any verification that may have been required for using it. Note that a delegate user must be referred to by their primary email address, and not an email alias. This method is only available to service account clients that have been delegated domain-wide authority.
-   */
-  gmailUsersSettingsDelegatesDelete: (input: {
-    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
-    userId: string;
-    /** The email address of the user to be removed as a delegate. */
-    delegateEmail: string;
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-  }) => Promise<undefined>;
-
-  /**
    * Gets the specified delegate. Note that a delegate user must be referred to by their primary email address, and not an email alias. This method is only available to service account clients that have been delegated domain-wide authority.
    */
   gmailUsersSettingsDelegatesGet: (input: {
@@ -1555,6 +1461,38 @@ export type GoogleGmailClient = {
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
   }) => Promise<Delegate>;
+
+  /**
+   * Removes the specified delegate (which can be of any verification status), and revokes any verification that may have been required for using it. Note that a delegate user must be referred to by their primary email address, and not an email alias. This method is only available to service account clients that have been delegated domain-wide authority.
+   */
+  gmailUsersSettingsDelegatesDelete: (input: {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
+    userId: string;
+    /** The email address of the user to be removed as a delegate. */
+    delegateEmail: string;
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+  }) => Promise<undefined>;
 
   /**
    * Lists the message filters of a Gmail user.
@@ -1623,38 +1561,6 @@ export type GoogleGmailClient = {
   }) => Promise<Filter>;
 
   /**
-   * Immediately and permanently deletes the specified filter.
-   */
-  gmailUsersSettingsFiltersDelete: (input: {
-    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
-    userId: string;
-    /** The ID of the filter to be deleted. */
-    id: string;
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-  }) => Promise<undefined>;
-
-  /**
    * Gets a filter.
    */
   gmailUsersSettingsFiltersGet: (input: {
@@ -1685,6 +1591,38 @@ export type GoogleGmailClient = {
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
   }) => Promise<Filter>;
+
+  /**
+   * Immediately and permanently deletes the specified filter.
+   */
+  gmailUsersSettingsFiltersDelete: (input: {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
+    userId: string;
+    /** The ID of the filter to be deleted. */
+    id: string;
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+  }) => Promise<undefined>;
 
   /**
    * Lists the forwarding addresses for the specified account.
@@ -1751,38 +1689,6 @@ export type GoogleGmailClient = {
   }) => Promise<ForwardingAddress>;
 
   /**
-   * Deletes the specified forwarding address and revokes any verification that may have been required. This method is only available to service account clients that have been delegated domain-wide authority.
-   */
-  gmailUsersSettingsForwardingAddressesDelete: (input: {
-    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
-    userId: string;
-    /** The forwarding address to be deleted. */
-    forwardingEmail: string;
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-  }) => Promise<undefined>;
-
-  /**
    * Gets the specified forwarding address.
    */
   gmailUsersSettingsForwardingAddressesGet: (input: {
@@ -1813,6 +1719,38 @@ export type GoogleGmailClient = {
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
   }) => Promise<ForwardingAddress>;
+
+  /**
+   * Deletes the specified forwarding address and revokes any verification that may have been required. This method is only available to service account clients that have been delegated domain-wide authority.
+   */
+  gmailUsersSettingsForwardingAddressesDelete: (input: {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
+    userId: string;
+    /** The forwarding address to be deleted. */
+    forwardingEmail: string;
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+  }) => Promise<undefined>;
 
   /**
    * Gets IMAP settings.
@@ -2087,38 +2025,6 @@ export type GoogleGmailClient = {
   }) => Promise<SendAs>;
 
   /**
-   * Deletes the specified send-as alias. Revokes any verification that may have been required for using it. This method is only available to service account clients that have been delegated domain-wide authority.
-   */
-  gmailUsersSettingsSendAsDelete: (input: {
-    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
-    userId: string;
-    /** The send-as alias to be deleted. */
-    sendAsEmail: string;
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-  }) => Promise<undefined>;
-
-  /**
    * Gets the specified send-as alias. Fails with an HTTP 404 error if the specified address is not a member of the collection.
    */
   gmailUsersSettingsSendAsGet: (input: {
@@ -2151,54 +2057,6 @@ export type GoogleGmailClient = {
   }) => Promise<SendAs>;
 
   /**
-   * Patch the specified send-as alias.
-   */
-  gmailUsersSettingsSendAsPatch: (input: {
-    /** A name that appears in the "From:" header for mail sent using this alias. For custom "from" addresses, when this is empty, Gmail will populate the "From:" header with the name that is used for the primary address associated with the account. If the admin has disabled the ability for users to update their name format, requests to update this field for the primary login will silently fail. */
-    displayName?: string;
-    /** Whether this address is selected as the default "From:" address in situations such as composing a new message or sending a vacation auto-reply. Every Gmail account has exactly one default send-as address, so the only legal value that clients may write to this field is `true`. Changing this from `false` to `true` for an address will result in this field becoming `false` for the other previous default address. */
-    isDefault?: boolean;
-    /** Whether this address is the primary address used to login to the account. Every Gmail account has exactly one primary address, and it cannot be deleted from the collection of send-as aliases. This field is read-only. */
-    isPrimary?: boolean;
-    /** An optional email address that is included in a "Reply-To:" header for mail sent using this alias. If this is empty, Gmail will not generate a "Reply-To:" header. */
-    replyToAddress?: string;
-    /** The email address that appears in the "From:" header for mail sent using this alias. This is read-only for all operations except create. */
-    sendAsEmail?: string;
-    /** An optional HTML signature that is included in messages composed with this alias in the Gmail web UI. This signature is added to new emails only. */
-    signature?: string;
-    /** An optional SMTP service that will be used as an outbound relay for mail sent using this alias. If this is empty, outbound mail will be sent directly from Gmail's servers to the destination SMTP service. This setting only applies to custom "from" aliases. */
-    smtpMsa?: SmtpMsa;
-    /** Whether Gmail should treat this address as an alias for the user's primary email address. This setting only applies to custom "from" aliases. */
-    treatAsAlias?: boolean;
-    /** Indicates whether this address has been verified for use as a send-as alias. Read-only. This setting only applies to custom "from" aliases. */
-    verificationStatus?: "verificationStatusUnspecified" | "accepted" | "pending";
-    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
-    userId: string;
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-  }, options: { params: { sendAsEmail: string } }) => Promise<SendAs>;
-
-  /**
    * Updates a send-as alias. If a signature is provided, Gmail will sanitize the HTML before saving it with the alias. Addresses other than the primary address for the account can only be updated by service account clients that have been delegated domain-wide authority.
    */
   gmailUsersSettingsSendAsUpdate: (input: {
@@ -2222,6 +2080,8 @@ export type GoogleGmailClient = {
     verificationStatus?: "verificationStatusUnspecified" | "accepted" | "pending";
     /** User's email address. The special value "me" can be used to indicate the authenticated user. */
     userId: string;
+    /** The send-as alias to be updated. */
+    pathSendAsEmail: string;
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -2244,7 +2104,89 @@ export type GoogleGmailClient = {
     upload_protocol?: string;
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
-  }, options: { params: { sendAsEmail: string } }) => Promise<SendAs>;
+  }, options?: { params: { sendAsEmail: string } }) => Promise<SendAs>;
+
+  /**
+   * Patch the specified send-as alias.
+   */
+  gmailUsersSettingsSendAsPatch: (input: {
+    /** A name that appears in the "From:" header for mail sent using this alias. For custom "from" addresses, when this is empty, Gmail will populate the "From:" header with the name that is used for the primary address associated with the account. If the admin has disabled the ability for users to update their name format, requests to update this field for the primary login will silently fail. */
+    displayName?: string;
+    /** Whether this address is selected as the default "From:" address in situations such as composing a new message or sending a vacation auto-reply. Every Gmail account has exactly one default send-as address, so the only legal value that clients may write to this field is `true`. Changing this from `false` to `true` for an address will result in this field becoming `false` for the other previous default address. */
+    isDefault?: boolean;
+    /** Whether this address is the primary address used to login to the account. Every Gmail account has exactly one primary address, and it cannot be deleted from the collection of send-as aliases. This field is read-only. */
+    isPrimary?: boolean;
+    /** An optional email address that is included in a "Reply-To:" header for mail sent using this alias. If this is empty, Gmail will not generate a "Reply-To:" header. */
+    replyToAddress?: string;
+    /** The email address that appears in the "From:" header for mail sent using this alias. This is read-only for all operations except create. */
+    sendAsEmail?: string;
+    /** An optional HTML signature that is included in messages composed with this alias in the Gmail web UI. This signature is added to new emails only. */
+    signature?: string;
+    /** An optional SMTP service that will be used as an outbound relay for mail sent using this alias. If this is empty, outbound mail will be sent directly from Gmail's servers to the destination SMTP service. This setting only applies to custom "from" aliases. */
+    smtpMsa?: SmtpMsa;
+    /** Whether Gmail should treat this address as an alias for the user's primary email address. This setting only applies to custom "from" aliases. */
+    treatAsAlias?: boolean;
+    /** Indicates whether this address has been verified for use as a send-as alias. Read-only. This setting only applies to custom "from" aliases. */
+    verificationStatus?: "verificationStatusUnspecified" | "accepted" | "pending";
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
+    userId: string;
+    /** The send-as alias to be updated. */
+    pathSendAsEmail: string;
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+  }, options?: { params: { sendAsEmail: string } }) => Promise<SendAs>;
+
+  /**
+   * Deletes the specified send-as alias. Revokes any verification that may have been required for using it. This method is only available to service account clients that have been delegated domain-wide authority.
+   */
+  gmailUsersSettingsSendAsDelete: (input: {
+    /** User's email address. The special value "me" can be used to indicate the authenticated user. */
+    userId: string;
+    /** The send-as alias to be deleted. */
+    sendAsEmail: string;
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+  }) => Promise<undefined>;
 
   /**
    * Lists S/MIME configs for the specified send-as alias.
@@ -2325,40 +2267,6 @@ export type GoogleGmailClient = {
   }) => Promise<SmimeInfo>;
 
   /**
-   * Deletes the specified S/MIME config for the specified send-as alias.
-   */
-  gmailUsersSettingsSendAsSmimeInfoDelete: (input: {
-    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
-    userId: string;
-    /** The email address that appears in the "From:" header for mail sent using this alias. */
-    sendAsEmail: string;
-    /** The immutable ID for the SmimeInfo. */
-    id: string;
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-  }) => Promise<undefined>;
-
-  /**
    * Gets the specified S/MIME config for the specified send-as alias.
    */
   gmailUsersSettingsSendAsSmimeInfoGet: (input: {
@@ -2391,6 +2299,40 @@ export type GoogleGmailClient = {
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
   }) => Promise<SmimeInfo>;
+
+  /**
+   * Deletes the specified S/MIME config for the specified send-as alias.
+   */
+  gmailUsersSettingsSendAsSmimeInfoDelete: (input: {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
+    userId: string;
+    /** The email address that appears in the "From:" header for mail sent using this alias. */
+    sendAsEmail: string;
+    /** The immutable ID for the SmimeInfo. */
+    id: string;
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+  }) => Promise<undefined>;
 
   /**
    * Sets the default S/MIME config for the specified send-as alias.
@@ -2605,38 +2547,6 @@ export type GoogleGmailClient = {
   }) => Promise<ListThreadsResponse>;
 
   /**
-   * Immediately and permanently deletes the specified thread. Any messages that belong to the thread are also deleted. This operation cannot be undone. Prefer `threads.trash` instead.
-   */
-  gmailUsersThreadsDelete: (input: {
-    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
-    userId: string;
-    /** ID of the Thread to delete. */
-    id: string;
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-  }) => Promise<undefined>;
-
-  /**
    * Gets the specified thread.
    */
   gmailUsersThreadsGet: (input: {
@@ -2671,6 +2581,38 @@ export type GoogleGmailClient = {
     /** When given and format is METADATA, only include headers specified. */
     metadataHeaders?: (string)[];
   }) => Promise<Thread>;
+
+  /**
+   * Immediately and permanently deletes the specified thread. Any messages that belong to the thread are also deleted. This operation cannot be undone. Prefer `threads.trash` instead.
+   */
+  gmailUsersThreadsDelete: (input: {
+    /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
+    userId: string;
+    /** ID of the Thread to delete. */
+    id: string;
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+  }) => Promise<undefined>;
 
   /**
    * Modifies the labels applied to the thread. This applies to all messages in the thread.
