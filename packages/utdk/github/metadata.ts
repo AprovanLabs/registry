@@ -6904,6 +6904,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:subject_digest": {
+        "multiSegment": true
+      }
+    },
     "description": "List artifact storage records",
     "parameterDescriptions": {
       "org": "The organization name. The name is not case sensitive.",
@@ -6987,6 +6992,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:subject_digest": {
+        "multiSegment": true
+      }
+    },
     "description": "Delete attestations by subject digest",
     "parameterDescriptions": {
       "org": "The organization name. The name is not case sensitive.",
@@ -7074,6 +7084,11 @@ export const toolMetadata = {
       "after",
       "predicate_type"
     ],
+    "encodings": {
+      "path:subject_digest": {
+        "multiSegment": true
+      }
+    },
     "description": "List attestations",
     "parameterDescriptions": {
       "per_page": "The number of results per page (max 100). For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\"",
@@ -17251,6 +17266,11 @@ export const toolMetadata = {
       "after",
       "predicate_type"
     ],
+    "encodings": {
+      "path:subject_digest": {
+        "multiSegment": true
+      }
+    },
     "description": "List attestations",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17498,6 +17518,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Get a branch",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17525,6 +17550,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Get branch protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17565,6 +17595,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Update branch protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17592,6 +17627,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Delete branch protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17619,6 +17659,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Get admin branch protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17646,6 +17691,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Set admin branch protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17673,6 +17723,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Delete admin branch protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17700,6 +17755,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Get pull request review protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17735,6 +17795,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Update pull request review protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17762,6 +17827,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Delete pull request review protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17789,6 +17859,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Get commit signature protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17816,6 +17891,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Create commit signature protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17843,6 +17923,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Delete commit signature protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17870,6 +17955,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Get status checks protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17902,6 +17992,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Update status check protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17929,6 +18024,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Remove status check protection",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17956,6 +18056,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Get all status check contexts",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -17984,6 +18089,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Add status check contexts",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18012,6 +18122,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Set status check contexts",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18040,6 +18155,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Remove status check contexts",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18067,6 +18187,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Get access restrictions",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18094,6 +18219,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Delete access restrictions",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18121,6 +18251,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Get apps with access to the protected branch",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18151,6 +18286,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Add app access restrictions",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18181,6 +18321,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Set app access restrictions",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18211,6 +18356,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Remove app access restrictions",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18238,6 +18388,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Get teams with access to the protected branch",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18266,6 +18421,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Add team access restrictions",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18294,6 +18454,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Set team access restrictions",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18322,6 +18487,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Remove team access restrictions",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18349,6 +18519,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Get users with access to the protected branch",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18379,6 +18554,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Add user access restrictions",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18409,6 +18589,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Set user access restrictions",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18439,6 +18624,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Remove user access restrictions",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -18469,6 +18659,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Rename a branch",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -20286,6 +20481,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:commit_sha": {
+        "multiSegment": true
+      }
+    },
     "description": "List branches for HEAD commit",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -20316,6 +20516,11 @@ export const toolMetadata = {
       "per_page",
       "page"
     ],
+    "encodings": {
+      "path:commit_sha": {
+        "multiSegment": true
+      }
+    },
     "description": "List commit comments",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -20351,6 +20556,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:commit_sha": {
+        "multiSegment": true
+      }
+    },
     "description": "Create a commit comment",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -20381,6 +20591,11 @@ export const toolMetadata = {
       "per_page",
       "page"
     ],
+    "encodings": {
+      "path:commit_sha": {
+        "multiSegment": true
+      }
+    },
     "description": "List pull requests associated with a commit",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -20413,6 +20628,11 @@ export const toolMetadata = {
       "page",
       "per_page"
     ],
+    "encodings": {
+      "path:ref": {
+        "multiSegment": true
+      }
+    },
     "description": "Get a commit",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -20449,6 +20669,11 @@ export const toolMetadata = {
       "page",
       "app_id"
     ],
+    "encodings": {
+      "path:ref": {
+        "multiSegment": true
+      }
+    },
     "description": "List check runs for a Git reference",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -20486,6 +20711,11 @@ export const toolMetadata = {
       "per_page",
       "page"
     ],
+    "encodings": {
+      "path:ref": {
+        "multiSegment": true
+      }
+    },
     "description": "List check suites for a Git reference",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -20520,6 +20750,11 @@ export const toolMetadata = {
       "per_page",
       "page"
     ],
+    "encodings": {
+      "path:ref": {
+        "multiSegment": true
+      }
+    },
     "description": "Get the combined status for a specific reference",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -20552,6 +20787,11 @@ export const toolMetadata = {
       "per_page",
       "page"
     ],
+    "encodings": {
+      "path:ref": {
+        "multiSegment": true
+      }
+    },
     "description": "List commit statuses for a reference",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -20609,6 +20849,11 @@ export const toolMetadata = {
       "page",
       "per_page"
     ],
+    "encodings": {
+      "path:basehead": {
+        "multiSegment": true
+      }
+    },
     "description": "Compare two commits",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -20640,6 +20885,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "ref"
     ],
+    "encodings": {
+      "path:path": {
+        "multiSegment": true
+      }
+    },
     "description": "Get repository content",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -20676,6 +20926,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:path": {
+        "multiSegment": true
+      }
+    },
     "description": "Create or update file contents",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -20710,6 +20965,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:path": {
+        "multiSegment": true
+      }
+    },
     "description": "Delete a file",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -22346,6 +22606,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:commit_sha": {
+        "multiSegment": true
+      }
+    },
     "description": "Get a commit object",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -22373,6 +22638,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:ref": {
+        "multiSegment": true
+      }
+    },
     "description": "List matching references",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -22400,6 +22670,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:ref": {
+        "multiSegment": true
+      }
+    },
     "description": "Get a reference",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -22460,6 +22735,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:ref": {
+        "multiSegment": true
+      }
+    },
     "description": "Update a reference",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -22487,6 +22767,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:ref": {
+        "multiSegment": true
+      }
+    },
     "description": "Delete a reference",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -22603,6 +22888,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "recursive"
     ],
+    "encodings": {
+      "path:tree_sha": {
+        "multiSegment": true
+      }
+    },
     "description": "Get a tree",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -27129,6 +27419,11 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "ref"
     ],
+    "encodings": {
+      "path:dir": {
+        "multiSegment": true
+      }
+    },
     "description": "Get a repository README for a directory",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -27365,6 +27660,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:tag": {
+        "multiSegment": true
+      }
+    },
     "description": "Get a release by tag name",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -27643,6 +27943,11 @@ export const toolMetadata = {
       "per_page",
       "page"
     ],
+    "encodings": {
+      "path:branch": {
+        "multiSegment": true
+      }
+    },
     "description": "Get rules for a branch",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -28682,6 +28987,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:sha": {
+        "multiSegment": true
+      }
+    },
     "description": "Create a commit status",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -28847,6 +29157,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:ref": {
+        "multiSegment": true
+      }
+    },
     "description": "Download a repository archive (tar)",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -29172,6 +29487,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:ref": {
+        "multiSegment": true
+      }
+    },
     "description": "Download a repository archive (zip)",
     "parameterDescriptions": {
       "owner": "The account owner of the repository. The name is not case sensitive.",
@@ -32352,6 +32672,11 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "encodings": {
+      "path:subject_digest": {
+        "multiSegment": true
+      }
+    },
     "description": "Delete attestations by subject digest",
     "parameterDescriptions": {
       "username": "The handle for the GitHub user account.",
@@ -32407,6 +32732,11 @@ export const toolMetadata = {
       "after",
       "predicate_type"
     ],
+    "encodings": {
+      "path:subject_digest": {
+        "multiSegment": true
+      }
+    },
     "description": "List attestations",
     "parameterDescriptions": {
       "per_page": "The number of results per page (max 100). For more information, see \"[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api).\"",

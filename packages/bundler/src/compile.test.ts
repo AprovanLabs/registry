@@ -26,6 +26,53 @@ function compile(paths: Record<string, unknown>, extra: Record<string, unknown> 
 }
 
 describe("compileProvider", () => {
+  it("keeps multi-segment path values and rewrites relocated paths", () => {
+    const { clientToolMap } = compile(
+      {
+        "/refs/{ref}/{name}": {
+          get: {
+            operationId: "get",
+            responses: ok,
+            parameters: [
+              { in: "path", name: "ref", "x-multi-segment": true, schema: { type: "string" } },
+              { in: "path", name: "name", schema: { type: "string" } },
+            ],
+          },
+        },
+      },
+      {},
+      { multiSegmentParams: ["name"], pathPrefixes: { "/refs": "/new/refs" } },
+    );
+    const meta = clientToolMap.get("example.get")!.runtimeMetadata;
+    expect(meta.encodings).toEqual({ "path:ref": { multiSegment: true }, "path:name": { multiSegment: true } });
+    expect(meta.routeTemplate).toBe("/v1/new/refs/{ref}/{name}");
+  });
+
+  it("drops undeclared required inputs and marks configured outputs nullable", () => {
+    const { manifest } = compile(
+      {
+        "/items": {
+          post: {
+            operationId: "create",
+            responses: ok,
+            requestBody: {
+              content: {
+                "application/json": {
+                  schema: { type: "object", properties: { name: { type: "string" } }, required: ["name", "gone"] },
+                },
+              },
+            },
+          },
+        },
+      },
+      {},
+      { nullableOutputs: ["id"] },
+    );
+    const tool = manifest.tools[0]!;
+    expect(tool.inputSchema.required).toEqual(["name"]);
+    expect((tool.outputSchema!.properties as Record<string, { type: unknown }>).id!.type).toEqual(["string", "null"]);
+  });
+
   it("keeps parameters on routes that end in a slash", () => {
     const { clientToolMap } = compile({
       "/items/{id}/": {

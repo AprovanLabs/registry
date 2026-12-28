@@ -41,7 +41,7 @@ repeated here.
   in the **generated** clients under `packages/utdk/*`. The tooling works; the
   errors live in committed generated code.
 - `pnpm test` runs every package's tests; use `pnpm --filter <pkg> test` for one
-  (Vitest). `@utdk/e2e` has `test:live`/`doctor` that
+  (Vitest). `@utdk/e2e` has `verify` (offline conformance) and `test:reachability`/`test:live`/`doctor`; live checks
   need AWS SSM provider creds — optional, nightly-only.
 - `.github/workflows/ci.yml` gates pull requests on build, typecheck, tests, and
   published package contents (`scripts/check-package.mjs`).

@@ -1,794 +1,1133 @@
 /**
- * The provider probe matrix.
+ * The live verification matrix.
  *
- * One entry per UTDK provider, pairing the provider's auth descriptor with a
- * *probe*: the cheapest read-only operation that proves a credential reaches
- * the real API and comes back with a recognizable payload.
- *
- * Probe rules — these are what keep the suite runnable on a schedule:
- *   1. Read-only. No probe creates, mutates, or deletes anything.
- *   2. Free or near-free. No probe spends model tokens, sends a message, or
- *      bills per call.
- *   3. No fixture where avoidable. Prefer identity/list endpoints that work on
- *      an empty account; when the generated surface offers nothing better,
- *      declare `needs` and the suite skips until the fixture env var is set.
- *
- * Every `op` here is a dot-joined `accessPath` taken from the provider's
- * generated `metadata.ts`. `tests/generation.test.ts` asserts each one still
- * exists, so a regeneration that renames or drops an operation fails the build
- * instead of silently un-testing a provider.
+ * Every check here is read-only and free: no check creates, mutates, or
+ * deletes anything, spends model tokens, sends a message, or bills per call.
+ * Offline tests hold each check to those rules.
  */
 
-/** How a provider's credential is assembled from environment variables. */
-export type AuthDescriptor =
-  /** No credential (public API, or a spec that declares none). */
-  | { kind: "none" }
-  /** `Authorization: Bearer <env>` */
-  | { kind: "bearer"; env: string }
-  /** `<header>: [prefix]<env>` */
-  | { kind: "apiKey"; env: string; header: string; prefix?: string }
-  /** `Authorization: Basic base64(<userEnv>:<passEnv>)` */
-  | { kind: "basic"; userEnv: string; passEnv: string }
-  /** Refresh-token grant exchanged per run, then sent as a bearer token. */
+import type { ToolArgs } from "@utdk/protocol";
+
+/** Where a provider's test credential comes from. */
+export type CredentialSource =
+  /** One secret. `field` names the provider auth field it fills. */
+  | { kind: "secret"; env: string; field?: string; allow?: RegExp }
+  /** Several secrets keyed by the provider's auth field ids. */
+  | { kind: "fields"; fields: Record<string, string> }
+  /** An OAuth refresh token exchanged for a bearer token each run. */
   | {
-      kind: "oauth2Refresh";
-      clientIdEnv: string;
-      clientSecretEnv: string;
-      refreshTokenEnv: string;
+      kind: "refresh";
+      clientId: string;
+      clientSecret: string;
+      refreshToken: string;
       tokenUrl: string;
-    };
+    }
+  /** No credential. */
+  | { kind: "none" };
 
-export interface ProviderProbe {
-  /** Dot-joined access path, e.g. `users.getAuthenticated`. */
+export type Env = Record<string, string>;
+
+export interface CheckContext {
+  env: Env;
+  /** Results of this provider's earlier checks, by check id. */
+  results: Map<string, any>;
+}
+
+export interface LiveCheck {
+  /** Defaults to `op`. Names a repeated use of one operation. */
+  id?: string;
   op: string;
-  /**
-   * Probe arguments. A function receives the resolved fixture env values so a
-   * probe can interpolate resource ids it declared in `needs`.
-   */
-  args?: Record<string, unknown> | ((fixtures: Record<string, string>) => Record<string, unknown>);
-  /** Fixture env vars this probe cannot run without (resource ids, tenant ids). */
-  needs?: string[];
-  /**
-   * Static base URL, for specs whose `servers` entry is relative (the Petstore
-   * reference spec declares `/api/v3`) and therefore unusable as-is.
-   */
-  baseUrl?: string;
-  /** Env var holding a tenant-specific base URL (or the value for the template). */
-  baseUrlEnv?: string;
-  /** Template applied to `baseUrlEnv`'s value, e.g. `https://{value}.zendesk.com/api/v2`. */
-  baseUrlTemplate?: string;
-  /** Assertion on the probe's response. Throw or return false to fail. */
-  expect?: (result: unknown) => boolean;
+  args?: ToolArgs | ((ctx: CheckContext) => ToolArgs | undefined);
+  /** The earlier check whose result feeds this one. */
+  after?: string;
+  /** Fixture variables this check reads from the environment. */
+  fixtures?: string[];
+  /** Explains why a POST operation is a read. Required for POST checks. */
+  readsWithPost?: string;
 }
 
-export interface ProviderEntry {
-  /** Registry key — matches the directory under `packages/utdk` and `registry.json`. */
+export interface ProviderPlan {
   id: string;
-  /** Human label for reports. */
-  label: string;
-  auth: AuthDescriptor;
-  probe?: ProviderProbe;
-  /**
-   * Why this provider has no runnable probe. Set together with an absent
-   * `probe`; the generation test still covers it structurally.
-   */
-  unprobed?: string;
-  /**
-   * Namespace re-export (`@utdk/clients/google` → google/*). Has no client factory and
-   * no operations of its own by design, so the generation test checks only that
-   * the namespace resolves.
-   */
-  shim?: true;
-  /**
-   * A structural defect that exists today. The generation test asserts these
-   * *keep* failing, so CI stays green while the breakage stays visible — and
-   * flips to a hard failure the moment someone fixes it without clearing the
-   * marker.
-   */
-  knownBroken?: string;
-  /** Where to obtain the credential — surfaced in the .env scaffold and docs. */
+  credential: CredentialSource;
+  /** host parameter → env variable. */
+  hostParams?: Record<string, string>;
+  /** Profile options derived from the environment. */
+  options?: (env: Env) => Record<string, unknown>;
+  /** Further variables the provider needs. */
+  requires?: string[];
+  optionalEnv?: string[];
+  checks?: LiveCheck[];
+  /** Public reads that run when the credential is absent. */
+  keyless?: LiveCheck[];
+  /** Why this provider has no live checks. */
+  skip?: string;
   credentialUrl?: string;
-  /** How to obtain the credential, one line, for the .env scaffold. */
   credentialHint?: string;
-  /** Free-tier / self-serve signup reality, for the provisioning guide. */
-  signup?: "self-serve" | "self-serve-limited" | "paid" | "invite-only" | "not-applicable";
-  notes?: string;
 }
 
-/** Truthy for a non-empty object or array — the common "it came back" shape. */
-const nonEmpty = (result: unknown): boolean => {
-  if (Array.isArray(result)) return true;
-  return typeof result === "object" && result !== null;
-};
+const check = (op: string, args?: ToolArgs): LiveCheck => (args ? { op, args } : { op });
 
-const hasKey =
-  (...keys: string[]) =>
-  (result: unknown): boolean => {
-    if (typeof result !== "object" || result === null) return false;
-    return keys.some((key) => key in (result as Record<string, unknown>));
+/** Reads a value at a dotted path. */
+export function pick(value: unknown, path: string): any {
+  return path.split(".").reduce<any>((node, key) => (node == null ? undefined : node[key]), value);
+}
+
+/** A check whose arguments come from an earlier check's result. */
+function from(
+  after: string,
+  op: string,
+  path: string,
+  build: (value: any, ctx: CheckContext) => ToolArgs
+): LiveCheck {
+  return {
+    op,
+    after,
+    args: (ctx) => {
+      const value = pick(ctx.results.get(after), path);
+      return value === undefined || value === null || value === "" ? undefined : build(value, ctx);
+    },
   };
+}
 
-const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
+function post(reason: string, live: LiveCheck): LiveCheck {
+  return { ...live, readsWithPost: reason };
+}
 
-/** Shared descriptor for the twelve Google sub-providers. */
-const googleAuth: AuthDescriptor = {
-  kind: "oauth2Refresh",
-  clientIdEnv: "GOOGLE_CLIENT_ID",
-  clientSecretEnv: "GOOGLE_CLIENT_SECRET",
-  refreshTokenEnv: "GOOGLE_REFRESH_TOKEN",
-  tokenUrl: GOOGLE_TOKEN_URL,
-};
+function fixture(name: string, op: string, build: (value: string) => ToolArgs): LiveCheck {
+  return { op, fixtures: [name], args: ({ env }) => (env[name] ? build(env[name]) : undefined) };
+}
 
-const google = (id: string, label: string, op: string, extra: Partial<ProviderEntry> = {}): ProviderEntry => ({
-  id,
-  label,
-  auth: googleAuth,
-  probe: { op, expect: nonEmpty },
-  credentialUrl: "https://console.cloud.google.com/apis/credentials",
-  credentialHint: "One OAuth client + refresh token covers every google/* provider; scope per API.",
-  signup: "self-serve",
-  ...extra,
+const token = (env: string): CredentialSource => ({ kind: "secret", env });
+const key = (env: string, field: string): CredentialSource => ({ kind: "secret", env, field });
+const basic = (username: string, password: string): CredentialSource => ({
+  kind: "fields",
+  fields: { username, password },
+});
+const refresh = (prefix: string, tokenUrl: string): CredentialSource => ({
+  kind: "refresh",
+  clientId: `${prefix}_CLIENT_ID`,
+  clientSecret: `${prefix}_CLIENT_SECRET`,
+  refreshToken: `${prefix}_REFRESH_TOKEN`,
+  tokenUrl,
 });
 
-export const PROVIDERS: ProviderEntry[] = [
-  // -------------------------------------------------------------------------
-  // Credential-free canaries — these run in CI with no secrets at all and
-  // prove the transport, the gateway, and the client builder still work.
-  // -------------------------------------------------------------------------
-  {
-    id: "petstore",
-    label: "Swagger Petstore",
-    auth: { kind: "none" },
-    probe: {
-      // getInventory would be the natural probe, but the public demo returns
-      // 500 on /store/inventory for everyone. getPetById(1) is served.
-      op: "getPetById",
-      args: { petId: 1 },
-      expect: hasKey("id", "name"),
-    },
-    signup: "not-applicable",
-    notes:
-      "Reference spec, zero-credential canary. Backed by a shared public demo whose data " +
-      "other users can mutate — treat a 404 here as upstream flakiness, not a regression.",
-  },
-  {
-    id: "postman-explore",
-    label: "Postman Explore",
-    auth: { kind: "none" },
-    unprobed:
-      "Every generated route 404s upstream — verified with curl against " +
-      "/_api/ws/proxy/{v2/api/category,v1/api/networkentity,v1/api/team}. The spec describes " +
-      "Postman's internal, undocumented _api/ws/proxy surface, which has since changed shape " +
-      "(its own description says requests are POST with a service/method/path envelope, but the " +
-      "generated operations are plain GETs). Needs a respec or removal — see README findings.",
-    signup: "not-applicable",
-    notes: "Generation is structurally fine; the upstream API it targets is gone.",
-  },
-  {
-    id: "openrouteservice",
-    label: "OpenRouteService",
-    auth: { kind: "apiKey", env: "ORS_API_KEY", header: "Authorization" },
-    probe: {
-      op: "getDirections",
-      args: { profile: "driving-car", start: "8.681495,49.41461", end: "8.687872,49.420318" },
-      expect: nonEmpty,
-    },
-    credentialUrl: "https://openrouteservice.org/dev/#/signup",
-    credentialHint: "Free key, 2000 req/day.",
-    signup: "self-serve",
-  },
+const google = refresh("GOOGLE", "https://oauth2.googleapis.com/token");
+const googlePlan = (id: string, checks: LiveCheck[]): ProviderPlan => ({
+  id,
+  credential: google,
+  credentialUrl: "https://console.cloud.google.com/apis/credentials",
+  credentialHint:
+    "One OAuth client and refresh token cover every Google provider; grant read-only scopes per API.",
+  checks,
+});
 
-  // -------------------------------------------------------------------------
-  // Bearer-token providers
-  // -------------------------------------------------------------------------
+const publicRepo = { owner: "octocat", repo: "Hello-World" };
+const me = { userId: "me" };
+const cloudRun = (env: Env) => `projects/${env["GOOGLE_CLOUD_PROJECT"]}/locations/us-central1`;
+const inProject = (op: string, param: string): LiveCheck =>
+  fixture("GOOGLE_CLOUD_PROJECT", op, (project) => ({
+    [param]: `projects/${project}/locations/us-central1`,
+  }));
+const heidelberg: [number, number][] = [
+  [8.681495, 49.41461],
+  [8.687872, 49.420318],
+];
+const telegramRead = (op: string, args?: LiveCheck["args"]): LiveCheck =>
+  post("Telegram's Bot API uses POST for reads", args ? { op, args } : { op });
+const plaidRead = (live: LiveCheck): LiveCheck => post("Plaid's API uses POST for reads", live);
+const graph = (id: string, query: string): LiveCheck =>
+  post("GraphQL queries are sent with POST", {
+    id: `executeGraphQl#${id}`,
+    op: "executeGraphQl",
+    args: { query },
+  });
+
+const vcsReads: LiveCheck[] = [
+  check("repos.get", publicRepo),
+  from("repos.get", "pullRequests.list", "name", (repo) => ({
+    owner: publicRepo.owner,
+    repo,
+    state: "all",
+  })),
+  from("pullRequests.list", "pullRequests.get", "0.number", (number) => ({
+    ...publicRepo,
+    number,
+  })),
+  from("repos.get", "branches.get", "defaultBranch", (branch) => ({ ...publicRepo, branch })),
+  from("repos.get", "files.get", "name", (repo) => ({
+    owner: publicRepo.owner,
+    repo,
+    path: "README",
+  })),
+  from("pullRequests.list", "pullRequests.diff", "0.number", (number) => ({
+    ...publicRepo,
+    number,
+  })),
+];
+
+export const PLANS: ProviderPlan[] = [
   {
     id: "airtable",
-    label: "Airtable",
-    auth: { kind: "bearer", env: "AIRTABLE_API_KEY" },
-    probe: { op: "listBases", expect: hasKey("bases") },
+    credential: token("AIRTABLE_API_KEY"),
     credentialUrl: "https://airtable.com/create/tokens",
-    credentialHint: "Personal access token with scope schema.bases:read.",
-    signup: "self-serve",
+    credentialHint: "Personal access token with schema.bases:read and data.records:read.",
+    checks: [
+      check("listBases"),
+      from("listBases", "listTables", "bases.0.id", (baseId) => ({ baseId })),
+      from("listTables", "listRecords", "tables.0.id", (table, ctx) => ({
+        baseId: pick(ctx.results.get("listBases"), "bases.0.id"),
+        tableIdOrName: table,
+        maxRecords: 1,
+      })),
+      from("listRecords", "getRecord", "records.0.id", (recordId, ctx) => ({
+        baseId: pick(ctx.results.get("listBases"), "bases.0.id"),
+        tableIdOrName: pick(ctx.results.get("listTables"), "tables.0.id"),
+        recordId,
+      })),
+    ],
   },
   {
     id: "anthropic",
-    label: "Anthropic",
-    auth: { kind: "apiKey", env: "ANTHROPIC_API_KEY", header: "x-api-key" },
-    probe: { op: "listModels", expect: hasKey("data") },
+    credential: key("ANTHROPIC_API_KEY", "xApiKey"),
     credentialUrl: "https://platform.claude.com/settings/keys",
-    credentialHint: "listModels is free; no token spend.",
-    signup: "self-serve",
-    notes: "Probe deliberately avoids /messages so the suite costs nothing to run.",
+    checks: [
+      check("listModels", { limit: 2 }),
+      from("listModels", "getModel", "data.0.id", (model_id) => ({ model_id })),
+      post(
+        "Token counting is free and changes nothing",
+        from("listModels", "countTokens", "data.0.id", (model) => ({
+          model,
+          messages: [{ role: "user", content: "Hello" }],
+        }))
+      ),
+    ],
   },
   {
     id: "asana",
-    label: "Asana",
-    auth: { kind: "bearer", env: "ASANA_ACCESS_TOKEN" },
-    probe: { op: "getWorkspaces", expect: hasKey("data") },
+    credential: token("ASANA_ACCESS_TOKEN"),
     credentialUrl: "https://app.asana.com/0/my-apps",
-    credentialHint: "Personal access token.",
-    signup: "self-serve",
+    checks: [
+      check("getWorkspaces", { limit: 2 }),
+      from("getWorkspaces", "getWorkspace", "data.0.gid", (workspace_gid) => ({ workspace_gid })),
+      check("getUser", { user_gid: "me" }),
+      from("getWorkspaces", "getUsers", "data.0.gid", (workspace) => ({ workspace, limit: 2 })),
+      from("getWorkspaces", "getProjects", "data.0.gid", (workspace) => ({ workspace, limit: 2 })),
+      from("getWorkspaces", "getTeamsForWorkspace", "data.0.gid", (workspace_gid) => ({
+        workspace_gid,
+        limit: 2,
+      })),
+      from("getWorkspaces", "getTagsForWorkspace", "data.0.gid", (workspace_gid) => ({
+        workspace_gid,
+        limit: 2,
+      })),
+    ],
   },
   {
-    id: "databricks",
-    label: "Databricks SQL",
-    auth: { kind: "bearer", env: "DATABRICKS_TOKEN" },
-    probe: {
-      op: "query",
-      args: (f) => ({ sql: "SELECT 1 AS ok", warehouse_id: f["DATABRICKS_WAREHOUSE_ID"] }),
-      needs: ["DATABRICKS_WAREHOUSE_ID"],
-      baseUrlEnv: "DATABRICKS_HOST",
-      expect: hasKey("rows", "columns"),
+    id: "datadog",
+    credential: {
+      kind: "fields",
+      fields: { ddApiKey: "DATADOG_API_KEY", ddApplicationKey: "DATADOG_APP_KEY" },
     },
-    credentialUrl: "https://docs.databricks.com/dev-tools/auth.html",
-    credentialHint: "PAT + SQL warehouse id. Warehouse must be running.",
-    signup: "paid",
-    notes: "Handwritten @utdk/sql module — probe is the SQL contract, not an OpenAPI op.",
+    optionalEnv: ["DATADOG_SITE"],
+    options: (env) => (env["DATADOG_SITE"] ? { hostParams: { site: env["DATADOG_SITE"] } } : {}),
+    credentialUrl: "https://app.datadoghq.com/organization-settings/api-keys",
+    credentialHint: "An API key and an application key. DATADOG_SITE defaults to datadoghq.com.",
+    checks: [
+      check("listUsers", { "page[size]": 2 }),
+      from("listUsers", "getUser", "data.0.id", (user_id) => ({ user_id })),
+      check("listRoles", { "page[size]": 2 }),
+      from("listRoles", "getRole", "data.0.id", (role_id) => ({ role_id })),
+      from("listRoles", "listRolePermissions", "data.0.id", (role_id) => ({ role_id })),
+      check("listPermissions"),
+      check("listTeams", { "page[size]": 2 }),
+    ],
   },
   {
     id: "digitalocean",
-    label: "DigitalOcean",
-    auth: { kind: "bearer", env: "DIGITALOCEAN_TOKEN" },
-    probe: { op: "accountGet", expect: hasKey("account") },
+    credential: token("DIGITALOCEAN_TOKEN"),
     credentialUrl: "https://cloud.digitalocean.com/account/api/tokens",
-    credentialHint: "Read-only PAT is sufficient.",
-    signup: "self-serve",
-  },
-  {
-    id: "front",
-    label: "Front",
-    auth: { kind: "bearer", env: "FRONT_API_TOKEN" },
-    probe: { op: "listAccounts", expect: nonEmpty },
-    credentialUrl: "https://app.frontapp.com/settings/tokens",
-    credentialHint: "API token from Settings → API & Integrations.",
-    signup: "invite-only",
-    notes: "No self-serve free tier; needs a trial workspace.",
-  },
-  {
-    id: "github",
-    label: "GitHub",
-    auth: { kind: "bearer", env: "GITHUB_TOKEN" },
-    probe: { op: "users.getAuthenticated", expect: hasKey("login") },
-    credentialUrl: "https://github.com/settings/tokens",
-    credentialHint: "Fine-grained PAT, no scopes needed for /user.",
-    signup: "self-serve",
-    notes: "package.json declares no auth scheme despite requiring one — see README findings.",
-  },
-  {
-    id: "intercom",
-    label: "Intercom",
-    auth: { kind: "bearer", env: "INTERCOM_ACCESS_TOKEN" },
-    probe: { op: "listAdmins", expect: hasKey("admins", "type") },
-    credentialUrl: "https://app.intercom.com/a/apps/_/developer-hub",
-    credentialHint: "Developer Hub → your app → access token.",
-    signup: "self-serve-limited",
-  },
-  {
-    id: "linear",
-    label: "Linear",
-    auth: { kind: "bearer", env: "LINEAR_API_KEY" },
-    probe: {
-      op: "executeGraphQl",
-      args: { query: "query { viewer { id name } }" },
-      expect: hasKey("data"),
-    },
-    credentialUrl: "https://linear.app/settings/api",
-    credentialHint: "Personal API key.",
-    signup: "self-serve",
-    notes: "REST surface is webhooks/OAuth only; the real API is GraphQL via executeGraphQl.",
-  },
-  {
-    id: "mercury",
-    label: "Mercury",
-    auth: { kind: "bearer", env: "MERCURY_API_TOKEN" },
-    probe: { op: "getAccounts", expect: hasKey("accounts") },
-    credentialUrl: "https://mercury.com/settings/tokens",
-    credentialHint: "Read-only token. Requires an approved business bank account.",
-    signup: "invite-only",
-    notes: "Banking provider — cannot be provisioned on demand. Read-only token only.",
-  },
-  {
-    id: "openai",
-    label: "OpenAI",
-    auth: { kind: "bearer", env: "OPENAI_API_KEY" },
-    probe: { op: "listModels", expect: hasKey("data") },
-    credentialUrl: "https://platform.openai.com/api-keys",
-    credentialHint: "listModels is free; no token spend.",
-    signup: "self-serve",
-  },
-  {
-    id: "posthog",
-    label: "PostHog",
-    auth: { kind: "bearer", env: "POSTHOG_PERSONAL_API_KEY" },
-    probe: { op: "usersList", baseUrlEnv: "POSTHOG_HOST", expect: nonEmpty },
-    credentialUrl: "https://us.posthog.com/settings/user-api-keys",
-    credentialHint: "Personal API key + host (https://us.posthog.com or eu).",
-    signup: "self-serve",
-  },
-  {
-    id: "postgres",
-    label: "Postgres",
-    auth: { kind: "bearer", env: "POSTGRES_CONNECTION_TOKEN" },
-    probe: {
-      op: "query",
-      args: { sql: "SELECT 1 AS ok" },
-      baseUrlEnv: "POSTGRES_HTTP_URL",
-      expect: hasKey("rows", "columns"),
-    },
-    credentialUrl: "https://neon.tech",
-    credentialHint: "HTTP-SQL endpoint (Neon/Supabase) + bearer token.",
-    signup: "self-serve",
-    notes: "Handwritten @utdk/sql module; speaks an HTTP SQL endpoint, not raw wire protocol.",
-  },
-  {
-    id: "sentry",
-    label: "Sentry",
-    auth: { kind: "bearer", env: "SENTRY_AUTH_TOKEN" },
-    probe: { op: "listYourOrganizations", expect: nonEmpty },
-    credentialUrl: "https://sentry.io/settings/account/api/auth-tokens/",
-    credentialHint: "Auth token with org:read.",
-    signup: "self-serve",
-  },
-  {
-    id: "snowflake",
-    label: "Snowflake SQL",
-    auth: { kind: "bearer", env: "SNOWFLAKE_TOKEN" },
-    probe: {
-      op: "query",
-      args: { sql: "SELECT 1 AS ok" },
-      baseUrlEnv: "SNOWFLAKE_ACCOUNT",
-      baseUrlTemplate: "https://{value}.snowflakecomputing.com",
-      expect: hasKey("rows", "columns"),
-    },
-    credentialUrl: "https://signup.snowflake.com",
-    credentialHint: "30-day trial; keypair-JWT or OAuth token.",
-    signup: "self-serve-limited",
-    notes: "Handwritten @utdk/sql module.",
-  },
-  {
-    id: "stripe",
-    label: "Stripe",
-    auth: { kind: "bearer", env: "STRIPE_SECRET_KEY" },
-    probe: { op: "getBalance", expect: hasKey("object", "available") },
-    credentialUrl: "https://dashboard.stripe.com/test/apikeys",
-    credentialHint: "Use the TEST secret key (sk_test_…), never live.",
-    signup: "self-serve",
-    notes: "Test mode gives a full sandbox — ideal E2E target.",
-  },
-  {
-    id: "zendesk",
-    label: "Zendesk",
-    auth: { kind: "basic", userEnv: "ZENDESK_EMAIL_TOKEN", passEnv: "ZENDESK_API_TOKEN" },
-    probe: {
-      op: "listUsers",
-      baseUrlEnv: "ZENDESK_SUBDOMAIN",
-      baseUrlTemplate: "https://{value}.zendesk.com/api/v2",
-      expect: hasKey("users"),
-    },
-    credentialUrl: "https://developer.zendesk.com/api-reference/introduction/security-and-auth/",
-    credentialHint: "ZENDESK_EMAIL_TOKEN must be 'you@example.com/token'.",
-    signup: "self-serve-limited",
-    notes: "Spec declares bearer, but token auth is Basic email/token:key — descriptor reflects reality.",
-  },
-
-  // -------------------------------------------------------------------------
-  // API-key-in-custom-header providers
-  // -------------------------------------------------------------------------
-  {
-    id: "datadog",
-    label: "Datadog",
-    auth: { kind: "apiKey", env: "DATADOG_API_KEY", header: "DD-API-KEY" },
-    probe: { op: "listApiKeys", expect: nonEmpty },
-    credentialUrl: "https://app.datadoghq.com/organization-settings/api-keys",
-    credentialHint: "Needs BOTH DD-API-KEY and DD-APPLICATION-KEY; see notes.",
-    signup: "self-serve-limited",
-    notes:
-      "Two-header auth. The single-header descriptor cannot express it — see README findings; " +
-      "listApiKeys will 403 without DD-APPLICATION-KEY.",
+    credentialHint: "A read-only personal access token.",
+    checks: [
+      check("accountGet"),
+      check("projectsList", { per_page: 2 }),
+      from("projectsList", "projectsGet", "projects.0.id", (project_id) => ({ project_id })),
+      check("regionsList", { per_page: 2 }),
+      check("sizesList", { per_page: 2 }),
+      check("dropletsList", { per_page: 2 }),
+      check("tagsList", { per_page: 2 }),
+      from("dropletsList", "dropletsGet", "droplets.0.id", (droplet_id) => ({ droplet_id })),
+    ],
   },
   {
     id: "discord",
-    label: "Discord",
-    auth: { kind: "apiKey", env: "DISCORD_BOT_TOKEN", header: "Authorization", prefix: "Bot " },
-    probe: { op: "getMyUser", expect: hasKey("id") },
+    credential: key("DISCORD_BOT_TOKEN", "authorization"),
     credentialUrl: "https://discord.com/developers/applications",
-    credentialHint: "Bot token; the 'Bot ' prefix is added automatically.",
-    signup: "self-serve",
+    credentialHint: "A bot token; the Bot prefix is added automatically.",
+    checks: [
+      check("getMyUser"),
+      check("getMyApplication"),
+      check("getGateway"),
+      check("listVoiceRegions"),
+      check("listMyGuilds", { limit: 2 }),
+      from("listMyGuilds", "getGuild", "0.id", (guild_id) => ({ guild_id })),
+      from("listMyGuilds", "listGuildChannels", "0.id", (guild_id) => ({ guild_id })),
+      from("listMyGuilds", "listGuildRoles", "0.id", (guild_id) => ({ guild_id })),
+    ],
   },
   {
     id: "elevenlabs",
-    label: "ElevenLabs",
-    auth: { kind: "apiKey", env: "ELEVENLABS_API_KEY", header: "xi-api-key" },
-    probe: { op: "getUserInfo", expect: hasKey("subscription", "user_id") },
+    credential: key("ELEVENLABS_API_KEY", "xiApiKey"),
     credentialUrl: "https://elevenlabs.io/app/settings/api-keys",
-    credentialHint: "Free tier available. getUserInfo consumes no characters.",
-    signup: "self-serve",
-    notes: "package.json declares no auth scheme despite requiring xi-api-key — see README findings.",
+    checks: [
+      check("getUserSubscriptionInfo"),
+      check("getVoices"),
+      from("getVoices", "getVoiceById", "voices.0.voice_id", (voice_id) => ({ voice_id })),
+      check("getModels"),
+      check("getVoiceSettingsDefault"),
+      check("getSpeechHistory", { page_size: 1 }),
+    ],
   },
   {
     id: "figma",
-    label: "Figma",
-    auth: { kind: "apiKey", env: "FIGMA_ACCESS_TOKEN", header: "X-Figma-Token" },
-    probe: { op: "getMe", expect: hasKey("id", "email") },
+    credential: key("FIGMA_ACCESS_TOKEN", "xFigmaToken"),
     credentialUrl: "https://www.figma.com/developers/api#access-tokens",
-    credentialHint: "Personal access token, file_read scope.",
-    signup: "self-serve",
+    credentialHint: "A personal access token, plus a team id from a Figma team URL.",
+    checks: [
+      check("getMe"),
+      fixture("FIGMA_TEAM_ID", "getTeamProjects", (team_id) => ({ team_id })),
+      fixture("FIGMA_TEAM_ID", "getTeamComponents", (team_id) => ({ team_id, page_size: 2 })),
+      fixture("FIGMA_TEAM_ID", "getTeamStyles", (team_id) => ({ team_id, page_size: 2 })),
+      from("getTeamProjects", "getProjectFiles", "projects.0.id", (project_id) => ({ project_id })),
+      from("getProjectFiles", "getFileMeta", "files.0.key", (file_key) => ({ file_key })),
+      from("getProjectFiles", "getFileVersions", "files.0.key", (file_key) => ({
+        file_key,
+        page_size: 2,
+      })),
+      fixture("FIGMA_TEAM_ID", "getWebhooks", (context_id) => ({ context: "team", context_id })),
+    ],
+  },
+  {
+    id: "front",
+    credential: token("FRONT_API_TOKEN"),
+    credentialUrl: "https://app.frontapp.com/settings/tokens",
+    checks: [
+      check("apiTokenDetails"),
+      check("listTeammates"),
+      from("listTeammates", "getTeammate", "_results.0.id", (teammate_id) => ({ teammate_id })),
+      check("listInboxes"),
+      from("listInboxes", "getInbox", "_results.0.id", (inbox_id) => ({ inbox_id })),
+      check("listChannels"),
+      check("listTags"),
+      from("listTags", "getTag", "_results.0.id", (tag_id) => ({ tag_id })),
+    ],
   },
   {
     id: "gemini",
-    label: "Google Gemini",
-    auth: { kind: "apiKey", env: "GEMINI_API_KEY", header: "x-goog-api-key" },
-    probe: { op: "listModels", expect: hasKey("models") },
+    credential: key("GEMINI_API_KEY", "xGoogApiKey"),
     credentialUrl: "https://aistudio.google.com/apikey",
-    credentialHint: "Free key from AI Studio; listModels costs nothing.",
-    signup: "self-serve",
+    checks: [
+      check("listModels", { pageSize: 2 }),
+      from("listModels", "getModel", "models.0.name", (name: string) => ({
+        model: name.replace(/^models\//u, ""),
+      })),
+      post(
+        "Token counting is free and changes nothing",
+        from("listModels", "countTokens", "models.0.name", (name: string) => ({
+          model: name.replace(/^models\//u, ""),
+          contents: [{ parts: [{ text: "Hello" }] }],
+        }))
+      ),
+    ],
+  },
+  {
+    id: "github",
+    credential: token("GITHUB_TOKEN"),
+    credentialUrl: "https://github.com/settings/tokens",
+    credentialHint: "A fine-grained personal access token with read-only access.",
+    checks: [
+      check("users.getAuthenticated"),
+      from("users.getAuthenticated", "users.getByUsername", "login", (username) => ({ username })),
+      check("repos.listForAuthenticatedUser", { per_page: 2 }),
+      from("repos.listForAuthenticatedUser", "repos.get", "0.full_name", (full: string) => ({
+        owner: full.split("/")[0],
+        repo: full.split("/")[1],
+      })),
+      from(
+        "repos.listForAuthenticatedUser",
+        "repos.listBranches",
+        "0.full_name",
+        (full: string) => ({ owner: full.split("/")[0], repo: full.split("/")[1], per_page: 2 })
+      ),
+      check("orgs.listForAuthenticatedUser", { per_page: 2 }),
+      check("rateLimit.get"),
+      check("meta.get"),
+    ],
+    keyless: [
+      check("meta.get"),
+      check("licenses.getAllCommonlyUsed", { per_page: 2 }),
+      from("licenses.getAllCommonlyUsed", "licenses.get", "0.key", (license) => ({ license })),
+      check("gitignore.getAllTemplates"),
+      from("gitignore.getAllTemplates", "gitignore.getTemplate", "0", (name) => ({ name })),
+      check("repos.get", publicRepo),
+      from("repos.get", "repos.listBranches", "name", (repo) => ({
+        owner: publicRepo.owner,
+        repo,
+        per_page: 2,
+      })),
+    ],
+  },
+  {
+    id: "github/vcs",
+    credential: token("GITHUB_TOKEN"),
+    checks: vcsReads,
+    keyless: vcsReads.slice(0, 5),
+  },
+  googlePlan("google-cloud-run", [
+    inProject("runProjectsLocationsServicesList", "parent"),
+    from(
+      "runProjectsLocationsServicesList",
+      "runProjectsLocationsServicesRevisionsList",
+      "services.0.name",
+      (parent) => ({ parent })
+    ),
+    from(
+      "runProjectsLocationsServicesList",
+      "runProjectsLocationsServicesGetIamPolicy",
+      "services.0.name",
+      (resource) => ({ resource })
+    ),
+    inProject("runProjectsLocationsJobsList", "parent"),
+    from(
+      "runProjectsLocationsJobsList",
+      "runProjectsLocationsJobsExecutionsList",
+      "jobs.0.name",
+      (parent) => ({ parent })
+    ),
+    inProject("runProjectsLocationsOperationsList", "name"),
+    {
+      id: "runProjectsLocationsServicesRevisionsList#all",
+      op: "runProjectsLocationsServicesRevisionsList",
+      fixtures: ["GOOGLE_CLOUD_PROJECT"],
+      args: ({ env }) =>
+        env["GOOGLE_CLOUD_PROJECT"]
+          ? { parent: `${cloudRun(env)}/services/-`, pageSize: 2 }
+          : undefined,
+    },
+    {
+      id: "runProjectsLocationsJobsExecutionsList#all",
+      op: "runProjectsLocationsJobsExecutionsList",
+      fixtures: ["GOOGLE_CLOUD_PROJECT"],
+      args: ({ env }) =>
+        env["GOOGLE_CLOUD_PROJECT"]
+          ? { parent: `${cloudRun(env)}/jobs/-`, pageSize: 2 }
+          : undefined,
+    },
+  ]),
+  googlePlan("google/books", [
+    check("booksVolumesList", { q: "registry", maxResults: 2 }),
+    from("booksVolumesList", "booksVolumesGet", "items.0.id", (volumeId) => ({ volumeId })),
+    check("booksMylibraryBookshelvesList"),
+    from(
+      "booksMylibraryBookshelvesList",
+      "booksMylibraryBookshelvesGet",
+      "items.0.id",
+      (shelf) => ({ shelf: String(shelf) })
+    ),
+    from(
+      "booksMylibraryBookshelvesList",
+      "booksMylibraryBookshelvesVolumesList",
+      "items.0.id",
+      (shelf) => ({ shelf: String(shelf) })
+    ),
+    check("booksMyconfigGetUserSettings"),
+  ]),
+  googlePlan("google/calendar", [
+    check("calendarCalendarListList", { maxResults: 2 }),
+    from("calendarCalendarListList", "calendarCalendarListGet", "items.0.id", (calendarId) => ({
+      calendarId,
+    })),
+    from("calendarCalendarListList", "calendarCalendarsGet", "items.0.id", (calendarId) => ({
+      calendarId,
+    })),
+    from("calendarCalendarListList", "calendarEventsList", "items.0.id", (calendarId) => ({
+      calendarId,
+      maxResults: 2,
+    })),
+    check("calendarSettingsList"),
+    from("calendarSettingsList", "calendarSettingsGet", "items.0.id", (setting) => ({ setting })),
+    check("calendarColorsGet"),
+  ]),
+  googlePlan("google/docs", [
+    fixture("GOOGLE_DOC_ID", "docsDocumentsGet", (documentId) => ({ documentId })),
+  ]),
+  googlePlan("google/drive", [
+    check("driveAboutGet", { fields: "user,storageQuota" }),
+    check("driveFilesList", { pageSize: 2 }),
+    from("driveFilesList", "driveFilesGet", "files.0.id", (fileId) => ({ fileId })),
+    check("driveDrivesList", { pageSize: 2 }),
+    check("driveChangesGetStartPageToken"),
+    from("driveChangesGetStartPageToken", "driveChangesList", "startPageToken", (pageToken) => ({
+      pageToken,
+    })),
+  ]),
+  googlePlan("google/forms", [
+    fixture("GOOGLE_FORM_ID", "formsFormsGet", (formId) => ({ formId })),
+    fixture("GOOGLE_FORM_ID", "formsFormsResponsesList", (formId) => ({ formId, pageSize: 2 })),
+    from(
+      "formsFormsResponsesList",
+      "formsFormsResponsesGet",
+      "responses.0.responseId",
+      (responseId, ctx) => ({ formId: ctx.env["GOOGLE_FORM_ID"], responseId })
+    ),
+    fixture("GOOGLE_FORM_ID", "formsFormsWatchesList", (formId) => ({ formId })),
+  ]),
+  googlePlan("google/gmail", [
+    check("gmailUsersGetProfile", me),
+    check("gmailUsersLabelsList", me),
+    from("gmailUsersLabelsList", "gmailUsersLabelsGet", "labels.0.id", (id) => ({ ...me, id })),
+    check("gmailUsersMessagesList", { ...me, maxResults: 2 }),
+    from("gmailUsersMessagesList", "gmailUsersMessagesGet", "messages.0.id", (id) => ({
+      ...me,
+      id,
+      format: "minimal",
+    })),
+    check("gmailUsersThreadsList", { ...me, maxResults: 2 }),
+    check("gmailUsersDraftsList", { ...me, maxResults: 2 }),
+  ]),
+  googlePlan("google/people", [
+    check("peoplePeopleGet", { resourceName: "people/me", personFields: "names" }),
+    check("peoplePeopleConnectionsList", {
+      resourceName: "people/me",
+      personFields: "names",
+      pageSize: 2,
+    }),
+    check("peopleContactGroupsList", { pageSize: 2 }),
+    from(
+      "peopleContactGroupsList",
+      "peopleContactGroupsBatchGet",
+      "contactGroups.0.resourceName",
+      (name) => ({ resourceNames: [name] })
+    ),
+    check("peoplePeopleGetBatchGet", { resourceNames: ["people/me"], personFields: "names" }),
+    check("peopleOtherContactsList", { readMask: "names", pageSize: 2 }),
+  ]),
+  googlePlan("google/sheets", [
+    fixture("GOOGLE_SHEET_ID", "sheetsSpreadsheetsGet", (spreadsheetId) => ({ spreadsheetId })),
+    fixture("GOOGLE_SHEET_ID", "sheetsSpreadsheetsValuesGet", (spreadsheetId) => ({
+      spreadsheetId,
+      range: "A1",
+    })),
+    fixture("GOOGLE_SHEET_ID", "sheetsSpreadsheetsValuesBatchGet", (spreadsheetId) => ({
+      spreadsheetId,
+      ranges: ["A1"],
+    })),
+    post(
+      "Spreadsheet lookups are sent with POST",
+      fixture("GOOGLE_SHEET_ID", "sheetsSpreadsheetsGetByDataFilter", (spreadsheetId) => ({
+        spreadsheetId,
+        dataFilters: [{ a1Range: "A1" }],
+      }))
+    ),
+    post(
+      "Spreadsheet lookups are sent with POST",
+      fixture(
+        "GOOGLE_SHEET_ID",
+        "sheetsSpreadsheetsValuesBatchGetByDataFilter",
+        (spreadsheetId) => ({ spreadsheetId, dataFilters: [{ a1Range: "A1" }] })
+      )
+    ),
+  ]),
+  googlePlan("google/slides", [
+    fixture("GOOGLE_SLIDES_ID", "slidesPresentationsGet", (presentationId) => ({ presentationId })),
+    from(
+      "slidesPresentationsGet",
+      "slidesPresentationsPagesGet",
+      "slides.0.objectId",
+      (pageObjectId, ctx) => ({ presentationId: ctx.env["GOOGLE_SLIDES_ID"], pageObjectId })
+    ),
+  ]),
+  googlePlan("google/tasks", [
+    check("tasksTasklistsList", { maxResults: 2 }),
+    from("tasksTasklistsList", "tasksTasklistsGet", "items.0.id", (tasklist) => ({ tasklist })),
+    from("tasksTasklistsList", "tasksTasksList", "items.0.id", (tasklist) => ({
+      tasklist,
+      maxResults: 2,
+    })),
+    from("tasksTasksList", "tasksTasksGet", "items.0.id", (task, ctx) => ({
+      tasklist: pick(ctx.results.get("tasksTasklistsList"), "items.0.id"),
+      task,
+    })),
+  ]),
+  googlePlan("google/youtube", [
+    check("youtubeChannelsList", { part: ["id"], mine: true }),
+    check("youtubePlaylistsList", { part: ["id"], mine: true, maxResults: 2 }),
+    from("youtubeChannelsList", "youtubeChannelSectionsList", "items.0.id", (channelId) => ({
+      part: ["id"],
+      channelId,
+    })),
+    check("youtubeSubscriptionsList", { part: ["id"], mine: true, maxResults: 2 }),
+    check("youtubeI18NLanguagesList", { part: ["snippet"] }),
+    check("youtubeI18NRegionsList", { part: ["snippet"] }),
+    check("youtubeVideoCategoriesList", { part: ["snippet"], regionCode: "US" }),
+  ]),
+  {
+    id: "hubspot",
+    credential: token("HUBSPOT_ACCESS_TOKEN"),
+    credentialUrl: "https://developers.hubspot.com/docs/api/private-apps",
+    credentialHint: "A private app token with crm.objects.contacts.read.",
+    checks: [
+      check("get.crm.v3.objects.contactsGetPage", { limit: 2 }),
+      from(
+        "get.crm.v3.objects.contactsGetPage",
+        "get.crm.v3.objects.contacts.contactIdGetById",
+        "results.0.id",
+        (contactId) => ({ contactId })
+      ),
+      post(
+        "Search is a read sent with POST",
+        check("post.crm.v3.objects.contacts.searchDoSearch", {
+          after: "0",
+          filterGroups: [],
+          limit: 2,
+          properties: ["email"],
+          sorts: [],
+        })
+      ),
+      post(
+        "Batch read fetches records",
+        from(
+          "get.crm.v3.objects.contactsGetPage",
+          "post.crm.v3.objects.contacts.batch.readRead",
+          "results.0.id",
+          (id) => ({ inputs: [{ id }], properties: ["email"], propertiesWithHistory: [] })
+        )
+      ),
+    ],
+  },
+  {
+    id: "intercom",
+    credential: token("INTERCOM_ACCESS_TOKEN"),
+    credentialUrl: "https://app.intercom.com/a/apps/_/developer-hub",
+    checks: [
+      check("identifyAdmin"),
+      check("listAdmins"),
+      from("listAdmins", "retrieveAdmin", "admins.0.id", (admin_id) => ({ admin_id })),
+      check("listTeams"),
+      from("listTeams", "retrieveTeam", "teams.0.id", (team_id) => ({ team_id })),
+      check("listTags"),
+      from("listTags", "findTag", "data.0.id", (tag_id) => ({ tag_id })),
+      check("listContacts"),
+      check("lisDataAttributes"),
+    ],
   },
   {
     id: "itglue",
-    label: "IT Glue",
-    auth: { kind: "apiKey", env: "ITGLUE_API_KEY", header: "x-api-key" },
-    probe: { op: "listOrganizations", expect: hasKey("data") },
+    credential: key("ITGLUE_API_KEY", "xApiKey"),
     credentialUrl: "https://api.itglue.com/developer/",
-    credentialHint: "MSP product — no self-serve signup.",
-    signup: "invite-only",
+    checks: [
+      check("listOrganizations", { "page[size]": 2 }),
+      from("listOrganizations", "getOrganization", "data.0.id", (id) => ({ id })),
+      from("listOrganizations", "listOrganizationContacts", "data.0.id", (organization_id) => ({
+        organization_id,
+      })),
+      check("listContacts", { "page[size]": 2 }),
+      from("listContacts", "getContact", "data.0.id", (id) => ({ id })),
+      check("listConfigurations", { "page[size]": 2 }),
+      check("listDocuments", { "page[size]": 2 }),
+    ],
+  },
+  {
+    id: "jira",
+    credential: basic("JIRA_EMAIL", "JIRA_API_TOKEN"),
+    hostParams: { site: "JIRA_SITE" },
+    credentialUrl: "https://id.atlassian.com/manage-profile/security/api-tokens",
+    credentialHint: "Account email, API token, and the site name before .atlassian.net.",
+    checks: [
+      check("getCurrentUser"),
+      check("getServerInfo"),
+      check("searchProjects", { maxResults: 2 }),
+      from("searchProjects", "getProject", "values.0.id", (projectIdOrKey) => ({ projectIdOrKey })),
+      check("getFields"),
+      check("getIssueAllTypes"),
+      check("getStatuses"),
+    ],
   },
   {
     id: "launchdarkly",
-    label: "LaunchDarkly",
-    auth: { kind: "apiKey", env: "LAUNCHDARKLY_API_KEY", header: "Authorization" },
-    probe: { op: "getCallerIdentity", expect: nonEmpty },
+    credential: key("LAUNCHDARKLY_API_KEY", "authorization"),
     credentialUrl: "https://app.launchdarkly.com/settings/authorization",
-    credentialHint: "API access token (reader role is enough).",
-    signup: "self-serve-limited",
+    credentialHint: "An access token with the reader role.",
+    checks: [
+      check("getCallerIdentity"),
+      check("getProjects", { limit: 2 }),
+      from("getProjects", "getProject", "items.0.key", (projectKey) => ({ projectKey })),
+      from("getProjects", "getEnvironmentsByProject", "items.0.key", (projectKey) => ({
+        projectKey,
+        limit: 2,
+      })),
+      check("getMembers", { limit: 2 }),
+      from("getMembers", "getMember", "items.0._id", (id) => ({ id })),
+      check("getRoot"),
+    ],
   },
   {
-    id: "pipedrive",
-    label: "Pipedrive",
-    auth: { kind: "apiKey", env: "PIPEDRIVE_API_TOKEN", header: "x-api-token" },
-    probe: { op: "getCurrentUser", expect: hasKey("data") },
-    credentialUrl: "https://pipedrive.readme.io/docs/how-to-find-the-api-token",
-    credentialHint: "Personal API token from Settings.",
-    signup: "self-serve-limited",
+    id: "linear",
+    credential: token("LINEAR_API_KEY"),
+    credentialUrl: "https://linear.app/settings/api",
+    credentialHint: "A personal API key with read permission.",
+    checks: [
+      graph("viewer", "query { viewer { id name } }"),
+      graph("teams", "query { teams(first: 2) { nodes { id name } } }"),
+      {
+        ...post(
+          "GraphQL queries are sent with POST",
+          from("executeGraphQl#teams", "executeGraphQl", "data.teams.nodes.0.id", (id) => ({
+            query: "query($id: String!) { team(id: $id) { id name } }",
+            variables: { id },
+          }))
+        ),
+        id: "executeGraphQl#team",
+      },
+      graph("issues", "query { issues(first: 2) { nodes { id title } } }"),
+      graph("users", "query { users(first: 2) { nodes { id name } } }"),
+      graph("projects", "query { projects(first: 2) { nodes { id name } } }"),
+    ],
   },
   {
-    id: "sendgrid",
-    label: "SendGrid",
-    auth: { kind: "apiKey", env: "SENDGRID_API_KEY", header: "Authorization", prefix: "Bearer " },
-    probe: { op: "getScopes", expect: hasKey("scopes") },
-    credentialUrl: "https://app.sendgrid.com/settings/api_keys",
-    credentialHint: "Restricted key. getScopes sends no mail.",
-    signup: "self-serve-limited",
-    notes: "Probe never sends email — getScopes only reflects the key's own permissions.",
-  },
-  {
-    id: "hubspot",
-    label: "HubSpot",
-    auth: { kind: "bearer", env: "HUBSPOT_ACCESS_TOKEN" },
-    probe: { op: "get.crm.v3.objects.contactsGetPage", args: { limit: 1 }, expect: hasKey("results") },
-    credentialUrl: "https://developers.hubspot.com/docs/api/private-apps",
-    credentialHint: "Private-app token with crm.objects.contacts.read.",
-    signup: "self-serve",
+    id: "mercury",
+    credential: token("MERCURY_API_TOKEN"),
+    credentialUrl: "https://app.mercury.com/settings/tokens",
+    credentialHint: "A read-only token.",
+    checks: [
+      check("getOrganization"),
+      check("getAccounts", { limit: 2 }),
+      from("getAccounts", "getAccount", "accounts.0.id", (accountId) => ({ accountId })),
+      from("getAccounts", "listAccountTransactions", "accounts.0.id", (accountId) => ({
+        accountId,
+        limit: 2,
+      })),
+      check("getUsers", { limit: 2 }),
+      from("getUsers", "getUser", "users.0.userId", (userId) => ({ userId })),
+      check("listCategories"),
+    ],
   },
   {
     id: "notion",
-    label: "Notion",
-    auth: { kind: "bearer", env: "NOTION_API_KEY" },
-    probe: {
-      op: "retrieveADatabase",
-      args: (f) => ({ database_id: f["NOTION_DATABASE_ID"] }),
-      needs: ["NOTION_DATABASE_ID"],
-      expect: hasKey("object", "id"),
-    },
+    credential: token("NOTION_API_KEY"),
     credentialUrl: "https://www.notion.so/my-integrations",
-    credentialHint: "Internal integration secret; share a database with it and set NOTION_DATABASE_ID.",
-    signup: "self-serve",
-    notes:
-      "Generated surface has no /v1/users/me equivalent, so the probe needs a fixture database. " +
-      "Also declares no auth scheme in package.json — see README findings.",
+    credentialHint: "An integration secret and the id of a database shared with it.",
+    checks: [
+      fixture("NOTION_DATABASE_ID", "retrieveADatabase", (id) => ({ id })),
+      from("retrieveADatabase", "retrieveAUser", "created_by.id", (id) => ({ id })),
+      fixture("NOTION_DATABASE_ID", "retrieveABlock", (id) => ({ id })),
+      post(
+        "Database queries are reads sent with POST",
+        fixture("NOTION_DATABASE_ID", "queryADatabase", (id) => ({ id }))
+      ),
+      from("queryADatabase", "retrieveAPage", "results.0.id", (id) => ({ id })),
+      from("retrieveAPage", "retrieveAPagePropertyItem", "id", (page_id, ctx) => ({
+        page_id,
+        property_id:
+          Object.values<any>(ctx.results.get("retrieveAPage")?.properties ?? {})[0]?.id ?? "title",
+      })),
+      from("queryADatabase", "retrieveBlockChildren", "results.0.id", (id) => ({
+        id,
+        page_size: 2,
+      })),
+      from("queryADatabase", "retrieveComments", "results.0.id", (block_id) => ({
+        block_id,
+        page_size: 2,
+      })),
+    ],
+  },
+  {
+    id: "openai",
+    credential: token("OPENAI_API_KEY"),
+    credentialUrl: "https://platform.openai.com/api-keys",
+    checks: [
+      check("listModels"),
+      from("listModels", "retrieveModel", "data.0.id", (model) => ({ model })),
+      check("listFiles", { limit: 2 }),
+      from("listFiles", "retrieveFile", "data.0.id", (file_id) => ({ file_id })),
+      check("listBatches", { limit: 2 }),
+      from("listBatches", "retrieveBatch", "data.0.id", (batch_id) => ({ batch_id })),
+      check("listVectorStores", { limit: 2 }),
+      from("listVectorStores", "getVectorStore", "data.0.id", (vector_store_id) => ({
+        vector_store_id,
+      })),
+      check("listChatCompletions", { limit: 2 }),
+    ],
+  },
+  {
+    id: "openrouteservice",
+    credential: key("ORS_API_KEY", "authorization"),
+    credentialUrl: "https://openrouteservice.org/dev/#/signup",
+    checks: [
+      check("geocodeSearch", { text: "Heidelberg" }),
+      check("geocodeReverse", { "point.lon": heidelberg[0]![0], "point.lat": heidelberg[0]![1] }),
+      post(
+        "Route calculation is a read sent with POST",
+        check("getDirections", { profile: "driving-car", coordinates: heidelberg })
+      ),
+      post(
+        "Matrix calculation is a read sent with POST",
+        check("getMatrix", { profile: "driving-car", locations: heidelberg })
+      ),
+      post(
+        "Isochrone calculation is a read sent with POST",
+        check("getIsochrones", {
+          profile: "driving-car",
+          locations: heidelberg.slice(0, 1),
+          range: [300],
+        })
+      ),
+    ],
+  },
+  {
+    id: "pipedrive",
+    credential: key("PIPEDRIVE_API_TOKEN", "apiToken"),
+    credentialUrl: "https://pipedrive.readme.io/docs/how-to-find-the-api-token",
+    checks: [
+      check("getCurrentUser"),
+      from("getCurrentUser", "getUser", "data.id", (id) => ({ id })),
+      check("getUsers"),
+      check("getCurrencies"),
+      check("getActivityTypes"),
+      check("getDealFields"),
+      check("getLeads"),
+    ],
   },
   {
     id: "plaid",
-    label: "Plaid",
-    auth: { kind: "apiKey", env: "PLAID_CLIENT_ID", header: "PLAID-CLIENT-ID" },
-    probe: {
-      op: "institutionsGet",
-      args: { count: 1, offset: 0, country_codes: ["US"] },
-      expect: hasKey("institutions"),
-    },
+    credential: { kind: "fields", fields: { clientId: "PLAID_CLIENT_ID", secret: "PLAID_SECRET" } },
+    options: () => ({ baseUrl: "https://sandbox.plaid.com" }),
     credentialUrl: "https://dashboard.plaid.com/signup",
-    credentialHint: "Sandbox keys are free; needs BOTH PLAID-CLIENT-ID and PLAID-SECRET.",
-    signup: "self-serve",
-    notes:
-      "Two-header auth like Datadog; the single-header descriptor cannot express it — " +
-      "see README findings.",
-  },
-
-  // -------------------------------------------------------------------------
-  // Basic-auth providers
-  // -------------------------------------------------------------------------
-  {
-    id: "jira",
-    label: "Jira",
-    auth: { kind: "basic", userEnv: "JIRA_EMAIL", passEnv: "JIRA_API_TOKEN" },
-    probe: {
-      op: "getCurrentUser",
-      baseUrlEnv: "JIRA_SITE",
-      baseUrlTemplate: "https://{value}.atlassian.net",
-      expect: hasKey("accountId"),
-    },
-    credentialUrl: "https://id.atlassian.com/manage-profile/security/api-tokens",
-    credentialHint: "Atlassian API token + account email + site name.",
-    signup: "self-serve",
-  },
-  {
-    id: "twilio",
-    label: "Twilio",
-    auth: { kind: "basic", userEnv: "TWILIO_ACCOUNT_SID", passEnv: "TWILIO_AUTH_TOKEN" },
-    probe: {
-      op: "fetchAccount",
-      args: (f) => ({ Sid: f["TWILIO_ACCOUNT_SID"] }),
-      needs: ["TWILIO_ACCOUNT_SID"],
-      expect: hasKey("sid", "friendly_name"),
-    },
-    credentialUrl: "https://console.twilio.com",
-    credentialHint: "Account SID + auth token. Trial account is free.",
-    signup: "self-serve",
-    notes: "Probe fetches the account itself — no SMS sent, no charge.",
+    credentialHint: "Sandbox keys. Live checks always target the Plaid sandbox.",
+    checks: [
+      plaidRead(check("dashboardUserList")),
+      plaidRead(
+        from(
+          "dashboardUserList",
+          "dashboardUserGet",
+          "dashboard_users.0.id",
+          (dashboard_user_id) => ({ dashboard_user_id })
+        )
+      ),
+      plaidRead(check("sandboxTransferTestClockList", { count: 1 })),
+      plaidRead(check("institutionsGet", { count: 2, offset: 0, country_codes: ["US"] })),
+      plaidRead(
+        from(
+          "institutionsGet",
+          "institutionsGetById",
+          "institutions.0.institution_id",
+          (institution_id) => ({ institution_id, country_codes: ["US"] })
+        )
+      ),
+      plaidRead(fixture("PLAID_ACCESS_TOKEN", "itemGet", (access_token) => ({ access_token }))),
+      plaidRead(fixture("PLAID_ACCESS_TOKEN", "accountsGet", (access_token) => ({ access_token }))),
+    ],
   },
   {
-    id: "stytch",
-    label: "Stytch",
-    auth: { kind: "basic", userEnv: "STYTCH_PROJECT_ID", passEnv: "STYTCH_SECRET" },
-    unprobed:
-      "No read-only identity operation in the generated surface — every op needs a user/session " +
-      "fixture. Needs a hand-picked probe; see README findings.",
-    credentialUrl: "https://stytch.com/dashboard",
-    credentialHint: "Test-environment project id + secret.",
-    signup: "self-serve",
-  },
-
-  // -------------------------------------------------------------------------
-  // OAuth providers. All accept a bearer access token; Google uses a refresh
-  // token because its access tokens expire hourly.
-  // -------------------------------------------------------------------------
-  {
-    id: "slack",
-    label: "Slack",
-    auth: { kind: "bearer", env: "SLACK_BOT_TOKEN" },
-    probe: { op: "authTest", expect: hasKey("ok", "user_id") },
-    credentialUrl: "https://api.slack.com/apps",
-    credentialHint: "Bot token (xoxb-…). authTest needs no scopes.",
-    signup: "self-serve",
+    id: "postgres",
+    credential: token("POSTGRES_CONNECTION_TOKEN"),
+    credentialUrl: "https://neon.tech",
+    credentialHint: "A connection string for a read-only database user.",
+    checks: [post("A constant SELECT only reads", check("query", { sql: "SELECT 1 AS ok" }))],
   },
   {
-    id: "spotify",
-    label: "Spotify",
-    auth: {
-      kind: "oauth2Refresh",
-      clientIdEnv: "SPOTIFY_CLIENT_ID",
-      clientSecretEnv: "SPOTIFY_CLIENT_SECRET",
-      refreshTokenEnv: "SPOTIFY_REFRESH_TOKEN",
-      tokenUrl: "https://accounts.spotify.com/api/token",
-    },
-    probe: { op: "getCurrentUsersProfile", expect: hasKey("id") },
-    credentialUrl: "https://developer.spotify.com/dashboard",
-    credentialHint: "user-read-private scope; one-time authorize to mint the refresh token.",
-    signup: "self-serve",
+    id: "posthog",
+    credential: token("POSTHOG_PERSONAL_API_KEY"),
+    optionalEnv: ["POSTHOG_HOST"],
+    options: (env) => (env["POSTHOG_HOST"] ? { baseUrl: env["POSTHOG_HOST"] } : {}),
+    credentialUrl: "https://us.posthog.com/settings/user-api-keys",
+    credentialHint:
+      "A read-only personal API key. POSTHOG_HOST defaults to https://us.posthog.com.",
+    checks: [
+      check("usersRetrieve", { uuid: "@me" }),
+      check("list", { limit: 2 }),
+      from("list", "retrieve", "results.0.id", (id) => ({ id })),
+      from("retrieve", "dashboardsList", "teams.0.id", (project_id) => ({ project_id })),
+      from("retrieve", "actionsList", "teams.0.id", (project_id) => ({ project_id })),
+      from("retrieve", "annotationsList", "teams.0.id", (project_id) => ({ project_id })),
+      from("retrieve", "featureFlagsList", "teams.0.id", (project_id) => ({ project_id })),
+    ],
   },
   {
     id: "salesforce",
-    label: "Salesforce",
-    auth: {
-      kind: "oauth2Refresh",
-      clientIdEnv: "SALESFORCE_CLIENT_ID",
-      clientSecretEnv: "SALESFORCE_CLIENT_SECRET",
-      refreshTokenEnv: "SALESFORCE_REFRESH_TOKEN",
-      tokenUrl: "https://login.salesforce.com/services/oauth2/token",
-    },
-    probe: { op: "listSObjects", baseUrlEnv: "SALESFORCE_INSTANCE_URL", expect: hasKey("sobjects") },
+    credential: refresh("SALESFORCE", "https://login.salesforce.com/services/oauth2/token"),
+    requires: ["SALESFORCE_INSTANCE_URL"],
+    options: (env) => ({
+      baseUrl: `${env["SALESFORCE_INSTANCE_URL"]!.replace(/\/+$/u, "")}/services/data/v58.0`,
+    }),
     credentialUrl: "https://developer.salesforce.com/signup",
-    credentialHint: "Free Developer Edition org; connected app with refresh_token scope.",
-    signup: "self-serve",
+    credentialHint: "A Developer Edition org. SALESFORCE_INSTANCE_URL is the instance origin.",
+    checks: [
+      check("listSObjects"),
+      check("describeSObject", { sObjectName: "User" }),
+      check("query", { q: "SELECT Id FROM User LIMIT 1" }),
+      from("query", "getRecord", "records.0.Id", (id) => ({ sObjectName: "User", id })),
+      check("search", { q: "FIND {test} RETURNING User(Id) LIMIT 1" }),
+    ],
   },
   {
-    id: "google-cloud-run",
-    label: "Google Cloud Run",
-    auth: googleAuth,
-    probe: {
-      op: "runProjectsLocationsServicesList",
-      args: (f) => ({ parent: `projects/${f["GOOGLE_CLOUD_PROJECT"]}/locations/us-central1` }),
-      needs: ["GOOGLE_CLOUD_PROJECT"],
-      expect: nonEmpty,
-    },
-    credentialUrl: "https://console.cloud.google.com/apis/credentials",
-    credentialHint: "cloud-platform scope + project id.",
-    signup: "self-serve",
+    id: "sendgrid",
+    credential: token("SENDGRID_API_KEY"),
+    credentialUrl: "https://app.sendgrid.com/settings/api_keys",
+    checks: [
+      check("getScopes"),
+      check("getUserAccount"),
+      check("getUserProfile"),
+      check("getTemplates", { generations: "dynamic", page_size: 2 }),
+      from("getTemplates", "getTemplatesTemplateId", "result.0.id", (template_id) => ({
+        template_id,
+      })),
+      check("getUserSettingsEnforcedTls"),
+      check("getStats", { start_date: "2026-01-01", end_date: "2026-01-02" }),
+    ],
   },
-  google("google/books", "Google Books", "booksBookshelvesList", {
-    probe: {
-      op: "booksBookshelvesList",
-      args: (f) => ({ userId: f["GOOGLE_BOOKS_USER_ID"] }),
-      needs: ["GOOGLE_BOOKS_USER_ID"],
-      expect: nonEmpty,
-    },
-  }),
-  google("google/calendar", "Google Calendar", "calendarCalendarListList"),
-  google("google/drive", "Google Drive", "driveAboutGet", {
-    probe: { op: "driveAboutGet", args: { fields: "user,storageQuota" }, expect: hasKey("user") },
-  }),
-  google("google/gmail", "Gmail", "gmailUsersGetProfile", {
-    probe: { op: "gmailUsersGetProfile", args: { userId: "me" }, expect: hasKey("emailAddress") },
-    notes: "Read-only profile probe. The suite never sends mail.",
-  }),
-  google("google/tasks", "Google Tasks", "tasksTasklistsList"),
-  google("google/docs", "Google Docs", "docsDocumentsGet", {
-    probe: {
-      op: "docsDocumentsGet",
-      args: (f) => ({ documentId: f["GOOGLE_DOC_ID"] }),
-      needs: ["GOOGLE_DOC_ID"],
-      expect: hasKey("documentId"),
-    },
-    notes: "Surface has no list operation — needs a fixture document.",
-  }),
-  google("google/sheets", "Google Sheets", "sheetsSpreadsheetsGet", {
-    probe: {
-      op: "sheetsSpreadsheetsGet",
-      args: (f) => ({ spreadsheetId: f["GOOGLE_SHEET_ID"] }),
-      needs: ["GOOGLE_SHEET_ID"],
-      expect: hasKey("spreadsheetId"),
-    },
-    notes: "Surface has no list operation — needs a fixture spreadsheet.",
-  }),
-  google("google/slides", "Google Slides", "slidesPresentationsGet", {
-    probe: {
-      op: "slidesPresentationsGet",
-      args: (f) => ({ presentationId: f["GOOGLE_SLIDES_ID"] }),
-      needs: ["GOOGLE_SLIDES_ID"],
-      expect: hasKey("presentationId"),
-    },
-    notes: "Surface has no list operation — needs a fixture presentation.",
-  }),
-  google("google/forms", "Google Forms", "formsFormsGet", {
-    probe: {
-      op: "formsFormsGet",
-      args: (f) => ({ formId: f["GOOGLE_FORM_ID"] }),
-      needs: ["GOOGLE_FORM_ID"],
-      expect: hasKey("formId"),
-    },
-    notes: "Surface has no list operation — needs a fixture form.",
-  }),
-  google("google/people", "Google People", "peopleContactGroupsList"),
-  google("google/youtube", "YouTube", "youtubeChannelsList", {
-    probe: { op: "youtubeChannelsList", args: { part: "id", mine: true }, expect: nonEmpty },
-  }),
-
-  // -------------------------------------------------------------------------
-  // Providers with no probe yet — covered structurally by the generation test.
-  // -------------------------------------------------------------------------
   {
-    id: "producthunt",
-    label: "Product Hunt",
-    auth: { kind: "bearer", env: "PRODUCTHUNT_TOKEN" },
-    unprobed:
-      "Generated surface is EMPTY (0 operations) — the bundler produced no metadata. " +
-      "Regeneration bug, see README findings.",
-    knownBroken:
-      "metadata.ts holds 0 operations and the provider is absent from registry.json. " +
-      "Product Hunt's API is GraphQL-only, so the OpenAPI-driven bundler had nothing to " +
-      "generate from — it needs the hand-written GraphQL treatment linear got.",
-    credentialUrl: "https://api.producthunt.com/v2/oauth/applications",
-    signup: "self-serve",
+    id: "sentry",
+    credential: token("SENTRY_AUTH_TOKEN"),
+    optionalEnv: ["SENTRY_REGION"],
+    options: (env) =>
+      env["SENTRY_REGION"] ? { hostParams: { region: env["SENTRY_REGION"] } } : {},
+    credentialUrl: "https://sentry.io/settings/account/api/auth-tokens/",
+    credentialHint: "An auth token with org:read and project:read. SENTRY_REGION defaults to us.",
+    checks: [
+      check("listYourOrganizations"),
+      from(
+        "listYourOrganizations",
+        "retrieveAnOrganization",
+        "0.slug",
+        (organization_id_or_slug) => ({ organization_id_or_slug })
+      ),
+      from(
+        "listYourOrganizations",
+        "listAnOrganizationSProjects",
+        "0.slug",
+        (organization_id_or_slug) => ({ organization_id_or_slug })
+      ),
+      from("listAnOrganizationSProjects", "retrieveAProject", "0.slug", (project, ctx) => ({
+        organization_id_or_slug: pick(ctx.results.get("listYourOrganizations"), "0.slug"),
+        project_id_or_slug: project,
+      })),
+      from(
+        "listYourOrganizations",
+        "listAnOrganizationSTeams",
+        "0.slug",
+        (organization_id_or_slug) => ({ organization_id_or_slug })
+      ),
+      from(
+        "listYourOrganizations",
+        "listAnOrganizationSMembers",
+        "0.slug",
+        (organization_id_or_slug) => ({ organization_id_or_slug })
+      ),
+    ],
+  },
+  {
+    id: "slack",
+    credential: token("SLACK_BOT_TOKEN"),
+    credentialUrl: "https://api.slack.com/apps",
+    credentialHint: "A bot token with team:read, users:read, and channels:read.",
+    checks: [
+      check("authTest"),
+      from("authTest", "usersGetPresence", "user_id", (user) => ({ user })),
+      check("apiTest"),
+      check("usersList", { limit: 2 }),
+      check("conversationsList", { limit: 2 }),
+      from("conversationsList", "conversationsInfo", "channels.0.id", (channel) => ({ channel })),
+      check("teamInfo"),
+      check("dndInfo"),
+    ],
+  },
+  {
+    id: "spotify",
+    credential: refresh("SPOTIFY", "https://accounts.spotify.com/api/token"),
+    credentialUrl: "https://developer.spotify.com/dashboard",
+    checks: [
+      check("getCurrentUsersProfile"),
+      check("search", { q: "registry", type: "track", limit: 1 }),
+      from("search", "getTrack", "tracks.items.0.id", (id) => ({ id })),
+      from("getTrack", "getAnAlbum", "album.id", (id) => ({ id })),
+      from("getTrack", "getAnArtist", "artists.0.id", (id) => ({ id })),
+      from("getAnAlbum", "getAnAlbumsTracks", "id", (id) => ({ id, limit: 2 })),
+    ],
+  },
+  {
+    id: "stripe",
+    credential: { kind: "secret", env: "STRIPE_SECRET_KEY", allow: /^(sk|rk)_test_/u },
+    credentialUrl: "https://dashboard.stripe.com/test/apikeys",
+    credentialHint: "A test-mode key (sk_test_ or rk_test_). Live keys are refused.",
+    checks: [
+      check("getAccount"),
+      check("getBalance"),
+      check("getCountrySpecs", { limit: 2 }),
+      check("getCustomers", { limit: 2 }),
+      from("getCustomers", "getCustomersCustomer", "data.0.id", (customer) => ({ customer })),
+      check("getProducts", { limit: 2 }),
+      from("getProducts", "getProductsId", "data.0.id", (id) => ({ id })),
+      check("getEvents", { limit: 2 }),
+    ],
+  },
+  {
+    id: "stytch",
+    credential: basic("STYTCH_PROJECT_ID", "STYTCH_SECRET"),
+    options: (env) =>
+      env["STYTCH_PROJECT_ID"]?.startsWith("project-test-")
+        ? { baseUrl: "https://test.stytch.com" }
+        : {},
+    credentialUrl: "https://stytch.com/dashboard",
+    credentialHint: "A consumer test project's id and secret.",
+    checks: [
+      check("apiDebugV1Whoami"),
+      from("apiDebugV1Whoami", "apiSessionV1GetJwks", "project_id", (project_id) => ({
+        project_id,
+      })),
+      check("apiProjectV1Metrics"),
+      post("Search is a read sent with POST", check("apiUserV1Search", { limit: 2 })),
+      from("apiUserV1Search", "apiUserV1Get", "results.0.user_id", (user_id) => ({ user_id })),
+      post("Search is a read sent with POST", check("apiM2MV1M2MClientsSearch", { limit: 2 })),
+      post(
+        "Search is a read sent with POST",
+        check("apiConnectedappsV1ConnectedAppsClientsSearch", { limit: 2 })
+      ),
+    ],
   },
   {
     id: "telegram",
-    label: "Telegram",
-    auth: { kind: "none" },
-    unprobed:
-      "Telegram puts the bot token in the URL path (/bot<token>/getMe), not a header. " +
-      "The credential model cannot express it; needs a baseUrl-injection path.",
+    credential: key("TELEGRAM_BOT_TOKEN", "token"),
     credentialUrl: "https://core.telegram.org/bots#how-do-i-create-a-bot",
-    signup: "self-serve",
-    notes: "postGetme exists but is unreachable without path-embedded auth.",
-  },
-
-  // -------------------------------------------------------------------------
-  // Namespace shims. `@utdk/clients/google` etc. only re-export their children; the
-  // testable surfaces are the child providers above.
-  // -------------------------------------------------------------------------
-  {
-    id: "google",
-    label: "Google (namespace)",
-    auth: { kind: "none" },
-    shim: true,
-    unprobed: "Namespace re-export of google/* — the twelve children carry the probes.",
-    signup: "not-applicable",
-  },
-  {
-    id: "cloudflare",
-    label: "Cloudflare (namespace)",
-    auth: { kind: "none" },
-    shim: true,
-    unprobed: "Namespace re-export of cloudflare/sandbox.",
-    signup: "not-applicable",
+    checks: [
+      telegramRead("postGetme"),
+      telegramRead("postGetmycommands"),
+      telegramRead("postGetwebhookinfo"),
+      post(
+        "Telegram's Bot API uses POST for reads",
+        from("postGetme", "postGetuserprofilephotos", "result.id", (user_id) => ({
+          user_id,
+          limit: 1,
+        }))
+      ),
+      fixture("TELEGRAM_CHAT_ID", "postGetchat", (chat_id) => ({ chat_id })),
+      fixture("TELEGRAM_CHAT_ID", "postGetchatadministrators", (chat_id) => ({ chat_id })),
+      fixture("TELEGRAM_CHAT_ID", "postGetchatmemberscount", (chat_id) => ({ chat_id })),
+    ].map((live) =>
+      live.readsWithPost ? live : post("Telegram's Bot API uses POST for reads", live)
+    ),
   },
   {
-    id: "fly",
-    label: "Fly.io (namespace)",
-    auth: { kind: "none" },
-    shim: true,
-    unprobed: "Namespace re-export of fly/sprites.",
-    signup: "not-applicable",
+    id: "twilio",
+    credential: basic("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN"),
+    credentialUrl: "https://console.twilio.com",
+    checks: [
+      check("listAccount", { PageSize: 1 }),
+      ...[
+        "listMessage",
+        "listCall",
+        "listIncomingPhoneNumber",
+        "listOutgoingCallerId",
+        "listApplication",
+        "listQueue",
+      ].map((op) =>
+        from("listAccount", op, "accounts.0.sid", (AccountSid) => ({ AccountSid, PageSize: 1 }))
+      ),
+    ],
   },
-
-  // -------------------------------------------------------------------------
-  // Sandbox execution backends. These are `@utdk/sandbox` drivers, not REST
-  // providers: a probe would provision and bill a real compute sandbox.
-  // -------------------------------------------------------------------------
+  {
+    id: "zendesk",
+    credential: token("ZENDESK_ACCESS_TOKEN"),
+    hostParams: { subdomain: "ZENDESK_SUBDOMAIN" },
+    credentialUrl:
+      "https://developer.zendesk.com/api-reference/ticketing/introduction/#security-and-authentication",
+    credentialHint: "An OAuth access token with read scope, and the subdomain before .zendesk.com.",
+    checks: [
+      check("listUsers"),
+      from("listUsers", "getUser", "users.0.id", (userId) => ({ userId })),
+      check("listTickets"),
+      from("listTickets", "getTicket", "tickets.0.id", (ticketId) => ({ ticketId })),
+      from("listTickets", "listTicketComments", "tickets.0.id", (ticketId) => ({ ticketId })),
+      check("listOrganizations"),
+      check("search", { query: "type:user", per_page: 1 }),
+    ],
+  },
+  {
+    id: "petstore",
+    credential: { kind: "none" },
+    skip: "The shared Petstore demo is mutable by anyone and too unreliable for live checks.",
+  },
+  {
+    id: "postman-explore",
+    credential: { kind: "none" },
+    skip: "The spec describes Postman's retired internal API.",
+  },
   {
     id: "cloudflare/sandbox",
-    label: "Cloudflare Sandbox",
-    auth: { kind: "bearer", env: "CLOUDFLARE_API_TOKEN" },
-    unprobed:
-      "Sandbox driver, not a REST surface — probing it would provision billable compute. " +
-      "Covered by the product repo's server/workspace/tests/sandbox*.test.ts.",
-    credentialUrl: "https://dash.cloudflare.com/profile/api-tokens",
-    signup: "self-serve",
+    credential: { kind: "none" },
+    skip: "Sandbox adapters need billable compute to exercise.",
   },
   {
     id: "fly/sprites",
-    label: "Fly.io Sprites",
-    auth: { kind: "bearer", env: "FLY_API_TOKEN" },
-    unprobed:
-      "Sandbox driver, not a REST surface — probing it would provision billable compute. " +
-      "Covered by the product repo's server/workspace/tests/sandbox*.test.ts.",
-    credentialUrl: "https://fly.io/user/personal_access_tokens",
-    signup: "self-serve",
+    credential: { kind: "none" },
+    skip: "Sandbox adapters need billable compute to exercise.",
+  },
+  { id: "databricks", credential: { kind: "none" }, skip: "SQL warehouses bill for compute." },
+  { id: "snowflake", credential: { kind: "none" }, skip: "SQL warehouses bill for compute." },
+  {
+    id: "datadog/telemetry",
+    credential: { kind: "none" },
+    skip: "The adapter only writes telemetry.",
+  },
+  {
+    id: "deepgram",
+    credential: { kind: "none" },
+    skip: "The adapter only opens billable transcription sessions.",
+  },
+  {
+    id: "dynamodb-kv",
+    credential: { kind: "none" },
+    skip: "Reads bill per request and need a provisioned table.",
+  },
+  {
+    id: "s3",
+    credential: { kind: "none" },
+    skip: "Reads bill per request and need a provisioned bucket.",
+  },
+  {
+    id: "sqs",
+    credential: { kind: "none" },
+    skip: "Receiving messages changes queue state and bills per request.",
   },
 ];
 
-/**
- * Zero-credential gateway canary.
- *
- * The gateway flows above all need a provider credential, which means a
- * secret-less CI run would never exercise the gateway at all. GitHub's
- * `/meta` endpoint answers unauthenticated and `github`'s spec server URL is
- * absolute, so this one call proves the whole backend path — route → credential
- * resolution (with none present) → isolate → provider module → live HTTP —
- * with nothing configured.
- *
- * It also exercises the heaviest module in the registry: github is a 12MB
- * OpenAPI document with 1204 operations, so a regression in lazy document
- * loading or client caching shows up here first.
- */
-export const GATEWAY_CANARY = {
-  provider: "github",
-  op: "meta.get",
-  args: {},
-  expect: hasKey("verifiable_password_authentication", "ssh_keys", "hooks"),
-} as const;
+export const planFor = (id: string): ProviderPlan | undefined =>
+  PLANS.find((plan) => plan.id === id);
+export const checkId = (live: LiveCheck): string => live.id ?? live.op;
 
-/** Providers that have a runnable probe. */
-export const PROBED = PROVIDERS.filter((entry): entry is ProviderEntry & { probe: ProviderProbe } =>
-  Boolean(entry.probe),
-);
-
-export function providerById(id: string): ProviderEntry | undefined {
-  return PROVIDERS.find((entry) => entry.id === id);
+export function credentialVars(source: CredentialSource): string[] {
+  switch (source.kind) {
+    case "secret":
+      return [source.env];
+    case "fields":
+      return Object.values(source.fields);
+    case "refresh":
+      return [source.clientId, source.clientSecret, source.refreshToken];
+    case "none":
+      return [];
+  }
 }
 
-/**
- * Client factory name for a provider id. The generation test asserts the
- * module actually exports this.
- */
-export function factoryName(id: string): string {
-  const pascal = id
-    .split(/[-_/.]/)
-    .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1).toLowerCase())
-    .join("");
-  return `create${pascal}Client`;
-}
+/** Variables a provider cannot run without. */
+export const requiredVars = (plan: ProviderPlan): string[] => [
+  ...credentialVars(plan.credential),
+  ...Object.values(plan.hostParams ?? {}),
+  ...(plan.requires ?? []),
+];
 
-/** Import specifier for a provider's generated module. */
-export function moduleSpecifier(id: string): string {
-  return `@utdk/clients/${id}`;
-}
+/** Variables that enable individual checks or adjust the connection. */
+export const optionalVars = (plan: ProviderPlan): string[] => [
+  ...new Set([
+    ...(plan.optionalEnv ?? []),
+    ...(plan.checks ?? []).flatMap((live) => live.fixtures ?? []),
+  ]),
+];

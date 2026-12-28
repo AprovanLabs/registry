@@ -297,6 +297,13 @@ describe("request encoding", () => {
     expect(url).toBe("https://api.example.com/v1/items?a=1,2&b=3|4&c[gte]=5&d=6&d=7");
   });
 
+  it("keeps slashes in multi-segment path values", async () => {
+    const meta = { routeTemplate: "/v1/{name}", pathParameterKeys: ["name"], encodings: { "path:name": { multiSegment: true } } };
+    await send(meta, { name: "projects/a b" });
+    expect(vi.mocked(fetch).mock.calls[0]![0]).toBe("https://api.example.com/v1/projects/a%20b");
+    await expect(send(meta, { name: "../admin" })).rejects.toThrow(/relative segment/u);
+  });
+
   it("form-encodes bodies", async () => {
     const sent = await send(
       { method: "POST", bodyKind: "properties", bodyPropertyKeys: ["meta", "ids"], contentType: "application/x-www-form-urlencoded", bodyEncodings: { ids: { style: "deepObject" } } },

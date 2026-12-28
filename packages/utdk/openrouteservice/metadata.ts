@@ -21,7 +21,7 @@ export const toolMetadata = {
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
-    "routeTemplate": "/v2/directions/{profile}",
+    "routeTemplate": "/openrouteservice/v2/directions/{profile}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
       "profile"
@@ -51,7 +51,7 @@ export const toolMetadata = {
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
-    "routeTemplate": "/v2/matrix/{profile}",
+    "routeTemplate": "/openrouteservice/v2/matrix/{profile}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
       "profile"
@@ -81,7 +81,7 @@ export const toolMetadata = {
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
-    "routeTemplate": "/v2/isochrones/{profile}",
+    "routeTemplate": "/openrouteservice/v2/isochrones/{profile}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
       "profile"
@@ -108,7 +108,7 @@ export const toolMetadata = {
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
-    "routeTemplate": "/optimization",
+    "routeTemplate": "/vroom/v0",
     "pathConflictKeys": [],
     "pathParameterKeys": [],
     "queryConflictKeys": [],
@@ -125,7 +125,7 @@ export const toolMetadata = {
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
-    "routeTemplate": "/geocode/search",
+    "routeTemplate": "/pelias/v1/search",
     "pathConflictKeys": [],
     "pathParameterKeys": [],
     "queryConflictKeys": [],
@@ -155,7 +155,7 @@ export const toolMetadata = {
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
-    "routeTemplate": "/geocode/reverse",
+    "routeTemplate": "/pelias/v1/reverse",
     "pathConflictKeys": [],
     "pathParameterKeys": [],
     "queryConflictKeys": [],

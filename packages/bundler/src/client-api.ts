@@ -10,6 +10,8 @@ export type ParameterEncoding = {
   explode?: boolean;
   /** Encode the value as JSON, e.g. for parameters declared with `content`. */
   contentType?: string;
+  /** A path value that spans several segments keeps its slashes. */
+  multiSegment?: boolean;
 };
 
 export type ToolRuntimeMetadata = {
@@ -352,6 +354,9 @@ const HEADER_NAME_RE = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/u;
 function parameterEncoding(parameter: OpenAPIV3.ParameterObject): ParameterEncoding | undefined {
   const location = parameter.in;
   const defaultStyle = location === "query" || location === "cookie" ? "form" : "simple";
+  if (location === "path" && ((parameter as { "x-multi-segment"?: unknown })["x-multi-segment"] === true || parameter.allowReserved === true)) {
+    return { multiSegment: true };
+  }
   if (!parameter.schema && parameter.content) {
     const contentType = selectMediaType(Object.keys(parameter.content));
     return contentType ? { contentType } : undefined;
@@ -546,7 +551,12 @@ function buildInputSchema(document: OpenAPIV3.Document, request: RequestDefiniti
       : {
           ...flattenedBodySchema,
           properties: Object.fromEntries(writable),
-          required: flattenedBodySchema.required.filter((key) => !flattenedBodySchema!.properties[key]?.readOnly),
+          // Specs sometimes require fields they never declare. Only an open
+          // object can carry such a field.
+          required: flattenedBodySchema.required.filter((key) => {
+            const property = flattenedBodySchema!.properties[key];
+            return property ? !property.readOnly : Boolean(flattenedBodySchema!.additionalProperties);
+          }),
         };
   }
   const bodyPropertySchemas = flattenedBodySchema?.properties;
@@ -738,6 +748,13 @@ export function resourceOperationName(method: string, route: string): string {
   return `${group}.${lastIsId ? member : collection}`;
 }
 
+function rewritePrefix(route: string, prefixes: Record<string, string> = {}): string {
+  for (const [from, to] of Object.entries(prefixes)) {
+    if (route === from || route.startsWith(`${from}/`)) return `${to}${route.slice(from.length)}`;
+  }
+  return route;
+}
+
 function routeTemplateFor(basePath: string, route: string, pathNames: string[]): string {
   let normalized = route.startsWith("/") ? route : `/${route}`;
   if (!normalized.includes("/:")) return `${basePath}${normalized}`;
@@ -781,6 +798,13 @@ export function buildClientToolMap(
       );
       const operationDescription = tool.operation.summary ?? tool.operation.description ?? tool.description;
       const operationBaseUrl = options.operationBaseUrl?.(tool);
+      const spanning = runtimeMetadata.pathParameterKeys.filter((name) => config.multiSegmentParams?.includes(name));
+      if (spanning.length > 0) {
+        runtimeMetadata.encodings = {
+          ...runtimeMetadata.encodings,
+          ...Object.fromEntries(spanning.map((name) => [`path:${name}`, { multiSegment: true }])),
+        };
+      }
 
       return [
         tool.name,
@@ -801,7 +825,7 @@ export function buildClientToolMap(
             effect: effectFromHttpMethod(tool.method),
             method: tool.method,
             parameterDescriptions: Object.keys(parameterDescriptions).length > 0 ? parameterDescriptions : undefined,
-            routeTemplate: routeTemplateFor(options.basePath ?? "", tool.path, runtimeMetadata.pathParameterKeys),
+            routeTemplate: routeTemplateFor(options.basePath ?? "", rewritePrefix(tool.path, config.pathPrefixes), runtimeMetadata.pathParameterKeys),
             ...(operationBaseUrl ? { baseUrl: operationBaseUrl } : {}),
           },
         },
