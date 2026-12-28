@@ -14,7 +14,7 @@ There are **two distinct credential surfaces**. Do not conflate them:
 2. **Platform OAuth apps** (§5) — OAuth *client registrations* (client
    id + secret) the platform itself presents to end users. Different
    creation process, different storage, covered by
-   `docs/platform-oauth-runbook.md`; §5 only lists what remains.
+   [`platform-oauth-runbook.md`](../packages/registry-server/docs/platform-oauth-runbook.md); §5 only lists what remains.
 
 ## 1. Storage contract (utdk-e2e)
 
@@ -163,7 +163,7 @@ the nightly can read anything.
 
 ## 5. Platform OAuth apps (separate surface)
 
-Covered end-to-end by `docs/platform-oauth-runbook.md` (app review
+Covered end-to-end by [`platform-oauth-runbook.md`](../packages/registry-server/docs/platform-oauth-runbook.md) (app review
 requirements, redirect-URI conventions, scope selection, secret rotation
 without invalidating tenant grants). Status from openspec
 `platform-oauth-apps`:

@@ -46,7 +46,7 @@ jobs:
             --filter @utdk/remote \
             build
 
-      # The default @utdk/clients build emits almost no declarations.
+      # The default @utdk/clients build emits no declarations.
       - name: Build @utdk/clients declarations (when new)
         run: |
           version=$(node -p "require('./packages/utdk/package.json').version")

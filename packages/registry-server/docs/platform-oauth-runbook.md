@@ -11,7 +11,7 @@ app's rate limit and budget are no longer inherited or left to arithmetic
 alone; the numbers are deliberate, documented, and enforced automatically the
 moment a provider gets a platform secret. §5.1 (first end-to-end proving run)
 and §5.3 (remaining providers) are unblocked — see the full reasoning in
-[decisions.md](../../../openspec/changes/platform-oauth-apps/decisions.md).
+`decisions.md` (see [References](#references)).
 
 ### Shipped quota defaults (§4)
 

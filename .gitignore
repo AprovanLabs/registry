@@ -140,27 +140,9 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-.venv/
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
-
 tmp/
 temp/
 
 .registry/
-
-# Cicadas
-context.md
-
-# Local workspace state: the SQLite database written by `scripts/image.sh run`
-# and the apps/workspace compose stack. The directory itself is committed (via
-# .gitkeep) because compose bind-mounts it and Docker cannot always create a
-# missing bind source — only its contents are ignored. Deliberately NOT a bare
-# `data/`: the repo-root data/ directory holds committed OpenAPI specs.
-apps/workspace/data/*
-!apps/workspace/data/.gitkeep
 
 .DS_Store

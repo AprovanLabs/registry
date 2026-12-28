@@ -1,5 +1,9 @@
 # Local mode — the whole platform on your laptop
 
+> Written before the workspace moved to the product repo in August 2026.
+> `src/...` paths now live under `server/workspace/` there, and the `aws` backend
+> has since moved from DynamoDB to Aurora DSQL (`STORE_BACKEND=dsql`).
+
 _Updated 2026-07-26. The backend-parity contract behind "run the platform with
 no AWS account"._
 

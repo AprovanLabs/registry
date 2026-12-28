@@ -2,8 +2,7 @@
  * Read-side client for the SDL-derived GraphQL type index (graphql-schema-
  * surface §2, built by `@aprovan/utdk-bundler/graphql-index`). Deliberately
  * does not depend on that package or on `graphql` itself: mcp-core is
- * consumed by the stdio server (`@utdk/mcp`) as well as the gateway, and
- * pulling in the bundler's build-time dependency tree just to read two
+ * a runtime dependency of the registry server, and pulling in the bundler's build-time dependency tree just to read two
  * shipped JSON/ndjson files would bloat every consumer for a capability
  * only the lookup tool (registry-server §3) needs.
  *
