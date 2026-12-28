@@ -1,6 +1,6 @@
 {
   "name": "@utdk/remote",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Vendor-neutral UTDK remote client: namespace proxies, gateway transport, execution policy, pagination, and specifier parsing",
   "keywords": [

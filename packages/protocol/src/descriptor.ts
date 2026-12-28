@@ -129,8 +129,16 @@ export interface AbortSignalLike {
   removeEventListener(type: "abort", listener: () => void): void;
 }
 
+/** Next-page information a provider sends in response headers. */
+export interface ResponsePagination {
+  /** Query parameters of the `rel="next"` URL; `null` when there is no next page. */
+  next: Record<string, string> | null;
+}
+
 export interface ProviderCallContext {
   signal?: AbortSignalLike;
+  /** Receives header-borne pagination before `call` resolves. */
+  onPagination?: (pagination: ResponsePagination) => void;
 }
 
 export interface ProviderClient {

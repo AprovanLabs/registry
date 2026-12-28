@@ -1,5 +1,10 @@
 # @utdk/mcp-core
 
+## 0.2.1
+
+- A failed `ExecuteResult` may include a `detail` `ToolError`, which
+  `handleCallTool` appends as a `{ error }` content block.
+
 ## 0.2.0
 
 - The handlers work on `ToolDescriptor` lists from `@utdk/protocol`. MCP tool

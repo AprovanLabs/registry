@@ -7,6 +7,9 @@
  */
 
 import type { Hono } from "hono";
+import type { ResponsePagination } from "@utdk/protocol";
+import type { DispatchOptions } from "../dispatch/index.js";
+import type { CorsOptions } from "../http/cors.js";
 import type { AuthAdapter, TenantResolver } from "../auth/types.js";
 import type { InterfaceCatalog } from "../catalog/types.js";
 import type { CoreService } from "../kernel/index.js";
@@ -97,6 +100,8 @@ export interface RegistryServerOptions {
       poolRps?: number;
     };
   }; // tenant-level defaults
+  /** Browser origins allowed to call the HTTP surface cross-origin. Off when omitted. */
+  cors?: CorsOptions;
   /** Gate: networked multi-tenant + auth none. */
   allowInsecure?: boolean;
   /** MCP extension hook — host-attached tools/prompts/resources (product plane). */
@@ -130,7 +135,7 @@ export interface RegistryServer {
     namespace: string,
     operation: string,
     args: Record<string, unknown>,
-    opts?: { profile?: string; stream?: boolean },
+    opts?: Omit<DispatchOptions, "credential">,
   ): Promise<DispatchResult>;
   /** Run untrusted guest source in the QuickJS runtime with SDK globals installed. */
   runScript(ctx: CallContext, opts: RunScriptOptions): Promise<unknown>;
@@ -153,7 +158,13 @@ export interface RegistryServer {
 }
 
 export type DispatchResult =
-  | { kind: "json"; data: unknown; requestId: string; durationMs: number }
+  | {
+      kind: "json";
+      data: unknown;
+      requestId: string;
+      durationMs: number;
+      pagination?: ResponsePagination;
+    }
   | { kind: "stream"; stream: ReadableStream<Uint8Array>; headers: Record<string, string> };
 
 // ---------------------------------------------------------------------------
@@ -174,6 +185,8 @@ export interface RunScriptOptions {
   agent?: unknown;
   /** Captured console output. Parts arrive pre-stringified. */
   log?: (level: "log" | "info" | "warn" | "error" | "debug", parts: unknown[]) => void;
+  /** Aborting it stops the run and cancels its in-flight tool call. */
+  signal?: AbortSignal;
 }
 
 // ---------------------------------------------------------------------------

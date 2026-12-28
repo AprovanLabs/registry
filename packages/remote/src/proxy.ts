@@ -170,6 +170,8 @@ export function createToolsGlobal(
       if (Object.prototype.hasOwnProperty.call(target, key)) {
         return target[key];
       }
+      // Let the global be awaited or serialized without resolving an alias.
+      if (key === "then" || key === "toJSON") return undefined;
       throw new AliasResolutionError(key);
     },
   });

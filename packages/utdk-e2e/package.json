@@ -27,6 +27,7 @@
   "dependencies": {
     "@aws-sdk/client-ssm": "^3.848.0",
     "@utdk/common": "workspace:*",
+    "@utdk/protocol": "workspace:*",
     "@utdk/clients": "workspace:*"
   },
   "devDependencies": {

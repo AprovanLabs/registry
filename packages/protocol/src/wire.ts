@@ -1,5 +1,5 @@
 import { fail, isRecord } from "./validate.js";
-import type { ToolArgs, ToolDescriptor } from "./descriptor.js";
+import type { ResponsePagination, ToolArgs, ToolDescriptor } from "./descriptor.js";
 
 export const PROTOCOL_VERSION = 1;
 
@@ -21,10 +21,34 @@ export function toolCallPath(namespace: string, operation: string): string {
 export const DEFAULT_PROFILE_NAME = "default";
 
 /** Transport configuration lives on the profile and is refused at the call site. */
-export const TRANSPORT_OPTION_KEYS = ["baseUrl", "headers", "auth"] as const;
+export const TRANSPORT_OPTION_KEYS = [
+  "baseUrl",
+  "headers",
+  "auth",
+  "credentials",
+  "hostParams",
+] as const;
+
+/**
+ * Apply call-site options over the profile's resolved options. The result
+ * never gains transport configuration from the call site.
+ */
+export function mergeCallOptions(
+  profileOptions: Record<string, unknown>,
+  callOptions: CallOptions | undefined
+): Record<string, unknown> {
+  if (callOptions === undefined) return profileOptions;
+  assertCallOptions(callOptions);
+  return { ...profileOptions, ...callOptions };
+}
 
 /** Call-site options merged over profile options. */
 export type CallOptions = Record<string, unknown>;
+
+/** A one-off provider credential used for a single call and never stored. */
+export type CallCredential =
+  | { type: "bearer_token"; token: string }
+  | { type: "api_key"; value: string; /** Header name; defaults to `X-Api-Key`. */ name?: string };
 
 /** Body of `POST /tools/{namespace}/{operation}`. */
 export interface ToolCallRequest {
@@ -33,11 +57,14 @@ export interface ToolCallRequest {
   profile?: string;
   options?: CallOptions;
   stream?: boolean;
+  credential?: CallCredential;
 }
 
 export interface ToolResultMeta {
   requestId: string;
   durationMs: number;
+  /** Present when the provider described the next page in a `Link` header. */
+  pagination?: ResponsePagination;
 }
 
 /** Success body. Streams bypass this envelope. */
@@ -49,7 +76,7 @@ export interface ToolResult<T = unknown> {
 export function assertCallOptions(options: unknown): asserts options is CallOptions {
   if (!isRecord(options)) fail("options", "must be an object");
   for (const key of TRANSPORT_OPTION_KEYS) {
-    if (key in options) {
+    if (Object.prototype.hasOwnProperty.call(options, key)) {
       fail(`options.${key}`, "is transport configuration and belongs on the profile");
     }
   }
@@ -73,7 +100,31 @@ export function parseToolCallRequest(value: unknown): ToolCallRequest {
     if (typeof value.stream !== "boolean") fail("stream", "must be a boolean");
     request.stream = value.stream;
   }
+  if (value.credential !== undefined && value.credential !== null) {
+    request.credential = parseCallCredential(value.credential);
+  }
   return request;
+}
+
+function parseCallCredential(value: unknown): CallCredential {
+  if (!isRecord(value)) fail("credential", "must be an object");
+  if (value.type === "bearer_token") {
+    if (typeof value.token !== "string" || value.token === "")
+      fail("credential.token", "must be a non-empty string");
+    return { type: "bearer_token", token: value.token };
+  }
+  if (value.type === "api_key") {
+    if (typeof value.value !== "string" || value.value === "")
+      fail("credential.value", "must be a non-empty string");
+    if (value.name !== undefined && (typeof value.name !== "string" || value.name === ""))
+      fail("credential.name", "must be a non-empty string");
+    return {
+      type: "api_key",
+      value: value.value,
+      ...(value.name !== undefined ? { name: value.name as string } : {}),
+    };
+  }
+  return fail("credential.type", 'must be "bearer_token" or "api_key"');
 }
 
 export function toolResult<T>(data: T, meta: ToolResultMeta): ToolResult<T> {

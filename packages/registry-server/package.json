@@ -1,6 +1,6 @@
 {
   "name": "@aprovan/registry-server",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "description": "The Aprovan registry server \u2014 multi-tenant execution plane: profiles, credentials, provider dispatch, QuickJS sandbox, MCP surface. Embeddable library + standalone server.",
   "license": "MIT",
@@ -55,6 +55,7 @@
     "@aws-sdk/client-kms": "^3.1077.0"
   },
   "devDependencies": {
+    "@utdk/remote": "workspace:*",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^25.5.0",
     "typescript": "^5.7.3",

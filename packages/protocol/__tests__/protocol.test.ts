@@ -213,3 +213,28 @@ describe("contract descriptors and discovery queries", () => {
     }
   });
 });
+
+describe("call helpers", () => {
+  it("validates one-off credentials", () => {
+    const credential = { type: "api_key", value: "v", name: "X-Key" };
+    expect(parseToolCallRequest({ args: {}, credential }).credential).toEqual(credential);
+    expect(() => parseToolCallRequest({ args: {}, credential: { type: "bearer_token" } })).toThrow(
+      ProtocolValidationError,
+    );
+  });
+
+  it("merges call options over profile options", async () => {
+    const { mergeCallOptions } = await import("../src/index.js");
+    expect(mergeCallOptions({ a: 1, b: 1 }, { b: 2 })).toEqual({ a: 1, b: 2 });
+    expect(() => mergeCallOptions({}, { hostParams: {} })).toThrow(ProtocolValidationError);
+  });
+
+  it("carries errors and parses Retry-After", async () => {
+    const { carriedToolError, parseRetryAfter, ToolCallError } = await import("../src/index.js");
+    const error = upstreamToolError(404, "missing");
+    expect(carriedToolError(new ToolCallError(error))).toBe(error);
+    expect(parseRetryAfter("1.5")).toBe(1500);
+    expect(parseRetryAfter(new Date(5000).toUTCString(), 1000)).toBe(4000);
+    expect(parseRetryAfter("soon")).toBeUndefined();
+  });
+});

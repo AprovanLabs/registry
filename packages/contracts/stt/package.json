@@ -1,6 +1,6 @@
 {
   "name": "@utdk/stt",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Shared speech-to-text contract for UTDK: streaming sessions over caller-supplied audio, declared capabilities for diarization and word timestamps, and tool-discovery helpers",
   "keywords": [
@@ -39,7 +39,7 @@
   },
   "dependencies": {
     "@utdk/protocol": "workspace:*",
-    "@utdk/common": "workspace:^0.2.0"
+    "@utdk/common": "workspace:*"
   },
   "devDependencies": {
     "vitest": "2.1.5"

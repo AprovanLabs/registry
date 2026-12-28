@@ -7,7 +7,7 @@
  *   GET  /tools                          tenant-scoped discovery
  *   GET  /tools/namespaces               namespace classification
  *   GET  /tools/search
- *   POST /tools/:namespace/:operation    ToolCallRequest & { credential? }
+ *   POST /tools/:namespace/:operation    ToolCallRequest
  *   CRUD /profiles (+ grants)
  *   CRUD /credentials
  *   CRUD /api-keys                       admin mint/revoke/list
@@ -26,26 +26,27 @@ import {
   NAMESPACES_PATH,
   parseToolCallRequest,
   parseToolListQuery,
-  ProtocolValidationError,
   SEARCH_PATH,
   SOURCE_HEADER,
-  statusForErrorCode,
   TENANT_HEADER,
+  toolError,
   toolResult,
   TOOLS_PATH,
   type NamespaceListResponse,
-  type ToolCallRequest,
+  type ToolErrorCode,
+  type ToolErrorResponse,
 } from "@utdk/protocol";
 import { Hono, type Context } from "hono";
-import { AuthError, type AuthAdapter } from "../auth/types.js";
+import type { AuthAdapter } from "../auth/types.js";
 import { mintApiKey } from "../auth/adapters.js";
-import { RateLimitExceededError } from "../dispatch/limits.js";
+import { toToolError } from "../dispatch/errors.js";
 import { ServiceError } from "../kernel/index.js";
 import { SSE_HEADERS } from "../dispatch/stream.js";
+import { registryCors, type CorsOptions } from "./cors.js";
 import type { CallContext, TelemetrySource } from "../config/types.js";
 import type { CredentialPayload, InjectableCredential } from "../credentials/types.js";
-import { CredentialResolutionError, type CredentialService } from "../credentials/service.js";
-import type { Dispatcher } from "../dispatch/index.js";
+import type { CredentialService } from "../credentials/service.js";
+import type { Dispatcher, DispatchOptions } from "../dispatch/index.js";
 import type { DiscoveryService } from "./discovery.js";
 import type { ProfileService } from "../profiles/service.js";
 import type { TenantService } from "../tenancy/index.js";
@@ -70,6 +71,7 @@ export interface HttpDeps {
   audit: AuditStore;
   /** Wired by the MCP module; ALL /mcp 404s when absent. */
   mcpHandler?: (ctx: CallContext, request: Request) => Promise<Response>;
+  cors?: CorsOptions;
 }
 
 type Env = { Variables: { callCtx: CallContext } };
@@ -92,29 +94,31 @@ function parseSource(header: string | undefined): TelemetrySource {
   return { type: "tool" };
 }
 
-function errorResponse(c: { json: (body: unknown, status?: number) => Response }, err: unknown): Response {
-  if (err instanceof AuthError) {
-    return c.json({ error: err.message }, err.status);
-  }
-  if (err instanceof RateLimitExceededError) {
-    return c.json({ error: err.message, retryAfterMs: err.retryAfterMs }, statusForErrorCode("rate_limited"));
-  }
-  if (err instanceof CredentialResolutionError) {
-    return c.json({ error: err.message }, 400);
-  }
-  if (err instanceof ServiceError) {
-    return c.json({ error: err.message }, err.status as 400);
-  }
-  if (err instanceof ProtocolValidationError) {
-    return c.json({ error: err.message }, err.error.status as 400);
-  }
-  return c.json({ error: err instanceof Error ? err.message : String(err) }, 500);
+function errorResponse(c: Context<Env>, err: unknown): Response {
+  const body: ToolErrorResponse = { error: toToolError(err) };
+  const { status, retryAfterMs } = body.error;
+  return c.json(
+    body,
+    status as 400,
+    retryAfterMs !== undefined ? { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } : undefined,
+  );
 }
+
+const failure = (c: Context<Env>, code: ToolErrorCode, message: string): Response => {
+  const error = toolError(code, message);
+  return c.json({ error } satisfies ToolErrorResponse, error.status as 400);
+};
 
 const PUBLIC_PATHS = new Set(["/healthz", "/auth/config"]);
 
 export function buildRouter(deps: HttpDeps): Hono {
   const app = new Hono<Env>();
+
+  // Preflight requests carry no credentials, so CORS runs before auth.
+  if (deps.cors && deps.cors.origins.length > 0) app.use("*", registryCors(deps.cors));
+
+  app.onError((err, c) => errorResponse(c, err));
+  app.notFound((c) => failure(c, "not_found", `No route for ${c.req.method} ${c.req.path}`));
 
   app.get("/healthz", (c) => c.json({ ok: true }));
 
@@ -187,13 +191,6 @@ export function buildRouter(deps: HttpDeps): Hono {
 
   app.get(SEARCH_PATH, (c) => listTools(c, true));
 
-  interface EphemeralCredential {
-    type: "bearer_token" | "api_key";
-    token?: string;
-    value?: string;
-    name?: string;
-  }
-
   app.post(`${TOOLS_PATH}/:namespace/:operation{.*}`, async (c) => {
     const ctx = c.get("callCtx");
     const namespace = c.req.param("namespace");
@@ -203,38 +200,37 @@ export function buildRouter(deps: HttpDeps): Hono {
     try {
       raw = await c.req.json();
     } catch {
-      return c.json({ error: "Expected { args, profile?, options?, stream?, credential? }" }, 400);
+      return failure(c, "invalid_argument", "Expected { args, profile?, options?, stream?, credential? }");
     }
-    let body: ToolCallRequest;
-    try {
-      body = parseToolCallRequest(raw);
-    } catch (err) {
-      return c.json(
-        { error: err instanceof Error ? err.message : String(err) },
-        statusForErrorCode("invalid_argument") as 400,
-      );
-    }
-    const ephemeral = (raw as { credential?: EphemeralCredential }).credential;
+    const body = parseToolCallRequest(raw);
 
     let credential: InjectableCredential | undefined;
-    if (ephemeral) {
+    if (body.credential) {
       if (process.env["GATEWAY_EPHEMERAL_CREDENTIALS"] === "0") {
-        return c.json({ error: "Ephemeral credentials are disabled" }, 403);
+        return failure(c, "permission_denied", "Ephemeral credentials are disabled");
       }
+      const given = body.credential;
       credential =
-        ephemeral.type === "bearer_token"
-          ? { type: "bearer_token", token: ephemeral.token ?? "" }
+        given.type === "bearer_token"
+          ? given
           : {
               type: "api_key",
-              value: ephemeral.value ?? "",
-              ...(ephemeral.name ? { headerName: ephemeral.name } : {}),
+              value: given.value,
+              ...(given.name ? { headerName: given.name } : {}),
             };
     }
 
-    const opts = {
+    const controller = new AbortController();
+    const incoming = c.req.raw.signal;
+    if (incoming.aborted) controller.abort();
+    else incoming.addEventListener("abort", () => controller.abort(), { once: true });
+
+    const opts: DispatchOptions = {
       ...(body.profile !== undefined ? { profile: body.profile } : {}),
+      ...(body.options !== undefined ? { options: body.options } : {}),
       ...(body.stream === true ? { stream: true } : {}),
       ...(credential ? { credential } : {}),
+      signal: controller.signal,
     };
     const { args } = body;
 
@@ -248,11 +244,12 @@ export function buildRouter(deps: HttpDeps): Hono {
     if (body.stream === true) {
       const encoder = new TextEncoder();
       const dispatcher = deps.dispatcher;
+      let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
       const stream = new ReadableStream<Uint8Array>({
-        async start(controller) {
+        async start(output) {
           const keepalive = setInterval(() => {
             try {
-              controller.enqueue(encoder.encode(`: keepalive ${Date.now()}\n\n`));
+              output.enqueue(encoder.encode(`: keepalive ${Date.now()}\n\n`));
             } catch {
               clearInterval(keepalive);
             }
@@ -260,46 +257,50 @@ export function buildRouter(deps: HttpDeps): Hono {
           try {
             const result = await dispatcher.dispatch(ctx, namespace, operation, args, opts);
             if (result.kind === "stream") {
-              const reader = result.stream.getReader();
+              reader = result.stream.getReader();
               for (;;) {
                 const { value, done } = await reader.read();
-                if (done) break;
-                if (value) controller.enqueue(value);
+                if (done || controller.signal.aborted) break;
+                if (value) output.enqueue(value);
               }
-            } else {
-              controller.enqueue(encoder.encode(`data: ${JSON.stringify(result.data)}\n\n`));
-              controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+            } else if (!controller.signal.aborted) {
+              output.enqueue(encoder.encode(`data: ${JSON.stringify(result.data)}\n\n`));
+              output.enqueue(encoder.encode("data: [DONE]\n\n"));
             }
           } catch (err) {
+            if (controller.signal.aborted) return;
             // The 200 is already on the wire — the error travels in-band as
-            // the standard OpenAI-style SSE error chunk clients parse.
-            controller.enqueue(
-              encoder.encode(
-                `data: ${JSON.stringify({ error: { message: err instanceof Error ? err.message : String(err) } })}\n\n`,
-              ),
-            );
+            // an SSE event in the protocol's error shape.
+            const event: ToolErrorResponse = { error: toToolError(err) };
+            output.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
           } finally {
             clearInterval(keepalive);
             try {
-              controller.close();
+              output.close();
             } catch {
               // Already closed (client went away mid-stream).
             }
           }
         },
+        async cancel(reason) {
+          controller.abort();
+          await reader?.cancel(reason).catch(() => undefined);
+        },
       });
       return c.newResponse(stream, 200, { ...SSE_HEADERS });
     }
 
-    try {
-      const result = await deps.dispatcher.dispatch(ctx, namespace, operation, args, opts);
-      if (result.kind === "stream") {
-        return c.newResponse(result.stream, 200, result.headers);
-      }
-      return c.json(toolResult(result.data, { requestId: result.requestId, durationMs: result.durationMs }));
-    } catch (err) {
-      return errorResponse(c, err);
+    const result = await deps.dispatcher.dispatch(ctx, namespace, operation, args, opts);
+    if (result.kind === "stream") {
+      return c.newResponse(result.stream, 200, result.headers);
     }
+    return c.json(
+      toolResult(result.data, {
+        requestId: result.requestId,
+        durationMs: result.durationMs,
+        ...(result.pagination ? { pagination: result.pagination } : {}),
+      }),
+    );
   });
 
   // -------------------------------------------------------------------------
@@ -333,7 +334,7 @@ export function buildRouter(deps: HttpDeps): Hono {
   app.get("/profiles/:id", async (c) => {
     const ctx = c.get("callCtx");
     const profile = await deps.profiles.get(ctx, c.req.param("id"));
-    if (!profile) return c.json({ error: "No such profile" }, 404);
+    if (!profile) return failure(c, "not_found", "No such profile");
     return c.json({ profile, grants: await deps.profiles.listGrants(ctx, profile.id) });
   });
 
@@ -429,7 +430,7 @@ export function buildRouter(deps: HttpDeps): Hono {
         payload?: CredentialPayload;
       }>();
       if (!body.provider || !body.payload || typeof body.payload !== "object") {
-        return c.json({ error: "Expected { provider, payload, label? }" }, 400);
+        return failure(c, "invalid_argument", "Expected { provider, payload, label? }");
       }
       const credential = await deps.credentials.create(ctx.tenantId, ctx.principal, {
         provider: body.provider,
@@ -446,7 +447,7 @@ export function buildRouter(deps: HttpDeps): Hono {
   app.get("/credentials/:id", async (c) => {
     const ctx = c.get("callCtx");
     const credential = await deps.credentials.get(ctx.tenantId, c.req.param("id"));
-    if (!credential) return c.json({ error: "No such credential" }, 404);
+    if (!credential) return failure(c, "not_found", "No such credential");
     return c.json({ credential });
   });
 
@@ -454,7 +455,7 @@ export function buildRouter(deps: HttpDeps): Hono {
     const ctx = c.get("callCtx");
     const deleted = await deps.credentials.delete(ctx.tenantId, c.req.param("id"));
     deps.discovery.invalidate(ctx.tenantId);
-    return deleted ? c.json({ ok: true }) : c.json({ error: "No such credential" }, 404);
+    return deleted ? c.json({ ok: true }) : failure(c, "not_found", "No such credential");
   });
 
   // -------------------------------------------------------------------------
@@ -519,7 +520,7 @@ export function buildRouter(deps: HttpDeps): Hono {
   // -------------------------------------------------------------------------
 
   app.all("/mcp", async (c) => {
-    if (!deps.mcpHandler) return c.json({ error: "MCP surface not configured" }, 404);
+    if (!deps.mcpHandler) return failure(c, "not_found", "MCP surface not configured");
     const ctx = { ...c.get("callCtx"), source: { type: "mcp" } as const };
     return deps.mcpHandler(ctx, c.req.raw);
   });

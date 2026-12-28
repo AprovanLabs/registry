@@ -30,14 +30,8 @@ import {
 } from "@aprovan/registry-ui/run-view";
 import { StateEffect } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import {
-  instrument,
-  TransportError,
-  withPolicy,
-  type RuntimeEvent,
-  type Transport,
-  type TransportCallOptions,
-} from "@utdk/remote";
+import { effectFromHttpMethod } from "@utdk/protocol";
+import { instrument, withPolicy, type RuntimeEvent } from "@utdk/remote";
 import { PlayIcon, SquareIcon } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
@@ -63,7 +57,7 @@ import {
   type CredentialFreeRoutes,
 } from "@/lib/direct-dispatch";
 import {
-  createPlaygroundGatewayClient,
+  createPlaygroundRegistryClient,
   LOCAL_AUTH_SENTINEL,
   loadSession,
 } from "@/lib/gateway-session";
@@ -81,29 +75,6 @@ import {
 } from "@/lib/sandbox";
 import { resolveSessionMode } from "@/lib/session";
 import { withBasePath } from "@/lib/site";
-
-/** Sandbox transport backed by the mode-aware playground gateway client (Try-It parity). */
-function createPlaygroundTransport(): Transport {
-  const client = createPlaygroundGatewayClient();
-  return {
-    async call(provider, operation, args, _options?: TransportCallOptions) {
-      try {
-        const response = await client.callTool<{ data?: unknown }>(
-          provider,
-          operation,
-          { args },
-        );
-        return response && typeof response === "object" && "data" in response
-          ? response.data
-          : response;
-      } catch (error) {
-        throw new TransportError(
-          error instanceof Error ? error.message : String(error),
-        );
-      }
-    },
-  };
-}
 
 function formatNamespaces(namespaces: string[]): string {
   const labels = namespaces.map((namespace) => `tools.${namespace}`);
@@ -339,15 +310,22 @@ export function ScriptPlayground() {
       setRun((previous) => reduceRunEvent(previous, event));
     };
 
+    const registry = createPlaygroundRegistryClient();
     const transport = instrument(
       withPolicy(
         createRoutingTransport({
           routes: activeRoutes,
-          gateway: createPlaygroundTransport(),
+          gateway: registry.transport,
           credentialGuard: (provider) => credentialSessionError([provider]),
         }),
         { retry: { attempts: 3 } },
         {
+          effectOf: async (provider, operation) => {
+            const route = activeRoutes.get(routeKey(provider, operation));
+            if (route) return effectFromHttpMethod(route.method);
+            if (resolveSessionMode() === "hosted") return undefined;
+            return (await registry.describe(provider, operation))?.effect;
+          },
           onRetry: (info) =>
             onEvent({
               type: "call:retry",

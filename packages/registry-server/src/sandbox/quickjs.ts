@@ -46,13 +46,14 @@
  */
 
 import asyncifyVariant from "@jitl/quickjs-wasmfile-debug-asyncify";
-import { deriveGlobalAlias } from "@utdk/protocol";
+import { deriveGlobalAlias, type CallOptions, type ToolError, type ToolErrorResponse } from "@utdk/protocol";
 import {
   newQuickJSAsyncWASMModuleFromVariant,
   type QuickJSAsyncContext,
   type QuickJSAsyncRuntime,
   type QuickJSHandle,
 } from "quickjs-emscripten-core";
+import { toToolError } from "../dispatch/errors.js";
 import { ServiceError } from "../kernel/index.js";
 
 const newQuickJSAsyncWASMModule = () =>
@@ -67,10 +68,19 @@ export interface SandboxRunOptions {
   namespaces: string[];
   /**
    * Host dispatch for guest namespace calls. Receives raw positional args;
-   * `profile` is present when the call came through a `client(name)` pinned
-   * proxy (see the prelude below).
+   * `profile` and `call.options` are present when the call came through a
+   * `client(…)` pinned proxy (see the prelude below). `call.signal` aborts
+   * when the run ends or passes its deadline.
    */
-  dispatch: (namespace: string, path: string, args: unknown[], profile?: string) => Promise<unknown>;
+  dispatch: (
+    namespace: string,
+    path: string,
+    args: unknown[],
+    profile?: string,
+    call?: SandboxCallContext,
+  ) => Promise<unknown>;
+  /** Aborting it stops the run. */
+  signal?: AbortSignal;
   /** Captured console output. Parts arrive pre-stringified. */
   log: (level: "log" | "info" | "warn" | "error" | "debug", parts: unknown[]) => void;
   /** Wall-clock + interpreter budget for the whole run. */
@@ -79,6 +89,11 @@ export interface SandboxRunOptions {
   agent?: unknown;
   /** Per-run heap ceiling override (MiB); default from configureSandbox/env. */
   memoryLimitMb?: number;
+}
+
+export interface SandboxCallContext {
+  options?: CallOptions;
+  signal: AbortSignal;
 }
 
 /** Server-level sandbox configuration (RegistryServerOptions.sandbox). */
@@ -205,8 +220,7 @@ const PRELUDE = String.raw`
   // Callable namespace nodes on globalThis.tools. Depth-0 invocation configures
   // (returns a pinned node); depth >= 1 dispatches through __dispatch.
   // .client(name | { name, options }) is the same configure surface (no await).
-  // Call-site options are folded into the first args object under __options
-  // so the host can peel them off without a 5th __dispatch parameter.
+  // Call-site options cross as their own JSON argument, apart from args.
   const mkns = (ns, path, profile, callOpts) => {
     const handler = function () {
       const args = Array.prototype.slice.call(arguments);
@@ -227,22 +241,17 @@ const PRELUDE = String.raw`
       }
       let envelope;
       try {
-        let dispatchArgs = args;
-        if (callOpts && Object.keys(callOpts).length > 0) {
-          const first =
-            args[0] && typeof args[0] === "object" && !Array.isArray(args[0])
-              ? Object.assign({}, args[0])
-              : {};
-          first.__options = callOpts;
-          dispatchArgs = [first].concat(args.slice(1));
-        }
-        envelope = JSON.parse(dispatch(ns, path, JSON.stringify(dispatchArgs), profile));
+        const pinnedOpts = callOpts && Object.keys(callOpts).length > 0 ? JSON.stringify(callOpts) : undefined;
+        envelope = JSON.parse(dispatch(ns, path, JSON.stringify(args), profile, pinnedOpts));
       } catch (err) {
         return Promise.reject(err instanceof Error ? err : new Error(String(err)));
       }
-      return envelope.ok
-        ? Promise.resolve(envelope.data === undefined ? null : envelope.data)
-        : Promise.reject(new Error(envelope.error || "tool call failed"));
+      if (envelope.error) {
+        const failure = new Error(envelope.error.message || "tool call failed");
+        Object.assign(failure, envelope.error);
+        return Promise.reject(failure);
+      }
+      return Promise.resolve(envelope.data === undefined ? null : envelope.data);
     };
     return new Proxy(handler, {
       get(_t, prop) {
@@ -332,7 +341,9 @@ const PRELUDE = String.raw`
         lastErr = err;
         if (attempt >= attempts) break;
         const exponential = baseDelayMs * Math.pow(2, attempt - 1);
-        const jittered = exponential * (0.5 + Math.random() * 0.5);
+        const jittered = err && typeof err.retryAfterMs === "number"
+          ? err.retryAfterMs
+          : exponential * (0.5 + Math.random() * 0.5);
         await globalThis.sleep(Math.min(jittered, maxDelayMs));
       }
     }
@@ -450,17 +461,27 @@ export async function runScriptInSandbox(options: SandboxRunOptions): Promise<un
   let runtime: QuickJSAsyncRuntime | undefined;
   let context: QuickJSAsyncContext | undefined;
   const deadline = { value: Number.MAX_SAFE_INTEGER };
+  const calls = new AbortController();
+  const cancelled = () => options.signal?.aborted === true;
   const timeoutError = () =>
-    new ServiceError(`Workflow timed out after ${options.timeoutMs}ms`, 504);
+    cancelled()
+      ? new ServiceError("Script run was cancelled", 499)
+      : new ServiceError(`Workflow timed out after ${options.timeoutMs}ms`, 504);
+  const onCancel = () => {
+    deadline.value = 0;
+    calls.abort();
+  };
+  options.signal?.addEventListener("abort", onCancel, { once: true });
+  const errorEnvelope = (error: ToolError): string => JSON.stringify({ error } satisfies ToolErrorResponse);
   try {
     const module = await newQuickJSAsyncWASMModule();
     runtime = module.newRuntime();
     runtime.setMemoryLimit(memoryLimitBytes(options.memoryLimitMb));
-    runtime.setInterruptHandler(() => Date.now() > deadline.value);
+    runtime.setInterruptHandler(() => cancelled() || Date.now() > deadline.value);
     context = runtime.newContext();
     const ctx = context;
 
-    const dispatchFn = ctx.newAsyncifiedFunction("__dispatch", async (nsH, pathH, argsH, profileH) => {
+    const dispatchFn = ctx.newAsyncifiedFunction("__dispatch", async (nsH, pathH, argsH, profileH, optionsH) => {
       // Never throw into the guest from here — an envelope keeps the
       // asyncify resume path simple and error semantics in guest-land.
       const namespace = ctx.getString(nsH);
@@ -472,27 +493,35 @@ export async function runScriptInSandbox(options: SandboxRunOptions): Promise<un
       let envelope: string;
       try {
         const args = JSON.parse(ctx.getString(argsH)) as unknown[];
+        const call: SandboxCallContext = { signal: calls.signal };
+        if (optionsH && ctx.typeof(optionsH) === "string") {
+          call.options = JSON.parse(ctx.getString(optionsH)) as CallOptions;
+        }
         // Race against the wall deadline: while this call is in flight the
         // VM is suspended and cannot be interrupted, so the host must
         // resume it by the deadline no matter how slow the tool is.
         const remaining = deadline.value - Date.now();
         if (remaining <= 0) throw timeoutError();
         let timer: NodeJS.Timeout | undefined;
-        const data = await Promise.race([
-          options.dispatch(namespace, path, args, profile),
-          new Promise<never>((_, reject) => {
-            timer = setTimeout(() => {
-              timedOut = true;
-              reject(timeoutError());
-            }, remaining);
-          }),
-        ]).finally(() => clearTimeout(timer));
-        envelope = JSON.stringify({ ok: true, data }) ?? '{"ok":true}';
-      } catch (err) {
-        envelope = JSON.stringify({
-          ok: false,
-          error: err instanceof Error ? err.message : String(err),
+        let stop: (() => void) | undefined;
+        const stopped = new Promise<never>((_, reject) => {
+          stop = () => reject(timeoutError());
+          calls.signal.addEventListener("abort", stop, { once: true });
+          timer = setTimeout(() => {
+            timedOut = true;
+            calls.abort();
+          }, remaining);
         });
+        const data = await Promise.race([
+          stopped,
+          options.dispatch(namespace, path, args, profile, call),
+        ]).finally(() => {
+          clearTimeout(timer);
+          if (stop) calls.signal.removeEventListener("abort", stop);
+        });
+        envelope = JSON.stringify({ data: data ?? null });
+      } catch (err) {
+        envelope = errorEnvelope(toToolError(err));
       }
       return ctx.newString(envelope);
     });
@@ -541,7 +570,8 @@ export async function runScriptInSandbox(options: SandboxRunOptions): Promise<un
     preludeHandle.dispose();
 
     const wallDeadline = Date.now() + options.timeoutMs;
-    deadline.value = wallDeadline;
+    deadline.value = cancelled() ? 0 : wallDeadline;
+    if (cancelled()) throw timeoutError();
 
     // `dump` is only suspension-safe for shallow values, so keep it behind a
     // guard: guest errors surfacing through eval/job results are shallow
@@ -555,7 +585,7 @@ export async function runScriptInSandbox(options: SandboxRunOptions): Promise<un
     };
     const failFromGuestError = (dumped: unknown): never => {
       const message = formatGuestError(dumped);
-      if (timedOut || isInterruptError(message)) throw timeoutError();
+      if (cancelled() || timedOut || isInterruptError(message)) throw timeoutError();
       throw new ServiceError(message, 422);
     };
 
@@ -586,7 +616,7 @@ return await globalThis.__workflowMain(globalThis.input);
       () => (settled = true),
     );
     while (!settled) {
-      if (Date.now() > wallDeadline) throw timeoutError();
+      if (cancelled() || Date.now() > wallDeadline) throw timeoutError();
       if (runtime.hasPendingJob()) {
         const errorHandle = await executePendingJobsAsync(runtime, ctx);
         if (errorHandle) {
@@ -613,16 +643,18 @@ return await globalThis.__workflowMain(globalThis.input);
     const envelope = JSON.parse(envelopeJson) as { ok: boolean; data?: unknown; error?: string };
     if (!envelope.ok) {
       const message = envelope.error || "Script failed";
-      if (timedOut || isInterruptError(message)) throw timeoutError();
+      if (cancelled() || timedOut || isInterruptError(message)) throw timeoutError();
       throw new Error(message);
     }
-    if (timedOut) {
+    if (timedOut || cancelled()) {
       // The deadline passed while a tool call was in flight but the guest
       // swallowed the error and finished anyway — still a timeout.
       throw timeoutError();
     }
     return envelope.data ?? null;
   } finally {
+    calls.abort();
+    options.signal?.removeEventListener("abort", onCancel);
     // Best-effort teardown: disposal after an asyncify suspension can trip
     // the 0.32 ref-count assertion, so swallow failures and let the GC
     // reclaim the dropped instance.

@@ -1,4 +1,4 @@
-import type { ToolArgs, ToolDescriptor } from "@utdk/protocol";
+import type { ToolArgs, ToolDescriptor, ToolError } from "@utdk/protocol";
 import { descriptorName, groupTools, searchTools } from "./search.js";
 
 /** A text content block, structurally compatible with the MCP SDK. */
@@ -155,7 +155,9 @@ export interface ExecuteInput {
 }
 
 /** Transport-agnostic result of executing a tool. */
-export type ExecuteResult = { ok: true; data: unknown } | { ok: false; error: string };
+export type ExecuteResult =
+  | { ok: true; data: unknown }
+  | { ok: false; error: string; detail?: ToolError };
 
 /** Performs the actual tool execution. */
 export type Execute = (input: ExecuteInput) => Promise<ExecuteResult>;
@@ -181,6 +183,9 @@ export async function handleCallTool(
       isError: true,
       content: [
         { type: "text" as const, text: `Error calling ${descriptorName(tool)}: ${result.error}` },
+        ...(result.detail
+          ? [{ type: "text" as const, text: JSON.stringify({ error: result.detail }) }]
+          : []),
       ],
     };
   }

@@ -6,33 +6,39 @@ WebAssembly (`quickjs-emscripten-core` with the
 builds are miscompiled and corrupt the guest GC heap after ~2 suspensions).
 Every run gets a fresh module + runtime + context; instances are never reused.
 
-## The frozen `__dispatch` contract
+## The `__dispatch` contract
 
-The guest–host boundary is **frozen** (tech-plan D6). Everything crossing it
-is a JSON string; no handle to a host value ever enters the guest.
+Everything crossing the guest–host boundary is a string; no handle to a host
+value ever enters the guest.
 
 ### Guest → host
 
 ```
-__dispatch(namespace: string, path: string, argsJson: string, profile?: string): string
+__dispatch(namespace: string, path: string, argsJson: string, profile?: string, optionsJson?: string): string
 ```
 
 - `namespace` — the tool namespace (`github`, `sql`, `keyvalue`, …).
-- `path` — dot-separated operation path; `"default"` for a root call.
+- `path` — dot-separated operation path.
 - `argsJson` — `JSON.stringify` of the positional argument array.
 - `profile` — the Profile pin from `client(name)`; omitted/undefined for the
   default profile. Never the string `"undefined"`.
+- `optionsJson` — `JSON.stringify` of the call-site options pinned by
+  `client({ name, options })`; omitted when none are pinned.
 
 Returns a **JSON envelope string** (asyncified — appears synchronous to the
 guest):
 
 ```
-{ "ok": true, "data": <result> } | { "ok": false, "error": "<message>" }
+{ "data": <result> } | { "error": ToolError }
 ```
 
 Host errors NEVER throw across the boundary — they always arrive as
-`{ok: false}` envelopes, which the SDK prelude converts into rejected
-promises the script can catch.
+`{ error }` envelopes, which the SDK prelude converts into rejected promises
+the script can catch. The rejection carries the `ToolError` fields.
+
+Hosts see the same values on `SandboxRunOptions.dispatch(namespace, path,
+args, profile, call)`, where `call.options` is the parsed options and
+`call.signal` aborts when the run ends.
 
 ```
 __log(level: string, partsJson: string): void
@@ -58,8 +64,7 @@ array of pre-stringified parts.
 `__sleep(msString)` — an asyncified host timer used by the cooperative
 retry/backoff helper (exposed to scripts as `sleep(ms)`). Clamped host-side to
 the run's remaining wall budget; string in, `undefined` out. This is an
-*addition* alongside the frozen trio above — the `__dispatch`/`__log`/`__boot`
-shapes are unchanged.
+addition alongside `__dispatch`/`__log`/`__boot`.
 
 ## The in-sandbox SDK prelude
 
@@ -92,6 +97,6 @@ invoked with the trigger payload. Bare-statement scripts with a top-level
 - Per-guest memory ceiling (default 32 MiB) and concurrency gate (default 2).
 - Every in-flight host dispatch is raced against the wall deadline; on
   timeout the guest resumes with an error envelope and the interrupt handler
-  finishes the kill (504 `ServiceError`).
+  finishes the kill (504 `ServiceError`). The call signal aborts first.
 - Script failures surface as 422 `ServiceError`s; timeouts as 504 — both the
   package's own `ServiceError` export (kernel contract).

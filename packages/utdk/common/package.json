@@ -1,6 +1,6 @@
 {
   "name": "@utdk/common",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "type": "module",
   "description": "Cross-cutting utilities for @utdk provider packages",
@@ -37,20 +37,10 @@
       "import": "./dist/rateLimit.js",
       "default": "./dist/rateLimit.js"
     },
-    "./retry": {
-      "types": "./dist/retry.d.ts",
-      "import": "./dist/retry.js",
-      "default": "./dist/retry.js"
-    },
     "./telemetry": {
       "types": "./dist/telemetry.d.ts",
       "import": "./dist/telemetry.js",
       "default": "./dist/telemetry.js"
-    },
-    "./pagination": {
-      "types": "./dist/pagination.d.ts",
-      "import": "./dist/pagination.js",
-      "default": "./dist/pagination.js"
     },
     "./streaming": {
       "types": "./dist/streaming.d.ts",

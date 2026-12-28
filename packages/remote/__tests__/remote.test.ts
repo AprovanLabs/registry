@@ -8,7 +8,7 @@ import { scanToolsAccess } from "../src/tools-scan.js";
 import { withPolicy } from "../src/policy.js";
 import { createNamespaceProxy, createRuntimeGlobals, createToolsGlobal } from "../src/proxy.js";
 import { AliasResolutionError, DynamicToolsAccessError } from "../src/types.js";
-import { createGatewayTransport, instrument } from "../src/transport.js";
+import { createRegistryTransport, instrument } from "../src/transport.js";
 import {
   TransportError,
   type RuntimeEvent,
@@ -364,7 +364,7 @@ describe("withPolicy", () => {
       call: () => {
         attempts += 1;
         return attempts < 3
-          ? Promise.reject(new TransportError("boom", 500))
+          ? Promise.reject(new TransportError("boom", 503))
           : Promise.resolve("recovered");
       },
     };
@@ -372,7 +372,7 @@ describe("withPolicy", () => {
     const wrapped = withPolicy(
       transport,
       { retry: { attempts: 3, baseDelayMs: 10, maxDelayMs: 50 } },
-      { onRetry },
+      { onRetry, effectOf: () => "observation" },
     );
 
     const pending = wrapped.call("github", "repos.list", {});
@@ -392,7 +392,11 @@ describe("withPolicy", () => {
         return Promise.reject(new TransportError("forbidden", 403));
       },
     };
-    const wrapped = withPolicy(transport, { retry: { attempts: 3, baseDelayMs: 1 } });
+    const wrapped = withPolicy(
+      transport,
+      { retry: { attempts: 3, baseDelayMs: 1 } },
+      { effectOf: () => "observation" },
+    );
 
     await expect(wrapped.call("github", "repos.list", {})).rejects.toThrow("forbidden");
     expect(attempts).toBe(1);
@@ -409,7 +413,7 @@ describe("withPolicy", () => {
     const wrapped = withPolicy(transport, {
       retry: { attempts: 1 },
       providers: { slack: { retry: { attempts: 2, baseDelayMs: 1 } } },
-    });
+    }, { effectOf: () => "observation" });
 
     await expect(wrapped.call("slack", "postMessage", {})).rejects.toThrow("flaky");
     expect(attempts).toBe(2);
@@ -444,14 +448,14 @@ describe("instrument", () => {
   });
 });
 
-describe("createGatewayTransport", () => {
+describe("createRegistryTransport", () => {
   function gateway(response: unknown, status = 200) {
     const requests: Array<{ url: string; body: unknown }> = [];
     const fetchImpl = (async (url: string, init: RequestInit) => {
       requests.push({ url, body: JSON.parse(String(init.body)) });
       return new Response(JSON.stringify(response), { status });
     }) as unknown as typeof fetch;
-    return { requests, transport: createGatewayTransport({ baseUrl: "http://gw/", fetchImpl }) };
+    return { requests, transport: createRegistryTransport({ baseUrl: "http://gw/", fetchImpl }) };
   }
 
   it("sends the protocol call body and unwraps the result", async () => {
@@ -480,7 +484,7 @@ describe("createGatewayTransport", () => {
   it("classifies failures with protocol error codes", async () => {
     const { transport } = gateway({ error: "nope" }, 404);
     await expect(transport.call("github", "repos.get", {})).rejects.toMatchObject({
-      detail: { code: "not_found", message: "nope", status: 404 },
+      error: { code: "not_found", message: "nope", status: 404 },
     });
   });
 });

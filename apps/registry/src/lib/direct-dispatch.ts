@@ -18,6 +18,7 @@
  * spans and real latency for direct calls too.
  */
 
+import { toolError } from "@utdk/protocol";
 import { TransportError, type Transport, type TransportCallOptions } from "@utdk/remote";
 import {
   routeKey,
@@ -148,12 +149,15 @@ export function createDirectTransport(routes: CredentialFreeRoutes): Transport {
         const resetHint = reset
           ? ` Quota resets at ${new Date(Number(reset) * 1000).toLocaleTimeString()}.`
           : "";
-        throw new TransportError(
-          `${provider}.${operation} was rate-limited (${response.status}). ${
-            route.rateLimitHint ??
-            "This provider limits anonymous requests per IP address."
-          }${resetHint}`,
-          response.status,
+        throw TransportError.fromToolError(
+          toolError(
+            "rate_limited",
+            `${provider}.${operation} was rate-limited (${response.status}). ${
+              route.rateLimitHint ??
+              "This provider limits anonymous requests per IP address."
+            }${resetHint}`,
+            { status: response.status },
+          ),
         );
       }
 

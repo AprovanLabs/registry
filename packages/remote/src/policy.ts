@@ -7,6 +7,8 @@
  * run, a patchwork widget, or a server-side script host.
  */
 
+import { isRetryableError, type ToolEffect } from "@utdk/protocol";
+import { cancelledError } from "./transport.js";
 import {
   RuntimeTimeoutError,
   TransportError,
@@ -82,12 +84,9 @@ class TokenBucket {
 // Retry classification
 // ---------------------------------------------------------------------------
 
-/** Retry on transient transport failures: 408/425/429/5xx and network errors. */
 function isRetryable(error: unknown): boolean {
-  if (error instanceof RuntimeTimeoutError) return true;
-  if (error instanceof TransportError) {
-    if (error.status === undefined) return true; // network-level failure
-    return error.status === 408 || error.status === 425 || error.status === 429 || error.status >= 500;
+  if (error instanceof RuntimeTimeoutError || error instanceof TransportError) {
+    return isRetryableError(error.error);
   }
   return false;
 }
@@ -101,13 +100,38 @@ function backoffDelayMs(attempt: number, retry: Required<RetryPolicy>, error: un
   return Math.min(jittered, retry.maxDelayMs);
 }
 
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(cancelledError(signal.reason));
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(cancelledError(signal?.reason));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
 
 // ---------------------------------------------------------------------------
 // Policy wrapper
 // ---------------------------------------------------------------------------
 
 export interface PolicyHooks {
+  /**
+   * Looks up an operation's effect when the call names none. Only
+   * `observation` calls are retried; an unknown effect counts as an action.
+   */
+  effectOf?: (
+    provider: string,
+    operation: string,
+    options?: TransportCallOptions,
+  ) => ToolEffect | undefined | Promise<ToolEffect | undefined>;
   onRetry?: (info: {
     callId: string | undefined;
     provider: string;
@@ -139,26 +163,43 @@ export function withPolicy(
     return bucket;
   }
 
+  async function isObservation(provider: string, operation: string, options?: TransportCallOptions) {
+    if (options?.effect) return options.effect === "observation";
+    try {
+      return (await hooks?.effectOf?.(provider, operation, options)) === "observation";
+    } catch {
+      return false;
+    }
+  }
+
   return {
     async call(provider, operation, args, options?: TransportCallOptions) {
       const policy = resolvePolicy(manifestPolicy, provider, options?.policy);
+      const attempts = Math.max(1, policy.retry.attempts);
+      const signal = options?.signal;
 
       let lastError: unknown;
-      for (let attempt = 1; attempt <= Math.max(1, policy.retry.attempts); attempt++) {
+      for (let attempt = 1; attempt <= attempts; attempt++) {
+        if (signal?.aborted) throw cancelledError(signal.reason);
         if (policy.rateLimit) {
           const waitMs = bucketFor(provider, policy.rateLimit).take();
-          if (waitMs > 0) await sleep(waitMs);
+          if (waitMs > 0) await sleep(waitMs, signal);
         }
 
+        const controller = new AbortController();
         try {
           return await withTimeout(
-            transport.call(provider, operation, args, options),
+            Promise.resolve().then(() =>
+              transport.call(provider, operation, args, { ...options, signal: controller.signal }),
+            ),
+            controller,
             policy.timeoutMs,
+            signal,
           );
         } catch (error) {
           lastError = error;
-          const isLastAttempt = attempt >= Math.max(1, policy.retry.attempts);
-          if (isLastAttempt || !isRetryable(error)) throw error;
+          if (attempt >= attempts || !isRetryable(error)) throw error;
+          if (!(await isObservation(provider, operation, options))) throw error;
 
           const delayMs = backoffDelayMs(attempt, policy.retry, error);
           hooks?.onRetry?.({
@@ -169,7 +210,7 @@ export function withPolicy(
             delayMs,
             reason: error instanceof Error ? error.message : String(error),
           });
-          await sleep(delayMs);
+          await sleep(delayMs, signal);
         }
       }
 
@@ -178,16 +219,35 @@ export function withPolicy(
   };
 }
 
-function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+/** Races a call against its timeout and the caller's signal, aborting `controller` when either fires. */
+function withTimeout<T>(
+  promise: Promise<T>,
+  controller: AbortController,
+  timeoutMs: number,
+  signal?: AbortSignal,
+): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new RuntimeTimeoutError(timeoutMs)), timeoutMs);
+    const settle = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
+    };
+    const stop = (error: Error) => {
+      settle();
+      reject(error);
+      controller.abort(error);
+    };
+    const onAbort = () => stop(cancelledError(signal?.reason));
+    const timer = setTimeout(() => stop(new RuntimeTimeoutError(timeoutMs)), timeoutMs);
+    signal?.addEventListener("abort", onAbort, { once: true });
     promise.then(
       (value) => {
         clearTimeout(timer);
+        // A stream handed back stays cancellable through the caller's signal.
+        if (!(typeof ReadableStream !== "undefined" && value instanceof ReadableStream)) settle();
         resolve(value);
       },
       (error: unknown) => {
-        clearTimeout(timer);
+        settle();
         reject(error instanceof Error ? error : new Error(String(error)));
       },
     );

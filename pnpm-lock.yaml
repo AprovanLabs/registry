@@ -105,8 +105,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/protocol
       '@utdk/remote':
-        specifier: ^0.1.1
-        version: 0.1.1
+        specifier: workspace:*
+        version: link:../../packages/remote
       '@utdk/sandbox':
         specifier: workspace:*
         version: link:../../packages/contracts/sandbox
@@ -295,7 +295,7 @@ importers:
   packages/contracts/stt:
     dependencies:
       '@utdk/common':
-        specifier: workspace:^0.2.0
+        specifier: workspace:*
         version: link:../../utdk/common
       '@utdk/protocol':
         specifier: workspace:*
@@ -430,6 +430,9 @@ importers:
       '@types/node':
         specifier: ^25.5.0
         version: 25.6.2
+      '@utdk/remote':
+        specifier: workspace:*
+        version: link:../remote
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -507,6 +510,9 @@ importers:
       '@utdk/common':
         specifier: workspace:*
         version: link:../utdk/common
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../protocol
     devDependencies:
       '@aprovan/vitest-config':
         specifier: ^0.1.0
@@ -4297,10 +4303,6 @@ packages:
 
   '@utdk/mcp-core@0.1.0':
     resolution: {integrity: sha512-mv41aZxedt2cNlvVSyJ3fE/Oo8RysqLmhFKsJaYP3V75PIh0bdGF0okY1AvqbCNUsBU0wvT+ch43SQ1ais10Og==}
-    engines: {node: '>=20.0.0'}
-
-  '@utdk/remote@0.1.1':
-    resolution: {integrity: sha512-KGTIFoGENtVQL+PVu7s3AqEb0U4Ad1/cX9rrszsONcouGIYidmi+VadjfjSTPTW+ZiNcIY+QPJyZBpP6SCyTBA==}
     engines: {node: '>=20.0.0'}
 
   '@utdk/sandbox@0.2.0':
@@ -12746,8 +12748,6 @@ snapshots:
     transitivePeerDependencies:
       - '@opentelemetry/api'
       - debug
-
-  '@utdk/remote@0.1.1': {}
 
   '@utdk/sandbox@0.2.0': {}
 

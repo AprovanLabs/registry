@@ -17,15 +17,33 @@
  *   }
  */
 
-import type { ToolDescriptor } from "@utdk/protocol";
+import { errorCodeForStatus, toolError, type ToolDescriptor, type ToolError, type ToolErrorCode } from "@utdk/protocol";
+
+export interface ServiceErrorDetails {
+  code?: ToolErrorCode;
+  requestId?: string;
+  upstream?: ToolError["upstream"];
+  retryAfterMs?: number;
+}
 
 /** A status-carrying service failure — the one error type dispatch speaks. */
 export class ServiceError extends Error {
+  /** The same failure in the protocol's shape. */
+  readonly error: ToolError;
+
   constructor(
     message: string,
     readonly status: number = 400,
+    details: ServiceErrorDetails = {},
   ) {
     super(message);
+    const { code, ...extra } = details;
+    this.error = toolError(code ?? errorCodeForStatus(status), message, { status, ...extra });
+  }
+
+  static fromToolError(error: ToolError): ServiceError {
+    const { message, status, ...details } = error;
+    return new ServiceError(message, status, details);
   }
 }
 
@@ -43,6 +61,8 @@ export interface ServiceContext {
   traceId?: string;
   /** The run this context descends from (the parent edge in the trace). */
   parentRunId?: string;
+  /** Aborted when the caller cancels the call. */
+  signal?: AbortSignal;
 }
 
 /** A native service operation. The registry key supplies its `namespace`. */

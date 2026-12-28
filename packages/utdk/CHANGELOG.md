@@ -1,5 +1,13 @@
 # @utdk/clients
 
+## 0.4.0
+
+- Request failures throw `ToolCallError`. `error.error` is the protocol
+  `ToolError` for upstream statuses, missing path parameters, and unknown
+  operations. Messages are unchanged.
+- `ProviderClient.call` reports `Link` header paging through
+  `context.onPagination`.
+
 ## 0.3.0
 
 - Hand-written adapter modules export `tools` as `ToolDescriptor[]`.

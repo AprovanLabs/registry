@@ -9,11 +9,14 @@ import { GatewayClient } from "@aprovan/registry-main";
 import {
   clearStoredSession,
   createGatewayClient,
+  DEFAULT_AUTH_HEADER,
   loadStoredSession,
   saveStoredSession,
   type GatewayClient as UiGatewayClient,
   type SessionStoreKeys,
 } from "@aprovan/ui/gateway";
+import { isToolErrorResponse, TENANT_HEADER } from "@utdk/protocol";
+import { createRegistryClient, type RegistryClient } from "@utdk/remote";
 import { resolveSessionMode } from "@/lib/session";
 import { gatewayBaseUrl } from "@/lib/site";
 
@@ -61,13 +64,13 @@ function modeClientOptions(workspaceId?: string) {
     baseUrl: gatewayBaseUrl(),
     getToken: async () => resolveToken(),
     getWorkspaceId: () => resolveWorkspaceId(workspaceId),
-    scopeHeader: "X-Registry-Tenant" as const,
+    scopeHeader: TENANT_HEADER,
   };
 }
 
 /** Gateway client for catalog playground / try-it surfaces. */
 export function createPlaygroundGatewayClient(): GatewayClient {
-  return new GatewayClient(modeClientOptions());
+  return new ProtocolGatewayClient(modeClientOptions());
 }
 
 /** UI gateway client for session/workspace endpoints (hosted CloudFront headers). */
@@ -82,5 +85,52 @@ export function createSessionGatewayClient(): UiGatewayClient {
 export function createWidgetGatewayClient(
   workspaceId?: string,
 ): GatewayClient {
-  return new GatewayClient(modeClientOptions(workspaceId));
+  return new ProtocolGatewayClient(modeClientOptions(workspaceId));
+}
+
+// The hosted gateway's workspace header shares its prefix with the auth header.
+const HOSTED_SCOPE_HEADER = DEFAULT_AUTH_HEADER.replace(/Authorization$/u, "Workspace");
+
+/** Reference UTDK client for the playground, configured for the session mode. */
+export function createPlaygroundRegistryClient(): RegistryClient {
+  const { baseUrl, getToken, getWorkspaceId, ...headers } = modeClientOptions() as GatewayClientOptions;
+  return createRegistryClient({
+    baseUrl,
+    token: getToken,
+    tenant: getWorkspaceId,
+    policy: { retry: { attempts: 1 } },
+    ...(headers.authHeader ? { authHeader: headers.authHeader } : {}),
+    tenantHeader: headers.scopeHeader ?? HOSTED_SCOPE_HEADER,
+  });
+}
+
+type GatewayClientOptions = ConstructorParameters<typeof GatewayClient>[0];
+
+/** A GatewayClient that reports structured protocol errors. */
+export class ProtocolGatewayClient extends GatewayClient {
+  private readonly settings: GatewayClientOptions;
+
+  constructor(options: GatewayClientOptions) {
+    super(options);
+    this.settings = options;
+  }
+
+  override async request<T>(path: string, authenticated = true, init: RequestInit = {}): Promise<T> {
+    const headers = new Headers(init.headers);
+    headers.set("Content-Type", "application/json");
+    if (authenticated) {
+      const token = await this.settings.getToken?.();
+      if (token) headers.set(this.settings.authHeader ?? "Authorization", `Bearer ${token}`);
+      const scope = this.settings.getWorkspaceId?.();
+      if (scope) headers.set(this.settings.scopeHeader ?? HOSTED_SCOPE_HEADER, scope);
+    }
+    const response = await fetch(`${this.settings.baseUrl.replace(/\/$/, "")}${path}`, { ...init, headers });
+    const body: unknown = await response.json().catch(() => undefined);
+    if (!response.ok) {
+      const legacy = (body as { error?: unknown } | undefined)?.error;
+      const detail = isToolErrorResponse(body) ? body.error.message : typeof legacy === "string" ? legacy : "";
+      throw new Error(`Gateway request failed (${response.status})${detail ? `: ${detail}` : ""}`);
+    }
+    return body as T;
+  }
 }

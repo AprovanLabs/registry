@@ -11,10 +11,9 @@
  * would be a second implementation of the same predicate — the gate is
  * dispatch, exactly as everywhere else.
  *
- * Resource-pattern checks (iw9-c) ride the same path: the sandbox forwards
- * a string `resource` arg into `DispatchOptions` and the Dispatcher runs
- * `assertResourceAccess` when a `resourceGrants` store is wired — one
- * extended predicate, not a second gate.
+ * Resource-pattern checks (iw9-c) ride the same path: the Dispatcher runs
+ * `assertResourceAccess` against the call's args — one extended predicate,
+ * not a second gate.
  *
  * Refuses to register when `authMode === "none"` (PRD D5): unauthenticated
  * arbitrary TypeScript with ambient tenant credentials is the vulnerability
@@ -23,25 +22,17 @@
  */
 
 import { finalizeCallContext } from "../dispatch/call-context.js";
+import { sandboxDispatcher } from "../sandbox/dispatch.js";
 import { runScriptInSandbox } from "../sandbox/quickjs.js";
 import type { Dispatcher } from "../dispatch/index.js";
 import type { ResolveDeps } from "../profiles/resolve.js";
 import type { CallContext, McpExtensions, McpExtensionTool } from "../config/types.js";
-import type { ResourceGrantStore } from "../storage/types.js";
 
 export const SANDBOX_TOOL_NAME = "run_script";
 
 export interface SandboxToolDeps {
   dispatcher: Dispatcher;
   resolveDeps: ResolveDeps;
-  /**
-   * Optional resource-grant store. When provided, it is passed through to
-   * the shared dispatch predicate via `DispatchOptions` forwarding of
-   * `resource` — the store itself must also be on `DispatcherDeps` for
-   * enforcement (single chokepoint). Kept here so hosts compose the MCP
-   * extension with the same store reference they give the Dispatcher.
-   */
-  resourceGrants?: ResourceGrantStore;
   /** Wall-clock budget applied when the caller omits `timeoutMs` (default 30_000). */
   defaultTimeoutMs?: number;
 }
@@ -134,33 +125,7 @@ async function handleRunScript(
       namespaces,
       timeoutMs,
       log: () => undefined,
-      dispatch: async (namespace, path, dispatchArgs, profile) => {
-        // Positional args follow the SDK call convention: a single object
-        // argument is the operation's named args (same fold as the
-        // embedding runScript API — see server.ts).
-        const argObject =
-          dispatchArgs.length === 1 && typeof dispatchArgs[0] === "object" && dispatchArgs[0] !== null
-            ? (dispatchArgs[0] as Record<string, unknown>)
-            : dispatchArgs.length === 0
-              ? {}
-              : { args: dispatchArgs };
-        // Forward resource into DispatchOptions so the shared
-        // assertResourceAccess predicate (iw9-c) sees it — not a second gate.
-        const resource =
-          typeof argObject["resource"] === "string" ? (argObject["resource"] as string) : undefined;
-        const dispatched = await deps.dispatcher.dispatch(
-          scopedCtx,
-          namespace,
-          path,
-          argObject,
-          {
-            ...(profile !== undefined ? { profile } : {}),
-            ...(resource !== undefined ? { resource } : {}),
-          },
-        );
-        if (dispatched.kind === "stream") return new Response(dispatched.stream).text();
-        return dispatched.data;
-      },
+      dispatch: sandboxDispatcher(deps.dispatcher, scopedCtx),
     });
     return { content: [{ type: "text", text: JSON.stringify(result ?? null) }] };
   } catch (err) {

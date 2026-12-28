@@ -31,7 +31,7 @@
     "@utdk/events": "workspace:*",
     "@utdk/keyvalue": "workspace:*",
     "@utdk/llm": "workspace:*",
-    "@utdk/remote": "^0.1.1",
+    "@utdk/remote": "workspace:*",
     "@utdk/sandbox": "workspace:*",
     "@utdk/sql": "workspace:*",
     "@utdk/telemetry": "workspace:*",

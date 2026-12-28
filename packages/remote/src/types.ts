@@ -10,7 +10,18 @@
  * {@link RuntimePolicy} and instrumented with {@link RuntimeEvent}s.
  */
 
-import { errorCodeForStatus, statusForErrorCode, type CallOptions, type ToolArgs, type ToolError } from "@utdk/protocol";
+import {
+  errorCodeForStatus,
+  statusForErrorCode,
+  toolError,
+  type CallCredential,
+  type CallOptions,
+  type ToolArgs,
+  type ToolEffect,
+  type ToolError,
+  type ToolErrorCode,
+  type ToolResultMeta,
+} from "@utdk/protocol";
 
 // ---------------------------------------------------------------------------
 // Dependencies
@@ -108,6 +119,14 @@ export interface TransportCallOptions {
    * Merged over profile options host-side; must not carry transport keys.
    */
   callSiteOptions?: CallOptions;
+  /** Tenant for this call, overriding the transport's default. */
+  tenant?: string;
+  /** One-off provider credential for this call. */
+  credential?: CallCredential;
+  /** Known effect of the operation; only observations are retried. */
+  effect?: ToolEffect;
+  /** Receives the result envelope's `meta`. */
+  onMeta?: (meta: ToolResultMeta) => void;
 }
 
 /** Moves one namespaced call to wherever it actually executes. */
@@ -179,9 +198,12 @@ export type RuntimeEventListener = (event: RuntimeEvent) => void;
 
 /** Thrown by the policy layer when a call exceeds its timeout. */
 export class RuntimeTimeoutError extends Error {
+  readonly error: ToolError;
+
   constructor(timeoutMs: number) {
     super(`Call timed out after ${timeoutMs}ms`);
     this.name = "RuntimeTimeoutError";
+    this.error = toolError("timeout", this.message);
   }
 }
 
@@ -205,26 +227,33 @@ export class DynamicToolsAccessError extends Error {
   }
 }
 
-/** Error from a transport, carrying an HTTP-ish status when known. */
+/** Error from a transport, carrying the protocol's error fields. */
 export class TransportError extends Error {
   /** The failure in the protocol's error shape. */
-  readonly detail: ToolError;
+  readonly error: ToolError;
+  readonly code: ToolErrorCode;
+  readonly status: number;
+  /** Server-suggested retry delay in ms, when present. */
+  readonly retryAfterMs?: number;
 
   constructor(
     message: string,
     /** HTTP status when the transport is HTTP-backed; undefined otherwise. */
-    public readonly status?: number,
-    /** Server-suggested retry delay (Retry-After) in ms, when present. */
-    public readonly retryAfterMs?: number,
+    status?: number,
+    retryAfterMs?: number,
+    detail?: ToolError,
   ) {
     super(message);
     this.name = "TransportError";
     const code = status === undefined ? "unavailable" : errorCodeForStatus(status);
-    this.detail = {
-      code,
-      message,
-      status: status ?? statusForErrorCode(code),
-      ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
-    };
+    const base: ToolError = detail ?? { code, message, status: status ?? statusForErrorCode(code) };
+    this.error = retryAfterMs !== undefined ? { ...base, retryAfterMs } : base;
+    this.code = this.error.code;
+    this.status = this.error.status;
+    if (this.error.retryAfterMs !== undefined) this.retryAfterMs = this.error.retryAfterMs;
+  }
+
+  static fromToolError(error: ToolError): TransportError {
+    return new TransportError(error.message, error.status, undefined, error);
   }
 }

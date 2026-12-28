@@ -47,6 +47,7 @@ export { wirePlatformOAuthAtStartup } from "./config/platform-oauth.js";
 // Service kernel (the contract product services import from the package)
 export {
   ServiceError,
+  type ServiceErrorDetails,
   NativeServiceRegistry,
   type ServiceContext,
   type CoreService,
@@ -172,6 +173,7 @@ export {
   isCatalogueProvider,
   resetCatalogueGuard,
   toClientFactoryName,
+  classifyExecutionError,
   type ExecuteOptions,
   type ExecuteResult,
   type ProviderModule,
@@ -188,10 +190,12 @@ export {
   finalizeCallContext,
   assertResourceAccess,
   resourceGrantSubjects,
+  resourceFromArgs,
   type NarrowingDeps,
   type ResourceAccessDeps,
 } from "./dispatch/call-context.js";
 export { matchesResourcePattern } from "./dispatch/resource-pattern.js";
+export { toToolError, toServiceError } from "./dispatch/errors.js";
 export {
   RateLimiter,
   RateLimitExceededError,
@@ -210,6 +214,7 @@ export { asStreamBody, sseFromAsyncIterable, SSE_HEADERS, type StreamBody } from
 
 // HTTP
 export { buildRouter, type HttpDeps, type AuthConfigResponse } from "./http/router.js";
+export { registryCors, type CorsOptions } from "./http/cors.js";
 export { DiscoveryService, type DiscoveryDeps } from "./http/discovery.js";
 
 // Sandbox
@@ -218,6 +223,7 @@ export {
   transformWorkflowModule,
   configureSandbox,
   type SandboxRunOptions,
+  type SandboxCallContext,
   type SandboxConfig,
 } from "./sandbox/quickjs.js";
 

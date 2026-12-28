@@ -18,6 +18,7 @@ import {
   clearSession,
   LOCAL_AUTH_SENTINEL,
   loadSession,
+  ProtocolGatewayClient,
   saveSession,
 } from "@/lib/gateway-session";
 import { gatewayBaseUrl, withBasePath } from "@/lib/site";
@@ -38,7 +39,7 @@ function createStandaloneClient(
   token: string | undefined,
   tenantId: string | undefined,
 ): GatewayClient {
-  return new GatewayClient({
+  return new ProtocolGatewayClient({
     baseUrl: gatewayBaseUrl(),
     getToken: async () =>
       token && token !== LOCAL_AUTH_SENTINEL ? token : undefined,

@@ -4,6 +4,7 @@
  * Namespace proxies, gateway transport, execution policy, pagination, and
  * specifier parsing. No DOM, no sandbox host, no `@aprovan/*` dependencies.
  *
+ * Entry point: `createRegistryClient`.
  * Composition: `manifest → createRuntimeGlobals(deps, instrument(withPolicy(transport)))`.
  */
 
@@ -45,9 +46,16 @@ export {
 export { resolvePolicy, withPolicy, type PolicyHooks } from "./policy.js";
 
 export {
-  createGatewayTransport,
+  createRegistryClient,
+  type RegistryClient,
+  type RegistryClientOptions,
+  type RemotePaginateOptions,
+} from "./client.js";
+
+export {
+  createRegistryTransport,
   instrument,
-  type GatewayTransportOptions,
+  type RegistryTransportOptions,
 } from "./transport.js";
 
 export { allPages, paginate, type PaginateOptions } from "./paginate.js";
