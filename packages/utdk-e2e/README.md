@@ -89,17 +89,16 @@ which covers `/aprovan/test/utdk-creds/*`.
 
 ### Gateway flows
 
-Flows 3 and 4 need `UTDK_E2E_GATEWAY_URL`. Locally:
+Flows 3 and 4 need `UTDK_E2E_GATEWAY_URL`. Locally, run the gateway from a
+clone of the product repo:
 
 ```bash
-docker compose up -d
-cd apps/workspace && DYNAMO_ENDPOINT=http://localhost:8000 npx tsx bin/create-tables.ts
 WORKSPACE_MODE=local WORKSPACE_PORT=4100 pnpm --filter @aprovan/workspace dev
 ```
 
 Then `UTDK_E2E_GATEWAY_URL=http://localhost:4100/api/gateway`.
 
-`DYNAMO_ENDPOINT` is required on `create-tables.ts` — see finding 9. Use
+Use
 `WORKSPACE_MODE=local`; `aws` mode always reads `/aprovan/<env>/env` from SSM and
 fails without AWS credentials.
 
@@ -170,7 +169,7 @@ already internally inconsistent. Needs a respec or removal.
 ## 3. The gateway cannot pass a `baseUrl` per call
 
 `POST /tools/:provider/:operation` accepts `args` and `credential`. There is no
-way to supply a base URL: `routes/tools.ts` only sets one from an *interface
+way to supply a base URL: The gateway only sets one from an *interface
 binding* or an LLM alias. Any provider whose spec server URL is relative or
 tenant-specific is therefore unreachable through the gateway unless an interface
 binding exists for it:
@@ -203,8 +202,8 @@ credential field for these four.
 
 `datadog` needs `DD-API-KEY` **and** `DD-APPLICATION-KEY`; `plaid` needs
 `PLAID-CLIENT-ID` **and** `PLAID-SECRET`. Both the credential store
-(`ApiKeyPayload` is a single `headerName`/`value`) and `buildAuthHeaders` in
-`isolate.ts` emit exactly one header. Both providers are in the matrix and will
+(`ApiKeyPayload` is a single `headerName`/`value`) and the gateway's auth
+header injection emit exactly one header. Both providers are in the matrix and will
 fail with 403 until the payload type grows a multi-header form.
 
 ## 6. `zendesk` declares the wrong auth scheme
@@ -228,25 +227,3 @@ relative case explicitly.
 Every operation in the generated surface needs a user, session, or organization
 fixture — there is no `whoami`-style endpoint. Left `unprobed` pending a
 hand-picked probe plus fixture.
-
-## 9. `bin/create-tables.ts` silently provisioned real AWS — now guarded
-
-Run without `DYNAMO_ENDPOINT`, the script pointed at real AWS with whatever
-ambient credentials the shell had and created the **full unprefixed table set**
-(`Users`, `Sessions`, `Workspaces`, `Memberships`, `FsFiles`) in the developer's
-account. Unprefixed names mean the mistake is invisible until something reads
-the wrong data.
-
-Fixed in this change: the script now refuses to run without `DYNAMO_ENDPOINT`
-unless `CREATE_TABLES_ALLOW_AWS=1` is set explicitly, and the banner prints the
-resolved region instead of the uninformative `AWS default`.
-
-## 10. A stale `mock-gateway.mjs` squats on port 4000
-
-Unrelated to this package, but it cost real debugging time: a
-`node mock-gateway.mjs` process had been listening on **port 4000** for five
-days — the workspace's default port. It answers `/tools` with a plausible
-hard-coded tool list and `POST /tools/...` with `{"data":{}}`, so a gateway
-pointed at port 4000 appears to work while testing nothing. Worth killing, and
-worth having the real workspace refuse to start when its port is occupied
-instead of logging and continuing.

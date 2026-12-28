@@ -1,5 +1,9 @@
 # Registry deployment
 
+> Written before the workspace moved to the product repo in August 2026. The
+> workspace scripts and infrastructure now live there, and its storage has
+> moved from DynamoDB to Aurora DSQL.
+
 _Updated 2026-07-26_
 
 The registry ships two things:

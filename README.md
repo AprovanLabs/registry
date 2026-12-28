@@ -1,25 +1,150 @@
 # Aprovan Registry
 
-Generate, manage, and serve high-quality 3rd party integrations.
+Registry turns third-party APIs into typed TypeScript SDKs (UTDK providers) and runs calls to those APIs on a user's behalf while keeping
+credentials on the server.
+
+It generates provider clients from OpenAPI specs, defines shared contracts for
+swappable capabilities such as SQL and LLMs, executes tool calls with
+credentials, grants, rate limits, and auditing, and publishes the catalog as a
+website. The product repo consumes these packages from npm.
 
 ## Modules
 
-_While the registry prefers TypeScript as the first-party supported language, all design decisions are open for implementation in other languages._
+| Path | Role |
+| --- | --- |
+| [`apps/registry`](apps/registry) | Catalog website with provider docs, a try-it console, and a script playground |
+| [`packages/registry-server`](packages/registry-server) | Multi-tenant execution server, embeddable or standalone |
+| [`packages/utdk`](packages/utdk) | Provider clients, one subpath per provider (`@utdk/clients/github`) |
+| [`packages/utdk/common`](packages/utdk/common) | Shared auth, retry, pagination, streaming, telemetry, and compat utilities |
+| [`packages/contracts`](packages/contracts) | Vendor-neutral contracts for capabilities with several implementations |
+| [`packages/remote`](packages/remote) | Dependency-free client for calling tools through a gateway |
+| [`packages/mcp-core`](packages/mcp-core) | Tool catalog and meta-tools behind the server's MCP endpoint |
+| [`packages/bundler`](packages/bundler) | Generates provider clients and docs from API specs |
+| [`packages/utdk-e2e`](packages/utdk-e2e) | Provider integrity checks and live API probes |
 
-- [packages/utdk](packages/utdk): Serve and manage permissions/credentials for user-level access to 3rd party applications.
-    - Supports exposing 3rd party applications as MCP toolkits
-    - Optionally search available tools via management endpoints and tools
-    - A built-in, Isolate runtime allows running sandboxed tools as TypeScript modules
-- [packages/runtime](packages/runtime): The shared sandbox runtime (`@aprovan/runtime`) — the formal boundary between the registry (execution plane: SDKs, gateway, credentials, telemetry) and patchwork (UI plane: generative widgets).
-    - Declared dependencies become namespace proxies (`github.repos.list(...)`) whose calls route through the gateway, where credentials are injected server-side
-    - Execution policy (retries, backoff, rate limits, timeouts) configured globally, per provider, or per call
-    - A `RuntimeEvent` stream (call spans, retries, logs) feeds live execution views; a browser iframe sandbox speaks the same postMessage protocol as patchwork widgets
-- [packages/bundler](packages/bundler): Combine scraped 3rd party OpenAPI specs and associated documentation to auto-generate versioned 3rd party MCP clients. We rely on UTCP for it's method of service external APIs as a single source and a UTCP code mode-inspired method using Isolates for the actual execution.
-    - [providers.json](./docs/data/providers.json) provides a set of potential UTCP-documented APIs.
-- [apps/registry](apps/registry): Registry web app for searching versioned 3rd party APIs and registering integration credentials.
-    - View and consume 3rd party API docs as regular MCP tool endpoints _or_ as an SDK for the sandboxed Isolate runtime
-- [apps/tailor](apps/tailor): Generate single-file scripts in a web app which reference the UTDK-generated SDK tooling.
-    - Integrates neatly with the UTDK SDK docs by relying on a UTDK MCP endpoint to search documentation as TypeScript files
+The published packages are `@utdk/clients`, `@utdk/common`, the `@utdk/<contract>`
+packages, `@utdk/remote`, `@utdk/mcp-core`, and registry-server.
+
+## Getting started
+
+Requires Node.js 22.12 or later and pnpm 9.
+
+```sh
+corepack enable
+pnpm install
+pnpm build
+```
+
+Start the registry server on `http://localhost:4000`. By default it stores data
+in SQLite under your home directory and runs without authentication:
+
+```sh
+pnpm -C packages/registry-server start
+```
+
+Start the catalog website on `http://localhost:4321`:
+
+```sh
+pnpm -C apps/registry dev
+```
+
+## Using the registry
+
+Store a credential and call an operation through the server:
+
+```sh
+curl -X POST http://localhost:4000/credentials \
+  -H 'content-type: application/json' \
+  -d '{"provider":"github","label":"GitHub","payload":{"type":"bearer_token","token":"<token>"}}'
+
+curl -X POST http://localhost:4000/tools/github/repos.get \
+  -H 'content-type: application/json' \
+  -d '{"args":{"owner":"octocat","repo":"hello-world"}}'
+```
+
+The server also exposes `/tools/namespaces`, `/tools/search`, `/profiles`,
+`/api-keys`, `/audit`, and a streamable-HTTP MCP endpoint at `/mcp`. The MCP
+catalog loads the providers listed in `UTDK_PROVIDERS` (comma-separated).
+
+The same calls are available from TypeScript through `@utdk/remote`:
+
+```ts
+import { createGatewayTransport } from "@utdk/remote";
+
+const transport = createGatewayTransport({ baseUrl: "http://localhost:4000" });
+const repo = await transport.call("github", "repos.get", {
+  owner: "octocat",
+  repo: "hello-world",
+});
+```
+
+To call a provider directly with your own credentials, use its generated client:
+
+```ts
+import { createGithubClient } from "@utdk/clients/github";
+
+const github = await createGithubClient({
+  headers: { authorization: "Bearer <token>" },
+});
+const repo = await github.repos.get({ owner: "octocat", repo: "hello-world" });
+```
+
+## Generating a provider
+
+Candidate APIs are listed in [`data/registry.json`](data/registry.json). See the
+[bundler README](packages/bundler/README.md) for the docs pipeline.
+
+```sh
+pnpm -C packages/bundler generate github
+```
+
+## Running in production
+
+Build the standalone server image. Pushes to `main` also publish it through
+[`.github/workflows/registry-image.yml`](.github/workflows/registry-image.yml).
+
+```sh
+docker build -f docker/registry.Dockerfile -t registry:dev .
+docker run -p 4000:4000 -v registry-data:/data registry:dev
+```
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `REGISTRY_PORT` | `4000` | Listening port |
+| `REGISTRY_AUTH` | `none` | `none`, `api-key`, or `oidc` (with `OIDC_ISSUER` and `OIDC_AUDIENCE`) |
+| `REGISTRY_STORAGE_DRIVER` | `sqlite` | `sqlite`, `libsql`, or `dsql`; `REGISTRY_STORAGE_URL` sets the connection URL |
+| `REGISTRY_DATA_DIR` | see `packages/registry-server/src/config/env.ts` | SQLite data directory (`/data` in the image) |
+| `REGISTRY_OTLP_ENDPOINT` | off | OTLP endpoint for traces |
+| `UTDK_PROVIDERS` | empty | Providers exposed over MCP |
+
+## Development
+
+```sh
+pnpm test        # all package tests
+pnpm typecheck   # type-check every package
+```
+
+`pnpm --filter @utdk/clients build:types` also emits declarations for every
+provider client. CI runs the build, typecheck, tests, and a check of the
+published package contents on each pull request. Pushing a new package version
+to `main` publishes it to npm.
+
+## Documentation
+
+- [Interfaces and profiles](docs/interfaces.md)
+- [Tool response envelope](docs/adr/0001-tool-response-envelope.md)
+- [Test credentials](docs/test-credentials.md)
+- [Platform OAuth runbook](packages/registry-server/docs/platform-oauth-runbook.md)
+
+Design notes for the workspace platform that consumes these packages:
+
+- [Platform overview](docs/platform.md)
+- [VCS and chat sessions](docs/vcs-and-sessions.md)
+- [Sandboxes](docs/sandboxes.md)
+- [Telemetry and agents](docs/telemetry-and-agents.md)
+- [The agent interface](docs/agent-interface.md)
+- [Local mode](docs/local-mode.md)
+- [Deployment](docs/deployment.md)
 
 ## License
 

@@ -2,10 +2,9 @@
  * Snapshot of the chat-provider registry for catalog build-time compat
  * composition (llm contract's `compatSource: "chat-provider-registry"`).
  *
- * The live registry lives in the product server (`server/workspace/src/llm.ts`
- * in aprovan). This file is a build-time snapshot so the catalog site does not
- * import from `apps/workspace` — that tree is deleted in stream 10 after
- * cutover soak. Update when chat providers change upstream.
+ * The live registry lives in the product server (`server/workspace/src/llm.ts`).
+ * This file is a build-time snapshot for the catalog site.
+ * Update it when chat providers change upstream.
  */
 
 export interface LlmChatProvider {

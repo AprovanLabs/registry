@@ -18,9 +18,8 @@ export interface TextContent {
 /**
  * Result of a tools/call handler. Structurally compatible with the MCP SDK's
  * `CallToolResult` so values returned from these handlers can be passed
- * straight back to the SDK without an adapter: the stdio server returns them
- * directly from its `tools/call` request handler, and the hosted gateway
- * (Phase 2) serializes the same shape over HTTP. mcp-core deliberately does
+ * straight back to the SDK without an adapter: the registry server returns
+ * them directly from its `tools/call` request handler. mcp-core deliberately does
  * not depend on `@modelcontextprotocol/sdk`; the handlers return fresh object
  * literals whose inferred types are assignable to the SDK's `ServerResult`
  * union, and this interface is the documented shape of those literals.
@@ -253,18 +252,14 @@ export interface ExecuteInput {
  * - `ok: false` carries an `error` message; mcp-core surfaces it as an
  *   `isError` {@link CallToolResult}.
  *
- * The stdio server wraps its `fetch`-based executor (which throws on HTTP
- * errors) into this discriminated union; the hosted gateway (Phase 2) maps its
- * `IsolateResult` onto the same shape. Keeping errors as values (instead of
- * throwing) lets both transports share a single handler.
+ * The registry server maps dispatch results onto this shape. Errors travel as
+ * values so the handler can render them as `isError` results.
  */
 export type ExecuteResult = { ok: true; data: unknown } | { ok: false; error: string };
 
 /**
  * Callback that performs the actual tool execution. Injected into
- * {@link handleCallTool} so the handler stays transport-agnostic: the stdio
- * server passes a `fetch`-based implementation, the gateway passes its own
- * executor.
+ * {@link handleCallTool} so the handler stays transport-agnostic.
  */
 export type Execute = (input: ExecuteInput) => Promise<ExecuteResult>;
 
@@ -273,7 +268,7 @@ export type Execute = (input: ExecuteInput) => Promise<ExecuteResult>;
  *
  * `tool` is the *resolved* tool (the caller looks it up in its tool map, which
  * for the gateway is the per-caller filtered catalog); `undefined` produces an
- * "Unknown tool" result, matching the prior stdio behavior. The injected
+ * "Unknown tool" result. The injected
  * `execute` callback is invoked with `{ tool, args }` (the arguments extracted
  * from `args["arguments"]`) and its {@link ExecuteResult} is wrapped in a
  * {@link CallToolResult}.

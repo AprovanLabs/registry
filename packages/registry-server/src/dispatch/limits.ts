@@ -23,9 +23,8 @@
  * `REGISTRY_PLATFORM_POOL_RPS` onto them for standalone deployments. Raising
  * these later is fine; lowering them needs a new decision (see decisions.md).
  *
- * Profile `limits` override tenant defaults. The token bucket is the seed
- * implementation ported from packages/runtime/src/policy.ts, adapted to
- * reject (429) instead of sleep — the in-sandbox policy layer stays
+ * Profile `limits` override tenant defaults. The token bucket is adapted from
+ * @utdk/remote's policy layer to reject (429) instead of sleep — the in-sandbox policy layer stays
  * cooperative-only.
  */
 

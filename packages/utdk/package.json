@@ -7,11 +7,11 @@
     "dist"
   ],
   "scripts": {
-    "build": "node ./build.mjs && node ./emit-client-types.mjs && node ./copy-assets.mjs",
+    "build": "node ./build.mjs && node ./copy-assets.mjs",
     "check-types": "NODE_OPTIONS=--max-old-space-size=4096 tsc -p tsconfig.json --noEmit",
     "typecheck": "NODE_OPTIONS=--max-old-space-size=4096 tsc -p tsconfig.json --noEmit",
     "clean": "rm -rf dist",
-    "build:types": "node ./build.mjs && NODE_OPTIONS=--max-old-space-size=4096 node ./emit-client-types.mjs --all && node ./copy-assets.mjs",
+    "build:types": "node ./build.mjs && NODE_OPTIONS=--max-old-space-size=4096 node ./emit-client-types.mjs && node ./copy-assets.mjs",
     "test": "vitest run"
   },
   "dependencies": {

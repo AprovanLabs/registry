@@ -2,7 +2,7 @@ name: Publish Registry Image
 
 # Builds ghcr.io/aprovanlabs/registry (the standalone registry server,
 # tech-plan D11), runs the standalone smoke test against the freshly built
-# image, and publishes a multi-arch manifest. Mirrors workspace-image.yml.
+# image, and publishes a multi-arch manifest.
 
 on:
   push:
