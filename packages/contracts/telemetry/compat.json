@@ -13,18 +13,13 @@
       "label": "Aprovan",
       "module": "aprovan",
       "moduleSpecifier": "@aprovan/native",
-      "credentialless": true
+      "credentialless": true,
+      "host": true
     },
     {
       "provider": "datadog",
       "label": "Datadog (OTLP intake)",
       "module": "datadog/telemetry"
-    },
-    {
-      "provider": "sentry",
-      "label": "Sentry",
-      "module": "sentry/telemetry",
-      "unavailable": "Sentry's OTLP ingestion is trace-focused and DSN-keyed; a logs/metrics mapping does not exist yet."
     }
   ]
 }

@@ -17,7 +17,6 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ToolRuntimeMetadataMap } from "../../utdk/client.js";
 import { defaultCatalog } from "../src/catalog/default.js";
-import { findLlmAlias } from "../src/catalog/types.js";
 import { getRegistryProviders, toClientFactoryName } from "../src/executor/index.js";
 import { buildMcpServer } from "../src/mcp/server.js";
 import { createRegistryServer } from "../src/server.js";
@@ -95,7 +94,6 @@ describe("catalog discovery", () => {
     });
 
     const registry = await boot();
-    const catalog = defaultCatalog();
     const sourceRoot = fileURLToPath(new URL("../../utdk/", import.meta.url));
     const providers = getRegistryProviders();
     expect(providers.length).toBeGreaterThan(40);
@@ -103,8 +101,6 @@ describe("catalog discovery", () => {
     const generated: Array<{ provider: string; tools: ToolDescriptor[] }> = [];
     const handwritten: Array<{ provider: string; tools: ToolDescriptor[] }> = [];
     for (const provider of providers) {
-      const alias = findLlmAlias(catalog, provider);
-      if (alias && alias.module !== provider) continue;
       const mod = (await registry.executor.getModule(provider)) as {
         default?: ProviderDefinition;
         tools?: ToolDescriptor[];
@@ -180,12 +176,12 @@ describe("catalog discovery", () => {
     expect(failures.slice(0, 10)).toEqual([]);
   }, 300_000);
 
-  it("describes compatibility LLM aliases with the chat descriptors they can run", async () => {
+  it("lists an LLM alias's own operations beside the chat operation", async () => {
     const registry = await boot();
     await connect(registry, "anthropic");
     const res = await registry.router.request(`${TOOLS_PATH}?namespace=anthropic`);
     const { tools } = (await res.json()) as ToolListResponse;
-    expect(tools.map(key)).toEqual(["anthropic.createChatCompletion", "anthropic.listModels"]);
+    expect(tools.map(key)).toEqual(["anthropic.createMessage", "anthropic.countTokens", "anthropic.listModels", "anthropic.getModel", "anthropic.createChatCompletion"]);
   });
 });
 

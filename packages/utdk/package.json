@@ -1,6 +1,6 @@
 {
   "name": "@utdk/clients",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "description": "Generated UTDK provider clients",
   "files": [
@@ -17,7 +17,6 @@
   "dependencies": {
     "@utdk/protocol": "workspace:*",
     "@utdk/events": "workspace:*",
-    "@utdk/llm": "workspace:*",
     "@utdk/keyvalue": "workspace:*",
     "@utdk/common": "workspace:*",
     "@utdk/sandbox": "workspace:*",

@@ -65,12 +65,14 @@ export interface SqsConnectionArgs {
   queue_url?: string;
   topic_arn?: string;
   region?: string;
+  endpoint?: string;
 }
 
 type ResolvedConfig = {
   queueUrl: string;
   topicArn?: string;
   region: string;
+  endpoint?: string;
 };
 
 interface StoredEvent {
@@ -143,12 +145,14 @@ function resolveConfig(
     regionFromQueueUrl(queueUrl) ??
     "us-east-1";
   const topicArn = optionString(record, "topic_arn") ?? binding?.topic_arn;
-  return { queueUrl, topicArn, region };
+  const endpoint = binding?.endpoint;
+  return { queueUrl, topicArn, region, ...(endpoint ? { endpoint } : {}) };
 }
 
-function clientConfig(credentials: AwsCredentials, region: string) {
+function clientConfig(credentials: AwsCredentials, { region, endpoint }: ResolvedConfig) {
   return {
     region,
+    ...(endpoint ? { endpoint } : {}),
     credentials: {
       accessKeyId: credentials.accessKeyId,
       secretAccessKey: credentials.secretAccessKey,
@@ -162,7 +166,7 @@ function sqsClientFor(
   config: ResolvedConfig,
   override?: SQSClient,
 ): SQSClient {
-  return override ?? new SQSClient(clientConfig(credentials, config.region));
+  return override ?? new SQSClient(clientConfig(credentials, config));
 }
 
 function snsClientFor(
@@ -170,7 +174,7 @@ function snsClientFor(
   config: ResolvedConfig,
   override?: SNSClient,
 ): SNSClient {
-  return override ?? new SNSClient(clientConfig(credentials, config.region));
+  return override ?? new SNSClient(clientConfig(credentials, config));
 }
 
 /** Lexicographically ordered, time-sortable event id. */

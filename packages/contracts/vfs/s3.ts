@@ -348,7 +348,7 @@ export function createS3Vfs(
         const key = object.Key ?? "";
         if (!key || key.endsWith("/")) continue;
         const relative = rootPrefix && key.startsWith(rootPrefix) ? key.slice(rootPrefix.length) : key;
-        const path = immediateChild(vfsPrefix, relative);
+        const path = recursive ? relative : immediateChild(vfsPrefix, relative);
         if (!path || entries.has(path)) continue;
         entries.set(path, {
           path,

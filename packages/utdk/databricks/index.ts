@@ -11,6 +11,8 @@
 
 import {
   secretFromHeaders,
+  sqlAdapter,
+  sqlBinding,
   sqlToolDescriptors,
   type SqlClientOptions,
   type SqlQueryArgs,
@@ -20,6 +22,10 @@ import { databricksQuery } from "@utdk/sql/databricks";
 import { createLazyClient } from "../client.js";
 
 export type { SqlQueryArgs, SqlQueryResult } from "@utdk/sql";
+
+const CONNECTION_OPTIONS = ["host", "warehouse_id"];
+
+export const adapter = sqlAdapter(CONNECTION_OPTIONS);
 
 export interface DatabricksClient {
   /**
@@ -32,9 +38,10 @@ export interface DatabricksClient {
 export async function createDatabricksClient(
   options: SqlClientOptions = {},
 ): Promise<DatabricksClient> {
+  const binding = sqlBinding(options, CONNECTION_OPTIONS);
   return {
     query: async (args) =>
-      databricksQuery(secretFromHeaders(options.headers, "databricks", "access token"), args, {
+      databricksQuery(secretFromHeaders(options.headers, "databricks", "access token"), { ...binding, ...args }, {
         baseUrl: options.baseUrl,
         fetchImpl: options.fetchImpl,
       }),
@@ -49,5 +56,5 @@ export default defaultClient;
 export const tools = sqlToolDescriptors("databricks", {
   placeholder: ":name",
   params: "named",
-  connectionOptions: ["host", "warehouse_id"],
+  connectionOptions: CONNECTION_OPTIONS,
 });

@@ -107,18 +107,10 @@ export interface RegistryServerOptions {
   /** MCP extension hook — host-attached tools/prompts/resources (product plane). */
   mcp?: { extensions?: McpExtensions };
   /**
-   * Host hook for compat entries whose module is "native" (the implementation
-   * IS the host process — e.g. the agent contract's native runner), keyed by
-   * interface id. Without a hook such entries refuse with 501.
+   * Implementations of the catalog's `host` compat entries. An entry with
+   * none is skipped by fallback resolution and refused as unavailable.
    */
-  compatDispatch?: Record<
-    string,
-    (
-      ctx: import("../kernel/index.js").ServiceContext,
-      operation: string,
-      args: Record<string, unknown>,
-    ) => Promise<unknown>
-  >;
+  hostImplementations?: readonly import("../catalog/host.js").HostImplementation[];
   /**
    * Host-registered runners for `availabilityProbe` catalog entries
    * (macos-native-providers D3). Without a runner, probed entries refuse bind.

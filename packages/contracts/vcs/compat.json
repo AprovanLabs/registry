@@ -13,14 +13,13 @@
       "label": "Aprovan",
       "module": "aprovan",
       "moduleSpecifier": "@aprovan/native",
-      "credentialless": true
+      "credentialless": true,
+      "host": true
     },
-    { "provider": "github", "label": "GitHub", "module": "github/vcs" },
     {
-      "provider": "bitbucket",
-      "label": "Bitbucket",
-      "module": "bitbucket/vcs",
-      "unavailable": "The Bitbucket adapter module is not built yet. The contract is @utdk/vcs; the mapping to Bitbucket's REST API does not exist."
+      "provider": "github",
+      "label": "GitHub",
+      "module": "github/vcs"
     }
   ]
 }

@@ -20,7 +20,12 @@
  * honors this contract; nothing gateway-side changes.
  */
 
-import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
+import {
+  contractDescriptors,
+  schema as s,
+  type AdapterDeclaration,
+  type ToolDescriptor,
+} from "@utdk/protocol";
 
 /** Rows returned to a caller are capped; `truncated` reports the cut. */
 export const MAX_ROWS = 10_000;
@@ -155,6 +160,8 @@ export async function pollWait(deadline: number, timeoutMs: number, what: string
   await new Promise((resolve) => setTimeout(resolve, 500));
 }
 
+
+
 /**
  * Tool descriptors for a SQL provider — the static `tools` export the
  * gateway's `GET /tools` lists. One entry: `query`.
@@ -189,8 +196,25 @@ export function sqlToolDescriptors(
         paramsDescription +
         ".",
       inputSchema: { type: "object", properties, required: ["sql"] },
+      outputSchema: s.object({ 
+        columns: s.array(s.object({ name: s.string, type: s.string }, ["name", "type"])),
+        rows: s.array(s.array(s.any)),
+        rowCount: s.number,
+        truncated: s.boolean,
+      }, ["columns","rows","rowCount","truncated"]),
       // Fail closed: SQL may mutate; callers cannot promise SELECT-only.
       effect: "action",
     },
   ]);
+}
+
+/** Connection options a binding supplies to a SQL adapter. */
+export function sqlAdapter(connectionOptions: readonly string[]): AdapterDeclaration {
+  return { bindingOptions: connectionOptions };
+}
+
+/** The declared connection options present on factory options. */
+export function sqlBinding(options: object, connectionOptions: readonly string[]): Record<string, unknown> {
+  const record = options as Record<string, unknown>;
+  return Object.fromEntries(connectionOptions.filter((key) => record[key] !== undefined).map((key) => [key, record[key]]));
 }

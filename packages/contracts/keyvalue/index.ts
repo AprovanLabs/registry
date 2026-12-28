@@ -22,7 +22,13 @@
  *     than silently keeping the value forever.
  */
 
-import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
+import {
+  contractDescriptors,
+  jsonSecretFromFields,
+  schema as s,
+  type AdapterDeclaration,
+  type ToolDescriptor,
+} from "@utdk/protocol";
 
 /** Serialized value cap: 256 KiB of JSON. */
 export const MAX_VALUE_BYTES = 262_144;
@@ -192,6 +198,8 @@ export function ttlUnsupported(provider: string): KeyValueError {
   return new KeyValueError(`ttl not supported by ${provider}`, 501);
 }
 
+const keyvalueRecord = { key: s.string, value: s.any, updatedAt: s.string, expiresAt: s.string };
+
 /**
  * Tool descriptors for a key-value provider — the static `tools`
  * export that the gateway's `GET /tools` lists. Four entries.
@@ -206,6 +214,7 @@ export function keyvalueToolDescriptors(
       description:
         "Read one key. Returns { key, value, found, updatedAt?, expiresAt? }; a missing key is found:false, not an error.",
       inputSchema: { type: "object", properties: { key }, required: ["key"] },
+      outputSchema: s.object({ ...keyvalueRecord, found: s.boolean }, ["key","found"]),
       effect: "observation",
     },
     {
@@ -222,12 +231,14 @@ export function keyvalueToolDescriptors(
         },
         required: ["key", "value"],
       },
+      outputSchema: s.object({ key: s.string, updatedAt: s.string, expiresAt: s.string }, ["key","updatedAt"]),
       effect: "action",
     },
     {
       operation: "delete",
       description: "Delete one key. Idempotent: returns { key, deleted } with deleted:false for an absent key.",
       inputSchema: { type: "object", properties: { key }, required: ["key"] },
+      outputSchema: s.object({ key: s.string, deleted: s.boolean }, ["key","deleted"]),
       effect: "action",
     },
     {
@@ -243,7 +254,14 @@ export function keyvalueToolDescriptors(
           limit: { type: "number", description: `Page size (default ${DEFAULT_LIST_LIMIT})` },
         },
       },
+      outputSchema: s.object({ keys: s.array(s.object({ key: s.string, updatedAt: s.string, expiresAt: s.string }, ["key"])), cursor: s.string }, ["keys"]),
       effect: "observation",
     },
   ]);
 }
+
+/** Binding and credential handling of the `dynamodb-kv` adapter. */
+export const dynamodbAdapter: AdapterDeclaration = {
+  bindingOptions: ["tableName", "region", "prefix", "endpoint"],
+  secretFromFields: jsonSecretFromFields(["accessKeyId", "secretAccessKey"], ["sessionToken"]),
+};

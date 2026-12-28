@@ -1,5 +1,11 @@
 # @utdk/protocol
 
+## 0.4.0
+
+- `@utdk/protocol/conformance` is the shared base for contract conformance suites.
+- `AdapterDeclaration` tells a gateway how to bind and credential a hand-written adapter.
+- `schema` builds contract schemas, and namespace `compat` entries may report `unavailable`.
+
 ## 0.3.0
 
 - `CallCredential` accepts `{ type: "fields", fields }` and optional

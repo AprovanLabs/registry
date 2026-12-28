@@ -21,7 +21,13 @@
  *     mutually exclusive (400 if both).
  */
 
-import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
+import {
+  contractDescriptors,
+  jsonSecretFromFields,
+  schema as s,
+  type AdapterDeclaration,
+  type ToolDescriptor,
+} from "@utdk/protocol";
 
 /** Serialized payload cap: 256 KiB of JSON. */
 export const MAX_PAYLOAD_BYTES = 262_144;
@@ -173,6 +179,8 @@ export function validateListArgs(args: EventsListArgs): void {
   }
 }
 
+
+
 /**
  * Tool descriptors for an events provider — the static `tools` export
  * that the gateway's `GET /tools` lists. Two entries.
@@ -199,6 +207,7 @@ export function eventsToolDescriptors(
         },
         required: ["channel", "type"],
       },
+      outputSchema: s.object({ id: s.string, channel: s.string, timestamp: s.string }, ["id","channel","timestamp"]),
       effect: "action",
     },
     {
@@ -216,7 +225,20 @@ export function eventsToolDescriptors(
         },
         required: ["channel"],
       },
+      outputSchema: s.object({ 
+        channel: s.string,
+        events: s.array(
+          s.object({ id: s.string, channel: s.string, type: s.string, payload: s.any, timestamp: s.string }, ["id", "channel", "type", "timestamp"]),
+        ),
+        cursor: s.string,
+      }, ["channel","events"]),
       effect: "observation",
     },
   ]);
 }
+
+/** Binding and credential handling of the `sqs` adapter. */
+export const sqsAdapter: AdapterDeclaration = {
+  bindingOptions: ["queue_url", "topic_arn", "region", "endpoint"],
+  secretFromFields: jsonSecretFromFields(["accessKeyId", "secretAccessKey"], ["sessionToken"]),
+};

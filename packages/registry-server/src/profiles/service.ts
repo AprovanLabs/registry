@@ -9,7 +9,8 @@
 
 import { ServiceError } from "../kernel/index.js";
 import { UniqueConstraintError } from "../storage/sql-client.js";
-import { findInterface, type InterfaceCatalog } from "../catalog/types.js";
+import { findInterface, type InterfaceCatalog, type InterfaceCompat } from "../catalog/types.js";
+import { compatUnavailability, type HostImplementations } from "../catalog/host.js";
 import {
   assertProbeAvailable,
   type AvailabilityProbeRunner,
@@ -57,7 +58,20 @@ export class ProfileService {
     private readonly credentials: CredentialService,
     private readonly catalog: InterfaceCatalog,
     private readonly runAvailabilityProbe?: AvailabilityProbeRunner,
+    private readonly hostImplementations?: HostImplementations,
   ) {}
+
+  private async assertAvailable(id: string, compat: InterfaceCompat): Promise<void> {
+    const unavailable = await compatUnavailability(
+      {
+        ...(this.hostImplementations ? { hostImplementations: this.hostImplementations } : {}),
+        ...(this.runAvailabilityProbe ? { runAvailabilityProbe: this.runAvailabilityProbe } : {}),
+      },
+      id,
+      compat,
+    );
+    if (unavailable) throw unavailable;
+  }
 
   // -------------------------------------------------------------------------
   // CRUD
@@ -90,19 +104,7 @@ export class ProfileService {
           400,
         );
       }
-      if (compat.unavailable) {
-        throw new ServiceError(
-          `${targetId} resolves to ${compat.provider}: ${compat.unavailable}`,
-          501,
-        );
-      }
-      if (compat.availabilityProbe) {
-        await assertProbeAvailable(
-          compat.availabilityProbe,
-          this.runAvailabilityProbe,
-          `${targetId} / ${compat.provider}`,
-        );
-      }
+      await this.assertAvailable(targetId, compat);
       executingProvider = compat.provider;
     } else {
       if (input.provider && input.provider !== targetId) {
@@ -180,19 +182,7 @@ export class ProfileService {
           400,
         );
       }
-      if (compat.unavailable) {
-        throw new ServiceError(
-          `${existing.targetId} resolves to ${compat.provider}: ${compat.unavailable}`,
-          501,
-        );
-      }
-      if (compat.availabilityProbe) {
-        await assertProbeAvailable(
-          compat.availabilityProbe,
-          this.runAvailabilityProbe,
-          `${existing.targetId} / ${compat.provider}`,
-        );
-      }
+      await this.assertAvailable(existing.targetId, compat);
       executingProvider = compat.provider;
     }
 

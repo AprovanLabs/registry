@@ -1,6 +1,6 @@
 {
   "name": "@utdk/events",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Shared events contract for UTDK event-stream providers: append-only channels with emit/list, at-least-once semantics, and tool-discovery helpers",
   "keywords": [
@@ -23,6 +23,11 @@
       "types": "./dist/sqs.d.ts",
       "import": "./dist/sqs.js",
       "default": "./dist/sqs.js"
+    },
+    "./conformance": {
+      "types": "./dist/conformance.d.ts",
+      "import": "./dist/conformance.js",
+      "default": "./dist/conformance.js"
     }
   },
   "scripts": {

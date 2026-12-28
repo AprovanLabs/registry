@@ -4,7 +4,8 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { createFakeSttDriver, runSttConformance } from "../conformance.js";
+import { registerConformance } from "@utdk/protocol/conformance";
+import { createFakeSttDriver, sttConformance, sttSessionCall } from "../conformance.js";
 import {
   NO_STT_CAPABILITIES,
   REQUIRED_ENCODING,
@@ -102,7 +103,7 @@ describe("assertOpenSupported", () => {
 describe("sttToolDescriptors", () => {
   it("declares open with streaming mode session", () => {
     const entries = sttToolDescriptors("deepgram", { capabilities: FULL });
-    expect(entries).toHaveLength(1);
+    expect(entries.map((entry) => entry.operation)).toEqual(["open", "push", "close"]);
     expect(entries[0]).toMatchObject({
       namespace: "deepgram",
       operation: "open",
@@ -132,4 +133,8 @@ describe("secretFromHeaders", () => {
   });
 });
 
-runSttConformance("fake", () => createFakeSttDriver(MINIMAL));
+registerConformance(
+  { describe, it },
+  "fake",
+  sttConformance(() => ({ call: sttSessionCall(createFakeSttDriver(MINIMAL)) }), { capabilities: MINIMAL }),
+);

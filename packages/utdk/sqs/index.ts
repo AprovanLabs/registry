@@ -12,6 +12,7 @@
  */
 
 import {
+  sqsAdapter,
   eventsToolDescriptors,
   secretFromHeaders,
   type EventsClient,
@@ -33,19 +34,26 @@ export type {
 
 export interface SqsClient extends EventsClient {}
 
-export interface SqsClientOptions extends EventsClientOptions {
+export interface SqsClientOptions extends EventsClientOptions, SqsConnectionArgs {
   /** Binding defaults merged into every call (queue_url, topic_arn, region). */
   binding?: Partial<SqsConnectionArgs>;
 }
 
 export async function createSqsClient(options: SqsClientOptions = {}): Promise<SqsClient> {
   const secret = secretFromHeaders(options.headers, "sqs", "AWS credentials JSON");
-  const binding = options.binding;
+  const endpoint = options.endpoint ?? options.baseUrl;
+  const binding: SqsConnectionArgs = {
+    ...(options.queue_url ? { queue_url: options.queue_url } : {}),
+    ...(options.topic_arn ? { topic_arn: options.topic_arn } : {}),
+    ...(options.region ? { region: options.region } : {}),
+    ...(endpoint ? { endpoint } : {}),
+    ...options.binding,
+  };
   return {
     emit: async (args) =>
-      sqsEmit(secret, { ...binding, ...args } as EventsEmitArgs & SqsConnectionArgs, binding),
+      sqsEmit(secret, { ...args, ...binding } as EventsEmitArgs & SqsConnectionArgs, binding),
     list: async (args) =>
-      sqsList(secret, { ...binding, ...args } as EventsListArgs & SqsConnectionArgs, binding),
+      sqsList(secret, { ...args, ...binding } as EventsListArgs & SqsConnectionArgs, binding),
   };
 }
 
@@ -55,3 +63,4 @@ export default defaultClient;
 
 /** Discovery entries for GET /tools. */
 export const tools = eventsToolDescriptors("sqs");
+export const adapter = sqsAdapter;

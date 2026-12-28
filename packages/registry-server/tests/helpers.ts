@@ -10,7 +10,8 @@ import {
 } from "@opentelemetry/sdk-trace-base";
 import { CredentialService } from "../src/credentials/service.js";
 import { createOAuthTokenCache } from "../src/credentials/oauth.js";
-import { Dispatcher, type CompatDispatch } from "../src/dispatch/index.js";
+import { Dispatcher } from "../src/dispatch/index.js";
+import { HostImplementations, type HostImplementation } from "../src/catalog/host.js";
 import { RateLimiter, platformPoolId, type PlatformQuotaDefaults } from "../src/dispatch/limits.js";
 import { ProviderExecutor } from "../src/executor/index.js";
 import { NativeServiceRegistry, type CoreService } from "../src/kernel/index.js";
@@ -54,6 +55,7 @@ export const TEST_CATALOG: InterfaceCatalog = {
           provider: "native",
           label: "Native runner",
           module: "native",
+          host: true,
           credentialless: true,
         },
         { provider: "openai", label: "OpenAI", module: "openai" },
@@ -97,17 +99,20 @@ export async function makeEnv(
     /** Extra provider ids the catalogue guard should recognize, beyond KNOWN_PROVIDERS. */
     knownProviders?: string[];
     runAvailabilityProbe?: AvailabilityProbeRunner;
+    hostImplementations?: HostImplementation[];
   } = {},
 ): Promise<TestEnv> {
   const storage = await createStorage({ driver: "sqlite", url: "file::memory:" });
   const catalog = options.catalog ?? TEST_CATALOG;
   const credentials = new CredentialService(storage.credentials, storage.provisionCredential);
+  const hostImplementations = new HostImplementations(catalog, options.hostImplementations);
   const profiles = new ProfileService(
     storage.profiles,
     storage.grants,
     credentials,
     catalog,
     options.runAvailabilityProbe,
+    hostImplementations,
   );
   const getProviderVersioning = buildProviderVersioningLookup(
     Object.entries(options.providerVersions ?? {}).map(([name, versioning]) => ({
@@ -121,6 +126,7 @@ export async function makeEnv(
     profiles: storage.profiles,
     profileService: profiles,
     credentials,
+    hostImplementations,
     isKnownProvider: (id) => knownProviders.has(id),
     getProviderVersioning,
     authMode: options.authMode ?? "oidc",
@@ -166,7 +172,7 @@ export async function makeDispatchEnv(
     limits?: { defaultRps?: number; defaultBurst?: number; platform?: PlatformQuotaDefaults };
     /** Pre-configure platform pools (§4) — `configurePool` per provider before any dispatch. */
     platformPools?: Array<{ provider: string; rps: number; burst?: number }>;
-    compatDispatch?: CompatDispatch;
+    hostImplementations?: HostImplementation[];
   } = {},
 ): Promise<DispatchEnv> {
   const env = await makeEnv(options);
@@ -194,7 +200,6 @@ export async function makeDispatchEnv(
     telemetry,
     audit: env.storage.audit,
     oauthCache: createOAuthTokenCache(),
-    ...(options.compatDispatch ? { compatDispatch: options.compatDispatch } : {}),
   });
   return { ...env, dispatcher, executor, natives, limiter, telemetry, exporter };
 }

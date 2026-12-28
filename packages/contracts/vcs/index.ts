@@ -26,7 +26,7 @@
  * REST API (see `utdk/github/vcs`); nothing gateway-side changes.
  */
 
-import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
+import { contractDescriptors, schema as s, type ToolDescriptor } from "@utdk/protocol";
 
 // ---------------------------------------------------------------------------
 // Budgets
@@ -253,6 +253,24 @@ const REPO_REF_PROPERTIES = {
 
 const PR_NUMBER = { type: "number", description: "Pull request number" } as const;
 
+const pullRequestSchema = s.object(
+  {
+    number: s.number,
+    title: s.string,
+    state: s.oneOf("open", "closed", "merged"),
+    body: s.string,
+    author: s.string,
+    sourceBranch: s.string,
+    targetBranch: s.string,
+    draft: s.boolean,
+    url: s.string,
+    createdAt: s.string,
+    updatedAt: s.string,
+    mergedAt: s.string,
+  },
+  ["number", "title", "state", "sourceBranch", "targetBranch", "draft", "url"],
+);
+
 /**
  * Tool descriptors for a VCS provider — the static `tools` export the
  * gateway's `GET /tools` lists.
@@ -276,6 +294,7 @@ export function vcsToolDescriptors(
       description:
         "Read one repository: { owner, name, fullName, defaultBranch, private, url }.",
       inputSchema: repoArgs(),
+      outputSchema: s.object({ owner: s.string, name: s.string, fullName: s.string, description: s.string, defaultBranch: s.string, private: s.boolean, url: s.string }, ["owner","name","fullName","defaultBranch","private","url"]),
       effect: "observation",
     },
     {
@@ -283,6 +302,7 @@ export function vcsToolDescriptors(
       description:
         "Read one pull request: { number, title, state (open|closed|merged), author, sourceBranch, targetBranch, draft, url }.",
       inputSchema: repoArgs({ number: PR_NUMBER }, ["number"]),
+      outputSchema: pullRequestSchema,
       effect: "observation",
     },
     {
@@ -291,6 +311,7 @@ export function vcsToolDescriptors(
       inputSchema: repoArgs({
         state: { type: "string", enum: ["open", "closed", "all"], description: "Filter (default open)" },
       }),
+      outputSchema: s.array(pullRequestSchema),
       effect: "observation",
     },
     {
@@ -298,6 +319,7 @@ export function vcsToolDescriptors(
       description:
         `Read one pull request's unified diff as text (cut at ${MAX_DIFF_BYTES} bytes with an explicit marker).`,
       inputSchema: repoArgs({ number: PR_NUMBER }, ["number"]),
+      outputSchema: s.string,
       effect: "observation",
     },
     {
@@ -314,6 +336,7 @@ export function vcsToolDescriptors(
         },
         ["title", "sourceBranch", "targetBranch"],
       ),
+      outputSchema: pullRequestSchema,
       effect: "action",
     },
     {
@@ -323,6 +346,7 @@ export function vcsToolDescriptors(
         { number: PR_NUMBER, body: { type: "string", description: "Comment body (markdown)" } },
         ["number", "body"],
       ),
+      outputSchema: s.object({ id: s.string, body: s.string, author: s.string, url: s.string, createdAt: s.string }, ["id","body"]),
       effect: "action",
     },
     {
@@ -341,12 +365,14 @@ export function vcsToolDescriptors(
         },
         ["number", "event"],
       ),
+      outputSchema: s.object({ id: s.string, state: s.string, body: s.string, url: s.string }, ["id","state"]),
       effect: "action",
     },
     {
       operation: "branches.get",
       description: "Read one branch: { name, sha, protected }.",
       inputSchema: repoArgs({ branch: { type: "string", description: "Branch name" } }, ["branch"]),
+      outputSchema: s.object({ name: s.string, sha: s.string, protected: s.boolean }, ["name","sha"]),
       effect: "observation",
     },
     {
@@ -360,6 +386,7 @@ export function vcsToolDescriptors(
         },
         ["path"],
       ),
+      outputSchema: s.object({ path: s.string, ref: s.string, content: s.string, encoding: s.oneOf("utf8", "base64"), size: s.number, sha: s.string }, ["path","content","encoding","size"]),
       effect: "observation",
     },
   ]);

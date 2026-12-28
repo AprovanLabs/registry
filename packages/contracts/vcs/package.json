@@ -1,6 +1,6 @@
 {
   "name": "@utdk/vcs",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Shared Git-hosting contract for UTDK VCS providers: one repos/pullRequests/branches/files surface over any hosting vendor, normalized PR and review shapes, and unified-diff reads sized for a code-review workflow",
   "keywords": [
@@ -19,6 +19,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./conformance": {
+      "types": "./dist/conformance.d.ts",
+      "import": "./dist/conformance.js",
+      "default": "./dist/conformance.js"
     }
   },
   "scripts": {
@@ -26,7 +31,7 @@
     "check-types": "tsc -p tsconfig.json --noEmit",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "clean": "rm -rf dist",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run"
   },
   "license": "MIT",
   "dependencies": {
@@ -34,5 +39,8 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "vitest": "2.1.5"
   }
 }

@@ -1,5 +1,51 @@
 # @aprovan/registry-server
 
+## 0.8.0
+
+- `compatDispatch` is replaced by `hostImplementations`, which supplies
+  implementations for `compat.json` entries marked `"host": true`. Register
+  each one with its `interface` and `provider` and either a `call` function or
+  an adapter `module`.
+- Without a default profile, resolution skips host entries this server lacks
+  and entries whose availability probe fails. Remaining failures are
+  `not_connected` or `unavailable`, and `GET /tools/namespaces` marks each
+  unavailable implementation.
+- `llm` runs every chat provider through `@utdk/llm/adapter`. An alias that is
+  also a catalogue provider, such as `anthropic` or `gemini`, lists and
+  dispatches its own operations. `createChatCompletion` still works on it.
+- Streaming sessions are served on dispatch: `stt.open`, `stt.push`, and
+  `stt.close` share a session owned by the caller.
+- Adapters receive their declared binding options from the profile, and
+  multi-field AWS and Datadog credentials work with their adapters.
+- Every built-in contract is a dependency and loads from its own package, so
+  installed copies register all ten.
+- Interfaces are dispatched against every contract's conformance suite in CI.
+
+### Migrating an embedded host
+
+1. Replace `compatDispatch` in `server/workspace/src/registry-embed.ts` with a
+   `hostImplementations` array naming each `interface` and `provider`. Move
+   the native routes of `server/workspace/src/routes/tools.ts` onto the same
+   mechanism. Give `vcs` its own `tools` if it serves the commit store.
+2. Register `bashkit`, `machine`, and the `local` speech provider as
+   `{ interface, provider, module }`, and the other host entries as `call`.
+3. Forward `loadedModule`, `binding`, `session`, `sessionOwner`, `signal`,
+   and `hostParams` through `WorkspaceBackedExecutor` and
+   `server/workspace/src/isolate.ts`. Code that calls the executor directly
+   should pass `binding` and `sessionOwner`.
+4. Bump `@utdk/common` together with the contracts, because older versions
+   reject `"host": true`. Copy `host` in `server/workspace/src/interfaces.ts`.
+5. Run the host-supplied implementations in `packages/native` through each `@utdk/<contract>/conformance` suite. In
+   `packages/native/src/stt/__tests__/local-stt.test.ts`, replace
+   `runSttConformance` with `sttConformance` and `sttSessionCall`.
+6. Remove uses of the dropped planned entries: `harness`, `openai/assistants`,
+   `assemblyai`, `bitbucket/vcs`, and `sentry/telemetry`. `agent` now uses
+   `@utdk/agent/openai`.
+7. Keep the `stt` session routes in
+   `server/workspace/src/routes/sessions-streaming.ts` or adopt `stt.push` and
+   `stt.close`. `llm` aliases in the embedded catalog now load
+   `@utdk/llm/adapter`.
+
 ## 0.7.0
 
 - Added the `fields` credential: named secrets injected as headers, query

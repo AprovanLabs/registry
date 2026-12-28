@@ -36,7 +36,7 @@ describe("default catalog (WS-2 compat data)", () => {
 
     const stt = findInterface(catalog, "stt")!;
     expect(stt.defaultsFor).toContain("open");
-    expect(stt.compat.some((entry) => entry.unavailable)).toBe(true);
+    expect(stt.compat.some((entry) => entry.host)).toBe(true);
   });
 
   it("composes llm compat from the chat-provider alias table (compatSource indirection)", () => {
@@ -46,7 +46,8 @@ describe("default catalog (WS-2 compat data)", () => {
       catalog.llmAliases.map((alias) => alias.id),
     );
     const anthropic = findLlmAlias(catalog, "anthropic")!;
-    expect(anthropic.module).toBe("openai");
+    expect(anthropic.module).toBe("llm-adapter");
+    expect(anthropic.moduleSpecifier).toBe("@utdk/llm/adapter");
     expect(anthropic.defaultModel).toBeTruthy();
   });
 });

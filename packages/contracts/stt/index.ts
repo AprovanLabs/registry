@@ -33,7 +33,7 @@
  */
 
 import type { StreamingSessionDriver } from "@utdk/common/streaming";
-import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
+import { contractDescriptors, schema as s, type ToolDescriptor } from "@utdk/protocol";
 
 /** Default absolute session budget; override via the streaming session manager. */
 export const DEFAULT_SESSION_TIMEOUT_MS = 300_000;
@@ -254,14 +254,20 @@ export function secretFromHeaders(
 // Discovery
 // ---------------------------------------------------------------------------
 
+const segmentFields = { text: s.string, startMs: s.number, endMs: s.number, speaker: s.string };
+const segmentSchema = s.object(
+  { ...segmentFields, words: s.array(s.object(segmentFields, ["text", "startMs", "endMs"])) },
+  ["text", "startMs", "endMs"],
+);
+
 /**
  * Tool descriptors for an stt provider — the static `tools` export the
  * gateway's `GET /tools` lists.
  *
- * Only `open` is listed: push and close are the session protocol from
- * `@utdk/common/streaming`, not separate discoverable operations. `open`
- * declares streaming mode `"session"` so callers learn the call shape from
- * discovery without out-of-band knowledge.
+ * `open` declares streaming mode `"session"` and returns `{ sessionId,
+ * capabilities }`. The gateway then serves `push` and `close` for that
+ * session: `push` returns the events emitted since the last one, and `close`
+ * returns the final {@link SttResult}.
  *
  * No entry initiates, configures, or reads from an audio input device —
  * providers never capture.
@@ -312,6 +318,38 @@ export function sttToolDescriptors(
         },
       },
       streaming: "session",
+      effect: "action",
+    },
+    {
+      operation: "push",
+      description: `Send one base64 audio chunk to a session on ${label} and return the events emitted since the previous push.`,
+      inputSchema: {
+        type: "object",
+        properties: {
+          sessionId: { type: "string", description: "Session id returned by open" },
+          audio: { type: "string", description: "Base64 audio in the session's encoding" },
+          seq: { type: "number", description: "Chunk number, starting at 0" },
+        },
+        required: ["sessionId", "audio"],
+      },
+      outputSchema: s.object(
+        { events: s.array(s.object({ type: s.string, seq: s.number, data: s.any }, ["type", "seq", "data"])) },
+        ["events"],
+      ),
+      effect: "action",
+    },
+    {
+      operation: "close",
+      description: `End a session on ${label} and return its final transcript.`,
+      inputSchema: {
+        type: "object",
+        properties: { sessionId: { type: "string", description: "Session id returned by open" } },
+        required: ["sessionId"],
+      },
+      outputSchema: s.object(
+        { text: s.string, segments: s.array(segmentSchema), durationMs: s.number },
+        ["text", "segments", "durationMs"],
+      ),
       effect: "action",
     },
   ]);

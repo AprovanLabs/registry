@@ -7,8 +7,8 @@
  *
  *   - `createChatCompletion({ model?, messages, stream?, … })` is the
  *     operation surface;
- *   - messages are `{ role, content }` strings (the subset scripts and
- *     widgets send today);
+ *   - messages are `{ role, content }`, with content parts and tool calls
+ *     passed through;
  *   - the secret arrives as the standard UTDK `Authorization: Bearer …`
  *     header injection;
  *   - non-secret config (base URL, default model) rides provider options or
@@ -18,15 +18,17 @@
  * gateway-side changes beyond the compat list.
  */
 
-import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
+import { contractDescriptors, schema as s, type ToolDescriptor } from "@utdk/protocol";
 
 /** Default per-call deadline; override per call with `timeout_ms`. */
 export const DEFAULT_TIMEOUT_MS = 120_000;
 
 /** OpenAI-style chat message (text-only subset). */
 export interface LlmChatMessage {
-  role: "system" | "user" | "assistant" | "developer";
-  content: string;
+  role: "system" | "user" | "assistant" | "developer" | "tool";
+  /** Text, content parts, or `null` on an assistant turn that only calls tools. */
+  content?: string | unknown[] | null;
+  [field: string]: unknown;
 }
 
 /** Arguments for `createChatCompletion`. */
@@ -77,6 +79,14 @@ export interface LlmClientOptions {
   baseUrl?: string;
   /** Injection point for tests. */
   fetchImpl?: typeof fetch;
+  /** Aborting it cancels upstream requests. */
+  signal?: AbortSignal;
+}
+
+/** The operation surface every LLM adapter implements. */
+export interface LlmClient {
+  createChatCompletion(args: LlmChatCompletionArgs): Promise<LlmChatCompletionResult | Response>;
+  listModels(args?: Record<string, unknown>): Promise<LlmListModelsResult>;
 }
 
 /** Error with an HTTP-ish status for hosts that map errors onto responses. */
@@ -98,15 +108,26 @@ export function secretFromHeaders(
   headers: Record<string, string> | undefined,
   provider: string,
 ): string {
-  const raw = headers?.["Authorization"] ?? headers?.["authorization"] ?? "";
-  const match = /^Bearer\s+(.+)$/iu.exec(raw);
-  if (!match?.[1]) {
+  const secret = optionalSecret(headers, provider);
+  if (secret === undefined) {
     throw new LlmError(
       `${provider} needs a bearer_token credential. Add one for provider "${provider}".`,
       400,
     );
   }
-  return match[1];
+  return secret;
+}
+
+/** The key in a bearer header or in the provider's own API-key header. */
+function optionalSecret(headers: Record<string, string> | undefined, provider: string): string | undefined {
+  const lower = new Map(Object.entries(headers ?? {}).map(([name, value]) => [name.toLowerCase(), value]));
+  const authorization = lower.get("authorization");
+  if (authorization !== undefined) {
+    const match = /^Bearer\s+(.+)$/iu.exec(authorization);
+    if (!match?.[1]) throw new LlmError(`${provider} needs a bearer_token credential.`, 400);
+    return match[1];
+  }
+  return lower.get("x-api-key") ?? lower.get("x-goog-api-key") ?? lower.get("api-key");
 }
 
 export function validateChatArgs(args: LlmChatCompletionArgs): void {
@@ -114,12 +135,15 @@ export function validateChatArgs(args: LlmChatCompletionArgs): void {
     throw new LlmError(`createChatCompletion requires { messages: [{ role, content }] }`, 400);
   }
   for (const message of args.messages) {
-    if (typeof message !== "object" || message === null) {
+    if (typeof message !== "object" || message === null || typeof message.role !== "string") {
       throw new LlmError("each message must be { role, content }", 400);
     }
-    if (typeof message.role !== "string" || typeof message.content !== "string") {
-      throw new LlmError("each message must be { role, content }", 400);
-    }
+    const { content } = message;
+    const valid =
+      typeof content === "string" ||
+      Array.isArray(content) ||
+      ((content === null || content === undefined) && message["tool_calls"] !== undefined);
+    if (!valid) throw new LlmError("each message must be { role, content }", 400);
   }
 }
 
@@ -127,11 +151,16 @@ function apiRoot(options: LlmClientOptions): string {
   return (options.baseUrl ?? "https://api.openai.com/v1").replace(/\/+$/u, "");
 }
 
-function authHeaders(secret: string): Record<string, string> {
+function authHeaders(secret: string | undefined): Record<string, string> {
   return {
-    Authorization: `Bearer ${secret}`,
+    ...(secret !== undefined ? { Authorization: `Bearer ${secret}` } : {}),
     Accept: "application/json",
   };
+}
+
+function deadline(options: LlmClientOptions, ms: number): AbortSignal {
+  const timeout = AbortSignal.timeout(ms);
+  return options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
 }
 
 async function readError(response: Response): Promise<string> {
@@ -150,7 +179,7 @@ async function readError(response: Response): Promise<string> {
  * into `LlmChatCompletionResult`.
  */
 export async function openAiCompatChat(
-  secret: string,
+  secret: string | undefined,
   args: LlmChatCompletionArgs,
   options: LlmClientOptions = {},
 ): Promise<LlmChatCompletionResult | Response> {
@@ -168,7 +197,7 @@ export async function openAiCompatChat(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ ...body, stream: stream === true }),
-    signal: AbortSignal.timeout(timeoutMs),
+    signal: deadline(options, timeoutMs),
   });
   if (!response.ok) {
     throw new LlmError(
@@ -177,19 +206,35 @@ export async function openAiCompatChat(
     );
   }
   if (stream === true) return response;
-  return (await response.json()) as LlmChatCompletionResult;
+  const result = (await response.json()) as Partial<LlmChatCompletionResult>;
+  if (!Array.isArray(result.choices)) {
+    throw new LlmError("chat completion response has no choices", 502);
+  }
+  // Compatible providers omit some of OpenAI's metadata; fill it in.
+  return {
+    ...result,
+    id: typeof result.id === "string" ? result.id : "",
+    object: "chat.completion",
+    created: typeof result.created === "number" ? result.created : Math.floor(Date.now() / 1000),
+    model: typeof result.model === "string" ? result.model : (args.model ?? ""),
+    choices: result.choices.map((choice, index) => ({
+      ...choice,
+      index: typeof choice.index === "number" ? choice.index : index,
+      finish_reason: choice.finish_reason ?? null,
+    })),
+  };
 }
 
 /** OpenAI-compatible model listing (`GET /models`). */
 export async function openAiCompatListModels(
-  secret: string,
+  secret: string | undefined,
   options: LlmClientOptions = {},
 ): Promise<LlmListModelsResult> {
   const fetchImpl = options.fetchImpl ?? fetch;
   const response = await fetchImpl(`${apiRoot(options)}/models`, {
     method: "GET",
     headers: authHeaders(secret),
-    signal: AbortSignal.timeout(15_000),
+    signal: deadline(options, 15_000),
   });
   if (!response.ok) {
     throw new LlmError(
@@ -197,16 +242,40 @@ export async function openAiCompatListModels(
       response.status,
     );
   }
-  return (await response.json()) as LlmListModelsResult;
+  const body = (await response.json()) as { data?: unknown };
+  if (!Array.isArray(body.data)) {
+    throw new LlmError("model listing response has no data", 502);
+  }
+  // Anthropic's listing has no `object` and nullable metadata.
+  return {
+    object: "list",
+    data: (body.data as Array<Record<string, unknown>>).map((model) => ({
+      id: String(model["id"] ?? ""),
+      ...(typeof model["object"] === "string" ? { object: model["object"] } : {}),
+      ...(typeof model["owned_by"] === "string" ? { owned_by: model["owned_by"] } : {}),
+    })),
+  };
+}
+
+/**
+ * An {@link LlmClient} over any OpenAI-compatible API root. Without headers
+ * it sends no credential, which loopback servers allow.
+ */
+export function createOpenAiCompatClient(options: LlmClientOptions = {}, provider = "llm"): LlmClient {
+  const secret = optionalSecret(options.headers, provider);
+  return {
+    createChatCompletion: (args) => openAiCompatChat(secret, args, options),
+    listModels: () => openAiCompatListModels(secret, options),
+  };
 }
 
 const CHAT_MESSAGE_SCHEMA = {
   type: "object",
   properties: {
-    role: { type: "string", enum: ["system", "user", "assistant"] },
-    content: { type: "string" },
+    role: { type: "string", enum: ["system", "developer", "user", "assistant", "tool"] },
+    content: { anyOf: [{ type: "string" }, { type: "array" }, { type: "null" }] },
   },
-  required: ["role", "content"],
+  required: ["role"],
 } as const;
 
 function chatCompletionSchema(modelDescription: string) {
@@ -224,6 +293,35 @@ function chatCompletionSchema(modelDescription: string) {
     required: ["messages"],
   };
 }
+
+const completionSchema = s.object(
+  {
+    id: s.string,
+    object: s.oneOf("chat.completion"),
+    created: s.number,
+    model: s.string,
+    choices: s.array(
+      s.object(
+        {
+          index: s.number,
+          message: s.object({ role: s.string, content: s.nullable(s.string) }, ["role"]),
+          finish_reason: s.nullable(s.string),
+        },
+        ["index", "message"],
+      ),
+    ),
+    usage: s.object({ prompt_tokens: s.number, completion_tokens: s.number, total_tokens: s.number }),
+  },
+  ["id", "object", "created", "model", "choices"],
+);
+
+const modelsSchema = s.object(
+  {
+    object: s.oneOf("list"),
+    data: s.array(s.object({ id: s.string, object: s.string, owned_by: s.string }, ["id"])),
+  },
+  ["object", "data"],
+);
 
 /**
  * Tool descriptors for an LLM provider or the generic `llm` interface
@@ -252,12 +350,14 @@ export function llmToolDescriptors(
       operation: "createChatCompletion",
       description: completionDescription,
       inputSchema: chatCompletionSchema(modelDescription),
+      outputSchema: completionSchema,
       effect: "action",
     },
     {
       operation: "listModels",
       description: listDescription,
       inputSchema: { type: "object", properties: {} },
+      outputSchema: modelsSchema,
       effect: "observation",
     },
   ]);

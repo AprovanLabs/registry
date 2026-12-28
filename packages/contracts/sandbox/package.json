@@ -1,6 +1,6 @@
 {
   "name": "@utdk/sandbox",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Shared sandbox contract for UTDK execution providers: one driver surface (exec + files + ports), hash manifests for VFS sync, and the npm-package image system",
   "utdk": {
@@ -22,6 +22,11 @@
       "types": "./dist/rpc.d.ts",
       "import": "./dist/rpc.js",
       "default": "./dist/rpc.js"
+    },
+    "./conformance": {
+      "types": "./dist/conformance.d.ts",
+      "import": "./dist/conformance.js",
+      "default": "./dist/conformance.js"
     }
   },
   "scripts": {

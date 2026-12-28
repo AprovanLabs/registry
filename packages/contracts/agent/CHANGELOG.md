@@ -1,5 +1,13 @@
 # @utdk/agent
 
+## 0.4.0
+
+- Every operation declares an `outputSchema`, or a stream.
+- `@utdk/agent/conformance` exports `agentConformance`, the cases every implementation must pass.
+- Implementations that run in an embedding host declare `"host": true` in `compat.json`.
+- `@utdk/agent/openai` implements the contract over the OpenAI Responses API.
+- The planned-only `harness` entry is removed.
+
 ## 0.3.0
 
 - `agentToolEntries` is now `agentToolDescriptors` and returns `ToolDescriptor[]` from

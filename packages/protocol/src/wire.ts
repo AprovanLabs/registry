@@ -239,7 +239,7 @@ export interface NamespaceInfo {
   description: string;
   icon?: string;
   /** Interfaces: the compatible implementations and which are connected. */
-  compat?: Array<{ provider: string; label: string; connected: boolean }>;
+  compat?: Array<{ provider: string; label: string; connected: boolean; unavailable?: string }>;
   /** Profile names that exist for this target in the tenant. */
   profiles?: string[];
   /** Name of the stored default profile when one exists (typically `"default"`). */

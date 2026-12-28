@@ -52,6 +52,8 @@ export interface DynamoKeyValueConfig {
   region?: string;
   /** Host-scoped partition prefix (e.g. workspace id). */
   prefix?: string;
+  /** Custom endpoint for DynamoDB Local and compatible stores. */
+  endpoint?: string;
   credentials: AwsCredentialSecret;
   /** Injection point for tests. */
   documentClient?: DynamoDBDocumentClientType;
@@ -144,6 +146,7 @@ function createDocumentClient(config: DynamoKeyValueConfig): DynamoDBDocumentCli
   if (config.documentClient) return config.documentClient;
   const client = new DynamoDBClient({
     region: config.region ?? "us-east-1",
+    ...(config.endpoint ? { endpoint: config.endpoint } : {}),
     credentials: {
       accessKeyId: config.credentials.accessKeyId,
       secretAccessKey: config.credentials.secretAccessKey,

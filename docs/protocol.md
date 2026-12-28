@@ -112,8 +112,10 @@ credential. `ProviderClient.call` returns the unwrapped value and honors
 `context.signal`. It reports header-borne paging through
 `context.onPagination` and fails with a `ToolCallError` carrying a `ToolError`.
 
-Hand-written adapters still export a `create<Provider>Client` factory and
-`tools`. An error they throw with a `status` is classified by that status.
+Hand-written adapters export a `create<Provider>Client` factory and `tools`.
+An optional `adapter: AdapterDeclaration` export names the profile options
+forwarded to that factory and how a `fields` credential becomes its secret.
+An error an adapter throws with a `status` is classified by that status.
 
 ## Discovery
 
@@ -139,13 +141,41 @@ Discovery is scoped to a tenant and lists:
   descriptors of that implementation under the interface namespace;
 - each provider the tenant holds a credential for, using every tool in its
   `ProviderManifest` or its `tools` export;
-- LLM aliases. An alias that is its own provider (`openai`) lists its manifest
-  with the chat descriptors overlaid. An alias that runs another provider's
-  OpenAI-compatible module lists only the chat descriptors.
+- LLM aliases. An alias that is also a catalogue provider (`openai`,
+  `anthropic`, `gemini`) lists that provider's manifest and dispatches its own
+  operations there. It also lists `createChatCompletion` when the manifest
+  lacks it. Other aliases list and run only the chat operations.
 
 Each `NamespaceInfo` has the canonical `id` and `name`, the `globalAlias`, a
 `kind` (`core`, `interface`, `provider`, `llm-alias`), a label and description,
 and the profiles available to the tenant.
+
+## Contracts
+
+A contract is a namespace such as `sql` or `vfs` that several providers
+implement. Its package's `compat.json` lists those implementations, and a
+profile binds the namespace to one of them.
+
+- Every contract operation declares an `outputSchema` or a stream.
+- `@utdk/<contract>/conformance` exports `<contract>Conformance`, cases built
+  on `@utdk/protocol/conformance`. They call the contract by operation path
+  and check each result against its output schema, so one suite runs against
+  a client in-process or through a gateway.
+- An implementation that runs in an embedding host declares `"host": true`.
+  The host supplies it in `hostImplementations` when it creates a registry
+  server, as a `call` function or an adapter `module`. `call` receives the
+  resolved binding, options, and credential.
+- Without a default profile, an ungoverned server picks the first available
+  credentialless implementation, then the first available one with a
+  credential. Host entries with no host implementation and entries whose
+  availability probe fails are skipped. `GET /tools/namespaces` marks them
+  `unavailable`. When nothing remains, the call fails with `not_connected`, or
+  with `unavailable` if no implementation can run on this server.
+- `llm` runs every chat provider through `@utdk/llm/adapter`.
+- `stt.open` starts a session and returns `sessionId`. The same caller then
+  uses `stt.push` to send audio and collect events, and `stt.close` for the
+  final transcript. Sessions live in the server process that opened them.
+- Adapter binding options, such as an S3 `bucket`, come only from the profile.
 
 ## Calls
 

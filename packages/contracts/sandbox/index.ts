@@ -31,6 +31,7 @@
 
 import {
   contractDescriptors,
+  schema as s,
   type ContractDescriptorInput,
   type ToolDescriptor,
 } from "@utdk/protocol";
@@ -454,6 +455,20 @@ async function readError(response: Response): Promise<string> {
 
 const ID = { type: "string", description: "Sandbox id returned by create" } as const;
 
+const instanceSchema = s.object(
+  {
+    id: s.string,
+    status: s.oneOf("starting", "running", "stopped", "destroyed"),
+    workdir: s.string,
+    url: s.string,
+    createdAt: s.string,
+    meta: s.record,
+  },
+  ["id", "status", "workdir", "createdAt"],
+);
+const fileEntry = { path: s.string, hash: s.string, size: s.number, mode: s.number, updatedAt: s.string };
+const fileEntrySchema = s.object(fileEntry, ["path", "hash", "size"]);
+
 /**
  * Tool descriptors for a sandbox provider — the static `tools` export
  * that the gateway's `GET /tools` lists.
@@ -488,24 +503,28 @@ export function sandboxToolDescriptors(
           },
         },
       },
+      outputSchema: instanceSchema,
       effect: "action",
     },
     {
       operation: "get",
       description: `Fetch one ${label} sandbox's status.`,
       inputSchema: { type: "object", properties: { id: ID }, required: ["id"] },
+      outputSchema: s.nullable(instanceSchema),
       effect: "observation",
     },
     {
       operation: "list",
       description: `List ${label} sandboxes reachable with this credential.`,
       inputSchema: { type: "object", properties: {} },
+      outputSchema: s.array(instanceSchema),
       effect: "observation",
     },
     {
       operation: "destroy",
       description: `Destroy a ${label} sandbox and release its resources.`,
       inputSchema: { type: "object", properties: { id: ID }, required: ["id"] },
+      outputSchema: s.object({ destroyed: s.boolean }, ["destroyed"]),
       effect: "action",
     },
     {
@@ -525,6 +544,7 @@ export function sandboxToolDescriptors(
         },
         required: ["id", "command"],
       },
+      outputSchema: s.object({ exitCode: s.number, stdout: s.string, stderr: s.string, durationMs: s.number, truncated: s.boolean }, ["exitCode","stdout","stderr","durationMs","truncated"]),
       effect: "action",
     },
     {
@@ -535,6 +555,7 @@ export function sandboxToolDescriptors(
         properties: { id: ID, path: { type: "string" } },
         required: ["id", "path"],
       },
+      outputSchema: s.object({ ...fileEntry, content: s.string, encoding: s.oneOf("utf8", "base64") }, ["path","hash","size","content","encoding"]),
       effect: "observation",
     },
     {
@@ -550,6 +571,7 @@ export function sandboxToolDescriptors(
         },
         required: ["id", "path", "content"],
       },
+      outputSchema: fileEntrySchema,
       effect: "action",
     },
     {
@@ -560,6 +582,7 @@ export function sandboxToolDescriptors(
         properties: { id: ID, path: { type: "string" }, recursive: { type: "boolean" } },
         required: ["id", "path"],
       },
+      outputSchema: s.object({ deleted: s.boolean }, ["deleted"]),
       effect: "action",
     },
     {
@@ -572,6 +595,7 @@ export function sandboxToolDescriptors(
         properties: { id: ID, path: { type: "string" } },
         required: ["id"],
       },
+      outputSchema: s.array(fileEntrySchema),
       effect: "observation",
     },
   ];
@@ -585,6 +609,7 @@ export function sandboxToolDescriptors(
         properties: { id: ID, port: { type: "number" } },
         required: ["id", "port"],
       },
+      outputSchema: s.object({ url: s.string }, ["url"]),
       effect: "action",
     });
   }

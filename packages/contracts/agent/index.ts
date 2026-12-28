@@ -41,6 +41,7 @@
 
 import {
   contractDescriptors,
+  schema as s,
   type ContractDescriptorInput,
   type ToolDescriptor,
 } from "@utdk/protocol";
@@ -647,6 +648,51 @@ export function isTerminal(status: AgentRunStatus): boolean {
 
 const RUN_ID = { type: "string", description: "Run id returned by run" } as const;
 
+const usageSchema = s.object({
+  inputTokens: s.number,
+  outputTokens: s.number,
+  reasoningTokens: s.number,
+  totalTokens: s.number,
+  turns: s.number,
+  toolCalls: s.number,
+  costUsd: s.number,
+});
+const agentRunSchema = s.object(
+  {
+    id: s.string,
+    status: s.oneOf("queued", "running", "awaiting_tools", "suspended", "succeeded", "failed", "cancelled"),
+    startedAt: s.string,
+    finishedAt: s.string,
+    durationMs: s.number,
+    output: s.string,
+    truncated: s.boolean,
+    turns: s.array(
+      s.object(
+        {
+          index: s.number,
+          at: s.string,
+          kind: s.oneOf("assistant", "tool", "thinking"),
+          text: s.string,
+          toolCalls: s.array(
+            s.object({ id: s.string, name: s.string, arguments: s.any, result: s.any, error: s.string, durationMs: s.number }, ["id", "name"]),
+          ),
+          usage: usageSchema,
+        },
+        ["index", "at", "kind"],
+      ),
+    ),
+    usage: usageSchema,
+    stopReason: s.oneOf("completed", "max_turns", "max_tokens", "max_tool_calls", "wall_clock", "cancelled", "tool_denied", "error"),
+    pending: s.array(s.object({ id: s.string, name: s.string, arguments: s.any }, ["id", "name"])),
+    effortApplied: s.string,
+    error: s.object({ message: s.string, code: s.string }, ["message"]),
+    meta: s.record,
+  },
+  ["id", "status", "startedAt"],
+);
+const agentFile = { path: s.string, hash: s.string, size: s.number, updatedAt: s.string };
+const agentFileSchema = s.object(agentFile, ["path", "hash", "size"]);
+
 /**
  * Tool descriptors for an agent runtime — the static `tools` export the
  * gateway's `GET /tools` lists.
@@ -758,6 +804,7 @@ export function agentToolDescriptors(
         },
         required: ["input"],
       },
+      outputSchema: agentRunSchema,
       effect: "action",
     },
     {
@@ -765,12 +812,14 @@ export function agentToolDescriptors(
       description:
         `Read one run on ${label}: status, turns so far, usage, and — once it has stopped — its output and stopReason.`,
       inputSchema: { type: "object", properties: { id: RUN_ID }, required: ["id"] },
+      outputSchema: s.nullable(agentRunSchema),
       effect: "observation",
     },
     {
       operation: "cancel",
       description: `Stop a running agent loop on ${label}. Work already committed by its tool calls stands.`,
       inputSchema: { type: "object", properties: { id: RUN_ID }, required: ["id"] },
+      outputSchema: s.object({ cancelled: s.boolean }, ["cancelled"]),
       effect: "action",
     },
   ];
@@ -799,6 +848,7 @@ export function agentToolDescriptors(
         },
         required: ["id", "results"],
       },
+      outputSchema: agentRunSchema,
       effect: "action",
     });
   }
@@ -813,6 +863,7 @@ export function agentToolDescriptors(
           properties: { id: RUN_ID, path: { type: "string" } },
           required: ["id", "path"],
         },
+        outputSchema: s.object({ ...agentFile, content: s.string, encoding: s.oneOf("utf8", "base64") }, ["path","hash","size","content","encoding"]),
         effect: "observation",
       },
       {
@@ -828,6 +879,7 @@ export function agentToolDescriptors(
           },
           required: ["id", "path", "content"],
         },
+        outputSchema: agentFileSchema,
         effect: "action",
       },
       {
@@ -840,6 +892,7 @@ export function agentToolDescriptors(
           properties: { id: RUN_ID, path: { type: "string" } },
           required: ["id"],
         },
+        outputSchema: s.array(agentFileSchema),
         effect: "observation",
       },
     );

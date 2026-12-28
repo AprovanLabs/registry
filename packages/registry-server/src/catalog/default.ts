@@ -10,9 +10,8 @@
  * `LLM_<ID>_DEFAULT_MODEL`) are honored the same way.
  */
 
-import { createRequire } from "node:module";
-import { existsSync } from "node:fs";
-import path from "node:path";
+import { loadBuiltinCompatDocuments } from "./contracts.js";
+import { listChatProviders } from "@utdk/llm/providers";
 import { loadCompatDocuments } from "@utdk/common/compat";
 import type { CompatDocument, CompatEntry } from "@utdk/common/compat";
 import type { InterfaceCatalog, InterfaceCompat, InterfaceDef, LlmAlias } from "./types.js";
@@ -21,79 +20,15 @@ import type { InterfaceCatalog, InterfaceCompat, InterfaceDef, LlmAlias } from "
 // LLM chat-provider aliases
 // ---------------------------------------------------------------------------
 
-const CHAT_PROVIDERS: LlmAlias[] = [
-  { id: "openai", label: "OpenAI", module: "openai", defaultModel: "gpt-5.1" },
-  {
-    id: "anthropic",
-    label: "Claude",
-    module: "openai",
-    baseUrl: "https://api.anthropic.com/v1",
-    defaultModel: "claude-sonnet-5",
-  },
-  {
-    id: "gemini",
-    label: "Gemini",
-    module: "openai",
-    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-    defaultModel: "gemini-2.5-flash",
-  },
-  {
-    id: "synthetic.new",
-    label: "Synthetic.new",
-    module: "openai",
-    baseUrl: "https://api.synthetic.new/openai/v1",
-    defaultModel: "hf:zai-org/GLM-5.2",
-  },
-  {
-    id: "openrouter",
-    label: "OpenRouter",
-    module: "openai",
-    baseUrl: "https://openrouter.ai/api/v1",
-    defaultModel: "openrouter/auto",
-  },
-  {
-    id: "apple",
-    label: "Apple on-device",
-    module: "openai",
-    // Loopback OpenAI root; desktop sets LLM_APPLE_BASE_URL to the helper's
-    // ephemeral http://127.0.0.1:<port>/v1 when the helper is ready.
-    baseUrl: "http://127.0.0.1:0/v1",
-    defaultModel: "apple-on-device",
-    credentialless: true,
-    availabilityProbe: "helper:llm",
-  },
-];
-
-function envOverride(id: string, key: "BASE_URL" | "DEFAULT_MODEL"): string | undefined {
-  const slug = id.toUpperCase().replace(/[^A-Z0-9]+/gu, "_");
-  return process.env[`LLM_${slug}_${key}`] || undefined;
-}
+export { LLM_ADAPTER_MODULE, LLM_ADAPTER_SPECIFIER } from "@utdk/llm/providers";
 
 export function defaultLlmAliases(): LlmAlias[] {
-  return CHAT_PROVIDERS.map((provider) => ({
-    ...provider,
-    ...(envOverride(provider.id, "BASE_URL") ?? provider.baseUrl
-      ? { baseUrl: envOverride(provider.id, "BASE_URL") ?? provider.baseUrl }
-      : {}),
-    defaultModel: envOverride(provider.id, "DEFAULT_MODEL") ?? provider.defaultModel,
-  })) as LlmAlias[];
+  return listChatProviders();
 }
 
 // ---------------------------------------------------------------------------
 // Compat documents → interface defs
 // ---------------------------------------------------------------------------
-
-/**
- * Locate `packages/contracts/` (or, in a deployed install, the `@utdk` scope
- * directory) by walking up from the resolved `@utdk/agent` entry point.
- */
-function resolveContractsDir(): string {
-  const monorepoContracts = path.resolve(import.meta.dirname, "..", "..", "..", "..", "packages", "contracts");
-  if (existsSync(monorepoContracts)) return monorepoContracts;
-  const require = createRequire(import.meta.url);
-  // <contracts dir>/agent/dist/index.js → up three.
-  return path.resolve(require.resolve("@utdk/agent"), "..", "..", "..");
-}
 
 /** Pre-instance catalog order; contracts beyond it sort alphabetically after. */
 const INTERFACE_ORDER = ["llm", "sql", "sandbox", "vcs", "agent", "stt"];
@@ -107,6 +42,7 @@ function toInterfaceCompat(entry: CompatEntry): InterfaceCompat {
     ...(entry.baseUrl !== undefined ? { baseUrl: entry.baseUrl } : {}),
     ...(entry.defaults !== undefined ? { defaults: entry.defaults } : {}),
     ...(entry.credentialless !== undefined ? { credentialless: entry.credentialless } : {}),
+    ...(entry.host !== undefined ? { host: entry.host } : {}),
     ...(entry.unavailable !== undefined ? { unavailable: entry.unavailable } : {}),
     ...(entry.availabilityProbe !== undefined
       ? { availabilityProbe: entry.availabilityProbe }
@@ -127,6 +63,7 @@ function toInterfaceDef(document: CompatDocument, llmAliases: LlmAlias[]): Inter
             provider: alias.id,
             label: alias.label,
             module: alias.module,
+            ...(alias.moduleSpecifier ? { moduleSpecifier: alias.moduleSpecifier } : {}),
             ...(alias.baseUrl ? { baseUrl: alias.baseUrl } : {}),
             defaults: { model: alias.defaultModel },
             ...(alias.credentialless !== undefined
@@ -146,7 +83,9 @@ function toInterfaceDef(document: CompatDocument, llmAliases: LlmAlias[]): Inter
  */
 export function defaultCatalog(options?: { contractsDir?: string }): InterfaceCatalog {
   const llmAliases = defaultLlmAliases();
-  const documents = [...loadCompatDocuments(options?.contractsDir ?? resolveContractsDir()).values()].sort(
+  const documents = (
+    options?.contractsDir ? [...loadCompatDocuments(options.contractsDir).values()] : loadBuiltinCompatDocuments()
+  ).sort(
     (left, right) => {
       const l = INTERFACE_ORDER.indexOf(left.interface.id);
       const r = INTERFACE_ORDER.indexOf(right.interface.id);

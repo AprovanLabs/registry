@@ -301,14 +301,17 @@ export async function createFlySpritesClient(
         query: { path: absolute(args.path), workingDir: DEFAULT_WORKDIR },
       });
       const bytes = new Uint8Array(await response.arrayBuffer());
-      const content = new TextDecoder().decode(bytes);
-      // A round-trip mismatch means the bytes are not text; say so rather
-      // than handing back mojibake the workspace would store as a file.
-      const isText = new TextEncoder().encode(content).length === bytes.length;
+      // Bytes that are not valid UTF-8 travel as base64.
+      let content: string | undefined;
+      try {
+        content = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      } catch {
+        content = undefined;
+      }
       return {
         path: args.path,
-        content: isText ? content : Buffer.from(bytes).toString("base64"),
-        encoding: isText ? "utf8" : "base64",
+        content: content ?? Buffer.from(bytes).toString("base64"),
+        encoding: content !== undefined ? "utf8" : "base64",
         // No digest is returned; callers that need one use listFiles.
         hash: "",
         size: bytes.length,
@@ -316,6 +319,7 @@ export async function createFlySpritesClient(
     },
 
     async writeFile(args): Promise<SandboxFileEntry> {
+      const bytes = Buffer.from(args.content, args.encoding === "base64" ? "base64" : "utf8");
       await raw(ROUTES.fsWrite(args.id), {
         method: "PUT",
         query: {
@@ -324,12 +328,9 @@ export async function createFlySpritesClient(
           mkdir: "true",
           ...(args.mode !== undefined ? { mode: args.mode.toString(8) } : {}),
         },
-        body:
-          args.encoding === "base64"
-            ? (Buffer.from(args.content, "base64") as unknown as BodyInit)
-            : args.content,
+        body: bytes as unknown as BodyInit,
       });
-      return { path: args.path, hash: "", size: args.content.length };
+      return { path: args.path, hash: "", size: bytes.length };
     },
 
     async deleteFile(args): Promise<{ deleted: boolean }> {

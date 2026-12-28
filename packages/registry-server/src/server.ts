@@ -20,6 +20,7 @@ import { createMcpHandler } from "./mcp/server.js";
 import { withSandboxTool } from "./mcp/sandbox-tool.js";
 import { withSchemaLookupTool } from "./mcp/schema-lookup-tool.js";
 import { ProfileService } from "./profiles/service.js";
+import { HostImplementations } from "./catalog/host.js";
 import { sandboxDispatcher } from "./sandbox/dispatch.js";
 import { configureSandbox, runScriptInSandbox } from "./sandbox/quickjs.js";
 import { createStorage } from "./storage/index.js";
@@ -113,18 +114,21 @@ export async function createRegistryServer(
 
   const telemetry = new RegistryTelemetry(options.telemetry ?? {});
   const credentials = new CredentialService(storage.credentials, storage.provisionCredential);
+  const hostImplementations = new HostImplementations(options.catalog, options.hostImplementations);
   const profileService = new ProfileService(
     storage.profiles,
     storage.grants,
     credentials,
     options.catalog,
     options.runAvailabilityProbe,
+    hostImplementations,
   );
   const resolveDeps: ResolveDeps = {
     catalog: options.catalog,
     profiles: storage.profiles,
     profileService,
     credentials,
+    hostImplementations,
     isKnownProvider: isCatalogueProvider,
     getProviderVersioning: await loadProviderVersioning(),
     authMode: adapter.mode,
@@ -155,7 +159,6 @@ export async function createRegistryServer(
     audit: storage.audit,
     oauthCache: createOAuthTokenCache(),
     resourceGrants: storage.resourceGrants,
-    ...(options.compatDispatch ? { compatDispatch: options.compatDispatch } : {}),
   });
   const discovery = dispatcher.discovery;
   const mcpHandler = createMcpHandler({
@@ -233,6 +236,7 @@ export async function createRegistryServer(
     resolveDeps,
     discovery,
     async close() {
+      await executor.closeSessions();
       await telemetry.shutdown();
       await storage.close();
     },
