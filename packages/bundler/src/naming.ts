@@ -6,7 +6,7 @@
  * contains `.` — dots belong to the tool surface (`github.repos.get`), not
  * to provider names. Every ingest source derives names through
  * {@link resolveProviderNameFromHostname}; hand-edited `data/registry.json`
- * names are re-checked at load time via {@link assertValidProviderName}
+ * names are re-checked at load time via `assertValidProviderName` from `@utdk/protocol`
  * (see `loadRegistryProviders` in provider.ts), so a dotted name fails at
  * load, not at generation.
  *
@@ -18,6 +18,8 @@
  *      (`synthetic.new` → `synthetic-new`, `github.io` → `github-io`) —
  *      never a multi-segment name derived from domain dots.
  */
+
+import { assertValidProviderName, deriveGlobalAlias } from "@utdk/protocol";
 
 /**
  * Explicit hostname → provider-name entries. Reviewed additions only —
@@ -76,25 +78,6 @@ export interface ResolvedProviderName {
   globalAlias: string;
 }
 
-const PROVIDER_NAME_RE = /^[a-z0-9-]+(\/[a-z0-9-]+)*$/u;
-const JS_IDENTIFIER_RE = /^[A-Za-z_$][\w$]*$/u;
-
-/**
- * Throws unless the name is lowercase, dash/slash-only, dot-free. Enforced
- * at ingest AND by `loadRegistryProviders`, so a hand-edited dotted name
- * fails at load, not at generation.
- */
-export function assertValidProviderName(name: string): void {
-  if (!PROVIDER_NAME_RE.test(name)) {
-    throw new Error(
-      `Invalid provider name "${name}". Provider names are lowercase ` +
-        `[a-z0-9-] segments separated by "/" only — never "." ` +
-        `(pattern: ${PROVIDER_NAME_RE}). Derive names from hostnames via ` +
-        `resolveProviderNameFromHostname in packages/bundler/src/naming.ts.`,
-    );
-  }
-}
-
 /**
  * One provider-name segment from arbitrary text. Matches the historical
  * ingest sanitization: lowercase, non-alphanumeric runs collapse to `-`,
@@ -106,64 +89,6 @@ export function sanitizeNameSegment(value: string): string {
     .replace(/[^a-z0-9]+/gu, "-")
     .replace(/^-+|-+$/gu, "")
     .replace(/^(?=\d)/u, "api-");
-}
-
-function dashSegmentToCamel(segment: string, capitalizeFirst: boolean): string {
-  const parts = segment.split("-").filter(Boolean);
-  if (parts.length === 0) {
-    return "";
-  }
-
-  return parts
-    .map((part, index) => {
-      const lower = part.toLowerCase();
-      if (index === 0 && !capitalizeFirst) {
-        return lower;
-      }
-
-      return lower.charAt(0).toUpperCase() + lower.slice(1);
-    })
-    .join("");
-}
-
-/** Derive the camelCase `tools.` alias from a canonical provider name. */
-export function deriveGlobalAlias(name: string): string {
-  const segments = name.split("/");
-  if (segments.length === 1) {
-    return dashSegmentToCamel(segments[0] ?? name, false);
-  }
-
-  return segments.map((segment, index) => dashSegmentToCamel(segment, index > 0)).join("");
-}
-
-/**
- * Throws when two provider names derive the same alias (case-insensitive) or
- * when a derived alias is not a valid JavaScript identifier.
- */
-export function assertUniqueGlobalAliases(providerNames: readonly string[]): void {
-  const aliasOwners = new Map<string, string[]>();
-
-  for (const name of providerNames) {
-    const alias = deriveGlobalAlias(name);
-    if (!JS_IDENTIFIER_RE.test(alias)) {
-      throw new Error(
-        `Provider "${name}" derives global alias "${alias}" which is not a valid JavaScript identifier.`,
-      );
-    }
-
-    const key = alias.toLowerCase();
-    const owners = aliasOwners.get(key) ?? [];
-    owners.push(name);
-    aliasOwners.set(key, owners);
-  }
-
-  for (const owners of aliasOwners.values()) {
-    if (owners.length > 1) {
-      throw new Error(
-        `Duplicate global alias derived from provider names: ${owners.map((owner) => `"${owner}"`).join(" and ")}.`,
-      );
-    }
-  }
 }
 
 export function resolveProviderNameFromHostname(hostname: string): ResolvedProviderName {

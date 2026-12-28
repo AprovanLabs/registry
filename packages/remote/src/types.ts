@@ -10,6 +10,8 @@
  * {@link RuntimePolicy} and instrumented with {@link RuntimeEvent}s.
  */
 
+import { errorCodeForStatus, statusForErrorCode, type CallOptions, type ToolArgs, type ToolError } from "@utdk/protocol";
+
 // ---------------------------------------------------------------------------
 // Dependencies
 // ---------------------------------------------------------------------------
@@ -105,7 +107,7 @@ export interface TransportCallOptions {
    * Call-site options from `client({ name, options })` / depth-0 configure.
    * Merged over profile options host-side; must not carry transport keys.
    */
-  callSiteOptions?: Record<string, unknown>;
+  callSiteOptions?: CallOptions;
 }
 
 /** Moves one namespaced call to wherever it actually executes. */
@@ -113,7 +115,7 @@ export interface Transport {
   call(
     provider: string,
     operation: string,
-    args: Record<string, unknown>,
+    args: ToolArgs,
     options?: TransportCallOptions,
   ): Promise<unknown>;
 }
@@ -183,9 +185,6 @@ export class RuntimeTimeoutError extends Error {
   }
 }
 
-/** Alias → canonical provider name, e.g. `"googleDrive"` → `"google/drive"`. */
-export type ProviderAliasMap = ReadonlyMap<string, string>;
-
 /** Thrown when a `tools.` alias cannot be resolved to a canonical provider. */
 export class AliasResolutionError extends Error {
   constructor(public readonly alias: string) {
@@ -208,6 +207,9 @@ export class DynamicToolsAccessError extends Error {
 
 /** Error from a transport, carrying an HTTP-ish status when known. */
 export class TransportError extends Error {
+  /** The failure in the protocol's error shape. */
+  readonly detail: ToolError;
+
   constructor(
     message: string,
     /** HTTP status when the transport is HTTP-backed; undefined otherwise. */
@@ -217,5 +219,12 @@ export class TransportError extends Error {
   ) {
     super(message);
     this.name = "TransportError";
+    const code = status === undefined ? "unavailable" : errorCodeForStatus(status);
+    this.detail = {
+      code,
+      message,
+      status: status ?? statusForErrorCode(code),
+      ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
+    };
   }
 }

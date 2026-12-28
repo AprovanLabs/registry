@@ -5,6 +5,7 @@ export default {
     include: ["tests/**/*.test.ts", "src/**/*.test.ts"],
     testTimeout: 120_000,
     alias: {
+      "@utdk/protocol": new URL("../protocol/src/index.ts", import.meta.url).pathname,
       "@utdk/common/compat": new URL("../utdk/common/compat.ts", import.meta.url).pathname,
       "@utdk/common/auth": new URL("../utdk/common/auth.ts", import.meta.url).pathname,
       "@utdk/common/streaming": new URL("../utdk/common/streaming.ts", import.meta.url).pathname,

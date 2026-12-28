@@ -1,6 +1,6 @@
 {
   "name": "@utdk/sandbox",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "description": "Shared sandbox contract for UTDK execution providers: one driver surface (exec + files + ports), hash manifests for VFS sync, and the npm-package image system",
   "utdk": {
@@ -34,6 +34,9 @@
   "license": "MIT",
   "publishConfig": {
     "access": "public"
+  },
+  "dependencies": {
+    "@utdk/protocol": "workspace:*"
   },
   "devDependencies": {
     "vitest": "2.1.5"

@@ -15,12 +15,12 @@
  */
 
 import type {
-  ProviderAliasMap,
   RuntimeDependency,
   Transport,
   TransportCallOptions,
 } from "./types.js";
 import { AliasResolutionError } from "./types.js";
+import type { CallOptions, ProviderAliasMap } from "@utdk/protocol";
 
 /** @deprecated Prefer an explicit `.default` path; kept for callers that still name it. */
 export const ROOT_OPERATION = "default";
@@ -32,7 +32,7 @@ export type NamespaceProxy = ((
 
 interface ConfigurePin {
   profile?: string;
-  options?: Record<string, unknown>;
+  options?: CallOptions;
 }
 
 /**

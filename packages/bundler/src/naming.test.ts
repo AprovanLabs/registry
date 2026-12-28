@@ -1,10 +1,8 @@
 import { readFile } from "node:fs/promises";
+import { assertValidProviderName, deriveGlobalAlias } from "@utdk/protocol";
 import { describe, expect, it } from "vitest";
 import {
   HOSTNAME_PACKAGE_MAP,
-  assertUniqueGlobalAliases,
-  assertValidProviderName,
-  deriveGlobalAlias,
   resolveProviderNameFromHostname,
   sanitizeNameSegment,
 } from "./naming.js";
@@ -101,62 +99,6 @@ describe("resolveProviderNameFromHostname", () => {
     for (const name of Object.values(HOSTNAME_PACKAGE_MAP)) {
       expect(() => assertValidProviderName(name)).not.toThrow();
     }
-  });
-});
-
-describe("assertValidProviderName", () => {
-  it("accepts slash-separated dash names", () => {
-    expect(() => assertValidProviderName("github")).not.toThrow();
-    expect(() => assertValidProviderName("google/drive")).not.toThrow();
-    expect(() => assertValidProviderName("synthetic-new")).not.toThrow();
-  });
-
-  it("rejects dotted, uppercase, and empty names", () => {
-    expect(() => assertValidProviderName("synthetic.new")).toThrow(/Invalid provider name/u);
-    expect(() => assertValidProviderName("google.books")).toThrow(/Invalid provider name/u);
-    expect(() => assertValidProviderName("GitHub")).toThrow(/Invalid provider name/u);
-    expect(() => assertValidProviderName("")).toThrow(/Invalid provider name/u);
-    expect(() => assertValidProviderName("a//b")).toThrow(/Invalid provider name/u);
-  });
-});
-
-describe("deriveGlobalAlias", () => {
-  it("leaves single-segment names without dashes unchanged", () => {
-    expect(deriveGlobalAlias("github")).toBe("github");
-    expect(deriveGlobalAlias("adyen")).toBe("adyen");
-  });
-
-  it("joins three segments in camelCase", () => {
-    expect(deriveGlobalAlias("google/cloud/storage")).toBe("googleCloudStorage");
-  });
-
-  it("removes internal dashes within segments", () => {
-    expect(deriveGlobalAlias("google/drive")).toBe("googleDrive");
-    expect(deriveGlobalAlias("adyen/checkoutservice")).toBe("adyenCheckoutservice");
-    expect(deriveGlobalAlias("ably-io/platform")).toBe("ablyIoPlatform");
-  });
-
-  it("handles api- prefixed segments from leading-digit sanitization", () => {
-    expect(deriveGlobalAlias("api-1forge")).toBe("api1forge");
-    expect(deriveGlobalAlias("vendor/api-1forge")).toBe("vendorApi1forge");
-  });
-});
-
-describe("assertUniqueGlobalAliases", () => {
-  it("accepts a registry with unique aliases", () => {
-    expect(() => assertUniqueGlobalAliases(["github", "google/drive", "slack"])).not.toThrow();
-  });
-
-  it("rejects case-insensitive alias collisions and names both providers", () => {
-    expect(() => assertUniqueGlobalAliases(["google/drive", "googledrive"])).toThrow(
-      /Duplicate global alias derived from provider names: "google\/drive" and "googledrive"/u,
-    );
-  });
-
-  it("rejects aliases that are not valid JavaScript identifiers", () => {
-    expect(() => assertUniqueGlobalAliases(["123bad"])).toThrow(
-      /Provider "123bad" derives global alias "123bad" which is not a valid JavaScript identifier/u,
-    );
   });
 });
 

@@ -7,7 +7,7 @@
  *   GET  /tools                          tenant-scoped discovery
  *   GET  /tools/namespaces               namespace classification
  *   GET  /tools/search
- *   POST /tools/:namespace/:operation    { args, profile?, stream?, credential? }
+ *   POST /tools/:namespace/:operation    ToolCallRequest & { credential? }
  *   CRUD /profiles (+ grants)
  *   CRUD /credentials
  *   CRUD /api-keys                       admin mint/revoke/list
@@ -22,6 +22,18 @@
  * `/auth/config` are exempt.
  */
 
+import {
+  NAMESPACES_PATH,
+  parseToolCallRequest,
+  SEARCH_PATH,
+  SOURCE_HEADER,
+  statusForErrorCode,
+  TENANT_HEADER,
+  toolResult,
+  TOOLS_PATH,
+  type NamespaceListResponse,
+  type ToolCallRequest,
+} from "@utdk/protocol";
 import { Hono } from "hono";
 import { AuthError, type AuthAdapter } from "../auth/types.js";
 import { mintApiKey } from "../auth/adapters.js";
@@ -83,7 +95,7 @@ function errorResponse(c: { json: (body: unknown, status?: number) => Response }
     return c.json({ error: err.message }, err.status);
   }
   if (err instanceof RateLimitExceededError) {
-    return c.json({ error: err.message, retryAfterMs: err.retryAfterMs }, 429);
+    return c.json({ error: err.message, retryAfterMs: err.retryAfterMs }, statusForErrorCode("rate_limited"));
   }
   if (err instanceof CredentialResolutionError) {
     return c.json({ error: err.message }, 400);
@@ -108,12 +120,12 @@ export function buildRouter(deps: HttpDeps): Hono {
     if (PUBLIC_PATHS.has(c.req.path)) return next();
     try {
       const authn = await deps.adapter.authenticate({ header: (name) => c.req.header(name) });
-      const requested = c.req.header("X-Registry-Tenant");
+      const requested = c.req.header(TENANT_HEADER);
       const resolved = await deps.tenancy.resolve(authn, requested);
       const ctx: CallContext = {
         tenantId: resolved.tenantId,
         principal: authn.sub,
-        source: parseSource(c.req.header("X-Registry-Source")),
+        source: parseSource(c.req.header(SOURCE_HEADER)),
         role: resolved.role,
         groupIds: resolved.groupIds,
       };
@@ -150,18 +162,19 @@ export function buildRouter(deps: HttpDeps): Hono {
   // Tools
   // -------------------------------------------------------------------------
 
-  app.get("/tools", async (c) => {
+  app.get(TOOLS_PATH, async (c) => {
     const ctx = c.get("callCtx");
     const tools = await deps.discovery.discover(ctx);
     return c.json({ tools, tenant_id: ctx.tenantId });
   });
 
-  app.get("/tools/namespaces", async (c) => {
+  app.get(NAMESPACES_PATH, async (c) => {
     const ctx = c.get("callCtx");
-    return c.json({ namespaces: await deps.discovery.namespaces(ctx), tenant_id: ctx.tenantId });
+    const body: NamespaceListResponse = { namespaces: await deps.discovery.namespaces(ctx), tenant_id: ctx.tenantId };
+    return c.json(body);
   });
 
-  app.get("/tools/search", async (c) => {
+  app.get(SEARCH_PATH, async (c) => {
     const ctx = c.get("callCtx");
     const query = (c.req.query("q") ?? "").trim().toLowerCase();
     const tools = await deps.discovery.discover(ctx);
@@ -182,45 +195,47 @@ export function buildRouter(deps: HttpDeps): Hono {
     });
   });
 
-  interface ToolCallBody {
-    args?: unknown;
-    profile?: string;
-    stream?: boolean;
-    credential?: {
-      type: "bearer_token" | "api_key";
-      token?: string;
-      value?: string;
-      name?: string;
-    };
+  interface EphemeralCredential {
+    type: "bearer_token" | "api_key";
+    token?: string;
+    value?: string;
+    name?: string;
   }
 
-  app.post("/tools/:namespace/:operation{.*}", async (c) => {
+  app.post(`${TOOLS_PATH}/:namespace/:operation{.*}`, async (c) => {
     const ctx = c.get("callCtx");
     const namespace = c.req.param("namespace");
     const operation = c.req.param("operation");
 
-    let body: ToolCallBody;
+    let raw: unknown;
     try {
-      body = await c.req.json<ToolCallBody>();
+      raw = await c.req.json();
     } catch {
-      return c.json({ error: "Expected { args, profile?, stream?, credential? }" }, 400);
+      return c.json({ error: "Expected { args, profile?, options?, stream?, credential? }" }, 400);
     }
-    if (!body.args || typeof body.args !== "object" || Array.isArray(body.args)) {
-      return c.json({ error: "args must be an object" }, 400);
+    let body: ToolCallRequest;
+    try {
+      body = parseToolCallRequest(raw);
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : String(err) },
+        statusForErrorCode("invalid_argument") as 400,
+      );
     }
+    const ephemeral = (raw as { credential?: EphemeralCredential }).credential;
 
     let credential: InjectableCredential | undefined;
-    if (body.credential) {
+    if (ephemeral) {
       if (process.env["GATEWAY_EPHEMERAL_CREDENTIALS"] === "0") {
         return c.json({ error: "Ephemeral credentials are disabled" }, 403);
       }
       credential =
-        body.credential.type === "bearer_token"
-          ? { type: "bearer_token", token: body.credential.token ?? "" }
+        ephemeral.type === "bearer_token"
+          ? { type: "bearer_token", token: ephemeral.token ?? "" }
           : {
               type: "api_key",
-              value: body.credential.value ?? "",
-              ...(body.credential.name ? { headerName: body.credential.name } : {}),
+              value: ephemeral.value ?? "",
+              ...(ephemeral.name ? { headerName: ephemeral.name } : {}),
             };
     }
 
@@ -229,7 +244,7 @@ export function buildRouter(deps: HttpDeps): Hono {
       ...(body.stream === true ? { stream: true } : {}),
       ...(credential ? { credential } : {}),
     };
-    const args = body.args as Record<string, unknown>;
+    const { args } = body;
 
     // Streaming requests get their SSE response OPENED IMMEDIATELY — before
     // the upstream has answered. Some providers sit on a large prompt for
@@ -289,10 +304,7 @@ export function buildRouter(deps: HttpDeps): Hono {
       if (result.kind === "stream") {
         return c.newResponse(result.stream, 200, result.headers);
       }
-      return c.json({
-        data: result.data,
-        meta: { requestId: result.requestId, durationMs: result.durationMs },
-      });
+      return c.json(toolResult(result.data, { requestId: result.requestId, durationMs: result.durationMs }));
     } catch (err) {
       return errorResponse(c, err);
     }

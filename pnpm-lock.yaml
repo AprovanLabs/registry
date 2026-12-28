@@ -101,6 +101,9 @@ importers:
       '@utdk/llm':
         specifier: workspace:*
         version: link:../../packages/contracts/llm
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
       '@utdk/remote':
         specifier: ^0.1.1
         version: 0.1.1
@@ -204,6 +207,9 @@ importers:
       '@utdk/common':
         specifier: workspace:*
         version: link:../utdk/common
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../protocol
       graphql:
         specifier: ^16.9.0
         version: 16.14.0
@@ -215,6 +221,10 @@ importers:
         version: 2.8.4
 
   packages/contracts/agent:
+    dependencies:
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../../protocol
     devDependencies:
       vitest:
         specifier: 2.1.5
@@ -228,6 +238,9 @@ importers:
       '@aws-sdk/client-sqs':
         specifier: ^3.1077.0
         version: 3.1101.0
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../../protocol
     devDependencies:
       vitest:
         specifier: 2.1.5
@@ -241,18 +254,29 @@ importers:
       '@aws-sdk/lib-dynamodb':
         specifier: ^3.1077.0
         version: 3.1101.0(@aws-sdk/client-dynamodb@3.1101.0)
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../../protocol
     devDependencies:
       vitest:
         specifier: 2.1.5
         version: 2.1.5(@types/node@25.6.2)(lightningcss@1.32.0)(msw@2.14.5(@types/node@25.6.2)(typescript@5.9.3))(terser@5.49.0)
 
   packages/contracts/llm:
+    dependencies:
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../../protocol
     devDependencies:
       vitest:
         specifier: 2.1.5
         version: 2.1.5(@types/node@25.6.2)(lightningcss@1.32.0)(msw@2.14.5(@types/node@25.6.2)(typescript@5.9.3))(terser@5.49.0)
 
   packages/contracts/sandbox:
+    dependencies:
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../../protocol
     devDependencies:
       vitest:
         specifier: 2.1.5
@@ -260,6 +284,9 @@ importers:
 
   packages/contracts/sql:
     dependencies:
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../../protocol
       pg:
         specifier: ^8.22.0
         version: 8.22.0
@@ -274,26 +301,40 @@ importers:
   packages/contracts/stt:
     dependencies:
       '@utdk/common':
-        specifier: workspace:^0.1.2
+        specifier: workspace:^0.2.0
         version: link:../../utdk/common
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../../protocol
     devDependencies:
       vitest:
         specifier: 2.1.5
         version: 2.1.5(@types/node@25.6.2)(lightningcss@1.32.0)(msw@2.14.5(@types/node@25.6.2)(typescript@5.9.3))(terser@5.49.0)
 
   packages/contracts/telemetry:
+    dependencies:
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../../protocol
     devDependencies:
       vitest:
         specifier: 2.1.5
         version: 2.1.5(@types/node@25.6.2)(lightningcss@1.32.0)(msw@2.14.5(@types/node@25.6.2)(typescript@5.9.3))(terser@5.49.0)
 
-  packages/contracts/vcs: {}
+  packages/contracts/vcs:
+    dependencies:
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../../protocol
 
   packages/contracts/vfs:
     dependencies:
       '@aws-sdk/client-s3':
         specifier: ^3.1077.0
         version: 3.1101.0
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../../protocol
     devDependencies:
       vitest:
         specifier: 2.1.5
@@ -401,6 +442,12 @@ importers:
         specifier: 2.1.5
         version: 2.1.5(@types/node@25.6.2)(lightningcss@1.32.0)(msw@2.14.5(@types/node@25.6.2)(typescript@5.9.3))(terser@5.49.0)
 
+  packages/protocol:
+    devDependencies:
+      vitest:
+        specifier: 2.1.5
+        version: 2.1.5(@types/node@25.6.2)(lightningcss@1.32.0)(msw@2.14.5(@types/node@25.6.2)(typescript@5.9.3))(terser@5.49.0)
+
   packages/registry-server:
     dependencies:
       '@hono/node-server':
@@ -442,6 +489,9 @@ importers:
       '@utdk/mcp-core':
         specifier: workspace:*
         version: link:../mcp-core
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../protocol
       '@utdk/stt':
         specifier: workspace:*
         version: link:../contracts/stt
@@ -476,6 +526,10 @@ importers:
         version: 2.1.5(@types/node@25.6.2)(lightningcss@1.32.0)(msw@2.14.5(@types/node@25.6.2)(typescript@5.9.3))(terser@5.49.0)
 
   packages/remote:
+    dependencies:
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../protocol
     devDependencies:
       tsup:
         specifier: ^8.5.0
@@ -507,6 +561,9 @@ importers:
       '@utdk/llm':
         specifier: workspace:*
         version: link:../contracts/llm
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../protocol
       '@utdk/sandbox':
         specifier: workspace:*
         version: link:../contracts/sandbox

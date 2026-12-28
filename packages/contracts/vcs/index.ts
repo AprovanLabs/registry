@@ -26,6 +26,8 @@
  * REST API (see `utdk/github/vcs`); nothing gateway-side changes.
  */
 
+import type { ToolEffect } from "@utdk/protocol";
+
 // ---------------------------------------------------------------------------
 // Budgets
 // ---------------------------------------------------------------------------
@@ -268,7 +270,7 @@ export function vcsToolEntries(
   inputSchema: Record<string, unknown>;
   outputSchema?: unknown;
   streaming?: boolean;
-  effect: "observation" | "action";
+  effect: ToolEffect;
 }> {
   const repoArgs = (extra: Record<string, unknown> = {}, required: string[] = []) => ({
     type: "object",

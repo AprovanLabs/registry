@@ -12,7 +12,7 @@
 
 import { agentToolEntries as agentDiscoveryEntries } from "@utdk/agent";
 import { llmToolEntries as llmDiscoveryEntries } from "@utdk/llm";
-import { namespaceAliasFields } from "../catalog/global-alias.js";
+import { namespaceAliasFields, type NamespaceInfo } from "@utdk/protocol";
 import { findLlmAlias, type InterfaceCatalog, type InterfaceDef } from "../catalog/types.js";
 import { resolveProfile, type ResolveDeps, type ResolvedProfile } from "../profiles/resolve.js";
 import type { CallContext } from "../config/types.js";
@@ -104,26 +104,6 @@ export interface DiscoveryDeps {
 interface CachedToolList {
   tools: ToolEntry[];
   expiresAt: number;
-}
-
-export interface NamespaceInfo {
-  id: string;
-  /** Canonical namespace key — same as `id`; stable for profiles, grants, credentials, dispatch. */
-  name: string;
-  /** camelCase `tools.` binding derived from {@link name}. */
-  globalAlias: string;
-  kind: "core" | "interface" | "provider" | "llm-alias";
-  label: string;
-  description: string;
-  icon?: string;
-  /** Interfaces: the compatible implementations and which are connected. */
-  compat?: Array<{ provider: string; label: string; connected: boolean }>;
-  /** Profile names that exist for this target in the tenant. */
-  profiles?: string[];
-  /** Name of the stored default profile when one exists (typically `"default"`). */
-  defaultProfile?: string;
-  /** LLM aliases: the model used when a call names none. */
-  defaultModel?: string;
 }
 
 export class DiscoveryService {

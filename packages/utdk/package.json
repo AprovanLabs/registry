@@ -1,6 +1,6 @@
 {
   "name": "@utdk/clients",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "type": "module",
   "description": "Generated UTDK provider clients",
   "files": [
@@ -15,6 +15,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@utdk/protocol": "workspace:*",
     "@utcp/http": "^1.1.1",
     "@utcp/sdk": "^1.1.0",
     "@utdk/events": "workspace:*",

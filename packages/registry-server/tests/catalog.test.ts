@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { defaultCatalog } from "../src/catalog/default.js";
-import { deriveGlobalAlias, namespaceAliasFields } from "../src/catalog/global-alias.js";
 import { findInterface, findLlmAlias } from "../src/catalog/types.js";
 import { createRegistryServer } from "../src/server.js";
 import { TEST_CATALOG } from "./helpers.js";
@@ -58,15 +57,6 @@ describe("namespace catalog globalAlias", () => {
   afterEach(async () => {
     for (const server of servers) await server.close();
     servers = [];
-  });
-
-  it("derives globalAlias from the naming authority", () => {
-    expect(namespaceAliasFields("github")).toEqual({ name: "github", globalAlias: "github" });
-    expect(namespaceAliasFields("google/drive")).toEqual({
-      name: "google/drive",
-      globalAlias: "googleDrive",
-    });
-    expect(deriveGlobalAlias("adyen/checkoutservice")).toBe("adyenCheckoutservice");
   });
 
   async function makeServer(): Promise<RegistryServer> {

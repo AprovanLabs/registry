@@ -1,6 +1,6 @@
 {
   "name": "@utdk/events",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "description": "Shared events contract for UTDK event-stream providers: append-only channels with emit/list, at-least-once semantics, and tool-discovery helpers",
   "keywords": [
@@ -37,6 +37,7 @@
     "access": "public"
   },
   "dependencies": {
+    "@utdk/protocol": "workspace:*",
     "@aws-sdk/client-sns": "^3.1077.0",
     "@aws-sdk/client-sqs": "^3.1077.0"
   },

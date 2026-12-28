@@ -1,5 +1,6 @@
+import { effectFromHttpMethod } from "@utdk/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { effectFromHttpMethod, toolCallHttpMethod } from "./client-api.js";
+import { toolCallHttpMethod } from "./client-api.js";
 import {
   applyProviderOpenApiOptions,
   buildPublicTypeMap,

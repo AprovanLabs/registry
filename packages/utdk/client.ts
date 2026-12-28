@@ -3,6 +3,7 @@ import { configureTelemetry, injectTraceContext, withSpan } from "./common/telem
 import type { AuthProvider } from "./common/auth.js";
 import type { TelemetryExporter } from "./common/telemetry.js";
 import type { Tool } from "@utcp/sdk";
+import type { ToolEffect } from "@utdk/protocol";
 
 type OpenApiDocument = object;
 
@@ -50,7 +51,7 @@ export type ToolRuntimeMetadata = {
   bodyPropertyKeys: string[];
   contentType?: string;
   description?: string;
-  effect?: "observation" | "action";
+  effect?: ToolEffect;
   headerParameterKeys: string[];
   method: string;
   parameterDescriptions?: Record<string, string>;

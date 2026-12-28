@@ -17,6 +17,7 @@
     "node": ">=22.12.0"
   },
   "dependencies": {
+    "@utdk/protocol": "workspace:*",
     "@aprovan/registry-main": "0.2.0",
     "@aprovan/registry-ui": "0.6.0",
     "@aprovan/ui": "0.5.0",

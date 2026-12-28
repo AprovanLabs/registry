@@ -1,19 +1,9 @@
+import { effectFromHttpMethod, type ToolEffect } from "@utdk/protocol";
 import { getDocumentPathItem } from "./openapi-path.js";
 import { stripProviderToolName, type RegistryProvider } from "./provider.js";
 import { schemaToTypeScriptType } from "./schema.js";
 import type { Tool } from "@utcp/sdk";
 import type { OpenAPIV3 } from "openapi-types";
-
-export type Effect = "observation" | "action";
-
-/** GET/HEAD → observation; everything else (incl. missing) → action (fail closed). */
-export function effectFromHttpMethod(method: string | undefined): Effect {
-  const normalized = typeof method === "string" ? method.trim().toUpperCase() : undefined;
-  if (normalized === "GET" || normalized === "HEAD") {
-    return "observation";
-  }
-  return "action";
-}
 
 /** Raw `http_method` from a tool call template, if present. */
 export function toolCallHttpMethod(tool: Tool): string | undefined {
@@ -29,7 +19,7 @@ export type ToolRuntimeMetadata = {
   bodyPropertyKeys: string[];
   contentType?: string;
   description?: string;
-  effect: Effect;
+  effect: ToolEffect;
   headerParameterKeys: string[];
   method: string;
   parameterDescriptions?: Record<string, string>;

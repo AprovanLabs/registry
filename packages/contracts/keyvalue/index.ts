@@ -22,6 +22,8 @@
  *     than silently keeping the value forever.
  */
 
+import type { ToolEffect } from "@utdk/protocol";
+
 /** Serialized value cap: 256 KiB of JSON. */
 export const MAX_VALUE_BYTES = 262_144;
 
@@ -202,7 +204,7 @@ export function keyvalueToolEntries(
   inputSchema: Record<string, unknown>;
   outputSchema?: unknown;
   streaming?: boolean;
-  effect: "observation" | "action";
+  effect: ToolEffect;
 }> {
   const key = { type: "string", description: "Key to address (flat string; host scopes tenancy)" };
   return [

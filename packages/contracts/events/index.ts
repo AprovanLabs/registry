@@ -21,6 +21,8 @@
  *     mutually exclusive (400 if both).
  */
 
+import type { ToolEffect } from "@utdk/protocol";
+
 /** Serialized payload cap: 256 KiB of JSON. */
 export const MAX_PAYLOAD_BYTES = 262_144;
 
@@ -183,7 +185,7 @@ export function eventsToolEntries(
   inputSchema: Record<string, unknown>;
   outputSchema?: unknown;
   streaming?: boolean;
-  effect: "observation" | "action";
+  effect: ToolEffect;
 }> {
   const channel = {
     type: "string",

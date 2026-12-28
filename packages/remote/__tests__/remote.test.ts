@@ -1,13 +1,14 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ProtocolValidationError } from "@utdk/protocol";
 import { describe, expect, it, vi } from "vitest";
 import { parseScriptDependencies, rewriteDefaultExport } from "../src/imports.js";
 import { scanToolsAccess } from "../src/tools-scan.js";
 import { withPolicy } from "../src/policy.js";
 import { createNamespaceProxy, createRuntimeGlobals, createToolsGlobal } from "../src/proxy.js";
 import { AliasResolutionError, DynamicToolsAccessError } from "../src/types.js";
-import { instrument } from "../src/transport.js";
+import { createGatewayTransport, instrument } from "../src/transport.js";
 import {
   TransportError,
   type RuntimeEvent,
@@ -440,5 +441,46 @@ describe("instrument", () => {
     const end = events[1] as Extract<RuntimeEvent, { type: "call:end" }>;
     expect(end.ok).toBe(false);
     expect(end.error).toBe("nope");
+  });
+});
+
+describe("createGatewayTransport", () => {
+  function gateway(response: unknown, status = 200) {
+    const requests: Array<{ url: string; body: unknown }> = [];
+    const fetchImpl = (async (url: string, init: RequestInit) => {
+      requests.push({ url, body: JSON.parse(String(init.body)) });
+      return new Response(JSON.stringify(response), { status });
+    }) as unknown as typeof fetch;
+    return { requests, transport: createGatewayTransport({ baseUrl: "http://gw/", fetchImpl }) };
+  }
+
+  it("sends the protocol call body and unwraps the result", async () => {
+    const { requests, transport } = gateway({ data: { id: 1 }, meta: { requestId: "r", durationMs: 1 } });
+    const result = await transport.call("google/drive", "files.get", { id: "1" }, {
+      profile: "work",
+      callSiteOptions: { model: "x" },
+    });
+    expect(result).toEqual({ id: 1 });
+    expect(requests).toEqual([
+      {
+        url: "http://gw/tools/google%2Fdrive/files.get",
+        body: { args: { id: "1" }, profile: "work", options: { model: "x" } },
+      },
+    ]);
+  });
+
+  it("refuses transport configuration at the call site", async () => {
+    const { requests, transport } = gateway({});
+    await expect(transport.call("github", "repos.get", {}, { callSiteOptions: { baseUrl: "x" } })).rejects.toThrow(
+      ProtocolValidationError,
+    );
+    expect(requests).toHaveLength(0);
+  });
+
+  it("classifies failures with protocol error codes", async () => {
+    const { transport } = gateway({ error: "nope" }, 404);
+    await expect(transport.call("github", "repos.get", {})).rejects.toMatchObject({
+      detail: { code: "not_found", message: "nope", status: 404 },
+    });
   });
 });

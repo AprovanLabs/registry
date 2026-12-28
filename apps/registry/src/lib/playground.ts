@@ -7,6 +7,7 @@
  * `parseScriptDependencies` / `rewriteDefaultExport` from `@utdk/remote`.
  */
 
+import { deriveGlobalAlias } from "@utdk/protocol";
 import {
   parseScriptDependencies,
   rewriteDefaultExport,
@@ -82,7 +83,7 @@ export const SAMPLE_SCRIPT = `export default async function report({ username })
 export interface BuiltinNamespace {
   /** Provider id — also the import specifier ("vfs", "synthetic.new"). */
   id: string;
-  /** Identifier bare workflow scripts use (sanitized: synthetic.new → synthetic_new). */
+  /** The `tools.` binding, from `deriveGlobalAlias` (synthetic.new → syntheticNew). */
   identifier: string;
   label: string;
   description: string;
@@ -121,10 +122,9 @@ declare const client: { [operation: string]: (args?: Record<string, unknown>) =>
 export default client;
 `;
 
-export const BUILTIN_NAMESPACES: BuiltinNamespace[] = [
+const BUILTINS: Array<Omit<BuiltinNamespace, "identifier">> = [
   {
     id: "vfs",
-    identifier: "vfs",
     label: "VFS",
     description: "Workspace files",
     types: `declare const client: {
@@ -138,7 +138,6 @@ export default client;
   },
   {
     id: "keyvalue",
-    identifier: "keyvalue",
     label: "Key value",
     description: "Workspace-scoped KV store",
     types: `declare const client: {
@@ -152,7 +151,6 @@ export default client;
   },
   {
     id: "events",
-    identifier: "events",
     label: "Events",
     description: "Emit + poll event channels",
     types: `declare const client: {
@@ -164,54 +162,52 @@ export default client;
   },
   {
     id: "llm",
-    identifier: "llm",
     label: "LLM",
     description: "Generic chat interface — the workspace (or workflow) binding picks the provider",
     types: CHAT_TYPES,
   },
   {
     id: "sql",
-    identifier: "sql",
     label: "SQL",
     description: "Generic SQL interface — the workspace binding picks the backend",
     types: SQL_TYPES,
   },
   ...["openai", "anthropic", "gemini", "openrouter"].map((id) => ({
     id,
-    identifier: id,
     label: id,
     description: `${id} chat (OpenAI-compatible)`,
     types: CHAT_TYPES,
   })),
   {
     id: "synthetic.new",
-    identifier: "synthetic_new",
     label: "Synthetic.new",
     description: "Synthetic.new chat (OpenAI-compatible)",
     types: CHAT_TYPES,
   },
   {
     id: "workflows",
-    identifier: "workflows",
     label: "Workflows",
     description: "Register + run workspace workflows",
     types: anyNamespace("Workflow management (register/list/run/trace)"),
   },
   {
     id: "sync",
-    identifier: "sync",
     label: "Sync",
     description: "Source → transform → sink data pipelines",
     types: anyNamespace("Data sync (register/run/list/delete)"),
   },
   {
     id: "registry",
-    identifier: "registry",
     label: "Registry",
     description: "Look up available SDKs and operations",
     types: anyNamespace("Registry lookup (providers/search)"),
   },
 ];
+
+export const BUILTIN_NAMESPACES: BuiltinNamespace[] = BUILTINS.map((ns) => ({
+  ...ns,
+  identifier: deriveGlobalAlias(ns.id),
+}));
 
 export const BUILTIN_BY_ID = new Map(BUILTIN_NAMESPACES.map((ns) => [ns.id, ns]));
 export const BUILTIN_BY_IDENTIFIER = new Map(

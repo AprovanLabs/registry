@@ -11,6 +11,7 @@
  * powers live execution views.
  */
 
+import { assertCallOptions, toolCallPath, unwrapToolResult, type ToolCallRequest } from "@utdk/protocol";
 import {
   TransportError,
   type RuntimeEventListener,
@@ -49,22 +50,21 @@ export function createGatewayTransport(options: GatewayTransportOptions): Transp
       const workspaceId = options.getWorkspaceId?.();
       if (workspaceId) headers.set("X-Aprovan-Workspace", workspaceId);
 
+      const body: ToolCallRequest = { args };
+      if (callOptions?.profile !== undefined) body.profile = callOptions.profile;
+      if (callOptions?.callSiteOptions !== undefined) {
+        assertCallOptions(callOptions.callSiteOptions);
+        body.options = callOptions.callSiteOptions;
+      }
+
       let response: Response;
       try {
         response = await fetchImpl(
-          `${baseUrl}/tools/${encodeURIComponent(provider)}/${operation}`,
+          `${baseUrl}${toolCallPath(provider, operation)}`,
           {
             method: "POST",
             headers,
-            body: JSON.stringify({
-              args,
-              ...(callOptions?.profile !== undefined
-                ? { profile: callOptions.profile }
-                : {}),
-              ...(callOptions?.callSiteOptions !== undefined
-                ? { options: callOptions.callSiteOptions }
-                : {}),
-            }),
+            body: JSON.stringify(body),
             signal: callOptions?.signal ?? null,
           },
         );
@@ -89,10 +89,7 @@ export function createGatewayTransport(options: GatewayTransportOptions): Transp
         );
       }
 
-      const payload = (await response.json()) as { data?: unknown };
-      return payload && typeof payload === "object" && "data" in payload
-        ? payload.data
-        : payload;
+      return unwrapToolResult(await response.json());
     },
   };
 }

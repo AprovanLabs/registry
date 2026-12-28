@@ -6,10 +6,6 @@
   "type": "module",
   "description": "Combine API definitions with documentation to automatically generate high-quality 3rd party integrations",
   "exports": {
-    "./naming": {
-      "types": "./dist/naming.d.ts",
-      "import": "./dist/naming.js"
-    },
     "./provider": {
       "types": "./dist/provider.d.ts",
       "import": "./dist/provider.js"
@@ -24,6 +20,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@utdk/protocol": "workspace:*",
     "@anthropic-ai/sdk": "^0.111.0",
     "@utcp/http": "^1.1.1",
     "@utcp/sdk": "^1.1.0",

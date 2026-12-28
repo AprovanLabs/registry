@@ -1,6 +1,6 @@
 {
   "name": "@utdk/sql",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Shared SQL contract for UTDK database providers: one result shape, param conventions, deadline/polling helpers, and the per-backend query engines",
   "utdk": {
@@ -41,6 +41,7 @@
     "access": "public"
   },
   "dependencies": {
+    "@utdk/protocol": "workspace:*",
     "pg": "^8.22.0"
   },
   "devDependencies": {

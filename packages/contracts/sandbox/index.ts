@@ -29,6 +29,8 @@
  * asked for something it lacks fails loudly rather than degrading in silence.
  */
 
+import type { ToolEffect } from "@utdk/protocol";
+
 export { DEFAULT_IMAGE_WORKDIR, parseImageSpec, parseSandboxImage, resolveSandboxImage, sandboxImageBase, assertImageTools, type ResolvedSandboxImage, type SandboxImageConfig, type SandboxImageTool, type ResolveImageOptions } from "./image.js";
 
 /** Default per-exec deadline; override per call with `timeoutMs`. */
@@ -463,7 +465,7 @@ type SandboxToolEntry = {
   inputSchema: Record<string, unknown>;
   outputSchema?: unknown;
   streaming?: boolean;
-  effect: "observation" | "action";
+  effect: ToolEffect;
 };
 
 export function sandboxToolEntries(

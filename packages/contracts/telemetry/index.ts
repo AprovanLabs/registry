@@ -14,6 +14,8 @@
  * workspace's own store.
  */
 
+import type { ToolEffect } from "@utdk/protocol";
+
 export const MAX_EXPORT_BYTES = 4_000_000;
 
 /** Decision 9 attribution keys, set as resource attributes. */
@@ -417,7 +419,7 @@ export function telemetryToolEntries(
   inputSchema: Record<string, unknown>;
   outputSchema?: unknown;
   streaming?: boolean;
-  effect: "observation" | "action";
+  effect: ToolEffect;
 }> {
   return [
     {

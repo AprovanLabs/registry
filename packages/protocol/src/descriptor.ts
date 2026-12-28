@@ -1,0 +1,187 @@
+import { fail, isRecord } from "./validate.js";
+
+/** A JSON Schema document. */
+export type JsonSchema = Record<string, unknown>;
+
+/** `observation` reads state; `action` changes it. Unknown effects are actions. */
+export type ToolEffect = "observation" | "action";
+
+/** GET and HEAD observe; every other method, including a missing one, acts. */
+export function effectFromHttpMethod(method: string | undefined): ToolEffect {
+  const normalized = method?.trim().toUpperCase();
+  return normalized === "GET" || normalized === "HEAD" ? "observation" : "action";
+}
+
+/**
+ * `response`: the call returns a byte stream.
+ * `session`: the call opens a session the caller writes to and reads from.
+ */
+export type StreamingMode = "response" | "session" | false;
+
+export interface PaginationHint {
+  type: "cursor" | "offset" | "page";
+  cursorParam?: string;
+  limitParam?: string;
+  offsetParam?: string;
+  pageParam?: string;
+  resultsKey?: string;
+  nextCursorKey?: string;
+  /** True when the next page is signalled by a `Link` response header. */
+  linkHeader?: boolean;
+}
+
+/** One callable operation, described the same way for generated providers and contracts. */
+export interface ToolDescriptor {
+  /** Canonical namespace, e.g. `github` or `sql`. */
+  namespace: string;
+  /** Dot-separated operation path inside the namespace, e.g. `repos.get`. */
+  operation: string;
+  /** One-line human summary. */
+  summary: string;
+  description?: string;
+  effect: ToolEffect;
+  inputSchema: JsonSchema;
+  /** Schema of the unwrapped result. Absent for streams. */
+  outputSchema?: JsonSchema;
+  pagination?: PaginationHint;
+  streaming?: StreamingMode;
+  deprecated?: boolean;
+}
+
+/** The standalone descriptor manifest each provider ships. */
+export interface ProviderManifest {
+  protocolVersion: 1;
+  namespace: string;
+  title: string;
+  description?: string;
+  version?: string;
+  /** Default upstream base URL; may contain `{hostParam}` placeholders. */
+  baseUrl?: string;
+  auth?: ProviderAuth;
+  tools: ToolDescriptor[];
+}
+
+export type AuthFieldLocation = "header" | "query";
+
+export interface AuthField {
+  /** Credential field name, e.g. `token` or `applicationKey`. */
+  id: string;
+  label: string;
+  in: AuthFieldLocation;
+  /** Header or query parameter name. */
+  name: string;
+  /** Prefixed to the value, e.g. `Bearer `. */
+  prefix?: string;
+  optional?: boolean;
+}
+
+export interface ProviderAuth {
+  kind: "none" | "bearer" | "api_key" | "basic" | "fields" | "oauth2";
+  fields: AuthField[];
+  /** Headers sent on every call, e.g. an API version header. */
+  defaultHeaders?: Record<string, string>;
+  /** Named host parameters a credential or profile must supply, e.g. `subdomain`. */
+  hostParams?: string[];
+}
+
+export type ToolArgs = Record<string, unknown>;
+
+/** Host-supplied transport configuration, built from the profile and credential. */
+export interface ProviderClientOptions {
+  /** Named credential values keyed by {@link AuthField.id}. */
+  credentials?: Record<string, string>;
+  hostParams?: Record<string, string>;
+  baseUrl?: string;
+  headers?: Record<string, string>;
+}
+
+/** Structural stand-in for `AbortSignal`, so the package needs no DOM or Node types. */
+export interface AbortSignalLike {
+  readonly aborted: boolean;
+  readonly reason?: unknown;
+  addEventListener(type: "abort", listener: () => void, options?: { once?: boolean }): void;
+  removeEventListener(type: "abort", listener: () => void): void;
+}
+
+export interface ProviderCallContext {
+  signal?: AbortSignalLike;
+}
+
+export interface ProviderClient {
+  call(operation: string, args: ToolArgs, context?: ProviderCallContext): Promise<unknown>;
+}
+
+/** What every provider module exports as its default. */
+export interface ProviderDefinition {
+  readonly namespace: string;
+  /** Loads the descriptor manifest on demand. */
+  manifest(): Promise<ProviderManifest>;
+  createClient(options?: ProviderClientOptions): Promise<ProviderClient>;
+}
+
+export function defineProvider(definition: ProviderDefinition): ProviderDefinition {
+  if (!definition.namespace) fail("namespace", "a provider definition needs a namespace");
+  return definition;
+}
+
+export function isProviderDefinition(value: unknown): value is ProviderDefinition {
+  return (
+    isRecord(value) &&
+    typeof value.namespace === "string" &&
+    typeof value.manifest === "function" &&
+    typeof value.createClient === "function"
+  );
+}
+
+/** Throws a ProtocolValidationError unless `value` is a well-formed descriptor. */
+export function assertToolDescriptor(value: unknown): asserts value is ToolDescriptor {
+  if (!isRecord(value)) fail("descriptor", "must be an object");
+  for (const key of ["namespace", "operation", "summary"] as const) {
+    const field = value[key];
+    if (typeof field !== "string" || field.trim() === "") fail(key, "must be a non-empty string");
+  }
+  if (value.effect !== "observation" && value.effect !== "action") {
+    fail("effect", 'must be "observation" or "action"');
+  }
+  if (!isRecord(value.inputSchema)) fail("inputSchema", "must be a JSON Schema object");
+  if (value.outputSchema !== undefined && !isRecord(value.outputSchema)) {
+    fail("outputSchema", "must be a JSON Schema object");
+  }
+  const streaming = value.streaming;
+  if (
+    streaming !== undefined &&
+    streaming !== false &&
+    streaming !== "response" &&
+    streaming !== "session"
+  ) {
+    fail("streaming", 'must be "response", "session", or false');
+  }
+  if (streaming && value.outputSchema !== undefined) {
+    fail("outputSchema", "streaming operations carry no output schema");
+  }
+  if (value.pagination !== undefined) {
+    const pagination = value.pagination;
+    if (!isRecord(pagination) || !["cursor", "offset", "page"].includes(String(pagination.type))) {
+      fail("pagination.type", 'must be "cursor", "offset", or "page"');
+    }
+  }
+}
+
+/** Throws unless the manifest is well formed and every tool belongs to its namespace. */
+export function assertProviderManifest(value: unknown): asserts value is ProviderManifest {
+  if (!isRecord(value)) fail("manifest", "must be an object");
+  if (value.protocolVersion !== 1) fail("protocolVersion", "must be 1");
+  if (typeof value.namespace !== "string" || value.namespace === "")
+    fail("namespace", "must be a non-empty string");
+  if (typeof value.title !== "string" || value.title === "")
+    fail("title", "must be a non-empty string");
+  if (!Array.isArray(value.tools)) fail("tools", "must be an array");
+  const seen = new Set<string>();
+  for (const tool of value.tools) {
+    assertToolDescriptor(tool);
+    if (tool.namespace !== value.namespace)
+      fail("tools", `${tool.operation} belongs to ${tool.namespace}`);
+    if (seen.has(tool.operation)) fail("tools", `duplicate operation ${tool.operation}`);
+    seen.add(tool.operation);
+  }
+}

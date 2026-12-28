@@ -1,6 +1,6 @@
 {
   "name": "@utdk/telemetry",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "description": "Shared telemetry-export contract for UTDK observability providers: one export operation over the OTLP/HTTP JSON encoding for spans, logs, and metrics, with aprovan.* attribution helpers and a zero-dependency SDK",
   "keywords": [
@@ -37,6 +37,9 @@
   "license": "MIT",
   "publishConfig": {
     "access": "public"
+  },
+  "dependencies": {
+    "@utdk/protocol": "workspace:*"
   },
   "devDependencies": {
     "vitest": "2.1.5"
