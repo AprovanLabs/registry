@@ -1,9 +1,17 @@
-import { defineProvider } from "@utdk/protocol";
+import {
+  defineProvider,
+  parseRetryAfter,
+  ToolCallError,
+  toolError,
+  upstreamToolError,
+} from "@utdk/protocol";
 import { configureTelemetry, injectTraceContext, withSpan } from "./common/telemetry.js";
 import type { AuthProvider } from "./common/auth.js";
 import type { TelemetryExporter } from "./common/telemetry.js";
 import type {
   ProviderAuth,
+  ProviderCallContext,
+  ResponsePagination,
   ProviderClientOptions,
   ProviderDefinition,
   ProviderManifest,
@@ -515,7 +523,9 @@ function buildUrl(
   const { pathParams, queryParams } = request;
   let pathname = routeTemplate.replace(/\{([^}]+)\}/g, (_match, key: string) => {
     if (!(key in pathParams) || pathParams[key] === undefined || pathParams[key] === null) {
-      throw new Error(`Missing required path parameter: ${key}`);
+      throw new ToolCallError(
+        toolError("invalid_argument", `Missing required path parameter: ${key}`)
+      );
     }
     return simpleValue(pathParams[key], encodeURIComponent);
   });
@@ -637,6 +647,46 @@ function toBodyInit(body: unknown, metadata: ToolRuntimeMetadata): BodyInit | un
   return typeof body === "object" && body !== null ? JSON.stringify(body) : String(body);
 }
 
+const MAX_UPSTREAM_BODY = 16_384;
+
+function upstreamBody(text: string): unknown {
+  if (!text) return undefined;
+  if (text.length <= MAX_UPSTREAM_BODY) {
+    try {
+      return JSON.parse(text) as unknown;
+    } catch {
+      // Plain-text failure.
+    }
+  }
+  return text.slice(0, MAX_UPSTREAM_BODY);
+}
+
+/** The query parameters a `Link: <…>; rel="next"` header names for the next page. */
+export function linkPagination(
+  header: string | null,
+  url: string,
+  metadata: ToolRuntimeMetadata
+): ResponsePagination | undefined {
+  if (!header) return undefined;
+  for (const link of header.split(/,(?=\s*<)/u)) {
+    const match = /<([^>]*)>\s*;(.*)/u.exec(link);
+    if (!match || !/\brel\s*=\s*"?(?:[^";]*\s)?next\b/iu.test(match[2]!)) continue;
+    let target: URL;
+    try {
+      target = new URL(match[1]!, url);
+    } catch {
+      return undefined;
+    }
+    const next: Record<string, string> = {};
+    for (const key of metadata.queryParameterKeys) {
+      const value = target.searchParams.get(key);
+      if (value !== null) next[metadata.argumentNames?.[`query:${key}`] ?? key] = value;
+    }
+    return { next };
+  }
+  return { next: null };
+}
+
 async function parseResponse(response: Response): Promise<unknown> {
   if (response.status === 204 || response.status === 205) {
     return undefined;
@@ -733,7 +783,7 @@ async function executeRequest(
   resolved: ResolvedClientOptions,
   input: Record<string, unknown>,
   overrides?: ToolTransportOverrides,
-  signal?: AbortSignal
+  context?: ProviderCallContext
 ): Promise<unknown> {
   await ensureTelemetryInit();
 
@@ -823,7 +873,7 @@ async function executeRequest(
     // Propagate W3C trace context (traceparent / tracestate) into outgoing headers
     injectTraceContext(requestHeaders);
 
-    const abortSignal = signal ?? options.signal;
+    const abortSignal = (context?.signal as AbortSignal | undefined) ?? options.signal;
     const response = await fetch(url, {
       body,
       headers: requestHeaders,
@@ -837,7 +887,14 @@ async function executeRequest(
       const errorBody = await response.text();
       const message = `Request failed: ${response.status} ${response.statusText}${errorBody ? `\n${errorBody}` : ""}`;
       span.setAttribute("error.message", message);
-      throw new Error(message);
+      const error = upstreamToolError(response.status, message, upstreamBody(errorBody));
+      const retryAfterMs = parseRetryAfter(response.headers.get("retry-after"));
+      throw new ToolCallError(retryAfterMs === undefined ? error : { ...error, retryAfterMs });
+    }
+
+    if (context?.onPagination) {
+      const pagination = linkPagination(response.headers.get("link"), url, metadata);
+      if (pagination) context.onPagination(pagination);
     }
 
     return parseResponse(response);
@@ -979,14 +1036,13 @@ export function createProviderModule<TClient extends object>(config: {
         async call(operation, args, context) {
           const metadata = index.get(operation);
           if (!metadata)
-            throw new Error(`Unknown operation "${operation}" on provider "${config.name}"`);
-          return executeRequest(
-            metadata,
-            resolved,
-            args ?? {},
-            undefined,
-            context?.signal as AbortSignal | undefined
-          );
+            throw new ToolCallError(
+              toolError("not_found", `Unknown operation "${operation}" on provider "${config.name}"`)
+            );
+          const input = args ?? {};
+          return methodAcceptsInput(metadata)
+            ? executeRequest(metadata, resolved, input, undefined, context)
+            : executeRequest(metadata, resolved, {}, input, context);
         },
       };
     },

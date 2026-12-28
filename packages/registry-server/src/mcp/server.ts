@@ -29,14 +29,15 @@ import {
   META_TOOLS,
   type Execute,
 } from "@utdk/mcp-core";
-import type { ToolDescriptor } from "@utdk/protocol";
+import type { CallOptions, ToolDescriptor } from "@utdk/protocol";
+import { toToolError } from "../dispatch/errors.js";
 import { ServiceError } from "../kernel/index.js";
 import { resolveProfile } from "../profiles/resolve.js";
 import type { CallContext, McpExtensions } from "../config/types.js";
 import type { Dispatcher } from "../dispatch/index.js";
 import type { ResolveDeps } from "../profiles/resolve.js";
 
-/** Registry MCP meta-tools: augments `call_tool` with optional `profile`. */
+/** Registry MCP meta-tools: augments `call_tool` with optional `profile` and `options`. */
 export const REGISTRY_META_TOOLS = META_TOOLS.map((tool) => {
   if (tool.name !== "call_tool") return tool;
   return {
@@ -52,6 +53,11 @@ export const REGISTRY_META_TOOLS = META_TOOLS.map((tool) => {
           description:
             'Profile name for the tool\'s namespace. Omit to use the implicit default profile (stored "default" profile, or zero-config fallback when none exists).',
           default: "default",
+        },
+        options: {
+          type: "object",
+          description:
+            "Call-site options applied over the profile's options. They fill arguments the call leaves unset.",
         },
       },
     },
@@ -141,11 +147,13 @@ export async function buildMcpServer(deps: McpDeps, ctx: CallContext): Promise<S
     tools: [...extensionTools, ...REGISTRY_META_TOOLS],
   }));
 
-  const makeExecute = (profile?: string): Execute => async (input) => {
+  const makeExecute = (profile?: string, options?: CallOptions, signal?: AbortSignal): Execute => async (input) => {
     const { namespace, operation } = input.tool;
     try {
       const result = await deps.dispatcher.dispatch(ctx, namespace, operation, input.args, {
         ...(profile !== undefined ? { profile } : {}),
+        ...(options !== undefined ? { options } : {}),
+        ...(signal ? { signal } : {}),
       });
       if (result.kind === "stream") {
         // MCP tool results are buffered text: drain the stream.
@@ -154,14 +162,12 @@ export async function buildMcpServer(deps: McpDeps, ctx: CallContext): Promise<S
       }
       return { ok: true as const, data: result.data };
     } catch (err) {
-      return {
-        ok: false as const,
-        error: err instanceof Error ? err.message : String(err),
-      };
+      const detail = toToolError(err);
+      return { ok: false as const, error: detail.message, detail };
     }
   };
 
-  server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
     const toolName = request.params.name;
     const args = (request.params.arguments ?? {}) as Record<string, unknown>;
 
@@ -186,7 +192,9 @@ export async function buildMcpServer(deps: McpDeps, ctx: CallContext): Promise<S
         };
       }
       const profile = typeof args["profile"] === "string" ? args["profile"] : undefined;
-      return handleCallTool(tool, args, makeExecute(profile));
+      // The Dispatcher validates options and reports a bad shape as invalid_argument.
+      const options = args["options"] as CallOptions | undefined;
+      return handleCallTool(tool, args, makeExecute(profile, options, extra?.signal));
     }
     return {
       isError: true,

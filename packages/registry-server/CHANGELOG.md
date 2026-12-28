@@ -1,5 +1,50 @@
 # @aprovan/registry-server
 
+## 0.6.0
+
+- Every HTTP failure uses `ToolErrorResponse`: `{ error: { code, message,
+  status, requestId?, upstream?, retryAfterMs? } }`. Provider 4xx responses
+  keep their status, unknown operations are 404, and server rate limits set
+  `Retry-After`. `ServiceError.error` holds the same shape. Stream and MCP
+  failures carry it too.
+- `options` on `POST /tools/{namespace}/{operation}`, MCP `call_tool`, the
+  sandbox, and `server.dispatch` apply over profile options.
+- Disconnecting an HTTP caller, the execution timeout, the sandbox deadline,
+  and `signal` on `DispatchOptions` or `RunScriptOptions` abort the upstream
+  request. `ServiceContext.signal` passes cancellation to native services.
+- Generated providers run through their `ProviderDefinition`.
+- Added the `cors` option and `REGISTRY_CORS_ORIGINS`.
+- `createRegistryServer` gives `Dispatcher` the resource-grant store.
+  Resource checks run on the effective arguments, read `resource`, `to`, or
+  `url`, and honor `namespace.*` and `*` grants. `SandboxToolDeps.resourceGrants`
+  is removed.
+- A request whose `X-Registry-Tenant` differs from the resolved tenant is 403.
+- JSON `DispatchResult`s may include `pagination`, sent as `meta.pagination`.
+- Added `toToolError`, `toServiceError`, `resourceFromArgs`,
+  `classifyExecutionError`, and `registryCors`.
+
+### Migrating an embedded host
+
+1. `SandboxRunOptions.dispatch` receives a fifth `SandboxCallContext`
+   argument. Read `call.options` and remove any `__options` handling. Forward
+   `call.signal` to cancel calls when the run ends.
+2. `server.dispatch` accepts `options`, `signal`, and `resource`. Pass call
+   options there instead of merging them into `args`. Explicit args win over
+   options.
+3. An `executorInstance` that overrides `execute` should forward `signal` and
+   return `detail` so cancellation and structured errors reach the caller.
+4. The embedded dispatcher now enforces `storage.resourceGrants`. Pass the
+   same `resource` the host's own check used. The registry applies resource
+   grants to observations as well, so either limit stored grants to actions or
+   remove the host's duplicate check.
+5. Missing user connections now leave dispatch as
+   `ServiceError` with `error.code === "not_connected"` and status 412.
+   Hosts that need their own context in `ServiceContext` should carry
+   `signal` across.
+6. HTTP clients of `router` read `body.error.message`.
+7. A `TenantResolver` must return the tenant named in `X-Registry-Tenant`
+   when that header is present.
+
 ## 0.5.0
 
 - Discovery and MCP share one list of `ToolDescriptor`s. Generated providers

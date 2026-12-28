@@ -13,10 +13,12 @@
  * them to responses, the embed/MCP/sandbox surfaces re-throw or envelope.
  */
 
+import { assertCallOptions, mergeCallOptions, statusForErrorCode, toolError, type CallOptions } from "@utdk/protocol";
 import { findLlmAlias, type InterfaceCatalog } from "../catalog/types.js";
 import { resolveToInjectable, OAuthExchangeError, type OAuthTokenCache } from "../credentials/oauth.js";
-import { assertResourceAccess } from "./call-context.js";
-import { RateLimitExceededError, platformPoolId, type RateLimiter } from "./limits.js";
+import { assertResourceAccess, resourceFromArgs } from "./call-context.js";
+import { toServiceError } from "./errors.js";
+import { platformPoolId, type RateLimiter } from "./limits.js";
 import { asStreamBody } from "./stream.js";
 import { DiscoveryService } from "../http/discovery.js";
 import { resolveProfile, type ResolveDeps, type ResolvedProfile } from "../profiles/resolve.js";
@@ -31,11 +33,15 @@ import type { RegistryTelemetry } from "../telemetry/index.js";
 export interface DispatchOptions {
   profile?: string;
   stream?: boolean;
+  /** Call-site options applied over the profile's options. */
+  options?: CallOptions;
+  /** Aborting it cancels the call with a `cancelled` error. */
+  signal?: AbortSignal;
   /** Ephemeral request-supplied credential (HTTP surface only). */
   credential?: InjectableCredential;
   /**
    * Canonical resource URL (or mailto:/opaque id) this call touches.
-   * When omitted, `args.resource` is used if it is a string. Resource-grant
+   * When omitted, `resourceFromArgs` reads it from the effective arguments. Resource-grant
    * enforcement (iw9-c) reads this via the same predicate as profile grants.
    */
   resource?: string;
@@ -141,34 +147,45 @@ export class Dispatcher {
     };
 
     const fail = (err: unknown): never => {
-      const status =
-        err instanceof ServiceError
-          ? err.status
-          : err instanceof RateLimitExceededError
-            ? 429
-            : 500;
-      const message = err instanceof Error ? err.message : String(err);
-      finish(status, message);
-      if (err instanceof ServiceError) throw err;
-      throw new ServiceError(message, status);
+      const error = toServiceError(err, requestId);
+      finish(error.status, error.message);
+      throw error;
     };
 
-    try {
-      // ---- Resource-grant check (iw9-c) — same predicate family as §4. ----
-      if (this.deps.resourceGrants) {
-        const resource =
-          opts.resource ??
-          (typeof args["resource"] === "string" ? (args["resource"] as string) : undefined);
-        await assertResourceAccess(
-          {
-            authMode: this.deps.resolveDeps.authMode,
-            resourceGrants: this.deps.resourceGrants,
-          },
-          ctx,
-          `${namespace}.${operation}`,
-          resource,
+    const checkCancelled = (): void => {
+      if (opts.signal?.aborted) {
+        throw new ServiceError(
+          `${namespace}.${operation} was cancelled`,
+          statusForErrorCode("cancelled"),
         );
       }
+    };
+
+    // ---- Resource-grant check (iw9-c) — same predicate family as §4. ----
+    const checkResource = async (effective: Record<string, unknown>): Promise<void> => {
+      checkCancelled();
+      if (!this.deps.resourceGrants) return;
+      await assertResourceAccess(
+        {
+          authMode: this.deps.resolveDeps.authMode,
+          resourceGrants: this.deps.resourceGrants,
+        },
+        ctx,
+        `${namespace}.${operation}`,
+        opts.resource ?? resourceFromArgs(effective),
+      );
+    };
+
+    const serviceCtx = (): ServiceContext => ({
+      workspaceId: ctx.tenantId,
+      userId: ctx.principal,
+      ...(ctx.traceId !== undefined ? { traceId: ctx.traceId } : {}),
+      ...(opts.signal ? { signal: opts.signal } : {}),
+    });
+
+    try {
+      checkCancelled();
+      if (opts.options !== undefined) assertCallOptions(opts.options);
 
       // ---- Native services: no profile machinery; host-registered. --------
       const native = this.deps.natives.get(namespace);
@@ -179,12 +196,9 @@ export class Dispatcher {
             400,
           );
         }
-        const serviceCtx: ServiceContext = {
-          workspaceId: ctx.tenantId,
-          userId: ctx.principal,
-          ...(ctx.traceId !== undefined ? { traceId: ctx.traceId } : {}),
-        };
-        const data = await native.call(serviceCtx, operation, args);
+        const nativeArgs = opts.options === undefined ? args : { ...opts.options, ...args };
+        await checkResource(nativeArgs);
+        const data = await native.call(serviceCtx(), operation, nativeArgs);
         finish(200);
         return { kind: "json", data, requestId, durationMs: Date.now() - start };
       }
@@ -198,6 +212,24 @@ export class Dispatcher {
       );
       profileId = resolved.profileId;
       profileName = resolved.profileName;
+
+      // Argument shaping: top-level stream flag folds into provider args.
+      // Call-site options override profile options; together they fill
+      // missing args on defaultsFor ops. Elsewhere call-site options alone
+      // fill missing args. Explicit args always win.
+      const effectiveOptions = mergeCallOptions(resolved.options, opts.options);
+      const defaults = resolved.defaultsFor.includes(operation) ? effectiveOptions : opts.options;
+      let callArgs: Record<string, unknown> = { ...defaults, ...args, ...(opts.stream === true ? { stream: true } : {}) };
+      const alias =
+        resolved.target.kind === "provider"
+          ? findLlmAlias(this.deps.catalog, resolved.target.id)
+          : undefined;
+      if (alias && operation === "createChatCompletion" && !("model" in callArgs)) {
+        const model = effectiveOptions["model"] ?? alias.defaultModel;
+        callArgs = { ...callArgs, model };
+      }
+
+      await checkResource(callArgs);
 
       // Server-side limits: profile limits over tenant defaults, keyed
       // (tenant, profile-or-provider, principal). Enforced before execution
@@ -222,21 +254,6 @@ export class Dispatcher {
         resolved.limits,
       );
 
-      // Argument shaping: top-level stream flag folds into provider args;
-      // interface option defaults fill missing args for defaultsFor ops.
-      let callArgs = opts.stream === true ? { ...args, stream: true } : { ...args };
-      if (resolved.defaultsFor.includes(operation)) {
-        callArgs = { ...resolved.options, ...callArgs };
-      }
-      const alias =
-        resolved.target.kind === "provider"
-          ? findLlmAlias(this.deps.catalog, resolved.target.id)
-          : undefined;
-      if (alias && operation === "createChatCompletion" && !("model" in callArgs)) {
-        const model = resolved.options["model"] ?? alias.defaultModel;
-        callArgs = { ...callArgs, model };
-      }
-
       // In-host compat short-circuit (module "native"): the implementation IS
       // the host process; no module, no credential, no executor.
       if (resolved.module === "native") {
@@ -248,11 +265,7 @@ export class Dispatcher {
             501,
           );
         }
-        const data = await hook(
-          { workspaceId: ctx.tenantId, userId: ctx.principal, ...(ctx.traceId ? { traceId: ctx.traceId } : {}) },
-          operation,
-          callArgs,
-        );
+        const data = await hook(serviceCtx(), operation, callArgs);
         finish(200);
         return { kind: "json", data, requestId, durationMs: Date.now() - start };
       }
@@ -298,10 +311,14 @@ export class Dispatcher {
         ...(credentials ? { credentials } : {}),
         ...(resolved.baseUrl ? { baseUrl: resolved.baseUrl } : {}),
         timeout,
+        ...(opts.signal ? { signal: opts.signal } : {}),
       });
 
       if (!result.success) {
-        throw new ServiceError(result.error ?? `${namespace}.${operation} failed`, 502);
+        throw ServiceError.fromToolError(
+          result.detail ??
+            toolError("upstream_error", result.error ?? `${namespace}.${operation} failed`),
+        );
       }
 
       // For streaming results this measures time to first byte — the body is
@@ -311,7 +328,13 @@ export class Dispatcher {
       if (streamBody) {
         return { kind: "stream", stream: streamBody.stream, headers: streamBody.headers };
       }
-      return { kind: "json", data: result.data, requestId, durationMs: Date.now() - start };
+      return {
+        kind: "json",
+        data: result.data,
+        requestId,
+        durationMs: Date.now() - start,
+        ...(result.pagination ? { pagination: result.pagination } : {}),
+      };
     } catch (err) {
       return fail(err);
     }

@@ -22,7 +22,13 @@ import type {
 interface ServiceCallMessage {
   type: "service-call";
   id: string;
-  payload: { namespace: string; procedure: string; args: unknown[] };
+  payload: {
+    namespace: string;
+    procedure: string;
+    args: unknown[];
+    profile?: string;
+    options?: Record<string, unknown>;
+  };
 }
 
 interface SandboxLogMessage {
@@ -82,40 +88,45 @@ function buildSandboxDocument(
     }
   });
 
-  function serviceCall(namespace, procedure, args) {
+  function serviceCall(namespace, procedure, args, profile, options) {
     return new Promise(function (resolve, reject) {
       callSeq += 1;
       var id = Date.now().toString(36) + "-" + callSeq;
       pending.set(id, { resolve: resolve, reject: reject });
       parent.postMessage(
-        { type: "service-call", id: id, payload: { namespace: namespace, procedure: procedure, args: args } },
+        { type: "service-call", id: id, payload: { namespace: namespace, procedure: procedure, args: args, profile: profile, options: options } },
         "*"
       );
     });
   }
 
   function createNamespaceNode(namespace, pathPrefix, profile) {
-    function nested(path, pinned) {
+    function nested(path, pinned, options) {
+      var configure = function (config) {
+        var next = pinned;
+        var nextOptions = options;
+        if (config && typeof config === "object") {
+          if (typeof config.name === "string" && config.name) next = config.name;
+          else if (typeof config.profile === "string" && config.profile) next = config.profile;
+          if (config.options && typeof config.options === "object" && !Array.isArray(config.options)) {
+            nextOptions = Object.assign({}, options || {}, config.options);
+          }
+        } else if (typeof config === "string" && config) {
+          next = config;
+        }
+        return nested(pathPrefix || "", next, nextOptions);
+      };
       var invoke = function () {
         var args = Array.prototype.slice.call(arguments);
-        if (!path) {
-          var config = args[0];
-          var next = pinned;
-          if (config && typeof config === "object" && config !== null) {
-            if (typeof config.name === "string" && config.name) next = config.name;
-            else if (typeof config.profile === "string" && config.profile) next = config.profile;
-          } else if (typeof config === "string" && config) {
-            next = config;
-          }
-          return nested(pathPrefix || "", next);
-        }
-        return serviceCall(namespace, path, args);
+        if (!path) return configure(args[0]);
+        return serviceCall(namespace, path, args, pinned, options);
       };
       return new Proxy(invoke, {
         get: function (_t, property) {
           if (typeof property === "symbol") return undefined;
           if (path === "" && property === "then") return undefined;
-          return nested(path ? path + "." + property : property, pinned);
+          if (path === "" && property === "client") return configure;
+          return nested(path ? path + "." + property : property, pinned, options);
         },
       });
     }
@@ -218,6 +229,7 @@ export function runScriptInSandbox(options: RunScriptOptions): SandboxRun {
   iframe.srcdoc = buildSandboxDocument(body, dependencies, inputs);
 
   const startedAt = Date.now();
+  const calls = new AbortController();
   let settled = false;
 
   let resolveRun!: (value: unknown) => void;
@@ -253,13 +265,17 @@ export function runScriptInSandbox(options: RunScriptOptions): SandboxRun {
 
     switch (message.type) {
       case "service-call": {
-        const { namespace, procedure, args } = message.payload;
+        const { namespace, procedure, args, profile, options: callSiteOptions } = message.payload;
         const callArgs =
           args[0] && typeof args[0] === "object" && !Array.isArray(args[0])
             ? (args[0] as Record<string, unknown>)
             : {};
         void transport
-          .call(namespace, procedure, callArgs)
+          .call(namespace, procedure, callArgs, {
+            signal: calls.signal,
+            ...(profile ? { profile } : {}),
+            ...(callSiteOptions ? { callSiteOptions } : {}),
+          })
           .then((value) => {
             iframe.contentWindow?.postMessage(
               {
@@ -310,6 +326,7 @@ export function runScriptInSandbox(options: RunScriptOptions): SandboxRun {
   }, timeoutMs);
 
   function cleanup(): void {
+    calls.abort();
     clearTimeout(timer);
     window.removeEventListener("message", onMessage);
     iframe.remove();

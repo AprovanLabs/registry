@@ -123,3 +123,32 @@ export function isToolErrorResponse(value: unknown): value is ToolErrorResponse 
     typeof candidate.status === "number"
   );
 }
+
+/** Throwable carrier for a `ToolError`, recognized structurally across package copies. */
+export class ToolCallError extends Error {
+  readonly status: number;
+
+  constructor(readonly error: ToolError) {
+    super(error.message);
+    this.name = "ToolCallError";
+    this.status = error.status;
+  }
+}
+
+/** The `ToolError` a thrown value carries, if any. */
+export function carriedToolError(value: unknown): ToolError | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  return isToolErrorResponse(value) ? value.error : undefined;
+}
+
+/** Milliseconds named by a `Retry-After` header, in seconds or as an HTTP date. */
+export function parseRetryAfter(
+  header: string | null | undefined,
+  now = Date.now()
+): number | undefined {
+  if (!header) return undefined;
+  const seconds = Number(header);
+  if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+  const date = Date.parse(header);
+  return Number.isNaN(date) ? undefined : Math.max(0, date - now);
+}

@@ -102,7 +102,15 @@ describe("dispatch pipeline", () => {
       env.dispatcher.dispatch(adminCtx(), "sql", "query", {}, { profile: "ghost" }),
     ).rejects.toThrow(/No sql profile named "ghost"/u);
     // 4. Execution failure.
-    env.executor.setModuleForTesting("@utdk/clients/github", { createGithubClient: async () => ({}) });
+    env.executor.setModuleForTesting("@utdk/clients/github", {
+      createGithubClient: async () => ({
+        repos: {
+          get: async () => {
+            throw new Error("upstream failed");
+          },
+        },
+      }),
+    });
     await env.credentials.create("t1", "user-1", { provider: "github", payload: bearer("t") });
     await expect(env.dispatcher.dispatch(adminCtx(), "github", "repos.get", {})).rejects.toThrow();
 

@@ -265,6 +265,7 @@ export async function resolveProfile(
           `Profile "${name}" (${targetLabel(target)}) pins credential ${row.credentialId}, which cannot be used: ` +
             `${detail}. Re-link a credential on the profile.`,
           400,
+          { code: "not_connected" },
         );
       }
       // A pinned user-oauth row resolves ONLY for its owner — never another
@@ -355,6 +356,7 @@ export async function resolveProfile(
           `Connect a credential for one of: ${def.compat.map((c) => c.provider).join(", ")} — ` +
           `or create a profile with profiles.create { name: "default", target: { kind: "interface", interface: "${target.id}" }, provider: … }.`,
         400,
+        { code: "not_connected" },
       );
     }
     if (compat.unavailable) {

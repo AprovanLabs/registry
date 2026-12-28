@@ -56,3 +56,12 @@ describe("optionsFromEnv platform quota overrides (§4)", () => {
     expect(options.limits).toBeUndefined();
   });
 });
+
+describe("optionsFromEnv CORS", () => {
+  it("reads REGISTRY_CORS_ORIGINS as a comma-separated list", () => {
+    expect(optionsFromEnv(BASE_ENV).options.cors).toBeUndefined();
+    expect(optionsFromEnv({ ...BASE_ENV, REGISTRY_CORS_ORIGINS: "https://a.test, https://b.test" }).options.cors).toEqual({
+      origins: ["https://a.test", "https://b.test"],
+    });
+  });
+});

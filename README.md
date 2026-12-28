@@ -73,10 +73,10 @@ specified in the [UTDK protocol](docs/protocol.md).
 The same calls are available from TypeScript through `@utdk/remote`:
 
 ```ts
-import { createGatewayTransport } from "@utdk/remote";
+import { createRegistryClient } from "@utdk/remote";
 
-const transport = createGatewayTransport({ baseUrl: "http://localhost:4000" });
-const repo = await transport.call("github", "repos.get", {
+const registry = createRegistryClient({ baseUrl: "http://localhost:4000" });
+const repo = await registry.call("github", "repos.get", {
   owner: "octocat",
   repo: "hello-world",
 });

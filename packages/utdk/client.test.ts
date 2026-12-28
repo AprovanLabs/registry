@@ -369,4 +369,45 @@ describe("request encoding", () => {
     expect(fetchMock.mock.calls[1]![0]).toBe("https://us.example.com/v1/items");
     await expect(client.call("missing", {})).rejects.toThrow(/Unknown operation/);
   });
+
+  it("throws structured errors and reports Link-header pagination", async () => {
+    const manifest = { protocolVersion: 1 as const, namespace: "example", title: "Example", tools: [] };
+    const op: ToolRuntimeMetadata = {
+      ...metadata,
+      accessPath: ["list"],
+      method: "GET",
+      routeTemplate: "/items/{id}",
+      bodyKind: "none",
+      bodyPropertyKeys: [],
+      pathConflictKeys: [],
+      queryConflictKeys: [],
+      queryParameterKeys: ["page"],
+    };
+    const provider = createProviderModule({
+      name: "example",
+      transport: { baseUrl: "https://api.example.com" },
+      toolMetadata: { op },
+      legacyClient: {},
+      loadManifest: async () => manifest,
+    });
+    const client = await provider.createClient();
+    await expect(client.call("list", {})).rejects.toMatchObject({ error: { code: "invalid_argument" } });
+    await expect(client.call("nope", {})).rejects.toMatchObject({ error: { code: "not_found" } });
+
+    vi.stubGlobal("fetch", async () => Response.json({ m: 1 }, { status: 429, headers: { "retry-after": "3" } }));
+    await expect(client.call("list", { id: 1 })).rejects.toMatchObject({
+      error: { code: "rate_limited", retryAfterMs: 3000, upstream: { status: 429, body: { m: 1 } } },
+    });
+
+    const seen: unknown[] = [];
+    vi.stubGlobal("fetch", async () =>
+      Response.json([], { headers: { link: '<https://api.example.com/items/1?page=2&x=1>; rel="next"' } }),
+    );
+    await client.call("list", { id: 1 }, { onPagination: (value) => seen.push(value) });
+    vi.stubGlobal("fetch", async () =>
+      Response.json([], { headers: { link: '<https://api.example.com/items/1?page=1>; rel="prev"' } }),
+    );
+    await client.call("list", { id: 1 }, { onPagination: (value) => seen.push(value) });
+    expect(seen).toEqual([{ next: { page: "2" } }, { next: null }]);
+  });
 });

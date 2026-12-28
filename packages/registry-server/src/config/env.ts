@@ -91,6 +91,11 @@ export function optionsFromEnv(env: NodeJS.ProcessEnv = process.env): Standalone
         }
       : undefined;
 
+  const corsOrigins = (env["REGISTRY_CORS_ORIGINS"] ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
   return {
     port: num(env["REGISTRY_PORT"] ?? env["PORT"]) ?? 4000,
     options: {
@@ -126,6 +131,7 @@ export function optionsFromEnv(env: NodeJS.ProcessEnv = process.env): Standalone
             },
           }
         : {}),
+      ...(corsOrigins.length > 0 ? { cors: { origins: corsOrigins } } : {}),
       ...(env["REGISTRY_ALLOW_INSECURE"] === "1" ? { allowInsecure: true } : {}),
     },
   };

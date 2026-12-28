@@ -11,7 +11,7 @@ import { loadProviderVersioning } from "./config/provider-versioning.js";
 import { createOAuthTokenCache } from "./credentials/oauth.js";
 import { CredentialService } from "./credentials/service.js";
 import { finalizeCallContext } from "./dispatch/call-context.js";
-import { Dispatcher } from "./dispatch/index.js";
+import { Dispatcher, type DispatchOptions } from "./dispatch/index.js";
 import { PLATFORM_POOL_RPS, RateLimiter, platformPoolId } from "./dispatch/limits.js";
 import { ProviderExecutor, isCatalogueProvider } from "./executor/index.js";
 import { buildRouter, type AuthConfigResponse } from "./http/router.js";
@@ -20,6 +20,7 @@ import { createMcpHandler } from "./mcp/server.js";
 import { withSandboxTool } from "./mcp/sandbox-tool.js";
 import { withSchemaLookupTool } from "./mcp/schema-lookup-tool.js";
 import { ProfileService } from "./profiles/service.js";
+import { sandboxDispatcher } from "./sandbox/dispatch.js";
 import { configureSandbox, runScriptInSandbox } from "./sandbox/quickjs.js";
 import { createStorage } from "./storage/index.js";
 import { TenantService } from "./tenancy/index.js";
@@ -153,6 +154,7 @@ export async function createRegistryServer(
     telemetry,
     audit: storage.audit,
     oauthCache: createOAuthTokenCache(),
+    resourceGrants: storage.resourceGrants,
     ...(options.compatDispatch ? { compatDispatch: options.compatDispatch } : {}),
   });
   const discovery = dispatcher.discovery;
@@ -182,6 +184,7 @@ export async function createRegistryServer(
     apiKeys: storage.apiKeys,
     audit: storage.audit,
     mcpHandler,
+    ...(options.cors ? { cors: options.cors } : {}),
   });
 
   const dispatch = async (
@@ -189,7 +192,7 @@ export async function createRegistryServer(
     namespace: string,
     operation: string,
     args: Record<string, unknown>,
-    opts?: { profile?: string; stream?: boolean },
+    opts?: Omit<DispatchOptions, "credential">,
   ): Promise<DispatchResult> => {
     // Embedded hosts assert tenants; rows auto-provision on first use.
     await tenancy.ensureTenant(ctx.tenantId);
@@ -214,28 +217,8 @@ export async function createRegistryServer(
       timeoutMs: opts.timeoutMs ?? 30_000,
       ...(opts.agent !== undefined ? { agent: opts.agent } : {}),
       log: opts.log ?? (() => undefined),
-      dispatch: async (namespace, path, args, profile) => {
-        // Positional args follow the SDK call convention: a single object
-        // argument is the operation's named args.
-        const argObject =
-          args.length === 1 && typeof args[0] === "object" && args[0] !== null
-            ? (args[0] as Record<string, unknown>)
-            : args.length === 0
-              ? {}
-              : { args };
-        const result = await dispatcher.dispatch(
-          finalized,
-          namespace,
-          path,
-          argObject,
-          profile !== undefined ? { profile } : {},
-        );
-        if (result.kind === "stream") {
-          // The guest boundary is JSON strings; buffer stream results.
-          return new Response(result.stream).text();
-        }
-        return result.data;
-      },
+      dispatch: sandboxDispatcher(dispatcher, finalized),
+      ...(opts.signal ? { signal: opts.signal } : {}),
     });
   };
 

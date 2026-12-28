@@ -57,7 +57,7 @@ export async function assertResourceAccess(
 
   const subjects = resourceGrantSubjects(ctx);
   const grants = await deps.resourceGrants.listForSubjects(ctx.tenantId, subjects);
-  const forCapability = grants.filter((grant) => grant.capability === capability);
+  const forCapability = grants.filter((grant) => capabilityCovers(grant.capability, capability));
   if (forCapability.length === 0) return;
 
   if (resourceGrantCovers(forCapability, resource)) return;
@@ -68,6 +68,25 @@ export async function assertResourceAccess(
       : `Resource "${resource}" is outside the granted patterns for capability "${capability}".`,
     403,
   );
+}
+
+/** A grant names a capability exactly, as `namespace.*`, or as `*`. */
+function capabilityCovers(pattern: string, capability: string): boolean {
+  if (pattern === "*") return true;
+  if (pattern.endsWith(".*")) {
+    const base = pattern.slice(0, -2);
+    return capability === base || capability.startsWith(`${base}.`);
+  }
+  return pattern === capability;
+}
+
+/** The resource a call's arguments name: `resource`, else `to`, else `url`. */
+export function resourceFromArgs(args: Record<string, unknown>): string | undefined {
+  for (const key of ["resource", "to", "url"]) {
+    const value = args[key];
+    if (typeof value === "string") return value;
+  }
+  return undefined;
 }
 
 function resourceGrantCovers(grants: ResourceGrantRow[], resource?: string): boolean {

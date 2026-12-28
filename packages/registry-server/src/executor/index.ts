@@ -14,6 +14,15 @@
  */
 
 import { createRequire } from "node:module";
+import {
+  carriedToolError,
+  isProviderDefinition,
+  ToolCallError,
+  toolError,
+  upstreamToolError,
+  type ResponsePagination,
+  type ToolError,
+} from "@utdk/protocol";
 import type { InjectableCredential } from "../credentials/types.js";
 
 // ---------------------------------------------------------------------------
@@ -33,13 +42,37 @@ export interface ExecuteOptions {
   baseUrl?: string;
   /** default 30_000 */
   timeout?: number;
+  /** Aborting it cancels the upstream request. */
+  signal?: AbortSignal;
 }
 
 export interface ExecuteResult {
   success: boolean;
   data?: unknown;
   error?: string;
+  /** The failure in the protocol's shape. */
+  detail?: ToolError;
+  pagination?: ResponsePagination;
   durationMs: number;
+}
+
+const refusal = (code: ToolError["code"], message: string): ToolCallError =>
+  new ToolCallError(toolError(code, message));
+
+/** Classify whatever a provider module threw. */
+export function classifyExecutionError(err: unknown): ToolError {
+  const carried = carriedToolError(err);
+  if (carried) return carried;
+  const message = err instanceof Error ? err.message : String(err);
+  const status = (err as { status?: unknown } | null)?.status;
+  if (typeof status === "number" && status >= 400 && status < 600) {
+    return upstreamToolError(status, message);
+  }
+  if (err instanceof TypeError && err.message === "fetch failed") {
+    const cause = err.cause instanceof Error ? `: ${err.cause.message}` : "";
+    return toolError("unavailable", `Provider request failed${cause}`);
+  }
+  return toolError("upstream_error", message);
 }
 
 export interface ProviderModule {
@@ -84,7 +117,8 @@ export function resetCatalogueGuard(): void {
 
 function assertCatalogueProvider(provider: string): void {
   if (isCatalogueProvider(provider)) return;
-  throw new Error(
+  throw refusal(
+    "not_found",
     `Unknown tool namespace "${provider}": not a provider in the UTDK catalogue, ` +
       `and not a native service or interface this server recognizes.`,
   );
@@ -179,24 +213,49 @@ export class ProviderExecutor {
 
   async execute(options: ExecuteOptions): Promise<ExecuteResult> {
     const start = Date.now();
-    try {
-      const mod = await this.getModule(options.provider, options.module);
+    const timeoutMs = options.timeout ?? DEFAULT_TIMEOUT_MS;
+    const label = `${options.provider}.${options.operation}`;
+    const controller = new AbortController();
+    let pagination: ResponsePagination | undefined;
 
-      // The named client factory export lets us inject credentials at
-      // construction time; the client is per-call, never cached.
-      const factoryName = toClientFactoryName(options.provider);
-      const factory = mod[factoryName] as
-        | ((opts?: { headers?: Record<string, string>; baseUrl?: string }) => Promise<unknown>)
-        | undefined;
-      if (typeof factory !== "function") {
-        throw new Error(`Provider "${options.provider}" does not export "${factoryName}"`);
+    const run = async (): Promise<unknown> => {
+      let mod: ProviderModule;
+      try {
+        mod = await this.getModule(options.provider, options.module);
+      } catch (err) {
+        if (carriedToolError(err)) throw err;
+        throw refusal("unavailable", err instanceof Error ? err.message : String(err));
+      }
+      controller.signal.throwIfAborted();
+
+      // The client is per-call, never cached, so credentials stay isolated.
+      const clientOptions = {
+        headers: buildAuthHeaders(options.credentials),
+        ...(options.baseUrl ? { baseUrl: options.baseUrl } : {}),
+      };
+
+      const definition = mod["default"];
+      if (isProviderDefinition(definition)) {
+        const client = await definition.createClient(clientOptions);
+        controller.signal.throwIfAborted();
+        return client.call(options.operation, options.args, {
+          signal: controller.signal,
+          onPagination: (value) => {
+            pagination = value;
+          },
+        });
       }
 
-      const authHeaders = buildAuthHeaders(options.credentials);
-      const client = (await factory({
-        headers: authHeaders,
-        ...(options.baseUrl ? { baseUrl: options.baseUrl } : {}),
-      })) as Record<string, unknown>;
+      // Hand-written adapters expose a named client factory.
+      const factoryName = toClientFactoryName(options.provider);
+      const factory = mod[factoryName] as
+        | ((opts?: { headers?: Record<string, string>; baseUrl?: string; signal?: AbortSignal }) => Promise<unknown>)
+        | undefined;
+      if (typeof factory !== "function") {
+        throw refusal("unavailable", `Provider "${options.provider}" does not export "${factoryName}"`);
+      }
+
+      const client = (await factory({ ...clientOptions, signal: controller.signal })) as Record<string, unknown>;
 
       const clientKeys = Object.keys(client);
       const parts = options.operation.split(".");
@@ -205,44 +264,63 @@ export class ProviderExecutor {
         const part = parts[i]!;
         if (current == null || typeof current !== "object") {
           const resolvedPath = parts.slice(0, i).join(".");
-          throw new Error(
+          throw refusal(
+            "not_found",
             `Operation path "${options.operation}" not found on provider "${options.provider}": ` +
               `"${part}" is not accessible after "${resolvedPath || "(root)"}". ` +
               `Available keys at root: [${clientKeys.slice(0, 10).join(", ")}${clientKeys.length > 10 ? "..." : ""}]`,
           );
         }
-        current = (current as Record<string, unknown>)[part];
+        // Only the client's own members are operations.
+        current =
+          part in Object.prototype && !Object.prototype.hasOwnProperty.call(current, part)
+            ? undefined
+            : (current as Record<string, unknown>)[part];
       }
       if (typeof current !== "function") {
-        throw new Error(
+        throw refusal(
+          "not_found",
           `Operation "${options.operation}" is not a function on provider "${options.provider}"`,
         );
       }
 
-      const timeoutMs = options.timeout ?? DEFAULT_TIMEOUT_MS;
-      let timer: NodeJS.Timeout | undefined;
-      const result = await Promise.race([
-        (current as (...args: unknown[]) => Promise<unknown>)(options.args),
-        new Promise<never>((_, reject) => {
-          timer = setTimeout(
-            () =>
-              reject(
-                new Error(
-                  `${options.provider}.${options.operation} timed out after ${timeoutMs}ms`,
-                ),
-              ),
-            timeoutMs,
-          );
-        }),
-      ]).finally(() => clearTimeout(timer));
+      controller.signal.throwIfAborted();
+      return (current as (...args: unknown[]) => Promise<unknown>)(options.args);
+    };
 
-      return { success: true, data: result, durationMs: Date.now() - start };
-    } catch (err) {
+    const cancel = (): void => controller.abort(refusal("cancelled", `${label} was cancelled`));
+    // Modules that ignore the signal still release the caller promptly.
+    const stopped = new Promise<never>((_, reject) => {
+      controller.signal.addEventListener("abort", () => reject(controller.signal.reason), { once: true });
+    });
+    const timer = setTimeout(
+      () => controller.abort(refusal("timeout", `${label} timed out after ${timeoutMs}ms`)),
+      timeoutMs,
+    );
+    if (options.signal?.aborted) cancel();
+    else options.signal?.addEventListener("abort", cancel, { once: true });
+
+    try {
+      if (controller.signal.aborted) await stopped;
+      const data = await Promise.race([stopped, run()]);
+      // A stream stays linked to the caller's signal, so it can still be cancelled.
+      const streaming =
+        data instanceof Response ||
+        data instanceof ReadableStream ||
+        (typeof data === "object" && data !== null && Symbol.asyncIterator in data);
+      if (!streaming) options.signal?.removeEventListener("abort", cancel);
       return {
-        success: false,
-        error: err instanceof Error ? err.message : String(err),
+        success: true,
+        data,
+        ...(pagination ? { pagination } : {}),
         durationMs: Date.now() - start,
       };
+    } catch (err) {
+      options.signal?.removeEventListener("abort", cancel);
+      const detail = classifyExecutionError(controller.signal.aborted ? controller.signal.reason : err);
+      return { success: false, error: detail.message, detail, durationMs: Date.now() - start };
+    } finally {
+      clearTimeout(timer);
     }
   }
 }

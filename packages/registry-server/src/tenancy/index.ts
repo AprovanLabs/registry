@@ -81,6 +81,10 @@ export class TenantService {
       return { tenantId, role, groupIds };
     }
     const resolved = await this.options.resolve!(authn, requestedTenant);
+    if (requestedTenant !== undefined && requestedTenant !== resolved.tenantId) {
+      // A request that names a tenant never runs in a different one.
+      throw new AuthError(`This caller is not a member of tenant "${requestedTenant}".`, 403);
+    }
     await this.ensureTenant(resolved.tenantId);
     return resolved;
   }

@@ -1,5 +1,14 @@
 # @utdk/protocol
 
+## 0.2.0
+
+- `ToolCallRequest.credential` describes a one-off provider credential.
+- `ToolResultMeta.pagination` and `ProviderCallContext.onPagination` carry
+  next-page parameters from a `Link` header.
+- `credentials` and `hostParams` are transport options refused at the call site.
+- Added `ToolCallError`, `carriedToolError`, `parseRetryAfter`, and
+  `mergeCallOptions`.
+
 ## 0.1.1
 
 - Add `summarize`, `contractDescriptors`, and `ContractDescriptorInput` for

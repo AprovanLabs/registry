@@ -22,6 +22,14 @@ import { readFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ApiKey } from "@utdk/common/auth";
+import {
+  toolCallPath,
+  toolListPath,
+  TOOLS_PATH,
+  unwrapToolResult,
+  type ToolDescriptor,
+  type ToolListResponse,
+} from "@utdk/protocol";
 import { resolveCredential, resolveProbeInputs, toGatewayCredential, loadEnv } from "./env.js";
 import {
   GATEWAY_CANARY,
@@ -281,7 +289,7 @@ export async function runGatewayFlow(
 
   const response = await gatewayFetch(
     config,
-    `/tools/${entry.id}/${entry.probe.op}`,
+    toolCallPath(entry.id, entry.probe.op),
     {
       method: "POST",
       body: {
@@ -300,12 +308,7 @@ export async function runGatewayFlow(
     };
   }
 
-  const envelope = response.body as { success?: boolean; data?: unknown; error?: string };
-  if (envelope?.success === false) {
-    return { status: "fail", reason: `isolate error: ${envelope.error}` };
-  }
-
-  assertExpectation(entry.probe, envelope?.data ?? envelope);
+  assertExpectation(entry.probe, unwrapToolResult(response.body));
   return { status: "pass", detail: `gateway ${entry.id}/${entry.probe.op} → ok` };
 }
 
@@ -316,7 +319,7 @@ export async function runGatewayFlow(
 export async function runGatewayCanary(config: GatewayConfig): Promise<FlowOutcome> {
   const response = await gatewayFetch(
     config,
-    `/tools/${GATEWAY_CANARY.provider}/${GATEWAY_CANARY.op}`,
+    toolCallPath(GATEWAY_CANARY.provider, GATEWAY_CANARY.op),
     { method: "POST", body: { args: GATEWAY_CANARY.args } },
   );
 
@@ -327,10 +330,7 @@ export async function runGatewayCanary(config: GatewayConfig): Promise<FlowOutco
     };
   }
 
-  const envelope = response.body as { success?: boolean; data?: unknown; error?: string };
-  if (envelope?.success === false) return { status: "fail", reason: `isolate error: ${envelope.error}` };
-
-  const data = envelope?.data ?? envelope;
+  const data = unwrapToolResult(response.body);
   if (!GATEWAY_CANARY.expect(data)) {
     return {
       status: "fail",
@@ -395,10 +395,11 @@ export async function runCredentialStoreFlow(
     };
   }
 
-  const credentialId = (created.body as { id?: string })?.id;
+  const createdBody = created.body as { id?: string; credential?: { id?: string } } | undefined;
+  const credentialId = createdBody?.credential?.id ?? createdBody?.id;
 
   try {
-    const invoked = await gatewayFetch(config, `/tools/${entry.id}/${entry.probe.op}`, {
+    const invoked = await gatewayFetch(config, toolCallPath(entry.id, entry.probe.op), {
       method: "POST",
       body: { args: inputs.args },
     });
@@ -410,18 +411,17 @@ export async function runCredentialStoreFlow(
       };
     }
 
-    const envelope = invoked.body as { success?: boolean; data?: unknown; error?: string };
-    if (envelope?.success === false) {
-      return { status: "fail", reason: `isolate error: ${envelope.error}` };
-    }
-    assertExpectation(entry.probe, envelope?.data ?? envelope);
+    assertExpectation(entry.probe, unwrapToolResult(invoked.body));
 
-    const discovery = await gatewayFetch(config, "/tools?scope=configured", { method: "GET" });
-    const tools = Array.isArray(discovery.body)
+    const path = toolListPath(TOOLS_PATH, { namespace: entry.id });
+    const discovery = await gatewayFetch(config, `${path}&scope=configured`, { method: "GET" });
+    type Listed = Partial<ToolDescriptor> & { name?: string };
+    const tools: Listed[] = Array.isArray(discovery.body)
       ? discovery.body
-      : ((discovery.body as { tools?: unknown[] })?.tools ?? []);
-    const discovered = (tools as Array<{ name?: string }>).some((tool) =>
-      tool.name?.startsWith(`${entry.id}.`),
+      : ((discovery.body as Partial<ToolListResponse> | undefined)?.tools ?? []);
+    // Hosts on older registry versions list a bare `name`.
+    const discovered = tools.some(
+      (tool) => tool.namespace === entry.id || tool.name?.startsWith(`${entry.id}.`),
     );
 
     return {

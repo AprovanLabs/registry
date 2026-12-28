@@ -71,7 +71,7 @@ as `tools`. Host-registered native services declare descriptors without
 | `limitParam` | Argument that sets the page size. |
 | `resultsKey` | Result field holding the items. |
 | `nextCursorKey` | Result field holding the next cursor. |
-| `linkHeader` | The next page comes from a `Link` response header. |
+| `linkHeader` | The next page comes from a `Link` response header and arrives in `meta.pagination`. |
 
 ### Streaming
 
@@ -104,7 +104,11 @@ placeholders in `baseUrl`.
 
 The gateway builds `ProviderClientOptions` from the selected profile and
 credential. `ProviderClient.call` returns the unwrapped value and honors
-`context.signal`.
+`context.signal`. It reports header-borne paging through
+`context.onPagination` and fails with a `ToolCallError` carrying a `ToolError`.
+
+Hand-written adapters still export a `create<Provider>Client` factory and
+`tools`. An error they throw with a `status` is classified by that status.
 
 ## Discovery
 
@@ -157,9 +161,20 @@ Both path segments are percent-encoded. The body is a `ToolCallRequest`:
 | `profile` | Profile name. Omitted means `default`. |
 | `options` | Call-site options that override the profile's options. |
 | `stream` | When `true`, ask for a streamed response. |
+| `credential` | Optional one-off provider credential, never stored. |
 
-`baseUrl`, `headers`, and `auth` are transport configuration. They belong on
-the profile and are rejected in `options`.
+Options resolve as call-site options over profile options over implementation
+defaults. On the operations a contract marks to receive defaults, the merged
+options fill any unset `args`. On every other operation, the call-site options
+alone fill unset `args`. An explicit argument always wins over an option.
+
+`baseUrl`, `headers`, `auth`, `credentials`, and `hostParams` are transport
+configuration. They belong on the profile and are rejected in `options`.
+
+`credential` is `{ "type": "bearer_token", "token": "…" }` or
+`{ "type": "api_key", "value": "…", "name"?: "X-Header" }`. It replaces the
+profile's credential for that call and does not change authorization. A server
+started with `GATEWAY_EPHEMERAL_CREDENTIALS=0` refuses it.
 
 In code, `tools.github.client("work")` pins a profile and
 `tools.github.client({ name: "work", options })` also pins call options for
@@ -173,6 +188,22 @@ later calls on the returned handle.
 | `X-Registry-Tenant` | Tenant the request runs in. |
 | `X-Registry-Source` | Telemetry source: a type name or a JSON object. |
 
+Omitting `X-Registry-Tenant` uses the caller's default tenant. A request that
+names a tenant runs in that tenant or is refused with `permission_denied`.
+
+### Cancellation and timeouts
+
+Closing the connection before the response arrives cancels the call and aborts
+the upstream request. Exceeding the call's timeout also aborts it and answers
+`timeout`. In-process callers pass an `AbortSignal`.
+
+### Cross-origin access
+
+A separately hosted browser app needs its origin allowed on the server with
+`REGISTRY_CORS_ORIGINS` (comma-separated, or `*`) or the `cors` option of
+`createRegistryServer`. Cross-origin access is off by default. Preflight
+requests are answered before authentication.
+
 ## Results
 
 Success returns a `ToolResult`:
@@ -185,8 +216,14 @@ An absent result is sent as `null` so both keys are always present. Clients
 unwrap a body only when `data` and `meta` are its sole keys;
 `unwrapToolResult` does this.
 
-Streams bypass the envelope. Streamed calls answer with
-`text/event-stream` or the provider's own stream.
+When a provider sends a `Link` header, `meta.pagination` holds
+`{ "next": { "<param>": "<value>" } }`, the query parameters of the next
+page, or `{ "next": null }` on the last page.
+
+Streams bypass the envelope. A call with `stream: true` answers with
+`text/event-stream` right away. A failure after that point arrives as an event
+whose data is a `ToolErrorResponse`. A provider that streams on its own
+answers with its byte stream.
 
 ## Errors
 
@@ -219,8 +256,14 @@ Failures use a non-2xx status and a `ToolErrorResponse`:
 | `unavailable` | 503 |
 | `timeout` | 504 |
 
-`rate_limited` may include `retryAfterMs`. Provider 4xx responses keep their
-status and are classified by it, with the provider's answer in `upstream`.
+Every route on the registry server uses this shape. `rate_limited` may include
+`retryAfterMs`, repeated in seconds as a `Retry-After` header. Validation
+failures, including a missing path parameter, are `invalid_argument`. Unknown
+namespaces and operations are `not_found`. A missing user connection is
+`not_connected`; a status other than the default is possible when the server
+reports the underlying condition. Provider 4xx responses keep their status and
+are classified by it, with the provider's answer in `upstream`. A network
+failure reaching the provider is `unavailable`.
 Provider 5xx responses become `upstream_error` (502), except where the status
 names a retryable condition such as 503 or 504.
 
@@ -231,8 +274,15 @@ Only `observation` calls should be retried automatically, and only for
 
 HTTP, MCP, the script sandbox, and embedded hosts are front ends to the same
 protocol. Each resolves a call to `(namespace, operation, args, profile,
-options)` and hands it to the one gateway `Dispatcher`. `@utdk/remote` is the
-reference client.
+options)` and hands it to the one gateway `Dispatcher`, which applies profile
+grants, resource grants, limits, call options, and cancellation.
+
+### Resource grants
+
+When the caller holds resource grants for a capability (`namespace.operation`,
+`namespace.*`, or `*`), the Dispatcher checks the call's resource against
+them. That resource is `args.resource`, else `args.to`, else `args.url`, after
+options are applied. Embedded hosts may pass `resource` to `dispatch` directly.
 
 ### MCP
 
@@ -244,30 +294,76 @@ descriptors discovery lists, limited to namespaces the caller may dispatch:
 | `list_tools` | Qualified tool names, optionally filtered by namespace or grouped. |
 | `search_tools` | The same search as `GET /tools/search`, returning name, summary, and effect. |
 | `tool_info` | The full `ToolDescriptor` for one tool. |
-| `call_tool` | Dispatches one tool with `arguments` and an optional `profile`. |
+| `call_tool` | Dispatches one tool with `arguments` and optional `profile` and `options`. |
 
 `tool_name` is the qualified `{namespace}.{operation}` name.
 
-## Current implementation status
+A failed `call_tool` includes a `ToolErrorResponse` as its last content block.
 
-`docs/protocol.md` is the target contract. These parts already run on it:
+### Script sandbox
 
-- Naming and global aliases in the bundler, `@utdk/remote`, the gateway, and
-  the script sandbox.
-- `ToolEffect`, `PaginationHint`, and `StreamingMode`.
-- Generated providers ship `manifest.json` and default-export a
-  `ProviderDefinition`. That export also forwards calls to the older lazy
-  client, and the `create<Provider>Client` factories remain.
-- Discovery and MCP on `ToolDescriptor`, read from `manifest.json` and the
-  contract factories, with paging and search on the tool routes.
-- `NamespaceInfo`, the tool routes, the tenant and source headers, the call
-  body's shape, and the success envelope.
+The sandbox binds the same `tools` global. `.client(…)` carries the profile
+and options to dispatch outside `args`. A failed call rejects with an `Error`
+that has the `ToolError` fields, so `err.code` and `err.status` are available
+in scripts. The run deadline or cancellation aborts the in-flight call.
 
-These parts still use their earlier forms until they are migrated:
+### Reference client
 
-- The gateway still answers failures with `{ "error": "<message>" }` and maps
-  provider failures to 502. `TransportError.detail` in `@utdk/remote` classifies
-  these by status.
-- The gateway validates `options` but does not yet apply them, and accepts an
-  extra `credential` field for one-off calls.
-- `@utdk/remote` still sends tenant scope in the workspace gateway's header.
+[`@utdk/remote`](../packages/remote) is the reference client.
+
+```ts
+import { createRegistryClient } from "@utdk/remote";
+
+const registry = createRegistryClient({
+  baseUrl: "http://localhost:4000",
+  token: "apr_…",
+  tenant: "default",
+});
+
+const repo = await registry.call("github", "repos.get", { owner: "o", repo: "r" });
+for await (const item of registry.paginate("github", "repos.listForUser", { username: "o" })) {
+  console.log(item);
+}
+for await (const chunk of registry.stream("openai", "createChatCompletion", { messages: [] })) {
+  console.log(chunk);
+}
+```
+
+- Failures reject with a `TransportError` whose `error` is the `ToolError`.
+- Observations retry up to three times on retryable codes. The client looks
+  up the effect from discovery the first time a call fails. Actions are never
+  retried.
+- Timeouts default to 30 seconds and abort the request. Per-call settings are
+  `profile`, `callSiteOptions` (sent as `options`), `tenant`, `credential`,
+  `signal`, and `policy`.
+- `paginate` follows the descriptor's pagination metadata, including
+  `meta.pagination` for `linkHeader` operations.
+- `allTools`, `searchTools`, `namespaces`, and `tools()` cover discovery.
+  `withTenant` returns a client for another tenant.
+
+#### Calling a host gateway
+
+A workspace gateway that embeds registry-server accepts the same call body and returns the same
+success envelope under `/api/gateway`. Point the client at that URL and name
+the headers the host reads. For the product gateway these are the `authHeader`
+and `scopeHeader` values used in `apps/registry/src/lib/gateway-session.ts`.
+
+```ts
+const gateway = createRegistryClient({
+  baseUrl: "https://host.example/api/gateway",
+  token: () => getAccessToken(),
+  tenant: workspaceId,
+  authHeader: hostAuthHeader,
+  tenantHeader: hostWorkspaceHeader,
+});
+```
+
+Until it adopts this protocol, its failures arrive as `{ "error": "<message>" }` and are classified by HTTP
+status. Discovery there does not yet return descriptors, so pass
+`effect: "observation"` on a call to allow retries.
+
+## Implementation status
+
+The server and client implement this document. One older surface remains:
+generated providers still export their `create<Provider>Client` factories,
+and their default export also forwards calls to a lazy client.
