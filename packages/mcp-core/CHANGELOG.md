@@ -1,0 +1,13 @@
+# @utdk/mcp-core
+
+## 0.2.0
+
+- The handlers work on `ToolDescriptor` lists from `@utdk/protocol`. MCP tool
+  names are the qualified `{namespace}.{operation}` form.
+- Removed UTCP loading: `ProviderTool`, `loadProviders`, `loadProviderPackage`,
+  `parseProviderNames`, `AuthFactory`, `UtdkAuthConfig`,
+  `outputSchemaFromOutputs`, `normalizeInputSchema`, and `normalizeOutputSchema`.
+- `searchTools` returns descriptors. `groupTools` groups by `provider` or
+  `resource` instead of tag. `tool_info` returns the full descriptor.
+- Added `indexTools` and `descriptorName`.
+- `getProviderImportBase` always returns `@utdk/clients/{provider}`.

@@ -9,7 +9,7 @@
  */
 
 import {
-  vfsToolEntries,
+  vfsToolDescriptors,
   secretFromHeaders,
   type VfsClient,
   type VfsClientOptions,
@@ -60,4 +60,4 @@ const defaultClient = createLazyClient(() => createS3Client());
 export default defaultClient;
 
 /** Discovery entries for GET /tools. */
-export const tools = vfsToolEntries("s3");
+export const tools = vfsToolDescriptors("s3");

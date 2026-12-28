@@ -49,7 +49,7 @@
 import {
   NO_CAPABILITIES,
   SandboxError,
-  sandboxToolEntries,
+  sandboxToolDescriptors,
   secretFromHeaders,
   type SandboxCapabilities,
   type SandboxClientOptions,
@@ -104,7 +104,7 @@ const defaultClient = createLazyClient(() => createCloudflareSandboxClient());
 export default defaultClient;
 
 /** Discovery entries for GET /tools. */
-export const tools = sandboxToolEntries(PROVIDER, {
+export const tools = sandboxToolDescriptors(PROVIDER, {
   label: "Cloudflare Sandbox",
   capabilities: CLOUDFLARE_CAPABILITIES,
 });

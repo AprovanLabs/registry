@@ -12,7 +12,7 @@
  */
 
 import {
-  eventsToolEntries,
+  eventsToolDescriptors,
   secretFromHeaders,
   type EventsClient,
   type EventsClientOptions,
@@ -54,4 +54,4 @@ const defaultClient = createLazyClient(() => createSqsClient());
 export default defaultClient;
 
 /** Discovery entries for GET /tools. */
-export const tools = eventsToolEntries("sqs");
+export const tools = eventsToolDescriptors("sqs");

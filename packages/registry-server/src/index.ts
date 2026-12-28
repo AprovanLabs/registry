@@ -14,9 +14,8 @@ export { createRegistryServer } from "./server.js";
 export {
   buildMcpServer,
   createMcpHandler,
-  resetMcpCatalog,
-  setMcpCatalogForTesting,
   type McpDeps,
+  type McpToolSource,
 } from "./mcp/server.js";
 export {
   createSandboxMcpExtensions,
@@ -52,7 +51,7 @@ export {
   type ServiceContext,
   type CoreService,
   type CoreServiceMeta,
-  type ToolEntry,
+  type CoreServiceTool,
 } from "./kernel/index.js";
 
 // Storage

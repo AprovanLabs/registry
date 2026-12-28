@@ -9,7 +9,7 @@ import {
   assertResourceAccess,
   matchesResourcePattern,
 } from "../../index.js";
-import { buildMcpServer, resetMcpCatalog, setMcpCatalogForTesting } from "../../mcp/server.js";
+import { buildMcpServer } from "../../mcp/server.js";
 import {
   createSandboxMcpExtensions,
   SANDBOX_TOOL_NAME,
@@ -39,7 +39,6 @@ let env: DispatchEnv;
 
 afterEach(async () => {
   await env?.close();
-  resetMcpCatalog();
 });
 
 const bearer = (token: string) => ({ type: "bearer_token" as const, token });
@@ -248,7 +247,6 @@ describe("assertResourceAccess (shared predicate)", () => {
 describe("MCP/sandbox dispatch resource enforcement", () => {
   it("denies a resource outside the pattern and allows one inside it", async () => {
     env = await makeResourceDispatchEnv();
-    setMcpCatalogForTesting([]);
     const { mod, calls } = fakeProviderModule("createGithubClient");
     env.executor.setModuleForTesting("@utdk/clients/github", mod);
     await env.credentials.create("t1", "user-1", { provider: "github", payload: bearer("gh") });

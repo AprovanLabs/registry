@@ -11,7 +11,7 @@
 
 import {
   secretFromHeaders,
-  sqlToolEntries,
+  sqlToolDescriptors,
   type SqlClientOptions,
   type SqlQueryArgs,
   type SqlQueryResult,
@@ -46,7 +46,7 @@ const defaultClient = createLazyClient(() => createDatabricksClient());
 export default defaultClient;
 
 /** Discovery entries for GET /tools. */
-export const tools = sqlToolEntries("databricks", {
+export const tools = sqlToolDescriptors("databricks", {
   placeholder: ":name",
   params: "named",
   connectionOptions: ["host", "warehouse_id"],

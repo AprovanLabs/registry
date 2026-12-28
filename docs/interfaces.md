@@ -161,8 +161,10 @@ connected, plus every configured named instance. Operation schemas come from:
 - `llm` — a hand-written binding-neutral set (`@utdk/llm` knows the shape of
   every OpenAI-compatible provider, so it needs no implementation to describe
   itself);
-- everything else — the resolved implementation's own `tools` export,
-  re-labelled onto the interface namespace (`postgres.query` → `sql.query`).
+- `agent` — the same kind of binding-neutral set from `@utdk/agent`;
+- everything else — the resolved implementation's own `tools` export of
+  `ToolDescriptor`s, re-addressed to the interface namespace
+  (`postgres.query` → `sql.query`).
 
 `GET /tools/namespaces` is the classification surface: every namespace with
 its `kind` (`core` | `interface` | `provider` | `llm-alias`), label,
@@ -308,7 +310,7 @@ connected for chat would silently decide where a workspace's agents execute.
 
 1. Write the contract as a handwritten `@utdk/<contract>` package under
    `packages/contracts/<name>/` (see `@utdk/sql`, `@utdk/sandbox`): the
-   types, an error class, validators, and a `<contract>ToolEntries` factory
+   types, an error class, validators, and a `<contract>ToolDescriptors` factory
    each provider module uses for its `tools` export. Mark the manifest with
    `"utdk": { "contract": "<name>", "handwritten": true }`.
 2. When the first implementation is committed work, add a `compat.json` at

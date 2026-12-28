@@ -23,7 +23,7 @@
  *     listing — immediate children, subtrees collapsed to kind "directory".
  */
 
-import type { ToolEffect } from "@utdk/protocol";
+import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
 
 /** Per-file size cap — aligned with @utdk/sandbox. */
 export const MAX_FILE_BYTES = 8_000_000;
@@ -225,33 +225,26 @@ export function validateListArgs(args: VfsListArgs = {}): void {
 }
 
 /**
- * Tool-discovery entries for a vfs provider — the static `tools` export the
- * gateway's `GET /tools` prefers. Five entries.
+ * Tool descriptors for a vfs provider — the static `tools` export that the
+ * gateway's `GET /tools` lists. Five entries.
  */
-export function vfsToolEntries(
+export function vfsToolDescriptors(
   provider: string,
-): Array<{
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  outputSchema?: unknown;
-  streaming?: boolean;
-  effect: ToolEffect;
-}> {
+): ToolDescriptor[] {
   const path = {
     type: "string",
     description: 'Relative /-separated path, no leading "/" and no "." or ".." segments',
   };
-  return [
+  return contractDescriptors(provider, [
     {
-      name: `${provider}.read`,
+      operation: "read",
       description:
         "Read one file. Returns { path, encoding, content, size, etag? }; binary content arrives base64. 404 when absent.",
       inputSchema: { type: "object", properties: { path }, required: ["path"] },
       effect: "observation",
     },
     {
-      name: `${provider}.write`,
+      operation: "write",
       description:
         `Write one file (upsert; parent directories are implicit), content ≤ ${MAX_FILE_BYTES} bytes. ` +
         'ifMatch makes the write etag-conditional: mismatch is 409, "*" means must-exist, ' +
@@ -269,13 +262,13 @@ export function vfsToolEntries(
       effect: "action",
     },
     {
-      name: `${provider}.delete`,
+      operation: "delete",
       description: "Delete one file. Idempotent: returns { path, deleted } with deleted:false when absent. Files only.",
       inputSchema: { type: "object", properties: { path }, required: ["path"] },
       effect: "action",
     },
     {
-      name: `${provider}.list`,
+      operation: "list",
       description:
         "List entries under a prefix, lexicographic by path. Non-recursive (default) is a delimiter listing: " +
         'immediate children with subtrees collapsed to kind "directory"; recursive walks the whole subtree.',
@@ -291,11 +284,11 @@ export function vfsToolEntries(
       effect: "observation",
     },
     {
-      name: `${provider}.stat`,
+      operation: "stat",
       description:
         "Stat one path. Returns { path, kind, size?, etag?, modifiedAt? }; 404 when absent.",
       inputSchema: { type: "object", properties: { path }, required: ["path"] },
       effect: "observation",
     },
-  ];
+  ]);
 }

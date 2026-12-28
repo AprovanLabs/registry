@@ -14,7 +14,7 @@
  * workspace's own store.
  */
 
-import type { ToolEffect } from "@utdk/protocol";
+import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
 
 export const MAX_EXPORT_BYTES = 4_000_000;
 
@@ -408,22 +408,15 @@ export function withAttribution(
 }
 
 /**
- * Tool-discovery entries for a telemetry provider — the static `tools`
- * export the gateway's `GET /tools` prefers. One entry.
+ * Tool descriptors for a telemetry provider — the static `tools`
+ * export that the gateway's `GET /tools` lists. One entry.
  */
-export function telemetryToolEntries(
+export function telemetryToolDescriptors(
   provider: string,
-): Array<{
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  outputSchema?: unknown;
-  streaming?: boolean;
-  effect: ToolEffect;
-}> {
-  return [
+): ToolDescriptor[] {
+  return contractDescriptors(provider, [
     {
-      name: `${provider}.export`,
+      operation: "export",
       description:
         "Export spans, logs, and/or metrics in the OTLP/HTTP JSON encoding (traceId hex, timeUnixNano strings — a payload " +
         "built for any OTLP collector posts here unmodified). At least one of resourceSpans/resourceLogs/resourceMetrics, " +
@@ -448,5 +441,5 @@ export function telemetryToolEntries(
       },
       effect: "action",
     },
-  ];
+  ]);
 }

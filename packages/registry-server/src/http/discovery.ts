@@ -1,23 +1,34 @@
 /**
- * Tenant-scoped tool discovery — ported from routes/tools.ts, minus the
- * product-plane public-catalog network fallback. Sources, in order:
- * native-service entries, interface entries (borrowed from the resolved
- * implementation's module, or the llm/agent contracts' self-describing
- * sets), credentialed providers (module `tools` export, llm-alias curated
- * set, or a visibility placeholder).
+ * Tenant-scoped tool discovery. Every source yields `@utdk/protocol`
+ * `ToolDescriptor`s, and both `GET /tools` and MCP list the same set.
+ * Sources, in order: native services, interfaces (the llm/agent contracts'
+ * own descriptors, or the resolved implementation's `tools` export), and
+ * credentialed providers (their `ProviderManifest`, or `tools` export).
  *
  * Results are cached per TENANT with a TTL; mutations to credentials or
  * profiles invalidate the tenant's entry.
  */
 
-import { agentToolEntries as agentDiscoveryEntries } from "@utdk/agent";
-import { llmToolEntries as llmDiscoveryEntries } from "@utdk/llm";
-import { namespaceAliasFields, type NamespaceInfo } from "@utdk/protocol";
-import { findLlmAlias, type InterfaceCatalog, type InterfaceDef } from "../catalog/types.js";
+import { agentToolDescriptors } from "@utdk/agent";
+import { llmToolDescriptors } from "@utdk/llm";
+import { searchTools } from "@utdk/mcp-core";
+import {
+  assertProviderManifest,
+  assertToolDescriptor,
+  DEFAULT_TOOL_LIST_LIMIT,
+  isProviderDefinition,
+  namespaceAliasFields,
+  ProtocolValidationError,
+  type NamespaceInfo,
+  type ToolDescriptor,
+  type ToolListQuery,
+  type ToolListResponse,
+} from "@utdk/protocol";
+import { findLlmAlias, type InterfaceCatalog, type InterfaceDef, type LlmAlias } from "../catalog/types.js";
 import { resolveProfile, type ResolveDeps, type ResolvedProfile } from "../profiles/resolve.js";
 import type { CallContext } from "../config/types.js";
 import type { CredentialService } from "../credentials/service.js";
-import type { NativeServiceRegistry, ToolEntry } from "../kernel/index.js";
+import type { NativeServiceRegistry } from "../kernel/index.js";
 import type { ProviderExecutor, ProviderModule } from "../executor/index.js";
 import type { ProfileStore } from "../storage/types.js";
 
@@ -29,63 +40,59 @@ function ttlMs(): number {
 }
 
 // ---------------------------------------------------------------------------
-// Entry derivation (ported)
+// Descriptor loading
 // ---------------------------------------------------------------------------
 
-function deriveToolEntries(provider: string, mod: ProviderModule): ToolEntry[] {
-  const entries: ToolEntry[] = [];
-  const toolsExport = mod["tools"];
-  if (Array.isArray(toolsExport)) {
-    for (const t of toolsExport) {
-      if (!t || typeof t !== "object") continue;
-      const entry = t as Record<string, unknown>;
-      const name = typeof entry["name"] === "string" ? entry["name"] : "";
-      if (!name) continue;
-      const operation = name.startsWith(`${provider}.`) ? name.slice(provider.length + 1) : name;
-      entries.push({
-        provider,
-        name,
-        operation,
-        ...(typeof entry["description"] === "string"
-          ? { description: entry["description"] as string }
-          : {}),
-        inputSchema: entry["inputSchema"],
-        ...(entry["outputSchema"] !== undefined
-          ? { outputSchema: entry["outputSchema"] }
-          : {}),
-        ...(typeof entry["streaming"] === "boolean"
-          ? { streaming: entry["streaming"] as boolean }
-          : {}),
-      });
+/** Valid descriptors in a hand-written module's `tools` export. */
+function exportedDescriptors(mod: ProviderModule): ToolDescriptor[] {
+  const tools = mod["tools"];
+  if (!Array.isArray(tools)) return [];
+  return tools.filter((tool): tool is ToolDescriptor => {
+    try {
+      assertToolDescriptor(tool);
+      return true;
+    } catch {
+      return false;
     }
-  }
-  return entries;
+  });
 }
 
-/** Re-label a contract package's entries onto a namespace, length-safe. */
-export function relabelEntries(
-  namespace: string,
-  entries: Array<{
-    name: string;
-    description: string;
-    inputSchema: Record<string, unknown>;
-    outputSchema?: unknown;
-    streaming?: boolean;
-  }>,
-): ToolEntry[] {
-  return entries.map((entry) => ({
-    provider: namespace,
-    name: entry.name,
-    // Strip the namespace by length, not by the first dot: namespaces
-    // contain dots of their own (`synthetic.new`).
-    operation: entry.name.startsWith(`${namespace}.`)
-      ? entry.name.slice(namespace.length + 1)
-      : entry.name.slice(entry.name.indexOf(".") + 1),
-    description: entry.description,
-    inputSchema: entry.inputSchema,
-    ...(entry.outputSchema !== undefined ? { outputSchema: entry.outputSchema } : {}),
-    ...(entry.streaming !== undefined ? { streaming: entry.streaming } : {}),
-  }));
+/** Shared across tenants: a module's descriptors do not depend on the caller. */
+const moduleDescriptors = new WeakMap<ProviderModule, Promise<ToolDescriptor[]>>();
+
+function loadModuleDescriptors(mod: ProviderModule): Promise<ToolDescriptor[]> {
+  let pending = moduleDescriptors.get(mod);
+  if (!pending) {
+    const definition = mod["default"];
+    pending = isProviderDefinition(definition)
+      ? definition.manifest().then((manifest) => {
+          assertProviderManifest(manifest);
+          return manifest.tools;
+        })
+      : Promise.resolve(exportedDescriptors(mod));
+    moduleDescriptors.set(mod, pending);
+    pending.catch(() => moduleDescriptors.delete(mod));
+  }
+  return pending;
+}
+
+/** Re-address descriptors under `namespace`, keeping every other field. */
+export function inNamespace(namespace: string, tools: readonly ToolDescriptor[]): ToolDescriptor[] {
+  return tools.map((tool) => (tool.namespace === namespace ? tool : { ...tool, namespace }));
+}
+
+// ---------------------------------------------------------------------------
+// Paging
+// ---------------------------------------------------------------------------
+
+function encodeCursor(offset: number): string {
+  return Buffer.from(String(offset)).toString("base64url");
+}
+
+function decodeCursor(cursor: string): number {
+  const text = Buffer.from(cursor, "base64url").toString("utf8");
+  if (!/^[1-9]\d*$/u.test(text)) throw new ProtocolValidationError("cursor", "is not a valid cursor");
+  return Number(text);
 }
 
 // ---------------------------------------------------------------------------
@@ -102,7 +109,7 @@ export interface DiscoveryDeps {
 }
 
 interface CachedToolList {
-  tools: ToolEntry[];
+  tools: Promise<ToolDescriptor[]>;
   expiresAt: number;
 }
 
@@ -153,23 +160,17 @@ export class DiscoveryService {
     }
   }
 
-  private async interfaceEntries(ctx: CallContext, def: InterfaceDef): Promise<ToolEntry[]> {
+  private async interfaceDescriptors(ctx: CallContext, def: InterfaceDef): Promise<ToolDescriptor[]> {
     const resolved = await this.resolveForDiscovery(ctx, def);
     if (!resolved) return [];
-    if (def.id === "llm") {
-      return relabelEntries(def.id, llmDiscoveryEntries(def.id, { interfaceNamespace: true }));
-    }
-    if (def.id === "agent") {
-      return relabelEntries(def.id, agentDiscoveryEntries(def.id, { interfaceNamespace: true }));
-    }
+    if (def.id === "llm") return llmToolDescriptors(def.id, { interfaceNamespace: true });
+    if (def.id === "agent") return agentToolDescriptors(def.id, { interfaceNamespace: true });
     if (resolved.module === "native") return []; // host-process implementation; host advertises
     try {
       const mod = await this.deps.executor.getModule(resolved.module, resolved.moduleSpecifier);
-      return deriveToolEntries(resolved.provider, mod).map((entry) => ({
-        ...entry,
-        provider: def.id,
-        name: `${def.id}.${entry.operation}`,
-      }));
+      // Only contract descriptors describe an interface; a provider's full
+      // manifest is not the interface's surface.
+      return inNamespace(def.id, exportedDescriptors(mod));
     } catch {
       // Unresolvable module: the interface still dispatches (and reports its
       // own error there); it just contributes no schemas here.
@@ -177,59 +178,81 @@ export class DiscoveryService {
     }
   }
 
-  private llmAliasEntries(providerId: string): ToolEntry[] {
-    const alias = findLlmAlias(this.deps.catalog, providerId);
-    return relabelEntries(
-      providerId,
-      llmDiscoveryEntries(providerId, {
-        ...(alias ? { label: alias.label, defaultModel: alias.defaultModel } : {}),
-      }),
-    );
+  private async providerDescriptors(provider: string): Promise<ToolDescriptor[]> {
+    const alias = findLlmAlias(this.deps.catalog, provider);
+    if (alias) return this.llmAliasDescriptors(alias);
+    try {
+      const mod = await this.deps.executor.getModule(provider);
+      return inNamespace(provider, await loadModuleDescriptors(mod));
+    } catch {
+      // Still listed by `namespaces()`; there is no describable operation.
+      return [];
+    }
   }
 
-  async discover(ctx: CallContext): Promise<ToolEntry[]> {
+  /**
+   * An alias that is its own provider lists that provider's manifest, with
+   * the chat descriptors overlaid. Compatibility aliases run another
+   * provider's module, so only the chat descriptors apply to them.
+   */
+  private async llmAliasDescriptors(alias: LlmAlias): Promise<ToolDescriptor[]> {
+    const chat = llmToolDescriptors(alias.id, { label: alias.label, defaultModel: alias.defaultModel });
+    if (alias.module !== alias.id) return chat;
+    try {
+      const mod = await this.deps.executor.getModule(alias.module);
+      const overlays = new Map(chat.map((tool) => [tool.operation, tool]));
+      const tools = inNamespace(alias.id, await loadModuleDescriptors(mod)).map((tool) => {
+        const overlay = overlays.get(tool.operation);
+        return overlay && tool.outputSchema && !overlay.outputSchema
+          ? { ...overlay, outputSchema: tool.outputSchema }
+          : (overlay ?? tool);
+      });
+      return tools.length > 0 ? tools : chat;
+    } catch {
+      return chat;
+    }
+  }
+
+  /** Every descriptor available to the tenant. */
+  async discover(ctx: CallContext): Promise<ToolDescriptor[]> {
     const cached = this.cache.get(ctx.tenantId);
     const now = Date.now();
     if (cached && cached.expiresAt > now) return cached.tools;
+    const tools = this.load(ctx);
+    const entry = { tools, expiresAt: now + ttlMs() };
+    this.cache.set(ctx.tenantId, entry);
+    tools.catch(() => {
+      if (this.cache.get(ctx.tenantId) === entry) this.cache.delete(ctx.tenantId);
+    });
+    return tools;
+  }
 
-    const tools: ToolEntry[] = [...this.deps.natives.toolEntries()];
-
+  private async load(ctx: CallContext): Promise<ToolDescriptor[]> {
     const credentials = await this.deps.credentials.list(ctx.tenantId);
     const providers = Array.from(new Set(credentials.map((c) => c.provider)));
-
-    for (const def of this.deps.catalog.interfaces) {
-      tools.push(...(await this.interfaceEntries(ctx, def)));
-    }
-
-    for (const provider of providers) {
-      if (findLlmAlias(this.deps.catalog, provider)) {
-        tools.push(...this.llmAliasEntries(provider));
-        continue;
-      }
-      let entries: ToolEntry[] = [];
-      try {
-        const mod = await this.deps.executor.getModule(provider);
-        entries = deriveToolEntries(provider, mod);
-      } catch {
-        // Module unresolvable — fall through to the visibility placeholder.
-      }
-      if (entries.length === 0) {
-        // A credentialed provider MUST appear — it is the definition of
-        // "connected" — even without per-tool metadata.
-        entries = [
-          {
-            provider,
-            name: `${provider}.*`,
-            operation: "*",
-            description: `${provider} (connected — tool metadata unavailable)`,
-          },
-        ];
-      }
-      tools.push(...entries);
-    }
-
-    this.cache.set(ctx.tenantId, { tools, expiresAt: now + ttlMs() });
+    const tools = this.deps.natives.toolDescriptors();
+    const add = (group: ToolDescriptor[]) => {
+      for (const tool of group) tools.push(tool);
+    };
+    for (const def of this.deps.catalog.interfaces) add(await this.interfaceDescriptors(ctx, def));
+    for (const provider of providers) add(await this.providerDescriptors(provider));
     return tools;
+  }
+
+  /** One page of `GET /tools`, or of `GET /tools/search` when `search` is set. */
+  async page(ctx: CallContext, query: ToolListQuery, options: { search?: boolean } = {}): Promise<ToolListResponse> {
+    const offset = query.cursor === undefined ? 0 : decodeCursor(query.cursor);
+    let tools = await this.discover(ctx);
+    if (query.namespace !== undefined) {
+      tools = tools.filter((tool) => tool.namespace === query.namespace);
+    }
+    if (options.search && query.q?.trim()) tools = searchTools(tools, query.q);
+    const end = offset + (query.limit ?? DEFAULT_TOOL_LIST_LIMIT);
+    return {
+      tools: tools.slice(offset, end),
+      tenant_id: ctx.tenantId,
+      ...(end < tools.length ? { nextCursor: encodeCursor(end) } : {}),
+    };
   }
 
   async namespaces(ctx: CallContext): Promise<NamespaceInfo[]> {

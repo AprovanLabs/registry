@@ -1,168 +1,112 @@
-import type { ProviderTool } from "./loader.js";
+import { toolName, type ToolDescriptor } from "@utdk/protocol";
 
-// ---------------------------------------------------------------------------
-// Tokenization
-// ---------------------------------------------------------------------------
+/** The `{namespace}.{operation}` name MCP callers pass as `tool_name`. */
+export function descriptorName(tool: ToolDescriptor): string {
+  return toolName(tool.namespace, tool.operation);
+}
 
 /**
- * Tokenize text into lowercase words, splitting on non-alphanumeric characters.
- * Also splits camelCase boundaries for better matching of MCP tool names.
- *
- * Examples:
- *   "github__repos_list" → ["github", "repos", "list"]
- *   "List public repositories" → ["list", "public", "repositories"]
- *   "security-advisories" → ["security", "advisories"]
+ * Tokenize text into lowercase words, splitting on non-alphanumeric characters
+ * and camelCase boundaries.
  */
 export function tokenize(text: string): string[] {
   return text
-    .replace(/([a-z])([A-Z])/g, "$1 $2") // split camelCase boundaries
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .toLowerCase()
     .split(/[^a-z0-9]+/)
     .filter(Boolean);
 }
 
-// ---------------------------------------------------------------------------
-// TF-IDF scoring
-// ---------------------------------------------------------------------------
+type TokenBag = Map<string, number>;
 
 /**
  * Build a TF-IDF scoring function over a corpus of tools.
- *
- * Field weights applied during term-frequency calculation:
- *   - name  × 3   (most signal)
- *   - tags  × 2   (category signal)
- *   - description × 1
- *
- * IDF formula: log((N + 1) / df)  — smoothed to avoid division-by-zero.
- *
- * Returns a function `score(tool, queryWords) → number` that can be called
- * for each candidate. Build once per search call, reuse across candidates.
+ * Field weights: name × 3, summary × 2, description × 1.
  */
 export function buildTfIdf(
-  tools: ProviderTool[],
-): (tool: ProviderTool, words: string[]) => number {
+  tools: readonly ToolDescriptor[]
+): (tool: ToolDescriptor, words: string[]) => number {
   const N = tools.length;
   if (N === 0) return () => 0;
 
-  type TokenBag = Map<string, number>;
-
-  // Precompute weighted token bags for each tool
-  const bags: TokenBag[] = tools.map((tool) => {
+  const bags = new Map<ToolDescriptor, { bag: TokenBag; total: number }>();
+  const df = new Map<string, number>();
+  for (const tool of tools) {
     const bag: TokenBag = new Map();
-    const add = (tokens: string[], weight: number) => {
-      for (const tok of tokens) {
-        bag.set(tok, (bag.get(tok) ?? 0) + weight);
+    let total = 0;
+    const add = (text: string | undefined, weight: number) => {
+      if (!text) return;
+      for (const token of tokenize(text)) {
+        bag.set(token, (bag.get(token) ?? 0) + weight);
+        total += weight;
       }
     };
-    add(tokenize(tool.mcpName), 3);
-    for (const tag of tool.tags) {
-      add(tokenize(tag), 2);
-    }
-    add(tokenize(tool.description), 1);
-    return bag;
-  });
-
-  // Document frequency: how many tools contain each token
-  const df = new Map<string, number>();
-  for (const bag of bags) {
-    for (const tok of bag.keys()) {
-      df.set(tok, (df.get(tok) ?? 0) + 1);
-    }
+    add(descriptorName(tool), 3);
+    add(tool.summary, 2);
+    add(tool.description, 1);
+    for (const token of bag.keys()) df.set(token, (df.get(token) ?? 0) + 1);
+    bags.set(tool, { bag, total: total || 1 });
   }
 
-  const bagIndex = new Map<ProviderTool, TokenBag>(tools.map((t, i) => [t, bags[i]!]));
-
-  return (tool: ProviderTool, words: string[]): number => {
-    const bag = bagIndex.get(tool);
-    if (!bag) return 0;
-    const totalWeight = [...bag.values()].reduce((s, v) => s + v, 0) || 1;
+  return (tool, words) => {
+    const entry = bags.get(tool);
+    if (!entry) return 0;
     let score = 0;
     for (const word of words) {
-      const tf = (bag.get(word) ?? 0) / totalWeight;
       const docFreq = df.get(word) ?? 0;
       if (docFreq === 0) continue;
-      const idf = Math.log((N + 1) / docFreq);
-      score += tf * idf;
+      score += ((entry.bag.get(word) ?? 0) / entry.total) * Math.log((N + 1) / docFreq);
     }
     return score;
   };
 }
 
-// ---------------------------------------------------------------------------
-// searchTools
-// ---------------------------------------------------------------------------
-
 /**
- * Search tools by keyword using TF-IDF relevance ranking.
- *
- * Matching: ALL query words must appear in at least one of name, tags, or
- * description (case-insensitive substring match used for filtering; TF-IDF
- * token scoring used for ranking).
- *
- * Returns up to `limit` results in descending relevance order.
+ * Tools containing every query word in their name, summary, or description,
+ * ordered by TF-IDF relevance.
  */
 export function searchTools(
-  tools: ProviderTool[],
+  tools: readonly ToolDescriptor[],
   query: string,
-  provider: string | undefined,
-  limit: number,
-): Array<{ name: string; description: string; tags: string[] }> {
+  namespace?: string,
+  limit = Number.POSITIVE_INFINITY
+): ToolDescriptor[] {
   const words = tokenize(query);
   if (words.length === 0) return [];
 
-  const source = provider ? tools.filter((t) => t.providerName === provider) : tools;
-  const scoreFn = buildTfIdf(source);
+  const source = namespace ? tools.filter((tool) => tool.namespace === namespace) : tools;
+  const matches = source.filter((tool) => {
+    const text = `${descriptorName(tool)} ${tool.summary} ${tool.description ?? ""}`.toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
+  if (matches.length === 0) return [];
 
-  const candidates: Array<{ tool: ProviderTool; score: number }> = [];
-
-  for (const tool of source) {
-    const nameLower = tool.mcpName.toLowerCase();
-    const tagsText = tool.tags.join(" ").toLowerCase();
-    const descLower = tool.description.toLowerCase();
-
-    const allMatch = words.every(
-      (word) =>
-        nameLower.includes(word) || tagsText.includes(word) || descLower.includes(word),
-    );
-
-    if (allMatch) {
-      candidates.push({ tool, score: scoreFn(tool, words) });
-    }
-  }
-
-  candidates.sort((a, b) => b.score - a.score);
-
-  return candidates.slice(0, limit).map(({ tool }) => ({
-    name: tool.mcpName,
-    description: tool.description,
-    tags: tool.tags,
-  }));
+  const score = buildTfIdf(source);
+  return matches
+    .map((tool) => ({ tool, score: score(tool, words) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ tool }) => tool);
 }
 
-// ---------------------------------------------------------------------------
-// groupTools
-// ---------------------------------------------------------------------------
+export type ToolGrouping = "provider" | "resource";
 
 /**
- * Group tools by provider name or by OpenAPI tag.
- * Tools with no tags fall back to grouping under their provider name.
+ * Group tool names by namespace, or by the resource segment that opens a
+ * dotted operation path (`github.repos`). Flat operations group by namespace.
  */
 export function groupTools(
-  tools: ProviderTool[],
-  by: "provider" | "tag",
+  tools: readonly ToolDescriptor[],
+  by: ToolGrouping
 ): Record<string, string[]> {
   const grouped: Record<string, string[]> = {};
-
   for (const tool of tools) {
-    if (by === "provider") {
-      (grouped[tool.providerName] ??= []).push(tool.mcpName);
-    } else {
-      const keys = tool.tags.length > 0 ? tool.tags : [tool.providerName];
-      for (const key of keys) {
-        (grouped[key] ??= []).push(tool.mcpName);
-      }
-    }
+    const dot = tool.operation.indexOf(".");
+    const key =
+      by === "resource" && dot > 0
+        ? toolName(tool.namespace, tool.operation.slice(0, dot))
+        : tool.namespace;
+    (grouped[key] ??= []).push(descriptorName(tool));
   }
-
   return grouped;
 }

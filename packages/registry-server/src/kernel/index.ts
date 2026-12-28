@@ -17,6 +17,8 @@
  *   }
  */
 
+import type { ToolDescriptor } from "@utdk/protocol";
+
 /** A status-carrying service failure — the one error type dispatch speaks. */
 export class ServiceError extends Error {
   constructor(
@@ -43,17 +45,8 @@ export interface ServiceContext {
   parentRunId?: string;
 }
 
-/** Discovery entry for one operation (`GET /tools`). */
-export interface ToolEntry {
-  provider: string;
-  name: string;
-  operation: string;
-  description?: string;
-  inputSchema?: unknown;
-  outputSchema?: unknown;
-  /** When true, the operation returns a stream and carries no outputSchema. */
-  streaming?: boolean;
-}
+/** A native service operation. The registry key supplies its `namespace`. */
+export type CoreServiceTool = Omit<ToolDescriptor, "namespace">;
 
 /**
  * How a namespace presents itself to a human. Every native service declares
@@ -71,8 +64,8 @@ export interface CoreServiceMeta {
 export interface CoreService {
   /** Identity + one-line description for discovery and UI. */
   meta: CoreServiceMeta;
-  /** Tool entries advertised in discovery (`GET /tools`). */
-  tools: Omit<ToolEntry, "provider">[];
+  /** Operations advertised in discovery (`GET /tools` and MCP). */
+  tools: CoreServiceTool[];
   call(
     ctx: ServiceContext,
     procedure: string,
@@ -118,10 +111,10 @@ export class NativeServiceRegistry {
     return [...this.services.keys()];
   }
 
-  /** Discovery entries for every native service (always available, no credential). */
-  toolEntries(): ToolEntry[] {
-    return [...this.services.entries()].flatMap(([provider, service]) =>
-      service.tools.map((tool) => ({ ...tool, provider })),
+  /** Descriptors for every native service (always available, no credential). */
+  toolDescriptors(): ToolDescriptor[] {
+    return [...this.services.entries()].flatMap(([namespace, service]) =>
+      service.tools.map((tool) => ({ ...tool, namespace })),
     );
   }
 

@@ -9,7 +9,7 @@ import {
   validateListArgs,
   validateWriteArgs,
   vfsRelativePath,
-  vfsToolEntries,
+  vfsToolDescriptors,
   secretFromHeaders,
 } from "../index.js";
 
@@ -101,10 +101,10 @@ describe("secretFromHeaders", () => {
   });
 });
 
-describe("vfsToolEntries", () => {
+describe("vfsToolDescriptors", () => {
   it("exposes exactly the five file-plane operations under the provider prefix", () => {
-    const entries = vfsToolEntries("s3");
-    expect(entries.map((entry) => entry.name)).toEqual([
+    const entries = vfsToolDescriptors("s3");
+    expect(entries.map((entry) => `${entry.namespace}.${entry.operation}`)).toEqual([
       "s3.read",
       "s3.write",
       "s3.delete",
@@ -114,8 +114,8 @@ describe("vfsToolEntries", () => {
   });
 
   it("requires path on read/write/delete/stat and content on write", () => {
-    const entries = vfsToolEntries("dav");
-    const byName = Object.fromEntries(entries.map((entry) => [entry.name, entry.inputSchema]));
+    const entries = vfsToolDescriptors("dav");
+    const byName = Object.fromEntries(entries.map((entry) => [`${entry.namespace}.${entry.operation}`, entry.inputSchema]));
     expect(byName["dav.read"]?.required).toEqual(["path"]);
     expect(byName["dav.write"]?.required).toEqual(["path", "content"]);
     expect(byName["dav.delete"]?.required).toEqual(["path"]);
@@ -138,7 +138,7 @@ describe("vfs surface stays minimal (spec: no session/overlay/mount concept)", (
       "utf8",
     );
     // The only operations are the five file-plane ones.
-    const names = [...source.matchAll(/name: `\$\{provider\}\.([a-z]+)`/gu)].map((match) => match[1]);
+    const names = [...source.matchAll(/operation: "([a-z]+)"/gu)].map((match) => match[1]);
     expect(names).toEqual(["read", "write", "delete", "list", "stat"]);
   });
 });

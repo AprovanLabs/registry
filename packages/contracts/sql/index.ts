@@ -20,7 +20,7 @@
  * honors this contract; nothing gateway-side changes.
  */
 
-import type { ToolEffect } from "@utdk/protocol";
+import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
 
 /** Rows returned to a caller are capped; `truncated` reports the cut. */
 export const MAX_ROWS = 10_000;
@@ -156,20 +156,13 @@ export async function pollWait(deadline: number, timeoutMs: number, what: string
 }
 
 /**
- * Tool-discovery entries for a SQL provider — the static `tools` export the
- * gateway's `GET /tools` prefers over runtime metadata. One entry: `query`.
+ * Tool descriptors for a SQL provider — the static `tools` export the
+ * gateway's `GET /tools` lists. One entry: `query`.
  */
-export function sqlToolEntries(
+export function sqlToolDescriptors(
   provider: string,
   details: { placeholder: string; params: "positional" | "named"; connectionOptions: string[] },
-): Array<{
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  outputSchema?: unknown;
-  streaming?: boolean;
-  effect: ToolEffect;
-}> {
+): ToolDescriptor[] {
   const paramsDescription =
     details.params === "positional"
       ? `Positional params bound to ${details.placeholder} placeholders`
@@ -188,9 +181,9 @@ export function sqlToolEntries(
       description: `Connection option (usually set via the sql interface binding)`,
     };
   }
-  return [
+  return contractDescriptors(provider, [
     {
-      name: `${provider}.query`,
+      operation: "query",
       description:
         `Run a SQL statement and return { columns, rows, rowCount, truncated } (rows capped at ${MAX_ROWS}). ` +
         paramsDescription +
@@ -199,5 +192,5 @@ export function sqlToolEntries(
       // Fail closed: SQL may mutate; callers cannot promise SELECT-only.
       effect: "action",
     },
-  ];
+  ]);
 }

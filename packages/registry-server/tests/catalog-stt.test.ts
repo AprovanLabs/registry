@@ -6,7 +6,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { sttToolEntries } from "@utdk/stt";
+import { sttToolDescriptors } from "@utdk/stt";
 import { defaultCatalog } from "../src/catalog/default.js";
 import { findInterface } from "../src/catalog/types.js";
 import { adminCtx, makeEnv, type TestEnv } from "./helpers.js";
@@ -44,9 +44,10 @@ describe("stt catalog registration", () => {
       moduleSpecifier: "@aprovan/native/stt",
     });
 
-    const [open] = sttToolEntries("stt", { interfaceNamespace: true });
+    const [open] = sttToolDescriptors("stt", { interfaceNamespace: true });
     expect(open).toMatchObject({
-      name: "stt.open",
+      namespace: "stt",
+      operation: "open",
       streaming: "session",
     });
   });

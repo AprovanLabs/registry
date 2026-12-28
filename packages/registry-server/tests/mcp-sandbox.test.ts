@@ -8,7 +8,7 @@
  */
 
 import { afterEach, describe, expect, it } from "vitest";
-import { buildMcpServer, resetMcpCatalog, setMcpCatalogForTesting } from "../src/mcp/server.js";
+import { buildMcpServer } from "../src/mcp/server.js";
 import {
   createSandboxMcpExtensions,
   withSandboxTool,
@@ -21,7 +21,6 @@ let env: DispatchEnv;
 
 afterEach(async () => {
   await env?.close();
-  resetMcpCatalog();
 });
 
 const bearer = (token: string) => ({ type: "bearer_token" as const, token });
@@ -75,7 +74,6 @@ async function callRunScript(
 describe("mcp sandbox tool — registration", () => {
   it("is not registered at all when authMode is \"none\"", async () => {
     env = await makeDispatchEnv({ authMode: "none" });
-    setMcpCatalogForTesting([]);
     const extensions = createSandboxMcpExtensions({ dispatcher: env.dispatcher, resolveDeps: env.deps });
     expect(extensions.tools).toBeUndefined();
     expect(extensions.handleTool).toBeUndefined();
@@ -87,7 +85,6 @@ describe("mcp sandbox tool — registration", () => {
 
   it("is registered under governed auth modes, alongside meta-tools and host extensions", async () => {
     env = await makeDispatchEnv({ authMode: "oidc" });
-    setMcpCatalogForTesting([]);
     const extensions = withSandboxTool(
       { dispatcher: env.dispatcher, resolveDeps: env.deps },
       { tools: [{ name: "fs_read", description: "Read a file", inputSchema: { type: "object" } }] },
@@ -104,7 +101,6 @@ describe("mcp sandbox tool — registration", () => {
 describe("mcp sandbox tool — dispatch parity with call_tool", () => {
   it("a granted namespace is reachable from inside a submitted script", async () => {
     env = await makeDispatchEnv({ authMode: "oidc" });
-    setMcpCatalogForTesting([]);
     const { mod, calls } = fakeProviderModule("createGithubClient");
     env.executor.setModuleForTesting("@utdk/clients/github", mod);
     // Connecting the credential provisions a granted `default` profile for
@@ -130,7 +126,6 @@ describe("mcp sandbox tool — dispatch parity with call_tool", () => {
 
   it("a namespace hidden from list_tools is unreachable from inside a submitted script (confused-deputy case)", async () => {
     env = await makeDispatchEnv({ authMode: "oidc" });
-    setMcpCatalogForTesting([]);
     const { mod } = fakeProviderModule("createGithubClient");
     env.executor.setModuleForTesting("@utdk/clients/github", mod);
     // Connected by "admin" — the connecting principal, not "user-1".
@@ -153,7 +148,6 @@ describe("mcp sandbox tool — dispatch parity with call_tool", () => {
 
   it("the script can catch the same 403 dispatch would return directly", async () => {
     env = await makeDispatchEnv({ authMode: "oidc" });
-    setMcpCatalogForTesting([]);
     const { mod } = fakeProviderModule("createGithubClient");
     env.executor.setModuleForTesting("@utdk/clients/github", mod);
     await env.credentials.create("t1", "admin", { provider: "github", payload: bearer("gh") });
@@ -192,7 +186,6 @@ describe("mcp sandbox tool — narrowing", () => {
 
   it("a narrowed run can reach an in-scope namespace but not a granted-but-excluded one", async () => {
     env = await makeDispatchEnv({ authMode: "oidc" });
-    setMcpCatalogForTesting([]);
     await grantTwoProviders();
 
     const extensions = createSandboxMcpExtensions({ dispatcher: env.dispatcher, resolveDeps: env.deps });
@@ -216,7 +209,6 @@ describe("mcp sandbox tool — narrowing", () => {
 
   it("a narrowing request that is a superset of the caller's grant is rejected, not silently clamped", async () => {
     env = await makeDispatchEnv({ authMode: "oidc" });
-    setMcpCatalogForTesting([]);
     await grantTwoProviders();
 
     const extensions = createSandboxMcpExtensions({ dispatcher: env.dispatcher, resolveDeps: env.deps });

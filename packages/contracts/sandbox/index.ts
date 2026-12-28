@@ -29,7 +29,11 @@
  * asked for something it lacks fails loudly rather than degrading in silence.
  */
 
-import type { ToolEffect } from "@utdk/protocol";
+import {
+  contractDescriptors,
+  type ContractDescriptorInput,
+  type ToolDescriptor,
+} from "@utdk/protocol";
 
 export { DEFAULT_IMAGE_WORKDIR, parseImageSpec, parseSandboxImage, resolveSandboxImage, sandboxImageBase, assertImageTools, type ResolvedSandboxImage, type SandboxImageConfig, type SandboxImageTool, type ResolveImageOptions } from "./image.js";
 
@@ -451,31 +455,22 @@ async function readError(response: Response): Promise<string> {
 const ID = { type: "string", description: "Sandbox id returned by create" } as const;
 
 /**
- * Tool-discovery entries for a sandbox provider — the static `tools` export
- * the gateway's `GET /tools` prefers over runtime metadata.
+ * Tool descriptors for a sandbox provider — the static `tools` export
+ * that the gateway's `GET /tools` lists.
  *
  * These describe the *raw driver*. The workspace-facing surface (mounts,
  * sync, commit) belongs to the `sandboxes` core service and is advertised
  * there; a caller reaching a provider directly is doing the equivalent of
  * `sql.query` against one warehouse.
  */
-type SandboxToolEntry = {
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  outputSchema?: unknown;
-  streaming?: boolean;
-  effect: ToolEffect;
-};
-
-export function sandboxToolEntries(
+export function sandboxToolDescriptors(
   provider: string,
   details: { label?: string; capabilities: SandboxCapabilities; defaultImage?: string },
-): SandboxToolEntry[] {
+): ToolDescriptor[] {
   const label = details.label ?? provider;
-  const entries: SandboxToolEntry[] = [
+  const tools: ContractDescriptorInput[] = [
     {
-      name: `${provider}.create`,
+      operation: "create",
       description:
         `Start a sandbox on ${label}` +
         (details.defaultImage ? ` (default image: ${details.defaultImage})` : "") +
@@ -496,25 +491,25 @@ export function sandboxToolEntries(
       effect: "action",
     },
     {
-      name: `${provider}.get`,
+      operation: "get",
       description: `Fetch one ${label} sandbox's status.`,
       inputSchema: { type: "object", properties: { id: ID }, required: ["id"] },
       effect: "observation",
     },
     {
-      name: `${provider}.list`,
+      operation: "list",
       description: `List ${label} sandboxes reachable with this credential.`,
       inputSchema: { type: "object", properties: {} },
       effect: "observation",
     },
     {
-      name: `${provider}.destroy`,
+      operation: "destroy",
       description: `Destroy a ${label} sandbox and release its resources.`,
       inputSchema: { type: "object", properties: { id: ID }, required: ["id"] },
       effect: "action",
     },
     {
-      name: `${provider}.exec`,
+      operation: "exec",
       description:
         `Run a shell command inside a ${label} sandbox and return ` +
         "{ exitCode, stdout, stderr, durationMs }.",
@@ -533,7 +528,7 @@ export function sandboxToolEntries(
       effect: "action",
     },
     {
-      name: `${provider}.readFile`,
+      operation: "readFile",
       description: `Read one file from a ${label} sandbox.`,
       inputSchema: {
         type: "object",
@@ -543,7 +538,7 @@ export function sandboxToolEntries(
       effect: "observation",
     },
     {
-      name: `${provider}.writeFile`,
+      operation: "writeFile",
       description: `Write one file into a ${label} sandbox (parents created).`,
       inputSchema: {
         type: "object",
@@ -558,7 +553,7 @@ export function sandboxToolEntries(
       effect: "action",
     },
     {
-      name: `${provider}.deleteFile`,
+      operation: "deleteFile",
       description: `Delete a file (or a subtree with recursive=true) in a ${label} sandbox.`,
       inputSchema: {
         type: "object",
@@ -568,7 +563,7 @@ export function sandboxToolEntries(
       effect: "action",
     },
     {
-      name: `${provider}.listFiles`,
+      operation: "listFiles",
       description:
         `List files under a path in a ${label} sandbox with content hashes ` +
         "— the manifest the workspace diffs against to find what changed.",
@@ -582,8 +577,8 @@ export function sandboxToolEntries(
   ];
 
   if (details.capabilities.ports) {
-    entries.push({
-      name: `${provider}.exposePort`,
+    tools.push({
+      operation: "exposePort",
       description: `Expose a port from a ${label} sandbox and return its public URL.`,
       inputSchema: {
         type: "object",
@@ -594,5 +589,5 @@ export function sandboxToolEntries(
     });
   }
 
-  return entries;
+  return contractDescriptors(provider, tools);
 }

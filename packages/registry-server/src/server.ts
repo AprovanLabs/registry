@@ -14,7 +14,6 @@ import { finalizeCallContext } from "./dispatch/call-context.js";
 import { Dispatcher } from "./dispatch/index.js";
 import { PLATFORM_POOL_RPS, RateLimiter, platformPoolId } from "./dispatch/limits.js";
 import { ProviderExecutor, isCatalogueProvider } from "./executor/index.js";
-import { DiscoveryService } from "./http/discovery.js";
 import { buildRouter, type AuthConfigResponse } from "./http/router.js";
 import { NativeServiceRegistry, ServiceError } from "./kernel/index.js";
 import { createMcpHandler } from "./mcp/server.js";
@@ -156,17 +155,11 @@ export async function createRegistryServer(
     oauthCache: createOAuthTokenCache(),
     ...(options.compatDispatch ? { compatDispatch: options.compatDispatch } : {}),
   });
-  const discovery = new DiscoveryService({
-    catalog: options.catalog,
-    natives,
-    credentials,
-    profiles: storage.profiles,
-    executor,
-    resolveDeps,
-  });
+  const discovery = dispatcher.discovery;
   const mcpHandler = createMcpHandler({
     dispatcher,
     resolveDeps,
+    discovery,
     // The sandbox tool (grant-enforcement §5) and the schema-lookup tool
     // (graphql-schema-surface §3) are both registered through the same
     // extension hook a host uses for its own product-plane tools, not as
@@ -255,6 +248,7 @@ export async function createRegistryServer(
     executor,
     dispatcher,
     resolveDeps,
+    discovery,
     async close() {
       await telemetry.shutdown();
       await storage.close();

@@ -10,7 +10,7 @@
 
 import {
   secretFromHeaders,
-  sqlToolEntries,
+  sqlToolDescriptors,
   type SqlClientOptions,
   type SqlQueryArgs,
   type SqlQueryResult,
@@ -39,7 +39,7 @@ const defaultClient = createLazyClient(() => createPostgresClient());
 export default defaultClient;
 
 /** Discovery entries for GET /tools. */
-export const tools = sqlToolEntries("postgres", {
+export const tools = sqlToolDescriptors("postgres", {
   placeholder: "$1, $2",
   params: "positional",
   connectionOptions: [],

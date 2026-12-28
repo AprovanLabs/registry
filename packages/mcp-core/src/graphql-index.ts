@@ -15,7 +15,6 @@
 import { createRequire } from "node:module";
 import { open, readFile } from "node:fs/promises";
 import path from "node:path";
-import { getProviderImportBase } from "./loader.js";
 
 // ---------------------------------------------------------------------------
 // Types (mirrors @aprovan/utdk-bundler/graphql-index's artifact shape)
@@ -91,14 +90,16 @@ function isEnoent(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && (error as { code: unknown }).code === "ENOENT";
 }
 
+/** Import specifier of a provider in the `@utdk/clients` catalogue. */
+export function getProviderImportBase(providerName: string): string {
+  return `@utdk/clients/${providerName}`;
+}
+
 /**
- * Locates the on-disk directory of a shipped `@utdk/<provider>` (or vendor-
- * suite `@utdk/clients/<vendor>/<provider>`) package via Node module
- * resolution — the same "resolve, don't guess a repo-relative path"
- * approach `loader.ts` uses to import `openapi.json`, so this works
- * identically in the monorepo (pnpm workspace symlinks) and in a real npm
- * install. Returns null when the package cannot be resolved at all (unknown
- * provider name) — never throws.
+ * Locates the on-disk directory of a provider shipped in `@utdk/clients` via
+ * Node module resolution, so this works identically in the monorepo (pnpm
+ * workspace symlinks) and in a real npm install. Returns null when the
+ * package cannot be resolved at all (unknown provider name) — never throws.
  */
 export function resolveProviderPackageDir(providerName: string): string | null {
   const packageName = getProviderImportBase(providerName);

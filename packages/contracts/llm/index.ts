@@ -18,7 +18,7 @@
  * gateway-side changes beyond the compat list.
  */
 
-import type { ToolEffect } from "@utdk/protocol";
+import { contractDescriptors, type ToolDescriptor } from "@utdk/protocol";
 
 /** Default per-call deadline; override per call with `timeout_ms`. */
 export const DEFAULT_TIMEOUT_MS = 120_000;
@@ -226,21 +226,14 @@ function chatCompletionSchema(modelDescription: string) {
 }
 
 /**
- * Tool-discovery entries for an LLM provider or the generic `llm` interface
+ * Tool descriptors for an LLM provider or the generic `llm` interface
  * namespace. Pass `interfaceNamespace: true` (or provider `llm`) for
  * binding-neutral descriptions.
  */
-export function llmToolEntries(
+export function llmToolDescriptors(
   provider: string,
   details: { label?: string; defaultModel?: string; interfaceNamespace?: boolean } = {},
-): Array<{
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  outputSchema?: unknown;
-  streaming?: boolean;
-  effect: ToolEffect;
-}> {
+): ToolDescriptor[] {
   const interfaceNs = details.interfaceNamespace === true || provider === "llm";
   const label = details.label ?? provider;
   const defaultModel = details.defaultModel ?? "provider default";
@@ -254,18 +247,18 @@ export function llmToolEntries(
     ? "List models from the workspace's bound LLM provider."
     : `List models available from ${label}.`;
 
-  return [
+  return contractDescriptors(provider, [
     {
-      name: `${provider}.createChatCompletion`,
+      operation: "createChatCompletion",
       description: completionDescription,
       inputSchema: chatCompletionSchema(modelDescription),
       effect: "action",
     },
     {
-      name: `${provider}.listModels`,
+      operation: "listModels",
       description: listDescription,
       inputSchema: { type: "object", properties: {} },
       effect: "observation",
     },
-  ];
+  ]);
 }

@@ -9,7 +9,7 @@
 
 import {
   secretFromHeaders,
-  telemetryToolEntries,
+  telemetryToolDescriptors,
   TelemetryError,
   validateExportArgs,
   type TelemetryClient,
@@ -196,4 +196,4 @@ const defaultClient = createLazyClient(async () => createDatadogTelemetryClient(
 export default defaultClient;
 
 /** Discovery entries for GET /tools. */
-export const tools = telemetryToolEntries("datadog");
+export const tools = telemetryToolDescriptors("datadog");

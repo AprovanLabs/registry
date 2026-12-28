@@ -56,6 +56,12 @@ is an action. An unknown effect is treated as an action.
 [ADR 0001](adr/0001-tool-response-envelope.md) requires. Streaming operations
 carry no `outputSchema`.
 
+Contracts describe their operations with the same descriptor. Each contract
+package exports a `<contract>ToolDescriptors(namespace, …)` factory, built
+with `contractDescriptors`, and hand-written adapter modules export its result
+as `tools`. Host-registered native services declare descriptors without
+`namespace`, which comes from the key they are registered under.
+
 ### Pagination
 
 | Field | Meaning |
@@ -110,7 +116,23 @@ credential. `ProviderClient.call` returns the unwrapped value and honors
 
 `/tools` and `/tools/search` accept `namespace`, `limit`, and `cursor` query
 parameters, and `/tools/search` accepts `q`. When more results remain, the
-response carries `nextCursor`, which the caller sends back as `cursor`.
+response carries `nextCursor`, which the caller sends back as `cursor`. `limit`
+defaults to 100 and accepts at most 1000.
+
+Search returns the descriptors whose name, summary, and description together
+contain every word of `q`, most relevant first. With no `q` it lists tools as
+`/tools` does.
+
+Discovery is scoped to a tenant and lists:
+
+- native services registered by the host;
+- interfaces that resolve to an implementation, using the contract
+  descriptors of that implementation under the interface namespace;
+- each provider the tenant holds a credential for, using every tool in its
+  `ProviderManifest` or its `tools` export;
+- LLM aliases. An alias that is its own provider (`openai`) lists its manifest
+  with the chat descriptors overlaid. An alias that runs another provider's
+  OpenAI-compatible module lists only the chat descriptors.
 
 Each `NamespaceInfo` has the canonical `id` and `name`, the `globalAlias`, a
 `kind` (`core`, `interface`, `provider`, `llm-alias`), a label and description,
@@ -212,6 +234,20 @@ protocol. Each resolves a call to `(namespace, operation, args, profile,
 options)` and hands it to the one gateway `Dispatcher`. `@utdk/remote` is the
 reference client.
 
+### MCP
+
+The streamable-HTTP `/mcp` endpoint serves four meta-tools over the same
+descriptors discovery lists, limited to namespaces the caller may dispatch:
+
+| Meta-tool | Purpose |
+| --- | --- |
+| `list_tools` | Qualified tool names, optionally filtered by namespace or grouped. |
+| `search_tools` | The same search as `GET /tools/search`, returning name, summary, and effect. |
+| `tool_info` | The full `ToolDescriptor` for one tool. |
+| `call_tool` | Dispatches one tool with `arguments` and an optional `profile`. |
+
+`tool_name` is the qualified `{namespace}.{operation}` name.
+
 ## Current implementation status
 
 `docs/protocol.md` is the target contract. These parts already run on it:
@@ -222,13 +258,13 @@ reference client.
 - Generated providers ship `manifest.json` and default-export a
   `ProviderDefinition`. That export also forwards calls to the older lazy
   client, and the `create<Provider>Client` factories remain.
+- Discovery and MCP on `ToolDescriptor`, read from `manifest.json` and the
+  contract factories, with paging and search on the tool routes.
 - `NamespaceInfo`, the tool routes, the tenant and source headers, the call
   body's shape, and the success envelope.
 
 These parts still use their earlier forms until they are migrated:
 
-- The gateway does not yet read `ProviderManifest` files.
-- `GET /tools` and contracts list the older `ToolEntry` shape without paging.
 - The gateway still answers failures with `{ "error": "<message>" }` and maps
   provider failures to 502. `TransportError.detail` in `@utdk/remote` classifies
   these by status.

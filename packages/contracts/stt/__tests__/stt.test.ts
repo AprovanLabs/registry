@@ -11,7 +11,7 @@ import {
   SttError,
   assertOpenSupported,
   secretFromHeaders,
-  sttToolEntries,
+  sttToolDescriptors,
   type SttCapabilities,
 } from "../index.js";
 
@@ -99,24 +99,25 @@ describe("assertOpenSupported", () => {
   });
 });
 
-describe("sttToolEntries", () => {
+describe("sttToolDescriptors", () => {
   it("declares open with streaming mode session", () => {
-    const entries = sttToolEntries("deepgram", { capabilities: FULL });
+    const entries = sttToolDescriptors("deepgram", { capabilities: FULL });
     expect(entries).toHaveLength(1);
     expect(entries[0]).toMatchObject({
-      name: "deepgram.open",
+      namespace: "deepgram",
+      operation: "open",
       streaming: "session",
     });
     expect(entries[0]!.description).toMatch(/does not capture/u);
   });
 
   it("exposes no capture operations", () => {
-    const names = sttToolEntries("stt", { interfaceNamespace: true }).map((e) => e.name);
+    const names = sttToolDescriptors("stt", { interfaceNamespace: true }).map((e) => `${e.namespace}.${e.operation}`);
     expect(names.every((n) => !/capture|microphone|record/iu.test(n))).toBe(true);
   });
 
   it("uses binding-neutral copy for the interface namespace", () => {
-    const [entry] = sttToolEntries("stt");
+    const [entry] = sttToolDescriptors("stt");
     expect(entry!.description).toMatch(/bound speech-to-text/u);
   });
 });

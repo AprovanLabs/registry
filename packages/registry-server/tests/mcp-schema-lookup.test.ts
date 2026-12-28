@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { resolveProviderGraphqlIndexDir, type GraphqlTypeIndexManifest } from "@utdk/mcp-core";
-import { buildMcpServer, resetMcpCatalog, setMcpCatalogForTesting } from "../src/mcp/server.js";
+import { buildMcpServer } from "../src/mcp/server.js";
 import { withSandboxTool } from "../src/mcp/sandbox-tool.js";
 import {
   createSchemaLookupMcpExtensions,
@@ -373,7 +373,6 @@ let env: DispatchEnv;
 
 afterEach(async () => {
   await env?.close();
-  resetMcpCatalog();
 });
 
 async function listServerTools(server: Awaited<ReturnType<typeof buildMcpServer>>) {
@@ -404,7 +403,6 @@ async function callServerTool(
 describe("schema_lookup — composition with the sandbox tool (grant-enforcement §5)", () => {
   it("both tools are listed and callable side by side — neither registration replaces the other", async () => {
     env = await makeDispatchEnv({ authMode: "oidc" });
-    setMcpCatalogForTesting([]);
     const { resolveIndexDir } = await writeFixtureIndex(
       [{ name: "Query", kind: "OBJECT", fields: [field("widget", "Widget", true)] }],
       [{ rootType: "Query", field: "widget" }],
@@ -436,7 +434,6 @@ describe("schema_lookup — composition with the sandbox tool (grant-enforcement
 
   it("is registered even under authMode \"none\" — it carries no tenant credentials, unlike the sandbox tool", async () => {
     env = await makeDispatchEnv({ authMode: "none" });
-    setMcpCatalogForTesting([]);
     const extensions = withSandboxTool({ dispatcher: env.dispatcher, resolveDeps: env.deps }, withSchemaLookupTool({}, undefined));
     const server = await buildMcpServer(
       { dispatcher: env.dispatcher, resolveDeps: env.deps, extensions },

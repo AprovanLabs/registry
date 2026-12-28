@@ -17,7 +17,7 @@ import {
   requireReviewEvent,
   requireString,
   VcsError,
-  vcsToolEntries,
+  vcsToolDescriptors,
   type VcsBranch,
   type VcsClient,
   type VcsClientOptions,
@@ -275,6 +275,6 @@ export default defaultClient;
 /**
  * Discovery entries for GET /tools. Named under `github` — the credential
  * provider — because the gateway strips that prefix when re-labelling onto
- * the `vcs` interface namespace (see vcsToolEntries).
+ * the `vcs` interface namespace (see vcsToolDescriptors).
  */
-export const tools = vcsToolEntries("github");
+export const tools = vcsToolDescriptors("github");

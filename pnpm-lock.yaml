@@ -336,67 +336,13 @@ importers:
 
   packages/mcp-core:
     dependencies:
-      '@utcp/http':
-        specifier: ^1.1.1
-        version: 1.1.1
-      '@utdk/common':
+      '@utdk/protocol':
         specifier: workspace:*
-        version: link:../utdk/common
+        version: link:../protocol
     optionalDependencies:
-      '@utdk/airtable':
-        specifier: workspace:*
-        version: link:../utdk/airtable
       '@utdk/clients':
         specifier: workspace:*
         version: link:../utdk
-      '@utdk/datadog':
-        specifier: workspace:*
-        version: link:../utdk/datadog
-      '@utdk/figma':
-        specifier: workspace:*
-        version: link:../utdk/figma
-      '@utdk/github':
-        specifier: workspace:*
-        version: link:../utdk/github
-      '@utdk/hubspot':
-        specifier: workspace:*
-        version: link:../utdk/hubspot
-      '@utdk/intercom':
-        specifier: workspace:*
-        version: link:../utdk/intercom
-      '@utdk/jira':
-        specifier: workspace:*
-        version: link:../utdk/jira
-      '@utdk/linear':
-        specifier: workspace:*
-        version: link:../utdk/linear
-      '@utdk/notion':
-        specifier: workspace:*
-        version: link:../utdk/notion
-      '@utdk/openai':
-        specifier: workspace:*
-        version: link:../utdk/openai
-      '@utdk/salesforce':
-        specifier: workspace:*
-        version: link:../utdk/salesforce
-      '@utdk/sendgrid':
-        specifier: workspace:*
-        version: link:../utdk/sendgrid
-      '@utdk/slack':
-        specifier: workspace:*
-        version: link:../utdk/slack
-      '@utdk/spotify':
-        specifier: workspace:*
-        version: link:../utdk/spotify
-      '@utdk/stripe':
-        specifier: workspace:*
-        version: link:../utdk/stripe
-      '@utdk/twilio':
-        specifier: workspace:*
-        version: link:../utdk/twilio
-      '@utdk/zendesk':
-        specifier: workspace:*
-        version: link:../utdk/zendesk
     devDependencies:
       '@types/node':
         specifier: ^25.5.0

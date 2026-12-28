@@ -3,7 +3,7 @@
  */
 
 import {
-  keyvalueToolEntries,
+  keyvalueToolDescriptors,
   secretFromHeaders,
   type KeyValueClient,
   type KeyValueClientOptions,
@@ -54,4 +54,4 @@ const defaultClient = createLazyClient(() => createDynamodbKvClient());
 
 export default defaultClient;
 
-export const tools = keyvalueToolEntries("dynamodb");
+export const tools = keyvalueToolDescriptors("dynamodb");

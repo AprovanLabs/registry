@@ -106,6 +106,26 @@ export interface ToolListResponse {
   nextCursor?: string;
 }
 
+export const DEFAULT_TOOL_LIST_LIMIT = 100;
+export const MAX_TOOL_LIST_LIMIT = 1000;
+
+/** Validates raw query-string values for `GET /tools` and `GET /tools/search`. */
+export function parseToolListQuery(values: Record<string, string | undefined>): ToolListQuery {
+  const query: ToolListQuery = {};
+  if (values["namespace"]) query.namespace = values["namespace"];
+  if (values["q"] !== undefined) query.q = values["q"];
+  if (values["cursor"]) query.cursor = values["cursor"];
+  const limit = values["limit"];
+  if (limit !== undefined) {
+    const parsed = Number(limit);
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > MAX_TOOL_LIST_LIMIT) {
+      fail("limit", `must be an integer between 1 and ${MAX_TOOL_LIST_LIMIT}`);
+    }
+    query.limit = parsed;
+  }
+  return query;
+}
+
 export function toolListPath(
   path: typeof TOOLS_PATH | typeof SEARCH_PATH,
   query: ToolListQuery = {}
