@@ -45,13 +45,14 @@
  *     error envelope and the interrupt handler finishes the kill.
  */
 
+import asyncifyVariant from "@jitl/quickjs-wasmfile-debug-asyncify";
+import { deriveGlobalAlias } from "@utdk/protocol";
 import {
   newQuickJSAsyncWASMModuleFromVariant,
   type QuickJSAsyncContext,
   type QuickJSAsyncRuntime,
   type QuickJSHandle,
 } from "quickjs-emscripten-core";
-import asyncifyVariant from "@jitl/quickjs-wasmfile-debug-asyncify";
 import { ServiceError } from "../kernel/index.js";
 
 const newQuickJSAsyncWASMModule = () =>
@@ -257,8 +258,8 @@ const PRELUDE = String.raw`
   for (const ns of boot.namespaces) {
     const proxy = mkns(ns, "");
     tools[ns] = proxy;
-    const alias = ns.replace(/[^A-Za-z0-9_$]/g, "_");
-    if (alias !== ns && !(alias in tools)) tools[alias] = proxy;
+    const alias = boot.aliases[ns];
+    if (alias && alias !== ns && !(alias in tools)) tools[alias] = proxy;
   }
   globalThis.tools = tools;
 
@@ -528,6 +529,7 @@ export async function runScriptInSandbox(options: SandboxRunOptions): Promise<un
     const bootJson = JSON.stringify({
       input: options.input ?? null,
       namespaces: options.namespaces,
+      aliases: Object.fromEntries(options.namespaces.map((ns) => [ns, deriveGlobalAlias(ns)])),
       agent: options.agent ?? null,
     });
     const bootHandle = ctx.newString(bootJson);

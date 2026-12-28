@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildClientToolMap, effectFromHttpMethod } from "./client-api.js";
+import { buildClientToolMap } from "./client-api.js";
 import type { Tool } from "@utcp/sdk";
 import type { OpenAPIV3 } from "openapi-types";
 
@@ -46,29 +46,6 @@ function createToolWithoutHttpMethod(name: string, url: string): Tool {
     },
   } as unknown as Tool;
 }
-
-describe("effectFromHttpMethod", () => {
-  it("maps GET and HEAD to observation", () => {
-    expect(effectFromHttpMethod("GET")).toBe("observation");
-    expect(effectFromHttpMethod("get")).toBe("observation");
-    expect(effectFromHttpMethod("HEAD")).toBe("observation");
-    expect(effectFromHttpMethod(" head ")).toBe("observation");
-  });
-
-  it("maps POST/PUT/PATCH/DELETE and unrecognized methods to action", () => {
-    expect(effectFromHttpMethod("POST")).toBe("action");
-    expect(effectFromHttpMethod("PUT")).toBe("action");
-    expect(effectFromHttpMethod("PATCH")).toBe("action");
-    expect(effectFromHttpMethod("DELETE")).toBe("action");
-    expect(effectFromHttpMethod("OPTIONS")).toBe("action");
-    expect(effectFromHttpMethod("TRACE")).toBe("action");
-    expect(effectFromHttpMethod("FOO")).toBe("action");
-  });
-
-  it("fails closed to action when method is missing", () => {
-    expect(effectFromHttpMethod(undefined)).toBe("action");
-  });
-});
 
 describe("buildClientToolMap", () => {
   it("stamps effect observation for GET tools", () => {

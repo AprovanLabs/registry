@@ -23,6 +23,8 @@
  *     listing — immediate children, subtrees collapsed to kind "directory".
  */
 
+import type { ToolEffect } from "@utdk/protocol";
+
 /** Per-file size cap — aligned with @utdk/sandbox. */
 export const MAX_FILE_BYTES = 8_000_000;
 
@@ -234,7 +236,7 @@ export function vfsToolEntries(
   inputSchema: Record<string, unknown>;
   outputSchema?: unknown;
   streaming?: boolean;
-  effect: "observation" | "action";
+  effect: ToolEffect;
 }> {
   const path = {
     type: "string",

@@ -1,0 +1,188 @@
+import { describe, expect, it } from "vitest";
+import {
+  assertCallOptions,
+  assertProviderManifest,
+  isToolErrorResponse,
+  unwrapToolResult,
+  upstreamToolError,
+  assertToolDescriptor,
+  assertUniqueGlobalAliases,
+  assertValidProviderName,
+  buildProviderAliasMap,
+  defineProvider,
+  deriveGlobalAlias,
+  effectFromHttpMethod,
+  errorCodeForStatus,
+  isProviderDefinition,
+  isRetryableError,
+  isToolResult,
+  isValidProviderName,
+  namespaceAliasFields,
+  parseToolCallRequest,
+  ProtocolValidationError,
+  statusForErrorCode,
+  toolCallPath,
+  toolListPath,
+  toolName,
+  toolResult,
+  TOOL_ERROR_CODES,
+  SEARCH_PATH,
+} from "../src/index.js";
+
+describe("naming", () => {
+  it("accepts valid provider names", () => {
+    expect(() => assertValidProviderName("twilio")).not.toThrow();
+    expect(isValidProviderName("google/drive")).toBe(true);
+    expect(isValidProviderName("hosted.gemini")).toBe(false);
+    expect(() => assertValidProviderName("hosted.gemini")).toThrow(/Invalid provider name/);
+    for (const bad of ["Twilio", "", "a//b", "google.books"]) {
+      expect(() => assertValidProviderName(bad)).toThrow(/Invalid provider name/);
+    }
+  });
+
+  it("derives camelCase global aliases", () => {
+    expect(deriveGlobalAlias("twilio")).toBe("twilio");
+    expect(deriveGlobalAlias("google/drive")).toBe("googleDrive");
+    expect(deriveGlobalAlias("a/b/c")).toBe("aBC");
+    expect(deriveGlobalAlias("google-cloud-run")).toBe("googleCloudRun");
+    expect(deriveGlobalAlias("synthetic.new")).toBe("syntheticNew");
+    expect(deriveGlobalAlias("adyen/checkoutservice")).toBe("adyenCheckoutservice");
+    expect(deriveGlobalAlias("ably-io/platform")).toBe("ablyIoPlatform");
+    expect(deriveGlobalAlias("vendor/api-1forge")).toBe("vendorApi1forge");
+    expect(deriveGlobalAlias("google/drive")).toBe("googleDrive");
+    expect(namespaceAliasFields("github")).toEqual({ name: "github", globalAlias: "github" });
+    expect(buildProviderAliasMap(["google/drive"]).get("googleDrive")).toBe("google/drive");
+    expect(toolName("github", "repos.get")).toBe("github.repos.get");
+  });
+
+  it("rejects colliding or invalid aliases", () => {
+    expect(() => assertUniqueGlobalAliases(["google/drive", "google-drive"])).toThrow(
+      /Duplicate global alias/
+    );
+    expect(() => assertUniqueGlobalAliases(["google/drive", "googledrive"])).toThrow(
+      /"google\/drive" and "googledrive"/
+    );
+    expect(() => assertUniqueGlobalAliases(["123/api"])).toThrow(
+      /not a valid JavaScript identifier/
+    );
+    expect(() => assertUniqueGlobalAliases(["aws/ec2", "aws/s3"])).not.toThrow();
+  });
+});
+
+const descriptor = {
+  namespace: "github",
+  operation: "repos.get",
+  summary: "Get a repository",
+  effect: "observation",
+  inputSchema: { type: "object" },
+  outputSchema: { type: "object" },
+};
+
+describe("descriptors", () => {
+  it("accepts a complete descriptor", () => {
+    expect(() => assertToolDescriptor(descriptor)).not.toThrow();
+    expect(() =>
+      assertToolDescriptor({ ...descriptor, pagination: { type: "cursor" }, streaming: false })
+    ).not.toThrow();
+  });
+
+  it.each([
+    [{ effect: "read" }, /effect/],
+    [{ operation: "" }, /operation/],
+    [{ inputSchema: undefined }, /inputSchema/],
+    [{ streaming: true }, /streaming/],
+    [{ streaming: "response" }, /outputSchema/],
+    [{ pagination: { type: "next" } }, /pagination/],
+  ])("rejects %j", (patch, message) => {
+    expect(() => assertToolDescriptor({ ...descriptor, ...patch })).toThrow(message);
+  });
+
+  it("fails closed to action", () => {
+    for (const method of ["GET", "get", "HEAD", " head "])
+      expect(effectFromHttpMethod(method)).toBe("observation");
+    for (const method of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS", "FOO", undefined]) {
+      expect(effectFromHttpMethod(method)).toBe("action");
+    }
+  });
+
+  it("defines provider modules", () => {
+    const provider = defineProvider({
+      namespace: "example",
+      manifest: async () => ({
+        protocolVersion: 1,
+        namespace: "example",
+        title: "Example",
+        tools: [],
+      }),
+      createClient: async () => ({ call: async (_op, args) => args }),
+    });
+    expect(isProviderDefinition(provider)).toBe(true);
+    expect(isProviderDefinition({ tools: [] })).toBe(false);
+    const manifest = {
+      protocolVersion: 1,
+      namespace: "github",
+      title: "GitHub",
+      tools: [descriptor],
+    };
+    expect(() => assertProviderManifest(manifest)).not.toThrow();
+    expect(() => assertProviderManifest({ ...manifest, tools: [descriptor, descriptor] })).toThrow(
+      /duplicate/
+    );
+    expect(() => assertProviderManifest({ ...manifest, namespace: "gitlab" })).toThrow(
+      /belongs to/
+    );
+  });
+});
+
+describe("wire", () => {
+  it("encodes routes", () => {
+    expect(toolCallPath("google/drive", "files.list")).toBe("/tools/google%2Fdrive/files.list");
+    expect(toolListPath(SEARCH_PATH, { q: "send mail", limit: 5 })).toBe(
+      "/tools/search?q=send%20mail&limit=5"
+    );
+  });
+
+  it("parses call bodies", () => {
+    expect(
+      parseToolCallRequest({ args: {}, profile: "work", options: { model: "x" }, stream: true })
+    ).toEqual({
+      args: {},
+      profile: "work",
+      options: { model: "x" },
+      stream: true,
+    });
+    expect(() => parseToolCallRequest({ args: [] })).toThrow(ProtocolValidationError);
+    expect(() => parseToolCallRequest({ args: {}, profile: 3 })).toThrow(/profile/);
+    expect(() => assertCallOptions({ baseUrl: "http://x" })).toThrow(/transport configuration/);
+  });
+
+  it("recognizes result envelopes", () => {
+    expect(isToolResult(toolResult(1, { requestId: "r", durationMs: 2 }))).toBe(true);
+    expect(isToolResult({ error: "x" })).toBe(false);
+    expect(unwrapToolResult(toolResult({ data: 1 }, { requestId: "r", durationMs: 0 }))).toEqual({
+      data: 1,
+    });
+    const own = { data: [1], total: 1 };
+    expect(unwrapToolResult(own)).toBe(own);
+  });
+});
+
+describe("errors", () => {
+  it("maps every code to a status", () => {
+    for (const code of TOOL_ERROR_CODES)
+      expect(statusForErrorCode(code)).toBeGreaterThanOrEqual(400);
+    expect(errorCodeForStatus(404, "upstream")).toBe("not_found");
+    expect(errorCodeForStatus(500, "upstream")).toBe("upstream_error");
+    expect(errorCodeForStatus(500)).toBe("internal");
+    expect(isRetryableError({ code: "rate_limited" })).toBe(true);
+    expect(upstreamToolError(404, "missing")).toEqual({
+      code: "not_found",
+      message: "missing",
+      status: 404,
+      upstream: { status: 404 },
+    });
+    expect(upstreamToolError(500, "boom")).toMatchObject({ code: "upstream_error", status: 502 });
+    expect(isToolErrorResponse({ error: upstreamToolError(429, "slow") })).toBe(true);
+    expect(isToolErrorResponse({ error: "x" })).toBe(false);
+  });
+});

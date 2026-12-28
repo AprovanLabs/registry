@@ -2,7 +2,7 @@ import { access, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { assertUniqueGlobalAliases, assertValidProviderName } from "./naming.js";
+import { assertUniqueGlobalAliases, assertValidProviderName } from "@utdk/protocol";
 
 export type RegistryProvider = {
   name: string;

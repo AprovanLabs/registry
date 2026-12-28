@@ -60,6 +60,7 @@ jobs:
         run: |
           failed=""
           for pkg in \
+            @utdk/protocol \
             @utdk/common @utdk/sql @utdk/llm @utdk/sandbox @utdk/vcs @utdk/agent \
             @utdk/keyvalue @utdk/events @utdk/vfs @utdk/stt @utdk/telemetry @utdk/mcp-core @utdk/clients \
             @utdk/remote \

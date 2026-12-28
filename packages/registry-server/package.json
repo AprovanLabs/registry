@@ -1,6 +1,6 @@
 {
   "name": "@aprovan/registry-server",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "The Aprovan registry server \u2014 multi-tenant execution plane: profiles, credentials, provider dispatch, QuickJS sandbox, MCP surface. Embeddable library + standalone server.",
   "license": "MIT",
@@ -31,6 +31,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@utdk/protocol": "workspace:*",
     "@hono/node-server": "^1.13.7",
     "@jitl/quickjs-wasmfile-debug-asyncify": "0.32.0",
     "@modelcontextprotocol/sdk": "^1.29.0",

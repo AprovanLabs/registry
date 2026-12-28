@@ -53,6 +53,7 @@ jobs:
       - name: Check published package contents
         run: >-
           node scripts/check-package.mjs
+          packages/protocol
           packages/utdk
           packages/utdk/common
           packages/contracts/*

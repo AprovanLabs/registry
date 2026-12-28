@@ -6,9 +6,6 @@
  * and reclaims idle / absolute-expired sessions.
  */
 
-/** Mode declared per operation in discovery. Absent ≡ false. */
-export type StreamingMode = "response" | "session" | false;
-
 export interface StreamingCapabilities {
   /** False means: never bind this provider to a session operation. */
   streaming: boolean;

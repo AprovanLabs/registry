@@ -15,11 +15,11 @@
  * provider, not via dotted transport segments in the `tools.` namespace.
  */
 
-import type { ProviderAliasMap, RuntimeDependency } from "./types.js";
+import type { RuntimeDependency } from "./types.js";
 import { AliasResolutionError } from "./types.js";
 import { scanToolsAccess } from "./tools-scan.js";
+import type { ProviderAliasMap } from "@utdk/protocol";
 
-export type { ProviderAliasMap } from "./types.js";
 export { AliasResolutionError, DynamicToolsAccessError } from "./types.js";
 
 const IMPORT_PATTERN =
@@ -29,40 +29,6 @@ export interface ParsedScript {
   dependencies: RuntimeDependency[];
   /** Source with import statements removed (line structure preserved). */
   body: string;
-}
-
-function dashSegmentToCamel(segment: string, capitalizeFirst: boolean): string {
-  const parts = segment.split("-").filter(Boolean);
-  if (parts.length === 0) return "";
-
-  return parts
-    .map((part, index) => {
-      const lower = part.toLowerCase();
-      if (index === 0 && !capitalizeFirst) return lower;
-      return lower.charAt(0).toUpperCase() + lower.slice(1);
-    })
-    .join("");
-}
-
-/** Derive the camelCase `tools.` alias from a canonical provider name. */
-export function deriveGlobalAlias(name: string): string {
-  const segments = name.split("/");
-  if (segments.length === 1) {
-    return dashSegmentToCamel(segments[0] ?? name, false);
-  }
-
-  return segments.map((segment, index) => dashSegmentToCamel(segment, index > 0)).join("");
-}
-
-/** Build alias → canonical provider map from provider names. */
-export function buildProviderAliasMap(
-  providerNames: readonly string[],
-): ProviderAliasMap {
-  const aliases = new Map<string, string>();
-  for (const provider of providerNames) {
-    aliases.set(deriveGlobalAlias(provider), provider);
-  }
-  return aliases;
 }
 
 function resolveScannedAlias(alias: string, aliases?: ProviderAliasMap): string {

@@ -39,6 +39,8 @@
  * loudly rather than degrading in silence.
  */
 
+import type { ToolEffect } from "@utdk/protocol";
+
 // ---------------------------------------------------------------------------
 // Budgets
 // ---------------------------------------------------------------------------
@@ -661,7 +663,7 @@ type AgentToolEntry = {
   inputSchema: Record<string, unknown>;
   outputSchema?: unknown;
   streaming?: boolean;
-  effect: "observation" | "action";
+  effect: ToolEffect;
 };
 
 export function agentToolEntries(

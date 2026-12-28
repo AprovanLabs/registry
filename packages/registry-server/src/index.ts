@@ -68,7 +68,6 @@ export {
   type LlmAlias,
 } from "./catalog/types.js";
 export { defaultCatalog, defaultLlmAliases } from "./catalog/default.js";
-export { deriveGlobalAlias, namespaceAliasFields } from "./catalog/global-alias.js";
 export {
   assertProbeAvailable,
   formatProbeRefusal,
@@ -212,7 +211,7 @@ export { asStreamBody, sseFromAsyncIterable, SSE_HEADERS, type StreamBody } from
 
 // HTTP
 export { buildRouter, type HttpDeps, type AuthConfigResponse } from "./http/router.js";
-export { DiscoveryService, type DiscoveryDeps, type NamespaceInfo } from "./http/discovery.js";
+export { DiscoveryService, type DiscoveryDeps } from "./http/discovery.js";
 
 // Sandbox
 export {

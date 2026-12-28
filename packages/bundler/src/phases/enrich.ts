@@ -2,19 +2,8 @@ import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { DEFAULT_OUTPUT_ROOT, loadRegistryProviders, resolveProvider, resolveProviderOutputDir } from "../provider.js";
+import type { PaginationHint } from "@utdk/protocol";
 import type { OpenAPIV3 } from "openapi-types";
-
-export type PaginationHint = {
-  type: "cursor" | "offset" | "page";
-  cursorParam?: string;
-  limitParam?: string;
-  offsetParam?: string;
-  pageParam?: string;
-  resultsKey?: string;
-  nextCursorKey?: string;
-  /** True when the API signals next-page via a `Link` response header (e.g. GitHub REST API). */
-  linkHeader?: boolean;
-};
 
 export type EnrichOverlay = {
   provider: string;

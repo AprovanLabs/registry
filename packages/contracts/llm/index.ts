@@ -18,6 +18,8 @@
  * gateway-side changes beyond the compat list.
  */
 
+import type { ToolEffect } from "@utdk/protocol";
+
 /** Default per-call deadline; override per call with `timeout_ms`. */
 export const DEFAULT_TIMEOUT_MS = 120_000;
 
@@ -237,7 +239,7 @@ export function llmToolEntries(
   inputSchema: Record<string, unknown>;
   outputSchema?: unknown;
   streaming?: boolean;
-  effect: "observation" | "action";
+  effect: ToolEffect;
 }> {
   const interfaceNs = details.interfaceNamespace === true || provider === "llm";
   const label = details.label ?? provider;

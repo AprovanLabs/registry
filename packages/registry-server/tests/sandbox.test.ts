@@ -64,11 +64,11 @@ describe("wasm script sandbox", () => {
     expect(result["paths"]).toEqual(["a", "b"]);
   });
 
-  it("binds sanitized aliases for non-identifier namespaces", async () => {
+  it("binds the protocol globalAlias for non-identifier namespaces", async () => {
     const { options } = harness({
       namespaces: ["synthetic.new"],
       source: `
-        const r = await tools.synthetic_new.createChatCompletion({ model: "m" });
+        const r = await tools.syntheticNew.createChatCompletion({ model: "m" });
         return r.echoed.namespace;
       `,
     });

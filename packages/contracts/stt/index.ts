@@ -32,7 +32,8 @@
  * lacks fails loudly rather than degrading in silence.
  */
 
-import type { StreamingMode, StreamingSessionDriver } from "@utdk/common/streaming";
+import type { StreamingSessionDriver } from "@utdk/common/streaming";
+import type { StreamingMode, ToolEffect } from "@utdk/protocol";
 
 /** Default absolute session budget; override via the streaming session manager. */
 export const DEFAULT_SESSION_TIMEOUT_MS = 300_000;
@@ -259,7 +260,7 @@ export type SttToolEntry = {
   inputSchema: Record<string, unknown>;
   outputSchema?: unknown;
   streaming?: StreamingMode;
-  effect: "observation" | "action";
+  effect: ToolEffect;
 };
 
 /**

@@ -15,7 +15,6 @@ export {
   type ManifestPolicy,
   type RateLimitPolicy,
   type RetryPolicy,
-  type ProviderAliasMap,
   type RuntimeDependency,
   type RuntimeEvent,
   type RuntimeEventListener,
@@ -36,8 +35,6 @@ export {
 } from "./proxy.js";
 
 export {
-  buildProviderAliasMap,
-  deriveGlobalAlias,
   parseScriptDependencies,
   rewriteDefaultExport,
   scanToolsAccess,

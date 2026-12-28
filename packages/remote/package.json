@@ -1,6 +1,6 @@
 {
   "name": "@utdk/remote",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "type": "module",
   "description": "Vendor-neutral UTDK remote client: namespace proxies, gateway transport, execution policy, pagination, and specifier parsing",
   "keywords": [
@@ -30,8 +30,10 @@
     "check-types": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",
-    "test": "vitest run",
-    "prepare": "tsup"
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@utdk/protocol": "workspace:*"
   },
   "devDependencies": {
     "tsup": "^8.5.0",

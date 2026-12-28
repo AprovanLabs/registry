@@ -20,6 +20,8 @@
  * honors this contract; nothing gateway-side changes.
  */
 
+import type { ToolEffect } from "@utdk/protocol";
+
 /** Rows returned to a caller are capped; `truncated` reports the cut. */
 export const MAX_ROWS = 10_000;
 
@@ -166,7 +168,7 @@ export function sqlToolEntries(
   inputSchema: Record<string, unknown>;
   outputSchema?: unknown;
   streaming?: boolean;
-  effect: "observation" | "action";
+  effect: ToolEffect;
 }> {
   const paramsDescription =
     details.params === "positional"
