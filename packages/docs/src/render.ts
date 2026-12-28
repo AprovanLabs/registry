@@ -7,6 +7,7 @@ import {
   type ToolDescriptor,
 } from "@utdk/protocol";
 import { defaultGroups, splitGroup, titleize, type ReferenceGroup } from "./grouping.js";
+import { clone, parsePath, pathCode, resultFields, resultProperties, setPath } from "./paths.js";
 import { callRank, isRecord, propertiesOf, requiredKeys } from "./schema.js";
 import {
   operationUnitId,
@@ -14,6 +15,8 @@ import {
   type ConceptsContent,
   type ExampleCall,
   type GroupsContent,
+  type Guide,
+  type GuideCall,
   type GuidesContent,
   type OperationContent,
   type OverviewContent,
@@ -129,23 +132,37 @@ function objectType(schema: JsonSchema, depth: number, limit = 12): string {
   return `{ ${shown.join("; ")} }`;
 }
 
+class Expression {
+  constructor(readonly code: string) {}
+}
+
+const entry = (name: string, value: unknown, rendered: string) =>
+  value instanceof Expression && value.code === name ? name : `${key(name)}: ${rendered}`;
+
 function literal(value: unknown, indent = "", offset = indent.length): string {
   const inline = (v: unknown): string => {
+    if (v instanceof Expression) return v.code;
     if (Array.isArray(v)) return `[${v.map(inline).join(", ")}]`;
     if (isRecord(v)) {
-      const entries = Object.entries(v).map(([k, child]) => `${key(k)}: ${inline(child)}`);
+      const entries = Object.entries(v).map(([k, child]) => entry(k, child, inline(child)));
       return entries.length ? `{ ${entries.join(", ")} }` : "{}";
     }
     return JSON.stringify(v);
   };
   const flat = inline(value);
-  if (flat.length + offset <= 90 || value === null || typeof value !== "object") return flat;
+  if (
+    flat.length + offset <= 90 ||
+    value === null ||
+    typeof value !== "object" ||
+    value instanceof Expression
+  )
+    return flat;
   const next = `${indent}  `;
   if (Array.isArray(value)) {
     return `[\n${value.map((item) => `${next}${literal(item, next)}`).join(",\n")}\n${indent}]`;
   }
   return `{\n${Object.entries(value)
-    .map(([k, child]) => `${next}${key(k)}: ${literal(child, next)}`)
+    .map(([k, child]) => `${next}${entry(k, child, literal(child, next))}`)
     .join(",\n")}\n${indent}}`;
 }
 
@@ -158,9 +175,70 @@ function callPath(alias: string, operation: string): string {
     .join("")}`;
 }
 
-function callCode(alias: string, operation: string, args: ToolArgs): string {
-  const target = `const result = await ${callPath(alias, operation)}(`;
-  return code(`${target}${literal(args, "", target.length)});`);
+function expression(path: string): string {
+  const [root, ...rest] = parsePath(path)!;
+  return pathCode(String(root), rest);
+}
+
+const show = (values: string[]) => `console.log(${values.join(", ")});`;
+
+function callLine(alias: string, name: string, operation: string, args: unknown): string {
+  const target = `const ${name} = await ${callPath(alias, operation)}(`;
+  return `${target}${literal(args, "", target.length)});`;
+}
+
+function callCode(alias: string, operation: string, args: ToolArgs, read: string[] = []): string {
+  const lines = [callLine(alias, "result", operation, args)];
+  const fields = read.flatMap((path) => {
+    const segments = parsePath(path);
+    return segments ? [pathCode("result", segments)] : [];
+  });
+  if (fields.length) lines.push(show(fields));
+  return code(lines.join("\n"));
+}
+
+function guideCallLine(alias: string, call: GuideCall, tool: ToolDescriptor): string {
+  const args: Record<string, unknown> = {};
+  const bindings = Object.entries(call.bind ?? {}).map(
+    ([target, source]) => [parsePath(target)!, source] as const
+  );
+  const required = new Set(requiredKeys(tool.inputSchema));
+  const order = [
+    ...required,
+    ...Object.keys(call.args),
+    ...bindings.map(([segments]) => String(segments[0])),
+  ];
+  for (const name of new Set(order)) {
+    if (name in call.args) args[name] = clone(call.args[name]);
+    else if (bindings.some(([segments]) => segments[0] === name)) args[name] = undefined;
+  }
+  for (const [segments, source] of bindings)
+    setPath(args, segments, new Expression(expression(source)), true);
+  return callLine(alias, call.as, call.operation, args);
+}
+
+function guideBlocks(alias: string, guide: Guide, tools: Map<string, ToolDescriptor>): string[] {
+  const inputs = Object.entries(guide.inputs ?? {}).map(
+    ([name, value]) => `const ${name} = ${JSON.stringify(value)};`
+  );
+  return [
+    guide.summary,
+    "The steps below form one script: each step builds on the variables from the steps before it.",
+    ...guide.steps.flatMap((step, index) => {
+      const lines = index === 0 ? [...inputs] : [];
+      if (step.call) {
+        if (lines.length) lines.push("");
+        lines.push(guideCallLine(alias, step.call, tools.get(step.call.operation)!));
+      }
+      if (step.show?.length) lines.push(show(step.show.map(expression)));
+      return [
+        `## ${index + 1}. ${step.title}`,
+        step.body,
+        step.call?.description ?? "",
+        lines.length ? code(lines.join("\n")) : "",
+      ];
+    }),
+  ];
 }
 
 function page(path: string, title: string, blocks: Array<string | false | undefined>): DocPage {
@@ -209,7 +287,7 @@ function responseBlock(tool: ToolDescriptor): string[] {
   if (tool.streaming === "response") return ["**Response:** a byte stream."];
   if (tool.streaming === "session") return ["**Response:** an interactive session."];
   if (!tool.outputSchema) return [];
-  const props = Object.entries(propertiesOf(tool.outputSchema));
+  const props = Object.entries(resultProperties(tool.outputSchema));
   if (!props.length) return [`**Response:** \`${typeOf(tool.outputSchema, 1)}\``];
   return [
     "**Response**",
@@ -267,7 +345,7 @@ function operationSection(
     ...responseBlock(tool),
     content ? "**Example**" : "",
     content?.example.description ?? "",
-    content ? callCode(alias, tool.operation, content.example.args) : "",
+    content ? callCode(alias, tool.operation, content.example.args, content.example.read) : "",
   ];
 }
 
@@ -350,7 +428,7 @@ function connectCode(
 }
 
 function exampleCall(alias: string, call: ExampleCall): string[] {
-  return [call.description ?? "", callCode(alias, call.operation, call.args)];
+  return [call.description ?? "", callCode(alias, call.operation, call.args, call.read)];
 }
 
 function paginationFacts(manifest: ProviderManifest): string {
@@ -487,6 +565,9 @@ export function renderDocs(
             operation: fallbackTool.operation,
             args: {},
             description: cleanText(fallbackTool.summary),
+            read: resultFields(fallbackTool.outputSchema)
+              .slice(0, 1)
+              .map((field) => (IDENT.test(field) ? field : `[${JSON.stringify(field)}]`)),
           }
         : undefined;
   sections.push({
@@ -499,13 +580,14 @@ export function renderDocs(
         "## Make a first call",
         ...(firstCall
           ? [
-              `In a script or the playground, operations are called through \`tools.${alias}\`.`,
+              `In a script or the playground, call operations through \`tools.${alias}\`. Each call resolves to the operation's result, so read its fields directly.`,
               ...exampleCall(alias, firstCall),
               quickstart?.result,
               "## Call it directly from Node.js",
               "Install `@utdk/clients` and create a client with the credential fields above.",
               connectCode(manifest, alias, firstCall.operation, firstCall.args),
               "## Call it over HTTP",
+              "The gateway answers with the result inside `data`, next to a `meta` field.",
               code(
                 `curl -X POST http://localhost:4000/tools/${encodeURIComponent(manifest.namespace)}/${encodeURIComponent(firstCall.operation)} \\\n  -H 'content-type: application/json' \\\n  -d '${JSON.stringify({ args: firstCall.args }).replace(/'/gu, "'\\''")}'`,
                 "sh"
@@ -547,14 +629,7 @@ export function renderDocs(
     sections.push({
       title: "Guides",
       pages: guides.guides.map((guide) =>
-        page(`guides/${guide.id}.md`, guide.title, [
-          guide.summary,
-          ...guide.steps.flatMap((step, index) => [
-            `## ${index + 1}. ${step.title}`,
-            step.body,
-            ...(valid(step.call) ? exampleCall(alias, step.call) : []),
-          ]),
-        ])
+        page(`guides/${guide.id}.md`, guide.title, [...guideBlocks(alias, guide, tools)])
       ),
     });
   }

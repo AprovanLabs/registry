@@ -90,7 +90,9 @@ pnpm docs:render figma --out ./tmp/docs
 4. The agent returns `{ "units": { "<id>": <content> } }` for each batch.
    Answers are validated against the content schema and `manifest.json`, and
    valid answers are saved to `packages/utdk/<provider>/docs/content.json`.
-5. The renderer builds pages on demand from `manifest.json` and that content.
+5. Examples read fields from each operation's result. Guides are one script, and
+   later steps bind values from earlier results.
+6. The renderer builds pages on demand from `manifest.json` and that content.
    Signatures, parameters, and responses always come from the manifest.
    Providers without content render a manifest-only reference.
 

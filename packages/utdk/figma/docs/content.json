@@ -3,9 +3,9 @@
   "provider": "figma",
   "units": {
     "overview": {
-      "hash": "af55e3d9e31854f672e29d4b",
+      "hash": "97957a8048e3b63b993e67e8",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "The Figma REST API reads and manages Figma design files, their components and styles, comments, and variables from outside the editor.",
         "audience": "Design-system maintainers, developer-tool builders, and product engineers who connect Figma to their workflows.",
@@ -20,24 +20,28 @@
       }
     },
     "quickstart": {
-      "hash": "79a7e1f482d8ddd2fbeffde3",
+      "hash": "e7dc788e7fd4951d9d2185ee",
       "refs": "15d4da5d9847ca6c1825110e",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "connect": "Create a personal access token in your Figma account settings under **Security**, then connect it as this provider's credential. Include the `current_user:read` scope for this first call.",
         "call": {
           "operation": "getMe",
           "args": {},
-          "description": "Fetches the Figma account behind the token."
+          "description": "Fetches the Figma account behind the token.",
+          "read": [
+            "handle",
+            "email"
+          ]
         },
-        "result": "The result contains your user ID, email, and handle, which confirms the token works."
+        "result": "This prints the handle and email of the account that owns the token, which confirms the connection works."
       }
     },
     "authentication": {
-      "hash": "488a417fb08ca3d50716d103",
+      "hash": "3b514d70a1d1bd0b5363c42a",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Figma accepts a personal access token in the `X-Figma-Token` header. Each token carries the scopes you chose when you created it.",
         "setup": [
@@ -84,159 +88,207 @@
       }
     },
     "guides": {
-      "hash": "36f5fa87e04e9f6665b92ed3",
+      "hash": "8caf3a7d6ddec901c88887b6",
       "refs": "5fc5a4cc9e47f0cb1648864b",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "guides": [
           {
             "id": "export-frames",
-            "title": "Export frames as images",
-            "summary": "Find the frames in a file and render them to PNG.",
+            "title": "Export a frame as an image",
+            "summary": "Find the first frame in a file and render it to PNG.",
+            "inputs": {
+              "fileKey": "X8zr2nQ4bK7wLm1PaYc3Td"
+            },
             "steps": [
               {
                 "title": "Load the file outline",
-                "body": "Request a shallow copy of the file so you see pages and top-level frames without the full tree.",
+                "body": "Request two levels of the file: pages, then the frames on each page.",
                 "call": {
+                  "as": "file",
                   "operation": "getFile",
                   "args": {
-                    "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
                     "depth": 2
+                  },
+                  "bind": {
+                    "file_key": "fileKey"
                   }
-                }
+                },
+                "show": [
+                  "file.document.children[0].children[0].name"
+                ]
               },
               {
-                "title": "Render the frames",
-                "body": "Pass the frame node IDs as a comma-separated list. The response maps each ID to a temporary image URL.",
+                "title": "Render that frame",
+                "body": "Use the frame's node ID from the outline. The response maps each node ID to a temporary image URL.",
                 "call": {
+                  "as": "renders",
                   "operation": "getImages",
                   "args": {
-                    "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
-                    "ids": "12:48,12:96",
                     "format": "png",
                     "scale": 2
+                  },
+                  "bind": {
+                    "file_key": "fileKey",
+                    "ids": "file.document.children[0].children[0].id",
+                    "version": "file.version"
                   }
                 }
               },
               {
-                "title": "Download the images",
-                "body": "Save the images promptly, because the returned URLs expire."
+                "title": "Download the image",
+                "body": "Save the image from its URL, because the returned links expire.",
+                "show": [
+                  "renders.images"
+                ]
               }
             ]
           },
           {
             "id": "inventory-team",
-            "title": "Inventory a team's files",
-            "summary": "Walk from a team to its projects and the files inside them.",
+            "title": "Explore a team's files",
+            "summary": "Walk from a team to one of its projects and a file inside it.",
             "steps": [
               {
                 "title": "List projects",
-                "body": "Take the team ID from the team URL in Figma and list its projects.",
+                "body": "Take the team ID from the team URL in Figma.",
                 "call": {
+                  "as": "team",
                   "operation": "getTeamProjects",
                   "args": {
                     "team_id": "1048291736501928374"
                   }
-                }
+                },
+                "show": [
+                  "team.name"
+                ]
               },
               {
-                "title": "List files",
-                "body": "For each project, list the files it contains.",
+                "title": "List the first project's files",
+                "body": "Use the project ID that the previous call returned.",
                 "call": {
+                  "as": "project",
                   "operation": "getProjectFiles",
-                  "args": {
-                    "project_id": "218374650"
+                  "args": {},
+                  "bind": {
+                    "project_id": "team.projects[0].id"
                   }
                 }
               },
               {
-                "title": "Read file metadata",
-                "body": "Use the cheaper metadata call to record names, folders, and last-modified times.",
+                "title": "Read a file's metadata",
+                "body": "Look up the first file by its key to get its name and folder.",
                 "call": {
+                  "as": "meta",
                   "operation": "getFileMeta",
-                  "args": {
-                    "file_key": "X8zr2nQ4bK7wLm1PaYc3Td"
+                  "args": {},
+                  "bind": {
+                    "file_key": "project.files[0].key"
                   }
-                }
+                },
+                "show": [
+                  "meta.name",
+                  "meta.url"
+                ]
               }
             ]
           },
           {
             "id": "review-comments",
-            "title": "Triage design comments",
-            "summary": "Pull comments from a file and reply to one from your tracker.",
+            "title": "Reply to a design comment",
+            "summary": "Read the comments on a file, reply to the first one, and react to it.",
+            "inputs": {
+              "fileKey": "X8zr2nQ4bK7wLm1PaYc3Td"
+            },
             "steps": [
               {
                 "title": "Read comments",
-                "body": "Ask for Markdown so links and mentions survive in your tracker.",
+                "body": "Ask for Markdown so links and mentions are preserved.",
                 "call": {
+                  "as": "thread",
                   "operation": "getComments",
                   "args": {
-                    "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
                     "as_md": true
+                  },
+                  "bind": {
+                    "file_key": "fileKey"
                   }
-                }
+                },
+                "show": [
+                  "thread.comments[0].message"
+                ]
               },
               {
                 "title": "Reply in the thread",
-                "body": "Set `comment_id` to the parent comment to post a reply.",
+                "body": "Set `comment_id` to the comment you just read.",
                 "call": {
+                  "as": "reply",
                   "operation": "postComment",
                   "args": {
-                    "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
-                    "comment_id": "1394028571",
                     "message": "Fixed spacing in the latest build."
+                  },
+                  "bind": {
+                    "file_key": "fileKey",
+                    "comment_id": "thread.comments[0].id"
                   }
                 }
               },
               {
-                "title": "Acknowledge with a reaction",
-                "body": "React to the original comment to show it was handled.",
+                "title": "React to the original comment",
+                "body": "Use the reply's `parent_id` to acknowledge the comment it answers.",
                 "call": {
+                  "as": "reaction",
                   "operation": "postCommentReaction",
                   "args": {
-                    "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
-                    "comment_id": "1394028571",
                     "emoji": ":+1:"
+                  },
+                  "bind": {
+                    "file_key": "fileKey",
+                    "comment_id": "reply.parent_id"
                   }
-                }
+                },
+                "show": [
+                  "reaction.status"
+                ]
               }
             ]
           },
           {
             "id": "watch-file-changes",
             "title": "Watch a file for changes",
-            "summary": "Get notified when a design file is updated.",
+            "summary": "Subscribe to updates on a file and confirm your endpoint receives them.",
             "steps": [
               {
                 "title": "Create a webhook",
-                "body": "Subscribe an HTTPS endpoint to file updates. Figma sends a PING event right away.",
+                "body": "Figma sends a PING event to your endpoint as soon as the webhook exists. Verify that later payloads carry your passcode.",
                 "call": {
+                  "as": "webhook",
                   "operation": "postWebhook",
                   "args": {
                     "event_type": "FILE_UPDATE",
-                    "endpoint": "https://hooks.acme.dev/figma",
-                    "passcode": "acme-figma-hook-7f3a",
                     "context": "file",
                     "context_id": "X8zr2nQ4bK7wLm1PaYc3Td",
+                    "endpoint": "https://hooks.acme.dev/figma",
+                    "passcode": "acme-figma-hook-7f3a",
                     "description": "Notify the design sync job"
                   }
                 }
               },
               {
-                "title": "Verify deliveries",
-                "body": "Check that each payload's passcode matches yours before acting on it."
-              },
-              {
-                "title": "Inspect recent deliveries",
-                "body": "Review what Figma sent while debugging your endpoint.",
+                "title": "Inspect deliveries",
+                "body": "Check what Figma delivered for the new webhook.",
                 "call": {
+                  "as": "deliveries",
                   "operation": "getWebhookRequests",
-                  "args": {
-                    "webhook_id": "22"
+                  "args": {},
+                  "bind": {
+                    "webhook_id": "webhook.id"
                   }
-                }
+                },
+                "show": [
+                  "deliveries.requests[0].response_info.status"
+                ]
               }
             ]
           }
@@ -244,9 +296,9 @@
       }
     },
     "concepts": {
-      "hash": "8dcfa36dc8a39df5df89d0f1",
+      "hash": "a472a4f4ce9e4f67255e0e28",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "pagination": "Paginated lists take a cursor such as `after` or `cursor`. Pass the cursor from the previous response and stop when the response no longer includes one.",
         "errors": "Figma returns an error status and message. A 403 usually means the token is invalid, expired, or missing a scope, and a 404 means the file or resource is absent or hidden from you.",
@@ -255,9 +307,9 @@
       }
     },
     "groups": {
-      "hash": "54fed39694ef033754ff7f87",
+      "hash": "41eb01dc54afa7216c9cd4be",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "groups": [
           {
@@ -374,9 +426,9 @@
       }
     },
     "operations/getFile": {
-      "hash": "0b2052b7fe7d7d8e9824cc2e",
+      "hash": "006f33c93fea44d7285b109e",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns the JSON document of a file.",
         "notes": "Limit the payload with `depth` or `ids` on large files.",
@@ -384,14 +436,18 @@
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "depth": 2
-          }
+          },
+          "read": [
+            "name",
+            "document.children[0].name"
+          ]
         }
       }
     },
     "operations/getFileNodes": {
-      "hash": "1632bc67b756c5d4d7d5e35e",
+      "hash": "a58711462a3842f2e5ab3d5a",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns the JSON for specific nodes in a file.",
         "example": {
@@ -399,14 +455,17 @@
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "ids": "12:48",
             "depth": 1
-          }
+          },
+          "read": [
+            "nodes[\"12:48\"].document.name"
+          ]
         }
       }
     },
     "operations/getImages": {
-      "hash": "7a6995bbebe34057366dcb7d",
+      "hash": "093727284f9ed64b53a4acf7",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Renders nodes as images and returns temporary download URLs.",
         "notes": "A node that fails to render maps to `null` in the response.",
@@ -415,96 +474,118 @@
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "ids": "12:48",
             "format": "svg"
-          }
+          },
+          "read": [
+            "images[\"12:48\"]"
+          ]
         }
       }
     },
     "operations/getImageFills": {
-      "hash": "b2cd7fb9d91fea3cb2fb46ed",
+      "hash": "844f7cdd60d7fa667d2a4cbb",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns download links for the images used as fills in a file.",
         "example": {
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td"
-          }
+          },
+          "read": [
+            "meta.images"
+          ]
         }
       }
     },
     "operations/getFileMeta": {
-      "hash": "7f4a79c2da826e8d5dff6cdc",
+      "hash": "b5c1d18a46e9e36f23884d9d",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns a file's metadata without its node tree.",
         "example": {
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td"
-          }
+          },
+          "read": [
+            "name",
+            "folder_name"
+          ]
         }
       }
     },
     "operations/getTeamProjects": {
-      "hash": "a1e639bced65bc6244616363",
+      "hash": "e48c8784d73954506e2d91b4",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the projects visible to you in a team.",
         "notes": "Team IDs appear in the URL of a team page in Figma.",
         "example": {
           "args": {
             "team_id": "1048291736501928374"
-          }
+          },
+          "read": [
+            "projects[0].name"
+          ]
         }
       }
     },
     "operations/getProjectFiles": {
-      "hash": "156a5937c8bcf3ed929d61b5",
+      "hash": "73e7ba398774f03bb69e8dd5",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the files in a project.",
         "example": {
           "args": {
             "project_id": "218374650",
             "branch_data": true
-          }
+          },
+          "read": [
+            "files[0].name"
+          ]
         }
       }
     },
     "operations/getFileVersions": {
-      "hash": "6ea5247ad4c7a62a834d75ab",
+      "hash": "61536f57238dac5106ed5614",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the version history of a file.",
         "example": {
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "page_size": 20
-          }
+          },
+          "read": [
+            "versions[0].id"
+          ]
         }
       }
     },
     "operations/getComments": {
-      "hash": "7dc4dcf9e1a8df03e8b064d8",
+      "hash": "877b3c0882335528a3a44626",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the comments on a file.",
         "example": {
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "as_md": true
-          }
+          },
+          "read": [
+            "comments[0].message"
+          ]
         }
       }
     },
     "operations/postComment": {
-      "hash": "17915d8f801cbb50c822ee04",
+      "hash": "62be281424098c4ead92daf8",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Adds a comment or a reply to a file.",
         "example": {
@@ -518,14 +599,17 @@
                 "y": 16
               }
             }
-          }
+          },
+          "read": [
+            "id"
+          ]
         }
       }
     },
     "operations/deleteComment": {
-      "hash": "500eb0eab712e66364fd0390",
+      "hash": "0484db98724cc39e075d6027",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Deletes one of your comments.",
         "notes": "Only the comment's author can delete it.",
@@ -533,28 +617,34 @@
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "comment_id": "1394028571"
-          }
+          },
+          "read": [
+            "status"
+          ]
         }
       }
     },
     "operations/getCommentReactions": {
-      "hash": "eb7cf134ffdcd1caef9b734c",
+      "hash": "9bc29ed18c541fa88d742030",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the reactions on a comment.",
         "example": {
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "comment_id": "1394028571"
-          }
+          },
+          "read": [
+            "reactions[0].emoji"
+          ]
         }
       }
     },
     "operations/postCommentReaction": {
-      "hash": "7cb9ec2855d0ba2646ff6601",
+      "hash": "f45728d6ee914a9f3199c6b1",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Adds an emoji reaction to a comment.",
         "notes": "Use emoji shortcodes wrapped in colons, such as `:heart:`.",
@@ -563,14 +653,17 @@
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "comment_id": "1394028571",
             "emoji": ":eyes:"
-          }
+          },
+          "read": [
+            "status"
+          ]
         }
       }
     },
     "operations/deleteCommentReaction": {
-      "hash": "87327814f14ed1410ac13af4",
+      "hash": "3c5dcc5b2f327758503c0c3c",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Removes your emoji reaction from a comment.",
         "example": {
@@ -578,159 +671,195 @@
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "comment_id": "1394028571",
             "emoji": ":eyes:"
-          }
+          },
+          "read": [
+            "status"
+          ]
         }
       }
     },
     "operations/getMe": {
-      "hash": "2f7b181b47bc9092031a7e48",
+      "hash": "d698f442084fb27211f54a46",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns the user behind the current token.",
         "example": {
-          "args": {}
+          "args": {},
+          "read": [
+            "handle"
+          ]
         }
       }
     },
     "operations/getTeamComponents": {
-      "hash": "cc15f13bc54d0ed4a9341f51",
+      "hash": "93f0586c72f86431872ba6ec",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the published components in a team.",
         "example": {
           "args": {
             "team_id": "1048291736501928374",
             "page_size": 50
-          }
+          },
+          "read": [
+            "meta.components[0].name"
+          ]
         }
       }
     },
     "operations/getFileComponents": {
-      "hash": "b3e18103a4aee5f0b1f83494",
+      "hash": "d8aff42d83f1d9d94a04b4f0",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the published components in a file.",
         "example": {
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td"
-          }
+          },
+          "read": [
+            "meta.components[0].name"
+          ]
         }
       }
     },
     "operations/getComponent": {
-      "hash": "c7ce0ce5cf11557c0e37199b",
+      "hash": "9473da3980fc26b2bac82de5",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns one component by its key.",
         "example": {
           "args": {
             "key": "18f283af39a202976e106a83dd4eafb2c0e14cd3"
-          }
+          },
+          "read": [
+            "meta.name"
+          ]
         }
       }
     },
     "operations/getTeamComponentSets": {
-      "hash": "f610b78fdc0f456138302860",
+      "hash": "69cfaa9cf6f8814d20aca19f",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the published component sets in a team.",
         "example": {
           "args": {
             "team_id": "1048291736501928374",
             "page_size": 50
-          }
+          },
+          "read": [
+            "meta.component_sets[0].name"
+          ]
         }
       }
     },
     "operations/getFileComponentSets": {
-      "hash": "a0221d4a7ec5d3ba10044785",
+      "hash": "902c3df6398dc201cfc2e503",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the published component sets in a file.",
         "example": {
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td"
-          }
+          },
+          "read": [
+            "meta.component_sets[0].name"
+          ]
         }
       }
     },
     "operations/getComponentSet": {
-      "hash": "cf1a5babd9f12e6d4e8a3d9f",
+      "hash": "ec6fa9056fef940b314701ed",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns one component set by its key.",
         "example": {
           "args": {
             "key": "18f283af39a202976e106a83dd4eafb2c0e14cd3"
-          }
+          },
+          "read": [
+            "meta.name"
+          ]
         }
       }
     },
     "operations/getTeamStyles": {
-      "hash": "5424e069a895586a98da551f",
+      "hash": "adc98da1b31f9851f475ffee",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the published styles in a team.",
         "example": {
           "args": {
             "team_id": "1048291736501928374",
             "page_size": 50
-          }
+          },
+          "read": [
+            "meta.styles[0].name"
+          ]
         }
       }
     },
     "operations/getFileStyles": {
-      "hash": "a8e0a6ac411d9f31578ced1f",
+      "hash": "8b88c5f5064ef3ab05fba234",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the published styles in a file.",
         "example": {
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td"
-          }
+          },
+          "read": [
+            "meta.styles[0].name"
+          ]
         }
       }
     },
     "operations/getStyle": {
-      "hash": "637712fa61f6c72bcbf6380f",
+      "hash": "d6487142bfaa3d01af28d6f1",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns one style by its key.",
         "example": {
           "args": {
             "key": "18f283af39a202976e106a83dd4eafb2c0e14cd3"
-          }
+          },
+          "read": [
+            "meta.name"
+          ]
         }
       }
     },
     "operations/getWebhooks": {
-      "hash": "5c1bd0ec22d59965413cd30a",
+      "hash": "9ad11b16134f70cd03c21861",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists webhooks for a team, project, or file.",
         "example": {
           "args": {
             "context": "team",
             "context_id": "1048291736501928374"
-          }
+          },
+          "read": [
+            "webhooks[0].id"
+          ]
         }
       }
     },
     "operations/postWebhook": {
-      "hash": "16c7938c699885ba8bca4f4e",
+      "hash": "b9f2469b8ce8a5474f9e4743",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Creates a webhook for a file, project, or team event.",
         "example": {
@@ -740,27 +869,35 @@
             "passcode": "acme-figma-hook-7f3a",
             "context": "team",
             "context_id": "1048291736501928374"
-          }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
         }
       }
     },
     "operations/getWebhook": {
-      "hash": "10bf8827d573b686edf2ff6c",
+      "hash": "fbbf85e889d2b6464de7d5cd",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns one webhook.",
         "example": {
           "args": {
             "webhook_id": "22"
-          }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
         }
       }
     },
     "operations/putWebhook": {
-      "hash": "b4917899edfd2dfdaf014486",
+      "hash": "a7db89286ce79f4396d2a2ca",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Updates a webhook's event, endpoint, or status.",
         "notes": "Set `status` to `PAUSED` to stop deliveries without deleting the webhook.",
@@ -772,54 +909,68 @@
             "endpoint": "https://hooks.acme.dev/figma",
             "passcode": "acme-figma-hook-7f3a",
             "status": "PAUSED"
-          }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
         }
       }
     },
     "operations/deleteWebhook": {
-      "hash": "1e80543b41c8c93680db863d",
+      "hash": "48cf5e5fcfd55fb1f3e208ac",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Deletes a webhook.",
         "example": {
           "args": {
             "webhook_id": "22"
-          }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
         }
       }
     },
     "operations/getTeamWebhooks": {
-      "hash": "9ce24c38541947d054f88e60",
+      "hash": "6aa0295149054b3e23be40a6",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the webhooks on a team.",
         "notes": "Deprecated. Use `getWebhooks` instead.",
         "example": {
           "args": {
             "team_id": "1048291736501928374"
-          }
+          },
+          "read": [
+            "webhooks[0].id"
+          ]
         }
       }
     },
     "operations/getWebhookRequests": {
-      "hash": "d479dd0c79ad7dfb85e4cf22",
+      "hash": "fdf25c585c222125b79b45fe",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the requests a webhook recently delivered.",
         "example": {
           "args": {
             "webhook_id": "22"
-          }
+          },
+          "read": [
+            "requests[0].response_info.status"
+          ]
         }
       }
     },
     "operations/getActivityLogs": {
-      "hash": "ebaadd25a71bbab5ebf0bdd4",
+      "hash": "b5e98b1fb7d3ea7a35ae900b",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists organization activity log events.",
         "notes": "Available to organization admins on the Enterprise plan.",
@@ -827,14 +978,17 @@
           "args": {
             "limit": 100,
             "order": "desc"
-          }
+          },
+          "read": [
+            "meta.activity_logs[0].action.type"
+          ]
         }
       }
     },
     "operations/getPayments": {
-      "hash": "4c39f42135ee03a1a7b9eff1",
+      "hash": "a569df1f14902ba8eac906a9",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns a user's payment status for a plugin, widget, or Community file.",
         "notes": "Provide exactly one of `plugin_id`, `widget_id`, or `community_file_id`.",
@@ -842,42 +996,51 @@
           "args": {
             "user_id": "811724164054158337",
             "plugin_id": "731200540567245432"
-          }
+          },
+          "read": [
+            "meta.payment_status"
+          ]
         }
       }
     },
     "operations/getLocalVariables": {
-      "hash": "b5f5454ad1506a89607ea230",
+      "hash": "c1457a7aa423dc3223ca356b",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns the local variables and collections in a file.",
         "notes": "The variables API requires an Enterprise plan.",
         "example": {
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td"
-          }
+          },
+          "read": [
+            "meta.variableCollections"
+          ]
         }
       }
     },
     "operations/getPublishedVariables": {
-      "hash": "cc3261094e40e3532b5c5135",
+      "hash": "e4958f980d8976a9cd389f61",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns the variables a file has published.",
         "notes": "The variables API requires an Enterprise plan.",
         "example": {
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td"
-          }
+          },
+          "read": [
+            "meta.variableCollections"
+          ]
         }
       }
     },
     "operations/postVariables": {
-      "hash": "4cc1f7f21584887870adab9f",
+      "hash": "cd18e9e71128d4f48ffed714",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Creates, updates, or deletes variables in one request.",
         "notes": "Each entry carries an `action` of `CREATE`, `UPDATE`, or `DELETE`. Requires an Enterprise plan.",
@@ -891,28 +1054,34 @@
                 "name": "color/brand/primary"
               }
             ]
-          }
+          },
+          "read": [
+            "meta.tempIdToRealId"
+          ]
         }
       }
     },
     "operations/getDevResources": {
-      "hash": "6aaee6b88bef6bbd5c287b03",
+      "hash": "11c599c8fa7c901d12c55a04",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the dev resources attached to nodes in a file.",
         "example": {
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "node_ids": "12:48"
-          }
+          },
+          "read": [
+            "dev_resources[0].url"
+          ]
         }
       }
     },
     "operations/postDevResources": {
-      "hash": "4f87d64015d424ef0d148db4",
+      "hash": "57d5a3cc3f0520f95a397966",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Attaches dev resource links to nodes.",
         "example": {
@@ -925,14 +1094,17 @@
                 "node_id": "12:48"
               }
             ]
-          }
+          },
+          "read": [
+            "links_created[0].id"
+          ]
         }
       }
     },
     "operations/putDevResources": {
-      "hash": "fc90180060254dec05a55918",
+      "hash": "12a690e1b207ba5b923c7e6d",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Updates existing dev resources.",
         "example": {
@@ -943,14 +1115,17 @@
                 "name": "Button source"
               }
             ]
-          }
+          },
+          "read": [
+            "links_updated[0]"
+          ]
         }
       }
     },
     "operations/deleteDevResource": {
-      "hash": "18bf746f6101949abe5943a9",
+      "hash": "8b903f5935955a032e9838f8",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Removes a dev resource from a file.",
         "example": {
@@ -962,9 +1137,9 @@
       }
     },
     "operations/getLibraryAnalyticsComponentActions": {
-      "hash": "eb94d51128b1fefe9c286a8d",
+      "hash": "9e5222d3976ef84200b07a02",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns weekly component insertion and detachment counts.",
         "notes": "Use the file key of a published library. Requires an Enterprise plan.",
@@ -973,14 +1148,18 @@
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "group_by": "component",
             "start_date": "2026-01-01"
-          }
+          },
+          "read": [
+            "rows",
+            "cursor"
+          ]
         }
       }
     },
     "operations/getLibraryAnalyticsComponentUsages": {
-      "hash": "be38963797486c998c087192",
+      "hash": "87d76c1ea09a4b3d0f40edc9",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns how often a library's components are in use.",
         "notes": "Requires an Enterprise plan.",
@@ -988,14 +1167,18 @@
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "group_by": "file"
-          }
+          },
+          "read": [
+            "rows",
+            "cursor"
+          ]
         }
       }
     },
     "operations/getLibraryAnalyticsStyleActions": {
-      "hash": "98a75351d3fb0ae8a00ddbe2",
+      "hash": "1035c9d4b81aa0a75c28a42d",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns weekly style usage actions for a library.",
         "notes": "Requires an Enterprise plan.",
@@ -1003,14 +1186,18 @@
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "group_by": "style"
-          }
+          },
+          "read": [
+            "rows",
+            "cursor"
+          ]
         }
       }
     },
     "operations/getLibraryAnalyticsStyleUsages": {
-      "hash": "bf07e61b776a0fe2c89617cb",
+      "hash": "0f3fb0bf006ead325333804c",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns how often a library's styles are in use.",
         "notes": "Requires an Enterprise plan.",
@@ -1018,14 +1205,18 @@
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "group_by": "style"
-          }
+          },
+          "read": [
+            "rows",
+            "cursor"
+          ]
         }
       }
     },
     "operations/getLibraryAnalyticsVariableActions": {
-      "hash": "ebf04bda215e8c4184d3af7c",
+      "hash": "c07b2ce43063f8ef42d859eb",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns weekly variable usage actions for a library.",
         "notes": "Requires an Enterprise plan.",
@@ -1033,14 +1224,18 @@
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "group_by": "variable"
-          }
+          },
+          "read": [
+            "rows",
+            "cursor"
+          ]
         }
       }
     },
     "operations/getLibraryAnalyticsVariableUsages": {
-      "hash": "c9e65c578cb6049271d5a068",
+      "hash": "4ba8ec57d618e1b38879f91e",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns how often a library's variables are in use.",
         "notes": "Requires an Enterprise plan.",
@@ -1048,21 +1243,28 @@
           "args": {
             "file_key": "X8zr2nQ4bK7wLm1PaYc3Td",
             "group_by": "variable"
-          }
+          },
+          "read": [
+            "rows",
+            "cursor"
+          ]
         }
       }
     },
     "operations/getOEmbed": {
-      "hash": "803fdf1d8d9314cbcb19918d",
+      "hash": "a363ac20d1d67a4dadc1738d",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns oEmbed data for embedding a Figma URL.",
         "example": {
           "args": {
             "url": "https://www.figma.com/design/X8zr2nQ4bK7wLm1PaYc3Td/Onboarding",
             "maxwidth": 800
-          }
+          },
+          "read": [
+            "title"
+          ]
         }
       }
     }

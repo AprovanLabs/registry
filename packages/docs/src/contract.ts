@@ -1,3 +1,4 @@
+import { VARIABLE_PATTERN } from "./paths.js";
 import type { UnitKind } from "./types.js";
 import type { JsonSchema } from "@utdk/protocol";
 
@@ -25,7 +26,28 @@ const args: JsonSchema = {
   type: "object",
   description: "Arguments for the operation, valid against its inputSchema.",
 };
-const call = object({ operation: text(1, 200), args, description: text(8, 300) }, ["description"]);
+const variable: JsonSchema = { type: "string", pattern: VARIABLE_PATTERN };
+const field = text(1, 160);
+const example = {
+  args,
+  description: text(8, 300),
+  read: { ...list(field, 1, 4), description: "Fields of this call's result, such as items[0].id." },
+};
+const call = object({ operation: text(1, 200), ...example }, ["description", "read"]);
+const guideCall = object(
+  {
+    operation: text(1, 200),
+    as: variable,
+    args,
+    bind: {
+      type: "object",
+      description: "Argument path to a guide input or an earlier result field, such as file.name.",
+      additionalProperties: field,
+    },
+    description: text(8, 300),
+  },
+  ["description", "bind"]
+);
 
 /** The JSON shape an agent writes for each kind of unit. */
 export const CONTENT_SCHEMAS: Record<UnitKind, JsonSchema> = {
@@ -50,12 +72,32 @@ export const CONTENT_SCHEMAS: Record<UnitKind, JsonSchema> = {
   ),
   guides: object({
     guides: list(
-      object({
-        id: slug,
-        title: text(6, 80),
-        summary: text(20, 300),
-        steps: list(object({ title: text(4, 80), body: text(15, 1200), call }, ["call"]), 1, 8),
-      }),
+      object(
+        {
+          id: slug,
+          title: text(6, 80),
+          summary: text(20, 300),
+          inputs: {
+            type: "object",
+            description: "Named values the reader supplies, reused across steps.",
+            additionalProperties: { type: ["string", "number", "boolean"] },
+          },
+          steps: list(
+            object(
+              {
+                title: text(4, 80),
+                body: text(15, 1200),
+                call: guideCall,
+                show: list(field, 1, 4),
+              },
+              ["call", "show"]
+            ),
+            2,
+            8
+          ),
+        },
+        ["inputs"]
+      ),
       3,
       6
     ),
@@ -82,7 +124,7 @@ export const CONTENT_SCHEMAS: Record<UnitKind, JsonSchema> = {
     {
       summary: line,
       notes: text(10, 1000),
-      example: object({ args, description: text(8, 300) }, ["description"]),
+      example: object(example, ["description", "read"]),
     },
     ["notes"]
   ),

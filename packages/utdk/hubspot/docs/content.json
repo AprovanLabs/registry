@@ -3,9 +3,9 @@
   "provider": "hubspot",
   "units": {
     "overview": {
-      "hash": "0d19c94b6d31f749e799fe90",
+      "hash": "86b542b8413589c17fb828db",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "The HubSpot Contacts API manages the people in your HubSpot CRM, so other systems can create, find, and update contact records.",
         "audience": "Sales and marketing operations engineers and developers syncing customer data with HubSpot.",
@@ -20,10 +20,10 @@
       }
     },
     "quickstart": {
-      "hash": "fc6c60dda75c59d913b4b701",
+      "hash": "c60ee067b91324e26fac95ed",
       "refs": "112966dba9f66686b9f6134d",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "connect": "Create an app in HubSpot with the `crm.objects.contacts.read` scope and connect its access token as this provider's credential.",
         "call": {
@@ -36,15 +36,19 @@
               "lastname"
             ]
           },
-          "description": "Fetches the first five contacts."
+          "description": "Fetches the first five contacts.",
+          "read": [
+            "results[0].id",
+            "results[0].properties.email"
+          ]
         },
-        "result": "The `results` array holds each contact's `id` and the properties you asked for."
+        "result": "This prints the ID and email address of the first contact."
       }
     },
     "authentication": {
-      "hash": "f32ccd337983e28f5efe674b",
+      "hash": "d29a9bf20a842830efe6f33b",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "HubSpot authenticates API requests with an access token sent as a bearer token. Scopes on that token decide which CRM objects you can reach.",
         "setup": [
@@ -67,36 +71,22 @@
       }
     },
     "guides": {
-      "hash": "1a8340ee85ced51ff9c3eb79",
+      "hash": "03143cd30c3dd07650e61c35",
       "refs": "ed97224e9edec665e867db4b",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "guides": [
           {
             "id": "capture-lead",
-            "title": "Capture a new lead",
-            "summary": "Check whether a person is already in the CRM, then create or update them.",
+            "title": "Capture and qualify a lead",
+            "summary": "Create a contact, move it forward, and read back the stored record.",
             "steps": [
               {
-                "title": "Look up by email",
-                "body": "Set `idProperty` to `email` to fetch a contact by address.",
-                "call": {
-                  "operation": "get.crm.v3.objects.contacts.contactIdGetById",
-                  "args": {
-                    "contactId": "maria.lopez@acme.dev",
-                    "idProperty": "email",
-                    "properties": [
-                      "firstname",
-                      "lifecyclestage"
-                    ]
-                  }
-                }
-              },
-              {
                 "title": "Create the contact",
-                "body": "If the lookup returns not found, create the contact. Pass an empty `associations` list when there is nothing to link.",
+                "body": "Create the lead. Pass an empty `associations` list when there is nothing to link.",
                 "call": {
+                  "as": "lead",
                   "operation": "post.crm.v3.objects.contactsCreate",
                   "args": {
                     "properties": {
@@ -110,29 +100,53 @@
                 }
               },
               {
-                "title": "Update an existing contact",
-                "body": "Otherwise patch the properties that changed.",
+                "title": "Qualify it",
+                "body": "Update the lifecycle stage on the contact you just created.",
                 "call": {
+                  "as": "qualified",
                   "operation": "patch.crm.v3.objects.contacts.contactIdUpdate",
                   "args": {
-                    "contactId": "51284501",
                     "properties": {
                       "lifecyclestage": "marketingqualifiedlead"
                     }
+                  },
+                  "bind": {
+                    "contactId": "lead.id"
                   }
                 }
+              },
+              {
+                "title": "Confirm the change",
+                "body": "Read the record back with the properties you care about.",
+                "call": {
+                  "as": "contact",
+                  "operation": "get.crm.v3.objects.contacts.contactIdGetById",
+                  "args": {
+                    "properties": [
+                      "email",
+                      "lifecyclestage"
+                    ]
+                  },
+                  "bind": {
+                    "contactId": "qualified.id"
+                  }
+                },
+                "show": [
+                  "contact.properties.lifecyclestage"
+                ]
               }
             ]
           },
           {
             "id": "sync-contacts",
             "title": "Sync contacts in bulk",
-            "summary": "Push a page of records from another system into HubSpot.",
+            "summary": "Upsert a set of records and read back what HubSpot stored.",
             "steps": [
               {
                 "title": "Upsert the batch",
                 "body": "Identify each contact by email so repeated runs update instead of duplicating.",
                 "call": {
+                  "as": "batch",
                   "operation": "post.crm.v3.objects.contacts.batch.upsertUpsert",
                   "args": {
                     "inputs": [
@@ -157,66 +171,84 @@
                       }
                     ]
                   }
-                }
+                },
+                "show": [
+                  "batch.status"
+                ]
               },
               {
-                "title": "Read back the result",
-                "body": "Confirm the stored values for the records you wrote.",
+                "title": "Read back the records",
+                "body": "Use the IDs from the batch result.",
                 "call": {
+                  "as": "stored",
                   "operation": "post.crm.v3.objects.contacts.batch.readRead",
                   "args": {
-                    "idProperty": "email",
                     "inputs": [
-                      {
-                        "id": "maria.lopez@acme.dev"
-                      }
+                      {},
+                      {}
                     ],
                     "properties": [
                       "email",
                       "lifecyclestage"
                     ],
                     "propertiesWithHistory": []
+                  },
+                  "bind": {
+                    "inputs[0].id": "batch.results[0].id",
+                    "inputs[1].id": "batch.results[1].id"
                   }
-                }
+                },
+                "show": [
+                  "stored.results"
+                ]
               }
             ]
           },
           {
             "id": "clean-duplicates",
             "title": "Find and merge duplicates",
-            "summary": "Locate matching contacts and fold them into one record.",
+            "summary": "Find two matching contacts and fold them into one record.",
             "steps": [
               {
                 "title": "Search for matches",
-                "body": "Combine filter groups with a free-text query to narrow the candidates.",
+                "body": "Search for the person's name and require at least two results before merging.",
                 "call": {
+                  "as": "matches",
                   "operation": "post.crm.v3.objects.contacts.searchDoSearch",
                   "args": {
                     "after": "0",
-                    "limit": 20,
                     "filterGroups": [],
+                    "limit": 5,
                     "properties": [
                       "email",
                       "firstname",
                       "lastname"
                     ],
                     "sorts": [
-                      "lastname"
+                      "createdate"
                     ],
                     "query": "maria lopez"
                   }
-                }
+                },
+                "show": [
+                  "matches.total"
+                ]
               },
               {
                 "title": "Merge the records",
-                "body": "Choose the record to keep as `primaryObjectId`.",
+                "body": "Keep the older record and merge the next match into it.",
                 "call": {
+                  "as": "merged",
                   "operation": "post.crm.v3.objects.contacts.mergeMerge",
-                  "args": {
-                    "primaryObjectId": "51284501",
-                    "objectIdToMerge": "51284577"
+                  "args": {},
+                  "bind": {
+                    "primaryObjectId": "matches.results[0].id",
+                    "objectIdToMerge": "matches.results[1].id"
                   }
-                }
+                },
+                "show": [
+                  "merged.id"
+                ]
               }
             ]
           }
@@ -224,9 +256,9 @@
       }
     },
     "concepts": {
-      "hash": "ae13b4c323e1a5069247db16",
+      "hash": "f2a960fcf3156b2a1c564350",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "pagination": "List and search results page with a cursor. Pass `paging.next.after` from the response as the next `after` argument.",
         "errors": "Validation failures name the offending property. A 409 on create usually means a contact with that email already exists. Batch responses can hold per-record errors alongside successes.",
@@ -235,9 +267,9 @@
       }
     },
     "groups": {
-      "hash": "a01a3d512c540d76e0718721",
+      "hash": "2b3e475120a83bc3974c8f18",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "groups": [
           {
@@ -278,9 +310,9 @@
       }
     },
     "operations/get.crm.v3.objects.contactsGetPage": {
-      "hash": "1591cd323ca3a198ec40b478",
+      "hash": "7d0c285850758e4032b8998f",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists contacts one page at a time.",
         "notes": "Only a few default properties are returned unless you list them in `properties`.",
@@ -291,14 +323,17 @@
               "email",
               "firstname"
             ]
-          }
+          },
+          "read": [
+            "results[0].id"
+          ]
         }
       }
     },
     "operations/post.crm.v3.objects.contactsCreate": {
-      "hash": "479169ca449930c57a6ef2f7",
+      "hash": "6f14ef40235a3d09120e9c18",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Creates a contact with the given properties.",
         "example": {
@@ -310,14 +345,17 @@
               "lifecyclestage": "lead"
             },
             "associations": []
-          }
+          },
+          "read": [
+            "id"
+          ]
         }
       }
     },
     "operations/post.crm.v3.objects.contacts.batch.archiveArchive": {
-      "hash": "671a3c46350e8a51beb04f2b",
+      "hash": "e7650e430c98ed82eeefbc35",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Archives several contacts at once.",
         "example": {
@@ -335,9 +373,9 @@
       }
     },
     "operations/post.crm.v3.objects.contacts.batch.createCreate": {
-      "hash": "cc7438c5059b4420e209822b",
+      "hash": "f94d76fdc12bd0b64a7f4991",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Creates several contacts in one request.",
         "notes": "A batch accepts up to 100 inputs.",
@@ -362,14 +400,17 @@
                 "associations": []
               }
             ]
-          }
+          },
+          "read": [
+            "results[0].id"
+          ]
         }
       }
     },
     "operations/post.crm.v3.objects.contacts.batch.readRead": {
-      "hash": "f09602862a23845ba9fe6842",
+      "hash": "0f4b4e452927920bad6c416e",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Reads several contacts by ID.",
         "example": {
@@ -383,14 +424,17 @@
               "email"
             ],
             "propertiesWithHistory": []
-          }
+          },
+          "read": [
+            "results[0].properties.email"
+          ]
         }
       }
     },
     "operations/post.crm.v3.objects.contacts.batch.updateUpdate": {
-      "hash": "42a28df8657f75c1395e3cbe",
+      "hash": "b9e7a6e626afff743bce8345",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Updates several existing contacts.",
         "example": {
@@ -403,14 +447,17 @@
                 }
               }
             ]
-          }
+          },
+          "read": [
+            "status"
+          ]
         }
       }
     },
     "operations/post.crm.v3.objects.contacts.batch.upsertUpsert": {
-      "hash": "a6768a8866635433024fad47",
+      "hash": "aad59d3eb387867e32b36025",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Creates contacts or updates them when a matching record exists.",
         "example": {
@@ -427,14 +474,18 @@
                 }
               }
             ]
-          }
+          },
+          "read": [
+            "status",
+            "results[0].id"
+          ]
         }
       }
     },
     "operations/post.crm.v3.objects.contacts.gdprDeletePurge": {
-      "hash": "0bfcaa7e1aa509794897136d",
+      "hash": "6149b28c267669934ecdaa16",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Permanently deletes a contact and its associated content.",
         "notes": "Intended for data privacy requests. This cannot be undone.",
@@ -447,9 +498,9 @@
       }
     },
     "operations/post.crm.v3.objects.contacts.mergeMerge": {
-      "hash": "f5c7f5640f4849a28b96d23f",
+      "hash": "2db59c332fd1060e6be3ce7a",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Merges one contact into another.",
         "notes": "Merging is permanent.",
@@ -457,14 +508,17 @@
           "args": {
             "primaryObjectId": "51284501",
             "objectIdToMerge": "51284577"
-          }
+          },
+          "read": [
+            "id"
+          ]
         }
       }
     },
     "operations/post.crm.v3.objects.contacts.searchDoSearch": {
-      "hash": "bfac4db51ce35562a42ecfb5",
+      "hash": "1ac4c62c46fb4ddd0f912ada",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Searches contacts with filters, sorting, and a free-text query.",
         "notes": "Filters inside a group are combined with AND, and groups with OR. New changes can take a few seconds to appear.",
@@ -491,14 +545,17 @@
             "sorts": [
               "lastname"
             ]
-          }
+          },
+          "read": [
+            "total"
+          ]
         }
       }
     },
     "operations/get.crm.v3.objects.contacts.contactIdGetById": {
-      "hash": "2b641a7fddf439ed82ebda2c",
+      "hash": "c1a0ddd1e1cad988ec0e5b7b",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns one contact by ID or a unique property.",
         "example": {
@@ -511,14 +568,17 @@
             "associations": [
               "companies"
             ]
-          }
+          },
+          "read": [
+            "properties.email"
+          ]
         }
       }
     },
     "operations/patch.crm.v3.objects.contacts.contactIdUpdate": {
-      "hash": "479283a4a4f80a835ce9e611",
+      "hash": "5ca6b0c06945fc2062fc1727",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Updates properties on an existing contact.",
         "notes": "Set a property to an empty string to clear it.",
@@ -528,14 +588,17 @@
             "properties": {
               "phone": "+1 555 010 2040"
             }
-          }
+          },
+          "read": [
+            "updatedAt"
+          ]
         }
       }
     },
     "operations/delete.crm.v3.objects.contacts.contactIdArchive": {
-      "hash": "a8d364075d3de5e393b8c9d5",
+      "hash": "d676147e4e744a5edfdcad62",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Moves a contact to the recycling bin.",
         "notes": "Archived contacts can be restored from HubSpot for a limited time.",

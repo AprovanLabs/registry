@@ -3,9 +3,9 @@
   "provider": "zendesk",
   "units": {
     "overview": {
-      "hash": "7e28ecf79495fa2f1ade8e77",
+      "hash": "3332aecc92c47fe64af65727",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "The Zendesk Support API connects your tools to a Zendesk help desk so you can open, read, and update tickets and look up the people behind them.",
         "audience": "Support engineers and product teams that integrate customer support into their own applications.",
@@ -19,10 +19,10 @@
       }
     },
     "quickstart": {
-      "hash": "c762c68fd4bd0b40fc7284f9",
+      "hash": "193ba2c1b7a2cceb8d3a201e",
       "refs": "542276b7688cab26a6ee448d",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "connect": "Create an OAuth access token for your Zendesk account and connect it as this provider's credential. Supply your account's subdomain, the part before `.zendesk.com`.",
         "call": {
@@ -32,15 +32,19 @@
             "sort_by": "updated_at",
             "sort_order": "desc"
           },
-          "description": "Fetches the five most recently updated tickets."
+          "description": "Fetches the five most recently updated tickets.",
+          "read": [
+            "tickets[0].id",
+            "tickets[0].subject"
+          ]
         },
-        "result": "The `tickets` array holds each ticket's ID, subject, status, and priority."
+        "result": "This prints the ID and subject of the most recently updated ticket."
       }
     },
     "authentication": {
-      "hash": "949373a9c6f2b082e9ae2c93",
+      "hash": "6eed11fd168e2f74dc16d558",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "This client sends a Zendesk OAuth access token as a bearer token. Every request also needs the `subdomain` of your Zendesk account.",
         "setup": [
@@ -75,10 +79,10 @@
       }
     },
     "guides": {
-      "hash": "fc12119a3a5cc8adf6c39972",
-      "refs": "21bb2daa0e96a306cfaca76e",
+      "hash": "7126b2239ad38deb35632b3c",
+      "refs": "0bc79245c7e93e3a242f83a4",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "guides": [
           {
@@ -88,18 +92,20 @@
             "steps": [
               {
                 "title": "Find the customer",
-                "body": "Search users by email address.",
+                "body": "Search for the user with the customer's email address.",
                 "call": {
+                  "as": "matches",
                   "operation": "search",
                   "args": {
-                    "query": "type:user email:maria@example.org"
+                    "query": "type:user email:maria@acme.dev"
                   }
                 }
               },
               {
                 "title": "Create the ticket",
-                "body": "Use the customer's ID as `requester_id` and put their message in `comment`.",
+                "body": "Use the customer's ID as the requester and put their message in the first comment.",
                 "call": {
+                  "as": "created",
                   "operation": "createTicket",
                   "args": {
                     "ticket": {
@@ -107,51 +113,65 @@
                       "comment": {
                         "body": "The CSV export stops at 500 rows."
                       },
-                      "requester_id": 90317284650,
                       "priority": "high",
                       "type": "incident",
                       "tags": [
                         "billing"
                       ]
                     }
+                  },
+                  "bind": {
+                    "ticket.requester_id": "matches.results[0].id"
                   }
-                }
+                },
+                "show": [
+                  "created.ticket.id"
+                ]
               }
             ]
           },
           {
             "id": "answer-and-resolve",
             "title": "Answer and resolve a ticket",
-            "summary": "Read the conversation, reply, and mark the ticket solved.",
+            "summary": "Pick up an open ticket, read its thread, and close it with a reply.",
             "steps": [
               {
-                "title": "Read the ticket",
-                "body": "Load the ticket to check its status and assignee.",
+                "title": "Find an open ticket",
+                "body": "Search for open tickets.",
                 "call": {
-                  "operation": "getTicket",
+                  "as": "queue",
+                  "operation": "search",
                   "args": {
-                    "ticketId": 4821
+                    "query": "type:ticket status:open",
+                    "sort_by": "created_at",
+                    "sort_order": "asc"
                   }
                 }
               },
               {
                 "title": "Read the thread",
-                "body": "Review the comments before replying.",
+                "body": "Load the comments on the oldest open ticket.",
                 "call": {
+                  "as": "thread",
                   "operation": "listTicketComments",
                   "args": {
-                    "ticketId": 4821,
                     "per_page": 50
+                  },
+                  "bind": {
+                    "ticketId": "queue.results[0].id"
                   }
-                }
+                },
+                "show": [
+                  "thread.comments[0].body"
+                ]
               },
               {
                 "title": "Reply and solve",
-                "body": "Add the reply and change the status in one update.",
+                "body": "Add your reply to that ticket and change its status in one update.",
                 "call": {
+                  "as": "solved",
                   "operation": "updateTicket",
                   "args": {
-                    "ticketId": 4821,
                     "ticket": {
                       "status": "solved",
                       "comment": {
@@ -159,32 +179,38 @@
                         "public": true
                       }
                     }
+                  },
+                  "bind": {
+                    "ticketId": "queue.results[0].id"
                   }
-                }
+                },
+                "show": [
+                  "solved.ticket.status"
+                ]
               }
             ]
           },
           {
             "id": "route-to-agent",
-            "title": "Route tickets to an agent",
-            "summary": "Find unassigned urgent tickets and give them an owner.",
+            "title": "Route an urgent ticket to an agent",
+            "summary": "Find an urgent ticket and give it an owner.",
             "steps": [
               {
-                "title": "Find urgent tickets",
+                "title": "Find an urgent ticket",
                 "body": "Search for new tickets marked urgent.",
                 "call": {
+                  "as": "urgent",
                   "operation": "search",
                   "args": {
-                    "query": "type:ticket status:new priority:urgent",
-                    "sort_by": "created_at",
-                    "sort_order": "asc"
+                    "query": "type:ticket status:new priority:urgent"
                   }
                 }
               },
               {
-                "title": "List agents",
-                "body": "See which agents are available in the account.",
+                "title": "Find an agent",
+                "body": "List the agents in the account.",
                 "call": {
+                  "as": "agents",
                   "operation": "listUsers",
                   "args": {
                     "role": "agent",
@@ -194,17 +220,23 @@
               },
               {
                 "title": "Assign the ticket",
-                "body": "Set the assignee and move the ticket to open.",
+                "body": "Assign the urgent ticket to that agent and open it.",
                 "call": {
+                  "as": "assigned",
                   "operation": "updateTicket",
                   "args": {
-                    "ticketId": 4821,
                     "ticket": {
-                      "assignee_id": 90317280011,
                       "status": "open"
                     }
+                  },
+                  "bind": {
+                    "ticketId": "urgent.results[0].id",
+                    "ticket.assignee_id": "agents.users[0].id"
                   }
-                }
+                },
+                "show": [
+                  "assigned.ticket.assignee_id"
+                ]
               }
             ]
           }
@@ -212,9 +244,9 @@
       }
     },
     "concepts": {
-      "hash": "1a643a55fc5a44cd4f0dc86b",
+      "hash": "2f9fcadf9375b12f058d465a",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "pagination": "These list operations take `page` and `per_page`. Zendesk limits how deep offset pagination can go, so narrow large result sets with filters or search.",
         "errors": "Zendesk returns an error code and description. Validation problems come back as 422 with details per field, and tickets you cannot access return 404.",
@@ -223,9 +255,9 @@
       }
     },
     "groups": {
-      "hash": "b249d8e2955108701bc70635",
+      "hash": "3754e4012055fbc051919411",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "groups": [
           {
@@ -263,9 +295,9 @@
       }
     },
     "operations/listTickets": {
-      "hash": "9d0615d9fd3e8ed10a85e954",
+      "hash": "a604e80b865b628af0fa6bdd",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists support tickets in the account.",
         "example": {
@@ -274,14 +306,17 @@
             "per_page": 25,
             "sort_by": "created_at",
             "sort_order": "desc"
-          }
+          },
+          "read": [
+            "tickets[0].subject"
+          ]
         }
       }
     },
     "operations/createTicket": {
-      "hash": "fbaecf9c30e6a0a48d70e87b",
+      "hash": "e2413b42ac3e029651d731cb",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Creates a support ticket.",
         "notes": "Zendesk requires a comment on every new ticket.",
@@ -294,27 +329,33 @@
               },
               "priority": "normal"
             }
-          }
+          },
+          "read": [
+            "ticket.id"
+          ]
         }
       }
     },
     "operations/getTicket": {
-      "hash": "75e7a6aab3d5335d2ed327e6",
+      "hash": "45650a45899471d93cacd5e3",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns one ticket.",
         "example": {
           "args": {
             "ticketId": 4821
-          }
+          },
+          "read": [
+            "ticket.status"
+          ]
         }
       }
     },
     "operations/updateTicket": {
-      "hash": "65d8a8580a94fdbdaf1c8565",
+      "hash": "e3100d980a075a8bb14049f2",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Updates a ticket and optionally adds a comment.",
         "notes": "Set `comment.public` to false for an internal note.",
@@ -328,14 +369,17 @@
                 "public": false
               }
             }
-          }
+          },
+          "read": [
+            "ticket.status"
+          ]
         }
       }
     },
     "operations/deleteTicket": {
-      "hash": "412c930b766b676b171be3fd",
+      "hash": "16ef902206591806ffce3399",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Deletes a ticket.",
         "notes": "Zendesk keeps deleted tickets recoverable for a limited period.",
@@ -347,63 +391,75 @@
       }
     },
     "operations/listTicketComments": {
-      "hash": "944a1898c189baf62fcc1d87",
+      "hash": "a370a4c40d042b31e1ba97bf",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the comments on a ticket.",
         "example": {
           "args": {
             "ticketId": 4821,
             "per_page": 50
-          }
+          },
+          "read": [
+            "comments[0].body"
+          ]
         }
       }
     },
     "operations/listUsers": {
-      "hash": "85891a7106cc5cf4fd8b80ee",
+      "hash": "9fdd36de780e5253f6d2cbf0",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists users, optionally filtered by role.",
         "example": {
           "args": {
             "role": "agent",
             "per_page": 25
-          }
+          },
+          "read": [
+            "users[0].email"
+          ]
         }
       }
     },
     "operations/getUser": {
-      "hash": "06239c8c0344d055c737ec09",
+      "hash": "cba2eabb0cdb49d59eb8aa8c",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Returns one user's profile.",
         "example": {
           "args": {
             "userId": 90317284650
-          }
+          },
+          "read": [
+            "user.name"
+          ]
         }
       }
     },
     "operations/listOrganizations": {
-      "hash": "b99ac1e5b8bc9743514b66ed",
+      "hash": "7557921a99b3cefee8bec47c",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Lists the organizations in the account.",
         "example": {
           "args": {
             "per_page": 25
-          }
+          },
+          "read": [
+            "organizations[0].name"
+          ]
         }
       }
     },
     "operations/search": {
-      "hash": "1e65d9ba4c759b4ae7c67513",
+      "hash": "78ce8b7a239cda3bc6eca835",
       "model": "grok-4.8-eap",
-      "promptVersion": "1.ff0df960bb",
+      "promptVersion": "2.6e5e729ef4",
       "content": {
         "summary": "Searches Zendesk resources with its query syntax.",
         "notes": "New records can take a short while to show up in search results.",
@@ -411,7 +467,10 @@
           "args": {
             "query": "type:ticket status:open",
             "per_page": 20
-          }
+          },
+          "read": [
+            "results[0].id"
+          ]
         }
       }
     }

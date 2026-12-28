@@ -11,7 +11,7 @@ export type DocsConfig = {
   batchChars: number;
 };
 
-export const PROMPT_REVISION = 1;
+export const PROMPT_REVISION = 2;
 
 export function systemPromptPath(): string {
   return resolveRepoPath("packages", "bundler", "prompts", "docs-system.md");

@@ -5,11 +5,13 @@ import {
   defaultGroups,
   isRecord,
   operationUnitId,
+  resultProperties,
+  typeOf,
   type SectionKind,
   type StoredUnit,
   type Unit,
 } from "@utdk/docs";
-import type { ProviderManifest, ToolDescriptor } from "@utdk/protocol";
+import type { JsonSchema, ProviderManifest, ToolDescriptor } from "@utdk/protocol";
 
 export function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
@@ -104,10 +106,18 @@ function sampleOperations(manifest: ProviderManifest, max: number): unknown[] {
       if (next && picked.length < max) picked.push(next);
     }
   }
-  return picked.map(({ outputSchema: _out, namespace: _ns, ...tool }) => ({
+  return picked.map(({ outputSchema, namespace: _ns, ...tool }) => ({
     ...tool,
     inputSchema: trimSchema(tool.inputSchema),
+    ...(outputSchema ? { result: resultShape(outputSchema) } : {}),
   }));
+}
+
+/** A compact view of what a call resolves to. */
+function resultShape(schema: JsonSchema): unknown {
+  const props = Object.entries(resultProperties(schema));
+  if (!props.length) return typeOf(schema, 1);
+  return Object.fromEntries(props.map(([name, prop]) => [name, typeOf(prop, 0)]));
 }
 
 /** Shortens long enums and descriptions shown to the agent. Validation uses the full schema. */
@@ -182,9 +192,7 @@ export function buildUnits(manifest: ProviderManifest, key: UnitKey): Unit[] {
       context: {
         ...rest,
         inputSchema: trimSchema(tool.inputSchema),
-        ...(outputSchema && isRecord(outputSchema.properties)
-          ? { returns: Object.keys(outputSchema.properties).slice(0, 12) }
-          : {}),
+        ...(outputSchema ? { result: resultShape(outputSchema) } : {}),
       },
     };
   });

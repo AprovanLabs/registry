@@ -41,6 +41,10 @@ export function fixtureManifest(): ProviderManifest {
         summary: "Get a widget",
         effect: "observation",
         inputSchema: { type: "object", required: ["id"], properties: { id: { type: "string" } } },
+        outputSchema: {
+          type: "object",
+          properties: { id: { type: "string" }, name: { type: "string" } },
+        },
       },
       {
         namespace: "acme",
@@ -58,7 +62,7 @@ export function fixtureManifest(): ProviderManifest {
   };
 }
 
-const call = { operation: "listWidgets", args: { limit: 5 } };
+const call = { operation: "listWidgets", args: { limit: 5 }, read: ["data"] };
 
 export function fixtureContent(id: string, kind: UnitKind): Record<string, unknown> {
   switch (kind) {
@@ -86,7 +90,24 @@ export function fixtureContent(id: string, kind: UnitKind): Record<string, unkno
           id: guide,
           title: `Guide to ${guide} widgets`,
           summary: `How to ${guide} widgets in Acme.`,
-          steps: [{ title: "List widgets", body: "Fetch the first page of widgets.", call }],
+          steps: [
+            {
+              title: "List widgets",
+              body: "Fetch the first page of widgets.",
+              call: { operation: "listWidgets", as: "page", args: { limit: 5 } },
+            },
+            {
+              title: "Open a widget",
+              body: "Fetch the first widget from that page.",
+              call: {
+                operation: "getWidget",
+                as: "widget",
+                args: {},
+                bind: { id: "page.data[0].id" },
+              },
+              show: ["widget.name"],
+            },
+          ],
         })),
       };
     case "concepts":
@@ -117,7 +138,10 @@ export function fixtureContent(id: string, kind: UnitKind): Record<string, unkno
             : operation === "listWidgets"
               ? { limit: 10, state: "open" }
               : {};
-      return { summary: `Performs ${operation} on the catalog.`, example: { args } };
+      return {
+        summary: `Performs ${operation} on the catalog.`,
+        example: { args, read: [operation === "listWidgets" ? "data" : "id"] },
+      };
     }
   }
 }

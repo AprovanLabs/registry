@@ -13,11 +13,23 @@ export type SectionKind = (typeof SECTION_KINDS)[number];
 export type UnitKind = SectionKind | "operation";
 
 /** An example call. The renderer turns it into code. */
-export type ExampleCall = {
+export type ResultRead = {
+  /** Fields of this call's result to read, such as `items[0].id`. */
+  read?: string[];
+};
+
+export type ExampleCall = ResultRead & {
   operation: string;
   args: ToolArgs;
   /** What this call does in this context. */
   description?: string;
+};
+
+export type GuideCall = ExampleCall & {
+  /** Variable that holds this call's result for later steps. */
+  as: string;
+  /** Argument path → an input or an earlier result field, such as `file.name`. */
+  bind?: Record<string, string>;
 };
 
 export type OverviewContent = {
@@ -42,13 +54,17 @@ export type AuthenticationContent = {
 export type GuideStep = {
   title: string;
   body: string;
-  call?: ExampleCall;
+  call?: GuideCall;
+  /** Fields of guide results to show at the end of this step. */
+  show?: string[];
 };
 
 export type Guide = {
   id: string;
   title: string;
   summary: string;
+  /** Values the reader supplies, declared once before the first step. */
+  inputs?: Record<string, string | number | boolean>;
   steps: GuideStep[];
 };
 

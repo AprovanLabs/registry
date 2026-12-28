@@ -135,7 +135,7 @@ writeFileSync(output, JSON.stringify({ units }));`
         input.units.map((unit) => [
           unit.id,
           unit.id === "operations/getWidget"
-            ? { summary: "Fetch one widget.", example: { args: {} } }
+            ? { summary: "Fetch one widget.", example: { args: {}, read: ["id"] } }
             : fixtureContent(unit.id, unit.kind),
         ])
       );
@@ -155,7 +155,10 @@ writeFileSync(output, JSON.stringify({ units }));`
         batch.units.map((unit) => [unit.id, fixtureContent(unit.id, unit.kind)])
       );
       if (units["operations/getWidget"])
-        units["operations/getWidget"] = { summary: "Fetch one widget.", example: { args: {} } };
+        units["operations/getWidget"] = {
+          summary: "Fetch one widget.",
+          example: { args: {}, read: ["id"] },
+        };
       await writeFile(path.join(dir, batch.output), JSON.stringify({ units }));
     }
     const applied = await updateDocs({ ...base(), interactive: true });
@@ -223,7 +226,10 @@ writeFileSync(output, JSON.stringify({ units }));`
 describe("validation", () => {
   const context = validationContext(fixtureManifest());
   const op = (args: Record<string, unknown>, summary = "List the widgets in the catalog.") =>
-    validateUnit(context, "operations/listWidgets", { summary, example: { args } });
+    validateUnit(context, "operations/listWidgets", {
+      summary,
+      example: { args, read: ["data[0].id"] },
+    });
 
   it("type-checks examples against the input schema", () => {
     expect(op({ limit: 3 })).toEqual([]);
@@ -254,6 +260,42 @@ describe("validation", () => {
     ).toContain("unassigned");
   });
 
+  it("checks result fields against the output schema", () => {
+    const reading = (read?: string[]) =>
+      validateUnit(context, "operations/getWidget", {
+        summary: "Fetch one widget.",
+        example: { args: { id: "wdg_1" }, ...(read ? { read } : {}) },
+      });
+    expect(reading(["name"])).toEqual([]);
+    expect(reading()[0]).toContain("show how to read a result field");
+    expect(reading(["data.name"])[0]).toContain("resolve to the operation result itself");
+    expect(reading(["name()"])[0]).toContain("invalid field path");
+  });
+
+  it("requires guide steps to build on earlier results", () => {
+    const guideCheck = (edit: (steps: Array<Record<string, any>>) => void) => {
+      const content = fixtureContent("guides", "guides") as {
+        guides: Array<{ steps: Array<Record<string, any>> }>;
+      };
+      edit(content.guides[0]!.steps);
+      return validateUnit(context, "guides", content).join("\n");
+    };
+    expect(guideCheck(() => undefined)).toBe("");
+    expect(
+      guideCheck((steps) => Object.assign(steps[1]!.call, { args: { id: "wdg_1" }, bind: {} }))
+    ).toContain("a later step must use a result from an earlier step");
+    expect(guideCheck((steps) => (steps[1]!.call.bind = { id: "page.items[0].id" }))).toContain(
+      "is not on the result"
+    );
+    expect(guideCheck((steps) => (steps[1]!.call.bind = { id: "other.id" }))).toContain(
+      "is not an input or an earlier result"
+    );
+    expect(guideCheck((steps) => (steps[1]!.call.args = { id: "wdg_1" }))).toContain(
+      "also given in args"
+    );
+    expect(guideCheck((steps) => delete steps[1]!.show)).toContain("final result widget");
+  });
+
   it("extracts agent answers from wrapped output", () => {
     expect(parseAgentOutput('Here you go:\n```json\n{"units":{"a":{}}}\n```')).toEqual({ a: {} });
     expect(parseAgentOutput(JSON.stringify({ result: '{"units":{"a":{}}}' }))).toEqual({ a: {} });
@@ -274,7 +316,7 @@ describe("rendering", () => {
       "Reference",
     ]);
     const reference = docs.pages.find((page) => page.path.startsWith("reference/"))!.markdown;
-    expect(reference).toContain("tools.acme.getWidget(args: { id: string }): Promise<unknown>");
+    expect(reference).toContain("tools.acme.getWidget(args: { id: string }): Promise<object>");
     expect(reference).not.toMatch(/someOperation|@utdk\/acme/);
   });
 

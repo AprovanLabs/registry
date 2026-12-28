@@ -7,6 +7,7 @@ import type { ProviderManifest } from "@utdk/protocol";
 export * from "./content.js";
 export * from "./contract.js";
 export * from "./grouping.js";
+export * from "./paths.js";
 export * from "./render.js";
 export * from "./schema.js";
 export * from "./types.js";
