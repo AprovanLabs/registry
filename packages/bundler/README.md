@@ -46,7 +46,7 @@ To recompile existing clients from the specs they already ship, without
 touching their docs:
 
 ```sh
-pnpm --filter "./packages/bundler" generate regenerate all
+pnpm -C packages/bundler generate regenerate all
 ```
 
 ## Docs Pipeline
