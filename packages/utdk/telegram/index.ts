@@ -13,13 +13,14 @@ const transport: runtime.ProviderTransport = {
     "token": "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"
   },
   "auth": {
-    "kind": "fields",
-    "fields": [],
-    "hostParams": [
-      "token"
-    ],
-    "requiredHostParams": [
-      "token"
+    "kind": "api_key",
+    "fields": [
+      {
+        "id": "token",
+        "label": "Bot token",
+        "in": "path",
+        "name": "token"
+      }
     ]
   }
 };

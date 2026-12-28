@@ -1,9 +1,13 @@
 {
   "auth": {
-    "kind": "fields",
-    "fields": []
-  },
-  "requiredHostParams": [
-    "token"
-  ]
+    "kind": "api_key",
+    "fields": [
+      {
+        "id": "token",
+        "label": "Bot token",
+        "in": "path",
+        "name": "token"
+      }
+    ]
+  }
 }

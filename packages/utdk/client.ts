@@ -785,23 +785,23 @@ function applyCredentials(
     const value = credentials[field.id];
     if (value === undefined) continue;
     const rendered = `${field.prefix ?? ""}${value}`;
+    if (field.in === "path") continue;
     if (field.in === "query") query.push([field.name, rendered]);
     else setHeader(headers, field.name, rendered);
   }
 }
 
 /** The request URL without the credential values it carries in the query or path. */
-function redactUrl(url: string, resolved: ResolvedClientOptions, hasCredentialQuery: boolean): string {
+function redactUrl(
+  url: string,
+  resolved: ResolvedClientOptions,
+  hasCredentialQuery: boolean
+): string {
   let safe = hasCredentialQuery ? url.split("?")[0]! : url;
-  const { transport } = resolved.options;
-  const auth = transport?.auth;
-  if (!auth || !transport?.baseUrl) return safe;
-  // A placeholder in the path segment of the base URL is where path-borne secrets live.
-  const basePath = transport.baseUrl.replace(/^[a-z]+:\/\/[^/]*/iu, "");
-  for (const param of auth.hostParams ?? []) {
-    const value = resolved.hostValues[param];
-    if (!value || !basePath.includes(`{${param}}`)) continue;
-    safe = safe.split(encodeHostParam(value)).join("REDACTED");
+  for (const field of resolved.options.transport?.auth?.fields ?? []) {
+    if (field.in !== "path") continue;
+    const value = resolved.hostValues[field.name];
+    if (value) safe = safe.split(encodeHostParam(value)).join("REDACTED");
   }
   return safe;
 }
@@ -988,6 +988,15 @@ async function resolveClientOptions(
     if (value !== undefined) hostValues[param] = value;
   }
   Object.assign(hostValues, options.hostParams);
+  for (const field of options.transport?.auth?.fields ?? []) {
+    if (field.in !== "path") continue;
+    const value = options.credentials?.[field.id];
+    if (value !== undefined) hostValues[field.name] = `${field.prefix ?? ""}${value}`;
+    // Only the credential may set a secret path segment.
+    else if (options.transport?.hostDefaults?.[field.name] !== undefined)
+      hostValues[field.name] = options.transport.hostDefaults[field.name]!;
+    else delete hostValues[field.name];
+  }
 
   if (options.transport) {
     const template = options.transport.baseUrl ?? "https://example.com";
@@ -1054,7 +1063,9 @@ export function createProviderModule<TClient extends object>(config: {
   loadManifest: () => Promise<ProviderManifest>;
 }): TClient & ProviderDefinition {
   // A root operation named `auth` keeps the name on the legacy client.
-  const authIsOperation = Object.values(config.toolMetadata).some((m) => m.accessPath[0] === "auth");
+  const authIsOperation = Object.values(config.toolMetadata).some(
+    (m) => m.accessPath[0] === "auth"
+  );
   const definition = defineProvider({
     namespace: config.name,
     ...(authIsOperation ? {} : { auth: config.transport.auth ?? { kind: "none", fields: [] } }),

@@ -3,8 +3,9 @@
 ## 0.5.0
 
 - Generated provider definitions expose `auth`.
-- Telegram route templates keep `{token}`, so the bot token reaches the path.
-- `jira`, `zendesk`, `salesforce`, and `telegram` declare `requiredHostParams`.
+- Telegram's bot token is a `path` auth field on the fixed
+  `api.telegram.org` host, and its route templates keep `{token}`.
+- `jira`, `zendesk`, and `salesforce` declare `requiredHostParams`.
   Datadog's OAuth `authorization` field is optional.
 - Credential query parameters replace same-named arguments and are left out
   of `Link` pagination. Path-borne secrets are redacted from telemetry.

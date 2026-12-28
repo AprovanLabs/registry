@@ -98,8 +98,8 @@ list of `tools`. Each tool's `namespace` matches the manifest's, and each
 `operation` is unique.
 
 `auth` describes what a credential must contain: a `kind` (`none`, `bearer`,
-`api_key`, `basic`, `fields`, `oauth2`), named `fields` placed in a header or
-query parameter, optional `defaultHeaders`, and `hostParams` that fill
+`api_key`, `basic`, `fields`, `oauth2`), named `fields` placed in a header,
+query parameter or a base-URL path placeholder, optional `defaultHeaders`, and `hostParams` that fill
 placeholders in `baseUrl`. `basic` combines its two fields, username and
 password, into an `Authorization: Basic` header. `requiredHostParams` lists
 the host parameters a gateway must receive before it sends a credential.
@@ -223,8 +223,9 @@ provider's transport options from it and the provider's `auth`:
 | `api_key` | The named header when one is given. Otherwise the provider's only auth field, or `X-Api-Key`. |
 | OAuth | Exchanged for an access token and sent as a bearer token. |
 
-A provider whose only secret is a placeholder in its base URL, such as
-Telegram, takes it from a `bearer_token` or unnamed `api_key` too.
+When a provider's only secret sits in the path of its base URL, as Telegram's
+bot token does, that secret is a `path` auth field rather than a host
+parameter. A `bearer_token` or unnamed `api_key` fills it too.
 
 For a host parameter, the credential's `hostParams` value wins, followed by
 the profile's `options.hostParams` value and then the provider default. Values are plain hostname or

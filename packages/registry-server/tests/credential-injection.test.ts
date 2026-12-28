@@ -4,11 +4,13 @@
  * parameters, alongside the provider's default headers.
  */
 
-import { toolCallPath, type ProviderManifest, type ToolErrorResponse } from "@utdk/protocol";
+import { existsSync, readFileSync } from "node:fs";
+import { toolCallPath, type ProviderDefinition, type ProviderManifest, type ToolErrorResponse } from "@utdk/protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createProviderModule, type ProviderTransport, type ToolRuntimeMetadata } from "../../utdk/client.js";
 import { defaultCatalog } from "../src/catalog/default.js";
 import { getCredentialCipher } from "../src/credentials/cipher.js";
+import { getRegistryProviders } from "../src/executor/index.js";
 import { createRegistryServer } from "../src/server.js";
 import { DEFAULT_TENANT_ID } from "../src/tenancy/index.js";
 import type { RegistryServer } from "../src/config/types.js";
@@ -316,9 +318,42 @@ describe("catalog providers", () => {
     expect(request.headers.get("authorization")).toBe(basic("e", "t"));
   });
 
-  it("puts the telegram bot token in the path", async () => {
+  it("treats the telegram bot token as a path credential on a fixed host", async () => {
+    const { default: definition } = await server.executor.getModule("telegram");
+    const auth = (definition as ProviderDefinition).auth!;
+    expect(auth.fields).toEqual([{ id: "token", label: "Bot token", in: "path", name: "token" }]);
+    expect(auth.hostParams).toBeUndefined();
+    expect(auth.requiredHostParams).toBeUndefined();
+
+    const { operation, args } = await firstTool("telegram");
+    const asHost = await refused("telegram", operation, {
+      args,
+      credential: { type: "bearer_token", token: "123:abc", hostParams: { token: "other" } },
+    });
+    expect(asHost).toContain("not a host parameter");
+
     const request = await callCatalog("telegram", fields({ token: "123:abc" }));
+    expect(request.url.host).toBe("api.telegram.org");
     expect(request.url.pathname.startsWith("/bot123:abc/")).toBe(true);
+    expect(request.headers.has("token")).toBe(false);
+    const legacy = await ok("telegram", operation, { args, credential: { type: "bearer_token", token: "456:def" } });
+    expect(legacy.url.pathname.startsWith("/bot456:def/")).toBe(true);
+    expect(legacy.headers.has("authorization")).toBe(false);
+  });
+
+  it("only requires host parameters that select a host", async () => {
+    const required: string[] = [];
+    for (const provider of getRegistryProviders()) {
+      const file = new URL(`../../utdk/${provider}/manifest.json`, import.meta.url);
+      if (!existsSync(file)) continue;
+      const manifest = JSON.parse(readFileSync(file, "utf8")) as ProviderManifest;
+      const host = manifest.baseUrl?.match(/^[a-z]+:\/\/([^/]*)/iu)?.[1] ?? "";
+      for (const param of manifest.auth?.requiredHostParams ?? []) {
+        expect(host, `${provider}.${param}`).toContain(`{${param}}`);
+        required.push(`${provider}.${param}`);
+      }
+    }
+    expect(required.sort()).toEqual(["jira.site", "salesforce.instance", "zendesk.subdomain"]);
   });
 
   it("sends notion's default version header", async () => {

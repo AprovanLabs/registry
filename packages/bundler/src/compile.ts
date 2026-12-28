@@ -386,9 +386,17 @@ export function compileProvider(
     hostParams.filter((p) => defaults[p] !== undefined).map((p) => [p, defaults[p]!])
   );
   const credential = config.auth ?? registryAuth(provider) ?? specAuth(document);
+  const pathFields = new Set(credential.fields.filter((f) => f.in === "path").map((f) => f.name));
+  const basePathTemplate = template ? pathOf(template) : "";
+  for (const name of pathFields) {
+    if (!basePathTemplate.includes(`{${name}}`)) {
+      throw new Error(`${provider.name}: path auth field "${name}" is not a placeholder in the base URL path`);
+    }
+  }
+  const hosts = hostParams.filter((param) => !pathFields.has(param));
   const requiredHostParams = config.requiredHostParams ?? [];
   for (const param of requiredHostParams) {
-    if (!hostParams.includes(param)) {
+    if (!hosts.includes(param)) {
       throw new Error(`${provider.name}: requiredHostParams names unknown host parameter "${param}"`);
     }
   }
@@ -397,7 +405,7 @@ export function compileProvider(
     ...(config.defaultHeaders && Object.keys(config.defaultHeaders).length
       ? { defaultHeaders: config.defaultHeaders }
       : {}),
-    ...(hostParams.length ? { hostParams } : {}),
+    ...(hosts.length ? { hostParams: hosts } : {}),
     ...(requiredHostParams.length ? { requiredHostParams } : {}),
   };
   const transport: ProviderTransport = {

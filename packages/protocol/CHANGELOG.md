@@ -4,6 +4,7 @@
 
 - `CallCredential` accepts `{ type: "fields", fields }` and optional
   `hostParams` on every form. `parseStringMap` validates named string maps.
+- `AuthFieldLocation` includes `path`, for a secret in the base URL's path.
 - `ProviderAuth.requiredHostParams` names tenant host parameters a gateway
   must receive. `ProviderDefinition.auth` may expose the manifest's `auth`.
 

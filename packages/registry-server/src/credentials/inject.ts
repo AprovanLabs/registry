@@ -26,12 +26,7 @@ function checkHostParam(name: string, value: string): string {
 /** The one value a single-secret credential supplies, when the provider names where it goes. */
 function singleSlot(auth: ProviderAuth | undefined): string | undefined {
   if (!auth || auth.kind === "none" || auth.kind === "basic") return undefined;
-  if (auth.fields.length === 1) return auth.fields[0]!.id;
-  // Telegram-style: the secret is the only placeholder in the base URL.
-  if (auth.kind === "fields" && auth.fields.length === 0 && auth.hostParams?.length === 1) {
-    return auth.hostParams[0];
-  }
-  return undefined;
+  return auth.fields.length === 1 ? auth.fields[0]!.id : undefined;
 }
 
 function adapterFields(provider: string, fields: Record<string, string>): Record<string, string> {
@@ -60,27 +55,20 @@ export function placeCredential(
   const headers: Record<string, string> = {};
   const credentials: Record<string, string> = {};
 
-  const fill = (slot: string, value: string): void => {
-    if (hostNames.has(slot) && !auth?.fields.some((field) => field.id === slot)) {
-      hostParams[slot] = credential?.hostParams?.[slot] ?? value;
-    } else {
-      credentials[slot] = value;
-    }
-  };
 
   switch (credential?.type) {
     case undefined:
       break;
     case "bearer_token": {
-      const slot = auth?.fields.length === 0 ? singleSlot(auth) : undefined;
-      if (slot !== undefined) fill(slot, credential.token);
+      const slot = singleSlot(auth);
+      if (slot !== undefined && auth?.fields[0]?.in === "path") credentials[slot] = credential.token;
       else headers["Authorization"] = `Bearer ${credential.token}`;
       break;
     }
     case "api_key": {
       const headerName = credential.headerName;
       const slot = headerName ? undefined : singleSlot(auth);
-      if (slot !== undefined) fill(slot, credential.value);
+      if (slot !== undefined) credentials[slot] = credential.value;
       else headers[headerName || "X-Api-Key"] = credential.value;
       break;
     }
@@ -91,7 +79,7 @@ export function placeCredential(
       }
       const fields = auth?.kind === "none" ? [] : (auth?.fields ?? []);
       const ids = new Set(fields.map((field) => field.id));
-      if (ids.size === 0 && !(auth?.kind === "fields" && hostNames.size > 0)) {
+      if (ids.size === 0) {
         invalid(`Provider "${provider}" declares no credential fields.`);
       }
       for (const [name, value] of Object.entries(credential.fields)) {
@@ -110,6 +98,19 @@ export function placeCredential(
         invalid(`Provider "${provider}" credential is missing field: ${fields[0].id}.`);
       }
       break;
+    }
+  }
+
+  for (const field of auth?.fields ?? []) {
+    if (field.in !== "path") continue;
+    const value = credentials[field.id];
+    if (value !== undefined) {
+      if (!/^[A-Za-z0-9._~:-]+$/u.test(value) || /^\.+$/u.test(value)) {
+        invalid(`Field "${field.id}" of provider "${provider}" is not a valid path segment.`);
+      }
+    } else if (credential && !field.optional) {
+      // Never fall back to the placeholder value in the provider's spec.
+      invalid(`Provider "${provider}" credential is missing field: ${field.id}.`);
     }
   }
 

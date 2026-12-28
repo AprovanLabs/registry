@@ -3,7 +3,8 @@
 ## 0.7.0
 
 - Added the `fields` credential: named secrets injected as headers, query
-  parameters, or basic auth as the provider's auth description declares.
+  parameters, basic auth, or a base-URL path segment as the provider's auth
+  description declares.
 - Every credential payload accepts `hostParams`, and profiles accept
   `options.hostParams`. Both fill placeholders in the provider's base URL.
 - An `api_key` without `headerName` uses the provider's single declared auth
