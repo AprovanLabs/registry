@@ -23,6 +23,7 @@ export interface AuthProvider {
 export const CREDENTIAL_TYPES = [
   "bearer_token",
   "api_key",
+  "fields",
   "oauth2_client",
   "oauth2_authcode",
 ] as const;

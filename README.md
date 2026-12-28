@@ -63,6 +63,10 @@ curl -X POST http://localhost:4000/tools/github/repos.get \
   -d '{"args":{"owner":"octocat","repo":"hello-world"}}'
 ```
 
+Providers that need basic auth or several keys take a `fields` credential, such
+as `{ "type": "fields", "fields": { "username": "…", "password": "…" } }`, and
+any credential can carry `hostParams` for tenant-specific hosts.
+
 The server also exposes `/tools/namespaces`, `/tools/search`, `/profiles`,
 `/api-keys`, `/audit`, and a streamable-HTTP MCP endpoint at `/mcp`. `GET /tools`
 lists the tools of connected providers, and MCP exposes that same list.

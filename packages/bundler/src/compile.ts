@@ -386,12 +386,19 @@ export function compileProvider(
     hostParams.filter((p) => defaults[p] !== undefined).map((p) => [p, defaults[p]!])
   );
   const credential = config.auth ?? registryAuth(provider) ?? specAuth(document);
+  const requiredHostParams = config.requiredHostParams ?? [];
+  for (const param of requiredHostParams) {
+    if (!hostParams.includes(param)) {
+      throw new Error(`${provider.name}: requiredHostParams names unknown host parameter "${param}"`);
+    }
+  }
   const auth: ProviderAuth = {
     ...credential,
     ...(config.defaultHeaders && Object.keys(config.defaultHeaders).length
       ? { defaultHeaders: config.defaultHeaders }
       : {}),
     ...(hostParams.length ? { hostParams } : {}),
+    ...(requiredHostParams.length ? { requiredHostParams } : {}),
   };
   const transport: ProviderTransport = {
     ...(template ? { baseUrl: template } : {}),
@@ -399,9 +406,8 @@ export function compileProvider(
     auth,
   };
 
-  const basePath = template
-    ? pathOf(fillHostParams(template, Object.fromEntries(hostParams.map((p) => [p, "x"]))))
-    : "";
+  // Placeholders stay in route templates so the client can fill host parameters.
+  const basePath = template ? pathOf(template) : "";
   const resolvedBase = template ? fillHostParams(template, hostDefaults) : undefined;
 
   const operationBaseUrl = (tool: SpecOperation): string | undefined => {

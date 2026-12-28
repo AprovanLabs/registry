@@ -17,6 +17,9 @@ const transport: runtime.ProviderTransport = {
     "fields": [],
     "hostParams": [
       "token"
+    ],
+    "requiredHostParams": [
+      "token"
     ]
   }
 };

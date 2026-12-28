@@ -1,5 +1,15 @@
 # @utdk/clients
 
+## 0.5.0
+
+- Generated provider definitions expose `auth`.
+- Telegram route templates keep `{token}`, so the bot token reaches the path.
+- `jira`, `zendesk`, `salesforce`, and `telegram` declare `requiredHostParams`.
+  Datadog's OAuth `authorization` field is optional.
+- Credential query parameters replace same-named arguments and are left out
+  of `Link` pagination. Path-borne secrets are redacted from telemetry.
+- Basic auth is UTF-8 encoded. A `baseUrl` override fills host parameters.
+
 ## 0.4.0
 
 - Request failures throw `ToolCallError`. `error.error` is the protocol

@@ -2,5 +2,8 @@
   "auth": {
     "kind": "fields",
     "fields": []
-  }
+  },
+  "requiredHostParams": [
+    "token"
+  ]
 }

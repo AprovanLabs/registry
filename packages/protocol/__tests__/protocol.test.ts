@@ -221,6 +221,15 @@ describe("call helpers", () => {
     expect(() => parseToolCallRequest({ args: {}, credential: { type: "bearer_token" } })).toThrow(
       ProtocolValidationError,
     );
+    const fields = { type: "fields", fields: { username: "u", password: "p" }, hostParams: { site: "acme" } };
+    expect(parseToolCallRequest({ args: {}, credential: fields }).credential).toEqual(fields);
+    for (const credential of [
+      { type: "fields", fields: {} },
+      { type: "fields", fields: { username: 1 } },
+      { type: "bearer_token", token: "t", hostParams: { site: "" } },
+    ]) {
+      expect(() => parseToolCallRequest({ args: {}, credential })).toThrow(ProtocolValidationError);
+    }
   });
 
   it("merges call options over profile options", async () => {

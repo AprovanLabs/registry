@@ -45,7 +45,7 @@ profile edit, no admin action.
 `server.ts` configures one pool per `platformApp`-flagged provider that
 actually resolved a secret (`wirePlatformOAuthAtStartup`'s return value) at
 startup, using the published-ceiling default/env above. A provider flagged in
-`data/registry.json` with no secret loaded never gets a pool — those calls
+the shipped metadata with no secret loaded never gets a pool — those calls
 fall through to BYO or the actionable 400, same as before §4.
 
 **Do not lower these numbers without a new decision** — raising a limit is
@@ -56,7 +56,7 @@ migration note (see decisions.md "Consequences").
 
 | Layer | What | Where |
 | --- | --- | --- |
-| Public flag | `"platformApp": true` on a provider entry | `data/registry.json` |
+| Public flag | `"platformApp": true` on a provider entry | `data/registry.json`, mirrored in `src/config/provider-metadata.ts` |
 | Secret | Client ID + secret | Hosted env only — never in the repo |
 | Env vars | `PLATFORM_OAUTH_<PROVIDER>_CLIENT_ID` / `_SECRET` | ECS task env / SSM (KMS-wrapped) |
 | Resolution | Tenant override → platform app → BYO 400 | `resolveOAuthClient()` |
@@ -81,9 +81,11 @@ Use this for every new platform app after §4.1 is decided.
 4. **Select scopes** minimally (see [Scope selection](#scope-selection)).
 5. **Store secrets** in hosted env (KMS-wrapped `CLIENT_SECRET` when
    `CREDENTIALS_KMS_KEY_ID` is set). Never commit values.
-6. **Merge the registry flag** — one line in `data/registry.json`:
-   `"platformApp": true` on the provider entry. No code change.
-7. **Deploy / restart** registry-server so `wirePlatformOAuthAtStartup`
+6. **Merge the registry flag** — `"platformApp": true` on the provider entry
+   in `data/registry.json`, and the same entry in
+   `packages/registry-server/src/config/provider-metadata.ts`, which ships
+   with the server.
+7. **Deploy / restart** a registry-server build that carries the flag so `wirePlatformOAuthAtStartup`
    loads the new env vars. Confirm startup log
    `platform_oauth_secret_loaded` for the provider.
 8. **Smoke-test** OAuth connect on hosted (registry catalog and workspace
@@ -252,8 +254,9 @@ After the first proving run (§5.1), each additional provider is:
 
 1. Register app + redirect URIs + scopes (this runbook).
 2. Load secrets into hosted env.
-3. One-line registry change: `"platformApp": true`.
-4. Deploy. No code change.
+3. Set `"platformApp": true` in `data/registry.json` and
+   `src/config/provider-metadata.ts`.
+4. Build and deploy.
 
 Merge registry.json provider edits **one provider per commit** when possible
 (WAVE-PLAN conflict matrix) so rebases stay reviewable.
@@ -287,7 +290,7 @@ Env naming is reserved for when that day comes:
 
 - `openspec/changes/platform-oauth-apps/{prd,tech-plan,tasks,decisions}.md` (aprovan repo)
 - `packages/registry-server/src/config/platform-oauth.ts` — startup wiring
-  (registry.json → env secrets → rate-limit pools)
+  (shipped metadata → env secrets → rate-limit pools)
 - `packages/registry-server/src/config/env.ts` — `REGISTRY_PLATFORM_*` overrides
 - `packages/registry-server/src/credentials/platform-secrets.ts` — env + store
 - `packages/registry-server/src/credentials/oauth.ts` — resolution + redaction

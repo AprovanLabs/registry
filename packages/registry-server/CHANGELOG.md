@@ -1,5 +1,36 @@
 # @aprovan/registry-server
 
+## 0.7.0
+
+- Added the `fields` credential: named secrets injected as headers, query
+  parameters, or basic auth as the provider's auth description declares.
+- Every credential payload accepts `hostParams`, and profiles accept
+  `options.hostParams`. Both fill placeholders in the provider's base URL.
+- An `api_key` without `headerName` uses the provider's single declared auth
+  field. One with `headerName` is injected as before.
+- A credentialed call to a provider that requires a tenant host parameter
+  fails with `invalid_argument` when none is supplied.
+- Provider default headers, such as `Notion-Version`, are sent on every call.
+- Platform-OAuth and API-version metadata ship inside the package. The server
+  no longer reads `data/registry.json` or `REGISTRY_JSON_PATH`.
+
+### Migrating an embedded host
+
+1. Accept `{ type: "fields", fields: Record<string, string> }` and optional
+   `hostParams` in credential request schemas (`server/workspace/src/routes/credentials.ts`)
+   and one-off credential bodies (`routes/tools.ts`, `routes/llm.ts`, `contract.ts`,
+   `packages/registry-main`). A schema that drops unknown keys discards `hostParams`.
+2. Allow `fields` for `workspace-token` in `server/workspace/src/credentials.ts`.
+3. Forward `fields` credentials in `server/workspace/src/isolate.ts`, and pass
+   `hostParams` through that adapter and `registry-embed.ts`.
+4. Add `fields` to `CredentialType` label maps and credential forms in
+   `packages/registry-ui`. Read field names, `hostParams`, and
+   `requiredHostParams` from the provider manifest's `auth`.
+5. Stored `bearer_token`, `api_key`, and OAuth credentials need no migration.
+   Existing `jira`, `zendesk`, and `salesforce` credentials need a host
+   parameter on the credential or profile before their next call.
+6. Remove any deployment setting for `REGISTRY_JSON_PATH`.
+
 ## 0.6.0
 
 - Every HTTP failure uses `ToolErrorResponse`: `{ error: { code, message,

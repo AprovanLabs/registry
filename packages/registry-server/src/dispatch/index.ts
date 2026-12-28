@@ -309,6 +309,7 @@ export class Dispatcher {
         operation,
         args: callArgs,
         ...(credentials ? { credentials } : {}),
+        ...(resolved.hostParams ? { hostParams: resolved.hostParams } : {}),
         ...(resolved.baseUrl ? { baseUrl: resolved.baseUrl } : {}),
         timeout,
         ...(opts.signal ? { signal: opts.signal } : {}),

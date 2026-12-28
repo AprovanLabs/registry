@@ -45,10 +45,24 @@ export function mergeCallOptions(
 /** Call-site options merged over profile options. */
 export type CallOptions = Record<string, unknown>;
 
+/** Values for a provider's `auth.hostParams`, keyed by parameter name. */
+export type HostParams = Record<string, string>;
+
 /** A one-off provider credential used for a single call and never stored. */
-export type CallCredential =
+export type CallCredential = { hostParams?: HostParams } & (
   | { type: "bearer_token"; token: string }
-  | { type: "api_key"; value: string; /** Header name; defaults to `X-Api-Key`. */ name?: string };
+  | {
+      type: "api_key";
+      value: string;
+      /** Header name. Omitted, the provider's declared auth field is used. */
+      name?: string;
+    }
+  | {
+      type: "fields";
+      /** Values keyed by the provider's `AuthField.id`s. */
+      fields: Record<string, string>;
+    }
+);
 
 /** Body of `POST /tools/{namespace}/{operation}`. */
 export interface ToolCallRequest {
@@ -106,12 +120,36 @@ export function parseToolCallRequest(value: unknown): ToolCallRequest {
   return request;
 }
 
+/**
+ * Validates a map of named, non-empty strings such as credential fields or
+ * host parameters. Returns a copy.
+ */
+export function parseStringMap(value: unknown, field: string): Record<string, string> {
+  if (!isRecord(value)) fail(field, "must be an object");
+  const entries = Object.entries(value);
+  for (const [key, item] of entries) {
+    if (key === "") fail(field, "names must be non-empty");
+    if (typeof item !== "string" || item === "")
+      fail(`${field}.${key}`, "must be a non-empty string");
+  }
+  return Object.fromEntries(entries) as Record<string, string>;
+}
+
 function parseCallCredential(value: unknown): CallCredential {
   if (!isRecord(value)) fail("credential", "must be an object");
+  const host =
+    value.hostParams !== undefined
+      ? { hostParams: parseStringMap(value.hostParams, "credential.hostParams") }
+      : {};
   if (value.type === "bearer_token") {
     if (typeof value.token !== "string" || value.token === "")
       fail("credential.token", "must be a non-empty string");
-    return { type: "bearer_token", token: value.token };
+    return { type: "bearer_token", token: value.token, ...host };
+  }
+  if (value.type === "fields") {
+    const fields = parseStringMap(value.fields, "credential.fields");
+    if (Object.keys(fields).length === 0) fail("credential.fields", "must name at least one field");
+    return { type: "fields", fields, ...host };
   }
   if (value.type === "api_key") {
     if (typeof value.value !== "string" || value.value === "")
@@ -122,9 +160,10 @@ function parseCallCredential(value: unknown): CallCredential {
       type: "api_key",
       value: value.value,
       ...(value.name !== undefined ? { name: value.name as string } : {}),
+      ...host,
     };
   }
-  return fail("credential.type", 'must be "bearer_token" or "api_key"');
+  return fail("credential.type", 'must be "bearer_token", "api_key", or "fields"');
 }
 
 export function toolResult<T>(data: T, meta: ToolResultMeta): ToolResult<T> {

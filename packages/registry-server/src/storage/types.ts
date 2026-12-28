@@ -66,7 +66,7 @@ export interface ProfileRow {
    * error (resolve.ts `resolveProviderVersion`).
    */
   version?: string;
-  /** JSON: model, database, baseUrl, … */
+  /** JSON: model, database, baseUrl, hostParams, … */
   options: Record<string, unknown>;
   /** JSON: { rps, burst, budget? } server-enforced. */
   limits?: ProfileLimits;

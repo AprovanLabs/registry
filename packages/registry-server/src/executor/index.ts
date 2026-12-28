@@ -20,9 +20,13 @@ import {
   ToolCallError,
   toolError,
   upstreamToolError,
+  type HostParams,
+  type ProviderAuth,
+  type ProviderDefinition,
   type ResponsePagination,
   type ToolError,
 } from "@utdk/protocol";
+import { placeCredential } from "../credentials/inject.js";
 import type { InjectableCredential } from "../credentials/types.js";
 
 // ---------------------------------------------------------------------------
@@ -37,8 +41,10 @@ export interface ExecuteOptions {
   /** Dot path. */
   operation: string;
   args: Record<string, unknown>;
-  /** bearer_token | api_key ONLY (OAuth pre-resolved). */
+  /** bearer_token | api_key | fields ONLY (OAuth pre-resolved). */
   credentials?: InjectableCredential;
+  /** Host parameters from the profile. The credential's own take precedence. */
+  hostParams?: HostParams;
   baseUrl?: string;
   /** default 30_000 */
   timeout?: number;
@@ -125,17 +131,20 @@ function assertCatalogueProvider(provider: string): void {
 }
 
 // ---------------------------------------------------------------------------
-// Helpers (ported verbatim)
+// Helpers
 // ---------------------------------------------------------------------------
 
-function buildAuthHeaders(payload: InjectableCredential | undefined): Record<string, string> {
-  if (!payload) return {};
-  switch (payload.type) {
-    case "bearer_token":
-      return { Authorization: `Bearer ${payload.token}` };
-    case "api_key":
-      return { [payload.headerName ?? "X-Api-Key"]: payload.value };
+const manifestAuth = new WeakMap<ProviderDefinition, Promise<ProviderAuth | undefined>>();
+
+function authOf(definition: ProviderDefinition): Promise<ProviderAuth | undefined> {
+  if (Object.hasOwn(definition, "auth")) return Promise.resolve(definition.auth);
+  let pending = manifestAuth.get(definition);
+  if (!pending) {
+    pending = definition.manifest().then((manifest) => manifest.auth);
+    manifestAuth.set(definition, pending);
+    pending.catch(() => manifestAuth.delete(definition));
   }
+  return pending;
 }
 
 /** "google/books" → "createGoogleBooksClient" (split on -, _, /, .). */
@@ -229,14 +238,18 @@ export class ProviderExecutor {
       controller.signal.throwIfAborted();
 
       // The client is per-call, never cached, so credentials stay isolated.
-      const clientOptions = {
-        headers: buildAuthHeaders(options.credentials),
+      const transport = {
+        ...(options.hostParams ? { profileHostParams: options.hostParams } : {}),
         ...(options.baseUrl ? { baseUrl: options.baseUrl } : {}),
       };
+      const base = options.baseUrl ? { baseUrl: options.baseUrl } : {};
 
       const definition = mod["default"];
       if (isProviderDefinition(definition)) {
-        const client = await definition.createClient(clientOptions);
+        const auth =
+          options.credentials || options.hostParams ? await authOf(definition) : undefined;
+        const placement = placeCredential(options.provider, auth, options.credentials, transport);
+        const client = await definition.createClient({ ...placement, ...base });
         controller.signal.throwIfAborted();
         return client.call(options.operation, options.args, {
           signal: controller.signal,
@@ -255,7 +268,11 @@ export class ProviderExecutor {
         throw refusal("unavailable", `Provider "${options.provider}" does not export "${factoryName}"`);
       }
 
-      const client = (await factory({ ...clientOptions, signal: controller.signal })) as Record<string, unknown>;
+      const placement = placeCredential(options.provider, undefined, options.credentials, {
+        ...transport,
+        adapter: true,
+      });
+      const client = (await factory({ ...placement, ...base, signal: controller.signal })) as Record<string, unknown>;
 
       const clientKeys = Object.keys(client);
       const parts = options.operation.split(".");

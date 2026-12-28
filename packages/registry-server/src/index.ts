@@ -161,6 +161,7 @@ export type {
   InjectableCredential,
   BearerTokenPayload,
   ApiKeyPayload,
+  FieldsPayload,
   OAuth2ClientPayload,
   OAuth2AuthCodePayload,
   OAuthClientOrigin,

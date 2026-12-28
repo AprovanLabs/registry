@@ -560,7 +560,11 @@ function buildUrl(
   for (const [key, value] of Object.entries(queryParams)) {
     appendField(fields, key, value, metadata.encodings?.[`query:${key}`], "form");
   }
-  for (const [key, value] of [...fields, ...extraQuery]) url.searchParams.append(key, value);
+  const credentialKeys = new Set(extraQuery.map(([key]) => key));
+  for (const [key, value] of fields) {
+    if (!credentialKeys.has(key)) url.searchParams.append(key, value);
+  }
+  for (const [key, value] of extraQuery) url.searchParams.append(key, value);
   return url.toString();
 }
 
@@ -665,7 +669,8 @@ function upstreamBody(text: string): unknown {
 export function linkPagination(
   header: string | null,
   url: string,
-  metadata: ToolRuntimeMetadata
+  metadata: ToolRuntimeMetadata,
+  secretKeys: ReadonlySet<string> = new Set()
 ): ResponsePagination | undefined {
   if (!header) return undefined;
   for (const link of header.split(/,(?=\s*<)/u)) {
@@ -679,6 +684,7 @@ export function linkPagination(
     }
     const next: Record<string, string> = {};
     for (const key of metadata.queryParameterKeys) {
+      if (secretKeys.has(key)) continue;
       const value = target.searchParams.get(key);
       if (value !== null) next[metadata.argumentNames?.[`query:${key}`] ?? key] = value;
     }
@@ -756,6 +762,12 @@ function hasHeader(headers: Record<string, string>, key: string): boolean {
   return Object.keys(headers).some((existing) => existing.toLowerCase() === lower);
 }
 
+function basicCredentials(value: string): string {
+  let binary = "";
+  for (const byte of new TextEncoder().encode(value)) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
 function applyCredentials(
   auth: ProviderAuth | undefined,
   credentials: Record<string, string> | undefined,
@@ -766,7 +778,7 @@ function applyCredentials(
   if (auth.kind === "basic") {
     const [user, pass] = auth.fields.map((field) => credentials[field.id]);
     if (user !== undefined)
-      setHeader(headers, "Authorization", `Basic ${btoa(`${user}:${pass ?? ""}`)}`);
+      setHeader(headers, "Authorization", `Basic ${basicCredentials(`${user}:${pass ?? ""}`)}`);
     return;
   }
   for (const field of auth.fields) {
@@ -776,6 +788,22 @@ function applyCredentials(
     if (field.in === "query") query.push([field.name, rendered]);
     else setHeader(headers, field.name, rendered);
   }
+}
+
+/** The request URL without the credential values it carries in the query or path. */
+function redactUrl(url: string, resolved: ResolvedClientOptions, hasCredentialQuery: boolean): string {
+  let safe = hasCredentialQuery ? url.split("?")[0]! : url;
+  const { transport } = resolved.options;
+  const auth = transport?.auth;
+  if (!auth || !transport?.baseUrl) return safe;
+  // A placeholder in the path segment of the base URL is where path-borne secrets live.
+  const basePath = transport.baseUrl.replace(/^[a-z]+:\/\/[^/]*/iu, "");
+  for (const param of auth.hostParams ?? []) {
+    const value = resolved.hostValues[param];
+    if (!value || !basePath.includes(`{${param}}`)) continue;
+    safe = safe.split(encodeHostParam(value)).join("REDACTED");
+  }
+  return safe;
 }
 
 async function executeRequest(
@@ -868,7 +896,7 @@ async function executeRequest(
     span.setAttribute("utdk.provider", provider);
     span.setAttribute("utdk.operation", operation);
     span.setAttribute("http.method", metadata.method);
-    span.setAttribute("http.url", credentialQuery.length > 0 ? url.split("?")[0]! : url);
+    span.setAttribute("http.url", redactUrl(url, resolved, credentialQuery.length > 0));
 
     // Propagate W3C trace context (traceparent / tracestate) into outgoing headers
     injectTraceContext(requestHeaders);
@@ -893,7 +921,9 @@ async function executeRequest(
     }
 
     if (context?.onPagination) {
-      const pagination = linkPagination(response.headers.get("link"), url, metadata);
+      const secretKeys = new Set(credentialQuery.map(([key]) => key));
+      for (const field of auth?.fields ?? []) if (field.in === "query") secretKeys.add(field.name);
+      const pagination = linkPagination(response.headers.get("link"), url, metadata, secretKeys);
       if (pagination) context.onPagination(pagination);
     }
 
@@ -966,7 +996,9 @@ async function resolveClientOptions(
       methods,
       resolved: {
         options,
-        baseUrl: options.baseUrl ?? specBaseUrl,
+        baseUrl: options.baseUrl
+          ? fillPlaceholders(options.baseUrl, hostValues, encodeHostParam)
+          : specBaseUrl,
         specBaseUrl,
         hostValues,
         baseUrlOverridden: Boolean(options.baseUrl),
@@ -1021,8 +1053,11 @@ export function createProviderModule<TClient extends object>(config: {
   legacyClient: TClient;
   loadManifest: () => Promise<ProviderManifest>;
 }): TClient & ProviderDefinition {
+  // A root operation named `auth` keeps the name on the legacy client.
+  const authIsOperation = Object.values(config.toolMetadata).some((m) => m.accessPath[0] === "auth");
   const definition = defineProvider({
     namespace: config.name,
+    ...(authIsOperation ? {} : { auth: config.transport.auth ?? { kind: "none", fields: [] } }),
     manifest: () => config.loadManifest(),
     createClient: async (clientOptions: ProviderClientOptions = {}) => {
       const { resolved } = await resolveClientOptions({

@@ -33,7 +33,8 @@ const transport: runtime.ProviderTransport = {
         "label": "Authorization",
         "in": "header",
         "name": "Authorization",
-        "prefix": "Bearer "
+        "prefix": "Bearer ",
+        "optional": true
       }
     ],
     "hostParams": [

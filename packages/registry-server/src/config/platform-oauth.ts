@@ -12,16 +12,18 @@ import {
   wirePlatformOAuthSecrets,
   type PlatformSecretAccessAudit,
 } from "../credentials/platform-secrets.js";
-import { loadRegistryManifest } from "./registry-manifest.js";
+import { PROVIDER_METADATA, type ProviderMetadata } from "./provider-metadata.js";
 
 export interface WirePlatformOAuthAtStartupOptions {
   env?: NodeJS.ProcessEnv;
+  /** Defaults to the metadata shipped with this package. */
+  providers?: readonly ProviderMetadata[];
   log?: (line: string) => void;
   accessAudit?: PlatformSecretAccessAudit;
 }
 
 /**
- * Load registry flags + env secrets and wire `setPlatformOAuthLookup`.
+ * Load env secrets for the shipped platform flags and wire `setPlatformOAuthLookup`.
  * Returns the subset of `platformApp`-flagged providers that actually got a
  * secret loaded — the providers that will really see `origin: "platform"`
  * calls, and therefore need a rate-limit pool (§4, `server.ts`).
@@ -29,7 +31,7 @@ export interface WirePlatformOAuthAtStartupOptions {
 export async function wirePlatformOAuthAtStartup(
   options: WirePlatformOAuthAtStartupOptions = {},
 ): Promise<string[]> {
-  const providers = await loadRegistryManifest(options.env);
+  const providers = options.providers ?? PROVIDER_METADATA;
   const platformProviders = providers
     .filter((entry) => entry.platformApp === true)
     .map((entry) => entry.name);

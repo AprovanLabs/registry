@@ -91,7 +91,7 @@ const AUTH_INTEL_SCHEMA = {
     methods: {
       type: "array",
       description:
-        "Gateway credential types the provider supports. bearer_token = paste a token sent as Authorization: Bearer; api_key = static key sent in a header/query; oauth2_client = OAuth2 client-credentials flow; oauth2_authcode = OAuth2 authorization-code (user consent) flow.",
+        "Gateway credential types the provider supports. bearer_token = paste a token sent as Authorization: Bearer; api_key = static key sent in a header/query; fields = several named secrets or basic auth; oauth2_client = OAuth2 client-credentials flow; oauth2_authcode = OAuth2 authorization-code (user consent) flow.",
       items: {
         type: "string",
         // Derived from the shared runtime tuple: adding a credential type to
