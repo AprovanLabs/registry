@@ -4,12 +4,11 @@
 
 import {
   keyvalueToolEntries,
-  parseAwsCredentialSecret,
   secretFromHeaders,
   type KeyValueClient,
   type KeyValueClientOptions,
 } from "@utdk/keyvalue";
-import { dynamodbKeyValue } from "@utdk/keyvalue/dynamodb";
+import { dynamodbKeyValue, parseAwsCredentialSecret } from "@utdk/keyvalue/dynamodb";
 import { createLazyClient } from "../client.js";
 
 export type {
@@ -30,7 +29,7 @@ export interface DynamoKeyValueClientOptions extends KeyValueClientOptions {
   prefix?: string;
 }
 
-export async function createDynamodbKeyValueClient(
+export async function createDynamodbKvClient(
   options: DynamoKeyValueClientOptions = {},
 ): Promise<KeyValueClient> {
   const secret = secretFromHeaders(
@@ -51,7 +50,7 @@ export async function createDynamodbKeyValueClient(
   });
 }
 
-const defaultClient = createLazyClient(() => createDynamodbKeyValueClient());
+const defaultClient = createLazyClient(() => createDynamodbKvClient());
 
 export default defaultClient;
 

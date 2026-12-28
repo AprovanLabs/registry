@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { WebhookIntelResult } from "@utdk/common/webhooks";
 import { marked } from "marked";
+import type { CatalogOperationOutput, CatalogSchemaType } from "@/lib/catalog";
 
 type OpenApiDocument = {
   info?: {
@@ -62,7 +63,7 @@ export type RegistryOperation = {
   description: string | null;
   parameters: RegistryParameter[];
   input: RegistryRequestBody | null;
-  outputs: Record<string, RegistryResponse>;
+  outputs: Record<string, CatalogOperationOutput>;
   /** True when the upstream OpenAPI operation omits a `responses` object. */
   responseUnknown: boolean;
   tags: string[];
@@ -79,11 +80,6 @@ export type RegistryParameter = {
 export type RegistryRequestBody = {
   description: string | null;
   required: boolean;
-  schema: unknown;
-};
-
-export type RegistryResponse = {
-  description: string | null;
   schema: unknown;
 };
 
@@ -153,7 +149,7 @@ export type RegistryDocPage = {
   html: string;
 };
 
-/** Credential types the gateway can store (mirrors apps/workspace credentials). */
+/** Credential types the gateway can store (mirrors registry-server credentials). */
 export type ProviderAuthMethod =
   | "bearer_token"
   | "api_key"
@@ -695,7 +691,7 @@ function extractOperations(openApiDocument: OpenApiDocument | null): RegistryOpe
 
       const responseUnknown =
         !raw.responses || Object.keys(raw.responses).length === 0;
-      const outputs: Record<string, RegistryResponse> = {};
+      const outputs: Record<string, CatalogOperationOutput> = {};
 
       for (const [statusCode, responseObj] of Object.entries(raw.responses ?? {})) {
         if (!responseObj || typeof responseObj !== "object") {
@@ -706,9 +702,10 @@ function extractOperations(openApiDocument: OpenApiDocument | null): RegistryOpe
           ? Object.values(responseObj.content)[0]
           : undefined;
 
+        const schema = contentEntry?.schema;
         outputs[statusCode] = {
           description: collapseWhitespace((responseObj as { description?: string }).description ?? null),
-          schema: (contentEntry as { schema?: unknown } | undefined)?.schema ?? null,
+          schema: schema && typeof schema === "object" ? (schema as CatalogSchemaType) : null,
         };
       }
 

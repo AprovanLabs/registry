@@ -1,8 +1,7 @@
 # Telemetry & agent configuration
 
 Why widgets and workflows are debuggable, how agents see failures, and how
-agents are granted capabilities. Companion to `apps-and-workflows.md` and
-`vcs-and-sessions.md`.
+agents are granted capabilities. Companion to `vcs-and-sessions.md`.
 
 ## The problem
 

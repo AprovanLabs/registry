@@ -1,15 +1,9 @@
 /**
- * Declarations for the generic client only.
+ * Declarations for the client catalogue.
  *
- * The transpile-only build (build.mjs) emits no types, but `@utdk/cli` imports
- * `ToolRuntimeMetadata`, `ToolRuntimeMetadataMap` and `createClient` from
- * `@utdk/clients/client` — a single 20KB file with no `openapi.json` import, so
- * declaring it costs well under a second rather than the 17.9s / 3.66GB the
- * full catalogue costs.
- *
- * Per-provider `.d.ts` files come from `pnpm build:types`, which the publish
- * workflow runs so the published package still gives external consumers types
- * for `import github from "@utdk/clients/github"`.
+ * The transpile-only build (build.mjs) emits no types. This runs tsc over the
+ * whole catalogue and emits every provider's `.d.ts` on top of the transpiled
+ * output.
  */
 
 import { spawnSync } from "node:child_process";
@@ -19,25 +13,11 @@ import { fileURLToPath } from "node:url";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
-const result = spawnSync(
-  "tsc",
-  [
-    "client.ts",
-    "--declaration",
-    "--emitDeclarationOnly",
-    "--outDir",
-    "dist",
-    "--module",
-    "esnext",
-    "--moduleResolution",
-    "bundler",
-    "--target",
-    "es2022",
-    "--skipLibCheck",
-    "--strict",
-  ],
-  { cwd: rootDir, stdio: "inherit", shell: true },
-);
+const result = spawnSync("tsc", ["-p", "tsconfig.json", "--declaration", "--emitDeclarationOnly"], {
+  cwd: rootDir,
+  stdio: "inherit",
+  shell: true,
+});
 
 if (result.status !== 0) {
   process.stderr.write("[utdk] failed to emit client declarations\n");

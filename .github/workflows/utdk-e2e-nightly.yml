@@ -6,8 +6,8 @@ name: UTDK E2E Nightly
 # updates a tracking issue instead of failing a PR.
 #
 # Required repository configuration:
-#   vars.AWS_DEPLOY_ROLE_ARN — the same OIDC role registry-deploy.yml and
-#     workspace-image.yml assume (CiStack's RegistryDeployRole). Its existing
+#   vars.AWS_DEPLOY_ROLE_ARN — the same OIDC role registry-deploy.yml
+#     assumes (CiStack's RegistryDeployRole). Its existing
 #     `ssm:GetParameter`/`ssm:GetParameters` grant on
 #     arn:aws:ssm:*:<account>:parameter/aprovan/* already covers this
 #     workflow's reads — no CDK/IAM change needed.

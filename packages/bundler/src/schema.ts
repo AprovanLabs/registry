@@ -119,13 +119,19 @@ export function schemaToTypeScriptType(
     case "object": {
       const properties = schema.properties ?? {};
       const required = new Set(schema.required ?? []);
+      const propertyTypes: string[] = [];
       const propertyEntries = Object.entries(properties).map(([key, value]) => {
         const optionalMarker = required.has(key) ? "" : "?";
-        return `${quotePropertyName(key)}${optionalMarker}: ${schemaToTypeScriptType(value, context, seenRefs)}`;
+        const propertyType = schemaToTypeScriptType(value, context, seenRefs);
+        propertyTypes.push(propertyType);
+        return `${quotePropertyName(key)}${optionalMarker}: ${propertyType}`;
       });
       const additionalProperties =
         schema.additionalProperties && typeof schema.additionalProperties === "object"
-          ? `[key: string]: ${schemaToTypeScriptType(schema.additionalProperties, context, seenRefs)} | undefined`
+          ? `[key: string]: ${indexSignatureType(
+              schemaToTypeScriptType(schema.additionalProperties, context, seenRefs),
+              propertyTypes,
+            )}`
           : schema.additionalProperties === true
             ? "[key: string]: unknown"
             : undefined;
@@ -157,6 +163,18 @@ export function schemaToTypeScriptType(
   }
 }
 
+/**
+ * TypeScript requires every declared property to be assignable to the index
+ * signature, so the signature is the union of the additional and declared types.
+ */
+function indexSignatureType(additionalType: string, propertyTypes: string[]): string {
+  const members = [...new Set([additionalType, ...propertyTypes])];
+  if (members.some((member) => member === "unknown" || member === "any")) {
+    return "unknown";
+  }
+  return [...members, "undefined"].join(" | ");
+}
+
 export function escapeComment(text: string): string {
   return text.replace(/\*\//g, "*\\/").replace(/\n/g, " ");
 }
@@ -175,6 +193,7 @@ export function schemaToObjectContent(
   const properties = schema.properties ?? {};
   const required = new Set(schema.required ?? []);
   const lines: string[] = [];
+  const propertyTypes: string[] = [];
 
   for (const [propName, propSchema] of Object.entries(properties)) {
     const optionalMarker = required.has(propName) ? "" : "?";
@@ -184,11 +203,17 @@ export function schemaToObjectContent(
       lines.push(`${indent}/** ${escapeComment(description)} */`);
     }
 
-    lines.push(`${indent}${quotePropertyName(propName)}${optionalMarker}: ${schemaToTypeScriptType(propSchema, context)};`);
+    const propertyType = schemaToTypeScriptType(propSchema, context);
+    propertyTypes.push(propertyType);
+    lines.push(`${indent}${quotePropertyName(propName)}${optionalMarker}: ${propertyType};`);
   }
 
   if (schema.additionalProperties && typeof schema.additionalProperties === "object") {
-    lines.push(`${indent}[key: string]: ${schemaToTypeScriptType(schema.additionalProperties, context)} | undefined;`);
+    const indexType = indexSignatureType(
+      schemaToTypeScriptType(schema.additionalProperties, context),
+      propertyTypes,
+    );
+    lines.push(`${indent}[key: string]: ${indexType};`);
   } else if (schema.additionalProperties === true || lines.length === 0) {
     lines.push(`${indent}[key: string]: unknown;`);
   }

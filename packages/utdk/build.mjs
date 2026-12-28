@@ -9,20 +9,11 @@
  *   tsc     17.9s   3.66 GB peak    (JSON imports alone ≈ 2.1 GB of that)
  *   esbuild  0.4s   0.17 GB peak
  *
- * That 3.66 GB is why the Docker build had to pin
- * `--max-old-space-size=4096`, and why an emulated cross-build ran out of
- * memory. It bought nothing: `apps/workspace` reaches this package through two
- * template-literal dynamic imports (`import(\`utdk/${provider}\`)`) and one
- * `registry.json` read, so *zero* provider files enter its type graph —
- * verified with `tsc --listFiles`.
- *
- * So the default build transpiles and does not type-check. The types still get
- * built, by `pnpm build:types`, which the publish workflow runs — type-checking
- * generated code is a publishing concern, not something every consumer's build
- * and every container image should pay for.
- *
- * Declarations for `client.ts` are emitted separately (see package.json), since
- * `@utdk/cli` imports types from `utdk/client`.
+ * So the default build transpiles and does not type-check. Workspace consumers
+ * reach this package through dynamic imports and the `registry.json` catalog,
+ * so provider types never enter their type graph. The types still get built by
+ * `pnpm build:types`, which the publish and CI workflows run. Declarations are
+ * emitted into the same transpiled tree.
  */
 
 import { readdir, rm } from "node:fs/promises";
@@ -36,9 +27,8 @@ const distDir = path.join(rootDir, "dist");
 
 // Start clean. Otherwise a previous `build:types` leaves 223 `.d.ts` files
 // behind and this "lean" build silently produces the fat tree, and a provider
-// removed from the catalogue keeps shipping. The three build steps
-// (transpile → client declarations → copy JSON assets) together regenerate
-// everything dist should contain.
+// removed from the catalogue keeps shipping. Transpiling and copying JSON
+// assets together regenerate everything dist should contain.
 await rm(distDir, { recursive: true, force: true });
 
 // The contract packages (`@utdk/sql`, `@utdk/llm`, `@utdk/sandbox`,
@@ -57,7 +47,12 @@ async function collectSources(dir, acc = []) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       await collectSources(full, acc);
-    } else if (entry.name.endsWith(".ts") && !entry.name.endsWith(".d.ts")) {
+    } else if (
+      entry.name.endsWith(".ts") &&
+      !entry.name.endsWith(".d.ts") &&
+      !entry.name.endsWith(".test.ts") &&
+      entry.name !== "vitest.config.ts"
+    ) {
       acc.push(full);
     }
   }

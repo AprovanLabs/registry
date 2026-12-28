@@ -49,6 +49,9 @@
     "deepgram": {
       "packageName": "@utdk/clients/deepgram"
     },
+    "dynamodb-kv": {
+      "packageName": "@utdk/clients/dynamodb-kv"
+    },
     "elevenlabs": {
       "packageName": "@utdk/elevenlabs",
       "provenancePath": "./elevenlabs/provenance.json",
@@ -282,6 +285,9 @@
     },
     "spotify": {
       "packageName": "@utdk/spotify"
+    },
+    "sqs": {
+      "packageName": "@utdk/clients/sqs"
     },
     "stripe": {
       "packageName": "@utdk/stripe",

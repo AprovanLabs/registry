@@ -219,7 +219,7 @@ describe("uniform limits across surfaces", () => {
     const result = await server.runScript(ctx, {
       source: `
         try {
-          const db = await sql.client("docs");
+          const db = tools.sql.client("docs");
           await db.query({ sql: "select 1" });
           return "ran";
         } catch (err) {
@@ -238,7 +238,7 @@ describe("uniform limits across surfaces", () => {
     const result = await server.runScript(ctx, {
       source: `
         try {
-          await __not_granted.something({});
+          await tools.__not_granted.something({});
           return "ran";
         } catch (err) {
           return "refused: " + err.message;

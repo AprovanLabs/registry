@@ -11,10 +11,8 @@
     "lint:fix": "eslint --fix \"**/*.ts?(x)\"",
     "format": "prettier --write .",
     "typecheck": "turbo run typecheck",
-    "deploy": "pnpm run deploy:lib && pnpm run deploy:web",
+    "test": "turbo run test",
     "deploy:web": "./scripts/deploy-web.sh",
-    "deploy:lib": "./scripts/deploy-lib.sh",
-    "update:registry": "./scripts/update-registry.sh",
     "clean": "turbo run clean && rm -rf node_modules packages/*/node_modules packages/*/dist"
   },
   "devDependencies": {

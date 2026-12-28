@@ -4,18 +4,16 @@
     "moduleResolution": "Bundler",
     "outDir": "dist",
     "rootDir": ".",
-    "declaration": true,
-    "sourceMap": true
+    "declaration": true
   },
   "include": [
     "./**/*.ts"
   ],
   "exclude": [
-    "dist",
-    "node_modules",
-    "llm",
-    "sql",
+    "**/dist",
+    "**/node_modules",
     "**/__tests__/**",
-    "**/*.test.ts"
+    "**/*.test.ts",
+    "vitest.config.ts"
   ]
 }

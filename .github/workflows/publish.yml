@@ -46,6 +46,16 @@ jobs:
             --filter @utdk/remote \
             build
 
+      # The default @utdk/clients build emits no declarations.
+      - name: Build @utdk/clients declarations (when new)
+        run: |
+          version=$(node -p "require('./packages/utdk/package.json').version")
+          if npm view "@utdk/clients@$version" version >/dev/null 2>&1; then
+            echo "@utdk/clients@$version already published — skipping declarations"
+          else
+            pnpm --filter @utdk/clients build:types
+          fi
+
       - name: Publish stable versions (when new)
         run: |
           failed=""
@@ -54,14 +64,15 @@ jobs:
             @utdk/keyvalue @utdk/events @utdk/vfs @utdk/stt @utdk/telemetry @utdk/mcp-core @utdk/clients \
             @utdk/remote \
             @aprovan/registry-server; do
-            dir=$(pnpm --filter "$pkg" exec pwd 2>/dev/null | tail -1) || continue
-            [ -n "$dir" ] || continue
+            dir=$(pnpm --filter "$pkg" exec pwd | tail -1)
             version=$(node -p "require('$dir/package.json').version")
             if npm view "$pkg@$version" version >/dev/null 2>&1; then
               echo "$pkg@$version already published — skipping"
-            else
+            elif node scripts/check-package.mjs "$dir"; then
               echo "Publishing $pkg@$version"
               pnpm --filter "$pkg" publish --no-git-checks --access public --ignore-scripts || failed="$failed $pkg"
+            else
+              failed="$failed $pkg"
             fi
           done
           if [ -n "$failed" ]; then
