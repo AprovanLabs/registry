@@ -144,5 +144,6 @@ tmp/
 temp/
 
 .registry/
+.docs-work/
 
 .DS_Store

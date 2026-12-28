@@ -34,7 +34,7 @@ export type DomainScoreResult = {
   authConfigPoints: number;           // +20
   nonTrivialTypesPoints: number;      // +20
   paginationHintPoints: number;       // +15
-  readmePoints: number;               // +15
+  docsPoints: number;               // +15
   operationsCountPoints: number;      // +15
   operationsDescribedPoints: number;  // +15
   total: number;
@@ -89,6 +89,18 @@ async function readFileSafe(filePath: string): Promise<string | undefined> {
   } catch {
     return undefined;
   }
+}
+
+async function readOverview(providerDir: string): Promise<string | undefined> {
+  const parse = async (file: string): Promise<any> => {
+    try {
+      return JSON.parse((await readFileSafe(path.join(providerDir, file))) ?? "null");
+    } catch {
+      return null;
+    }
+  };
+  const generated = (await parse("docs/content.json"))?.units?.overview?.content?.summary;
+  return typeof generated === "string" ? generated : (await parse("manifest.json"))?.description;
 }
 
 async function resolveNodeBin(name: string): Promise<string | undefined> {
@@ -441,12 +453,12 @@ function scoreDomain(
   packageJson: string | undefined,
   typesTs: string | undefined,
   openApiJson: string | undefined,
-  readme: string | undefined,
+  overview: string | undefined,
 ): DomainScoreResult {
   let authConfigPoints = 0;
   let nonTrivialTypesPoints = 0;
   let paginationHintPoints = 0;
-  let readmePoints = 0;
+  let docsPoints = 0;
   let operationsCountPoints = 0;
   let operationsDescribedPoints = 0;
 
@@ -491,16 +503,16 @@ function scoreDomain(
     }
   }
 
-  // README > 100 chars: +15
-  if (readme && readme.trim().length > 100) {
-    readmePoints = 15;
+  // Provider description or docs overview > 100 chars: +15
+  if (overview && overview.trim().length > 100) {
+    docsPoints = 15;
   }
 
   const total =
     authConfigPoints +
     nonTrivialTypesPoints +
     paginationHintPoints +
-    readmePoints +
+    docsPoints +
     operationsCountPoints +
     operationsDescribedPoints;
 
@@ -508,7 +520,7 @@ function scoreDomain(
     authConfigPoints,
     nonTrivialTypesPoints,
     paginationHintPoints,
-    readmePoints,
+    docsPoints,
     operationsCountPoints,
     operationsDescribedPoints,
     total,
@@ -555,8 +567,8 @@ function buildReport(infra: InfrastructureCheckResult, domain: DomainScoreResult
     if (!domain.paginationHintPoints) {
       lines.push("  [ ] Pagination hint in openapi.json (+15)");
     }
-    if (!domain.readmePoints) {
-      lines.push("  [ ] README > 100 chars (+15)");
+    if (!domain.docsPoints) {
+      lines.push("  [ ] Provider description or docs overview > 100 chars (+15)");
     }
     if (!domain.operationsCountPoints) {
       lines.push("  [ ] Operations count > 5 (+15)");
@@ -579,19 +591,19 @@ export async function runScorecard(options: RunScorecardOptions): Promise<Scorec
   const providerDir = resolveProviderOutputDir(options.provider, options.outputRoot);
   const runner = options.runner ?? defaultRunner;
 
-  const [indexTs, typesTs, packageJson, openApiJson, readme] = await Promise.all([
+  const [indexTs, typesTs, packageJson, openApiJson, overview] = await Promise.all([
     readFileSafe(path.join(providerDir, "index.ts")),
     readFileSafe(path.join(providerDir, "types.ts")),
     readFileSafe(path.join(providerDir, "package.json")),
     readFileSafe(path.join(providerDir, "openapi.json")),
-    readFileSafe(path.join(providerDir, "README.md")),
+    readOverview(providerDir),
   ]);
 
   // Infrastructure tier
   const infrastructure = await runInfrastructureTier(providerDir, options.outputRoot, runner);
 
   // Domain tier (pure, no subprocesses)
-  const domain = scoreDomain(packageJson, typesTs, openApiJson, readme);
+  const domain = scoreDomain(packageJson, typesTs, openApiJson, overview);
 
   const passed = infrastructure.allPassed && domain.total >= MIN_DOMAIN_SCORE;
   const report = buildReport(infrastructure, domain);

@@ -6,11 +6,7 @@ import {
   getProviderPackageName,
   normalizeProviderName,
   resolveProvider,
-  resolveProviderDocsCacheDir,
-  resolveProviderDocsIndexPath,
-  resolveProviderDocsManifestPath,
   resolveProviderDocsOutputDir,
-  resolveProviderDocsSourcesDir,
   resolveProviderOutputDir,
   splitProviderName,
   stripProviderToolName,
@@ -66,11 +62,7 @@ describe("provider naming helpers", () => {
     expect(getPrimaryProviderAuthOption({ auth: [apiKeyAuth, oauthAuth] })).toEqual(apiKeyAuth);
   });
 
-  it("resolves provider docs cache and output paths", () => {
-    expect(resolveProviderDocsCacheDir("google/books", "/tmp/cache")).toBe("/tmp/cache/google/books");
-    expect(resolveProviderDocsManifestPath("google/books", "/tmp/cache")).toBe("/tmp/cache/google/books/manifest.json");
-    expect(resolveProviderDocsSourcesDir("google/books", "/tmp/cache")).toBe("/tmp/cache/google/books/sources");
-    expect(resolveProviderDocsIndexPath("google/books", "/tmp/cache")).toBe("/tmp/cache/google/books/index.md");
+  it("resolves the provider docs output path", () => {
     expect(resolveProviderDocsOutputDir("google/books", "/tmp/out")).toBe("/tmp/out/google/books/docs");
   });
 

@@ -4,8 +4,7 @@ import path from "node:path";
 import { compileProvider } from "./compile.js";
 import { loadProviderConfig, type ProviderConfig } from "./provider-config.js";
 import { normalizeOpenApiDocument } from "./spec.js";
-import { augmentProviderDocs, type AugmentProviderDocsResult } from "./docs/augment.js";
-import { loadProviderDocs, type LoadProviderDocsOptions, type LoadProviderDocsResult } from "./docs/load.js";
+import { hasGeneratedDocs, updateDocs, type UpdateDocsReport } from "./docs/pipeline.js";
 import { applyProviderOpenApiOptions, buildPublicTypeMap, loadOpenApiDocument } from "./openapi.js";
 import {
   assertSchemaOperationPairing,
@@ -23,13 +22,11 @@ import { runResearchPhase, type RunResearchPhaseOptions, type RunResearchPhaseRe
 import { runReviewPhase, type RunReviewPhaseOptions, type RunReviewPhaseResult } from "./phases/review.js";
 import { runShipPhase, type RunShipPhaseOptions, type RunShipPhaseResult } from "./phases/ship.js";
 import {
-  DEFAULT_DOCS_CACHE_ROOT,
   DEFAULT_OUTPUT_ROOT,
   getProviderClientImportPath,
   getProviderPackageRootName,
   loadRegistryProviders,
   resolveProvider,
-  resolveProviderDocsOutputDir,
   resolveProviderOutputDir,
   resolveProviderPackageRootDir,
   splitProviderName,
@@ -45,7 +42,6 @@ import {
   renderProviderGroupTypes,
   renderProviderMetadata,
   renderProviderPackageJson,
-  renderProviderReadme,
   renderProviderTypesIndex,
   renderRootPackageEntry,
   renderRootPackageJson,
@@ -95,25 +91,7 @@ export type GenerateRegistryTypesResult = {
    * for providers with no `graphqlSchemaUrl`.
    */
   graphqlIndex: { typeCount: number; sizeBytes: number } | null;
-};
-
-export type LoadRegistryProviderDocsOptions = LoadProviderDocsOptions;
-export type LoadRegistryProviderDocsResult = LoadProviderDocsResult;
-
-export type AugmentRegistryProviderDocsOptions = {
-  provider: string;
-  docsCacheRoot?: string;
-  outputRoot?: string;
-  overwriteDocs?: boolean;
-};
-
-export type AugmentRegistryProviderDocsResult = {
-  provider: string;
-  readmePath: string;
-  docsPaths: string[];
-  packageJsonPath: string;
-  staleReason: string;
-  metadata: AugmentProviderDocsResult["metadata"];
+  docs?: UpdateDocsReport;
 };
 
 async function writeTextFile(filePath: string, contents: string): Promise<string> {
@@ -134,78 +112,18 @@ async function readOptionalTextFile(filePath: string): Promise<string | undefine
   }
 }
 
-export async function loadRegistryProviderDocs(
-  options: LoadRegistryProviderDocsOptions,
-): Promise<LoadRegistryProviderDocsResult> {
-  return loadProviderDocs(options);
-}
-
-export async function augmentRegistryProviderDocs(
-  options: AugmentRegistryProviderDocsOptions,
-): Promise<AugmentRegistryProviderDocsResult> {
-  const docsCacheRoot = options.docsCacheRoot ?? DEFAULT_DOCS_CACHE_ROOT;
-  const outputRoot = options.outputRoot ?? DEFAULT_OUTPUT_ROOT;
-  const providers = await loadRegistryProviders();
-  const provider = resolveProvider(providers, options.provider);
-  const rawOpenApiDocument = await loadOpenApiDocument(provider);
-  // Same single-document rule as generateRegistryTypes: docs describe the tools,
-  // so they must be built from the document the tools were converted from.
-  const openApiDocument = normalizeOpenApiDocument(applyProviderOpenApiOptions(rawOpenApiDocument, provider));
-  const { tools, clientToolMap } = compileProvider(openApiDocument, provider, await loadProviderConfig(provider.name), {
-    manifest: false,
-  });
-  const graphqlSchemaSdl = provider.graphqlSchemaUrl
-    ? await readOptionalTextFile(path.join(resolveProviderOutputDir(provider.name, outputRoot), "schema.graphql"))
-    : undefined;
-  const augmented = await augmentProviderDocs({
-    provider: provider.name,
-    providerOptions: provider.options,
-    openApiDocument,
-    graphqlSchemaSdl,
-    tools,
-    clientToolMap,
-    docsCacheRoot,
-    outputRoot,
-    overwriteDocs: options.overwriteDocs,
-  });
-  const providerDir = resolveProviderOutputDir(provider.name, outputRoot);
-  const readmePath = path.join(providerDir, "README.md");
-  const docsDir = resolveProviderDocsOutputDir(provider.name, outputRoot);
-  const packageJsonPath = path.join(providerDir, "package.json");
-  const previousPackageJson = await readOptionalTextFile(packageJsonPath);
-
-  await rm(docsDir, { recursive: true, force: true });
-
-  const docsPaths = await Promise.all(
-    augmented.docs.map((doc) => writeTextFile(path.join(docsDir, doc.relativePath), doc.content)),
-  );
-
-  await Promise.all([
-    writeTextFile(
-      readmePath,
-      renderProviderReadme(provider, {
-        generatedReadme: augmented.readme,
-      }),
-    ),
-    writeTextFile(
-      packageJsonPath,
-      renderProviderPackageJson(provider, openApiDocument, previousPackageJson, undefined, {
-        docsMetadata: augmented.metadata,
-        // Suite leaves are private subpaths of the root "utdk" package —
-        // keep the docs rewrite consistent with the scaffold.
-        includePackageName: splitProviderName(provider.name).length === 1,
-      }),
-    ),
-  ]);
-
-  return {
-    provider: provider.name,
-    readmePath,
-    docsPaths,
-    packageJsonPath,
-    staleReason: augmented.staleReason,
-    metadata: augmented.metadata,
-  };
+/**
+ * Runs the `docs:update` pipeline for a provider whose client was just built.
+ * Providers without generated docs render straight from their manifest, so
+ * they are left alone unless `start` asks for their first generation.
+ */
+export async function syncProviderDocs(
+  provider: string,
+  outputRoot: string = DEFAULT_OUTPUT_ROOT,
+  start = false
+): Promise<UpdateDocsReport | undefined> {
+  if (!start && !hasGeneratedDocs(provider, outputRoot)) return undefined;
+  return updateDocs({ provider, outputRoot });
 }
 
 export async function generateRegistryTypes(
@@ -299,7 +217,6 @@ export async function generateRegistryTypes(
             }),
           ),
         ]),
-    writeTextFile(path.join(providerDir, "README.md"), renderProviderReadme(provider, { openApiDocument })),
     writeTextFile(path.join(providerDir, "index.ts"), renderProviderEntry(provider.name, providerClientImportPath, transport)),
     ...(await (async () => {
       const typesDir = path.join(providerDir, "types");
@@ -353,8 +270,8 @@ function serializeManifest(manifest: ReturnType<typeof compileProvider>["manifes
 }
 
 /**
- * Recompiles an already generated provider from the `openapi.json` it ships.
- * Only client code, types, metadata, and the manifest are rewritten.
+ * Recompiles an already generated provider from the `openapi.json` it ships,
+ * then updates that provider's documentation.
  */
 export async function regenerateProvider(options: {
   provider: string;
@@ -390,7 +307,8 @@ export async function regenerateProvider(options: {
   if ((raw as { swagger?: unknown }).swagger !== undefined) {
     outputPaths.push(await writeTextFile(path.join(providerDir, "openapi.json"), JSON.stringify(openApiDocument, null, 2).concat("\n")));
   }
-  return { provider: name, outputPaths, toolCount: tools.length, graphqlIndex: null };
+  const docs = await syncProviderDocs(name, outputRoot);
+  return { provider: name, outputPaths, toolCount: tools.length, graphqlIndex: null, docs };
 }
 
 export type FullPipelineOptions = {
@@ -401,7 +319,7 @@ export type FullPipelineOptions = {
 export type FullPipelineResult = {
   scaffold: GenerateRegistryTypesResult;
   research: RunResearchPhaseResult | { error: string };
-  docs: AugmentRegistryProviderDocsResult | { error: string };
+  docs: UpdateDocsReport | undefined | { error: string };
   review: RunReviewPhaseResult | { error: string };
   ship: RunShipPhaseResult | { error: string };
 };
@@ -422,7 +340,7 @@ export async function runFullPipeline(options: FullPipelineOptions): Promise<Ful
 
   const [research, docs] = await Promise.all([
     safeRun(() => runResearchPhase({ provider: options.provider, outputRoot: options.outputRoot })),
-    safeRun(() => augmentRegistryProviderDocs({ provider: options.provider, outputRoot: options.outputRoot })),
+    safeRun(() => syncProviderDocs(scaffold.provider, options.outputRoot, true)),
   ]);
 
   const review = await safeRun(() =>

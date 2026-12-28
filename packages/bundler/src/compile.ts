@@ -376,8 +376,7 @@ function buildDescriptor(
 export function compileProvider(
   document: OpenAPIV3.Document,
   provider: Pick<RegistryProvider, "name" | "url" | "options" | "provenance">,
-  config: ProviderConfig = {},
-  { manifest: withManifest = true } = {}
+  config: ProviderConfig = {}
 ): CompiledProvider {
   const excluded = new Set(config.exclude ?? []);
   const tools = listSpecOperations(document, provider.name).filter(
@@ -455,11 +454,9 @@ export function compileProvider(
     ...(document.info?.version ? { version: String(document.info.version) } : {}),
     ...(template ? { baseUrl: template } : {}),
     auth,
-    tools: withManifest
-      ? tools.map((tool) =>
-          buildDescriptor(document, provider.name, tool, clientToolMap.get(tool.name)!, config)
-        )
-      : [],
+    tools: tools.map((tool) =>
+      buildDescriptor(document, provider.name, tool, clientToolMap.get(tool.name)!, config)
+    ),
   };
   assertProviderManifest(manifest);
   return { tools, clientToolMap, transport, manifest };

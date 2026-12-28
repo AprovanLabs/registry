@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "provider": "openrouteservice",
+  "units": {
+    "overview": {
+      "hash": "36db12f128ea238451cfc183",
+      "model": "grok-4.8-eap",
+      "promptVersion": "1.ff0df960bb",
+      "content": {
+        "summary": "OpenRouteService computes routes, travel times, reachable areas, geocoding, and fleet plans on top of OpenStreetMap data.",
+        "audience": "Developers of logistics, mobility, mapping, and location-based applications.",
+        "capabilities": [
+          "Compute driving, cycling, and walking routes with turn-by-turn steps",
+          "Build many-to-many duration and distance matrices",
+          "Draw isochrones for areas reachable within a time or distance",
+          "Turn addresses into coordinates and back",
+          "Plan optimized routes for a fleet of vehicles"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "0f914778d4ec904dd4008790",
+      "refs": "2584f53f113edd670c29e1d7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "1.ff0df960bb",
+      "content": {
+        "connect": "Sign up for a free OpenRouteService account, create an API key in the dashboard, and connect it as this provider's credential.",
+        "call": {
+          "operation": "geocodeSearch",
+          "args": {
+            "text": "Heidelberg Castle",
+            "size": 1
+          },
+          "description": "Looks up the coordinates of a place."
+        },
+        "result": "The first GeoJSON feature holds the place's coordinates in longitude, latitude order."
+      }
+    },
+    "authentication": {
+      "hash": "4cc20b52695f0cd306f25d38",
+      "model": "grok-4.8-eap",
+      "promptVersion": "1.ff0df960bb",
+      "content": {
+        "summary": "OpenRouteService reads an API key from the `Authorization` header, sent as is without a `Bearer` prefix.",
+        "setup": [
+          "Create an account on the OpenRouteService dashboard.",
+          "Create a new token and give it a name.",
+          "Copy the key and store it as this provider's credential."
+        ],
+        "scopes": [],
+        "docsUrl": "https://openrouteservice.org/dev/#/signup"
+      }
+    },
+    "guides": {
+      "hash": "693ea057f55814e9fe633bcf",
+      "refs": "1d588dc076ee95e20c040595",
+      "model": "grok-4.8-eap",
+      "promptVersion": "1.ff0df960bb",
+      "content": {
+        "guides": [
+          {
+            "id": "route-between-addresses",
+            "title": "Route between two addresses",
+            "summary": "Geocode a start and an end, then compute the route.",
+            "steps": [
+              {
+                "title": "Geocode the start",
+                "body": "Convert the starting address to coordinates.",
+                "call": {
+                  "operation": "geocodeSearch",
+                  "args": {
+                    "text": "Hauptbahnhof Heidelberg",
+                    "boundary.country": "DE",
+                    "size": 1
+                  }
+                }
+              },
+              {
+                "title": "Geocode the destination",
+                "body": "Repeat for the destination.",
+                "call": {
+                  "operation": "geocodeSearch",
+                  "args": {
+                    "text": "Schloss Heidelberg",
+                    "boundary.country": "DE",
+                    "size": 1
+                  }
+                }
+              },
+              {
+                "title": "Compute the route",
+                "body": "Pass the returned coordinates in longitude, latitude order.",
+                "call": {
+                  "operation": "getDirections",
+                  "args": {
+                    "profile": "driving-car",
+                    "coordinates": [
+                      [
+                        8.681495,
+                        49.41461
+                      ],
+                      [
+                        8.687872,
+                        49.420318
+                      ]
+                    ],
+                    "units": "km",
+                    "instructions": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "plan-deliveries",
+            "title": "Plan delivery routes",
+            "summary": "Assign a set of stops to vehicles in the best order.",
+            "steps": [
+              {
+                "title": "Optimize the stops",
+                "body": "Describe the jobs and the vehicles available to serve them.",
+                "call": {
+                  "operation": "solveOptimization",
+                  "args": {
+                    "jobs": [
+                      {
+                        "id": 1,
+                        "location": [
+                          8.687872,
+                          49.420318
+                        ],
+                        "service": 300
+                      },
+                      {
+                        "id": 2,
+                        "location": [
+                          8.680916,
+                          49.415776
+                        ],
+                        "service": 300
+                      }
+                    ],
+                    "vehicles": [
+                      {
+                        "id": 1,
+                        "profile": "driving-car",
+                        "start": [
+                          8.681495,
+                          49.41461
+                        ],
+                        "end": [
+                          8.681495,
+                          49.41461
+                        ]
+                      }
+                    ],
+                    "options": {
+                      "g": true
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Check travel times",
+                "body": "Use a matrix to inspect travel times between the stops.",
+                "call": {
+                  "operation": "getMatrix",
+                  "args": {
+                    "profile": "driving-car",
+                    "locations": [
+                      [
+                        8.681495,
+                        49.41461
+                      ],
+                      [
+                        8.687872,
+                        49.420318
+                      ],
+                      [
+                        8.680916,
+                        49.415776
+                      ]
+                    ],
+                    "metrics": [
+                      "duration",
+                      "distance"
+                    ],
+                    "units": "km"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "service-area",
+            "title": "Map a service area",
+            "summary": "Find everything reachable within a short drive of a location.",
+            "steps": [
+              {
+                "title": "Confirm the location",
+                "body": "Reverse geocode the point to check it is where you expect.",
+                "call": {
+                  "operation": "geocodeReverse",
+                  "args": {
+                    "point.lon": 8.681495,
+                    "point.lat": 49.41461,
+                    "size": 1
+                  }
+                }
+              },
+              {
+                "title": "Draw the isochrone",
+                "body": "Request the area reachable in ten minutes by car.",
+                "call": {
+                  "operation": "getIsochrones",
+                  "args": {
+                    "profile": "driving-car",
+                    "locations": [
+                      [
+                        8.681495,
+                        49.41461
+                      ]
+                    ],
+                    "range": [
+                      600
+                    ],
+                    "range_type": "time"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "1fa375e27acc1497b5017058",
+      "model": "grok-4.8-eap",
+      "promptVersion": "1.ff0df960bb",
+      "content": {
+        "pagination": "None of these operations are paginated. Limit geocoding results with `size`.",
+        "errors": "Errors include an OpenRouteService error code and message. A common routing failure is that no routable point was found near a coordinate, which you can relax with `radiuses`.",
+        "rateLimits": "The public API enforces per-minute and daily quotas for each operation, depending on your plan. Exceeding them returns an error until the quota resets.",
+        "webhooks": "OpenRouteService has no webhooks. Every result comes back in the response to your request."
+      }
+    },
+    "groups": {
+      "hash": "2421ba7be8858e56b1a2af90",
+      "model": "grok-4.8-eap",
+      "promptVersion": "1.ff0df960bb",
+      "content": {
+        "groups": [
+          {
+            "id": "routing",
+            "title": "Routing",
+            "summary": "Compute routes, travel matrices, reachable areas, and fleet plans.",
+            "operations": [
+              "getDirections",
+              "getMatrix",
+              "getIsochrones",
+              "solveOptimization"
+            ]
+          },
+          {
+            "id": "geocoding",
+            "title": "Geocoding",
+            "summary": "Convert between addresses and coordinates.",
+            "operations": [
+              "geocodeSearch",
+              "geocodeReverse"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getDirections": {
+      "hash": "0c7d652f048053a3eabd6803",
+      "model": "grok-4.8-eap",
+      "promptVersion": "1.ff0df960bb",
+      "content": {
+        "summary": "Computes a route through two or more coordinates.",
+        "notes": "Coordinates are `[longitude, latitude]` pairs.",
+        "example": {
+          "args": {
+            "profile": "cycling-regular",
+            "coordinates": [
+              [
+                8.681495,
+                49.41461
+              ],
+              [
+                8.687872,
+                49.420318
+              ]
+            ],
+            "preference": "fastest",
+            "units": "km"
+          }
+        }
+      }
+    },
+    "operations/getMatrix": {
+      "hash": "8f1737b1f2d5d8e628a2fccb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "1.ff0df960bb",
+      "content": {
+        "summary": "Computes durations and distances between many locations.",
+        "notes": "Use `sources` and `destinations` indices to fill only part of the matrix.",
+        "example": {
+          "args": {
+            "profile": "driving-car",
+            "locations": [
+              [
+                8.681495,
+                49.41461
+              ],
+              [
+                8.687872,
+                49.420318
+              ],
+              [
+                8.680916,
+                49.415776
+              ]
+            ],
+            "metrics": [
+              "duration"
+            ]
+          }
+        }
+      }
+    },
+    "operations/getIsochrones": {
+      "hash": "317d0c12e6c7bc1b21d1c0a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "1.ff0df960bb",
+      "content": {
+        "summary": "Returns polygons for the area reachable from each location.",
+        "notes": "`range` is in seconds for time and in meters for distance.",
+        "example": {
+          "args": {
+            "profile": "driving-car",
+            "locations": [
+              [
+                8.681495,
+                49.41461
+              ]
+            ],
+            "range": [
+              300,
+              600
+            ],
+            "attributes": [
+              "area"
+            ]
+          }
+        }
+      }
+    },
+    "operations/solveOptimization": {
+      "hash": "82283d790540bca557d6b615",
+      "model": "grok-4.8-eap",
+      "promptVersion": "1.ff0df960bb",
+      "content": {
+        "summary": "Solves a vehicle routing problem for jobs and vehicles.",
+        "notes": "Set `options.g` to include route geometry in the result.",
+        "example": {
+          "args": {
+            "jobs": [
+              {
+                "id": 1,
+                "location": [
+                  8.687872,
+                  49.420318
+                ],
+                "service": 300
+              },
+              {
+                "id": 2,
+                "location": [
+                  8.680916,
+                  49.415776
+                ],
+                "service": 300
+              }
+            ],
+            "vehicles": [
+              {
+                "id": 1,
+                "profile": "driving-car",
+                "start": [
+                  8.681495,
+                  49.41461
+                ],
+                "end": [
+                  8.681495,
+                  49.41461
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/geocodeSearch": {
+      "hash": "45eead5b6a5d0343e00ed7d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "1.ff0df960bb",
+      "content": {
+        "summary": "Finds coordinates for an address or place name.",
+        "example": {
+          "args": {
+            "text": "Eiffel Tower",
+            "boundary.country": "FR",
+            "size": 3
+          }
+        }
+      }
+    },
+    "operations/geocodeReverse": {
+      "hash": "8ff99a1d8cbe09584899da64",
+      "model": "grok-4.8-eap",
+      "promptVersion": "1.ff0df960bb",
+      "content": {
+        "summary": "Finds the addresses or places nearest a coordinate.",
+        "example": {
+          "args": {
+            "point.lon": 8.687872,
+            "point.lat": 49.420318,
+            "size": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -9,6 +9,9 @@
  *   - **Anthropic**: the fallback when no OpenAI-compatible provider is
  *     configured (`ANTHROPIC_API_KEY`). Default model: claude-opus-4-8.
  *
+ * Without either, `OPENROUTER_API_KEY` or `OPENAI_API_KEY` is used.
+ * `UTDK_LLM_BASE_URL` with `UTDK_LLM_API_KEY` takes precedence over all.
+ *
  * Model resolution: explicit option > `UTDK_AUTH_INTEL_MODEL` env > backend
  * default.
  */
@@ -24,6 +27,8 @@ export interface StructuredCompletionRequest {
   schema: Record<string, unknown>;
   schemaName: string;
   maxTokens?: number;
+  /** Allows open-ended objects that strict JSON Schema mode rejects. */
+  nonStrict?: boolean;
 }
 
 export interface StructuredCompletionResult {
@@ -39,13 +44,19 @@ const ANTHROPIC_DEFAULT_MODEL = "claude-opus-4-8";
 interface OpenAiCompatConfig {
   baseUrl: string;
   apiKey: string;
+  defaultModel: string;
 }
 
 function openAiCompatConfig(): OpenAiCompatConfig | undefined {
-  const baseUrl = process.env.SYNTHETIC_PROVIDER_URL;
-  const apiKey = process.env.SYNTHETIC_PROVIDER_API_KEY;
-  if (!baseUrl || !apiKey) return undefined;
-  return { baseUrl: baseUrl.replace(/\/$/, ""), apiKey };
+  const env = process.env;
+  const pick = (baseUrl: string | undefined, apiKey: string | undefined, defaultModel: string) =>
+    baseUrl && apiKey ? { baseUrl: baseUrl.replace(/\/$/, ""), apiKey, defaultModel } : undefined;
+  return (
+    pick(env.UTDK_LLM_BASE_URL, env.UTDK_LLM_API_KEY, env.UTDK_LLM_MODEL || "gpt-4.1") ??
+    pick(env.SYNTHETIC_PROVIDER_URL, env.SYNTHETIC_PROVIDER_API_KEY, OPENAI_COMPAT_DEFAULT_MODEL) ??
+    (env.ANTHROPIC_API_KEY ? undefined : pick("https://openrouter.ai/api/v1", env.OPENROUTER_API_KEY, env.UTDK_LLM_MODEL || "anthropic/claude-sonnet-4.5") ??
+    pick("https://api.openai.com/v1", env.OPENAI_API_KEY, env.UTDK_LLM_MODEL || "gpt-4.1"))
+  );
 }
 
 /** Best-effort extraction of a JSON object from model text (fences, prose). */
@@ -68,7 +79,7 @@ async function completeOpenAiCompat(
   config: OpenAiCompatConfig,
   request: StructuredCompletionRequest,
 ): Promise<StructuredCompletionResult> {
-  const model = request.model ?? OPENAI_COMPAT_DEFAULT_MODEL;
+  const model = request.model ?? config.defaultModel;
   const response = await fetch(`${config.baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
@@ -79,10 +90,12 @@ async function completeOpenAiCompat(
       model,
       // Reasoning models think before emitting JSON; keep generous headroom.
       max_tokens: request.maxTokens ?? 16384,
-      response_format: {
-        type: "json_schema",
-        json_schema: { name: request.schemaName, strict: true, schema: request.schema },
-      },
+      response_format: request.nonStrict
+        ? { type: "json_object" }
+        : {
+            type: "json_schema",
+            json_schema: { name: request.schemaName, strict: true, schema: request.schema },
+          },
       messages: [
         { role: "system", content: request.system },
         { role: "user", content: request.user },
@@ -128,9 +141,9 @@ async function completeAnthropic(
     model,
     max_tokens: request.maxTokens ?? 4096,
     thinking: { type: "adaptive" },
-    output_config: {
-      format: { type: "json_schema", schema: request.schema },
-    },
+    ...(request.nonStrict
+      ? {}
+      : { output_config: { format: { type: "json_schema" as const, schema: request.schema } } }),
     system: request.system,
     messages: [{ role: "user", content: request.user }],
   });

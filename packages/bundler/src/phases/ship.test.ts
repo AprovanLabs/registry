@@ -26,7 +26,7 @@ const mockScorecardResult: ScorecardResult = {
     authConfigPoints: 20,
     nonTrivialTypesPoints: 20,
     paginationHintPoints: 15,
-    readmePoints: 15,
+    docsPoints: 15,
     operationsCountPoints: 15,
     operationsDescribedPoints: 15,
     total: 100,

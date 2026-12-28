@@ -1,7 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DocsPipelineError } from "./docs/types.js";
 import { runAuthIntelPhase } from "./phases/authIntel.js";
 import { runWebhookIntelPhase } from "./phases/webhookIntel.js";
 import { runResearchPhase } from "./phases/research.js";
@@ -9,7 +8,7 @@ import { runReviewPhase } from "./phases/review.js";
 import { runShipPhase } from "./phases/ship.js";
 import { DEFAULT_OUTPUT_ROOT } from "./provider.js";
 import { runSmokeTest } from "./verification/smoke.js";
-import { augmentRegistryProviderDocs, loadRegistryProviderDocs, regenerateProvider, runFullPipeline } from "./index.js";
+import { regenerateProvider, runFullPipeline } from "./index.js";
 
 // Load the package-local .env (LLM provider config) regardless of runner —
 // tsx does not read .env files on its own. Existing env vars win.
@@ -33,19 +32,16 @@ function loadLocalEnv(): void {
 
 loadLocalEnv();
 
-type CliCommand = "generate" | "regenerate" | "load-docs" | "augment-docs";
+type CliCommand = "generate" | "regenerate";
 type PipelinePhase = "research" | "auth" | "webhooks" | "review" | "ship";
 
 type ParsedCommand = {
   command: CliCommand;
   provider: string;
   phase?: PipelinePhase;
-  docsCacheRoot?: string;
   outputRoot?: string;
-  rawSnapshots?: boolean;
   overwriteDocs?: boolean;
   smoke?: boolean;
-  seededReferences?: Array<{ source: "registry-seed"; url: string }>;
 };
 
 function getOptionValue(argv: string[], index: number, flag: string): string {
@@ -70,7 +66,7 @@ function isValidPhase(value: string): value is PipelinePhase {
 
 function parseCommand(argv: string[]): ParsedCommand {
   const [first, second, ...tail] = argv;
-  const explicitCommand = first === "load-docs" || first === "augment-docs" || first === "generate" || first === "regenerate";
+  const explicitCommand = first === "generate" || first === "regenerate";
   const command: CliCommand = explicitCommand ? (first as CliCommand) : "generate";
   const candidateProvider = explicitCommand ? second : first;
   // When the command is implicit ("<provider> --flag ..."), the second token
@@ -105,20 +101,9 @@ function parseCommand(argv: string[]): ParsedCommand {
       continue;
     }
 
-    if (token === "--docs-cache-root") {
-      parsed.docsCacheRoot = getOptionValue(rest, index, token);
-      index += 1;
-      continue;
-    }
-
     if (token === "--output-root") {
       parsed.outputRoot = getOptionValue(rest, index, token);
       index += 1;
-      continue;
-    }
-
-    if (token === "--raw-snapshots") {
-      parsed.rawSnapshots = true;
       continue;
     }
 
@@ -129,13 +114,6 @@ function parseCommand(argv: string[]): ParsedCommand {
 
     if (token === "--smoke") {
       parsed.smoke = true;
-      continue;
-    }
-
-    if (token === "--seed-url") {
-      const url = getOptionValue(rest, index, token);
-      parsed.seededReferences = [...(parsed.seededReferences ?? []), { source: "registry-seed", url }];
-      index += 1;
       continue;
     }
 
@@ -177,8 +155,9 @@ async function main(): Promise<void> {
     const outputRoot = parsed.outputRoot ?? DEFAULT_OUTPUT_ROOT;
     const providers = parsed.provider === "all" ? generatedProviders(outputRoot) : [parsed.provider];
     for (const provider of providers) {
-      const { toolCount } = await regenerateProvider({ provider, outputRoot });
-      process.stdout.write(`${JSON.stringify({ ok: true, command: "regenerate", provider, toolCount })}\n`);
+      const { toolCount, docs } = await regenerateProvider({ provider, outputRoot });
+      process.stdout.write(`${JSON.stringify({ ok: true, command: "regenerate", provider, toolCount, docs })}\n`);
+      if (docs && Object.keys(docs.failed).length > 0) process.exitCode = 1;
     }
     return;
   }
@@ -237,48 +216,17 @@ async function main(): Promise<void> {
       outputRoot: parsed.outputRoot,
     });
     writeJson({ ok: true, command: "generate", provider: parsed.provider, result });
-    return;
   }
-
-  if (parsed.command === "load-docs") {
-    const result = await loadRegistryProviderDocs({
-      provider: parsed.provider,
-      docsCacheRoot: parsed.docsCacheRoot,
-      outputRoot: parsed.outputRoot,
-      rawSnapshots: parsed.rawSnapshots,
-      seededReferences: parsed.seededReferences,
-    });
-    writeJson({ ok: true, command: parsed.command, provider: parsed.provider, result });
-    return;
-  }
-
-  const result = await augmentRegistryProviderDocs({
-    provider: parsed.provider,
-    docsCacheRoot: parsed.docsCacheRoot,
-    outputRoot: parsed.outputRoot,
-    overwriteDocs: parsed.overwriteDocs,
-  });
-  writeJson({ ok: true, command: parsed.command, provider: parsed.provider, result });
 }
 
 main().catch((error: unknown) => {
-  const payload =
-    error instanceof DocsPipelineError
-      ? {
-          ok: false,
-          error: {
-            code: error.code,
-            message: error.message,
-            details: error.details ?? {},
-          },
-        }
-      : {
-          ok: false,
-          error: {
-            code: "CLI_ERROR",
-            message: error instanceof Error ? error.message : String(error),
-          },
-        };
+  const payload = {
+    ok: false,
+    error: {
+      code: "CLI_ERROR",
+      message: error instanceof Error ? error.message : String(error),
+    },
+  };
 
   process.stderr.write(`${JSON.stringify(payload, null, 2)}\n`);
   process.exitCode = 1;

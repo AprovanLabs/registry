@@ -21,6 +21,8 @@ async function copyAssets(currentDir, relativeDir = '') {
     const relativePath = path.join(relativeDir, entry.name);
 
     if (entry.isDirectory()) {
+      // Provider documentation is for the catalog site and stays out of the package.
+      if (entry.name === "docs" && entries.some((sibling) => sibling.name === "manifest.json")) continue;
       await copyAssets(sourcePath, relativePath);
       continue;
     }

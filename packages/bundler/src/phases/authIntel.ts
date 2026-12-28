@@ -1,8 +1,8 @@
 /**
  * Auth-intel phase — LLM interpretation of a provider's authentication model.
  *
- * Reads the OpenAPI `securitySchemes` (plus surrounding description text and
- * any cached docs index) and asks Claude to produce a structured `auth.json`:
+ * Reads the OpenAPI `securitySchemes` (plus surrounding description text)
+ * and asks the model to produce a structured `auth.json`:
  * which gateway credential types apply, exact header names, and concrete
  * setup steps (where to create an API key, how to register an OAuth app).
  * The output is designed to slot into the registry credentials area and to
@@ -22,7 +22,6 @@ import {
   DEFAULT_OUTPUT_ROOT,
   loadRegistryProviders,
   resolveProvider,
-  resolveProviderDocsIndexPath,
   resolveProviderOutputDir,
 } from "../provider.js";
 import type { OpenAPIV3 } from "openapi-types";
@@ -228,10 +227,6 @@ export async function runAuthIntelPhase(
     return { provider: provider.name, outputPath, skipped: true, authIntel: existing };
   }
 
-  // Cached docs (from load-docs) often include vendor auth guides — give the
-  // model that context when available.
-  const docsIndex = await readOptionalText(resolveProviderDocsIndexPath(provider.name));
-
   const completion = await createStructuredCompletion({
     model,
     schema: AUTH_INTEL_SCHEMA as unknown as Record<string, unknown>,
@@ -239,7 +234,7 @@ export async function runAuthIntelPhase(
     system: [
       "You analyze API authentication requirements for a package registry.",
       "The registry stores credentials centrally (types: bearer_token, api_key, oauth2_client, oauth2_authcode) and a gateway injects them into requests at call time.",
-      "Interpret the provider's OpenAPI security definitions and any supplied docs.",
+      "Interpret the provider's OpenAPI security definitions.",
       "Be precise about header names and flows. Only cite URLs present in the source material — never invent console/registration URLs.",
       "Setup steps must be actionable and end with configuring the credential in the registry credentials area.",
     ].join(" "),
@@ -250,9 +245,6 @@ export async function runAuthIntelPhase(
       "```json",
       authSource,
       "```",
-      ...(docsIndex
-        ? ["", "## Cached provider docs index", docsIndex.slice(0, 20000)]
-        : []),
     ].join("\n"),
   });
 

@@ -1,11 +1,14 @@
 {
   "name": "@aprovan/registry",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "turbo run build",
     "check-types": "turbo run check-types",
+    "docs:update": "pnpm -s --filter @utdk/docs build && tsx packages/bundler/src/docs/cli.ts update",
+    "docs:check": "pnpm -s --filter @utdk/docs build && tsx packages/bundler/src/docs/cli.ts check",
+    "docs:render": "pnpm -s --filter @utdk/docs build && tsx packages/bundler/src/docs/cli.ts render",
     "dev": "turbo run dev --parallel",
     "lint": "eslint \"**/*.ts?(x)\"",
     "lint:fix": "eslint --fix \"**/*.ts?(x)\"",

@@ -21,6 +21,7 @@ website. The product repo consumes these packages from npm.
 | [`packages/remote`](packages/remote) | Client for calling tools through a gateway |
 | [`packages/mcp-core`](packages/mcp-core) | Search and meta-tools behind the server's MCP endpoint |
 | [`packages/bundler`](packages/bundler) | Generates provider clients and docs from API specs |
+| [`packages/docs`](packages/docs) | Validates and renders provider documentation from descriptor manifests |
 | [`packages/utdk-e2e`](packages/utdk-e2e) | Provider integrity checks and live API probes |
 
 The published packages are `@utdk/protocol`, `@utdk/clients`, `@utdk/common`, the `@utdk/<contract>`
@@ -104,6 +105,13 @@ Candidate APIs are listed in [`data/registry.json`](data/registry.json). See the
 
 ```sh
 pnpm -C packages/bundler generate github
+```
+
+Update provider documentation with a CLI agent:
+
+```sh
+UTDK_DOCS_AGENT='<agent command using {promptFile}>' pnpm docs:update github
+pnpm docs:check
 ```
 
 ## Running in production

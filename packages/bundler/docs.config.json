@@ -1,0 +1,7 @@
+{
+  "model": "grok-4.8-eap",
+  "agent": null,
+  "concurrency": 2,
+  "batchUnits": 25,
+  "batchChars": 60000
+}

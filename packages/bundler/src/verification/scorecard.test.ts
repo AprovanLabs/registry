@@ -77,7 +77,7 @@ async function writeProviderFiles(
     typesTs?: string;
     packageJson?: string;
     openApiJson?: string;
-    readme?: string;
+    overview?: string;
   } = {},
 ): Promise<void> {
   const dir = path.join(outputRoot, providerName);
@@ -87,7 +87,7 @@ async function writeProviderFiles(
   if (files.typesTs !== undefined) writes.push(writeFile(path.join(dir, "types.ts"), files.typesTs, "utf8"));
   if (files.packageJson !== undefined) writes.push(writeFile(path.join(dir, "package.json"), files.packageJson, "utf8"));
   if (files.openApiJson !== undefined) writes.push(writeFile(path.join(dir, "openapi.json"), files.openApiJson, "utf8"));
-  if (files.readme !== undefined) writes.push(writeFile(path.join(dir, "README.md"), files.readme, "utf8"));
+  if (files.overview !== undefined) writes.push(writeFile(path.join(dir, "manifest.json"), JSON.stringify({ description: files.overview }), "utf8"));
   await Promise.all(writes);
 }
 
@@ -292,37 +292,37 @@ describe("domain scoring — pagination hint", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Domain scoring — README > 100 chars (+15)
+// Domain scoring — docs overview > 100 chars (+15)
 // ---------------------------------------------------------------------------
 
-describe("domain scoring — README length", () => {
-  it("awards 15 points when README has more than 100 non-whitespace characters", async () => {
+describe("domain scoring — docs overview length", () => {
+  it("awards 15 points when docs overview has more than 100 non-whitespace characters", async () => {
     const outputRoot = await createTempDir();
     await writeProviderFiles(outputRoot, "test", {
-      readme: "# My Provider\n\nThis is a provider that does important things and has a very detailed description that exceeds one hundred characters easily.",
+      overview: "# My Provider\n\nThis is a provider that does important things and has a very detailed description that exceeds one hundred characters easily.",
     });
 
     const result = await runScorecard({ provider: "test", outputRoot, runner: passingRunner });
 
-    expect(result.domain.readmePoints).toBe(15);
+    expect(result.domain.docsPoints).toBe(15);
   });
 
-  it("awards 0 points when README is too short", async () => {
+  it("awards 0 points when docs overview is too short", async () => {
     const outputRoot = await createTempDir();
-    await writeProviderFiles(outputRoot, "test", { readme: "# Short\n" });
+    await writeProviderFiles(outputRoot, "test", { overview: "# Short\n" });
 
     const result = await runScorecard({ provider: "test", outputRoot, runner: passingRunner });
 
-    expect(result.domain.readmePoints).toBe(0);
+    expect(result.domain.docsPoints).toBe(0);
   });
 
-  it("awards 0 points when README is missing", async () => {
+  it("awards 0 points when docs overview is missing", async () => {
     const outputRoot = await createTempDir();
     await mkdir(path.join(outputRoot, "test"), { recursive: true });
 
     const result = await runScorecard({ provider: "test", outputRoot, runner: passingRunner });
 
-    expect(result.domain.readmePoints).toBe(0);
+    expect(result.domain.docsPoints).toBe(0);
   });
 });
 
@@ -429,7 +429,7 @@ describe("domain total and passing threshold", () => {
       packageJson: JSON.stringify({ utdk: { auth: [{ auth_type: "api_key" }] } }),
       typesTs: `export type MyClient = { foo: () => void };\n`,
       openApiJson: richOpenApi,
-      readme: "# Full provider\n\nThis provider has a very detailed description that goes well beyond one hundred characters in total.",
+      overview: "# Full provider\n\nThis provider has a very detailed description that goes well beyond one hundred characters in total.",
     });
 
     const result = await runScorecard({ provider: "test", outputRoot, runner: passingRunner });
@@ -437,7 +437,7 @@ describe("domain total and passing threshold", () => {
     expect(result.domain.authConfigPoints).toBe(20);
     expect(result.domain.nonTrivialTypesPoints).toBe(20);
     expect(result.domain.paginationHintPoints).toBe(15);
-    expect(result.domain.readmePoints).toBe(15);
+    expect(result.domain.docsPoints).toBe(15);
     expect(result.domain.operationsCountPoints).toBe(15);
     expect(result.domain.operationsDescribedPoints).toBe(15);
     expect(result.domain.total).toBe(100);
@@ -449,7 +449,7 @@ describe("domain total and passing threshold", () => {
       packageJson: JSON.stringify({ utdk: { auth: [{ auth_type: "api_key" }] } }),
       typesTs: `export type MyClient = { foo: () => void };\n`,
       openApiJson: richOpenApi,
-      readme: "# Full provider\n\nDetailed description exceeding one hundred characters easily enough.",
+      overview: "# Full provider\n\nDetailed description exceeding one hundred characters easily enough.",
     });
 
     const result = await runScorecard({ provider: "test", outputRoot, runner: passingRunner });
@@ -465,7 +465,7 @@ describe("domain total and passing threshold", () => {
       packageJson: JSON.stringify({ utdk: { provider: "test" } }), // no auth
       typesTs: `export type Id = string;\n`, // no non-trivial type
       openApiJson: sparseOpenApi, // no pagination, no >5 ops, no descriptions
-      readme: "Short", // no README content
+      overview: "Short", // no docs overview content
     });
 
     const result = await runScorecard({ provider: "test", outputRoot, runner: passingRunner });
@@ -519,7 +519,7 @@ describe("infrastructure tier", () => {
       packageJson: JSON.stringify({ utdk: { auth: [{ auth_type: "api_key" }] } }),
       typesTs: `export type MyClient = { foo: () => void };\n`,
       openApiJson: richOpenApi,
-      readme: "# Full provider\n\nDetailed description exceeding one hundred characters for sure yes definitely.",
+      overview: "# Full provider\n\nDetailed description exceeding one hundred characters for sure yes definitely.",
     });
 
     const result = await runScorecard({ provider: "test", outputRoot, runner: failingTscRunner });
@@ -569,7 +569,7 @@ describe("report", () => {
       packageJson: JSON.stringify({ utdk: { provider: "test" } }),
       typesTs: `export type Id = string;\n`,
       openApiJson: sparseOpenApi,
-      readme: "Short",
+      overview: "Short",
     });
 
     const result = await runScorecard({ provider: "test", outputRoot, runner: passingRunner });

@@ -29,7 +29,7 @@ async function writeProviderFiles(
     typesTs: string;
     packageJson: string;
     openApiJson: string;
-    readme: string;
+    overview: string;
   }> = {},
 ): Promise<void> {
   const providerDir = path.join(outputRoot, providerName);
@@ -63,7 +63,7 @@ async function writeProviderFiles(
         },
       },
     }),
-    readme:
+    overview:
       "# OpenAI\n\nGenerated UTDK provider for OpenAI. This package provides TypeScript types and a client for the OpenAI API.\n",
   };
 
@@ -80,7 +80,7 @@ async function writeProviderFiles(
       overrides.openApiJson ?? defaults.openApiJson,
       "utf8",
     ),
-    writeFile(path.join(providerDir, "README.md"), overrides.readme ?? defaults.readme, "utf8"),
+    writeFile(path.join(providerDir, "manifest.json"), JSON.stringify({ description: overrides.overview ?? defaults.overview }), "utf8"),
   ]);
 }
 
