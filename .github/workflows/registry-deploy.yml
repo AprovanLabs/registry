@@ -5,10 +5,8 @@ name: Deploy Registry Web
 # OIDC; bucket / distribution / Cognito config is discovered from SSM parameters
 # published by the core infra (with optional vars.* overrides).
 #
-# The backing services are NOT deployed here. They are a container image now,
-# and both building it and rolling the ECS service onto it belong to one
-# workflow (workspace-image.yml) so a release is never split across two runs
-# that could interleave.
+# Only the static web app is deployed here. The standalone registry server
+# image is published separately by registry-image.yml.
 #
 # Required repository configuration:
 #   vars.AWS_DEPLOY_ROLE_ARN  — OIDC role to assume. Needs, at minimum:

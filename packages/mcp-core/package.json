@@ -2,7 +2,7 @@
   "name": "@utdk/mcp-core",
   "version": "0.1.2",
   "type": "module",
-  "description": "Shared tool catalog and meta-tool handlers for @utdk/mcp packages",
+  "description": "Tool catalog and meta-tool handlers for the registry MCP surface",
   "license": "MIT",
   "exports": {
     ".": {

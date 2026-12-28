@@ -1,8 +1,10 @@
 # Interfaces and instances
 
+> This is the original design note for the product gateway. registry-server's
+> own resolution rules are in `packages/registry-server/src/profiles/resolve.ts`.
+
 How a capability with several possible implementations is modelled, bound,
-and addressed. Companion to `platform.md` ("capability = namespace") and
-`native-surfaces.md` ("namespace = app surface").
+and addressed. Companion to `platform.md` ("capability = namespace").
 
 Last updated: 2026-07-30
 

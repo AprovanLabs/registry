@@ -1,5 +1,9 @@
 # The Aprovan platform: how the pieces fit
 
+> Written before the workspace moved to the product repo in August 2026. The
+> repo-ownership table is out of date, and colon-addressed interface instances
+> have been replaced by named profiles.
+
 Last updated: 2026-07-19
 
 Aprovan is three repos with sharp ownership boundaries, one shared identity, and
@@ -107,8 +111,7 @@ prototype's calls behave identically when moved into a script.
 ## Workflows
 
 > **The normative model for Apps, Workflows, and Runs has moved out of this
-> repo** — see [apps-and-workflows.md](./apps-and-workflows.md) for pointers
-> to the current app-data, native-surfaces, and app-first-platform docs in
+> repo** — see the current app-data, native-surfaces, and app-first-platform docs in
 > `aprovan`. **The VCS layer over the workspace FS (commits/refs, chat
 > sessions as branches, mounts) lives in
 > [vcs-and-sessions.md](./vcs-and-sessions.md).** This section and "Apps: published folders"
