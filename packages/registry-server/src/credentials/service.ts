@@ -5,6 +5,7 @@
  * context (profiles spec "Credential owner dimension").
  */
 
+import { parseStringMap, ProtocolValidationError } from "@utdk/protocol";
 import { UniqueConstraintError } from "../storage/index.js";
 import { getCredentialCipher } from "./cipher.js";
 import {
@@ -125,13 +126,29 @@ function toResolvedCredential(
 
 function assertLevelCompatible(level: CredentialLevel, type: CredentialType): void {
   const compatible =
-    (level === "workspace-token" && (type === "bearer_token" || type === "api_key")) ||
+    (level === "workspace-token" && (type === "bearer_token" || type === "api_key" || type === "fields")) ||
     (level === "workspace-oauth" && (type === "oauth2_client" || type === "oauth2_authcode")) ||
     (level === "user-oauth" && type === "oauth2_authcode");
   if (!compatible) {
     throw new CredentialResolutionError(
       `Credential level ${level} is incompatible with payload type ${type}`,
     );
+  }
+}
+
+/** Checks the shape of named fields and host parameters before they are stored. */
+function assertPayloadShape(payload: CredentialPayload): void {
+  try {
+    if (payload.hostParams !== undefined) parseStringMap(payload.hostParams, "payload.hostParams");
+    if (payload.type === "fields") {
+      const fields = parseStringMap(payload.fields, "payload.fields");
+      if (Object.keys(fields).length === 0) {
+        throw new CredentialResolutionError("payload.fields: must name at least one field");
+      }
+    }
+  } catch (err) {
+    if (err instanceof ProtocolValidationError) throw new CredentialResolutionError(err.message);
+    throw err;
   }
 }
 
@@ -171,6 +188,7 @@ export class CredentialService {
   ): Promise<CredentialRow> {
     const level = resolveCreateLevel(input.payload.type, input.level);
     assertLevelCompatible(level, input.payload.type);
+    assertPayloadShape(input.payload);
     if (level === "user-oauth" && !createdBy) {
       throw new CredentialResolutionError(
         "user-oauth credentials require an owner (createdBy)",

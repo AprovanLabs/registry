@@ -2,6 +2,8 @@
  * Platform OAuth env wiring (platform-oauth-apps §2).
  */
 
+import { PROVIDER_METADATA, type ProviderMetadata } from "../provider-metadata.js";
+import { loadProviderVersioning } from "../provider-versioning.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { InterfaceCatalog } from "../../catalog/types.js";
 import type { RegistryServer } from "../types.js";
@@ -148,24 +150,16 @@ describe("platform secret store (§2.4)", () => {
 
 describe("wirePlatformOAuthAtStartup (§4 — pool wiring)", () => {
   it("returns only the flagged providers that actually resolved a secret", async () => {
-    const { writeFile, mkdtemp } = await import("node:fs/promises");
-    const { tmpdir } = await import("node:os");
-    const { join } = await import("node:path");
-    const dir = await mkdtemp(join(tmpdir(), "registry-manifest-"));
-    const manifestPath = join(dir, "registry.json");
-    await writeFile(
-      manifestPath,
-      JSON.stringify([
-        { name: "github", platformApp: true },
-        { name: "slack", platformApp: true },
-        { name: "postgres" },
-      ]),
-    );
+    const providers = [
+      { name: "github", platformApp: true },
+      { name: "slack", platformApp: true },
+      { name: "postgres" },
+    ];
     const keys = platformOAuthEnvKeys("github");
 
     const loaded = await wirePlatformOAuthAtStartup({
+      providers,
       env: {
-        REGISTRY_JSON_PATH: manifestPath,
         [keys.clientId]: "hosted-id",
         [keys.clientSecret]: "hosted-secret",
       },
@@ -177,9 +171,39 @@ describe("wirePlatformOAuthAtStartup (§4 — pool wiring)", () => {
 
   it("providers with no secret loaded stay unlisted (self-host, BYO-only)", async () => {
     const loaded = await wirePlatformOAuthAtStartup({
-      env: { REGISTRY_JSON_PATH: "/nonexistent/registry.json" },
+      env: {},
     });
     expect(loaded).toEqual([]);
+  });
+});
+
+describe("shipped provider metadata", () => {
+  it("matches the platform-OAuth and API-version fields in data/registry.json", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const source = JSON.parse(
+      await readFile(new URL("../../../../../data/registry.json", import.meta.url), "utf8"),
+    ) as ProviderMetadata[];
+    const expected: ProviderMetadata[] = [];
+    for (const { name, platformApp, apiVersions, defaultVersion, versionedBaseUrl } of source) {
+      if (!platformApp && apiVersions === undefined) continue;
+      expected.push({
+        name,
+        ...(platformApp ? { platformApp } : {}),
+        ...(apiVersions !== undefined ? { apiVersions } : {}),
+        ...(defaultVersion !== undefined ? { defaultVersion } : {}),
+        ...(versionedBaseUrl !== undefined ? { versionedBaseUrl } : {}),
+      });
+    }
+    expect(PROVIDER_METADATA, "Update src/config/provider-metadata.ts to match data/registry.json").toEqual(expected);
+  });
+
+  it("wires platform apps without reading data/registry.json", async () => {
+    const keys = platformOAuthEnvKeys("slack");
+    const loaded = await wirePlatformOAuthAtStartup({
+      env: { [keys.clientId]: "hosted-id", [keys.clientSecret]: "hosted-secret" },
+    });
+    expect(loaded).toEqual(["slack"]);
+    expect((await loadProviderVersioning())("github")).toBeUndefined();
   });
 });
 

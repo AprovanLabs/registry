@@ -211,13 +211,14 @@ export function buildRouter(deps: HttpDeps): Hono {
       }
       const given = body.credential;
       credential =
-        given.type === "bearer_token"
-          ? given
-          : {
+        given.type === "api_key"
+          ? {
               type: "api_key",
               value: given.value,
               ...(given.name ? { headerName: given.name } : {}),
-            };
+              ...(given.hostParams ? { hostParams: given.hostParams } : {}),
+            }
+          : given;
     }
 
     const controller = new AbortController();

@@ -1,0 +1,27 @@
+{
+  "auth": {
+    "kind": "fields",
+    "fields": [
+      {
+        "id": "ddApiKey",
+        "label": "DD-API-KEY",
+        "in": "header",
+        "name": "DD-API-KEY"
+      },
+      {
+        "id": "ddApplicationKey",
+        "label": "DD-APPLICATION-KEY",
+        "in": "header",
+        "name": "DD-APPLICATION-KEY"
+      },
+      {
+        "id": "authorization",
+        "label": "Authorization",
+        "in": "header",
+        "name": "Authorization",
+        "prefix": "Bearer ",
+        "optional": true
+      }
+    ]
+  }
+}

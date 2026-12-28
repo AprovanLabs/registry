@@ -142,21 +142,12 @@ describe("dispatch-level platform quota (§4.2/§4.3)", () => {
   });
 });
 
-describe("createRegistryServer startup wiring (§4 — registry.json → pool)", () => {
+describe("createRegistryServer startup wiring (§4 — shipped metadata → pool)", () => {
   it("configures a rate-limit pool for every platformApp provider with a loaded secret", async () => {
-    const { writeFile, mkdtemp } = await import("node:fs/promises");
-    const { tmpdir } = await import("node:os");
-    const { join } = await import("node:path");
-    const dir = await mkdtemp(join(tmpdir(), "registry-manifest-"));
-    const manifestPath = join(dir, "registry.json");
-    await writeFile(manifestPath, JSON.stringify([{ name: "github", platformApp: true }]));
-
     const originalEnv = {
-      REGISTRY_JSON_PATH: process.env["REGISTRY_JSON_PATH"],
       PLATFORM_OAUTH_GITHUB_CLIENT_ID: process.env["PLATFORM_OAUTH_GITHUB_CLIENT_ID"],
       PLATFORM_OAUTH_GITHUB_CLIENT_SECRET: process.env["PLATFORM_OAUTH_GITHUB_CLIENT_SECRET"],
     };
-    process.env["REGISTRY_JSON_PATH"] = manifestPath;
     process.env["PLATFORM_OAUTH_GITHUB_CLIENT_ID"] = "hosted-id";
     process.env["PLATFORM_OAUTH_GITHUB_CLIENT_SECRET"] = "hosted-secret";
 
@@ -181,7 +172,7 @@ describe("createRegistryServer startup wiring (§4 — registry.json → pool)",
       const ctx = adminCtx({ tenantId: "t1" });
       await server.dispatch(ctx, "github", "repos.get", {});
       // Pool-limited (not "Pool ... is not configured") proves server.ts
-      // actually called configurePool from the manifest at startup.
+      // actually called configurePool from the shipped metadata at startup.
       await expect(server.dispatch(ctx, "github", "repos.get", {})).rejects.toThrow(
         /Pool rate limit/u,
       );

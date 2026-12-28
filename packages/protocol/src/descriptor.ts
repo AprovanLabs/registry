@@ -87,14 +87,15 @@ export interface ProviderManifest {
   tools: ToolDescriptor[];
 }
 
-export type AuthFieldLocation = "header" | "query";
+/** `path` fills a `{name}` placeholder in the path of the provider base URL. */
+export type AuthFieldLocation = "header" | "query" | "path";
 
 export interface AuthField {
   /** Credential field name, e.g. `token` or `applicationKey`. */
   id: string;
   label: string;
   in: AuthFieldLocation;
-  /** Header or query parameter name. */
+  /** Header, query parameter, or base-URL path placeholder name. */
   name: string;
   /** Prefixed to the value, e.g. `Bearer `. */
   prefix?: string;
@@ -106,8 +107,13 @@ export interface ProviderAuth {
   fields: AuthField[];
   /** Headers sent on every call, e.g. an API version header. */
   defaultHeaders?: Record<string, string>;
-  /** Named host parameters a credential or profile must supply, e.g. `subdomain`. */
+  /** Named base-URL parameters a credential or profile may supply, e.g. `subdomain`. */
   hostParams?: string[];
+  /**
+   * Host parameters that name one tenant. The provider's default is only a
+   * placeholder, so a gateway refuses a credentialed call without them.
+   */
+  requiredHostParams?: string[];
 }
 
 export type ToolArgs = Record<string, unknown>;
@@ -148,6 +154,8 @@ export interface ProviderClient {
 /** What every provider module exports as its default. */
 export interface ProviderDefinition {
   readonly namespace: string;
+  /** The manifest's `auth`, available without reading the manifest. */
+  readonly auth?: ProviderAuth;
   /** Loads the descriptor manifest on demand. */
   manifest(): Promise<ProviderManifest>;
   createClient(options?: ProviderClientOptions): Promise<ProviderClient>;

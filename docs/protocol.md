@@ -98,9 +98,14 @@ list of `tools`. Each tool's `namespace` matches the manifest's, and each
 `operation` is unique.
 
 `auth` describes what a credential must contain: a `kind` (`none`, `bearer`,
-`api_key`, `basic`, `fields`, `oauth2`), named `fields` placed in a header or
-query parameter, optional `defaultHeaders`, and `hostParams` that fill
-placeholders in `baseUrl`.
+`api_key`, `basic`, `fields`, `oauth2`), named `fields` placed in a header,
+query parameter or a base-URL path placeholder, optional `defaultHeaders`, and `hostParams` that fill
+placeholders in `baseUrl`. `basic` combines its two fields, username and
+password, into an `Authorization: Basic` header. `requiredHostParams` lists
+the host parameters a gateway must receive before it sends a credential.
+`defaultHeaders` go on every request, and a declared header argument can
+override one. `ProviderDefinition.auth` may expose the same `auth` without
+reading the manifest.
 
 The gateway builds `ProviderClientOptions` from the selected profile and
 credential. `ProviderClient.call` returns the unwrapped value and honors
@@ -171,10 +176,12 @@ alone fill unset `args`. An explicit argument always wins over an option.
 `baseUrl`, `headers`, `auth`, `credentials`, and `hostParams` are transport
 configuration. They belong on the profile and are rejected in `options`.
 
-`credential` is `{ "type": "bearer_token", "token": "…" }` or
-`{ "type": "api_key", "value": "…", "name"?: "X-Header" }`. It replaces the
-profile's credential for that call and does not change authorization. A server
-started with `GATEWAY_EPHEMERAL_CREDENTIALS=0` refuses it.
+`credential` is `{ "type": "bearer_token", "token": "…" }`,
+`{ "type": "api_key", "value": "…", "name"?: "X-Header" }`, or
+`{ "type": "fields", "fields": { "username": "…", "password": "…" } }`. Each
+form may add `hostParams`. It replaces the profile's credential for that call
+and does not change authorization. A server started with
+`GATEWAY_EPHEMERAL_CREDENTIALS=0` refuses it.
 
 In code, `tools.github.client("work")` pins a profile and
 `tools.github.client({ name: "work", options })` also pins call options for
@@ -203,6 +210,27 @@ A separately hosted browser app needs its origin allowed on the server with
 `REGISTRY_CORS_ORIGINS` (comma-separated, or `*`) or the `cors` option of
 `createRegistryServer`. Cross-origin access is off by default. Preflight
 requests are answered before authentication.
+
+## Credentials
+
+The dispatcher selects a credential from the resolved profile and builds the
+provider's transport options from it and the provider's `auth`:
+
+| Credential | Placement |
+| --- | --- |
+| `fields` | Each value fills the `AuthField` with the same `id`. A key that names a host parameter fills that parameter. Missing required or unknown fields fail with `invalid_argument`. |
+| `bearer_token` | `Authorization: Bearer …` |
+| `api_key` | The named header when one is given. Otherwise the provider's only auth field, or `X-Api-Key`. |
+| OAuth | Exchanged for an access token and sent as a bearer token. |
+
+When a provider's only secret sits in the path of its base URL, as Telegram's
+bot token does, that secret is a `path` auth field rather than a host
+parameter. A `bearer_token` or unnamed `api_key` fills it too.
+
+For a host parameter, the credential's `hostParams` value wins, followed by
+the profile's `options.hostParams` value and then the provider default. Values are plain hostname or
+path segments. Credentials a caller names as arguments never replace the
+injected ones.
 
 ## Results
 

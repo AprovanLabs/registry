@@ -325,25 +325,30 @@ export async function resolveToInjectable(
   payload: CredentialPayload,
   options: ResolveOAuthOptions,
 ): Promise<InjectableCredential> {
-  if (payload.type === "bearer_token" || payload.type === "api_key") {
+  if (payload.type === "bearer_token" || payload.type === "api_key" || payload.type === "fields") {
     return payload;
   }
+  const bearer = (token: string): InjectableCredential => ({
+    type: "bearer_token",
+    token,
+    ...(payload.hostParams ? { hostParams: payload.hostParams } : {}),
+  });
 
   if (payload.type === "oauth2_client") {
     const cache = options.cache ?? defaultTokenCache;
     const cached = cache.get(options.cacheKey);
     if (cached && isFresh(cached.expiresAt)) {
-      return { type: "bearer_token", token: cached.accessToken };
+      return bearer(cached.accessToken);
     }
     const tokens = await clientCredentialsGrant(options.provider, payload);
     cache.set(options.cacheKey, tokens);
-    return { type: "bearer_token", token: tokens.accessToken };
+    return bearer(tokens.accessToken);
   }
 
   // oauth2_authcode — tokens live on the stored payload.
   const resolved = payload as OAuth2AuthCodePayload & ResolvedOAuthFields;
   if (resolved.accessToken && isFresh(resolved.expiresAt)) {
-    return { type: "bearer_token", token: resolved.accessToken };
+    return bearer(resolved.accessToken);
   }
 
   const tokens = resolved.accessToken
@@ -362,5 +367,5 @@ export async function resolveToInjectable(
   } as CredentialPayload;
   await options.persist?.(updated);
 
-  return { type: "bearer_token", token: tokens.accessToken };
+  return bearer(tokens.accessToken);
 }

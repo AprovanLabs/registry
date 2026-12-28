@@ -43,11 +43,12 @@ async function boot(): Promise<RegistryServer> {
   return server;
 }
 
-async function connect(registry: RegistryServer, provider: string): Promise<void> {
+async function connect(registry: RegistryServer, provider: string, required: string[] = []): Promise<void> {
+  const hostParams = required.length ? { hostParams: Object.fromEntries(required.map((name) => [name, "acme"])) } : {};
   const res = await registry.router.request("/credentials", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ provider, payload: { type: "bearer_token", token: "test" } }),
+    body: JSON.stringify({ provider, payload: { type: "bearer_token", token: "test", ...hostParams } }),
   });
   expect(res.status, provider).toBe(201);
 }
@@ -104,11 +105,14 @@ describe("catalog discovery", () => {
     for (const provider of providers) {
       const alias = findLlmAlias(catalog, provider);
       if (alias && alias.module !== provider) continue;
-      await connect(registry, provider);
       const mod = (await registry.executor.getModule(provider)) as {
         default?: ProviderDefinition;
         tools?: ToolDescriptor[];
       };
+      const required = existsSync(`${sourceRoot}${provider}/manifest.json`)
+        ? mod.default?.auth?.requiredHostParams
+        : undefined;
+      await connect(registry, provider, required);
       if (existsSync(`${sourceRoot}${provider}/manifest.json`)) {
         generated.push({ provider, tools: (await mod.default!.manifest()).tools });
       } else if (mod.tools) {

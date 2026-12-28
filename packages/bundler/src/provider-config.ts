@@ -12,6 +12,8 @@ export type ProviderConfig = {
   baseUrl?: string;
   /** Defaults for `{hostParam}` placeholders in the base URL. */
   hostParams?: Record<string, string>;
+  /** Host parameters a credential or profile must supply for a credentialed gateway call. */
+  requiredHostParams?: string[];
   /** Headers sent on every request. */
   defaultHeaders?: Record<string, string>;
   auth?: Pick<ProviderAuth, "kind" | "fields">;

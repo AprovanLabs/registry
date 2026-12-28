@@ -25,6 +25,9 @@ const transport: runtime.ProviderTransport = {
     ],
     "hostParams": [
       "instance"
+    ],
+    "requiredHostParams": [
+      "instance"
     ]
   }
 };

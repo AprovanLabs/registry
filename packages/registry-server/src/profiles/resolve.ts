@@ -16,6 +16,7 @@
  *    ever.
  */
 
+import { parseStringMap, type HostParams } from "@utdk/protocol";
 import { ServiceError } from "../kernel/index.js";
 import {
   findInterface,
@@ -71,6 +72,8 @@ export interface ResolvedProfile {
   moduleSpecifier?: string;
   /** API root override (transport, split out of options). */
   baseUrl?: string;
+  /** Values for the provider's host parameters (transport, split out of options). */
+  hostParams?: HostParams;
   /** Resolved API version (graphql-schema-surface D4); same field `baseUrl` was derived from. */
   version?: string;
   credential?: ResolvedCredential;
@@ -143,16 +146,21 @@ function assertWithinNarrowedTo(ctx: CallContext, executingProvider: string): vo
 }
 
 /**
- * Split the merged option bag into the API root and the option defaults that
- * get folded into call arguments — `baseUrl` is transport, not an argument.
+ * Split the merged option bag into transport configuration and the option
+ * defaults that get folded into call arguments — `baseUrl` and `hostParams`
+ * are transport, not arguments.
  */
 function splitOptions(
   merged: Record<string, unknown>,
   compatBaseUrl?: string,
-): { options: Record<string, unknown>; baseUrl?: string } {
-  const { baseUrl, ...options } = merged;
+): { options: Record<string, unknown>; baseUrl?: string; hostParams?: HostParams } {
+  const { baseUrl, hostParams, ...options } = merged;
   const resolved = typeof baseUrl === "string" && baseUrl ? baseUrl : compatBaseUrl;
-  return { options, ...(resolved ? { baseUrl: resolved } : {}) };
+  return {
+    options,
+    ...(resolved ? { baseUrl: resolved } : {}),
+    ...(hostParams !== undefined ? { hostParams: parseStringMap(hostParams, "options.hostParams") } : {}),
+  };
 }
 
 export async function resolveProfile(
@@ -291,7 +299,7 @@ export async function resolveProfile(
 
     // 4d. options = compat.defaults ⊕ row.options (row wins); baseUrl split out.
     const merged = { ...(compat?.defaults ?? {}), ...row.options };
-    const { options, baseUrl: fallbackBaseUrl } = splitOptions(
+    const { options, baseUrl: fallbackBaseUrl, hostParams } = splitOptions(
       merged,
       compat?.baseUrl ?? aliasBase.baseUrl,
     );
@@ -306,6 +314,7 @@ export async function resolveProfile(
         ? { moduleSpecifier: compat!.moduleSpecifier }
         : {}),
       ...(baseUrl ? { baseUrl } : {}),
+      ...(hostParams ? { hostParams } : {}),
       ...(versionResolution.version ? { version: versionResolution.version } : {}),
       ...(credential ? { credential } : {}),
       options,
@@ -380,7 +389,7 @@ export async function resolveProfile(
         invokerFromContext(ctx),
       );
     }
-    const { options, baseUrl } = splitOptions({ ...(compat.defaults ?? {}) }, compat.baseUrl);
+    const { options, baseUrl, hostParams } = splitOptions({ ...(compat.defaults ?? {}) }, compat.baseUrl);
     return {
       target,
       compat,
@@ -388,6 +397,7 @@ export async function resolveProfile(
       module: compat.module,
       ...(compat.moduleSpecifier ? { moduleSpecifier: compat.moduleSpecifier } : {}),
       ...(baseUrl ? { baseUrl } : {}),
+      ...(hostParams ? { hostParams } : {}),
       ...(credential ? { credential } : {}),
       options,
       timeoutMs: def.timeoutMs,

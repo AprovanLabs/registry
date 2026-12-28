@@ -1,8 +1,8 @@
 /**
  * Provider API-version resolution (graphql-schema-surface tech-plan D4).
  *
- * `apiVersions`/`defaultVersion`/`versionedBaseUrl` are optional registry.json
- * fields — most of the ~2,000 providers have no version concept and never
+ * `apiVersions`/`defaultVersion`/`versionedBaseUrl` are optional fields of the
+ * shipped provider metadata — most providers have no version concept and never
  * touch this module. When a provider DOES declare them, `resolveProviderVersion`
  * is the ONLY place that turns (provider versioning, a profile's pinned
  * `version`) into (resolved version, endpoint): `baseUrl` is always DERIVED
@@ -79,7 +79,7 @@ export function resolveProviderVersion(
 }
 
 /**
- * Builds the `GetProviderVersioning` lookup from loaded registry.json
+ * Builds the `GetProviderVersioning` lookup from provider metadata
  * entries. `defaultVersion` presence and membership in `apiVersions` are
  * asserted at registry-load time (bundler `assertValidApiVersioning`) — this
  * trusts that gate rather than re-validating it per call.

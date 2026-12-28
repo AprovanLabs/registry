@@ -170,7 +170,8 @@ without invalidating tenant grants). Status from openspec
 
 - GitHub is the proven first platform app (task 5.1 done).
 - **Remaining providers are one `platformApp: true` flip in
-  `data/registry.json` plus one secret each** (task 5.3) — create the
+  `data/registry.json` and the server's `src/config/provider-metadata.ts`,
+  plus one secret each** (task 5.3) — create the
   OAuth app on the provider side per the runbook, store the secret where
   the runbook's `PLATFORM_OAUTH_*` wiring reads it, flip the flag, run
   `pnpm --filter @aprovan/registry-server test -- credentials`.

@@ -1,6 +1,13 @@
 {
   "auth": {
-    "kind": "fields",
-    "fields": []
+    "kind": "api_key",
+    "fields": [
+      {
+        "id": "token",
+        "label": "Bot token",
+        "in": "path",
+        "name": "token"
+      }
+    ]
   }
 }

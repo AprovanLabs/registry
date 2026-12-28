@@ -116,7 +116,7 @@ export async function unwrapPlatformOAuthSecret(raw: string): Promise<string> {
 
 export interface WirePlatformOAuthOptions {
   env?: NodeJS.ProcessEnv;
-  /** Provider ids flagged `platformApp` in registry.json. */
+  /** Provider ids flagged `platformApp` in the shipped provider metadata. */
   platformProviders: string[];
   log?: (line: string) => void;
   accessAudit?: PlatformSecretAccessAudit;
