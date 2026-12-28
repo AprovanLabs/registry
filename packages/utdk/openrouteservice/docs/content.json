@@ -3,11 +3,11 @@
   "provider": "openrouteservice",
   "units": {
     "overview": {
-      "hash": "0429673cb6d8c3c126e056c5",
+      "hash": "55af094c2e864eb5f2c37626",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "OpenRouteService computes routes, travel times, reachable areas, geocoding, and fleet plans on top of OpenStreetMap data.",
+        "summary": "OpenRouteService computes routes, travel times, reachable areas, geocoding, and fleet plans on top of OpenStreetMap data. HeiGIT hosts the public services at `api.heigit.org`, and this client routes each operation to the right one.",
         "audience": "Developers of logistics, mobility, mapping, and location-based applications.",
         "capabilities": [
           "Compute driving, cycling, and walking routes with turn-by-turn steps",
@@ -19,12 +19,12 @@
       }
     },
     "quickstart": {
-      "hash": "9b8a11d9cbb66500df539033",
+      "hash": "f8cdcfef423a8e8ee74c2d5b",
       "refs": "2584f53f113edd670c29e1d7",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
-        "connect": "Sign up for a free OpenRouteService account, create an API key in the dashboard, and connect it as this provider's credential.",
+        "connect": "Create a free HeiGIT account, generate an API key in the account dashboard, and store it as this provider's credential.",
         "call": {
           "operation": "geocodeSearch",
           "args": {
@@ -41,25 +41,25 @@
       }
     },
     "authentication": {
-      "hash": "fde9efa1e4ca774f8bbbf71e",
+      "hash": "0ffcf5be5963443496da5eeb",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "OpenRouteService reads an API key from the `Authorization` header, sent as is without a `Bearer` prefix.",
+        "summary": "HeiGIT reads an API key from the `Authorization` header, sent as is without a `Bearer` prefix. The same key works for routing, geocoding, and optimization.",
         "setup": [
-          "Create an account on the OpenRouteService dashboard.",
-          "Create a new token and give it a name.",
+          "Create an account on the HeiGIT account dashboard.",
+          "Create a new API key and give it a name.",
           "Copy the key and store it as this provider's credential."
         ],
         "scopes": [],
-        "docsUrl": "https://openrouteservice.org/dev/#/signup"
+        "docsUrl": "https://account.heigit.org/"
       }
     },
     "guides": {
-      "hash": "93a0b0e2b68a630ab145a550",
+      "hash": "9721321b6c47bc3001d28219",
       "refs": "91d97eb97c3345f1050b3ba6",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "guides": [
           {
@@ -243,20 +243,20 @@
       }
     },
     "concepts": {
-      "hash": "1b7e6a46ba0bb667d037b51e",
+      "hash": "798256ef21789d00a38eb6ef",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "pagination": "None of these operations are paginated. Limit geocoding results with `size`.",
-        "errors": "Errors include an OpenRouteService error code and message. A common routing failure is that no routable point was found near a coordinate, which you can relax with `radiuses`.",
+        "errors": "Errors include an error code and message. A common routing failure is that no routable point was found near a coordinate, which you can relax with `radiuses`.",
         "rateLimits": "The public API enforces per-minute and daily quotas for each operation, depending on your plan. Exceeding them returns an error until the quota resets.",
         "webhooks": "OpenRouteService has no webhooks. Every result comes back in the response to your request."
       }
     },
     "groups": {
-      "hash": "212f828087aebedb991c2cd8",
+      "hash": "2c2ce41e8500b3df79cf5872",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "groups": [
           {
@@ -283,9 +283,9 @@
       }
     },
     "operations/getDirections": {
-      "hash": "a29496c55e883a9c39adc85c",
+      "hash": "7ca7d5077b6f58dc85182fa5",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Computes a route through two or more coordinates.",
         "notes": "Coordinates are `[longitude, latitude]` pairs.",
@@ -312,9 +312,9 @@
       }
     },
     "operations/getMatrix": {
-      "hash": "a08a0a8cf3a29af99a122548",
+      "hash": "5eceff617e67e396ed1d2861",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Computes durations and distances between many locations.",
         "notes": "Use `sources` and `destinations` indices to fill only part of the matrix.",
@@ -346,9 +346,9 @@
       }
     },
     "operations/getIsochrones": {
-      "hash": "14e73dab22dacc991e001eee",
+      "hash": "00ee485cb6b40eb30ce65834",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns polygons for the area reachable from each location.",
         "notes": "`range` is in seconds for time and in meters for distance.",
@@ -376,9 +376,9 @@
       }
     },
     "operations/solveOptimization": {
-      "hash": "ac8656aaffd35088cfa8b10d",
+      "hash": "99a399b8da2226ce06df23ce",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Solves a vehicle routing problem for jobs and vehicles.",
         "notes": "Set `options.g` to include route geometry in the result.",
@@ -425,9 +425,9 @@
       }
     },
     "operations/geocodeSearch": {
-      "hash": "10c7444855db211a7ab19512",
+      "hash": "9390a3082b4042bf62d772b2",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Finds coordinates for an address or place name.",
         "example": {
@@ -443,9 +443,9 @@
       }
     },
     "operations/geocodeReverse": {
-      "hash": "dfb960eb16be78979d5e784e",
+      "hash": "c1ebacb35230deb5b9230dc4",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Finds the addresses or places nearest a coordinate.",
         "example": {

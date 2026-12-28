@@ -6,6 +6,7 @@ import {
   type DocsContentFile,
   type DocsOverridesFile,
 } from "@utdk/docs";
+import { contractContext, loadAdapterDocs, loadContractIndex, type ContractIndex } from "@utdk/docs/node";
 import { marked } from "marked";
 import type { CatalogOperationOutput, CatalogSchemaType } from "@/lib/catalog";
 import type { WebhookIntelResult } from "@utdk/common/webhooks";
@@ -567,7 +568,7 @@ async function buildRegistryEntry(
     path.join(absolutePath, "webhooks.json"),
     `provider "${relativePath}" webhooks.json`,
   );
-  const { docs, docsGenerated, docsSummary } = await loadDocs(absolutePath);
+  const { docs, docsGenerated, docsSummary, adapterOperations } = await loadDocs(relativePath);
 
   const manifestNamespace = manifest?.utdk?.namespace ?? null;
   const manifestProvider = manifest?.utdk?.provider ?? null;
@@ -624,7 +625,7 @@ async function buildRegistryEntry(
       openApiDocument?.info?.termsOfService ??
       null,
     openApiIcon: manifest?.utdk?.openapi?.icon ?? null,
-    operationCount: countOperations(openApiDocument),
+    operationCount: adapterOperations || countOperations(openApiDocument),
     scorecardDomain,
     scorecardInfrastructure,
     auth: extractProviderAuth(openApiDocument),
@@ -778,18 +779,44 @@ async function walkDirectories(directory: string): Promise<string[]> {
   return nestedDirectories;
 }
 
-async function loadDocs(providerDir: string): Promise<{
+let contractIndexPromise: Promise<ContractIndex> | undefined;
+
+async function loadDocs(relativePath: string): Promise<{
   docs: RegistryDocPage[];
   docsGenerated: boolean;
   docsSummary: string | null;
+  adapterOperations: number;
 }> {
-  const manifest = await readJson<ProviderManifest>(path.join(providerDir, "manifest.json"));
-  if (!manifest?.tools.length) return { docs: [], docsGenerated: false, docsSummary: null };
+  const providerDir = path.join(packagesRoot, relativePath);
+  contractIndexPromise ??= loadContractIndex(path.join(workspaceRoot, "packages", "contracts"));
+  const contracts = await contractIndexPromise;
+  let manifest = await readJson<ProviderManifest>(path.join(providerDir, "manifest.json"));
+  let context = manifest ? contractContext(contracts, manifest.namespace) : {};
+  let adapterOperations = 0;
+  if (!manifest) {
+    const pkg = await readJson<Parameters<typeof loadAdapterDocs>[2]>(path.join(providerDir, "package.json"));
+    const adapter =
+      pkg &&
+      (await loadAdapterDocs(
+        path.join(packagesRoot, "dist"),
+        relativePath,
+        pkg,
+        contracts,
+        toDisplayTitle(pkg.utdk?.provider ?? relativePath),
+      ));
+    if (adapter) {
+      ({ manifest, context } = adapter);
+      adapterOperations = adapter.manifest.tools.length;
+    }
+  }
+  if (!manifest?.tools.length) return { docs: [], docsGenerated: false, docsSummary: null, adapterOperations };
+  const docsManifest = manifest;
+  const providerRoute = context.adapter?.provider ?? manifest.namespace;
   const content = await readJson<DocsContentFile>(path.join(providerDir, "docs", "content.json"));
   const overrides = await readJson<DocsOverridesFile>(
     path.join(providerDir, "docs", "overrides.json")
   );
-  const rendered = renderProviderDocs(manifest, content ?? undefined, overrides ?? undefined);
+  const rendered = renderProviderDocs(docsManifest, content ?? undefined, overrides ?? undefined, context);
   const sections = new Map(
     rendered.navigation.sections.flatMap((section) =>
       section.pages.map((page) => [page.path, section.title] as const)
@@ -801,7 +828,7 @@ async function loadDocs(providerDir: string): Promise<{
       .replace(/^#\s+.+\n+/, "")
       .replace(/\]\(([\w./-]+)\.md\)/g, (_, target: string) => {
         const slug = normalizeDocSlug(path.posix.join(dir, `${target}.md`));
-        return `](${withBasePath(`/packages/${manifest.namespace}/docs/${slug}`)})`;
+        return `](${withBasePath(`/packages/${providerRoute}/docs/${slug}`)})`;
       });
     let html = renderMarkdown(markdown);
     if (page.path.startsWith("reference/")) {
@@ -820,7 +847,7 @@ async function loadDocs(providerDir: string): Promise<{
   const summary = rendered.navigation.generated
     ? extractSummary(docs[0]?.markdown ?? null)
     : null;
-  return { docs, docsGenerated: rendered.navigation.generated, docsSummary: summary };
+  return { docs, docsGenerated: rendered.navigation.generated, docsSummary: summary, adapterOperations };
 }
 
 async function readJson<T>(filePath: string): Promise<T | null> {

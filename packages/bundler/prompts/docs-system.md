@@ -64,7 +64,8 @@ change no other file.
 - `authentication`: where credentials come from, the setup steps, and the
   scopes that matter. Use an empty `scopes` list when the API has no scopes.
   Add `docsUrl` only when it appears in the input or is the vendor's canonical
-  documentation address.
+  documentation address. The renderer already shows how to store the
+  credential and explains host parameters, so focus on what the vendor requires.
 - `guides`: 3 to 6 sequential walkthroughs of what people actually build.
   Each guide is one script split across 2 to 5 steps, with at least two calls
   from `candidates`.

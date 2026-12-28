@@ -3,9 +3,9 @@
   "provider": "hubspot",
   "units": {
     "overview": {
-      "hash": "86b542b8413589c17fb828db",
+      "hash": "d11f9706d99c21c215b2ff4c",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "The HubSpot Contacts API manages the people in your HubSpot CRM, so other systems can create, find, and update contact records.",
         "audience": "Sales and marketing operations engineers and developers syncing customer data with HubSpot.",
@@ -20,10 +20,10 @@
       }
     },
     "quickstart": {
-      "hash": "c60ee067b91324e26fac95ed",
+      "hash": "a34d16b4946e18c8c4acd8a9",
       "refs": "112966dba9f66686b9f6134d",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "connect": "Create an app in HubSpot with the `crm.objects.contacts.read` scope and connect its access token as this provider's credential.",
         "call": {
@@ -46,9 +46,9 @@
       }
     },
     "authentication": {
-      "hash": "d29a9bf20a842830efe6f33b",
+      "hash": "89f686d0ece64187ad3e39d5",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "HubSpot authenticates API requests with an access token sent as a bearer token. Scopes on that token decide which CRM objects you can reach.",
         "setup": [
@@ -71,10 +71,10 @@
       }
     },
     "guides": {
-      "hash": "03143cd30c3dd07650e61c35",
+      "hash": "fe4fc08e6a79f47b263fb270",
       "refs": "ed97224e9edec665e867db4b",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "guides": [
           {
@@ -256,9 +256,9 @@
       }
     },
     "concepts": {
-      "hash": "f2a960fcf3156b2a1c564350",
+      "hash": "b5768b5740e61ea631dd45da",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "pagination": "List and search results page with a cursor. Pass `paging.next.after` from the response as the next `after` argument.",
         "errors": "Validation failures name the offending property. A 409 on create usually means a contact with that email already exists. Batch responses can hold per-record errors alongside successes.",
@@ -267,9 +267,9 @@
       }
     },
     "groups": {
-      "hash": "2b3e475120a83bc3974c8f18",
+      "hash": "3d6c5c095f06a092cb9e2a33",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "groups": [
           {
@@ -310,9 +310,9 @@
       }
     },
     "operations/get.crm.v3.objects.contactsGetPage": {
-      "hash": "7d0c285850758e4032b8998f",
+      "hash": "40d86b8a7ae2779286109263",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists contacts one page at a time.",
         "notes": "Only a few default properties are returned unless you list them in `properties`.",
@@ -331,9 +331,9 @@
       }
     },
     "operations/post.crm.v3.objects.contactsCreate": {
-      "hash": "6f14ef40235a3d09120e9c18",
+      "hash": "3208bdbb0f26e9956075b7fb",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Creates a contact with the given properties.",
         "example": {
@@ -353,9 +353,9 @@
       }
     },
     "operations/post.crm.v3.objects.contacts.batch.archiveArchive": {
-      "hash": "e7650e430c98ed82eeefbc35",
+      "hash": "ca36a5e31b6bfb0aac219d78",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Archives several contacts at once.",
         "example": {
@@ -373,9 +373,9 @@
       }
     },
     "operations/post.crm.v3.objects.contacts.batch.createCreate": {
-      "hash": "f94d76fdc12bd0b64a7f4991",
+      "hash": "84969d57bef7d350d06e984c",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Creates several contacts in one request.",
         "notes": "A batch accepts up to 100 inputs.",
@@ -408,9 +408,9 @@
       }
     },
     "operations/post.crm.v3.objects.contacts.batch.readRead": {
-      "hash": "0f4b4e452927920bad6c416e",
+      "hash": "1b37078c7f3d90494d24d1b5",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Reads several contacts by ID.",
         "example": {
@@ -432,9 +432,9 @@
       }
     },
     "operations/post.crm.v3.objects.contacts.batch.updateUpdate": {
-      "hash": "b9e7a6e626afff743bce8345",
+      "hash": "6b9349d3467c0ae2cb0a8a82",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Updates several existing contacts.",
         "example": {
@@ -455,9 +455,9 @@
       }
     },
     "operations/post.crm.v3.objects.contacts.batch.upsertUpsert": {
-      "hash": "aad59d3eb387867e32b36025",
+      "hash": "f799daad1a9fd6dee8129f90",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Creates contacts or updates them when a matching record exists.",
         "example": {
@@ -483,9 +483,9 @@
       }
     },
     "operations/post.crm.v3.objects.contacts.gdprDeletePurge": {
-      "hash": "6149b28c267669934ecdaa16",
+      "hash": "4cb8cd5d329dcd5e932774a5",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Permanently deletes a contact and its associated content.",
         "notes": "Intended for data privacy requests. This cannot be undone.",
@@ -498,9 +498,9 @@
       }
     },
     "operations/post.crm.v3.objects.contacts.mergeMerge": {
-      "hash": "2db59c332fd1060e6be3ce7a",
+      "hash": "d7b5137f63e9d3226d5e4bfd",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Merges one contact into another.",
         "notes": "Merging is permanent.",
@@ -516,9 +516,9 @@
       }
     },
     "operations/post.crm.v3.objects.contacts.searchDoSearch": {
-      "hash": "1ac4c62c46fb4ddd0f912ada",
+      "hash": "6ef22b1507bdef69e0620925",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Searches contacts with filters, sorting, and a free-text query.",
         "notes": "Filters inside a group are combined with AND, and groups with OR. New changes can take a few seconds to appear.",
@@ -553,9 +553,9 @@
       }
     },
     "operations/get.crm.v3.objects.contacts.contactIdGetById": {
-      "hash": "c1a0ddd1e1cad988ec0e5b7b",
+      "hash": "2629b1546c84a1e2fcdc1a7e",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns one contact by ID or a unique property.",
         "example": {
@@ -576,9 +576,9 @@
       }
     },
     "operations/patch.crm.v3.objects.contacts.contactIdUpdate": {
-      "hash": "5ca6b0c06945fc2062fc1727",
+      "hash": "840b9270de733a899c278c92",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Updates properties on an existing contact.",
         "notes": "Set a property to an empty string to clear it.",
@@ -596,9 +596,9 @@
       }
     },
     "operations/delete.crm.v3.objects.contacts.contactIdArchive": {
-      "hash": "d676147e4e744a5edfdcad62",
+      "hash": "fd4fe0ad6fbdf47e293a99ca",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Moves a contact to the recycling bin.",
         "notes": "Archived contacts can be restored from HubSpot for a limited time.",

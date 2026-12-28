@@ -1,5 +1,7 @@
 import {
   deriveGlobalAlias,
+  statusForErrorCode,
+  toolCallPath,
   TOOL_ERROR_CODES,
   type JsonSchema,
   type ProviderManifest,
@@ -23,6 +25,24 @@ import {
   type QuickstartContent,
   type UnitContent,
 } from "./types.js";
+
+/** A contract the provider implements, shown on its overview. */
+export type ContractBinding = {
+  id: string;
+  label: string;
+  operations?: string[];
+};
+
+/** Information about a provider that its manifest does not carry. */
+export type DocsContext = {
+  contracts?: ContractBinding[];
+  /** Set for hand-written adapters, which receive their secret as one bearer value. */
+  adapter?: {
+    provider: string;
+    credential?: string;
+    bindingOptions?: readonly string[];
+  };
+};
 
 export type DocPage = { path: string; title: string; markdown: string };
 export type NavSection = { title: string; pages: Array<{ path: string; title: string }> };
@@ -349,7 +369,17 @@ function operationSection(
   ];
 }
 
-function authFacts(manifest: ProviderManifest): string[] {
+function authFacts(manifest: ProviderManifest, context: DocsContext = {}): string[] {
+  if (context.adapter) {
+    const { credential, bindingOptions = [] } = context.adapter;
+    return [
+      "**Method:** A secret stored as a `bearer_token` credential.",
+      credential ? cleanText(credential) : "",
+      bindingOptions.length
+        ? `**Profile options:** ${bindingOptions.map((option) => `\`${option}\``).join(", ")}. Set these on the profile, because calls cannot override them.`
+        : "",
+    ];
+  }
   const auth = manifest.auth;
   if (!auth || auth.kind === "none") return ["This provider takes no credential."];
   const kinds: Record<string, string> = {
@@ -366,14 +396,25 @@ function authFacts(manifest: ProviderManifest): string[] {
         ["Field", "Sent as"],
         auth.fields.map((field) => [
           `\`${field.id}\` (${field.label})${field.optional ? ", optional" : ""}`,
-          `\`${field.name}\` ${field.in}${field.prefix ? ` with prefix \`${field.prefix.trim()}\`` : ""}`,
+          field.in === "path"
+            ? `\`{${field.name}}\` in the base URL`
+            : auth.kind === "basic"
+              ? `Basic auth ${field.id} in the \`${field.name}\` header`
+              : `\`${field.name}\` ${field.in}${field.prefix ? ` with prefix \`${field.prefix.trim()}\`` : ""}`,
         ])
       )
     );
   }
   if (auth.hostParams?.length) {
+    const required = new Set(auth.requiredHostParams ?? []);
     blocks.push(
-      `**Host parameters:** ${auth.hostParams.map((param) => `\`${param}\``).join(", ")} in \`${manifest.baseUrl ?? ""}\``
+      `**Host parameters** fill placeholders in \`${manifest.baseUrl ?? ""}\`. Set them in \`hostParams\` on the credential or the profile's options.`,
+      auth.hostParams
+        .map(
+          (param) =>
+            `- \`${param}\`: ${required.has(param) ? "required" : "optional, with a provider default"}`
+        )
+        .join("\n")
     );
   }
   if (auth.defaultHeaders && Object.keys(auth.defaultHeaders).length) {
@@ -393,38 +434,67 @@ function envName(namespace: string, field: string): string {
     .toUpperCase();
 }
 
-/** Shows how a credential reaches this provider using the manifest's own fields. */
-function connectCode(
-  manifest: ProviderManifest,
-  alias: string,
-  operation: string,
-  args: ToolArgs
-): string {
+/** Stores this provider's credential on a registry server, shaped by its auth. */
+function credentialCode(manifest: ProviderManifest, context: DocsContext): string | undefined {
+  const provider = context.adapter?.provider ?? manifest.namespace;
+  const secret = (id: string) => new Expression(`process.env.${envName(provider, id)}!`);
   const auth = manifest.auth;
-  const modulePath = `@utdk/clients/${manifest.namespace}`;
-  const name = `${alias}Provider`;
-  const fields = auth?.fields.filter((field) => !field.optional) ?? [];
-  const hosts = auth?.hostParams ?? [];
-  const lines = [`import ${name} from "${modulePath}";`, ""];
-  if (!fields.length && !hosts.length) {
-    lines.push(`const client = await ${name}.createClient();`);
+  let payload: Record<string, unknown>;
+  if (context.adapter) {
+    payload = { type: "bearer_token", token: secret("token") };
   } else {
-    const options: string[] = [];
-    if (fields.length) {
-      options.push(
-        `  credentials: {\n${fields.map((field) => `    ${key(field.id)}: process.env.${envName(manifest.namespace, field.id)}!,`).join("\n")}\n  },`
-      );
+    const fields =
+      !auth || auth.kind === "none" ? [] : auth.fields.filter((field) => !field.optional);
+    if (!auth || !fields.length) return undefined;
+    const single = auth.fields.length === 1 ? fields[0]! : undefined;
+    if (single && (auth.kind === "bearer" || auth.kind === "oauth2")) {
+      payload = { type: "bearer_token", token: secret(single.id) };
+    } else if (single && auth.kind === "api_key") {
+      payload = { type: "api_key", value: secret(single.id) };
+    } else {
+      payload = {
+        type: "fields",
+        fields: Object.fromEntries(fields.map((field) => [field.id, secret(field.id)])),
+      };
     }
-    if (hosts.length) {
-      options.push(
-        `  hostParams: {\n${hosts.map((param) => `    ${key(param)}: process.env.${envName(manifest.namespace, param)}!,`).join("\n")}\n  },`
-      );
-    }
-    lines.push(`const client = await ${name}.createClient({\n${options.join("\n")}\n});`);
+    const hosts = auth.requiredHostParams ?? [];
+    if (hosts.length)
+      payload.hostParams = Object.fromEntries(hosts.map((param) => [param, secret(param)]));
   }
-  const target = `const result = await client.call(${JSON.stringify(operation)}, `;
-  lines.push(`${target}${literal(args, "", target.length)});`);
-  return code(lines.join("\n"));
+  const body = literal({ provider, payload }, "  ", 23);
+  return code(
+    [
+      'const stored = await fetch("http://localhost:4000/credentials", {',
+      '  method: "POST",',
+      '  headers: { "content-type": "application/json" },',
+      `  body: JSON.stringify(${body}),`,
+      "});",
+      "if (!stored.ok) throw new Error((await stored.json()).error.message);",
+    ].join("\n")
+  );
+}
+
+function remoteCode(manifest: ProviderManifest, call: ExampleCall, tool: ToolDescriptor): string {
+  const method = tool.streaming ? "stream" : "call";
+  const target = `const result = ${method === "call" ? "await " : ""}registry.${method}(${JSON.stringify(manifest.namespace)}, ${JSON.stringify(call.operation)}, `;
+  return [
+    'import { createRegistryClient } from "@utdk/remote";',
+    "",
+    'const registry = createRegistryClient({ baseUrl: "http://localhost:4000" });',
+    `${target}${literal(call.args, "", target.length)});`,
+  ].join("\n");
+}
+
+function contractFacts(contracts: ContractBinding[] = []): string {
+  return contracts
+    .map((contract) => {
+      const alias = deriveGlobalAlias(contract.id);
+      const operations = contract.operations?.length
+        ? `: ${contract.operations.map((operation) => `\`${callPath(alias, operation)}\``).join(", ")}`
+        : "";
+      return `- ${contract.label} (\`tools.${alias}\`)${operations}`;
+    })
+    .join("\n");
 }
 
 function exampleCall(alias: string, call: ExampleCall): string[] {
@@ -443,7 +513,7 @@ function paginationFacts(manifest: ProviderManifest): string {
       hint.limitParam && `size \`${hint.limitParam}\``,
       hint.resultsKey && `items in \`${hint.resultsKey}\``,
       hint.nextCursorKey && `next cursor in \`${hint.nextCursorKey}\``,
-      hint.linkHeader && "next page in the `Link` header",
+      hint.linkHeader && "next page from the `Link` header in `meta.pagination.next`",
     ].filter(Boolean);
     const label = `${hint.type}${parts.length ? `: ${parts.join(", ")}` : ""}`;
     const entry = styles.get(label) ?? { count: 0, label };
@@ -485,7 +555,8 @@ function referenceGroups(
 /** Deterministically renders a provider's documentation from its manifest and content. */
 export function renderDocs(
   manifest: ProviderManifest,
-  content: Map<string, UnitContent>
+  content: Map<string, UnitContent>,
+  context: DocsContext = {}
 ): RenderedDocs {
   const alias = deriveGlobalAlias(manifest.namespace);
   const tools = new Map(manifest.tools.map((tool) => [tool.operation, tool]));
@@ -543,6 +614,11 @@ export function renderDocs(
         overview && overview.capabilities.map((item) => `- ${item}`).join("\n"),
         "## At a glance",
         facts.join("\n"),
+        context.contracts?.length ? "## Contracts" : "",
+        context.contracts?.length
+          ? "This provider can back the following shared contracts. Once it is bound to a contract's profile, call it through the contract namespace."
+          : "",
+        contractFacts(context.contracts),
         "## Documentation",
         [
           "- [Quickstart](quickstart.md)",
@@ -570,26 +646,33 @@ export function renderDocs(
               .map((field) => (IDENT.test(field) ? field : `[${JSON.stringify(field)}]`)),
           }
         : undefined;
+  const stored = credentialCode(manifest, context);
   sections.push({
     title: "Quickstart",
     pages: [
       page("quickstart.md", `Quickstart with ${manifest.title}`, [
         "## Connect a credential",
         quickstart?.connect,
-        ...authFacts(manifest),
+        ...authFacts(manifest, context),
+        stored
+          ? context.adapter
+            ? `Store the credential on your registry server, then create a \`${manifest.namespace}\` profile whose provider is \`${context.adapter.provider}\`.`
+            : "Store the credential on your registry server. It becomes this provider's default profile."
+          : "",
+        stored,
         "## Make a first call",
         ...(firstCall
           ? [
               `In a script or the playground, call operations through \`tools.${alias}\`. Each call resolves to the operation's result, so read its fields directly.`,
               ...exampleCall(alias, firstCall),
               quickstart?.result,
-              "## Call it directly from Node.js",
-              "Install `@utdk/clients` and create a client with the credential fields above.",
-              connectCode(manifest, alias, firstCall.operation, firstCall.args),
+              "## Call it from your own code",
+              "The `@utdk/remote` client calls the registry server and returns the same result.",
+              code(remoteCode(manifest, firstCall, tools.get(firstCall.operation)!)),
               "## Call it over HTTP",
-              "The gateway answers with the result inside `data`, next to a `meta` field.",
+              "The registry server answers with the result inside `data`, next to a `meta` field.",
               code(
-                `curl -X POST http://localhost:4000/tools/${encodeURIComponent(manifest.namespace)}/${encodeURIComponent(firstCall.operation)} \\\n  -H 'content-type: application/json' \\\n  -d '${JSON.stringify({ args: firstCall.args }).replace(/'/gu, "'\\''")}'`,
+                `curl -X POST http://localhost:4000${toolCallPath(manifest.namespace, firstCall.operation)} \\\n  -H 'content-type: application/json' \\\n  -d '${JSON.stringify({ args: firstCall.args }).replace(/'/gu, "'\\''")}'`,
                 "sh"
               ),
             ]
@@ -610,7 +693,7 @@ export function renderDocs(
         authentication &&
           authentication.setup.map((step, index) => `${index + 1}. ${step}`).join("\n"),
         "## Credential fields",
-        ...authFacts(manifest),
+        ...authFacts(manifest, context),
         authentication?.scopes.length ? "## Scopes" : "",
         authentication?.scopes.length
           ? table(
@@ -634,7 +717,12 @@ export function renderDocs(
     });
   }
 
-  const errorCodes = TOOL_ERROR_CODES.map((errorCode) => `\`${errorCode}\``).join(", ");
+  const paged = manifest.tools.find(
+    (tool) => tool.pagination && !tool.deprecated && requiredKeys(tool.inputSchema).length === 0
+  );
+  const errorCodes = TOOL_ERROR_CODES.map(
+    (errorCode) => `\`${errorCode}\` (${statusForErrorCode(errorCode)})`
+  ).join(", ");
   const hasWebhooks = manifest.tools.some((tool) => /webhook/iu.test(tool.operation));
   sections.push({
     title: "Concepts",
@@ -643,9 +731,12 @@ export function renderDocs(
         "## Pagination",
         concepts?.pagination,
         paginationFacts(manifest),
+        paged
+          ? `\`@utdk/remote\` follows these pages for you: \`for await (const item of registry.paginate(${JSON.stringify(manifest.namespace)}, ${JSON.stringify(paged.operation)})) { … }\`.`
+          : "",
         "## Errors",
         concepts?.errors,
-        `Failed calls return an error with one of these codes: ${errorCodes}.`,
+        `Failed calls carry one of these codes: ${errorCodes}. In a script, catch the error and read \`err.code\` and \`err.status\`. A provider's own answer is in \`err.upstream\`.`,
         concepts && "## Rate limits",
         concepts?.rateLimits,
         (concepts || hasWebhooks) && "## Webhooks",

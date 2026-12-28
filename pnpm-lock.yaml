@@ -113,6 +113,9 @@ importers:
       '@utdk/sql':
         specifier: workspace:*
         version: link:../../packages/contracts/sql
+      '@utdk/stt':
+        specifier: workspace:*
+        version: link:../../packages/contracts/stt
       '@utdk/telemetry':
         specifier: workspace:*
         version: link:../../packages/contracts/telemetry

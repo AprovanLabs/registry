@@ -3,9 +3,9 @@
   "provider": "figma",
   "units": {
     "overview": {
-      "hash": "97957a8048e3b63b993e67e8",
+      "hash": "6f1839a052ef10eb20657ac6",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "The Figma REST API reads and manages Figma design files, their components and styles, comments, and variables from outside the editor.",
         "audience": "Design-system maintainers, developer-tool builders, and product engineers who connect Figma to their workflows.",
@@ -20,10 +20,10 @@
       }
     },
     "quickstart": {
-      "hash": "e7dc788e7fd4951d9d2185ee",
+      "hash": "4f78525f6f73b615244a02d6",
       "refs": "15d4da5d9847ca6c1825110e",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "connect": "Create a personal access token in your Figma account settings under **Security**, then connect it as this provider's credential. Include the `current_user:read` scope for this first call.",
         "call": {
@@ -39,9 +39,9 @@
       }
     },
     "authentication": {
-      "hash": "3b514d70a1d1bd0b5363c42a",
+      "hash": "7927d093a6d5e21269aea79a",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Figma accepts a personal access token in the `X-Figma-Token` header. Each token carries the scopes you chose when you created it.",
         "setup": [
@@ -88,10 +88,10 @@
       }
     },
     "guides": {
-      "hash": "8caf3a7d6ddec901c88887b6",
+      "hash": "4753e41e2d2d0424fbb6056c",
       "refs": "5fc5a4cc9e47f0cb1648864b",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "guides": [
           {
@@ -296,9 +296,9 @@
       }
     },
     "concepts": {
-      "hash": "a472a4f4ce9e4f67255e0e28",
+      "hash": "540a3eaf04fef87efa480988",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "pagination": "Paginated lists take a cursor such as `after` or `cursor`. Pass the cursor from the previous response and stop when the response no longer includes one.",
         "errors": "Figma returns an error status and message. A 403 usually means the token is invalid, expired, or missing a scope, and a 404 means the file or resource is absent or hidden from you.",
@@ -307,9 +307,9 @@
       }
     },
     "groups": {
-      "hash": "41eb01dc54afa7216c9cd4be",
+      "hash": "1d028b4239d84bee6f599e9f",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "groups": [
           {
@@ -426,9 +426,9 @@
       }
     },
     "operations/getFile": {
-      "hash": "006f33c93fea44d7285b109e",
+      "hash": "d609cc0eab2829845a0c5628",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns the JSON document of a file.",
         "notes": "Limit the payload with `depth` or `ids` on large files.",
@@ -445,9 +445,9 @@
       }
     },
     "operations/getFileNodes": {
-      "hash": "a58711462a3842f2e5ab3d5a",
+      "hash": "69b4fc476d86004f469a7dc7",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns the JSON for specific nodes in a file.",
         "example": {
@@ -463,9 +463,9 @@
       }
     },
     "operations/getImages": {
-      "hash": "093727284f9ed64b53a4acf7",
+      "hash": "051e301987fe7acd1ddf3f7f",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Renders nodes as images and returns temporary download URLs.",
         "notes": "A node that fails to render maps to `null` in the response.",
@@ -482,9 +482,9 @@
       }
     },
     "operations/getImageFills": {
-      "hash": "844f7cdd60d7fa667d2a4cbb",
+      "hash": "8eeac27791aacaf55cc1cadd",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns download links for the images used as fills in a file.",
         "example": {
@@ -498,9 +498,9 @@
       }
     },
     "operations/getFileMeta": {
-      "hash": "b5c1d18a46e9e36f23884d9d",
+      "hash": "803e0118fe0481cd306b86f4",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns a file's metadata without its node tree.",
         "example": {
@@ -515,9 +515,9 @@
       }
     },
     "operations/getTeamProjects": {
-      "hash": "e48c8784d73954506e2d91b4",
+      "hash": "edf78c07697b35e7615a8d43",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the projects visible to you in a team.",
         "notes": "Team IDs appear in the URL of a team page in Figma.",
@@ -532,9 +532,9 @@
       }
     },
     "operations/getProjectFiles": {
-      "hash": "73e7ba398774f03bb69e8dd5",
+      "hash": "9e818120e2f593646e292ffe",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the files in a project.",
         "example": {
@@ -549,9 +549,9 @@
       }
     },
     "operations/getFileVersions": {
-      "hash": "61536f57238dac5106ed5614",
+      "hash": "f88e84bc71c089a4382a233a",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the version history of a file.",
         "example": {
@@ -566,9 +566,9 @@
       }
     },
     "operations/getComments": {
-      "hash": "877b3c0882335528a3a44626",
+      "hash": "61c5820d0cec88a1c9d55325",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the comments on a file.",
         "example": {
@@ -583,9 +583,9 @@
       }
     },
     "operations/postComment": {
-      "hash": "62be281424098c4ead92daf8",
+      "hash": "0143bff17298c9058843be6d",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Adds a comment or a reply to a file.",
         "example": {
@@ -607,9 +607,9 @@
       }
     },
     "operations/deleteComment": {
-      "hash": "0484db98724cc39e075d6027",
+      "hash": "5a2e33a97abab6a6da803365",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Deletes one of your comments.",
         "notes": "Only the comment's author can delete it.",
@@ -625,9 +625,9 @@
       }
     },
     "operations/getCommentReactions": {
-      "hash": "9bc29ed18c541fa88d742030",
+      "hash": "5b8c3eb09ec7659ca63813f0",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the reactions on a comment.",
         "example": {
@@ -642,9 +642,9 @@
       }
     },
     "operations/postCommentReaction": {
-      "hash": "f45728d6ee914a9f3199c6b1",
+      "hash": "5e82d2313b8d1b41852fca83",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Adds an emoji reaction to a comment.",
         "notes": "Use emoji shortcodes wrapped in colons, such as `:heart:`.",
@@ -661,9 +661,9 @@
       }
     },
     "operations/deleteCommentReaction": {
-      "hash": "3c5dcc5b2f327758503c0c3c",
+      "hash": "5e0b465975f1b051f4c8bb15",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Removes your emoji reaction from a comment.",
         "example": {
@@ -679,9 +679,9 @@
       }
     },
     "operations/getMe": {
-      "hash": "d698f442084fb27211f54a46",
+      "hash": "0e8744a2310f9fcecf2af56d",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns the user behind the current token.",
         "example": {
@@ -693,9 +693,9 @@
       }
     },
     "operations/getTeamComponents": {
-      "hash": "93f0586c72f86431872ba6ec",
+      "hash": "477985ba44c6f890624e87ea",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the published components in a team.",
         "example": {
@@ -710,9 +710,9 @@
       }
     },
     "operations/getFileComponents": {
-      "hash": "d8aff42d83f1d9d94a04b4f0",
+      "hash": "5db6dc8df1f81db1ebaa0b38",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the published components in a file.",
         "example": {
@@ -726,9 +726,9 @@
       }
     },
     "operations/getComponent": {
-      "hash": "9473da3980fc26b2bac82de5",
+      "hash": "715660556cbcecdc1977c6ec",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns one component by its key.",
         "example": {
@@ -742,9 +742,9 @@
       }
     },
     "operations/getTeamComponentSets": {
-      "hash": "69cfaa9cf6f8814d20aca19f",
+      "hash": "8cce95a5d3946bed06721995",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the published component sets in a team.",
         "example": {
@@ -759,9 +759,9 @@
       }
     },
     "operations/getFileComponentSets": {
-      "hash": "902c3df6398dc201cfc2e503",
+      "hash": "e33fb1ecfe643ec616f0ea73",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the published component sets in a file.",
         "example": {
@@ -775,9 +775,9 @@
       }
     },
     "operations/getComponentSet": {
-      "hash": "ec6fa9056fef940b314701ed",
+      "hash": "006c48745dcf821b69431576",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns one component set by its key.",
         "example": {
@@ -791,9 +791,9 @@
       }
     },
     "operations/getTeamStyles": {
-      "hash": "adc98da1b31f9851f475ffee",
+      "hash": "c21b4692e7c13ddfab1df563",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the published styles in a team.",
         "example": {
@@ -808,9 +808,9 @@
       }
     },
     "operations/getFileStyles": {
-      "hash": "8b88c5f5064ef3ab05fba234",
+      "hash": "d01fd9b357efa7ebd88e43ce",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the published styles in a file.",
         "example": {
@@ -824,9 +824,9 @@
       }
     },
     "operations/getStyle": {
-      "hash": "d6487142bfaa3d01af28d6f1",
+      "hash": "a623595a440bf6ad2a337da7",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns one style by its key.",
         "example": {
@@ -840,9 +840,9 @@
       }
     },
     "operations/getWebhooks": {
-      "hash": "9ad11b16134f70cd03c21861",
+      "hash": "13bef0681669389b82f7c5c2",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists webhooks for a team, project, or file.",
         "example": {
@@ -857,9 +857,9 @@
       }
     },
     "operations/postWebhook": {
-      "hash": "b9f2469b8ce8a5474f9e4743",
+      "hash": "fca150c8b833bc746fe4d4a5",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Creates a webhook for a file, project, or team event.",
         "example": {
@@ -878,9 +878,9 @@
       }
     },
     "operations/getWebhook": {
-      "hash": "fbbf85e889d2b6464de7d5cd",
+      "hash": "4c7848cdb7fb9a8fc0dbbbc6",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns one webhook.",
         "example": {
@@ -895,16 +895,15 @@
       }
     },
     "operations/putWebhook": {
-      "hash": "a7db89286ce79f4396d2a2ca",
+      "hash": "2e299138aa3b359b61cf6518",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Updates a webhook's event, endpoint, or status.",
         "notes": "Set `status` to `PAUSED` to stop deliveries without deleting the webhook.",
         "example": {
           "args": {
             "webhook_id": "22",
-            "team_id": "1048291736501928374",
             "event_type": "FILE_UPDATE",
             "endpoint": "https://hooks.acme.dev/figma",
             "passcode": "acme-figma-hook-7f3a",
@@ -918,9 +917,9 @@
       }
     },
     "operations/deleteWebhook": {
-      "hash": "48cf5e5fcfd55fb1f3e208ac",
+      "hash": "718479cbb7ba218970dfeb61",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Deletes a webhook.",
         "example": {
@@ -935,9 +934,9 @@
       }
     },
     "operations/getTeamWebhooks": {
-      "hash": "6aa0295149054b3e23be40a6",
+      "hash": "9cbe3c9b2904075a5271a6e5",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the webhooks on a team.",
         "notes": "Deprecated. Use `getWebhooks` instead.",
@@ -952,9 +951,9 @@
       }
     },
     "operations/getWebhookRequests": {
-      "hash": "fdf25c585c222125b79b45fe",
+      "hash": "1d68354757ed64f6859be6eb",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the requests a webhook recently delivered.",
         "example": {
@@ -968,9 +967,9 @@
       }
     },
     "operations/getActivityLogs": {
-      "hash": "b5e98b1fb7d3ea7a35ae900b",
+      "hash": "b9dede59fdcd8144cafa71f9",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists organization activity log events.",
         "notes": "Available to organization admins on the Enterprise plan.",
@@ -986,9 +985,9 @@
       }
     },
     "operations/getPayments": {
-      "hash": "a569df1f14902ba8eac906a9",
+      "hash": "0de9c6d8ec4d1b7ccd4561cf",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns a user's payment status for a plugin, widget, or Community file.",
         "notes": "Provide exactly one of `plugin_id`, `widget_id`, or `community_file_id`.",
@@ -1004,9 +1003,9 @@
       }
     },
     "operations/getLocalVariables": {
-      "hash": "c1457a7aa423dc3223ca356b",
+      "hash": "ed6d3ff468c21f2709535a38",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns the local variables and collections in a file.",
         "notes": "The variables API requires an Enterprise plan.",
@@ -1021,9 +1020,9 @@
       }
     },
     "operations/getPublishedVariables": {
-      "hash": "e4958f980d8976a9cd389f61",
+      "hash": "9d46d616443f8e8d0498cbc9",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns the variables a file has published.",
         "notes": "The variables API requires an Enterprise plan.",
@@ -1038,9 +1037,9 @@
       }
     },
     "operations/postVariables": {
-      "hash": "cd18e9e71128d4f48ffed714",
+      "hash": "cc716fed990cc3b3a7ff1514",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Creates, updates, or deletes variables in one request.",
         "notes": "Each entry carries an `action` of `CREATE`, `UPDATE`, or `DELETE`. Requires an Enterprise plan.",
@@ -1062,9 +1061,9 @@
       }
     },
     "operations/getDevResources": {
-      "hash": "11c599c8fa7c901d12c55a04",
+      "hash": "cee232fa0e01de418dbdb35c",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the dev resources attached to nodes in a file.",
         "example": {
@@ -1079,9 +1078,9 @@
       }
     },
     "operations/postDevResources": {
-      "hash": "57d5a3cc3f0520f95a397966",
+      "hash": "c6bc8190293771b1d2b05cbc",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Attaches dev resource links to nodes.",
         "example": {
@@ -1102,9 +1101,9 @@
       }
     },
     "operations/putDevResources": {
-      "hash": "12a690e1b207ba5b923c7e6d",
+      "hash": "4a0a94febdb6a5012d4cd786",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Updates existing dev resources.",
         "example": {
@@ -1123,9 +1122,9 @@
       }
     },
     "operations/deleteDevResource": {
-      "hash": "8b903f5935955a032e9838f8",
+      "hash": "131b767da174cff0f40d2670",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Removes a dev resource from a file.",
         "example": {
@@ -1137,9 +1136,9 @@
       }
     },
     "operations/getLibraryAnalyticsComponentActions": {
-      "hash": "9e5222d3976ef84200b07a02",
+      "hash": "56e1bcb340454216f6bb1379",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns weekly component insertion and detachment counts.",
         "notes": "Use the file key of a published library. Requires an Enterprise plan.",
@@ -1157,9 +1156,9 @@
       }
     },
     "operations/getLibraryAnalyticsComponentUsages": {
-      "hash": "87d76c1ea09a4b3d0f40edc9",
+      "hash": "60f22c3161adf8c57e9901ed",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns how often a library's components are in use.",
         "notes": "Requires an Enterprise plan.",
@@ -1176,9 +1175,9 @@
       }
     },
     "operations/getLibraryAnalyticsStyleActions": {
-      "hash": "1035c9d4b81aa0a75c28a42d",
+      "hash": "b8b0ffbc898ad2beebe2547a",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns weekly style usage actions for a library.",
         "notes": "Requires an Enterprise plan.",
@@ -1195,9 +1194,9 @@
       }
     },
     "operations/getLibraryAnalyticsStyleUsages": {
-      "hash": "0f3fb0bf006ead325333804c",
+      "hash": "a8a690a41ba5b0f430cf5a2c",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns how often a library's styles are in use.",
         "notes": "Requires an Enterprise plan.",
@@ -1214,9 +1213,9 @@
       }
     },
     "operations/getLibraryAnalyticsVariableActions": {
-      "hash": "c07b2ce43063f8ef42d859eb",
+      "hash": "e1fcd9bbd3068a9622096350",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns weekly variable usage actions for a library.",
         "notes": "Requires an Enterprise plan.",
@@ -1233,9 +1232,9 @@
       }
     },
     "operations/getLibraryAnalyticsVariableUsages": {
-      "hash": "4ba8ec57d618e1b38879f91e",
+      "hash": "da41d781676e5afe7f6e333b",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns how often a library's variables are in use.",
         "notes": "Requires an Enterprise plan.",
@@ -1252,9 +1251,9 @@
       }
     },
     "operations/getOEmbed": {
-      "hash": "a363ac20d1d67a4dadc1738d",
+      "hash": "77cd91337a7f4cfbfcaf7f29",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns oEmbed data for embedding a Figma URL.",
         "example": {

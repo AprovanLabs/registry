@@ -3,9 +3,9 @@
   "provider": "zendesk",
   "units": {
     "overview": {
-      "hash": "3332aecc92c47fe64af65727",
+      "hash": "0892218d9328f55737a604e4",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "The Zendesk Support API connects your tools to a Zendesk help desk so you can open, read, and update tickets and look up the people behind them.",
         "audience": "Support engineers and product teams that integrate customer support into their own applications.",
@@ -19,12 +19,12 @@
       }
     },
     "quickstart": {
-      "hash": "193ba2c1b7a2cceb8d3a201e",
+      "hash": "cc8daac5b9697815f3d045fe",
       "refs": "542276b7688cab26a6ee448d",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
-        "connect": "Create an OAuth access token for your Zendesk account and connect it as this provider's credential. Supply your account's subdomain, the part before `.zendesk.com`.",
+        "connect": "Create an OAuth access token for your Zendesk account and store it as this provider's credential. Add your account subdomain, the part before `.zendesk.com`, as the `subdomain` host parameter on that credential.",
         "call": {
           "operation": "listTickets",
           "args": {
@@ -42,16 +42,16 @@
       }
     },
     "authentication": {
-      "hash": "6eed11fd168e2f74dc16d558",
+      "hash": "fac3cba238795c89c1f7676f",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "This client sends a Zendesk OAuth access token as a bearer token. Every request also needs the `subdomain` of your Zendesk account.",
+        "summary": "This client sends a Zendesk OAuth access token as a bearer token. Every request also needs the subdomain of your Zendesk account, which you set in `hostParams` on the credential or the profile.",
         "setup": [
           "As a Zendesk admin, open **Admin Center** and go to **Apps and integrations**, then **Zendesk API**.",
           "Add an OAuth client and note its unique identifier and secret.",
           "Run the OAuth flow to obtain an access token with the scopes you need.",
-          "Connect the token together with your account subdomain."
+          "Store the token with `hostParams.subdomain` set to your account subdomain."
         ],
         "scopes": [
           {
@@ -79,10 +79,10 @@
       }
     },
     "guides": {
-      "hash": "7126b2239ad38deb35632b3c",
+      "hash": "d844191cf2001369d593aece",
       "refs": "0bc79245c7e93e3a242f83a4",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "guides": [
           {
@@ -244,9 +244,9 @@
       }
     },
     "concepts": {
-      "hash": "2f9fcadf9375b12f058d465a",
+      "hash": "7ad6209f270306f03bc60539",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "pagination": "These list operations take `page` and `per_page`. Zendesk limits how deep offset pagination can go, so narrow large result sets with filters or search.",
         "errors": "Zendesk returns an error code and description. Validation problems come back as 422 with details per field, and tickets you cannot access return 404.",
@@ -255,9 +255,9 @@
       }
     },
     "groups": {
-      "hash": "3754e4012055fbc051919411",
+      "hash": "04ae288a3dda4cb296d0245c",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "groups": [
           {
@@ -295,9 +295,9 @@
       }
     },
     "operations/listTickets": {
-      "hash": "a604e80b865b628af0fa6bdd",
+      "hash": "67e0e1fc1957f640fc6d7c7b",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists support tickets in the account.",
         "example": {
@@ -314,9 +314,9 @@
       }
     },
     "operations/createTicket": {
-      "hash": "e2413b42ac3e029651d731cb",
+      "hash": "7a99195504c64fa90ee3d7f6",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Creates a support ticket.",
         "notes": "Zendesk requires a comment on every new ticket.",
@@ -337,9 +337,9 @@
       }
     },
     "operations/getTicket": {
-      "hash": "45650a45899471d93cacd5e3",
+      "hash": "9e630d32a4653f46132225a3",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns one ticket.",
         "example": {
@@ -353,9 +353,9 @@
       }
     },
     "operations/updateTicket": {
-      "hash": "e3100d980a075a8bb14049f2",
+      "hash": "7a5db6ed2c4c3ef8792c29c7",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Updates a ticket and optionally adds a comment.",
         "notes": "Set `comment.public` to false for an internal note.",
@@ -377,9 +377,9 @@
       }
     },
     "operations/deleteTicket": {
-      "hash": "16ef902206591806ffce3399",
+      "hash": "d905d5409176f7eda68f65ae",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Deletes a ticket.",
         "notes": "Zendesk keeps deleted tickets recoverable for a limited period.",
@@ -391,9 +391,9 @@
       }
     },
     "operations/listTicketComments": {
-      "hash": "a370a4c40d042b31e1ba97bf",
+      "hash": "cb439b7000600bc0dc3ff418",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the comments on a ticket.",
         "example": {
@@ -408,9 +408,9 @@
       }
     },
     "operations/listUsers": {
-      "hash": "9fdd36de780e5253f6d2cbf0",
+      "hash": "fe333b78b123759bc3fa6a1d",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists users, optionally filtered by role.",
         "example": {
@@ -425,9 +425,9 @@
       }
     },
     "operations/getUser": {
-      "hash": "cba2eabb0cdb49d59eb8aa8c",
+      "hash": "9e7fc34579485a5d7406db36",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns one user's profile.",
         "example": {
@@ -441,9 +441,9 @@
       }
     },
     "operations/listOrganizations": {
-      "hash": "7557921a99b3cefee8bec47c",
+      "hash": "41aa8d07dad47b82b9d1cc48",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the organizations in the account.",
         "example": {
@@ -457,9 +457,9 @@
       }
     },
     "operations/search": {
-      "hash": "78ce8b7a239cda3bc6eca835",
+      "hash": "52ce9f002d32185b9dfa9396",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Searches Zendesk resources with its query syntax.",
         "notes": "New records can take a short while to show up in search results.",

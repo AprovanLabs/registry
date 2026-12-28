@@ -94,7 +94,7 @@ pnpm docs:render figma --out ./tmp/docs
    later steps bind values from earlier results.
 6. The renderer builds pages on demand from `manifest.json` and that content.
    Signatures, parameters, and responses always come from the manifest.
-   Providers without content render a manifest-only reference.
+   Providers without content render a manifest-only reference. Overviews list the contracts a provider implements, and the website renders hand-written adapters from their exported `tools` descriptors.
 
 ### Configuring the agent
 

@@ -3,9 +3,9 @@
   "provider": "google/calendar",
   "units": {
     "overview": {
-      "hash": "e67cc32534161e23ed66b545",
+      "hash": "6c9325b369a6c93c695d78e1",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "The Google Calendar API lets applications view and edit calendars and events, check availability, and manage who can see each calendar.",
         "audience": "Developers of scheduling tools, assistants, and workplace integrations that read or write Google Calendar data.",
@@ -20,10 +20,10 @@
       }
     },
     "quickstart": {
-      "hash": "5b4987844ae2c35281f7aa9d",
+      "hash": "c7ce022c77820b17c52cb142",
       "refs": "e434526990d2810a6bd27e6e",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "connect": "Authorize an OAuth 2.0 client for Google Calendar and connect the resulting access token as this provider's credential.",
         "call": {
@@ -45,9 +45,9 @@
       }
     },
     "authentication": {
-      "hash": "3acf8c99f7bab0a7abae612d",
+      "hash": "1bbaf7c7eebf57586a93df3c",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Google Calendar uses OAuth 2.0 access tokens. `primary` works as the `calendarId` of the signed-in user's main calendar.",
         "setup": [
@@ -78,10 +78,10 @@
       }
     },
     "guides": {
-      "hash": "474ba3112b43e19cfa63880f",
+      "hash": "be9def5b682db880cbf7c84b",
       "refs": "1a57b168dcbb9b6b9ad2b3cd",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "guides": [
           {
@@ -305,9 +305,9 @@
       }
     },
     "concepts": {
-      "hash": "1fc25256767614d0ff329ad3",
+      "hash": "0253dba8322b8802e446ec52",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "pagination": "List operations return `nextPageToken` while more results remain. Send it back as `pageToken` and keep the other arguments unchanged.",
         "errors": "Errors carry an HTTP status and a message. A 410 on an incremental sync means the `syncToken` expired and you need to run a full sync again.",
@@ -316,9 +316,9 @@
       }
     },
     "groups": {
-      "hash": "1079fa8b919c293b0cc882b2",
+      "hash": "089875edebccd048f3dce273",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "groups": [
           {
@@ -404,9 +404,9 @@
       }
     },
     "operations/calendarCalendarsInsert": {
-      "hash": "0966c776e9d3f617610c170d",
+      "hash": "6342b00991f512a111b5bf42",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Creates a secondary calendar.",
         "example": {
@@ -422,9 +422,9 @@
       }
     },
     "operations/calendarCalendarsGet": {
-      "hash": "38f1a277e07fdb7a6c549692",
+      "hash": "7f2eb37341b278337a5d22d5",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns the metadata of a calendar.",
         "example": {
@@ -439,9 +439,9 @@
       }
     },
     "operations/calendarCalendarsUpdate": {
-      "hash": "1729e4f15eee565f9a91cd7f",
+      "hash": "ca9ddf66e4bb26d7656affff",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Replaces a calendar's metadata.",
         "example": {
@@ -458,9 +458,9 @@
       }
     },
     "operations/calendarCalendarsPatch": {
-      "hash": "97d1c597b310079bec69a43d",
+      "hash": "845bb99c89830f42d2caf9c3",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Updates selected metadata of a calendar.",
         "example": {
@@ -476,9 +476,9 @@
       }
     },
     "operations/calendarCalendarsDelete": {
-      "hash": "6cc9968477d47176f9ae0f05",
+      "hash": "03b4c810cac69fb73734f138",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Deletes a secondary calendar.",
         "notes": "To clear a primary calendar, use `calendarCalendarsClear`.",
@@ -490,9 +490,9 @@
       }
     },
     "operations/calendarAclList": {
-      "hash": "00b8e455eac961f7c2243385",
+      "hash": "1c5a42916bff137dc6246886",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the access control rules of a calendar.",
         "example": {
@@ -506,9 +506,9 @@
       }
     },
     "operations/calendarAclInsert": {
-      "hash": "05728940b9a5f31917193d4e",
+      "hash": "902a768ddcf69d77a8ac98a6",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Grants access to a calendar.",
         "notes": "`role` is one of none, freeBusyReader, reader, writer, or owner.",
@@ -529,9 +529,9 @@
       }
     },
     "operations/calendarAclWatch": {
-      "hash": "ade49c6ad7854bf0248ad212",
+      "hash": "40bf9ee311c0cc148fbadb1b",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Starts watching a calendar's access rules for changes.",
         "example": {
@@ -549,9 +549,9 @@
       }
     },
     "operations/calendarAclGet": {
-      "hash": "b776bf87bd0b3f02019dcdfa",
+      "hash": "e5f3c7ce062501779eb8ae91",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns one access control rule.",
         "example": {
@@ -567,9 +567,9 @@
       }
     },
     "operations/calendarAclUpdate": {
-      "hash": "9d05ad0aec565bfadff5edc2",
+      "hash": "f32b4904a47bc0eaa23c0f79",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Replaces an access control rule.",
         "example": {
@@ -590,9 +590,9 @@
       }
     },
     "operations/calendarAclPatch": {
-      "hash": "0d68fee46022111d63574da3",
+      "hash": "7e452bfa19f2f105543005ca",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Changes the role of an access control rule.",
         "example": {
@@ -609,9 +609,9 @@
       }
     },
     "operations/calendarAclDelete": {
-      "hash": "beddf9c7f996402ed89af369",
+      "hash": "f1b7560f54798f6ba780e2e6",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Revokes an access control rule.",
         "example": {
@@ -623,9 +623,9 @@
       }
     },
     "operations/calendarCalendarsClear": {
-      "hash": "0e0f0443efe35445764a0dc2",
+      "hash": "f2ed0ca5873ce1400273ad3c",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Removes every event from a primary calendar.",
         "example": {
@@ -636,9 +636,9 @@
       }
     },
     "operations/calendarEventsList": {
-      "hash": "3812f6ddd0af811018f1bece",
+      "hash": "9c85afe0d8f7e07f2e5f803e",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists events on a calendar.",
         "notes": "`orderBy: \"startTime\"` requires `singleEvents` to be true.",
@@ -656,9 +656,9 @@
       }
     },
     "operations/calendarEventsInsert": {
-      "hash": "a8f310bfacd12b72704ce162",
+      "hash": "6d448fe80e3eab34d28d727a",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Creates an event on a calendar.",
         "example": {
@@ -683,9 +683,9 @@
       }
     },
     "operations/calendarEventsImport": {
-      "hash": "0271c2b505a9fc59b8509a50",
+      "hash": "82b64bfcd7115010ff840f9e",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Imports a private copy of an existing event into a calendar.",
         "notes": "`iCalUID` identifies the imported event.",
@@ -711,9 +711,9 @@
       }
     },
     "operations/calendarEventsQuickAdd": {
-      "hash": "fd8ac7e5378a35fd009f1828",
+      "hash": "f0cdfa475cb9b250ec115cfb",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Creates an event from a natural-language description.",
         "example": {
@@ -729,9 +729,9 @@
       }
     },
     "operations/calendarEventsWatch": {
-      "hash": "419efdc89abd7e708aa24fd7",
+      "hash": "7d2cbceb6e0b9ddff1310a51",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Starts watching a calendar's events for changes.",
         "example": {
@@ -749,9 +749,9 @@
       }
     },
     "operations/calendarEventsGet": {
-      "hash": "24ddb559649dae63a0320a13",
+      "hash": "ad75a8513495d4113e2b8430",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns one event by its ID.",
         "example": {
@@ -767,9 +767,9 @@
       }
     },
     "operations/calendarEventsUpdate": {
-      "hash": "9722f43c4ee386a7813a9965",
+      "hash": "29507ad5dc002710ad0bc214",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Replaces an event with the supplied data.",
         "example": {
@@ -794,9 +794,9 @@
       }
     },
     "operations/calendarEventsPatch": {
-      "hash": "e3218541bf85b21407751f6e",
+      "hash": "c68fadd7c9c8f4618d7cc8dd",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Updates selected fields of an event.",
         "example": {
@@ -814,9 +814,9 @@
       }
     },
     "operations/calendarEventsDelete": {
-      "hash": "eccb9f66564c261544589953",
+      "hash": "06c2623e5919b7242f7b888c",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Deletes an event.",
         "example": {
@@ -829,9 +829,9 @@
       }
     },
     "operations/calendarEventsInstances": {
-      "hash": "78529f4f2aabf1b1093b8ab6",
+      "hash": "3e1461ad52bc4d81a1890e96",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the individual occurrences of a recurring event.",
         "example": {
@@ -847,9 +847,9 @@
       }
     },
     "operations/calendarEventsMove": {
-      "hash": "812ac82bc3185c78cc61e1f0",
+      "hash": "7976d9a81513ead4666e2cf5",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Moves an event to another calendar.",
         "example": {
@@ -866,9 +866,9 @@
       }
     },
     "operations/calendarChannelsStop": {
-      "hash": "79285809777ef53ea18421a9",
+      "hash": "a6e71d2eb381a359267355e6",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Stops a push notification channel.",
         "notes": "Use the `id` and `resourceId` returned when the channel was opened.",
@@ -881,9 +881,9 @@
       }
     },
     "operations/calendarColorsGet": {
-      "hash": "7c66b8c28c39c8fc4ee9bac2",
+      "hash": "a587dc674b338ef725ca3935",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns the color definitions for calendars and events.",
         "example": {
@@ -895,9 +895,9 @@
       }
     },
     "operations/calendarFreebusyQuery": {
-      "hash": "c47a607fccbc0f64350ea3e1",
+      "hash": "e05772a15a348f2544b3a8f2",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns busy intervals for a set of calendars.",
         "example": {
@@ -920,9 +920,9 @@
       }
     },
     "operations/calendarCalendarListList": {
-      "hash": "eb96b0ab3c5471e92ae6f697",
+      "hash": "fb64cd88e5d5bcdd3afc96fb",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the calendars on the user's calendar list.",
         "example": {
@@ -937,9 +937,9 @@
       }
     },
     "operations/calendarCalendarListInsert": {
-      "hash": "9e5a2dcaaa711b6fad83fd4f",
+      "hash": "5a7fe64dd4ffc67b8bfaa5d9",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Adds an existing calendar to the user's calendar list.",
         "example": {
@@ -955,9 +955,9 @@
       }
     },
     "operations/calendarCalendarListWatch": {
-      "hash": "f447dd51b8ad49550eb912b6",
+      "hash": "45ebf54c7f8c5d6685bf390c",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Starts watching the user's calendar list for changes.",
         "example": {
@@ -974,9 +974,9 @@
       }
     },
     "operations/calendarCalendarListGet": {
-      "hash": "fbe1a0cc95e7acd88a18d55b",
+      "hash": "d40e8f70a091da20982a508e",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns one entry from the user's calendar list.",
         "example": {
@@ -991,9 +991,9 @@
       }
     },
     "operations/calendarCalendarListUpdate": {
-      "hash": "84573de3eb6a353ff1737db7",
+      "hash": "3c89b4f9d9411c6284345839",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Replaces a calendar list entry.",
         "example": {
@@ -1010,9 +1010,9 @@
       }
     },
     "operations/calendarCalendarListPatch": {
-      "hash": "63517971b39bdd00d44a3030",
+      "hash": "4c45399df0c792d52419652c",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Updates selected settings of a calendar list entry.",
         "example": {
@@ -1028,9 +1028,9 @@
       }
     },
     "operations/calendarCalendarListDelete": {
-      "hash": "dce75f84dd5ab63f3ec8800a",
+      "hash": "ca58c21770476ca8a6d922b1",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Removes a calendar from the user's calendar list.",
         "notes": "The calendar itself is not deleted.",
@@ -1042,9 +1042,9 @@
       }
     },
     "operations/calendarSettingsList": {
-      "hash": "c3254b1c77d737e8e837d208",
+      "hash": "69018787c9a4a964b0648539",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the user's calendar settings.",
         "example": {
@@ -1056,9 +1056,9 @@
       }
     },
     "operations/calendarSettingsWatch": {
-      "hash": "e0583ae941d61e2e85fce638",
+      "hash": "276e95533ebaf9e8c910b224",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Starts watching the user's settings for changes.",
         "example": {
@@ -1075,9 +1075,9 @@
       }
     },
     "operations/calendarSettingsGet": {
-      "hash": "6fc6a72eb6fb508683d33ee4",
+      "hash": "1d187d889738e278a2e8ae71",
       "model": "grok-4.8-eap",
-      "promptVersion": "2.6e5e729ef4",
+      "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Returns a single user setting.",
         "example": {

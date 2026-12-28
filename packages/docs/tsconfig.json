@@ -3,7 +3,6 @@
   "compilerOptions": {
     "moduleResolution": "Bundler",
     "lib": ["ES2022"],
-    "types": [],
     "outDir": "dist",
     "rootDir": "src",
     "declaration": true

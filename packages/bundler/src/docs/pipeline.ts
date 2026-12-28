@@ -17,6 +17,7 @@ import {
   type WorkBatch,
   type WorkList,
 } from "@utdk/docs";
+import { contractContext, loadContractIndex } from "@utdk/docs/node";
 import { assertProviderManifest, type ProviderManifest } from "@utdk/protocol";
 import {
   DEFAULT_OUTPUT_ROOT,
@@ -124,7 +125,8 @@ export async function writeRenderedDocs(
   outputRoot = DEFAULT_OUTPUT_ROOT
 ): Promise<RenderedDocs> {
   const { manifest, content, overrides } = await loadState(provider, outputRoot);
-  const docs = renderProviderDocs(manifest, content, overrides);
+  const contracts = await loadContractIndex(resolveRepoPath("packages", "contracts"));
+  const docs = renderProviderDocs(manifest, content, overrides, contractContext(contracts, manifest.namespace));
   await rm(outDir, { recursive: true, force: true });
   for (const page of docs.pages) await write(path.join(outDir, page.path), page.markdown);
   await write(path.join(outDir, "navigation.json"), json(docs.navigation));

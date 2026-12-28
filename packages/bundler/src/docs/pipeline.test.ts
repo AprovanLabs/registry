@@ -320,6 +320,36 @@ describe("rendering", () => {
     expect(reference).not.toMatch(/someOperation|@utdk\/acme/);
   });
 
+  it("describes multi-field credentials, required host parameters, and contracts", () => {
+    const provider: ProviderManifest = {
+      ...fixtureManifest(),
+      baseUrl: "https://{site}.acme.dev",
+      auth: {
+        kind: "basic",
+        fields: ["username", "password"].map((id) => ({
+          id,
+          label: id,
+          in: "header" as const,
+          name: "Authorization",
+          prefix: "Basic ",
+        })),
+        hostParams: ["site"],
+        requiredHostParams: ["site"],
+      },
+    };
+    const docs = renderProviderDocs(provider, undefined, undefined, {
+      contracts: [{ id: "vcs", label: "Git hosting" }],
+    });
+    const page = (name: string) => docs.pages.find((doc) => doc.path === name)!.markdown;
+    const quickstart = page("quickstart.md");
+    expect(quickstart).toContain('type: "fields"');
+    expect(quickstart).toContain("password: process.env.ACME_PASSWORD!");
+    expect(quickstart).toContain("hostParams: { site: process.env.ACME_SITE! }");
+    expect(quickstart).toContain("`site`: required");
+    expect(quickstart).toContain("createRegistryClient");
+    expect(page("overview.md")).toContain("Git hosting (`tools.vcs`)");
+  });
+
   it("groups operations by resource", () => {
     const tool = fixtureManifest().tools[0]!;
     const names = [
