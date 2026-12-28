@@ -8,7 +8,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -25,7 +24,16 @@ export const toolMetadata = {
       "quotaUser",
       "userIp"
     ],
-    "description": "Gets information about the user, the user's Drive, and system capabilities."
+    "description": "Gets information about the user, the user's Drive, and system capabilities.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead."
+    }
   },
   "drive.changes.list": {
     "accessPath": [
@@ -34,7 +42,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -67,6 +74,13 @@ export const toolMetadata = {
     ],
     "description": "Lists the changes for a user or shared drive.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "pageToken": "The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response or to the response from the getStartPageToken method.",
       "driveId": "The shared drive from which changes are returned. If specified the change IDs will be reflective of the shared drive; use the combined drive ID and change ID as an identifier.",
       "includeCorpusRemovals": "Whether changes should include the file resource if the file is still accessible by the user at the time of the request, even when a file was removed from the list of changes and there will be no further change entries for this file.",
@@ -90,7 +104,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -113,6 +126,13 @@ export const toolMetadata = {
     ],
     "description": "Gets the starting pageToken for listing future changes.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "driveId": "The ID of the shared drive for which the starting pageToken for listing future changes from that shared drive is returned.",
       "supportsAllDrives": "Whether the requesting application supports both My Drives and shared drives.",
       "supportsTeamDrives": "Deprecated use supportsAllDrives instead.",
@@ -170,6 +190,13 @@ export const toolMetadata = {
     ],
     "description": "Subscribes to changes for a user. To use this method, you must include the pageToken query parameter.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "pageToken": "The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response or to the response from the getStartPageToken method.",
       "driveId": "The shared drive from which changes are returned. If specified the change IDs will be reflective of the shared drive; use the combined drive ID and change ID as an identifier.",
       "includeCorpusRemovals": "Whether changes should include the file resource if the file is still accessible by the user at the time of the request, even when a file was removed from the list of changes and there will be no further change entries for this file.",
@@ -221,7 +248,16 @@ export const toolMetadata = {
       "quotaUser",
       "userIp"
     ],
-    "description": "Stop watching resources through this channel"
+    "description": "Stop watching resources through this channel",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead."
+    }
   },
   "drive.drives.list": {
     "accessPath": [
@@ -230,7 +266,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -253,6 +288,13 @@ export const toolMetadata = {
     ],
     "description": "Lists the user's shared drives.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "pageSize": "Maximum number of shared drives to return per page.",
       "pageToken": "Page token for shared drives.",
       "q": "Query string for searching shared drives.",
@@ -299,42 +341,14 @@ export const toolMetadata = {
     ],
     "description": "Creates a shared drive.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "requestId": "An ID, such as a random UUID, which uniquely identifies this user's request for idempotent creation of a shared drive. A repeated request by the same user and with the same request ID will avoid creating duplicates by attempting to create the same shared drive. If the shared drive already exists a 409 error will be returned."
-    }
-  },
-  "drive.drives.delete": {
-    "accessPath": [
-      "driveDrivesDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/drive/v3/drives/{driveId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "driveId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp",
-      "allowItemDeletion",
-      "useDomainAdminAccess"
-    ],
-    "description": "Permanently deletes a shared drive for which the user is an organizer. The shared drive cannot contain any untrashed items.",
-    "parameterDescriptions": {
-      "driveId": "The ID of the shared drive.",
-      "allowItemDeletion": "Whether any items inside the shared drive should also be deleted. This option is only supported when useDomainAdminAccess is also set to true.",
-      "useDomainAdminAccess": "Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the shared drive belongs."
     }
   },
   "drive.drives.get": {
@@ -344,7 +358,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -366,6 +379,13 @@ export const toolMetadata = {
     ],
     "description": "Gets a shared drive's metadata by ID.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "driveId": "The ID of the shared drive.",
       "useDomainAdminAccess": "Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the shared drive belongs."
     }
@@ -412,8 +432,56 @@ export const toolMetadata = {
     ],
     "description": "Updates the metadata for a shared drive.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "driveId": "The ID of the shared drive.",
       "useDomainAdminAccess": "Issue the request as a domain administrator. If set to true, then the requester is granted access if they're an administrator of the domain to which the shared drive belongs."
+    }
+  },
+  "drive.drives.delete": {
+    "accessPath": [
+      "driveDrivesDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/drive/v3/drives/{driveId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "driveId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp",
+      "allowItemDeletion",
+      "useDomainAdminAccess"
+    ],
+    "description": "Permanently deletes a shared drive for which the user is an organizer. The shared drive cannot contain any untrashed items.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "driveId": "The ID of the shared drive.",
+      "allowItemDeletion": "Whether any items inside the shared drive should also be deleted. This option is only supported when useDomainAdminAccess is also set to true.",
+      "useDomainAdminAccess": "Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the shared drive belongs."
     }
   },
   "drive.drives.hide": {
@@ -423,7 +491,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -444,6 +511,13 @@ export const toolMetadata = {
     ],
     "description": "Hides a shared drive from the default view.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "driveId": "The ID of the shared drive."
     }
   },
@@ -454,7 +528,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -475,6 +548,13 @@ export const toolMetadata = {
     ],
     "description": "Restores a shared drive to the default view.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "driveId": "The ID of the shared drive."
     }
   },
@@ -485,7 +565,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -519,6 +598,13 @@ export const toolMetadata = {
     ],
     "description": "Lists or searches files.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "corpora": "Groupings of files to which the query applies. Supported groupings are: 'user' (files created by, opened by, or shared directly with the user), 'drive' (files in the specified shared drive as indicated by the 'driveId'), 'domain' (files shared to the user's domain), and 'allDrives' (A combination of 'user' and 'drive' for all drives where the user is a member). When able, use 'user' or 'drive', instead of 'allDrives', for efficiency.",
       "corpus": "The source of files to list. Deprecated: use 'corpora' instead.",
       "driveId": "ID of the shared drive to search.",
@@ -541,72 +627,9 @@ export const toolMetadata = {
       "driveFilesCreate"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "appProperties",
-      "capabilities",
-      "contentHints",
-      "contentRestrictions",
-      "copyRequiresWriterPermission",
-      "createdTime",
-      "description",
-      "driveId",
-      "explicitlyTrashed",
-      "exportLinks",
-      "fileExtension",
-      "folderColorRgb",
-      "fullFileExtension",
-      "hasAugmentedPermissions",
-      "hasThumbnail",
-      "headRevisionId",
-      "iconLink",
-      "id",
-      "imageMediaMetadata",
-      "isAppAuthorized",
-      "kind",
-      "labelInfo",
-      "lastModifyingUser",
-      "linkShareMetadata",
-      "md5Checksum",
-      "mimeType",
-      "modifiedByMe",
-      "modifiedByMeTime",
-      "modifiedTime",
-      "name",
-      "originalFilename",
-      "ownedByMe",
-      "owners",
-      "parents",
-      "permissionIds",
-      "permissions",
-      "properties",
-      "quotaBytesUsed",
-      "resourceKey",
-      "sha1Checksum",
-      "sha256Checksum",
-      "shared",
-      "sharedWithMeTime",
-      "sharingUser",
-      "shortcutDetails",
-      "size",
-      "spaces",
-      "starred",
-      "teamDriveId",
-      "thumbnailLink",
-      "thumbnailVersion",
-      "trashed",
-      "trashedTime",
-      "trashingUser",
-      "version",
-      "videoMediaMetadata",
-      "viewedByMe",
-      "viewedByMeTime",
-      "viewersCanCopyContent",
-      "webContentLink",
-      "webViewLink",
-      "writersCanShare"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/octet-stream",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -634,6 +657,13 @@ export const toolMetadata = {
     ],
     "description": "Creates a file.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "enforceSingleParent": "Deprecated. Creating files in multiple folders is no longer supported.",
       "ignoreDefaultVisibility": "Whether to ignore the domain's default visibility settings for the created file. Domain administrators can choose to make all uploaded files visible to the domain by default; this parameter bypasses that behavior for the request. Permissions are still inherited from parent folders.",
       "includeLabels": "A comma-separated list of IDs of labels to include in the labelInfo part of the response.",
@@ -652,7 +682,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -674,6 +703,13 @@ export const toolMetadata = {
     ],
     "description": "Generates a set of file IDs which can be provided in create or copy requests.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "count": "The number of IDs to return.",
       "space": "The space in which the IDs can be used to create new files. Supported values are 'drive' and 'appDataFolder'. (Default: 'drive')",
       "type": "The type of items which the IDs can be used for. Supported values are 'files' and 'shortcuts'. Note that 'shortcuts' are only supported in the drive 'space'. (Default: 'files')"
@@ -686,7 +722,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -707,45 +742,15 @@ export const toolMetadata = {
     ],
     "description": "Permanently deletes all of the user's trashed files.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "driveId": "If set, empties the trash of the provided shared drive.",
       "enforceSingleParent": "Deprecated. If an item is not in a shared drive and its last parent is deleted but the item itself is not, the item will be placed under its owner's root."
-    }
-  },
-  "drive.files.delete": {
-    "accessPath": [
-      "driveFilesDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/drive/v3/files/{fileId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "fileId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp",
-      "enforceSingleParent",
-      "supportsAllDrives",
-      "supportsTeamDrives"
-    ],
-    "description": "Permanently deletes a file owned by the user without moving it to the trash. If the file belongs to a shared drive the user must be an organizer on the parent. If the target is a folder, all descendants owned by the user are also deleted.",
-    "parameterDescriptions": {
-      "fileId": "The ID of the file.",
-      "enforceSingleParent": "Deprecated. If an item is not in a shared drive and its last parent is deleted but the item itself is not, the item will be placed under its owner's root.",
-      "supportsAllDrives": "Whether the requesting application supports both My Drives and shared drives.",
-      "supportsTeamDrives": "Deprecated use supportsAllDrives instead."
     }
   },
   "drive.files.get": {
@@ -755,7 +760,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -781,6 +785,13 @@ export const toolMetadata = {
     ],
     "description": "Gets a file's metadata or content by ID.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "acknowledgeAbuse": "Whether the user is acknowledging the risk of downloading known malware or other abusive files. This is only applicable when alt=media.",
       "includeLabels": "A comma-separated list of IDs of labels to include in the labelInfo part of the response.",
@@ -794,72 +805,9 @@ export const toolMetadata = {
       "driveFilesUpdate"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "appProperties",
-      "capabilities",
-      "contentHints",
-      "contentRestrictions",
-      "copyRequiresWriterPermission",
-      "createdTime",
-      "description",
-      "driveId",
-      "explicitlyTrashed",
-      "exportLinks",
-      "fileExtension",
-      "folderColorRgb",
-      "fullFileExtension",
-      "hasAugmentedPermissions",
-      "hasThumbnail",
-      "headRevisionId",
-      "iconLink",
-      "id",
-      "imageMediaMetadata",
-      "isAppAuthorized",
-      "kind",
-      "labelInfo",
-      "lastModifyingUser",
-      "linkShareMetadata",
-      "md5Checksum",
-      "mimeType",
-      "modifiedByMe",
-      "modifiedByMeTime",
-      "modifiedTime",
-      "name",
-      "originalFilename",
-      "ownedByMe",
-      "owners",
-      "parents",
-      "permissionIds",
-      "permissions",
-      "properties",
-      "quotaBytesUsed",
-      "resourceKey",
-      "sha1Checksum",
-      "sha256Checksum",
-      "shared",
-      "sharedWithMeTime",
-      "sharingUser",
-      "shortcutDetails",
-      "size",
-      "spaces",
-      "starred",
-      "teamDriveId",
-      "thumbnailLink",
-      "thumbnailVersion",
-      "trashed",
-      "trashedTime",
-      "trashingUser",
-      "version",
-      "videoMediaMetadata",
-      "viewedByMe",
-      "viewedByMeTime",
-      "viewersCanCopyContent",
-      "webContentLink",
-      "webViewLink",
-      "writersCanShare"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/octet-stream",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "PATCH",
@@ -890,6 +838,13 @@ export const toolMetadata = {
     ],
     "description": "Updates a file's metadata and/or content. When calling this method, only populate fields in the request that you want to modify. When updating fields, some fields might change automatically, such as modifiedDate. This method supports patch semantics.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "addParents": "A comma-separated list of parent IDs to add.",
       "enforceSingleParent": "Deprecated. Adding files to multiple folders is no longer supported. Use shortcuts instead.",
@@ -903,6 +858,49 @@ export const toolMetadata = {
       "useContentAsIndexableText": "Whether to use the uploaded content as indexable text."
     }
   },
+  "drive.files.delete": {
+    "accessPath": [
+      "driveFilesDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/drive/v3/files/{fileId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "fileId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp",
+      "enforceSingleParent",
+      "supportsAllDrives",
+      "supportsTeamDrives"
+    ],
+    "description": "Permanently deletes a file owned by the user without moving it to the trash. If the file belongs to a shared drive the user must be an organizer on the parent. If the target is a folder, all descendants owned by the user are also deleted.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "fileId": "The ID of the file.",
+      "enforceSingleParent": "Deprecated. If an item is not in a shared drive and its last parent is deleted but the item itself is not, the item will be placed under its owner's root.",
+      "supportsAllDrives": "Whether the requesting application supports both My Drives and shared drives.",
+      "supportsTeamDrives": "Deprecated use supportsAllDrives instead."
+    }
+  },
   "drive.comments.list": {
     "accessPath": [
       "driveCommentsList"
@@ -910,7 +908,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -935,6 +932,13 @@ export const toolMetadata = {
     ],
     "description": "Lists a file's comments.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "includeDeleted": "Whether to include deleted comments. Deleted comments will not include their original content.",
       "pageSize": "The maximum number of comments to return per page.",
@@ -983,40 +987,14 @@ export const toolMetadata = {
     ],
     "description": "Creates a comment on a file.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file."
-    }
-  },
-  "drive.comments.delete": {
-    "accessPath": [
-      "driveCommentsDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/drive/v3/files/{fileId}/comments/{commentId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "fileId",
-      "commentId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp"
-    ],
-    "description": "Deletes a comment.",
-    "parameterDescriptions": {
-      "fileId": "The ID of the file.",
-      "commentId": "The ID of the comment."
     }
   },
   "drive.comments.get": {
@@ -1026,7 +1004,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1049,6 +1026,13 @@ export const toolMetadata = {
     ],
     "description": "Gets a comment by ID.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "commentId": "The ID of the comment.",
       "includeDeleted": "Whether to return deleted comments. Deleted comments will not include their original content."
@@ -1096,6 +1080,52 @@ export const toolMetadata = {
     ],
     "description": "Updates a comment with patch semantics.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "fileId": "The ID of the file.",
+      "commentId": "The ID of the comment."
+    }
+  },
+  "drive.comments.delete": {
+    "accessPath": [
+      "driveCommentsDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/drive/v3/files/{fileId}/comments/{commentId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "fileId",
+      "commentId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp"
+    ],
+    "description": "Deletes a comment.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "commentId": "The ID of the comment."
     }
@@ -1107,7 +1137,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1132,6 +1161,13 @@ export const toolMetadata = {
     ],
     "description": "Lists a comment's replies.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "commentId": "The ID of the comment.",
       "includeDeleted": "Whether to include deleted replies. Deleted replies will not include their original content.",
@@ -1178,43 +1214,15 @@ export const toolMetadata = {
     ],
     "description": "Creates a reply to a comment.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "commentId": "The ID of the comment."
-    }
-  },
-  "drive.replies.delete": {
-    "accessPath": [
-      "driveRepliesDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/drive/v3/files/{fileId}/comments/{commentId}/replies/{replyId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "fileId",
-      "commentId",
-      "replyId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp"
-    ],
-    "description": "Deletes a reply.",
-    "parameterDescriptions": {
-      "fileId": "The ID of the file.",
-      "commentId": "The ID of the comment.",
-      "replyId": "The ID of the reply."
     }
   },
   "drive.replies.get": {
@@ -1224,7 +1232,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1248,6 +1255,13 @@ export const toolMetadata = {
     ],
     "description": "Gets a reply by ID.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "commentId": "The ID of the comment.",
       "replyId": "The ID of the reply.",
@@ -1294,6 +1308,54 @@ export const toolMetadata = {
     ],
     "description": "Updates a reply with patch semantics.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "fileId": "The ID of the file.",
+      "commentId": "The ID of the comment.",
+      "replyId": "The ID of the reply."
+    }
+  },
+  "drive.replies.delete": {
+    "accessPath": [
+      "driveRepliesDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/drive/v3/files/{fileId}/comments/{commentId}/replies/{replyId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "fileId",
+      "commentId",
+      "replyId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp"
+    ],
+    "description": "Deletes a reply.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "commentId": "The ID of the comment.",
       "replyId": "The ID of the reply."
@@ -1315,7 +1377,6 @@ export const toolMetadata = {
       "description",
       "driveId",
       "explicitlyTrashed",
-      "exportLinks",
       "fileExtension",
       "folderColorRgb",
       "fullFileExtension",
@@ -1398,6 +1459,13 @@ export const toolMetadata = {
     ],
     "description": "Creates a copy of a file and applies any requested updates with patch semantics. Folders cannot be copied.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "enforceSingleParent": "Deprecated. Copying files into multiple folders is no longer supported. Use shortcuts instead.",
       "ignoreDefaultVisibility": "Whether to ignore the domain's default visibility settings for the created file. Domain administrators can choose to make all uploaded files visible to the domain by default; this parameter bypasses that behavior for the request. Permissions are still inherited from parent folders.",
@@ -1416,7 +1484,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1438,6 +1505,13 @@ export const toolMetadata = {
     ],
     "description": "Exports a Google Workspace document to the requested MIME type and returns exported byte content. Note that the exported content is limited to 10MB.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "mimeType": "The MIME type of the format requested for this export."
     }
@@ -1449,7 +1523,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1472,6 +1545,13 @@ export const toolMetadata = {
     ],
     "description": "Lists the labels on a file.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "maxResults": "The maximum number of labels to return per page. When not set, this defaults to 100.",
       "pageToken": "The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response."
@@ -1508,6 +1588,13 @@ export const toolMetadata = {
     ],
     "description": "Modifies the set of labels on a file.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file for which the labels are modified."
     }
   },
@@ -1518,7 +1605,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1545,6 +1631,13 @@ export const toolMetadata = {
     ],
     "description": "Lists a file's or shared drive's permissions.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file or shared drive.",
       "includePermissionsForView": "Specifies which additional view's permissions to include in the response. Only 'published' is supported.",
       "pageSize": "The maximum number of permissions to return per page. When not set for files in a shared drive, at most 100 results will be returned. When not set for files that are not in a shared drive, the entire list will be returned.",
@@ -1570,10 +1663,8 @@ export const toolMetadata = {
       "id",
       "kind",
       "pendingOwner",
-      "permissionDetails",
       "photoLink",
       "role",
-      "teamDrivePermissionDetails",
       "type",
       "view"
     ],
@@ -1606,6 +1697,13 @@ export const toolMetadata = {
     ],
     "description": "Creates a permission for a file or shared drive. For more information on creating permissions, see Share files, folders & drives.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file or shared drive.",
       "emailMessage": "A plain text custom message to include in the notification email.",
       "enforceSingleParent": "Deprecated. See moveToNewOwnersRoot for details.",
@@ -1617,45 +1715,6 @@ export const toolMetadata = {
       "useDomainAdminAccess": "Issue the request as a domain administrator; if set to true, then the requester will be granted access if the file ID parameter refers to a shared drive and the requester is an administrator of the domain to which the shared drive belongs."
     }
   },
-  "drive.permissions.delete": {
-    "accessPath": [
-      "drivePermissionsDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/drive/v3/files/{fileId}/permissions/{permissionId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "fileId",
-      "permissionId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp",
-      "supportsAllDrives",
-      "supportsTeamDrives",
-      "useDomainAdminAccess"
-    ],
-    "description": "Deletes a permission.",
-    "parameterDescriptions": {
-      "fileId": "The ID of the file or shared drive.",
-      "permissionId": "The ID of the permission.",
-      "supportsAllDrives": "Whether the requesting application supports both My Drives and shared drives.",
-      "supportsTeamDrives": "Deprecated use supportsAllDrives instead.",
-      "useDomainAdminAccess": "Issue the request as a domain administrator; if set to true, then the requester will be granted access if the file ID parameter refers to a shared drive and the requester is an administrator of the domain to which the shared drive belongs."
-    }
-  },
   "drive.permissions.get": {
     "accessPath": [
       "drivePermissionsGet"
@@ -1663,7 +1722,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1688,6 +1746,13 @@ export const toolMetadata = {
     ],
     "description": "Gets a permission by ID.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "permissionId": "The ID of the permission.",
       "supportsAllDrives": "Whether the requesting application supports both My Drives and shared drives.",
@@ -1711,10 +1776,8 @@ export const toolMetadata = {
       "id",
       "kind",
       "pendingOwner",
-      "permissionDetails",
       "photoLink",
       "role",
-      "teamDrivePermissionDetails",
       "type",
       "view"
     ],
@@ -1745,12 +1808,64 @@ export const toolMetadata = {
     ],
     "description": "Updates a permission with patch semantics.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file or shared drive.",
       "permissionId": "The ID of the permission.",
       "removeExpiration": "Whether to remove the expiration date.",
       "supportsAllDrives": "Whether the requesting application supports both My Drives and shared drives.",
       "supportsTeamDrives": "Deprecated use supportsAllDrives instead.",
       "transferOwnership": "Whether to transfer ownership to the specified user and downgrade the current owner to a writer. This parameter is required as an acknowledgement of the side effect. File owners can only transfer ownership of files existing on My Drive. Files existing in a shared drive are owned by the organization that owns that shared drive. Ownership transfers are not supported for files and folders in shared drives. Organizers of a shared drive can move items from that shared drive into their My Drive which transfers the ownership to them.",
+      "useDomainAdminAccess": "Issue the request as a domain administrator; if set to true, then the requester will be granted access if the file ID parameter refers to a shared drive and the requester is an administrator of the domain to which the shared drive belongs."
+    }
+  },
+  "drive.permissions.delete": {
+    "accessPath": [
+      "drivePermissionsDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/drive/v3/files/{fileId}/permissions/{permissionId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "fileId",
+      "permissionId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp",
+      "supportsAllDrives",
+      "supportsTeamDrives",
+      "useDomainAdminAccess"
+    ],
+    "description": "Deletes a permission.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "fileId": "The ID of the file or shared drive.",
+      "permissionId": "The ID of the permission.",
+      "supportsAllDrives": "Whether the requesting application supports both My Drives and shared drives.",
+      "supportsTeamDrives": "Deprecated use supportsAllDrives instead.",
       "useDomainAdminAccess": "Issue the request as a domain administrator; if set to true, then the requester will be granted access if the file ID parameter refers to a shared drive and the requester is an administrator of the domain to which the shared drive belongs."
     }
   },
@@ -1761,7 +1876,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1784,42 +1898,16 @@ export const toolMetadata = {
     ],
     "description": "Lists a file's revisions.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "pageSize": "The maximum number of revisions to return per page.",
       "pageToken": "The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response."
-    }
-  },
-  "drive.revisions.delete": {
-    "accessPath": [
-      "driveRevisionsDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/drive/v3/files/{fileId}/revisions/{revisionId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "fileId",
-      "revisionId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp"
-    ],
-    "description": "Permanently deletes a file version. You can only delete revisions for files with binary content in Google Drive, like images or videos. Revisions for other files, like Google Docs or Sheets, and the last remaining file version can't be deleted.",
-    "parameterDescriptions": {
-      "fileId": "The ID of the file.",
-      "revisionId": "The ID of the revision."
     }
   },
   "drive.revisions.get": {
@@ -1829,7 +1917,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1852,6 +1939,13 @@ export const toolMetadata = {
     ],
     "description": "Gets a revision's metadata or content by ID.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "revisionId": "The ID of the revision.",
       "acknowledgeAbuse": "Whether the user is acknowledging the risk of downloading known malware or other abusive files. This is only applicable when alt=media."
@@ -1901,6 +1995,52 @@ export const toolMetadata = {
     ],
     "description": "Updates a revision with patch semantics.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "fileId": "The ID of the file.",
+      "revisionId": "The ID of the revision."
+    }
+  },
+  "drive.revisions.delete": {
+    "accessPath": [
+      "driveRevisionsDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/drive/v3/files/{fileId}/revisions/{revisionId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "fileId",
+      "revisionId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp"
+    ],
+    "description": "Permanently deletes a file version. You can only delete revisions for files with binary content in Google Drive, like images or videos. Revisions for other files, like Google Docs or Sheets, and the last remaining file version can't be deleted.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "revisionId": "The ID of the revision."
     }
@@ -1949,6 +2089,13 @@ export const toolMetadata = {
     ],
     "description": "Subscribes to changes to a file.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "fileId": "The ID of the file.",
       "acknowledgeAbuse": "Whether the user is acknowledging the risk of downloading known malware or other abusive files. This is only applicable when alt=media.",
       "includeLabels": "A comma-separated list of IDs of labels to include in the labelInfo part of the response.",
@@ -1964,7 +2111,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1987,6 +2133,13 @@ export const toolMetadata = {
     ],
     "description": "Deprecated use drives.list instead.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "pageSize": "Maximum number of Team Drives to return.",
       "pageToken": "Page token for Team Drives.",
       "q": "Query string for searching Team Drives.",
@@ -2032,38 +2185,14 @@ export const toolMetadata = {
     ],
     "description": "Deprecated use drives.create instead.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "requestId": "An ID, such as a random UUID, which uniquely identifies this user's request for idempotent creation of a Team Drive. A repeated request by the same user and with the same request ID will avoid creating duplicates by attempting to create the same Team Drive. If the Team Drive already exists a 409 error will be returned."
-    }
-  },
-  "drive.teamdrives.delete": {
-    "accessPath": [
-      "driveTeamdrivesDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/drive/v3/teamdrives/{teamDriveId}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "teamDriveId"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "alt",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "userIp"
-    ],
-    "description": "Deprecated use drives.delete instead.",
-    "parameterDescriptions": {
-      "teamDriveId": "The ID of the Team Drive"
     }
   },
   "drive.teamdrives.get": {
@@ -2073,7 +2202,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2095,6 +2223,13 @@ export const toolMetadata = {
     ],
     "description": "Deprecated use drives.get instead.",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "teamDriveId": "The ID of the Team Drive",
       "useDomainAdminAccess": "Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the Team Drive belongs."
     }
@@ -2140,8 +2275,52 @@ export const toolMetadata = {
     ],
     "description": "Deprecated use drives.update instead",
     "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
       "teamDriveId": "The ID of the Team Drive",
       "useDomainAdminAccess": "Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the Team Drive belongs."
+    }
+  },
+  "drive.teamdrives.delete": {
+    "accessPath": [
+      "driveTeamdrivesDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/drive/v3/teamdrives/{teamDriveId}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "teamDriveId"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "alt",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "userIp"
+    ],
+    "description": "Deprecated use drives.delete instead.",
+    "parameterDescriptions": {
+      "alt": "Data format for the response.",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "An opaque string that represents a user for quota purposes. Must not exceed 40 characters.",
+      "userIp": "Deprecated. Please use quotaUser instead.",
+      "teamDriveId": "The ID of the Team Drive"
     }
   }
 } satisfies ToolRuntimeMetadataMap;

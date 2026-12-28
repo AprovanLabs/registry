@@ -2,7 +2,7 @@ import type { Issue, IssueComment, IssueEvent, IssueEventForIssue, IssueFieldVal
 
 export type IssuesOperations = {
   /**
-   * List issues assigned to the authenticated user
+   * List issues assigned to the authenticated user across all visible repositories including owned repositories, member repositories, and organization repositories. You can use the `filter` query parameter to fetch issues that are not necessarily assigned to you.  > [!NOTE] > GitHub's REST API considers every pull request an issue, but not every issue is a pull request. For this reason, "Issues" endpoints may return both issues and pull requests in the response. You can identify pull requests by the `pull_request` key. Be aware that the `id` of a pull request returned from "Issues" endpoints will be an _issue id_. To find out the pull request id, use the "[List pull requests](https://docs.github.com/rest/pulls/pulls#list-pull-requests)" endpoint.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/issues#list-issues-assigned-to-the-authenticated-user
    */
   list: (input: {
@@ -29,7 +29,7 @@ export type IssuesOperations = {
   }) => Promise<(Issue)[]>;
 
   /**
-   * List organization issues assigned to the authenticated user
+   * List issues in an organization assigned to the authenticated user.  > [!NOTE] > GitHub's REST API considers every pull request an issue, but not every issue is a pull request. For this reason, "Issues" endpoints may return both issues and pull requests in the response. You can identify pull requests by the `pull_request` key. Be aware that the `id` of a pull request returned from "Issues" endpoints will be an _issue id_. To find out the pull request id, use the "[List pull requests](https://docs.github.com/rest/pulls/pulls#list-pull-requests)" endpoint.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/issues#list-organization-issues-assigned-to-the-authenticated-user
    */
   listForOrg: (input: {
@@ -56,7 +56,7 @@ export type IssuesOperations = {
   }) => Promise<(Issue)[]>;
 
   /**
-   * List assignees
+   * Lists the [available assignees](https://docs.github.com/articles/assigning-issues-and-pull-requests-to-other-github-users/) for issues in a repository.
    * @see https://docs.github.com/rest/issues/assignees#list-assignees
    */
   listAssignees: (input: {
@@ -71,7 +71,7 @@ export type IssuesOperations = {
   }) => Promise<(SimpleUser)[]>;
 
   /**
-   * Check if a user can be assigned
+   * Checks if a user has permission to be assigned to an issue in this repository.  If the `assignee` can be assigned to issues in the repository, a `204` header with no content is returned.  Otherwise a `404` status code is returned.
    * @see https://docs.github.com/rest/issues/assignees#check-if-a-user-can-be-assigned
    */
   checkUserCanBeAssigned: (input: {
@@ -83,7 +83,7 @@ export type IssuesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List repository issues
+   * List issues in a repository. Only open issues will be listed.  > [!NOTE] > GitHub's REST API considers every pull request an issue, but not every issue is a pull request. For this reason, "Issues" endpoints may return both issues and pull requests in the response. You can identify pull requests by the `pull_request` key. Be aware that the `id` of a pull request returned from "Issues" endpoints will be an _issue id_. To find out the pull request id, use the "[List pull requests](https://docs.github.com/rest/pulls/pulls#list-pull-requests)" endpoint.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/issues#list-repository-issues
    */
   listForRepo: (input: {
@@ -120,7 +120,7 @@ export type IssuesOperations = {
   }) => Promise<(Issue)[]>;
 
   /**
-   * Create an issue
+   * Any user with pull access to a repository can create an issue. If [issues are disabled in the repository](https://docs.github.com/articles/disabling-issues/), the API returns a `410 Gone` status.  This endpoint triggers [notifications](https://docs.github.com/github/managing-subscriptions-and-notifications-on-github/about-notifications). Creating content too quickly using this endpoint may result in secondary rate limiting. For more information, see "[Rate limits for the API](https://docs.github.com/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits)" and "[Best practices for using the REST API](https://docs.github.com/rest/guides/best-practices-for-using-the-rest-api)."  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/issues#create-an-issue
    */
   create: (input: {
@@ -146,7 +146,7 @@ export type IssuesOperations = {
   }) => Promise<Issue>;
 
   /**
-   * List issue comments for a repository
+   * You can use the REST API to list comments on issues and pull requests for a repository. Every pull request is an issue, but not every issue is a pull request.  By default, issue comments are ordered by ascending ID.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/comments#list-issue-comments-for-a-repository
    */
   listCommentsForRepo: (input: {
@@ -167,7 +167,7 @@ export type IssuesOperations = {
   }) => Promise<(IssueComment)[]>;
 
   /**
-   * Get an issue comment
+   * You can use the REST API to get comments on issues and pull requests. Every pull request is an issue, but not every issue is a pull request.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/comments#get-an-issue-comment
    */
   getComment: (input: {
@@ -180,7 +180,7 @@ export type IssuesOperations = {
   }) => Promise<IssueComment>;
 
   /**
-   * Update an issue comment
+   * You can use the REST API to update comments on issues and pull requests. Every pull request is an issue, but not every issue is a pull request.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/comments#update-an-issue-comment
    */
   updateComment: (input: {
@@ -195,7 +195,7 @@ export type IssuesOperations = {
   }) => Promise<IssueComment>;
 
   /**
-   * Delete an issue comment
+   * You can use the REST API to delete comments on issues and pull requests. Every pull request is an issue, but not every issue is a pull request.
    * @see https://docs.github.com/rest/issues/comments#delete-an-issue-comment
    */
   deleteComment: (input: {
@@ -208,7 +208,7 @@ export type IssuesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Pin an issue comment
+   * You can use the REST API to pin comments on issues.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/comments#pin-an-issue-comment
    */
   pinComment: (input: {
@@ -221,7 +221,7 @@ export type IssuesOperations = {
   }) => Promise<IssueComment>;
 
   /**
-   * Unpin an issue comment
+   * You can use the REST API to unpin comments on issues.
    * @see https://docs.github.com/rest/issues/comments#unpin-an-issue-comment
    */
   unpinComment: (input: {
@@ -234,7 +234,7 @@ export type IssuesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List issue events for a repository
+   * Lists events for a repository.
    * @see https://docs.github.com/rest/issues/events#list-issue-events-for-a-repository
    */
   listEventsForRepo: (input: {
@@ -249,7 +249,7 @@ export type IssuesOperations = {
   }) => Promise<(IssueEvent)[]>;
 
   /**
-   * Get an issue event
+   * Gets a single event by the event id.
    * @see https://docs.github.com/rest/issues/events#get-an-issue-event
    */
   getEvent: (input: {
@@ -261,7 +261,7 @@ export type IssuesOperations = {
   }) => Promise<IssueEvent>;
 
   /**
-   * Get an issue
+   * The API returns a [`301 Moved Permanently` status](https://docs.github.com/rest/guides/best-practices-for-using-the-rest-api#follow-redirects) if the issue was [transferred](https://docs.github.com/articles/transferring-an-issue-to-another-repository/) to another repository. If the issue was transferred to or deleted from a repository where the authenticated user lacks read access, the API returns a `404 Not Found` status. If the issue was deleted from a repository where the authenticated user has read access, the API returns a `410 Gone` status. To receive webhook events for transferred and deleted issues, subscribe to the [`issues`](https://docs.github.com/webhooks/event-payloads/#issues) webhook.  > [!NOTE] > GitHub's REST API considers every pull request an issue, but not every issue is a pull request. For this reason, "Issues" endpoints may return both issues and pull requests in the response. You can identify pull requests by the `pull_request` key. Be aware that the `id` of a pull request returned from "Issues" endpoints will be an _issue id_. To find out the pull request id, use the "[List pull requests](https://docs.github.com/rest/pulls/pulls#list-pull-requests)" endpoint.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/issues#get-an-issue
    */
   get: (input: {
@@ -274,7 +274,7 @@ export type IssuesOperations = {
   }) => Promise<Issue>;
 
   /**
-   * Update an issue
+   * Issue owners and users with push access or Triage role can edit an issue.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/issues#update-an-issue
    */
   update: (input: {
@@ -308,7 +308,7 @@ export type IssuesOperations = {
   }) => Promise<Issue & { [key: string]: unknown }>;
 
   /**
-   * Add assignees to an issue
+   * Adds up to 10 assignees to an issue. Users already assigned to an issue are not replaced.
    * @see https://docs.github.com/rest/issues/assignees#add-assignees-to-an-issue
    */
   addAssignees: (input: {
@@ -323,7 +323,7 @@ export type IssuesOperations = {
   }) => Promise<Issue>;
 
   /**
-   * Remove assignees from an issue
+   * Removes one or more assignees from an issue.
    * @see https://docs.github.com/rest/issues/assignees#remove-assignees-from-an-issue
    */
   removeAssignees: (input: {
@@ -338,7 +338,7 @@ export type IssuesOperations = {
   }) => Promise<Issue>;
 
   /**
-   * Check if a user can be assigned to a issue
+   * Checks if a user has permission to be assigned to a specific issue.  If the `assignee` can be assigned to this issue, a `204` status code with no content is returned.  Otherwise a `404` status code is returned.
    * @see https://docs.github.com/rest/issues/assignees#check-if-a-user-can-be-assigned-to-a-issue
    */
   checkUserCanBeAssignedToIssue: (input: {
@@ -352,7 +352,7 @@ export type IssuesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List issue comments
+   * You can use the REST API to list comments on issues and pull requests. Every pull request is an issue, but not every issue is a pull request.  Issue comments are ordered by ascending ID.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/comments#list-issue-comments
    */
   listComments: (input: {
@@ -371,7 +371,7 @@ export type IssuesOperations = {
   }) => Promise<(IssueComment)[]>;
 
   /**
-   * Create an issue comment
+   * You can use the REST API to create comments on issues and pull requests. Every pull request is an issue, but not every issue is a pull request.  This endpoint triggers [notifications](https://docs.github.com/github/managing-subscriptions-and-notifications-on-github/about-notifications). Creating content too quickly using this endpoint may result in secondary rate limiting. For more information, see "[Rate limits for the API](https://docs.github.com/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits)" and "[Best practices for using the REST API](https://docs.github.com/rest/guides/best-practices-for-using-the-rest-api)."  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/comments#create-an-issue-comment
    */
   createComment: (input: {
@@ -386,7 +386,7 @@ export type IssuesOperations = {
   }) => Promise<IssueComment>;
 
   /**
-   * List dependencies an issue is blocked by
+   * You can use the REST API to list the dependencies an issue is blocked by.  This endpoint supports the following custom media types. For more information, see [Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types).  - **`application/vnd.github.raw+json`**: Returns the raw Markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the Markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's Markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/issue-dependencies#list-dependencies-an-issue-is-blocked-by
    */
   listDependenciesBlockedBy: (input: {
@@ -403,7 +403,7 @@ export type IssuesOperations = {
   }) => Promise<(Issue)[]>;
 
   /**
-   * Add a dependency an issue is blocked by
+   * You can use the REST API to add a 'blocked by' relationship to an issue.  Creating content too quickly using this endpoint may result in secondary rate limiting. For more information, see [Rate limits for the API](https://docs.github.com/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits) and [Best practices for using the REST API](https://docs.github.com/rest/guides/best-practices-for-using-the-rest-api).  This endpoint supports the following custom media types. For more information, see [Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types).  - **`application/vnd.github.raw+json`**: Returns the raw Markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the Markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's Markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/issue-dependencies#add-a-dependency-an-issue-is-blocked-by
    */
   addBlockedByDependency: (input: {
@@ -418,7 +418,7 @@ export type IssuesOperations = {
   }) => Promise<Issue>;
 
   /**
-   * Remove dependency an issue is blocked by
+   * You can use the REST API to remove a dependency that an issue is blocked by.  Removing content too quickly using this endpoint may result in secondary rate limiting. For more information, see [Rate limits for the API](https://docs.github.com/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits) and [Best practices for using the REST API](https://docs.github.com/rest/guides/best-practices-for-using-the-rest-api).  This endpoint supports the following custom media types. For more information, see [Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types). - **`application/vnd.github.raw+json`**: Returns the raw Markdown body. Response will include `body`. This is the default if you do not pass a specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the Markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's Markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/issue-dependencies#remove-dependency-an-issue-is-blocked-by
    */
   removeDependencyBlockedBy: (input: {
@@ -433,7 +433,7 @@ export type IssuesOperations = {
   }) => Promise<Issue>;
 
   /**
-   * List dependencies an issue is blocking
+   * You can use the REST API to list the dependencies an issue is blocking.  This endpoint supports the following custom media types. For more information, see [Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types).  - **`application/vnd.github.raw+json`**: Returns the raw Markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the Markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's Markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/issue-dependencies#list-dependencies-an-issue-is-blocking
    */
   listDependenciesBlocking: (input: {
@@ -450,7 +450,7 @@ export type IssuesOperations = {
   }) => Promise<(Issue)[]>;
 
   /**
-   * List issue events
+   * Lists all events for an issue.
    * @see https://docs.github.com/rest/issues/events#list-issue-events
    */
   listEvents: (input: {
@@ -467,7 +467,7 @@ export type IssuesOperations = {
   }) => Promise<(IssueEventForIssue)[]>;
 
   /**
-   * List issue field values for an issue
+   * Lists all issue field values for an issue.
    * @see https://docs.github.com/rest/issues/issue-field-values#list-issue-field-values-for-an-issue
    */
   listIssueFieldValuesForIssue: (input: {
@@ -484,7 +484,7 @@ export type IssuesOperations = {
   }) => Promise<(IssueFieldValue)[]>;
 
   /**
-   * Add issue field values to an issue
+   * Add custom field values to an issue. You can set values for organization-level issue fields that have been defined for the repository's organization. Adding an empty array will clear all existing field values for the issue.  This endpoint supports the following field data types: - **`text`**: String values for text fields - **`single_select`**: Option names for single-select fields (must match an existing option name) - **`number`**: Numeric values for number fields - **`date`**: ISO 8601 date strings for date fields  Only users with push access to the repository can add issue field values. If you don't have the proper permissions, you'll receive a `403 Forbidden` response.  This endpoint triggers [notifications](https://docs.github.com/github/managing-subscriptions-and-notifications-on-github/about-notifications). Creating content too quickly using this endpoint may result in secondary rate limiting. For more information, see "[Rate limits for the API](https://docs.github.com/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits)" and "[Best practices for using the REST API](https://docs.github.com/rest/guides/best-practices-for-using-the-rest-api)."
    * @see https://docs.github.com/rest/issues/issue-field-values#add-issue-field-values-to-an-issue
    */
   addIssueFieldValues: (input: {
@@ -499,7 +499,7 @@ export type IssuesOperations = {
   }) => Promise<(IssueFieldValue)[]>;
 
   /**
-   * Set issue field values for an issue
+   * Set custom field values for an issue, replacing any existing values. You can set values for organization-level issue fields that have been defined for the repository's organization.  This endpoint supports the following field data types: - **`text`**: String values for text fields - **`single_select`**: Option names for single-select fields (must match an existing option name) - **`number`**: Numeric values for number fields - **`date`**: ISO 8601 date strings for date fields  This operation will replace all existing field values with the provided ones. If you want to add field values without replacing existing ones, use the `POST` endpoint instead.  Only users with push access to the repository can set issue field values. If you don't have the proper permissions, you'll receive a `403 Forbidden` response.  This endpoint triggers [notifications](https://docs.github.com/github/managing-subscriptions-and-notifications-on-github/about-notifications). Creating content too quickly using this endpoint may result in secondary rate limiting. For more information, see "[Rate limits for the API](https://docs.github.com/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits)" and "[Best practices for using the REST API](https://docs.github.com/rest/guides/best-practices-for-using-the-rest-api)."
    * @see https://docs.github.com/rest/issues/issue-field-values#set-issue-field-values-for-an-issue
    */
   setIssueFieldValues: (input: {
@@ -514,7 +514,7 @@ export type IssuesOperations = {
   }) => Promise<(IssueFieldValue)[]>;
 
   /**
-   * Delete an issue field value from an issue
+   * Remove a specific custom field value from an issue.  Only users with push access to the repository can delete issue field values. If you don't have the proper permissions, you'll receive a `403 Forbidden` response.  If the specified field does not have a value set on the issue, this operation will return a `404` error.  This endpoint triggers [notifications](https://docs.github.com/github/managing-subscriptions-and-notifications-on-github/about-notifications). Creating content too quickly using this endpoint may result in secondary rate limiting. For more information, see "[Rate limits for the API](https://docs.github.com/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits)" and "[Best practices for using the REST API](https://docs.github.com/rest/guides/best-practices-for-using-the-rest-api)."
    * @see https://docs.github.com/rest/issues/issue-field-values#delete-an-issue-field-value-from-an-issue
    */
   deleteIssueFieldValue: (input: {
@@ -529,7 +529,7 @@ export type IssuesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List labels for an issue
+   * Lists all labels for an issue.
    * @see https://docs.github.com/rest/issues/labels#list-labels-for-an-issue
    */
   listLabelsOnIssue: (input: {
@@ -546,7 +546,7 @@ export type IssuesOperations = {
   }) => Promise<(Label)[]>;
 
   /**
-   * Add labels to an issue
+   * Adds labels to an issue.
    * @see https://docs.github.com/rest/issues/labels#add-labels-to-an-issue
    */
   addLabels: (input: {
@@ -560,7 +560,7 @@ export type IssuesOperations = {
   }) => Promise<(Label)[]>;
 
   /**
-   * Set labels for an issue
+   * Removes any previous labels and sets the new labels for an issue.
    * @see https://docs.github.com/rest/issues/labels#set-labels-for-an-issue
    */
   setLabels: (input: {
@@ -574,7 +574,7 @@ export type IssuesOperations = {
   }) => Promise<(Label)[]>;
 
   /**
-   * Remove all labels from an issue
+   * Removes all labels from an issue.
    * @see https://docs.github.com/rest/issues/labels#remove-all-labels-from-an-issue
    */
   removeAllLabels: (input: {
@@ -587,7 +587,7 @@ export type IssuesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Remove a label from an issue
+   * Removes the specified label from the issue, and returns the remaining labels on the issue. This endpoint returns a `404 Not Found` status if the label does not exist.
    * @see https://docs.github.com/rest/issues/labels#remove-a-label-from-an-issue
    */
   removeLabel: (input: {
@@ -601,7 +601,7 @@ export type IssuesOperations = {
   }) => Promise<(Label)[]>;
 
   /**
-   * Lock an issue
+   * Users with push access can lock an issue or pull request's conversation.  Note that, if you choose not to pass any parameters, you'll need to set `Content-Length` to zero when calling out to this endpoint. For more information, see "[HTTP method](https://docs.github.com/rest/guides/getting-started-with-the-rest-api#http-method)."
    * @see https://docs.github.com/rest/issues/issues#lock-an-issue
    */
   lock: (input: {
@@ -616,7 +616,7 @@ export type IssuesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Unlock an issue
+   * Users with push access can unlock an issue's conversation.
    * @see https://docs.github.com/rest/issues/issues#unlock-an-issue
    */
   unlock: (input: {
@@ -629,7 +629,7 @@ export type IssuesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get parent issue
+   * You can use the REST API to get the parent issue of a sub-issue.  This endpoint supports the following custom media types. For more information, see [Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types).  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/sub-issues#get-parent-issue
    */
   getParent: (input: {
@@ -642,7 +642,7 @@ export type IssuesOperations = {
   }) => Promise<Issue>;
 
   /**
-   * Remove sub-issue
+   * You can use the REST API to remove a sub-issue from an issue. Removing content too quickly using this endpoint may result in secondary rate limiting. For more information, see "[Rate limits for the API](https://docs.github.com/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits)" and "[Best practices for using the REST API](https://docs.github.com/rest/guides/best-practices-for-using-the-rest-api)." This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)." - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass a specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/sub-issues#remove-sub-issue
    */
   removeSubIssue: (input: {
@@ -657,7 +657,7 @@ export type IssuesOperations = {
   }) => Promise<Issue>;
 
   /**
-   * List sub-issues
+   * You can use the REST API to list the sub-issues on an issue.  This endpoint supports the following custom media types. For more information, see [Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types).  - **`application/vnd.github.raw+json`**: Returns the raw Markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the Markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's Markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/sub-issues#list-sub-issues
    */
   listSubIssues: (input: {
@@ -674,7 +674,7 @@ export type IssuesOperations = {
   }) => Promise<(Issue)[]>;
 
   /**
-   * Add sub-issue
+   * You can use the REST API to add sub-issues to issues.  Creating content too quickly using this endpoint may result in secondary rate limiting. For more information, see "[Rate limits for the API](https://docs.github.com/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits)" and "[Best practices for using the REST API](https://docs.github.com/rest/guides/best-practices-for-using-the-rest-api)."  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/sub-issues#add-sub-issue
    */
   addSubIssue: (input: {
@@ -691,7 +691,7 @@ export type IssuesOperations = {
   }) => Promise<Issue>;
 
   /**
-   * Reprioritize sub-issue
+   * You can use the REST API to reprioritize a sub-issue to a different position in the parent list.
    * @see https://docs.github.com/rest/issues/sub-issues#reprioritize-sub-issue
    */
   reprioritizeSubIssue: (input: {
@@ -710,7 +710,7 @@ export type IssuesOperations = {
   }) => Promise<Issue>;
 
   /**
-   * List timeline events for an issue
+   * List all timeline events for an issue.
    * @see https://docs.github.com/rest/issues/timeline#list-timeline-events-for-an-issue
    */
   listEventsForTimeline: (input: {
@@ -727,7 +727,7 @@ export type IssuesOperations = {
   }) => Promise<(TimelineIssueEvents)[]>;
 
   /**
-   * List labels for a repository
+   * Lists all labels for a repository.
    * @see https://docs.github.com/rest/issues/labels#list-labels-for-a-repository
    */
   listLabelsForRepo: (input: {
@@ -742,7 +742,7 @@ export type IssuesOperations = {
   }) => Promise<(Label)[]>;
 
   /**
-   * Create a label
+   * Creates a label for the specified repository with the given name and color. The name and color parameters are required. The color must be a valid [hexadecimal color code](http://www.color-hex.com/).
    * @see https://docs.github.com/rest/issues/labels#create-a-label
    */
   createLabel: (input: {
@@ -759,7 +759,7 @@ export type IssuesOperations = {
   }) => Promise<Label>;
 
   /**
-   * Get a label
+   * Gets a label using the given name.
    * @see https://docs.github.com/rest/issues/labels#get-a-label
    */
   getLabel: (input: {
@@ -771,7 +771,7 @@ export type IssuesOperations = {
   }) => Promise<Label>;
 
   /**
-   * Update a label
+   * Updates a label using the given label name.
    * @see https://docs.github.com/rest/issues/labels#update-a-label
    */
   updateLabel: (input: {
@@ -789,7 +789,7 @@ export type IssuesOperations = {
   }) => Promise<Label>;
 
   /**
-   * Delete a label
+   * Deletes a label using the given label name.
    * @see https://docs.github.com/rest/issues/labels#delete-a-label
    */
   deleteLabel: (input: {
@@ -801,7 +801,7 @@ export type IssuesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List milestones
+   * Lists milestones for a repository.
    * @see https://docs.github.com/rest/issues/milestones#list-milestones
    */
   listMilestones: (input: {
@@ -822,7 +822,7 @@ export type IssuesOperations = {
   }) => Promise<(Milestone)[]>;
 
   /**
-   * Create a milestone
+   * Creates a milestone.
    * @see https://docs.github.com/rest/issues/milestones#create-a-milestone
    */
   createMilestone: (input: {
@@ -841,7 +841,7 @@ export type IssuesOperations = {
   }) => Promise<Milestone>;
 
   /**
-   * Get a milestone
+   * Gets a milestone using the given milestone number.
    * @see https://docs.github.com/rest/issues/milestones#get-a-milestone
    */
   getMilestone: (input: {
@@ -875,7 +875,7 @@ export type IssuesOperations = {
   }) => Promise<Milestone>;
 
   /**
-   * Delete a milestone
+   * Deletes a milestone using the given milestone number.
    * @see https://docs.github.com/rest/issues/milestones#delete-a-milestone
    */
   deleteMilestone: (input: {
@@ -888,7 +888,7 @@ export type IssuesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List labels for issues in a milestone
+   * Lists labels for issues in a milestone.
    * @see https://docs.github.com/rest/issues/labels#list-labels-for-issues-in-a-milestone
    */
   listLabelsForMilestone: (input: {
@@ -905,7 +905,7 @@ export type IssuesOperations = {
   }) => Promise<(Label)[]>;
 
   /**
-   * List user account issues assigned to the authenticated user
+   * List issues across owned and member repositories assigned to the authenticated user.  > [!NOTE] > GitHub's REST API considers every pull request an issue, but not every issue is a pull request. For this reason, "Issues" endpoints may return both issues and pull requests in the response. You can identify pull requests by the `pull_request` key. Be aware that the `id` of a pull request returned from "Issues" endpoints will be an _issue id_. To find out the pull request id, use the "[List pull requests](https://docs.github.com/rest/pulls/pulls#list-pull-requests)" endpoint.  This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."  - **`application/vnd.github.raw+json`**: Returns the raw markdown body. Response will include `body`. This is the default if you do not pass any specific media type. - **`application/vnd.github.text+json`**: Returns a text only representation of the markdown body. Response will include `body_text`. - **`application/vnd.github.html+json`**: Returns HTML rendered from the body's markdown. Response will include `body_html`. - **`application/vnd.github.full+json`**: Returns raw, text, and HTML representations. Response will include `body`, `body_text`, and `body_html`.
    * @see https://docs.github.com/rest/issues/issues#list-user-account-issues-assigned-to-the-authenticated-user
    */
   listForAuthenticatedUser: (input: {

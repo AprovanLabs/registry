@@ -139,14 +139,16 @@ export type GoogleTasksClient = {
     upload_protocol?: string;
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
+    /** Parent task identifier. If the task is created at the top level, this parameter is omitted. Optional. */
+    queryParent?: string;
     /** Previous sibling task identifier. If the task is created at the first position among its siblings, this parameter is omitted. Optional. */
     previous?: string;
   }, options?: { query?: { parent?: string } }) => Promise<Task>;
 
   /**
-   * Deletes the specified task from the task list.
+   * Returns the specified task.
    */
-  tasksTasksDelete: (input: {
+  tasksTasksGet: (input: {
     /** Task list identifier. */
     tasklist: string;
     /** Task identifier. */
@@ -173,12 +175,42 @@ export type GoogleTasksClient = {
     upload_protocol?: string;
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
-  }) => Promise<undefined>;
+  }) => Promise<Task>;
 
   /**
-   * Returns the specified task.
+   * Updates the specified task.
    */
-  tasksTasksGet: (input: {
+  tasksTasksUpdate: (input: {
+    /** Completion date of the task (as a RFC 3339 timestamp). This field is omitted if the task has not been completed. */
+    completed?: string;
+    /** Flag indicating whether the task has been deleted. The default is False. */
+    deleted?: boolean;
+    /** Due date of the task (as a RFC 3339 timestamp). Optional. The due date only records date information; the time portion of the timestamp is discarded when setting the due date. It isn't possible to read or write the time that a task is due via the API. */
+    due?: string;
+    /** ETag of the resource. */
+    etag?: string;
+    /** Flag indicating whether the task is hidden. This is the case if the task had been marked completed when the task list was last cleared. The default is False. This field is read-only. */
+    hidden?: boolean;
+    /** Task identifier. */
+    id?: string;
+    /** Type of the resource. This is always "tasks#task". */
+    kind?: string;
+    /** Collection of links. This collection is read-only. */
+    links?: ({ description?: string; link?: string; type?: string })[];
+    /** Notes describing the task. Optional. */
+    notes?: string;
+    /** Parent task identifier. This field is omitted if it is a top-level task. This field is read-only. Use the "move" method to move the task under a different parent or to the top level. */
+    parent?: string;
+    /** String indicating the position of the task among its sibling tasks under the same parent task or at the top level. If this string is greater than another task's corresponding position string according to lexicographical ordering, the task is positioned after the other task under the same parent task (or at the top level). This field is read-only. Use the "move" method to move the task to another position. */
+    position?: string;
+    /** URL pointing to this task. Used to retrieve, update, or delete this task. */
+    selfLink?: string;
+    /** Status of the task. This is either "needsAction" or "completed". */
+    status?: string;
+    /** Title of the task. */
+    title?: string;
+    /** Last modification time of the task (as a RFC 3339 timestamp). */
+    updated?: string;
     /** Task list identifier. */
     tasklist: string;
     /** Task identifier. */
@@ -270,39 +302,9 @@ export type GoogleTasksClient = {
   }) => Promise<Task>;
 
   /**
-   * Updates the specified task.
+   * Deletes the specified task from the task list.
    */
-  tasksTasksUpdate: (input: {
-    /** Completion date of the task (as a RFC 3339 timestamp). This field is omitted if the task has not been completed. */
-    completed?: string;
-    /** Flag indicating whether the task has been deleted. The default is False. */
-    deleted?: boolean;
-    /** Due date of the task (as a RFC 3339 timestamp). Optional. The due date only records date information; the time portion of the timestamp is discarded when setting the due date. It isn't possible to read or write the time that a task is due via the API. */
-    due?: string;
-    /** ETag of the resource. */
-    etag?: string;
-    /** Flag indicating whether the task is hidden. This is the case if the task had been marked completed when the task list was last cleared. The default is False. This field is read-only. */
-    hidden?: boolean;
-    /** Task identifier. */
-    id?: string;
-    /** Type of the resource. This is always "tasks#task". */
-    kind?: string;
-    /** Collection of links. This collection is read-only. */
-    links?: ({ description?: string; link?: string; type?: string })[];
-    /** Notes describing the task. Optional. */
-    notes?: string;
-    /** Parent task identifier. This field is omitted if it is a top-level task. This field is read-only. Use the "move" method to move the task under a different parent or to the top level. */
-    parent?: string;
-    /** String indicating the position of the task among its sibling tasks under the same parent task or at the top level. If this string is greater than another task's corresponding position string according to lexicographical ordering, the task is positioned after the other task under the same parent task (or at the top level). This field is read-only. Use the "move" method to move the task to another position. */
-    position?: string;
-    /** URL pointing to this task. Used to retrieve, update, or delete this task. */
-    selfLink?: string;
-    /** Status of the task. This is either "needsAction" or "completed". */
-    status?: string;
-    /** Title of the task. */
-    title?: string;
-    /** Last modification time of the task (as a RFC 3339 timestamp). */
-    updated?: string;
+  tasksTasksDelete: (input: {
     /** Task list identifier. */
     tasklist: string;
     /** Task identifier. */
@@ -329,7 +331,7 @@ export type GoogleTasksClient = {
     upload_protocol?: string;
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
-  }) => Promise<Task>;
+  }) => Promise<undefined>;
 
   /**
    * Moves the specified task to another position in the task list. This can include putting it as a child task under a new parent and/or move it to a different position among its sibling tasks.
@@ -440,9 +442,9 @@ export type GoogleTasksClient = {
   }) => Promise<TaskList>;
 
   /**
-   * Deletes the authenticated user's specified task list.
+   * Returns the authenticated user's specified task list.
    */
-  tasksTasklistsDelete: (input: {
+  tasksTasklistsGet: (input: {
     /** Task list identifier. */
     tasklist: string;
     /** V1 error format. */
@@ -467,12 +469,24 @@ export type GoogleTasksClient = {
     upload_protocol?: string;
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
-  }) => Promise<undefined>;
+  }) => Promise<TaskList>;
 
   /**
-   * Returns the authenticated user's specified task list.
+   * Updates the authenticated user's specified task list.
    */
-  tasksTasklistsGet: (input: {
+  tasksTasklistsUpdate: (input: {
+    /** ETag of the resource. */
+    etag?: string;
+    /** Task list identifier. */
+    id?: string;
+    /** Type of the resource. This is always "tasks#taskList". */
+    kind?: string;
+    /** URL pointing to this task list. Used to retrieve, update, or delete this task list. */
+    selfLink?: string;
+    /** Title of the task list. */
+    title?: string;
+    /** Last modification time of the task list (as a RFC 3339 timestamp). */
+    updated?: string;
     /** Task list identifier. */
     tasklist: string;
     /** V1 error format. */
@@ -542,21 +556,9 @@ export type GoogleTasksClient = {
   }) => Promise<TaskList>;
 
   /**
-   * Updates the authenticated user's specified task list.
+   * Deletes the authenticated user's specified task list.
    */
-  tasksTasklistsUpdate: (input: {
-    /** ETag of the resource. */
-    etag?: string;
-    /** Task list identifier. */
-    id?: string;
-    /** Type of the resource. This is always "tasks#taskList". */
-    kind?: string;
-    /** URL pointing to this task list. Used to retrieve, update, or delete this task list. */
-    selfLink?: string;
-    /** Title of the task list. */
-    title?: string;
-    /** Last modification time of the task list (as a RFC 3339 timestamp). */
-    updated?: string;
+  tasksTasklistsDelete: (input: {
     /** Task list identifier. */
     tasklist: string;
     /** V1 error format. */
@@ -581,7 +583,7 @@ export type GoogleTasksClient = {
     upload_protocol?: string;
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
-  }) => Promise<TaskList>;
+  }) => Promise<undefined>;
 };
 
 export * from "./schemas.js";

@@ -2,7 +2,7 @@ import type { DependencyGraphDiff, DependencyGraphSpdxSbom, Manifest, Metadata }
 
 export type DependencyGraphOperations = {
   /**
-   * Get a diff of the dependencies between commits
+   * Gets the diff of the dependency changes between two commits of a repository, based on the changes to the dependency manifests made in those commits.
    * @see https://docs.github.com/rest/dependency-graph/dependency-review#get-a-diff-of-the-dependencies-between-commits
    */
   diffRange: (input: {
@@ -17,7 +17,7 @@ export type DependencyGraphOperations = {
   }) => Promise<DependencyGraphDiff>;
 
   /**
-   * Export a software bill of materials (SBOM) for a repository.
+   * Exports the software bill of materials (SBOM) for a repository in SPDX JSON format.
    * @see https://docs.github.com/rest/dependency-graph/sboms#export-a-software-bill-of-materials-sbom-for-a-repository
    */
   exportSbom: (input: {
@@ -28,7 +28,7 @@ export type DependencyGraphOperations = {
   }) => Promise<DependencyGraphSpdxSbom>;
 
   /**
-   * Fetch a software bill of materials (SBOM) for a repository.
+   * Fetches a previously generated software bill of materials (SBOM) for a repository. When the SBOM is ready, the response is a 302 redirect to a temporary download URL for the SBOM in SPDX JSON format. The generated SBOM report may be retained for up to one week from the original request. The temporary download URL returned by this endpoint expires separately, and its expiry is set when the fetch request is made.
    * @see https://docs.github.com/rest/dependency-graph/sboms#fetch-a-software-bill-of-materials-sbom-for-a-repository
    */
   fetchSbomReport: (input: {
@@ -41,7 +41,7 @@ export type DependencyGraphOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Request generation of a software bill of materials (SBOM) for a repository.
+   * Triggers a job to generate a software bill of materials (SBOM) for a repository in SPDX JSON format.
    * @see https://docs.github.com/rest/dependency-graph/sboms#request-generation-of-a-software-bill-of-materials-sbom-for-a-repository
    */
   generateSbomReport: (input: {
@@ -52,7 +52,7 @@ export type DependencyGraphOperations = {
   }) => Promise<{ sbom_url?: string }>;
 
   /**
-   * Create a snapshot of dependencies for a repository
+   * Create a new snapshot of a repository's dependencies.  The authenticated user must have access to the repository.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependency-graph/dependency-submission#create-a-snapshot-of-dependencies-for-a-repository
    */
   createRepositorySnapshot: (input: {

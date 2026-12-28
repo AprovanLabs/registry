@@ -795,7 +795,7 @@ export type ActionQuerySpecConnectionGroup = {
 };
 
 /** The inputs to the action query. See the [Actions Catalog](https://docs.datadoghq.com/actions/actions_catalog/) for more detail on each action and its inputs. */
-export type ActionQuerySpecInput = { [key: string]: unknown | undefined };
+export type ActionQuerySpecInput = { [key: string]: unknown };
 
 /** The inputs to the action query. These are the values that are passed to the action when it is triggered. */
 export type ActionQuerySpecInputs = string | ActionQuerySpecInput;
@@ -894,7 +894,7 @@ export type AlertEventCustomAttributes = {
 };
 
 /** Free form JSON object for arbitrary data. Supports up to 100 properties per object and a maximum nesting depth of 10 levels. */
-export type AlertEventCustomAttributesCustom = { [key: string]: unknown | undefined };
+export type AlertEventCustomAttributesCustom = { [key: string]: unknown };
 
 /** The links related to the event. Maximum of 20 links allowed. */
 export type AlertEventCustomAttributesLinks = (AlertEventCustomAttributesLinksItems)[];
@@ -1134,7 +1134,7 @@ export type AnyValueItem = AnyValueString | AnyValueNumber | AnyValueObject | An
 export type AnyValueNumber = number;
 
 /** An arbitrary object value with additional properties. */
-export type AnyValueObject = { [key: string]: unknown | undefined };
+export type AnyValueObject = { [key: string]: unknown };
 
 /** A scalar string value. */
 export type AnyValueString = string;
@@ -1149,7 +1149,7 @@ export type ApmRetentionFilterType = "apm_retention_filter";
 export type AppBuilderEvent = {
   name?: AppBuilderEventName;
   type?: AppBuilderEventType;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** The triggering action for the event. */
@@ -1439,7 +1439,7 @@ export type ApplicationSecurityWafCustomRuleTags = {
   category: ApplicationSecurityWafCustomRuleTagsCategory;
   /** The type of the WAF rule, associated with the category will form the security activity. */
   type: string;
-  [key: string]: string | undefined;
+  [key: string]: string | ApplicationSecurityWafCustomRuleTagsCategory | undefined;
 };
 
 /** The category of the WAF Rule, can be either `business_logic`, `attack_attempt` or `security_response`. */
@@ -1686,7 +1686,7 @@ export type ArbitraryCostUpsertRequestDataAttributesStrategy = {
   /** The `strategy` `based_on_costs`. */
   based_on_costs?: (ArbitraryCostUpsertRequestDataAttributesStrategyBasedOnCostsItems)[];
   /** The `strategy` `based_on_timeseries`. */
-  based_on_timeseries?: { [key: string]: unknown | undefined };
+  based_on_timeseries?: { [key: string]: unknown };
   /** The `strategy` `evaluate_grouped_by_filters`. */
   evaluate_grouped_by_filters?: (ArbitraryCostUpsertRequestDataAttributesStrategyEvaluateGroupedByFiltersItems)[];
   /** The `strategy` `evaluate_grouped_by_tag_keys`. */
@@ -1830,7 +1830,7 @@ export type ArbitraryRuleResponseDataAttributesStrategy = {
   /** The `strategy` `based_on_costs`. */
   based_on_costs?: (ArbitraryRuleResponseDataAttributesStrategyBasedOnCostsItems)[];
   /** The rule `strategy` `based_on_timeseries`. */
-  based_on_timeseries?: { [key: string]: unknown | undefined };
+  based_on_timeseries?: { [key: string]: unknown };
   /** The `strategy` `evaluate_grouped_by_filters`. */
   evaluate_grouped_by_filters?: (ArbitraryRuleResponseDataAttributesStrategyEvaluateGroupedByFiltersItems)[];
   /** The `strategy` `evaluate_grouped_by_tag_keys`. */
@@ -2157,7 +2157,7 @@ export type AuditLogsEvent = {
 /** JSON object containing all event attributes and their associated values. */
 export type AuditLogsEventAttributes = {
   /** JSON object of attributes from Audit Logs events. */
-  attributes?: { [key: string]: unknown | undefined };
+  attributes?: { [key: string]: unknown };
   /** Message of the event. */
   message?: string;
   /** Name of the application or service generating Audit Logs events. This name is used to correlate Audit Logs to APM, so make sure you specify the same value when you use both products. */
@@ -3406,7 +3406,7 @@ export type CiAppCreatePipelineEventRequestDataType = "cipipeline_resource_reque
 /** JSON object containing all event attributes and their associated values. */
 export type CiAppEventAttributes = {
   /** JSON object of attributes from CI Visibility test events. */
-  attributes?: { [key: string]: unknown | undefined };
+  attributes?: { [key: string]: unknown };
   tags?: TagsEventAttribute;
   test_level?: CiAppTestLevel;
 };
@@ -3493,7 +3493,7 @@ export type CiAppPipelineEvent = {
 /** JSON object containing all event attributes and their associated values. */
 export type CiAppPipelineEventAttributes = {
   /** JSON object of attributes from CI Visibility pipeline events. */
-  attributes?: { [key: string]: unknown | undefined };
+  attributes?: { [key: string]: unknown };
   ci_level?: CiAppPipelineLevel;
   tags?: TagsEventAttribute;
 };
@@ -3763,7 +3763,7 @@ export type CiAppPipelinesAnalyticsAggregateResponse = {
 /** Bucket values. */
 export type CiAppPipelinesBucketResponse = {
   /** The key-value pairs for each group-by. */
-  by?: { [key: string]: unknown | undefined };
+  by?: { [key: string]: unknown };
   computes?: CiAppComputes;
 };
 
@@ -3905,7 +3905,7 @@ export type CiAppTestsAnalyticsAggregateResponse = {
 /** Bucket values. */
 export type CiAppTestsBucketResponse = {
   /** The key-value pairs for each group-by. */
-  by?: { [key: string]: unknown | undefined };
+  by?: { [key: string]: unknown };
   computes?: CiAppComputes;
 };
 
@@ -4513,14 +4513,14 @@ export type ChangeEventAttributesImpactedResourcesItemType = "service";
 export type ChangeEventCustomAttributes = {
   author?: ChangeEventCustomAttributesAuthor;
   /** Free form JSON object with information related to the `change` event. Supports up to 100 properties per object and a maximum nesting depth of 10 levels. */
-  change_metadata?: { [key: string]: unknown | undefined };
+  change_metadata?: { [key: string]: unknown };
   changed_resource: ChangeEventCustomAttributesChangedResource;
   /** A list of resources impacted by this change. It is recommended to provide an impacted resource to display the change event at the correct location. Only resources of type `service` are supported. Maximum of 100 impacted resources allowed. */
   impacted_resources?: (ChangeEventCustomAttributesImpactedResourcesItems)[];
   /** Free form JSON object representing the new state of the changed resource. */
-  new_value?: { [key: string]: unknown | undefined };
+  new_value?: { [key: string]: unknown };
   /** Free form JSON object representing the previous state of the changed resource. */
-  prev_value?: { [key: string]: unknown | undefined };
+  prev_value?: { [key: string]: unknown };
 };
 
 /** The entity that made the change. Optional, if provided it must include `type` and `name`. */
@@ -4958,7 +4958,7 @@ export type CloudConfigurationComplianceRuleOptions = {
   regoRule?: CloudConfigurationRegoRule;
   /** Main resource type to be checked by the rule. It should be specified again in `regoRule.resourceTypes`. */
   resourceType?: string;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Rule details. */
@@ -5632,7 +5632,7 @@ export type ComponentProperties = {
   /** The child components of the UI component. */
   children?: (Component)[];
   isVisible?: ComponentPropertiesIsVisible;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Whether the UI component is visible. If this is a string, it must be a valid JavaScript expression that evaluates to a boolean. */
@@ -6884,7 +6884,7 @@ export type CreateJiraIssueRequestDataAttributes = {
   /** Description of the Jira issue. If not provided, the description will be automatically generated. */
   description?: string;
   /** Custom fields of the Jira issue to create. For the list of available fields, see [Jira documentation](https://developer.atlassian.com/cloud/jira/platform/rest/v2/api-group-issues/#api-rest-api-2-issue-createmeta-projectidorkey-issuetypes-issuetypeid-get). */
-  fields?: { [key: string]: unknown | undefined };
+  fields?: { [key: string]: unknown };
   /** Datadog case priority mapped to the Jira issue priority. If not provided, the priority will be automatically set to "NOT_DEFINED". To configure the mapping, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). */
   priority?: CasePriority;
   /** Title of the Jira issue. If not provided, the title will be automatically generated. */
@@ -8036,7 +8036,7 @@ export type CustomDestinationResponseDefinition = {
 };
 
 /** Basic access authentication. */
-export type CustomDestinationResponseElasticsearchDestinationAuth = { [key: string]: unknown | undefined };
+export type CustomDestinationResponseElasticsearchDestinationAuth = { [key: string]: unknown };
 
 /** A custom destination's location to forward logs. */
 export type CustomDestinationResponseForwardDestination = CustomDestinationResponseForwardDestinationHttp | CustomDestinationResponseForwardDestinationSplunk | CustomDestinationResponseForwardDestinationElasticsearch | CustomDestinationResponseForwardDestinationMicrosoftSentinel;
@@ -9124,7 +9124,7 @@ export type DatastoreDataType = "datastores";
 export type DatastoreItemConflictMode = "fail_on_conflict" | "overwrite_on_conflict";
 
 /** An array of items to add to the datastore, where each item is a set of key-value pairs representing the item's data. Up to 100 items can be updated in a single request. */
-export type DatastoreItemValues = ({ [key: string]: unknown | undefined })[];
+export type DatastoreItemValues = ({ [key: string]: unknown })[];
 
 /** The resource type for datastore items. */
 export type DatastoreItemsDataType = "items";
@@ -9973,14 +9973,14 @@ export type DowntimeMonitorIdentifier = DowntimeMonitorIdentifierId | DowntimeMo
 export type DowntimeMonitorIdentifierId = {
   /** ID of the monitor to prevent notifications. */
   monitor_id: number;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Object of the monitor tags. */
 export type DowntimeMonitorIdentifierTags = {
   /** A list of monitor tags. For example, tags that are applied directly to monitors, not tags that are used in monitor queries (which are filtered by the scope parameter), to which the downtime applies. The resulting downtime applies to monitors that match **all** provided monitor tags. Setting `monitor_tags` to `[*]` configures the downtime to mute all monitors for the given scope. */
   monitor_tags: (string)[];
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Attributes of the monitor identified by the downtime. */
@@ -10116,7 +10116,7 @@ export type DowntimeScheduleRecurrenceCreateUpdateRequest = {
   rrule: DowntimeScheduleRecurrenceRrule;
   /** ISO-8601 Datetime to start the downtime. Must not include a UTC offset. If not provided, the downtime starts the moment it is created. */
   start?: string | null;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** The length of the downtime. Must begin with an integer and end with one of 'm', 'h', d', or 'w'. */
@@ -10289,7 +10289,7 @@ export type EntityResponseDataAttributes = {
   /** The owner of the entity, usually a team. */
   owner?: string;
   /** Additional custom properties for the entity. */
-  properties?: { [key: string]: unknown | undefined };
+  properties?: { [key: string]: unknown };
   /** A set of custom tags assigned to the entity. */
   tags?: (string)[];
 };
@@ -10550,7 +10550,7 @@ export type EntityV3Api = {
   apiVersion: EntityV3ApiVersion;
   datadog?: EntityV3ApiDatadog;
   /** Custom extensions. This is the free-formed field to send client-side metadata. No Datadog features are affected by this field. */
-  extensions?: { [key: string]: unknown | undefined };
+  extensions?: { [key: string]: unknown };
   integrations?: EntityV3Integrations;
   kind: EntityV3ApiKind;
   metadata: EntityV3Metadata;
@@ -10664,7 +10664,7 @@ export type EntityV3Datastore = {
   apiVersion: EntityV3ApiVersion;
   datadog?: EntityV3DatastoreDatadog;
   /** Custom extensions. This is the free-formed field to send client side metadata. No Datadog features are affected by this field. */
-  extensions?: { [key: string]: unknown | undefined };
+  extensions?: { [key: string]: unknown };
   integrations?: EntityV3Integrations;
   kind: EntityV3DatastoreKind;
   metadata: EntityV3Metadata;
@@ -10716,7 +10716,7 @@ export type EntityV3Metadata = {
   /** A list of links for the entity. */
   links?: (EntityV3MetadataLinksItems)[];
   /** A read-only set of Datadog managed attributes generated by Datadog.  User supplied values are ignored. */
-  managed?: { [key: string]: unknown | undefined };
+  managed?: { [key: string]: unknown };
   /** Unique name given to an entity under the kind/namespace. */
   name: string;
   /** Namespace is a part of unique identifier. It has a default value of 'default'. */
@@ -10762,7 +10762,7 @@ export type EntityV3Queue = {
   apiVersion: EntityV3ApiVersion;
   datadog?: EntityV3QueueDatadog;
   /** Custom extensions. This is the free-formed field to send client-side metadata. No Datadog features are affected by this field. */
-  extensions?: { [key: string]: unknown | undefined };
+  extensions?: { [key: string]: unknown };
   integrations?: EntityV3Integrations;
   kind: EntityV3QueueKind;
   metadata: EntityV3Metadata;
@@ -10796,7 +10796,7 @@ export type EntityV3Service = {
   apiVersion: EntityV3ApiVersion;
   datadog?: EntityV3ServiceDatadog;
   /** Custom extensions. This is the free-formed field to send client-side metadata. No Datadog features are affected by this field. */
-  extensions?: { [key: string]: unknown | undefined };
+  extensions?: { [key: string]: unknown };
   integrations?: EntityV3Integrations;
   kind: EntityV3ServiceKind;
   metadata: EntityV3Metadata;
@@ -10836,7 +10836,7 @@ export type EntityV3System = {
   apiVersion: EntityV3ApiVersion;
   datadog?: EntityV3SystemDatadog;
   /** Custom extensions. This is the free-formed field to send client-side metadata. No Datadog features are affected by this field. */
-  extensions?: { [key: string]: unknown | undefined };
+  extensions?: { [key: string]: unknown };
   integrations?: EntityV3Integrations;
   kind: EntityV3SystemKind;
   metadata: EntityV3Metadata;
@@ -11807,7 +11807,7 @@ export type FeatureFlagAttributes = {
 /** Environment-specific settings for a feature flag. */
 export type FeatureFlagEnvironment = {
   /** Allocation metadata for this environment. */
-  allocations?: { [key: string]: unknown | undefined } | null;
+  allocations?: { [key: string]: unknown } | null;
   /** The allocation key used for the default variant. */
   default_allocation_key?: string;
   /** The ID of the default variant for this environment. */
@@ -11844,7 +11844,7 @@ export type FeatureFlagResponse = {
 export type FeatureFlagStatus = "ENABLED" | "DISABLED";
 
 /** A targeting rule for a feature flag. */
-export type FeatureFlagTargetingRule = { [key: string]: unknown | undefined };
+export type FeatureFlagTargetingRule = { [key: string]: unknown };
 
 /** Pagination metadata for feature flags. */
 export type FeatureFlagsPaginationMeta = {
@@ -12522,7 +12522,7 @@ export type FleetDeploymentOperation = {
   /** Absolute path to the target configuration file on the host. */
   file_path: string;
   /** Patch data in JSON format to apply to the configuration file. When using `merge-patch`, this object is merged with the existing configuration, allowing you to add, update, or override specific fields without replacing the entire file. The structure must match the target configuration file format (for example, YAML structure for Datadog Agent config). Not applicable when using the `delete` operation. */
-  patch?: { [key: string]: unknown | undefined };
+  patch?: { [key: string]: unknown };
 };
 
 /** A package and its target version for deployment. */
@@ -12633,7 +12633,7 @@ export type FleetIntegrationsByStatus = {
 };
 
 /** OpenTelemetry collector information. */
-export type FleetOtelCollector = { [key: string]: unknown | undefined };
+export type FleetOtelCollector = { [key: string]: unknown };
 
 /** A schedule that automatically creates deployments based on a recurrence rule. */
 export type FleetSchedule = {
@@ -14109,7 +14109,7 @@ export type HttpLogItem = {
   message: string;
   /** The name of the application or service generating the log events. It is used to switch from Logs to APM, so make sure you define the same value when you use both products. See [reserved attributes](https://docs.datadoghq.com/logs/log_configuration/attributes_naming_convention/#reserved-attributes). */
   service?: string;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** The definition of `HTTPToken` object. */
@@ -14550,7 +14550,7 @@ export type IncidentImpactCreateRequest = {
 };
 
 /** An object mapping impact field names to field values. */
-export type IncidentImpactFieldsObject = { [key: string]: unknown | undefined } | null;
+export type IncidentImpactFieldsObject = { [key: string]: unknown } | null;
 
 /** A reference to a resource related to an incident impact. */
 export type IncidentImpactRelatedObject = "incident" | "created_by_user" | "last_modified_by_user";
@@ -15152,7 +15152,7 @@ export type IncidentResponseAttributes = {
   title: string;
   /** The incident visibility status. */
   visibility?: string | null;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Incident data from a response. */
@@ -15679,7 +15679,7 @@ export type IncidentTypeRelationships = {
   last_modified_by_user?: RelationshipToUser;
   microsoft_teams_configuration?: MicrosoftTeamsConfigurationReference;
   zoom_configuration?: ZoomConfigurationReference;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Incident type response data. */
@@ -15895,7 +15895,7 @@ export type IncidentUserDefinedFieldMetadata = {
   /** The query parameter used to limit the number of autocomplete results. */
   search_limit_param: string;
   /** Additional query parameters to include in the search URL. */
-  search_params: { [key: string]: unknown | undefined };
+  search_params: { [key: string]: unknown };
   /** The query parameter used to pass typed input to the search URL. */
   search_query_param: string;
   /** The JSON path to the results in the response body. */
@@ -16604,7 +16604,7 @@ export type ItemApiPayloadDataAttributes = {
 };
 
 /** The data content (as key-value pairs) of a datastore item. */
-export type ItemApiPayloadDataAttributesValue = { [key: string]: unknown | undefined };
+export type ItemApiPayloadDataAttributesValue = { [key: string]: unknown };
 
 /** Additional metadata about a collection of datastore items, including pagination and schema information. */
 export type ItemApiPayloadMeta = {
@@ -16643,7 +16643,7 @@ export type JsonapiErrorItem = {
   /** A human-readable explanation specific to this occurrence of the error. */
   detail?: string;
   /** Non-standard meta-information about the error */
-  meta?: { [key: string]: unknown | undefined };
+  meta?: { [key: string]: unknown };
   source?: JsonapiErrorItemSource;
   /** Status code of the response. */
   status?: string;
@@ -16737,7 +16737,7 @@ export type JiraIssue = {
 /** Jira issue creation attributes */
 export type JiraIssueCreateAttributes = {
   /** Additional Jira fields */
-  fields?: { [key: string]: unknown | undefined };
+  fields?: { [key: string]: unknown };
   /** Jira issue type ID */
   issue_type_id: string;
   /** Jira account ID */
@@ -16797,7 +16797,7 @@ export type JiraIssueTemplateCreateRequest = {
 /** Attributes for creating a Jira issue template */
 export type JiraIssueTemplateCreateRequestAttributes = {
   /** Custom fields for the Jira issue template */
-  fields?: { [key: string]: unknown | undefined };
+  fields?: { [key: string]: unknown };
   /** The ID of the Jira issue type */
   issue_type_id?: string;
   "jira-account"?: JiraIssueTemplateCreateRequestAttributesJiraAccount;
@@ -16831,7 +16831,7 @@ export type JiraIssueTemplateData = {
 /** Attributes of a Jira issue template */
 export type JiraIssueTemplateDataAttributes = {
   /** Custom fields for the Jira issue template */
-  fields: { [key: string]: unknown | undefined };
+  fields: { [key: string]: unknown };
   /** The ID of the Jira issue type */
   issue_type_id: string;
   /** The name of the issue template */
@@ -16862,7 +16862,7 @@ export type JiraIssueTemplateUpdateRequest = {
 /** Attributes for updating a Jira issue template */
 export type JiraIssueTemplateUpdateRequestAttributes = {
   /** Custom fields for the Jira issue template */
-  fields?: { [key: string]: unknown | undefined };
+  fields?: { [key: string]: unknown };
   /** The name of the issue template */
   name?: string;
 };
@@ -17015,7 +17015,7 @@ export type LlmObsDatasetDataAttributesRequest = {
   /** Description of the dataset. */
   description?: string;
   /** Arbitrary metadata associated with the dataset. */
-  metadata?: { [key: string]: unknown | undefined };
+  metadata?: { [key: string]: unknown };
   /** Name of the dataset. */
   name: string;
 };
@@ -17029,7 +17029,7 @@ export type LlmObsDatasetDataAttributesResponse = {
   /** Description of the dataset. */
   description: string | null;
   /** Arbitrary metadata associated with the dataset. */
-  metadata: { [key: string]: unknown | undefined } | null;
+  metadata: { [key: string]: unknown } | null;
   /** Name of the dataset. */
   name: string;
   /** Timestamp when the dataset was last updated. */
@@ -17061,7 +17061,7 @@ export type LlmObsDatasetRecordDataResponse = {
   id: string;
   input: AnyValue;
   /** Arbitrary metadata associated with the record. */
-  metadata: { [key: string]: unknown | undefined } | null;
+  metadata: { [key: string]: unknown } | null;
   /** Timestamp when the record was last updated. */
   updated_at: string;
 };
@@ -17071,7 +17071,7 @@ export type LlmObsDatasetRecordItem = {
   expected_output?: AnyValue;
   input: AnyValue;
   /** Arbitrary metadata associated with the record. */
-  metadata?: { [key: string]: unknown | undefined };
+  metadata?: { [key: string]: unknown };
 };
 
 /** A record update payload for an LLM Observability dataset. */
@@ -17081,7 +17081,7 @@ export type LlmObsDatasetRecordUpdateItem = {
   id: string;
   input?: AnyValue;
   /** Updated metadata associated with the record. */
-  metadata?: { [key: string]: unknown | undefined };
+  metadata?: { [key: string]: unknown };
 };
 
 /** Attributes for appending records to an LLM Observability dataset. */
@@ -17157,7 +17157,7 @@ export type LlmObsDatasetUpdateDataAttributesRequest = {
   /** Updated description of the dataset. */
   description?: string;
   /** Updated metadata associated with the dataset. */
-  metadata?: { [key: string]: unknown | undefined };
+  metadata?: { [key: string]: unknown };
   /** Updated name of the dataset. */
   name?: string;
 };
@@ -17254,7 +17254,7 @@ export type LlmObsEventType = "events";
 /** Attributes for creating an LLM Observability experiment. */
 export type LlmObsExperimentDataAttributesRequest = {
   /** Configuration parameters for the experiment. */
-  config?: { [key: string]: unknown | undefined };
+  config?: { [key: string]: unknown };
   /** Identifier of the dataset used in this experiment. */
   dataset_id: string;
   /** Version of the dataset to use. Defaults to the current version if not specified. */
@@ -17264,7 +17264,7 @@ export type LlmObsExperimentDataAttributesRequest = {
   /** Whether to ensure the experiment name is unique. Defaults to `true`. */
   ensure_unique?: boolean;
   /** Arbitrary metadata associated with the experiment. */
-  metadata?: { [key: string]: unknown | undefined };
+  metadata?: { [key: string]: unknown };
   /** Name of the experiment. */
   name: string;
   /** Identifier of the project this experiment belongs to. */
@@ -17274,7 +17274,7 @@ export type LlmObsExperimentDataAttributesRequest = {
 /** Attributes of an LLM Observability experiment. */
 export type LlmObsExperimentDataAttributesResponse = {
   /** Configuration parameters for the experiment. */
-  config: { [key: string]: unknown | undefined } | null;
+  config: { [key: string]: unknown } | null;
   /** Timestamp when the experiment was created. */
   created_at: string;
   /** Identifier of the dataset used in this experiment. */
@@ -17282,7 +17282,7 @@ export type LlmObsExperimentDataAttributesResponse = {
   /** Description of the experiment. */
   description: string | null;
   /** Arbitrary metadata associated with the experiment. */
-  metadata: { [key: string]: unknown | undefined } | null;
+  metadata: { [key: string]: unknown } | null;
   /** Name of the experiment. */
   name: string;
   /** Identifier of the project this experiment belongs to. */
@@ -17333,11 +17333,11 @@ export type LlmObsExperimentMetric = {
   categorical_value?: string;
   error?: LlmObsExperimentMetricError;
   /** JSON value. Used when `metric_type` is `json`. */
-  json_value?: { [key: string]: unknown | undefined };
+  json_value?: { [key: string]: unknown };
   /** Label or name for the metric. */
   label: string;
   /** Arbitrary metadata associated with the metric. */
-  metadata?: { [key: string]: unknown | undefined };
+  metadata?: { [key: string]: unknown };
   metric_type: LlmObsMetricScoreType;
   /** Human-readable reasoning for the metric value. */
   reasoning?: string;
@@ -17403,7 +17403,7 @@ export type LlmObsExperimentSpanError = {
 export type LlmObsExperimentSpanMeta = {
   error?: LlmObsExperimentSpanError;
   /** Expected output for the span, used for evaluation. */
-  expected_output?: { [key: string]: unknown | undefined };
+  expected_output?: { [key: string]: unknown };
   input?: AnyValue;
   output?: AnyValue;
 };
@@ -18118,7 +18118,7 @@ export type Log = {
 /** JSON object containing all log attributes and their associated values. */
 export type LogAttributes = {
   /** JSON object of attributes from your log. */
-  attributes?: { [key: string]: unknown | undefined };
+  attributes?: { [key: string]: unknown };
   /** Name of the machine from where the logs are being sent. */
   host?: string;
   /** The message [reserved attribute](https://docs.datadoghq.com/logs/log_collection/#reserved-attributes) of your log. By default, Datadog ingests the value of the message attribute as the body of the log entry. That value is then highlighted and displayed in the Logstream, where it is indexed for full text search. */
@@ -18139,7 +18139,7 @@ export type LogType = "log";
 /** A bucket values */
 export type LogsAggregateBucket = {
   /** The key, value pairs for each group by */
-  by?: { [key: string]: unknown | undefined };
+  by?: { [key: string]: unknown };
   /** A map of the metric name -> value for regular compute or list of values for a timeseries */
   computes?: { [key: string]: LogsAggregateBucketValue | undefined };
 };
@@ -19910,7 +19910,7 @@ export type MonitorNotificationRuleResponseAttributes = {
   modified?: string;
   name?: MonitorNotificationRuleName;
   recipients?: MonitorNotificationRuleRecipients;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** An object related to a monitor notification rule. */
@@ -19971,14 +19971,14 @@ export type MonitorUserTemplate = {
   description?: MonitorUserTemplateDescription;
   modified?: MonitorUserTemplateModified;
   /** A valid monitor definition in the same format as the [V1 Monitor API](https://docs.datadoghq.com/api/latest/monitors/#create-a-monitor). */
-  monitor_definition?: { [key: string]: unknown | undefined };
+  monitor_definition?: { [key: string]: unknown };
   tags?: MonitorUserTemplateTags;
   template_variables?: MonitorUserTemplateTemplateVariables;
   title?: MonitorUserTemplateTitle;
   version?: MonitorUserTemplateVersion;
   /** All versions of the monitor user template. */
   versions?: (SimpleMonitorUserTemplate)[];
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Monitor user template data. */
@@ -20019,7 +20019,7 @@ export type MonitorUserTemplateModified = string;
 export type MonitorUserTemplateRequestAttributes = {
   description?: MonitorUserTemplateDescription;
   /** A valid monitor definition in the same format as the [V1 Monitor API](https://docs.datadoghq.com/api/latest/monitors/#create-a-monitor). */
-  monitor_definition: { [key: string]: unknown | undefined };
+  monitor_definition: { [key: string]: unknown };
   tags: MonitorUserTemplateTags;
   template_variables?: MonitorUserTemplateTemplateVariables;
   title: MonitorUserTemplateTitle;
@@ -20039,12 +20039,12 @@ export type MonitorUserTemplateResponseAttributes = {
   description?: MonitorUserTemplateDescription;
   modified?: MonitorUserTemplateModified;
   /** A valid monitor definition in the same format as the [V1 Monitor API](https://docs.datadoghq.com/api/latest/monitors/#create-a-monitor). */
-  monitor_definition?: { [key: string]: unknown | undefined };
+  monitor_definition?: { [key: string]: unknown };
   tags?: MonitorUserTemplateTags;
   template_variables?: MonitorUserTemplateTemplateVariables;
   title?: MonitorUserTemplateTitle;
   version?: MonitorUserTemplateVersion;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Monitor user template list response data. */
@@ -23575,7 +23575,7 @@ export type PlaylistsSessionData = {
 /** Attributes of a session within a playlist, including the session event data and its replay track. */
 export type PlaylistsSessionDataAttributes = {
   /** Raw event data associated with the replay session. */
-  session_event?: { [key: string]: unknown | undefined };
+  session_event?: { [key: string]: unknown };
   /** Replay track identifier indicating which recording track the session belongs to. */
   track?: string;
 };
@@ -23750,7 +23750,7 @@ export type PowerpackInnerWidgetLayout = {
 /** Powerpack group widget definition of individual widgets. */
 export type PowerpackInnerWidgets = {
   /** Information about widget. */
-  definition: { [key: string]: unknown | undefined };
+  definition: { [key: string]: unknown };
   layout?: PowerpackInnerWidgetLayout;
 };
 
@@ -24808,7 +24808,7 @@ export type RumEvent = {
 /** JSON object containing all event attributes and their associated values. */
 export type RumEventAttributes = {
   /** JSON object of attributes from RUM events. */
-  attributes?: { [key: string]: unknown | undefined };
+  attributes?: { [key: string]: unknown };
   /** The name of the application or service generating RUM events. It is used to switch from RUM to APM, so make sure you define the same value when you use both products. */
   service?: string;
   /** Array of tags associated with your event. */
@@ -25909,7 +25909,7 @@ export type RoleAttributes = {
   receives_permissions_from?: (string)[];
   /** Number of users with that role. */
   user_count?: number;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Data for the clone role request. */
@@ -27673,7 +27673,7 @@ export type SecurityFiltersResponse = {
 /** The JSON object containing all attributes of the security finding. */
 export type SecurityFindingsAttributes = {
   /** The custom attributes of the security finding. */
-  attributes?: { [key: string]: unknown | undefined };
+  attributes?: { [key: string]: unknown };
   /** List of tags associated with the security finding. */
   tags?: (string)[];
   /** The Unix timestamp at which the detection changed for the resource. Same value as @detection_changed_at. */
@@ -27944,7 +27944,7 @@ export type SecurityMonitoringRuleAnomalyDetectionOptions = {
   learningDuration?: SecurityMonitoringRuleAnomalyDetectionOptionsLearningDuration;
   /** An optional override baseline to apply while the rule is in the learning period. Must be greater than or equal to 0. */
   learningPeriodBaseline?: number;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Duration in seconds of the time buckets used to aggregate events matched by the rule. Must be greater than or equal to 300. */
@@ -28004,7 +28004,7 @@ export type SecurityMonitoringRuleCaseActionOptions = {
   duration?: number;
   flaggedIPType?: SecurityMonitoringRuleCaseActionOptionsFlaggedIpType;
   userBehaviorName?: SecurityMonitoringRuleCaseActionOptionsUserBehaviorName;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Used with the case action of type 'flag_ip'. The value specified in this field is applied as a flag to the IP addresses. */
@@ -28136,7 +28136,7 @@ export type SecurityMonitoringRuleQueryPayloadData = {
   message?: string;
   /** The name of the application or service generating the data. */
   service?: string;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Create a new rule. */
@@ -28296,14 +28296,14 @@ export type SecurityMonitoringSignalAssigneeUpdateRequest = {
 /** The object containing all signal attributes and their associated values. */
 export type SecurityMonitoringSignalAttributes = {
   /** A JSON object of attributes in the security signal. */
-  custom?: { [key: string]: unknown | undefined };
+  custom?: { [key: string]: unknown };
   /** The message in the security signal defined by the rule that generated the signal. */
   message?: string;
   /** An array of tags associated with the security signal. */
   tags?: (string)[];
   /** The timestamp of the security signal. */
   timestamp?: string;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Array of incidents that are associated with this signal. */
@@ -29139,7 +29139,7 @@ export type SensitiveDataScannerGetConfigResponse = {
 /** Response data related to the scanning groups. */
 export type SensitiveDataScannerGetConfigResponseData = {
   /** Attributes of the Sensitive Data configuration. */
-  attributes?: { [key: string]: unknown | undefined };
+  attributes?: { [key: string]: unknown };
   /** ID of the configuration. */
   id?: string;
   relationships?: SensitiveDataScannerConfigurationRelationships;
@@ -29579,7 +29579,7 @@ export type ServiceDefinitionSchemaVersions = "v1" | "v2" | "v2.1" | "v2.2";
 export type ServiceDefinitionV1 = {
   contact?: ServiceDefinitionV1Contact;
   /** Extensions to V1 schema. */
-  extensions?: { [key: string]: unknown | undefined };
+  extensions?: { [key: string]: unknown };
   /** A list of external links related to the services. */
   "external-resources"?: (ServiceDefinitionV1Resource)[];
   info: ServiceDefinitionV1Info;
@@ -29652,7 +29652,7 @@ export type ServiceDefinitionV2 = {
   /** A list of documentation related to the services. */
   docs?: (ServiceDefinitionV2Doc)[];
   /** Extensions to V2 schema. */
-  extensions?: { [key: string]: unknown | undefined };
+  extensions?: { [key: string]: unknown };
   integrations?: ServiceDefinitionV2Integrations;
   /** A list of links related to the services. */
   links?: (ServiceDefinitionV2Link)[];
@@ -29689,7 +29689,7 @@ export type ServiceDefinitionV2Dot1 = {
   /** A short description of the service. */
   description?: string;
   /** Extensions to v2.1 schema. */
-  extensions?: { [key: string]: unknown | undefined };
+  extensions?: { [key: string]: unknown };
   integrations?: ServiceDefinitionV2Dot1Integrations;
   /** The current life cycle phase of the service. */
   lifecycle?: string;
@@ -29795,7 +29795,7 @@ export type ServiceDefinitionV2Dot2 = {
   /** A short description of the service. */
   description?: string;
   /** Extensions to v2.2 schema. */
-  extensions?: { [key: string]: unknown | undefined };
+  extensions?: { [key: string]: unknown };
   integrations?: ServiceDefinitionV2Dot2Integrations;
   /** The service's programming language. Datadog recognizes the following languages: `dotnet`, `go`, `java`, `js`, `php`, `python`, `ruby`, and `c++`. */
   languages?: (string)[];
@@ -30350,7 +30350,7 @@ export type SimpleMonitorUserTemplate = {
   /** The unique identifier. The initial version will match the template ID. */
   id?: string;
   /** A valid monitor definition in the same format as the [V1 Monitor API](https://docs.datadoghq.com/api/latest/monitors/#create-a-monitor). */
-  monitor_definition?: { [key: string]: unknown | undefined };
+  monitor_definition?: { [key: string]: unknown };
   tags?: MonitorUserTemplateTags;
   template_variables?: MonitorUserTemplateTemplateVariables;
   title?: MonitorUserTemplateTitle;
@@ -30664,7 +30664,7 @@ export type SpansAggregateBucket = {
 /** A bucket values. */
 export type SpansAggregateBucketAttributes = {
   /** The key, value pairs for each group by. */
-  by?: { [key: string]: unknown | undefined };
+  by?: { [key: string]: unknown };
   /** The compute data. */
   compute?: { [key: string]: unknown };
   /** A map of the metric name -> value for regular compute or list of values for a timeseries. */
@@ -30757,9 +30757,9 @@ export type SpansAggregationFunction = "count" | "cardinality" | "pc75" | "pc90"
 /** JSON object containing all span attributes and their associated values. */
 export type SpansAttributes = {
   /** JSON object of attributes from your span. */
-  attributes?: { [key: string]: unknown | undefined };
+  attributes?: { [key: string]: unknown };
   /** JSON object of custom spans data. */
-  custom?: { [key: string]: unknown | undefined };
+  custom?: { [key: string]: unknown };
   /** End timestamp of your span. */
   end_timestamp?: string;
   /** Name of the environment from where the spans are being sent. */
@@ -31828,7 +31828,7 @@ export type SyntheticsApiMultistepSubtestsResponse = {
 };
 
 /** Result of a single assertion evaluated during a fast test run. */
-export type SyntheticsFastTestAssertionResult = { [key: string]: unknown | undefined };
+export type SyntheticsFastTestAssertionResult = { [key: string]: unknown };
 
 /** Fast test result response. Returns `null` if the result is not yet available (the test is still running or timed out before completing). */
 export type SyntheticsFastTestResult = {
@@ -31862,7 +31862,7 @@ export type SyntheticsFastTestResultDetail = {
   /** gRPC call type (for example, `unary`, `healthCheck`, or `reflection`). */
   call_type?: string;
   /** TLS certificate details, present for SSL tests. */
-  cert?: { [key: string]: unknown | undefined };
+  cert?: { [key: string]: unknown };
   /** Total duration of the test in milliseconds. */
   duration?: number;
   failure?: SyntheticsFastTestResultFailure;
@@ -31873,11 +31873,11 @@ export type SyntheticsFastTestResultDetail = {
   /** Whether this result is from an automatic fast retry. */
   is_fast_retry?: boolean;
   /** Details of the outgoing request made during the test. */
-  request?: { [key: string]: unknown | undefined };
+  request?: { [key: string]: unknown };
   /** IP address resolved for the target host. */
   resolved_ip?: string;
   /** Details of the response received during the test. */
-  response?: { [key: string]: unknown | undefined };
+  response?: { [key: string]: unknown };
   /** Run type indicating how this test was triggered (for example, `fast`). */
   run_type?: string;
   /** Unix timestamp (ms) of when the test started. */
@@ -31887,7 +31887,7 @@ export type SyntheticsFastTestResultDetail = {
   /** Step results for multistep API tests. */
   steps?: (SyntheticsFastTestStepResult)[];
   /** Timing breakdown of the test request phases (for example, DNS, TCP, TLS, first byte). */
-  timings?: { [key: string]: unknown | undefined };
+  timings?: { [key: string]: unknown };
   /** Traceroute hop results, present for ICMP and TCP tests. */
   traceroute?: (SyntheticsFastTestTracerouteHop)[];
   /** Unix timestamp (ms) of when the test was triggered. */
@@ -31928,13 +31928,13 @@ export type SyntheticsFastTestResultLocation = {
 export type SyntheticsFastTestResultType = "result";
 
 /** Result of a single step in a multistep fast test run. */
-export type SyntheticsFastTestStepResult = { [key: string]: unknown | undefined };
+export type SyntheticsFastTestStepResult = { [key: string]: unknown };
 
 /** Subtype of the Synthetic test that produced this result. */
 export type SyntheticsFastTestSubType = "dns" | "grpc" | "http" | "icmp" | "mcp" | "multi" | "ssl" | "tcp" | "udp" | "websocket";
 
 /** A single traceroute hop result from a fast test run. */
-export type SyntheticsFastTestTracerouteHop = { [key: string]: unknown | undefined };
+export type SyntheticsFastTestTracerouteHop = { [key: string]: unknown };
 
 /** Synthetic global variable. */
 export type SyntheticsGlobalVariable = {
@@ -32404,7 +32404,7 @@ export type SyntheticsTestVersionAttributes = {
   /** List of metadata describing individual changes in this version. Only returned when the `include_change_metadata` query parameter is `true`. */
   change_metadata?: (SyntheticsTestVersionChangeMetadataItem)[];
   /** The full test configuration at this version. */
-  payload?: { [key: string]: unknown | undefined };
+  payload?: { [key: string]: unknown };
   /** Timestamp of when this version was created. */
   version_payload_created_at?: string;
 };
@@ -34204,7 +34204,7 @@ export type UpdateAppsDatastoreItemRequestDataAttributes = {
 /** Changes to apply to a datastore item using set operations. */
 export type UpdateAppsDatastoreItemRequestDataAttributesItemChanges = {
   /** Set operation that contains key-value pairs to set on the datastore item. */
-  ops_set?: { [key: string]: unknown | undefined };
+  ops_set?: { [key: string]: unknown };
 };
 
 /** The resource type for datastore items. */
@@ -35291,7 +35291,7 @@ export type ViewershipHistorySessionDataAttributes = {
   /** Timestamp when the session was last watched by the user. */
   last_watched_at: string;
   /** Raw event data associated with the replay session. */
-  session_event?: { [key: string]: unknown | undefined };
+  session_event?: { [key: string]: unknown };
   /** Replay track identifier indicating which recording track the session belongs to. */
   track?: string;
 };
@@ -35547,7 +35547,7 @@ export type WidgetDefinition = {
   /** The display title of the widget. */
   title: string;
   type: WidgetType;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Widget experience types that differentiate between the products using the specific widget. */
@@ -35693,7 +35693,7 @@ export type WorkflowDataUpdateAttributes = {
 /** Additional information for creating a workflow instance. */
 export type WorkflowInstanceCreateMeta = {
   /** The input parameters to the workflow. */
-  payload?: { [key: string]: unknown | undefined };
+  payload?: { [key: string]: unknown };
 };
 
 /** Request used to create a workflow instance. */
@@ -35704,21 +35704,21 @@ export type WorkflowInstanceCreateRequest = {
 /** Response returned upon successful workflow instance creation. */
 export type WorkflowInstanceCreateResponse = {
   data?: WorkflowInstanceCreateResponseData;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Data about the created workflow instance. */
 export type WorkflowInstanceCreateResponseData = {
   /** The ID of the workflow execution. It can be used to fetch the execution status. */
   id?: string;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** An item in the workflow instances list. */
 export type WorkflowInstanceListItem = {
   /** The ID of the workflow instance */
   id?: string;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Response returned when listing workflow instances. */
@@ -35726,20 +35726,20 @@ export type WorkflowListInstancesResponse = {
   /** A list of workflow instances. */
   data?: (WorkflowInstanceListItem)[];
   meta?: WorkflowListInstancesResponseMeta;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Metadata about the instances list */
 export type WorkflowListInstancesResponseMeta = {
   page?: WorkflowListInstancesResponseMetaPage;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Page information for the list instances response. */
 export type WorkflowListInstancesResponseMetaPage = {
   /** The total count of items. */
   totalCount?: number;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Schema for a Workflow-based trigger. */
@@ -35778,20 +35778,20 @@ export type WorklflowCancelInstanceResponseData = {
 /** The state of the given workflow instance. */
 export type WorklflowGetInstanceResponse = {
   data?: WorklflowGetInstanceResponseData;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** The data of the instance response. */
 export type WorklflowGetInstanceResponseData = {
   attributes?: WorklflowGetInstanceResponseDataAttributes;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** The attributes of the instance response data. */
 export type WorklflowGetInstanceResponseDataAttributes = {
   /** The id of the instance. */
   id?: string;
-  [key: string]: unknown | undefined;
+  [key: string]: unknown;
 };
 
 /** Include all services. */

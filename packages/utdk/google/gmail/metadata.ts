@@ -8,7 +8,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -37,6 +36,17 @@ export const toolMetadata = {
     ],
     "description": "Lists the drafts in the user's mailbox.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "includeSpamTrash": "Include drafts from `SPAM` and `TRASH` in the results.",
       "maxResults": "Maximum number of drafts to return. This field defaults to 100. The maximum allowed value for this field is 500.",
@@ -49,12 +59,9 @@ export const toolMetadata = {
       "gmailUsersDraftsCreate"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "id",
-      "message"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "message/cpim",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -79,6 +86,17 @@ export const toolMetadata = {
     ],
     "description": "Creates a new draft with the `DRAFT` label.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user."
     }
   },
@@ -87,12 +105,9 @@ export const toolMetadata = {
       "gmailUsersDraftsSend"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "id",
-      "message"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "message/cpim",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -117,44 +132,18 @@ export const toolMetadata = {
     ],
     "description": "Sends the specified, existing draft to the recipients in the `To`, `Cc`, and `Bcc` headers.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user."
-    }
-  },
-  "gmail.users.drafts.delete": {
-    "accessPath": [
-      "gmailUsersDraftsDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/gmail/v1/users/{userId}/drafts/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "userId",
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Immediately and permanently deletes the specified draft. Does not simply trash it.",
-    "parameterDescriptions": {
-      "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
-      "id": "The ID of the draft to delete."
     }
   },
   "gmail.users.drafts.get": {
@@ -164,7 +153,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -191,6 +179,17 @@ export const toolMetadata = {
     ],
     "description": "Gets the specified draft.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "id": "The ID of the draft to retrieve.",
       "format": "The format to return the draft in."
@@ -201,19 +200,14 @@ export const toolMetadata = {
       "gmailUsersDraftsUpdate"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "id",
-      "message"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "message/cpim",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "PUT",
     "routeTemplate": "/gmail/v1/users/{userId}/drafts/{id}",
-    "pathConflictKeys": [
-      "id"
-    ],
+    "pathConflictKeys": [],
     "pathParameterKeys": [
       "userId",
       "id"
@@ -234,8 +228,66 @@ export const toolMetadata = {
     ],
     "description": "Replaces a draft's content.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "id": "The ID of the draft to update."
+    }
+  },
+  "gmail.users.drafts.delete": {
+    "accessPath": [
+      "gmailUsersDraftsDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/gmail/v1/users/{userId}/drafts/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "userId",
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "description": "Immediately and permanently deletes the specified draft. Does not simply trash it.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
+      "id": "The ID of the draft to delete."
     }
   },
   "gmail.users.history.list": {
@@ -245,7 +297,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -275,6 +326,17 @@ export const toolMetadata = {
     ],
     "description": "Lists the history of all changes to the given mailbox. History results are returned in chronological order (increasing `historyId`).",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "historyTypes": "History types to be returned by the function",
       "labelId": "Only return messages with a label matching the ID.",
@@ -290,7 +352,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -315,6 +376,17 @@ export const toolMetadata = {
     ],
     "description": "Lists all labels in the user's mailbox.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user."
     }
   },
@@ -361,44 +433,18 @@ export const toolMetadata = {
     ],
     "description": "Creates a new label.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user."
-    }
-  },
-  "gmail.users.labels.delete": {
-    "accessPath": [
-      "gmailUsersLabelsDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/gmail/v1/users/{userId}/labels/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "userId",
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Immediately and permanently deletes the specified label and removes it from any messages and threads that it is applied to.",
-    "parameterDescriptions": {
-      "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
-      "id": "The ID of the label to delete."
     }
   },
   "gmail.users.labels.get": {
@@ -408,7 +454,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -434,58 +479,19 @@ export const toolMetadata = {
     ],
     "description": "Gets the specified label.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "id": "The ID of the label to retrieve."
-    }
-  },
-  "gmail.users.labels.patch": {
-    "accessPath": [
-      "gmailUsersLabelsPatch"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "color",
-      "id",
-      "labelListVisibility",
-      "messageListVisibility",
-      "messagesTotal",
-      "messagesUnread",
-      "name",
-      "threadsTotal",
-      "threadsUnread",
-      "type"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/gmail/v1/users/{userId}/labels/{id}",
-    "pathConflictKeys": [
-      "id"
-    ],
-    "pathParameterKeys": [
-      "userId",
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Patch the specified label.",
-    "parameterDescriptions": {
-      "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
-      "id": "The ID of the label to update."
     }
   },
   "gmail.users.labels.update": {
@@ -532,10 +538,135 @@ export const toolMetadata = {
       "upload_protocol",
       "uploadType"
     ],
+    "argumentNames": {
+      "path:id": "pathId"
+    },
     "description": "Updates the specified label.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "id": "The ID of the label to update."
+    }
+  },
+  "gmail.users.labels.patch": {
+    "accessPath": [
+      "gmailUsersLabelsPatch"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "color",
+      "id",
+      "labelListVisibility",
+      "messageListVisibility",
+      "messagesTotal",
+      "messagesUnread",
+      "name",
+      "threadsTotal",
+      "threadsUnread",
+      "type"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "PATCH",
+    "routeTemplate": "/gmail/v1/users/{userId}/labels/{id}",
+    "pathConflictKeys": [
+      "id"
+    ],
+    "pathParameterKeys": [
+      "userId",
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "argumentNames": {
+      "path:id": "pathId"
+    },
+    "description": "Patch the specified label.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
+      "id": "The ID of the label to update."
+    }
+  },
+  "gmail.users.labels.delete": {
+    "accessPath": [
+      "gmailUsersLabelsDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/gmail/v1/users/{userId}/labels/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "userId",
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "description": "Immediately and permanently deletes the specified label and removes it from any messages and threads that it is applied to.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
+      "id": "The ID of the label to delete."
     }
   },
   "gmail.users.messages.list": {
@@ -545,7 +676,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -575,6 +705,17 @@ export const toolMetadata = {
     ],
     "description": "Lists the messages in the user's mailbox.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "includeSpamTrash": "Include messages from `SPAM` and `TRASH` in the results.",
       "labelIds": "Only return messages with labels that match all of the specified label IDs. Messages in a thread might have labels that other messages in the same thread don't have. To learn more, see [Manage labels on messages and threads](https://developers.google.com/gmail/api/guides/labels#manage_labels_on_messages_threads).",
@@ -588,19 +729,9 @@ export const toolMetadata = {
       "gmailUsersMessagesInsert"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "historyId",
-      "id",
-      "internalDate",
-      "labelIds",
-      "payload",
-      "raw",
-      "sizeEstimate",
-      "snippet",
-      "threadId"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "message/cpim",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -627,6 +758,17 @@ export const toolMetadata = {
     ],
     "description": "Directly inserts a message into only this user's mailbox similar to `IMAP APPEND`, bypassing most scanning and classification. Does not send a message.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "deleted": "Mark the email as permanently deleted (not TRASH) and only visible in Google Vault to a Vault administrator. Only used for Google Workspace accounts.",
       "internalDateSource": "Source for Gmail's internal date of the message."
@@ -666,6 +808,17 @@ export const toolMetadata = {
     ],
     "description": "Deletes many messages by message ID. Provides no guarantees that messages were not already deleted or even existed at all.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user."
     }
   },
@@ -705,6 +858,17 @@ export const toolMetadata = {
     ],
     "description": "Modifies the labels on the specified messages.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user."
     }
   },
@@ -713,19 +877,9 @@ export const toolMetadata = {
       "gmailUsersMessagesImport"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "historyId",
-      "id",
-      "internalDate",
-      "labelIds",
-      "payload",
-      "raw",
-      "sizeEstimate",
-      "snippet",
-      "threadId"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "message/cpim",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -754,6 +908,17 @@ export const toolMetadata = {
     ],
     "description": "Imports a message into only this user's mailbox, with standard email delivery scanning and classification similar to receiving via SMTP. This method doesn't perform SPF checks, so it might not work for some spam messages, such as those attempting to perform domain spoofing. This method does not send a message. Note: This function doesn't trigger forwarding rules or filters set up by the user.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "deleted": "Mark the email as permanently deleted (not TRASH) and only visible in Google Vault to a Vault administrator. Only used for Google Workspace accounts.",
       "internalDateSource": "Source for Gmail's internal date of the message.",
@@ -766,19 +931,9 @@ export const toolMetadata = {
       "gmailUsersMessagesSend"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "historyId",
-      "id",
-      "internalDate",
-      "labelIds",
-      "payload",
-      "raw",
-      "sizeEstimate",
-      "snippet",
-      "threadId"
-    ],
-    "contentType": "application/json",
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "message/cpim",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -803,44 +958,18 @@ export const toolMetadata = {
     ],
     "description": "Sends the specified message to the recipients in the `To`, `Cc`, and `Bcc` headers. For example usage, see [Sending email](https://developers.google.com/gmail/api/guides/sending).",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user."
-    }
-  },
-  "gmail.users.messages.delete": {
-    "accessPath": [
-      "gmailUsersMessagesDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/gmail/v1/users/{userId}/messages/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "userId",
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Immediately and permanently deletes the specified message. This operation cannot be undone. Prefer `messages.trash` instead.",
-    "parameterDescriptions": {
-      "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
-      "id": "The ID of the message to delete."
     }
   },
   "gmail.users.messages.get": {
@@ -850,7 +979,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -878,10 +1006,68 @@ export const toolMetadata = {
     ],
     "description": "Gets the specified message.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "id": "The ID of the message to retrieve. This ID is usually retrieved using `messages.list`. The ID is also contained in the result when a message is inserted (`messages.insert`) or imported (`messages.import`).",
       "format": "The format to return the message in.",
       "metadataHeaders": "When given and format is `METADATA`, only include headers specified."
+    }
+  },
+  "gmail.users.messages.delete": {
+    "accessPath": [
+      "gmailUsersMessagesDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/gmail/v1/users/{userId}/messages/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "userId",
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "description": "Immediately and permanently deletes the specified message. This operation cannot be undone. Prefer `messages.trash` instead.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
+      "id": "The ID of the message to delete."
     }
   },
   "gmail.users.messages.modify": {
@@ -920,6 +1106,17 @@ export const toolMetadata = {
     ],
     "description": "Modifies the labels on the specified message.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "id": "The ID of the message to modify."
     }
@@ -931,7 +1128,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -957,6 +1153,17 @@ export const toolMetadata = {
     ],
     "description": "Moves the specified message to the trash.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "id": "The ID of the message to Trash."
     }
@@ -968,7 +1175,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -994,6 +1200,17 @@ export const toolMetadata = {
     ],
     "description": "Removes the specified message from the trash.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "id": "The ID of the message to remove from Trash."
     }
@@ -1005,7 +1222,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1032,6 +1248,17 @@ export const toolMetadata = {
     ],
     "description": "Gets the specified message attachment.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "messageId": "The ID of the message containing the attachment.",
       "id": "The ID of the attachment."
@@ -1044,7 +1271,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1069,6 +1295,17 @@ export const toolMetadata = {
     ],
     "description": "Gets the current user's Gmail profile.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user."
     }
   },
@@ -1079,7 +1316,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1104,6 +1340,17 @@ export const toolMetadata = {
     ],
     "description": "Gets the auto-forwarding setting for the specified account.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
     }
   },
@@ -1143,6 +1390,17 @@ export const toolMetadata = {
     ],
     "description": "Updates the auto-forwarding setting for the specified account. A verified forwarding address must be specified when auto-forwarding is enabled. This method is only available to service account clients that have been delegated domain-wide authority.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
     }
   },
@@ -1153,7 +1411,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1180,6 +1437,17 @@ export const toolMetadata = {
     ],
     "description": "Lists the client-side encrypted identities for an authenticated user.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The requester's primary email address. To indicate the authenticated user, you can use the special value `me`.",
       "pageSize": "The number of identities to return. If not provided, the page size will default to 20 entries.",
       "pageToken": "Pagination token indicating which page of identities to return. If the token is not supplied, then the API will return the first page of results."
@@ -1220,44 +1488,18 @@ export const toolMetadata = {
     ],
     "description": "Creates and configures a client-side encryption identity that's authorized to send mail from the user account. Google publishes the S/MIME certificate to a shared domain-wide directory so that people within a Google Workspace organization can encrypt and send mail to the identity.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The requester's primary email address. To indicate the authenticated user, you can use the special value `me`."
-    }
-  },
-  "gmail.users.settings.cse.identities.delete": {
-    "accessPath": [
-      "gmailUsersSettingsCseIdentitiesDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/gmail/v1/users/{userId}/settings/cse/identities/{cseEmailAddress}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "userId",
-      "cseEmailAddress"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Deletes a client-side encryption identity. The authenticated user can no longer use the identity to send encrypted messages. You cannot restore the identity after you delete it. Instead, use the CreateCseIdentity method to create another identity with the same configuration.",
-    "parameterDescriptions": {
-      "userId": "The requester's primary email address. To indicate the authenticated user, you can use the special value `me`.",
-      "cseEmailAddress": "The primary email address associated with the client-side encryption identity configuration that's removed."
     }
   },
   "gmail.users.settings.cse.identities.get": {
@@ -1267,7 +1509,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1293,8 +1534,66 @@ export const toolMetadata = {
     ],
     "description": "Retrieves a client-side encryption identity configuration.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The requester's primary email address. To indicate the authenticated user, you can use the special value `me`.",
       "cseEmailAddress": "The primary email address associated with the client-side encryption identity configuration that's retrieved."
+    }
+  },
+  "gmail.users.settings.cse.identities.delete": {
+    "accessPath": [
+      "gmailUsersSettingsCseIdentitiesDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/gmail/v1/users/{userId}/settings/cse/identities/{cseEmailAddress}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "userId",
+      "cseEmailAddress"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "description": "Deletes a client-side encryption identity. The authenticated user can no longer use the identity to send encrypted messages. You cannot restore the identity after you delete it. Instead, use the CreateCseIdentity method to create another identity with the same configuration.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "userId": "The requester's primary email address. To indicate the authenticated user, you can use the special value `me`.",
+      "cseEmailAddress": "The primary email address associated with the client-side encryption identity configuration that's removed."
     }
   },
   "gmail.users.settings.cse.identities.patch": {
@@ -1333,8 +1632,22 @@ export const toolMetadata = {
       "upload_protocol",
       "uploadType"
     ],
+    "argumentNames": {
+      "path:emailAddress": "pathEmailAddress"
+    },
     "description": "Associates a different key pair with an existing client-side encryption identity. The updated key pair must validate against Google's [S/MIME certificate profiles](https://support.google.com/a/answer/7300887).",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The requester's primary email address. To indicate the authenticated user, you can use the special value `me`.",
       "emailAddress": "The email address of the client-side encryption identity to update."
     }
@@ -1346,7 +1659,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1373,6 +1685,17 @@ export const toolMetadata = {
     ],
     "description": "Lists client-side encryption key pairs for an authenticated user.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The requester's primary email address. To indicate the authenticated user, you can use the special value `me`.",
       "pageSize": "The number of key pairs to return. If not provided, the page size will default to 20 entries.",
       "pageToken": "Pagination token indicating which page of key pairs to return. If the token is not supplied, then the API will return the first page of results."
@@ -1385,13 +1708,8 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "properties",
     "bodyPropertyKeys": [
-      "disableTime",
-      "enablementState",
-      "keyPairId",
-      "pem",
       "pkcs7",
-      "privateKeyMetadata",
-      "subjectEmailAddresses"
+      "privateKeyMetadata"
     ],
     "contentType": "application/json",
     "effect": "action",
@@ -1418,6 +1736,17 @@ export const toolMetadata = {
     ],
     "description": "Creates and uploads a client-side encryption S/MIME public key certificate chain and private key metadata for the authenticated user.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The requester's primary email address. To indicate the authenticated user, you can use the special value `me`."
     }
   },
@@ -1428,7 +1757,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1454,6 +1782,17 @@ export const toolMetadata = {
     ],
     "description": "Retrieves an existing client-side encryption key pair.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The requester's primary email address. To indicate the authenticated user, you can use the special value `me`.",
       "keyPairId": "The identifier of the key pair to retrieve."
     }
@@ -1491,6 +1830,17 @@ export const toolMetadata = {
     ],
     "description": "Turns off a client-side encryption key pair. The authenticated user can no longer use the key pair to decrypt incoming CSE message texts or sign outgoing CSE mail. To regain access, use the EnableCseKeyPair to turn on the key pair. After 30 days, you can permanently delete the key pair by using the ObliterateCseKeyPair method.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The requester's primary email address. To indicate the authenticated user, you can use the special value `me`.",
       "keyPairId": "The identifier of the key pair to turn off."
     }
@@ -1528,6 +1878,17 @@ export const toolMetadata = {
     ],
     "description": "Turns on a client-side encryption key pair that was turned off. The key pair becomes active again for any associated client-side encryption identities.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The requester's primary email address. To indicate the authenticated user, you can use the special value `me`.",
       "keyPairId": "The identifier of the key pair to turn on."
     }
@@ -1565,6 +1926,17 @@ export const toolMetadata = {
     ],
     "description": "Deletes a client-side encryption key pair permanently and immediately. You can only permanently delete key pairs that have been turned off for more than 30 days. To turn off a key pair, use the DisableCseKeyPair method. Gmail can't restore or decrypt any messages that were encrypted by an obliterated key. Authenticated users and Google Workspace administrators lose access to reading the encrypted messages.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The requester's primary email address. To indicate the authenticated user, you can use the special value `me`.",
       "keyPairId": "The identifier of the key pair to obliterate."
     }
@@ -1576,7 +1948,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1601,6 +1972,17 @@ export const toolMetadata = {
     ],
     "description": "Lists the delegates for the specified account. This method is only available to service account clients that have been delegated domain-wide authority.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
     }
   },
@@ -1639,44 +2021,18 @@ export const toolMetadata = {
     ],
     "description": "Adds a delegate with its verification status set directly to `accepted`, without sending any verification email. The delegate user must be a member of the same Google Workspace organization as the delegator user. Gmail imposes limitations on the number of delegates and delegators each user in a Google Workspace organization can have. These limits depend on your organization, but in general each user can have up to 25 delegates and up to 10 delegators. Note that a delegate user must be referred to by their primary email address, and not an email alias. Also note that when a new delegate is created, there may be up to a one minute delay before the new delegate is available for use. This method is only available to service account clients that have been delegated domain-wide authority.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
-    }
-  },
-  "gmail.users.settings.delegates.delete": {
-    "accessPath": [
-      "gmailUsersSettingsDelegatesDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/gmail/v1/users/{userId}/settings/delegates/{delegateEmail}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "userId",
-      "delegateEmail"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Removes the specified delegate (which can be of any verification status), and revokes any verification that may have been required for using it. Note that a delegate user must be referred to by their primary email address, and not an email alias. This method is only available to service account clients that have been delegated domain-wide authority.",
-    "parameterDescriptions": {
-      "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
-      "delegateEmail": "The email address of the user to be removed as a delegate."
     }
   },
   "gmail.users.settings.delegates.get": {
@@ -1686,7 +2042,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1712,8 +2067,66 @@ export const toolMetadata = {
     ],
     "description": "Gets the specified delegate. Note that a delegate user must be referred to by their primary email address, and not an email alias. This method is only available to service account clients that have been delegated domain-wide authority.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
       "delegateEmail": "The email address of the user whose delegate relationship is to be retrieved."
+    }
+  },
+  "gmail.users.settings.delegates.delete": {
+    "accessPath": [
+      "gmailUsersSettingsDelegatesDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/gmail/v1/users/{userId}/settings/delegates/{delegateEmail}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "userId",
+      "delegateEmail"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "description": "Removes the specified delegate (which can be of any verification status), and revokes any verification that may have been required for using it. Note that a delegate user must be referred to by their primary email address, and not an email alias. This method is only available to service account clients that have been delegated domain-wide authority.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
+      "delegateEmail": "The email address of the user to be removed as a delegate."
     }
   },
   "gmail.users.settings.filters.list": {
@@ -1723,7 +2136,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1748,6 +2160,17 @@ export const toolMetadata = {
     ],
     "description": "Lists the message filters of a Gmail user.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
     }
   },
@@ -1787,44 +2210,18 @@ export const toolMetadata = {
     ],
     "description": "Creates a filter. Note: you can only create a maximum of 1,000 filters.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
-    }
-  },
-  "gmail.users.settings.filters.delete": {
-    "accessPath": [
-      "gmailUsersSettingsFiltersDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/gmail/v1/users/{userId}/settings/filters/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "userId",
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Immediately and permanently deletes the specified filter.",
-    "parameterDescriptions": {
-      "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
-      "id": "The ID of the filter to be deleted."
     }
   },
   "gmail.users.settings.filters.get": {
@@ -1834,7 +2231,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1860,8 +2256,66 @@ export const toolMetadata = {
     ],
     "description": "Gets a filter.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
       "id": "The ID of the filter to be fetched."
+    }
+  },
+  "gmail.users.settings.filters.delete": {
+    "accessPath": [
+      "gmailUsersSettingsFiltersDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/gmail/v1/users/{userId}/settings/filters/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "userId",
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "description": "Immediately and permanently deletes the specified filter.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
+      "id": "The ID of the filter to be deleted."
     }
   },
   "gmail.users.settings.forwardingAddresses.list": {
@@ -1871,7 +2325,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1896,6 +2349,17 @@ export const toolMetadata = {
     ],
     "description": "Lists the forwarding addresses for the specified account.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
     }
   },
@@ -1934,44 +2398,18 @@ export const toolMetadata = {
     ],
     "description": "Creates a forwarding address. If ownership verification is required, a message will be sent to the recipient and the resource's verification status will be set to `pending`; otherwise, the resource will be created with verification status set to `accepted`. This method is only available to service account clients that have been delegated domain-wide authority.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
-    }
-  },
-  "gmail.users.settings.forwardingAddresses.delete": {
-    "accessPath": [
-      "gmailUsersSettingsForwardingAddressesDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/gmail/v1/users/{userId}/settings/forwardingAddresses/{forwardingEmail}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "userId",
-      "forwardingEmail"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Deletes the specified forwarding address and revokes any verification that may have been required. This method is only available to service account clients that have been delegated domain-wide authority.",
-    "parameterDescriptions": {
-      "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
-      "forwardingEmail": "The forwarding address to be deleted."
     }
   },
   "gmail.users.settings.forwardingAddresses.get": {
@@ -1981,7 +2419,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2007,8 +2444,66 @@ export const toolMetadata = {
     ],
     "description": "Gets the specified forwarding address.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
       "forwardingEmail": "The forwarding address to be retrieved."
+    }
+  },
+  "gmail.users.settings.forwardingAddresses.delete": {
+    "accessPath": [
+      "gmailUsersSettingsForwardingAddressesDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/gmail/v1/users/{userId}/settings/forwardingAddresses/{forwardingEmail}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "userId",
+      "forwardingEmail"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "description": "Deletes the specified forwarding address and revokes any verification that may have been required. This method is only available to service account clients that have been delegated domain-wide authority.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
+      "forwardingEmail": "The forwarding address to be deleted."
     }
   },
   "gmail.users.settings.getImap": {
@@ -2018,7 +2513,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2043,6 +2537,17 @@ export const toolMetadata = {
     ],
     "description": "Gets IMAP settings.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
     }
   },
@@ -2083,6 +2588,17 @@ export const toolMetadata = {
     ],
     "description": "Updates IMAP settings.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
     }
   },
@@ -2093,7 +2609,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2118,6 +2633,17 @@ export const toolMetadata = {
     ],
     "description": "Gets language settings.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
     }
   },
@@ -2155,6 +2681,17 @@ export const toolMetadata = {
     ],
     "description": "Updates language settings. If successful, the return object contains the `displayLanguage` that was saved for the user, which may differ from the value passed into the request. This is because the requested `displayLanguage` may not be directly supported by Gmail but have a close variant that is, and so the variant may be chosen and saved instead.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
     }
   },
@@ -2165,7 +2702,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2190,6 +2726,17 @@ export const toolMetadata = {
     ],
     "description": "Gets POP settings.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
     }
   },
@@ -2228,6 +2775,17 @@ export const toolMetadata = {
     ],
     "description": "Updates POP settings.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
     }
   },
@@ -2238,7 +2796,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2263,6 +2820,17 @@ export const toolMetadata = {
     ],
     "description": "Lists the send-as aliases for the specified account. The result includes the primary send-as address associated with the account as well as any custom \"from\" aliases.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
     }
   },
@@ -2308,44 +2876,18 @@ export const toolMetadata = {
     ],
     "description": "Creates a custom \"from\" send-as alias. If an SMTP MSA is specified, Gmail will attempt to connect to the SMTP service to validate the configuration before creating the alias. If ownership verification is required for the alias, a message will be sent to the email address and the resource's verification status will be set to `pending`; otherwise, the resource will be created with verification status set to `accepted`. If a signature is provided, Gmail will sanitize the HTML before saving it with the alias. This method is only available to service account clients that have been delegated domain-wide authority.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
-    }
-  },
-  "gmail.users.settings.sendAs.delete": {
-    "accessPath": [
-      "gmailUsersSettingsSendAsDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "userId",
-      "sendAsEmail"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Deletes the specified send-as alias. Revokes any verification that may have been required for using it. This method is only available to service account clients that have been delegated domain-wide authority.",
-    "parameterDescriptions": {
-      "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
-      "sendAsEmail": "The send-as alias to be deleted."
     }
   },
   "gmail.users.settings.sendAs.get": {
@@ -2355,7 +2897,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2381,57 +2922,19 @@ export const toolMetadata = {
     ],
     "description": "Gets the specified send-as alias. Fails with an HTTP 404 error if the specified address is not a member of the collection.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
       "sendAsEmail": "The send-as alias to be retrieved."
-    }
-  },
-  "gmail.users.settings.sendAs.patch": {
-    "accessPath": [
-      "gmailUsersSettingsSendAsPatch"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "displayName",
-      "isDefault",
-      "isPrimary",
-      "replyToAddress",
-      "sendAsEmail",
-      "signature",
-      "smtpMsa",
-      "treatAsAlias",
-      "verificationStatus"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}",
-    "pathConflictKeys": [
-      "sendAsEmail"
-    ],
-    "pathParameterKeys": [
-      "userId",
-      "sendAsEmail"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Patch the specified send-as alias.",
-    "parameterDescriptions": {
-      "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
-      "sendAsEmail": "The send-as alias to be updated."
     }
   },
   "gmail.users.settings.sendAs.update": {
@@ -2477,10 +2980,134 @@ export const toolMetadata = {
       "upload_protocol",
       "uploadType"
     ],
+    "argumentNames": {
+      "path:sendAsEmail": "pathSendAsEmail"
+    },
     "description": "Updates a send-as alias. If a signature is provided, Gmail will sanitize the HTML before saving it with the alias. Addresses other than the primary address for the account can only be updated by service account clients that have been delegated domain-wide authority.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
       "sendAsEmail": "The send-as alias to be updated."
+    }
+  },
+  "gmail.users.settings.sendAs.patch": {
+    "accessPath": [
+      "gmailUsersSettingsSendAsPatch"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "displayName",
+      "isDefault",
+      "isPrimary",
+      "replyToAddress",
+      "sendAsEmail",
+      "signature",
+      "smtpMsa",
+      "treatAsAlias",
+      "verificationStatus"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "PATCH",
+    "routeTemplate": "/gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}",
+    "pathConflictKeys": [
+      "sendAsEmail"
+    ],
+    "pathParameterKeys": [
+      "userId",
+      "sendAsEmail"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "argumentNames": {
+      "path:sendAsEmail": "pathSendAsEmail"
+    },
+    "description": "Patch the specified send-as alias.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
+      "sendAsEmail": "The send-as alias to be updated."
+    }
+  },
+  "gmail.users.settings.sendAs.delete": {
+    "accessPath": [
+      "gmailUsersSettingsSendAsDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "userId",
+      "sendAsEmail"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "description": "Deletes the specified send-as alias. Revokes any verification that may have been required for using it. This method is only available to service account clients that have been delegated domain-wide authority.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
+      "sendAsEmail": "The send-as alias to be deleted."
     }
   },
   "gmail.users.settings.sendAs.smimeInfo.list": {
@@ -2490,7 +3117,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2516,6 +3142,17 @@ export const toolMetadata = {
     ],
     "description": "Lists S/MIME configs for the specified send-as alias.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "sendAsEmail": "The email address that appears in the \"From:\" header for mail sent using this alias."
     }
@@ -2561,47 +3198,19 @@ export const toolMetadata = {
     ],
     "description": "Insert (upload) the given S/MIME config for the specified send-as alias. Note that pkcs12 format is required for the key.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "sendAsEmail": "The email address that appears in the \"From:\" header for mail sent using this alias."
-    }
-  },
-  "gmail.users.settings.sendAs.smimeInfo.delete": {
-    "accessPath": [
-      "gmailUsersSettingsSendAsSmimeInfoDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "userId",
-      "sendAsEmail",
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Deletes the specified S/MIME config for the specified send-as alias.",
-    "parameterDescriptions": {
-      "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
-      "sendAsEmail": "The email address that appears in the \"From:\" header for mail sent using this alias.",
-      "id": "The immutable ID for the SmimeInfo."
     }
   },
   "gmail.users.settings.sendAs.smimeInfo.get": {
@@ -2611,7 +3220,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2638,6 +3246,66 @@ export const toolMetadata = {
     ],
     "description": "Gets the specified S/MIME config for the specified send-as alias.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
+      "sendAsEmail": "The email address that appears in the \"From:\" header for mail sent using this alias.",
+      "id": "The immutable ID for the SmimeInfo."
+    }
+  },
+  "gmail.users.settings.sendAs.smimeInfo.delete": {
+    "accessPath": [
+      "gmailUsersSettingsSendAsSmimeInfoDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "userId",
+      "sendAsEmail",
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "description": "Deletes the specified S/MIME config for the specified send-as alias.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "sendAsEmail": "The email address that appears in the \"From:\" header for mail sent using this alias.",
       "id": "The immutable ID for the SmimeInfo."
@@ -2650,7 +3318,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2677,6 +3344,17 @@ export const toolMetadata = {
     ],
     "description": "Sets the default S/MIME config for the specified send-as alias.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "sendAsEmail": "The email address that appears in the \"From:\" header for mail sent using this alias.",
       "id": "The immutable ID for the SmimeInfo."
@@ -2689,7 +3367,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2715,6 +3392,17 @@ export const toolMetadata = {
     ],
     "description": "Sends a verification email to the specified send-as alias address. The verification status must be `pending`. This method is only available to service account clients that have been delegated domain-wide authority.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user.",
       "sendAsEmail": "The send-as alias to be verified."
     }
@@ -2726,7 +3414,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2751,6 +3438,17 @@ export const toolMetadata = {
     ],
     "description": "Gets vacation responder settings.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
     }
   },
@@ -2795,6 +3493,17 @@ export const toolMetadata = {
     ],
     "description": "Updates vacation responder settings.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "User's email address. The special value \"me\" can be used to indicate the authenticated user."
     }
   },
@@ -2805,7 +3514,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2830,6 +3538,17 @@ export const toolMetadata = {
     ],
     "description": "Stop receiving push notifications for the given user mailbox.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user."
     }
   },
@@ -2840,7 +3559,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2870,49 +3588,23 @@ export const toolMetadata = {
     ],
     "description": "Lists the threads in the user's mailbox.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "includeSpamTrash": "Include threads from `SPAM` and `TRASH` in the results.",
       "labelIds": "Only return threads with labels that match all of the specified label IDs.",
       "maxResults": "Maximum number of threads to return. This field defaults to 100. The maximum allowed value for this field is 500.",
       "pageToken": "Page token to retrieve a specific page of results in the list.",
       "q": "Only return threads matching the specified query. Supports the same query format as the Gmail search box. For example, `\"from:someuser@example.com rfc822msgid: is:unread\"`. Parameter cannot be used when accessing the api using the gmail.metadata scope."
-    }
-  },
-  "gmail.users.threads.delete": {
-    "accessPath": [
-      "gmailUsersThreadsDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/gmail/v1/users/{userId}/threads/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "userId",
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Immediately and permanently deletes the specified thread. Any messages that belong to the thread are also deleted. This operation cannot be undone. Prefer `threads.trash` instead.",
-    "parameterDescriptions": {
-      "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
-      "id": "ID of the Thread to delete."
     }
   },
   "gmail.users.threads.get": {
@@ -2922,7 +3614,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2950,10 +3641,68 @@ export const toolMetadata = {
     ],
     "description": "Gets the specified thread.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "id": "The ID of the thread to retrieve.",
       "format": "The format to return the messages in.",
       "metadataHeaders": "When given and format is METADATA, only include headers specified."
+    }
+  },
+  "gmail.users.threads.delete": {
+    "accessPath": [
+      "gmailUsersThreadsDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/gmail/v1/users/{userId}/threads/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "userId",
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "description": "Immediately and permanently deletes the specified thread. Any messages that belong to the thread are also deleted. This operation cannot be undone. Prefer `threads.trash` instead.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
+      "id": "ID of the Thread to delete."
     }
   },
   "gmail.users.threads.modify": {
@@ -2992,6 +3741,17 @@ export const toolMetadata = {
     ],
     "description": "Modifies the labels applied to the thread. This applies to all messages in the thread.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "id": "The ID of the thread to modify."
     }
@@ -3003,7 +3763,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3029,6 +3788,17 @@ export const toolMetadata = {
     ],
     "description": "Moves the specified thread to the trash. Any messages that belong to the thread are also moved to the trash.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "id": "The ID of the thread to Trash."
     }
@@ -3040,7 +3810,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3066,6 +3835,17 @@ export const toolMetadata = {
     ],
     "description": "Removes the specified thread from the trash. Any messages that belong to the thread are also removed from the trash.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user.",
       "id": "The ID of the thread to remove from Trash."
     }
@@ -3106,6 +3886,17 @@ export const toolMetadata = {
     ],
     "description": "Set up or update a push notification watch on the given user mailbox.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "userId": "The user's email address. The special value `me` can be used to indicate the authenticated user."
     }
   }

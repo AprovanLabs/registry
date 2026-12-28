@@ -2,13 +2,13 @@ import type { Email, GpgKey, Hovercard, Key, KeySimple, PrivateUser, PublicUser,
 
 export type UsersOperations = {
   /**
-   * Get the authenticated user
+   * OAuth app tokens and personal access tokens (classic) need the `user` scope in order for the response to include private profile information.
    * @see https://docs.github.com/rest/users/users#get-the-authenticated-user
    */
   getAuthenticated: () => Promise<PrivateUser | PublicUser>;
 
   /**
-   * Update the authenticated user
+   * **Note:** If your email is set to private and you send an `email` parameter as part of this request to update your profile, your privacy settings are still enforced: the email address will not be displayed on your public profile or via the API.
    * @see https://docs.github.com/rest/users/users#update-the-authenticated-user
    */
   updateAuthenticated: (input: {
@@ -31,7 +31,7 @@ export type UsersOperations = {
   }) => Promise<PrivateUser>;
 
   /**
-   * List users blocked by the authenticated user
+   * List the users you've blocked on your personal account.
    * @see https://docs.github.com/rest/users/blocking#list-users-blocked-by-the-authenticated-user
    */
   listBlockedByAuthenticatedUser: (input: {
@@ -42,7 +42,7 @@ export type UsersOperations = {
   }) => Promise<(SimpleUser)[]>;
 
   /**
-   * Check if a user is blocked by the authenticated user
+   * Returns a 204 if the given user is blocked by the authenticated user. Returns a 404 if the given user is not blocked by the authenticated user, or if the given user account has been identified as spam by GitHub.
    * @see https://docs.github.com/rest/users/blocking#check-if-a-user-is-blocked-by-the-authenticated-user
    */
   checkBlocked: (input: {
@@ -51,7 +51,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Block a user
+   * Blocks the given user and returns a 204. If the authenticated user cannot block the given user a 422 is returned.
    * @see https://docs.github.com/rest/users/blocking#block-a-user
    */
   block: (input: {
@@ -60,7 +60,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Unblock a user
+   * Unblocks the given user and returns a 204.
    * @see https://docs.github.com/rest/users/blocking#unblock-a-user
    */
   unblock: (input: {
@@ -69,7 +69,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Set primary email visibility for the authenticated user
+   * Sets the visibility for your primary email addresses.
    * @see https://docs.github.com/rest/users/emails#set-primary-email-visibility-for-the-authenticated-user
    */
   setPrimaryEmailVisibilityForAuthenticatedUser: (input: {
@@ -78,7 +78,7 @@ export type UsersOperations = {
   }) => Promise<(Email)[]>;
 
   /**
-   * List email addresses for the authenticated user
+   * Lists all of your email addresses, and specifies which one is visible to the public.  OAuth app tokens and personal access tokens (classic) need the `user:email` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/emails#list-email-addresses-for-the-authenticated-user
    */
   listEmailsForAuthenticatedUser: (input: {
@@ -89,7 +89,7 @@ export type UsersOperations = {
   }) => Promise<(Email)[]>;
 
   /**
-   * Add an email address for the authenticated user
+   * OAuth app tokens and personal access tokens (classic) need the `user` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/emails#add-an-email-address-for-the-authenticated-user
    */
   addEmailForAuthenticatedUser: (input: {
@@ -97,7 +97,7 @@ export type UsersOperations = {
   }) => Promise<(Email)[]>;
 
   /**
-   * Delete an email address for the authenticated user
+   * OAuth app tokens and personal access tokens (classic) need the `user` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/emails#delete-an-email-address-for-the-authenticated-user
    */
   deleteEmailForAuthenticatedUser: (input: {
@@ -105,7 +105,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List followers of the authenticated user
+   * Lists the people following the authenticated user.
    * @see https://docs.github.com/rest/users/followers#list-followers-of-the-authenticated-user
    */
   listFollowersForAuthenticatedUser: (input: {
@@ -116,7 +116,7 @@ export type UsersOperations = {
   }) => Promise<(SimpleUser)[]>;
 
   /**
-   * List the people the authenticated user follows
+   * Lists the people who the authenticated user follows.
    * @see https://docs.github.com/rest/users/followers#list-the-people-the-authenticated-user-follows
    */
   listFollowedByAuthenticatedUser: (input: {
@@ -136,7 +136,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Follow a user
+   * Note that you'll need to set `Content-Length` to zero when calling out to this endpoint. For more information, see "[HTTP verbs](https://docs.github.com/rest/guides/getting-started-with-the-rest-api#http-method)."  OAuth app tokens and personal access tokens (classic) need the `user:follow` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/followers#follow-a-user
    */
   follow: (input: {
@@ -145,7 +145,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Unfollow a user
+   * OAuth app tokens and personal access tokens (classic) need the `user:follow` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/followers#unfollow-a-user
    */
   unfollow: (input: {
@@ -154,7 +154,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List GPG keys for the authenticated user
+   * Lists the current user's GPG keys.  OAuth app tokens and personal access tokens (classic) need the `read:gpg_key` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/gpg-keys#list-gpg-keys-for-the-authenticated-user
    */
   listGpgKeysForAuthenticatedUser: (input: {
@@ -165,7 +165,7 @@ export type UsersOperations = {
   }) => Promise<(GpgKey)[]>;
 
   /**
-   * Create a GPG key for the authenticated user
+   * Adds a GPG key to the authenticated user's GitHub account.  OAuth app tokens and personal access tokens (classic) need the `write:gpg_key` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/gpg-keys#create-a-gpg-key-for-the-authenticated-user
    */
   createGpgKeyForAuthenticatedUser: (input: {
@@ -176,7 +176,7 @@ export type UsersOperations = {
   }) => Promise<GpgKey>;
 
   /**
-   * Get a GPG key for the authenticated user
+   * View extended details for a single GPG key.  OAuth app tokens and personal access tokens (classic) need the `read:gpg_key` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/gpg-keys#get-a-gpg-key-for-the-authenticated-user
    */
   getGpgKeyForAuthenticatedUser: (input: {
@@ -185,7 +185,7 @@ export type UsersOperations = {
   }) => Promise<GpgKey>;
 
   /**
-   * Delete a GPG key for the authenticated user
+   * Removes a GPG key from the authenticated user's GitHub account.  OAuth app tokens and personal access tokens (classic) need the `admin:gpg_key` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/gpg-keys#delete-a-gpg-key-for-the-authenticated-user
    */
   deleteGpgKeyForAuthenticatedUser: (input: {
@@ -194,7 +194,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List public SSH keys for the authenticated user
+   * Lists the public SSH keys for the authenticated user's GitHub account.  OAuth app tokens and personal access tokens (classic) need the `read:public_key` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/keys#list-public-ssh-keys-for-the-authenticated-user
    */
   listPublicSshKeysForAuthenticatedUser: (input: {
@@ -205,7 +205,7 @@ export type UsersOperations = {
   }) => Promise<(Key)[]>;
 
   /**
-   * Create a public SSH key for the authenticated user
+   * Adds a public SSH key to the authenticated user's GitHub account.  OAuth app tokens and personal access tokens (classic) need the `write:public_key` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/keys#create-a-public-ssh-key-for-the-authenticated-user
    */
   createPublicSshKeyForAuthenticatedUser: (input: {
@@ -216,7 +216,7 @@ export type UsersOperations = {
   }) => Promise<Key>;
 
   /**
-   * Get a public SSH key for the authenticated user
+   * View extended details for a single public SSH key.  OAuth app tokens and personal access tokens (classic) need the `read:public_key` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/keys#get-a-public-ssh-key-for-the-authenticated-user
    */
   getPublicSshKeyForAuthenticatedUser: (input: {
@@ -225,7 +225,7 @@ export type UsersOperations = {
   }) => Promise<Key>;
 
   /**
-   * Delete a public SSH key for the authenticated user
+   * Removes a public SSH key from the authenticated user's GitHub account.  OAuth app tokens and personal access tokens (classic) need the `admin:public_key` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/keys#delete-a-public-ssh-key-for-the-authenticated-user
    */
   deletePublicSshKeyForAuthenticatedUser: (input: {
@@ -234,7 +234,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List public email addresses for the authenticated user
+   * Lists your publicly visible email address, which you can set with the [Set primary email visibility for the authenticated user](https://docs.github.com/rest/users/emails#set-primary-email-visibility-for-the-authenticated-user) endpoint.  OAuth app tokens and personal access tokens (classic) need the `user:email` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/emails#list-public-email-addresses-for-the-authenticated-user
    */
   listPublicEmailsForAuthenticatedUser: (input: {
@@ -245,7 +245,7 @@ export type UsersOperations = {
   }) => Promise<(Email)[]>;
 
   /**
-   * List social accounts for the authenticated user
+   * Lists all of your social accounts.
    * @see https://docs.github.com/rest/users/social-accounts#list-social-accounts-for-the-authenticated-user
    */
   listSocialAccountsForAuthenticatedUser: (input: {
@@ -256,7 +256,7 @@ export type UsersOperations = {
   }) => Promise<(SocialAccount)[]>;
 
   /**
-   * Add social accounts for the authenticated user
+   * Add one or more social accounts to the authenticated user's profile.  OAuth app tokens and personal access tokens (classic) need the `user` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/social-accounts#add-social-accounts-for-the-authenticated-user
    */
   addSocialAccountForAuthenticatedUser: (input: {
@@ -265,7 +265,7 @@ export type UsersOperations = {
   }) => Promise<(SocialAccount)[]>;
 
   /**
-   * Delete social accounts for the authenticated user
+   * Deletes one or more social accounts from the authenticated user's profile.  OAuth app tokens and personal access tokens (classic) need the `user` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/social-accounts#delete-social-accounts-for-the-authenticated-user
    */
   deleteSocialAccountForAuthenticatedUser: (input: {
@@ -274,7 +274,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List SSH signing keys for the authenticated user
+   * Lists the SSH signing keys for the authenticated user's GitHub account.  OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing_key` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/ssh-signing-keys#list-ssh-signing-keys-for-the-authenticated-user
    */
   listSshSigningKeysForAuthenticatedUser: (input: {
@@ -285,7 +285,7 @@ export type UsersOperations = {
   }) => Promise<(SshSigningKey)[]>;
 
   /**
-   * Create a SSH signing key for the authenticated user
+   * Creates an SSH signing key for the authenticated user's GitHub account.  OAuth app tokens and personal access tokens (classic) need the `write:ssh_signing_key` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/ssh-signing-keys#create-a-ssh-signing-key-for-the-authenticated-user
    */
   createSshSigningKeyForAuthenticatedUser: (input: {
@@ -296,7 +296,7 @@ export type UsersOperations = {
   }) => Promise<SshSigningKey>;
 
   /**
-   * Get an SSH signing key for the authenticated user
+   * Gets extended details for an SSH signing key.  OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing_key` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/ssh-signing-keys#get-an-ssh-signing-key-for-the-authenticated-user
    */
   getSshSigningKeyForAuthenticatedUser: (input: {
@@ -305,7 +305,7 @@ export type UsersOperations = {
   }) => Promise<SshSigningKey>;
 
   /**
-   * Delete an SSH signing key for the authenticated user
+   * Deletes an SSH signing key from the authenticated user's GitHub account.  OAuth app tokens and personal access tokens (classic) need the `admin:ssh_signing_key` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/ssh-signing-keys#delete-an-ssh-signing-key-for-the-authenticated-user
    */
   deleteSshSigningKeyForAuthenticatedUser: (input: {
@@ -314,7 +314,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get a user using their ID
+   * Provides publicly available information about someone with a GitHub account. This method takes their durable user `ID` instead of their `login`, which can change over time.  If you are requesting information about an [Enterprise Managed User](https://docs.github.com/enterprise-cloud@latest/admin/managing-iam/understanding-iam-for-enterprises/about-enterprise-managed-users), or a GitHub App bot that is installed in an organization that uses Enterprise Managed Users, your requests must be authenticated as a user or GitHub App that has access to the organization to view that account's information. If you are not authorized, the request will return a `404 Not Found` status.  The `email` key in the following response is the publicly visible email address from your GitHub [profile page](https://github.com/settings/profile). When setting up your profile, you can select a primary email address to be public which provides an email entry for this endpoint. If you do not set a public email address for `email`, then it will have a value of `null`. You only see publicly visible email addresses when authenticated with GitHub. For more information, see [Authentication](https://docs.github.com/rest/guides/getting-started-with-the-rest-api#authentication).  The Emails API enables you to list all of your email addresses, and toggle a primary email to be visible publicly. For more information, see [Emails API](https://docs.github.com/rest/users/emails).
    * @see https://docs.github.com/rest/users/users#get-a-user-using-their-id
    */
   getById: (input: {
@@ -323,7 +323,7 @@ export type UsersOperations = {
   }) => Promise<PrivateUser | PublicUser>;
 
   /**
-   * List users
+   * Lists all users, in the order that they signed up on GitHub. This list includes personal user accounts and organization accounts.  Note: Pagination is powered exclusively by the `since` parameter. Use the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers) to get the URL for the next page of users.
    * @see https://docs.github.com/rest/users/users#list-users
    */
   list: (input: {
@@ -334,7 +334,7 @@ export type UsersOperations = {
   }) => Promise<(SimpleUser)[]>;
 
   /**
-   * Get a user
+   * Provides publicly available information about someone with a GitHub account.  If you are requesting information about an [Enterprise Managed User](https://docs.github.com/enterprise-cloud@latest/admin/managing-iam/understanding-iam-for-enterprises/about-enterprise-managed-users), or a GitHub App bot that is installed in an organization that uses Enterprise Managed Users, your requests must be authenticated as a user or GitHub App that has access to the organization to view that account's information. If you are not authorized, the request will return a `404 Not Found` status.  The `email` key in the following response is the publicly visible email address from your GitHub [profile page](https://github.com/settings/profile). When setting up your profile, you can select a primary email address to be public which provides an email entry for this endpoint. If you do not set a public email address for `email`, then it will have a value of `null`. You only see publicly visible email addresses when authenticated with GitHub. For more information, see [Authentication](https://docs.github.com/rest/guides/getting-started-with-the-rest-api#authentication).  The Emails API enables you to list all of your email addresses, and toggle a primary email to be visible publicly. For more information, see [Emails API](https://docs.github.com/rest/users/emails).
    * @see https://docs.github.com/rest/users/users#get-a-user
    */
   getByUsername: (input: {
@@ -343,7 +343,7 @@ export type UsersOperations = {
   }) => Promise<PrivateUser | PublicUser>;
 
   /**
-   * List attestations by bulk subject digests
+   * List a collection of artifact attestations associated with any entry in a list of subject digests owned by a user.  The collection of attestations returned by this endpoint is filtered according to the authenticated user's permissions; if the authenticated user cannot read a repository, the attestations associated with that repository will not be included in the response. In addition, when using a fine-grained access token the `attestations:read` permission is required.  **Please note:** in order to offer meaningful security benefits, an attestation's signature and timestamps **must** be cryptographically verified, and the identity of the attestation signer **must** be validated. Attestations can be verified using the [GitHub CLI `attestation verify` command](https://cli.github.com/manual/gh_attestation_verify). For more information, see [our guide on how to use artifact attestations to establish a build's provenance](https://docs.github.com/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds).
    * @see https://docs.github.com/rest/users/attestations#list-attestations-by-bulk-subject-digests
    */
   listAttestationsBulk: (input: {
@@ -362,7 +362,7 @@ export type UsersOperations = {
   }) => Promise<{ attestations_subject_digests?: { [key: string]: ({ bundle?: { mediaType?: string; verificationMaterial?: { [key: string]: unknown }; dsseEnvelope?: { [key: string]: unknown } }; repository_id?: number; bundle_url?: string })[] | null | undefined }; page_info?: { has_next?: boolean; has_previous?: boolean; next?: string; previous?: string } }>;
 
   /**
-   * Delete attestations in bulk
+   * Delete artifact attestations in bulk by either subject digests or unique ID.
    * @see https://docs.github.com/rest/users/attestations#delete-attestations-in-bulk
    */
   deleteAttestationsBulk: (input: {
@@ -373,7 +373,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Delete attestations by subject digest
+   * Delete an artifact attestation by subject digest.
    * @see https://docs.github.com/rest/users/attestations#delete-attestations-by-subject-digest
    */
   deleteAttestationsBySubjectDigest: (input: {
@@ -384,7 +384,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Delete attestations by ID
+   * Delete an artifact attestation by unique ID that is associated with a repository owned by a user.
    * @see https://docs.github.com/rest/users/attestations#delete-attestations-by-id
    */
   deleteAttestationsById: (input: {
@@ -395,7 +395,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List attestations
+   * List a collection of artifact attestations with a given subject digest that are associated with repositories owned by a user.  The collection of attestations returned by this endpoint is filtered according to the authenticated user's permissions; if the authenticated user cannot read a repository, the attestations associated with that repository will not be included in the response. In addition, when using a fine-grained access token the `attestations:read` permission is required.  **Please note:** in order to offer meaningful security benefits, an attestation's signature and timestamps **must** be cryptographically verified, and the identity of the attestation signer **must** be validated. Attestations can be verified using the [GitHub CLI `attestation verify` command](https://cli.github.com/manual/gh_attestation_verify). For more information, see [our guide on how to use artifact attestations to establish a build's provenance](https://docs.github.com/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds).
    * @see https://docs.github.com/rest/users/attestations#list-attestations
    */
   listAttestations: (input: {
@@ -414,7 +414,7 @@ export type UsersOperations = {
   }) => Promise<{ attestations?: ({ bundle?: { mediaType?: string; verificationMaterial?: { [key: string]: unknown }; dsseEnvelope?: { [key: string]: unknown } }; repository_id?: number; bundle_url?: string; initiator?: string })[] }>;
 
   /**
-   * List followers of a user
+   * Lists the people following the specified user.
    * @see https://docs.github.com/rest/users/followers#list-followers-of-a-user
    */
   listFollowersForUser: (input: {
@@ -427,7 +427,7 @@ export type UsersOperations = {
   }) => Promise<(SimpleUser)[]>;
 
   /**
-   * List the people a user follows
+   * Lists the people who the specified user follows.
    * @see https://docs.github.com/rest/users/followers#list-the-people-a-user-follows
    */
   listFollowingForUser: (input: {
@@ -450,7 +450,7 @@ export type UsersOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List GPG keys for a user
+   * Lists the GPG keys for a user. This information is accessible by anyone.
    * @see https://docs.github.com/rest/users/gpg-keys#list-gpg-keys-for-a-user
    */
   listGpgKeysForUser: (input: {
@@ -463,7 +463,7 @@ export type UsersOperations = {
   }) => Promise<(GpgKey)[]>;
 
   /**
-   * Get contextual information for a user
+   * Provides hovercard information. You can find out more about someone in relation to their pull requests, issues, repositories, and organizations.    The `subject_type` and `subject_id` parameters provide context for the person's hovercard, which returns more information than without the parameters. For example, if you wanted to find out more about `octocat` who owns the `Spoon-Knife` repository, you would use a `subject_type` value of `repository` and a `subject_id` value of `1300192` (the ID of the `Spoon-Knife` repository).  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/users/users#get-contextual-information-for-a-user
    */
   getContextForUser: (input: {
@@ -476,7 +476,7 @@ export type UsersOperations = {
   }) => Promise<Hovercard>;
 
   /**
-   * List public keys for a user
+   * Lists the _verified_ public SSH keys for a user. This is accessible by anyone.
    * @see https://docs.github.com/rest/users/keys#list-public-keys-for-a-user
    */
   listPublicKeysForUser: (input: {
@@ -489,7 +489,7 @@ export type UsersOperations = {
   }) => Promise<(KeySimple)[]>;
 
   /**
-   * List social accounts for a user
+   * Lists social media accounts for a user. This endpoint is accessible by anyone.
    * @see https://docs.github.com/rest/users/social-accounts#list-social-accounts-for-a-user
    */
   listSocialAccountsForUser: (input: {
@@ -502,7 +502,7 @@ export type UsersOperations = {
   }) => Promise<(SocialAccount)[]>;
 
   /**
-   * List SSH signing keys for a user
+   * Lists the SSH signing keys for a user. This operation is accessible by anyone.
    * @see https://docs.github.com/rest/users/ssh-signing-keys#list-ssh-signing-keys-for-a-user
    */
   listSshSigningKeysForUser: (input: {

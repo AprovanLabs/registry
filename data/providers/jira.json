@@ -1,0 +1,6 @@
+{
+  "baseUrl": "https://{site}.atlassian.net",
+  "hostParams": {
+    "site": "your-domain"
+  }
+}

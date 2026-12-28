@@ -2,7 +2,7 @@ import type { AccessToken, AccessTokenNullable, AccountsBalanceGetRequestOptions
 
 export type PlaidClient = {
   /**
-   * Create an Asset Report
+   * The `/asset_report/create` endpoint initiates the process of creating an Asset Report, which can then be retrieved by passing the `asset_report_token` return value to the `/asset_report/get` or `/asset_report/pdf/get` endpoints.  The Asset Report takes some time to be created and is not available immediately after calling `/asset_report/create`. The exact amount of time to create the report will vary depending on how many days of history are requested and will typically range from a few seconds to about one minute. When the Asset Report is ready to be retrieved using `/asset_report/get` or `/asset_report/pdf/get`, Plaid will fire a `PRODUCT_READY` webhook. For full details of the webhook schema, see [Asset Report webhooks](https://plaid.com/docs/api/products/assets/#webhooks).  The `/asset_report/create` endpoint creates an Asset Report at a moment in time. Asset Reports are immutable. To get an updated Asset Report, use the `/asset_report/refresh` endpoint.
    * @see /api/products/assets/#asset_reportcreate
    */
   assetReportCreate: (input: {
@@ -16,7 +16,7 @@ export type PlaidClient = {
   }) => Promise<AssetReportCreateResponse>;
 
   /**
-   * Retrieve an Asset Report
+   * The `/asset_report/get` endpoint retrieves the Asset Report in JSON format. Before calling `/asset_report/get`, you must first create the Asset Report using `/asset_report/create` (or filter an Asset Report using `/asset_report/filter`) and then wait for the [`PRODUCT_READY`](https://plaid.com/docs/api/products/assets/#product_ready) webhook to fire, indicating that the Report is ready to be retrieved.  By default, an Asset Report includes transaction descriptions as returned by the bank, as opposed to parsed and categorized by Plaid. You can also receive cleaned and categorized transactions, as well as additional insights like merchant name or location information. We call this an Asset Report with Insights. An Asset Report with Insights provides transaction category, location, and merchant information in addition to the transaction strings provided in a standard Asset Report. To retrieve an Asset Report with Insights, call `/asset_report/get` endpoint with `include_insights` set to `true`.  For latency-sensitive applications, you can optionally call `/asset_report/create` with `options.add_ons` set to `["fast_assets"]`. This will cause Plaid to create two versions of the Asset Report: one with only current and available balance and identity information, and then later on the complete Asset Report. You will receive separate webhooks for each version of the Asset Report.
    * @see /api/products/assets/#asset_reportget
    */
   assetReportGet: (input: {
@@ -33,7 +33,7 @@ export type PlaidClient = {
   }) => Promise<AssetReportGetResponse>;
 
   /**
-   * Retrieve a PDF Asset Report
+   * The `/asset_report/pdf/get` endpoint retrieves the Asset Report in PDF format. Before calling `/asset_report/pdf/get`, you must first create the Asset Report using `/asset_report/create` (or filter an Asset Report using `/asset_report/filter`) and then wait for the [`PRODUCT_READY`](https://plaid.com/docs/api/products/assets/#product_ready) webhook to fire, indicating that the Report is ready to be retrieved.  The response to `/asset_report/pdf/get` is the PDF binary data. The `request_id`  is returned in the `Plaid-Request-ID` header.  [View a sample PDF Asset Report](https://plaid.com/documents/sample-asset-report.pdf).
    * @see /api/products/assets/#asset_reportpdfget
    */
   assetReportPdfGet: (input: {
@@ -44,7 +44,7 @@ export type PlaidClient = {
   }) => Promise<AssetReportPdfGetResponse>;
 
   /**
-   * Refresh an Asset Report
+   * An Asset Report is an immutable snapshot of a user's assets. In order to "refresh" an Asset Report you created previously, you can use the `/asset_report/refresh` endpoint to create a new Asset Report based on the old one, but with the most recent data available.  The new Asset Report will contain the same Items as the original Report, as well as the same filters applied by any call to `/asset_report/filter`. By default, the new Asset Report will also use the same parameters you submitted with your original `/asset_report/create` request, but the original `days_requested` value and the values of any parameters in the `options` object can be overridden with new values. To change these arguments, simply supply new values for them in your request to `/asset_report/refresh`. Submit an empty string ("") for any previously-populated fields you would like set as empty.
    * @see /api/products/assets/#asset_reportrefresh
    */
   assetReportRefresh: (input: {
@@ -57,7 +57,7 @@ export type PlaidClient = {
   }) => Promise<AssetReportRefreshResponse>;
 
   /**
-   * Filter Asset Report
+   * By default, an Asset Report will contain all of the accounts on a given Item. In some cases, you may not want the Asset Report to contain all accounts. For example, you might have the end user choose which accounts are relevant in Link using the Account Select view, which you can enable in the dashboard. Or, you might always exclude certain account types or subtypes, which you can identify by using the `/accounts/get` endpoint. To narrow an Asset Report to only a subset of accounts, use the `/asset_report/filter` endpoint.  To exclude certain Accounts from an Asset Report, first use the `/asset_report/create` endpoint to create the report, then send the `asset_report_token` along with a list of `account_ids` to exclude to the `/asset_report/filter` endpoint, to create a new Asset Report which contains only a subset of the original Asset Report's data.  Because Asset Reports are immutable, calling `/asset_report/filter` does not alter the original Asset Report in any way; rather, `/asset_report/filter` creates a new Asset Report with a new token and id. Asset Reports created via `/asset_report/filter` do not contain new Asset data, and are not billed.  Plaid will fire a [`PRODUCT_READY`](https://plaid.com/docs/api/products/assets/#product_ready) webhook once generation of the filtered Asset Report has completed.
    * @see /api/products/assets/#asset_reportfilter
    */
   assetReportFilter: (input: {
@@ -69,7 +69,7 @@ export type PlaidClient = {
   }) => Promise<AssetReportFilterResponse>;
 
   /**
-   * Delete an Asset Report
+   * The `/item/remove` endpoint allows you to invalidate an `access_token`, meaning you will not be able to create new Asset Reports with it. Removing an Item does not affect any Asset Reports or Audit Copies you have already created, which will remain accessible until you remove them specifically.  The `/asset_report/remove` endpoint allows you to remove access to an Asset Report. Removing an Asset Report invalidates its `asset_report_token`, meaning you will no longer be able to use it to access Report data or create new Audit Copies. Removing an Asset Report does not affect the underlying Items, but does invalidate any `audit_copy_tokens` associated with the Asset Report.
    * @see /api/products/assets/#asset_reportremove
    */
   assetReportRemove: (input: {
@@ -79,7 +79,7 @@ export type PlaidClient = {
   }) => Promise<AssetReportRemoveResponse>;
 
   /**
-   * Create Asset Report Audit Copy
+   * Plaid can provide an Audit Copy of any Asset Report directly to a participating third party on your behalf. For example, Plaid can supply an Audit Copy directly to the GSEs on your behalf if you participate in Fannie Mae's Day 1 Certainty™ program or utilize Freddie Mac’s Loan Product Advisor® (LPA®) Asset and Income Modeler (AIM). An Audit Copy contains the same underlying data as the Asset Report.  To grant access to an Audit Copy, use the `/asset_report/audit_copy/create` endpoint to create an `audit_copy_token` and then pass that token to the third party who needs access. Each third party has its own `auditor_id`, for example `fannie_mae`. You’ll need to create a separate Audit Copy for each third party to whom you want to grant access to the Report.
    * @see /api/products/assets/#asset_reportaudit_copycreate
    */
   assetReportAuditCopyCreate: (input: {
@@ -91,7 +91,7 @@ export type PlaidClient = {
   }) => Promise<AssetReportAuditCopyCreateResponse>;
 
   /**
-   * Retrieve an Asset Report Audit Copy
+   * `/asset_report/audit_copy/get` allows auditors to get a copy of an Asset Report that was previously shared via the `/asset_report/audit_copy/create` endpoint.  The caller of `/asset_report/audit_copy/create` must provide the `audit_copy_token` to the auditor.  This token can then be used to call `/asset_report/audit_copy/get`.
    * @see /none/
    */
   assetReportAuditCopyGet: (input: {
@@ -102,7 +102,7 @@ export type PlaidClient = {
   }) => Promise<AssetReportGetResponse>;
 
   /**
-   * Retrieve a PDF Asset Report Audit Copy
+   * The `/asset_report/audit_copy/pdf/get` endpoint retrieves an Asset Report Audit Copy in PDF format. The caller must provide the `audit_copy_token` that was shared via the `/asset_report/audit_copy/create` endpoint.  The response to `/asset_report/audit_copy/pdf/get` is the PDF binary data. The `request_id` is returned in the `Plaid-Request-ID` header.  [View a sample PDF Asset Report](https://plaid.com/documents/sample-asset-report.pdf).
    * @see /none/
    */
   assetReportAuditCopyPdfGet: (input: {
@@ -114,7 +114,7 @@ export type PlaidClient = {
   }) => Promise<AssetReportAuditCopyPdfGetResponse>;
 
   /**
-   * Remove Asset Report Audit Copy
+   * The `/asset_report/audit_copy/remove` endpoint allows you to remove an Audit Copy. Removing an Audit Copy invalidates the `audit_copy_token` associated with it, meaning both you and any third parties holding the token will no longer be able to use it to access Report data. Items associated with the Asset Report, the Asset Report itself and other Audit Copies of it are not affected and will remain accessible after removing the given Audit Copy.
    * @see /api/products/assets/#asset_reportaudit_copyremove
    */
   assetReportAuditCopyRemove: (input: {
@@ -125,7 +125,7 @@ export type PlaidClient = {
   }) => Promise<AssetReportAuditCopyRemoveResponse>;
 
   /**
-   * Subscribe to Monitoring Insights
+   * This endpoint allows you to subscribe to insights for a user's linked CRA Item, which are updated between one and four times per day (best-effort). In the current Cash Flow Updates beta experience, only one Item per user may be subscribed for monitoring updates.
    * @see /api/products/check/#cramonitoring_insightssubscribe
    */
   craMonitoringInsightsSubscribe: (input: {
@@ -142,7 +142,7 @@ export type PlaidClient = {
   }) => Promise<CraMonitoringInsightsSubscribeResponse>;
 
   /**
-   * Unsubscribe from Monitoring Insights
+   * This endpoint allows you to unsubscribe from previously subscribed Monitoring Insights.
    * @see /api/products/check/#cramonitoring_insightsunsubscribe
    */
   craMonitoringInsightsUnsubscribe: (input: {
@@ -152,7 +152,7 @@ export type PlaidClient = {
   }) => Promise<CraMonitoringInsightsUnsubscribeResponse>;
 
   /**
-   * Retrieve a Monitoring Insights Report
+   * This endpoint allows you to retrieve a Cash Flow Updates report by passing in the `user_id` referred to in the webhook you received.
    * @see /api/products/check/#cramonitoring_insightsget
    */
   craMonitoringInsightsGet: (input: {
@@ -164,7 +164,7 @@ export type PlaidClient = {
   }) => Promise<CraMonitoringInsightsGetResponse>;
 
   /**
-   * Update an Audit Copy Token
+   * The `/credit/audit_copy_token/update` endpoint updates an existing  Audit Copy Token by adding the report tokens in the `report_tokens` field to the `audit_copy_token`. If the Audit Copy Token already contains a report of a certain type, it will be replaced with the token provided in the `report_tokens` field.
    * @see /none/
    */
   creditAuditCopyTokenUpdate: (input: {
@@ -177,7 +177,7 @@ export type PlaidClient = {
   }) => Promise<CreditAuditCopyTokenUpdateResponse>;
 
   /**
-   * Retrieve cash flow insights from the bank accounts used for income verification
+   * `/cra/partner_insights/get` returns cash flow insights for a specified user.
    * @see /api/products/income/#crapartner_insightsget
    */
   craPartnerInsightsGet: (input: {
@@ -188,7 +188,7 @@ export type PlaidClient = {
   }) => Promise<CraPartnerInsightsGetResponse>;
 
   /**
-   * Retrieve cash flow information from your user's banks
+   * This endpoint allows you to retrieve the Income Insights report for your user. You should call this endpoint after you’ve received a `CHECK_REPORT_READY` or a `USER_CHECK_REPORT_READY` webhook, either after the Link session for the user or after calling `/cra/check_report/create`. If the most recent consumer report for the user doesn’t have sufficient data to generate the base report, or the consumer report has expired, you will receive an error indicating that you should create a new consumer report by calling `/cra/check_report/create`.  NOTE: The following schema was updated in April 2026 to reflect the response when the provided version is "II2". Please see [this document](https://docs.google.com/document/d/1kQkQ7FOgFaC4n-sUGUk74hoXZNY_L_nJeCuMe7Keip4/edit?tab=t.0#heading=h.rudamzinus2i) for guidance on migrating to II2 if you are currently using the II1 version, and [this section](https://docs.google.com/document/d/1kQkQ7FOgFaC4n-sUGUk74hoXZNY_L_nJeCuMe7Keip4/edit?tab=t.0#bookmark=id.tdcc2wpk0h60) for an example II1 response along with its [documentation](https://docs.google.com/document/d/1kQkQ7FOgFaC4n-sUGUk74hoXZNY_L_nJeCuMe7Keip4/edit?tab=t.36c85n2ircqk#heading=h.79dwr5c1iszl).
    * @see /api/products/check/#cracheck_reportincome_insightsget
    */
   craCheckReportIncomeInsightsGet: (input: {
@@ -201,7 +201,7 @@ export type PlaidClient = {
   }) => Promise<CraCheckReportIncomeInsightsGetResponse>;
 
   /**
-   * Retrieve a Base Report
+   * This endpoint allows you to retrieve the Base Report for your user, allowing you to receive comprehensive bank account and cash flow data. You should call this endpoint after you've received a `CHECK_REPORT_READY` or a `USER_CHECK_REPORT_READY` webhook, either after the Link session for the user or after calling `/cra/check_report/create`. If the most recent consumer report for the user doesn't have sufficient data to generate the base report, or the consumer report has expired, you will receive an error indicating that you should create a new consumer report by calling `/cra/check_report/create`.
    * @see /api/products/check/#cracheck_reportbase_reportget
    */
   craCheckReportBaseReportGet: (input: {
@@ -216,7 +216,7 @@ export type PlaidClient = {
   }) => Promise<CraCheckReportBaseReportGetResponse>;
 
   /**
-   * Retrieve Consumer Reports as a PDF
+   * `/cra/check_report/pdf/get` retrieves the most recent Consumer Report in PDF format. By default, the most recent Base Report (if it exists) for the user will be returned. To request that the most recent Partner Insights or Income Insights report be included in the PDF as well, use the `add-ons` field.
    * @see /api/products/check/#cracheck_reportpdfget
    */
   craCheckReportPdfGet: (input: {
@@ -230,7 +230,7 @@ export type PlaidClient = {
   }) => Promise<CraCheckReportPdfGetResponse>;
 
   /**
-   * Refresh or create a Consumer Report
+   * Use `/cra/check_report/create` to refresh data in an existing report. A Consumer Report will last for 24 hours before expiring; you should call any `/get` endpoints on the report before it expires. If a report expires, you can call `/cra/check_report/create` again to re-generate it and refresh the data in the report.
    * @see /api/products/check/#cracheck_reportcreate
    */
   craCheckReportCreate: (input: {
@@ -260,7 +260,7 @@ export type PlaidClient = {
   }) => Promise<CraCheckReportCreateResponse>;
 
   /**
-   * Retrieve cash flow insights from partners
+   * This endpoint allows you to retrieve the Partner Insights report for your user. You should call this endpoint after you've received a `CHECK_REPORT_READY` or a `USER_CHECK_REPORT_READY` webhook, either after the Link session for the user or after calling `/cra/check_report/create`. If the most recent consumer report for the user doesn’t have sufficient data to generate the base report, or the consumer report has expired, you will receive an error indicating that you should create a new consumer report by calling `/cra/check_report/create`.  If you did not initialize Link with the `credit_partner_insights` product or have generated a report using `/cra/check_report/create`, we will call our partners to generate the insights when you call this endpoint. In this case, you may optionally provide parameters under `options` to configure which insights you want to receive.
    * @see /api/products/check/#cracheck_reportpartner_insightsget
    */
   craCheckReportPartnerInsightsGet: (input: {
@@ -275,7 +275,7 @@ export type PlaidClient = {
   }) => Promise<CraCheckReportPartnerInsightsGetResponse>;
 
   /**
-   * Retrieve cash flow insights from your user's banking data
+   * This endpoint allows you to retrieve the Cashflow Insights report for your user. You should call this endpoint after you've received a `CHECK_REPORT_READY` or a `USER_CHECK_REPORT_READY` webhook, either after the Link session for the user or after calling `/cra/check_report/create`. If the most recent consumer report for the user doesn’t have sufficient data to generate the insights, or the consumer report has expired, you will receive an error indicating that you should create a new consumer report by calling `/cra/check_report/create`.  If you did not initialize Link with the `cra_cashflow_insights` product or have generated a report using `/cra/check_report/create`, we will generate the insights when you call this endpoint. In this case, you may optionally provide parameters under `options` to configure which insights you want to receive.
    * @see /api/products/check/#cracheck_reportcashflow_insightsget
    */
   craCheckReportCashflowInsightsGet: (input: {
@@ -288,7 +288,7 @@ export type PlaidClient = {
   }) => Promise<CraCheckReportCashflowInsightsGetResponse>;
 
   /**
-   * Retrieve the LendScore from your user's banking data
+   * This endpoint allows you to retrieve the LendScore report for your user. You should call this endpoint after you've received a `CHECK_REPORT_READY` or a `USER_CHECK_REPORT_READY` webhook, either after the Link session for the user or after calling `/cra/check_report/create`. If the most recent consumer report for the user doesn’t have sufficient data to generate the insights, or the consumer report has expired, you will receive an error indicating that you should create a new consumer report by calling `/cra/check_report/create`.  If you did not initialize Link with the `cra_lend_score` product or call `/cra/check_report/create` with the `cra_lend_score` product, Plaid will generate the insights when you call this endpoint. In this case, you may optionally provide parameters under `options` to configure which insights you want to receive.
    * @see /api/products/check/#cracheck_reportlend_scoreget
    */
   craCheckReportLendScoreGet: (input: {
@@ -301,7 +301,7 @@ export type PlaidClient = {
   }) => Promise<CraCheckReportLendScoreGetResponse>;
 
   /**
-   * Retrieve network attributes for the user
+   * This endpoint allows you to retrieve the Network Insights product for your user. You should call this endpoint after you've received a `CHECK_REPORT_READY` or a `USER_CHECK_REPORT_READY` webhook, either after the Link session for the user or after calling `/cra/check_report/create`. If the most recent consumer report for the user doesn’t have sufficient data to generate the report, or the consumer report has expired, you will receive an error indicating that you should create a new consumer report by calling `/cra/check_report/create`.  If you did not initialize Link with the `cra_network_attributes` product or have generated a report using `/cra/check_report/create`, Plaid will generate the attributes when you call this endpoint.
    * @see /api/products/check/#cracheck_reportnetwork_insightsget
    */
   craCheckReportNetworkInsightsGet: (input: {
@@ -314,7 +314,7 @@ export type PlaidClient = {
   }) => Promise<CraCheckReportNetworkInsightsGetResponse>;
 
   /**
-   * Retrieve various home lending reports for a user.
+   * This endpoint allows you to retrieve home lending reports for a user. To obtain a VoA or Employment Refresh report, you need to make sure that `cra_base_report` is included in the `products` parameter when calling `/link/token/create` or `/cra/check_report/create`.  You should call this endpoint after you've received a `CHECK_REPORT_READY` or a `USER_CHECK_REPORT_READY` webhook, either after the Link session for the user or after calling `/cra/check_report/create`.  If the most recent consumer report for the user doesn’t have sufficient data to generate the report, or the consumer report has expired, you will receive an error indicating that you should create a new consumer report by calling `/cra/check_report/create`."
    * @see /api/products/check/#cracheck_reportverificationget
    */
   craCheckReportVerificationGet: (input: {
@@ -328,7 +328,7 @@ export type PlaidClient = {
   }) => Promise<CraCheckReportVerificationGetResponse>;
 
   /**
-   * Retrieve Consumer Reports as a Verification PDF
+   * The `/cra/check_report/verification/pdf/get` endpoint retrieves the most recent Consumer Report in PDF format, specifically formatted for Home Lending verification use cases. Before calling this endpoint, ensure that you've created a VOA report through Link or the `/cra/check_report/create` endpoint, and have received a `CHECK_REPORT_READY` or a `USER_CHECK_REPORT_READY` webhook.  The response to `/cra/check_report/verification/pdf/get` is the PDF binary data. The `request_id`  is returned in the `Plaid-Request-ID` header.
    * @see /api/products/check/#cracheck_reportverificationpdfget
    */
   craCheckReportVerificationPdfGet: (input: {
@@ -341,7 +341,7 @@ export type PlaidClient = {
   }) => Promise<CraCheckReportVerificationPdfGetResponse>;
 
   /**
-   * Register loan applications and decisions.
+   * `/cra/loans/applications/register` registers loan applications and decisions.
    * @see /none/
    */
   craLoansApplicationsRegister: (input: {
@@ -352,7 +352,7 @@ export type PlaidClient = {
   }) => Promise<CraLoansApplicationsRegisterResponse>;
 
   /**
-   * Register a list of loans to their applicants.
+   * `/cra/loans/register` registers a list of loans to their applicants.
    * @see /none/
    */
   craLoansRegister: (input: {
@@ -363,7 +363,7 @@ export type PlaidClient = {
   }) => Promise<CraLoansRegisterResponse>;
 
   /**
-   * Updates loan data.
+   * `/cra/loans/update` updates loan information such as the status and payment history.
    * @see /none/
    */
   craLoansUpdate: (input: {
@@ -374,7 +374,7 @@ export type PlaidClient = {
   }) => Promise<CraLoansUpdateResponse>;
 
   /**
-   * Unregister a list of loans.
+   * `/cra/loans/unregister` indicates the loans have reached a final status and no further updates are expected.
    * @see /none/
    */
   craLoansUnregister: (input: {
@@ -385,7 +385,7 @@ export type PlaidClient = {
   }) => Promise<CraLoanUnregisterResponse>;
 
   /**
-   * Retrieve the credit profile report for a user
+   * `/cra/credit_profile/report/get` retrieves a credit profile report for a user.
    * @see /none/
    */
   craCreditProfileReportGet: (input: {
@@ -401,7 +401,7 @@ export type PlaidClient = {
   }) => Promise<CraCreditProfileReportGetResponse>;
 
   /**
-   * Retrieve a PDF Reports
+   * Retrieves all existing CRB Bank Income and Base reports for the consumer in PDF format.  Response is PDF binary data. The `request_id` is returned in the `Plaid-Request-ID` header.
    * @see /none/
    */
   consumerReportPdfGet: (input: {
@@ -411,7 +411,7 @@ export type PlaidClient = {
   }) => Promise<ConsumerReportPdfGetResponse>;
 
   /**
-   * Create or refresh an OAuth access token
+   * `/oauth/token` issues an access token and refresh token depending on the `grant_type` provided. This endpoint supports `Content-Type: application/x-www-form-urlencoded` as well as JSON. The fields for the form are equivalent to the fields for JSON and conform to the OAuth 2.0 specification.
    * @see /api/oauth/#oauthtoken
    */
   oauthToken: (input: {
@@ -431,7 +431,7 @@ export type PlaidClient = {
   }) => Promise<OAuthTokenResponse>;
 
   /**
-   * Get metadata about an OAuth token
+   * `/oauth/introspect` returns metadata about an access token or refresh token.  Note: This endpoint supports `Content-Type: application/x-www-form-urlencoded` as well as JSON. The fields for the form are equivalent to the fields for JSON and conform to the OAuth 2.0 specification.
    * @see /api/oauth/#oauthintrospect
    */
   oauthIntrospect: (input: {
@@ -442,7 +442,7 @@ export type PlaidClient = {
   }) => Promise<OAuthIntrospectResponse>;
 
   /**
-   * Revoke an OAuth token
+   * `/oauth/revoke` revokes an access or refresh token, preventing any further use. If a refresh token is revoked, all access and refresh tokens derived from it are also revoked, including exchanged tokens.  Note: This endpoint supports `Content-Type: application/x-www-form-urlencoded` as well as JSON. The fields for the form are equivalent to the fields for JSON and conform to the OAuth 2.0 specification.
    * @see /api/oauth/#oauthrevoke
    */
   oauthRevoke: (input: {
@@ -453,7 +453,7 @@ export type PlaidClient = {
   }) => Promise<OAuthRevokeResponse>;
 
   /**
-   * Retrieve a list of all statements associated with an item.
+   * The `/statements/list` endpoint retrieves a list of all statements associated with an item.
    * @see /api/products/statements#statementslist
    */
   statementsList: (input: {
@@ -463,7 +463,7 @@ export type PlaidClient = {
   }) => Promise<StatementsListResponse>;
 
   /**
-   * Retrieve a single statement.
+   * The `/statements/download` endpoint retrieves a single statement PDF in binary format.  The response will contain a `Plaid-Content-Hash` header containing a SHA 256 checksum of the statement. This can be used to verify that the file being sent by Plaid is the same file that was downloaded to your system.
    * @see /api/products/statements#statementsdownload
    */
   statementsDownload: (input: {
@@ -475,7 +475,7 @@ export type PlaidClient = {
   }) => Promise<StatementsDownloadResponse>;
 
   /**
-   * Refresh statements data.
+   * `/statements/refresh` initiates an on-demand extraction to fetch the statements for the provided dates.
    * @see /api/products/statements#statementsrefresh
    */
   statementsRefresh: (input: {
@@ -489,7 +489,7 @@ export type PlaidClient = {
   }) => Promise<StatementsRefreshResponse>;
 
   /**
-   * List a historical log of item consent events
+   * List a historical log of Item consent events. Consent logs are only available for events occurring on or after November 7, 2024. Extremely recent events (occurring within the past 12 hours) may not be available via this endpoint. Up to three years of consent logs will be available via the endpoint.
    * @see /api/consent/#consenteventsget
    */
   consentEventsGet: (input: {
@@ -520,7 +520,7 @@ export type PlaidClient = {
   }) => Promise<ItemApplicationListResponse>;
 
   /**
-   * Unlink a user’s connected application
+   * Unlink a user’s connected application. On an unlink request, Plaid will immediately revoke the Application’s access to the User’s data.  The User will have to redo the OAuth authentication process in order to restore functionality.  This endpoint only removes ongoing data access permissions, therefore the User will need to reach out to the Application itself in order to disable and delete their account and delete any data that the Application already received (if the Application does not do so by default).  This endpoint should be called in real time as the User is unlinking an Application, and should not be batched in order to ensure that the change is reflected as soon as possible.
    * @see none
    */
   itemApplicationUnlink: (input: {
@@ -531,7 +531,7 @@ export type PlaidClient = {
   }) => Promise<ItemApplicationUnlinkResponse>;
 
   /**
-   * Update the scopes of access for a particular application
+   * Enable consumers to update product access on selected accounts for an application.
    */
   itemApplicationScopesUpdate: (input: {
     client_id?: ApiClientId;
@@ -544,7 +544,7 @@ export type PlaidClient = {
   }) => Promise<ItemApplicationScopesUpdateResponse>;
 
   /**
-   * Retrieve information about a Plaid application
+   * Allows financial institutions to retrieve information about Plaid clients for the purpose of building control-tower experiences
    */
   applicationGet: (input: {
     client_id: ApiClientId;
@@ -553,7 +553,7 @@ export type PlaidClient = {
   }) => Promise<ApplicationGetResponse>;
 
   /**
-   * Retrieve an Item
+   * Returns information about the status of an Item.
    * @see /api/items/#itemget
    */
   itemGet: (input: {
@@ -563,7 +563,7 @@ export type PlaidClient = {
   }) => Promise<ItemGetResponse>;
 
   /**
-   * Retrieve User Account
+   * This endpoint returns user permissioned account data, including identity and Item access tokens, for use with [Plaid Layer](https://plaid.com/docs/layer). Note that end users are permitted to edit the prefilled identity data in the Link flow before sharing it with you; you should treat any identity data returned by this endpoint as user-submitted, unverified data. For a verification layer, you can add [Identity Verification](https://plaid.com/docs/identity-verification/) to your flow, or check the submitted identity data against bank account data from linked accounts using [Identity Match](https://plaid.com/docs/identity/#identity-match).
    * @see /api/products/layer/#user_accountsessionget
    */
   userAccountSessionGet: (input: {
@@ -574,7 +574,7 @@ export type PlaidClient = {
   }) => Promise<UserAccountSessionGetResponse>;
 
   /**
-   * Send User Account Session Event
+   * This endpoint allows sending client-specific events related to Layer sessions for analytics and tracking purposes.
    * @see /api/products/layer/#user_accountsessioneventsend
    */
   userAccountSessionEventSend: (input: {
@@ -588,7 +588,7 @@ export type PlaidClient = {
   }) => Promise<UserAccountSessionEventSendResponse>;
 
   /**
-   * Check a user's Plaid Network status
+   * The `/profile/network_status/get` endpoint can be used to check whether Plaid has a matching profile for the user.
    * @see /api/profile/#networkstatusget
    */
   profileNetworkStatusGet: (input: {
@@ -598,7 +598,7 @@ export type PlaidClient = {
   }) => Promise<ProfileNetworkStatusGetResponse>;
 
   /**
-   * Check a user's Plaid Network status
+   * The `/network/status/get` endpoint can be used to check whether Plaid has a matching profile for the user. This is useful for determining if a user is eligible for a streamlined experience, such as Layer. To access this endpoint, contact your Plaid Account Manager.  Note: it is strongly recommended to check for Layer eligibility in the frontend. `/network/status/get` should only be used for checking Layer eligibility if a frontend check is not possible for your use case. For instructions on performing a frontend eligibility check, see the [Layer documentation](https://plaid.com/docs/layer/#integration-overview).
    * @see /api/network/#networkstatusget
    */
   networkStatusGet: (input: {
@@ -610,7 +610,7 @@ export type PlaidClient = {
   }) => Promise<NetworkStatusGetResponse>;
 
   /**
-   * Retrieve auth data
+   * The `/auth/get` endpoint returns the bank account and bank identification numbers (such as routing numbers, for US accounts) associated with an Item's checking, savings, and cash management accounts, along with high-level account data and balances when available.  Versioning note: In API version 2017-03-08, the schema of the `numbers` object returned by this endpoint is substantially different. For details, see [Plaid API versioning](https://plaid.com/docs/api/versioning/#version-2018-05-22).
    * @see /api/products/auth/#authget
    */
   authGet: (input: {
@@ -621,7 +621,7 @@ export type PlaidClient = {
   }) => Promise<AuthGetResponse>;
 
   /**
-   * Verify auth data
+   * The `/auth/verify` endpoint verifies bank account and routing numbers and (optionally) account owner names against Plaid's database via [Database Auth](https://plaid.com/docs/auth/coverage/database-auth/). It can be used to verify account numbers that were not collected via the Plaid Link flow.  This endpoint is currently in Early Availability; contact Sales or your Plaid account manager to request access.
    * @see /api/products/auth/#authverify
    */
   authVerify: (input: {
@@ -633,7 +633,7 @@ export type PlaidClient = {
   }) => Promise<AuthVerifyResponse>;
 
   /**
-   * Get transaction data
+   * Note: All new implementations are encouraged to use `/transactions/sync` rather than `/transactions/get`. `/transactions/sync` provides the same functionality as `/transactions/get` and improves developer ease-of-use for handling transactions updates. The `/transactions/get` endpoint allows developers to receive user-authorized transaction data for credit, depository, and some loan-type accounts (only those with account subtype `student`; coverage may be limited). For transaction history from investments accounts, use the [Investments endpoint](https://plaid.com/docs/api/products/investments/) instead. Transaction data is standardized across financial institutions, and in many cases transactions are linked to a clean name, entity type, location, and category. Similarly, account data is standardized and returned with a clean name, number, balance, and other meta information where available. Transactions are returned in reverse-chronological order, and the sequence of transaction ordering is stable and will not shift.  Transactions are not immutable and can also be removed altogether by the institution; a removed transaction will no longer appear in `/transactions/get`.  For more details, see [Pending and posted transactions](https://plaid.com/docs/transactions/transactions-data/#pending-and-posted-transactions). Due to the potentially large number of transactions associated with an Item, results are paginated. Manipulate the `count` and `offset` parameters in conjunction with the `total_transactions` response body field to fetch all available transactions. Data returned by `/transactions/get` will be the data available for the Item as of the most recent successful check for new transactions. Plaid typically checks for new data multiple times a day, but these checks may occur less frequently, such as once a day, depending on the institution. To find out when the Item was last updated, use the [Item Debugger](https://plaid.com/docs/account/activity/#troubleshooting-with-item-debugger) or call `/item/get`; the `item.status.transactions.last_successful_update` field will show the timestamp of the most recent successful update. To force Plaid to check for new transactions, you can use the `/transactions/refresh` endpoint.   Note that data may not be immediately available to `/transactions/get`. Plaid will begin to prepare transactions data upon Item link, if Link was initialized with `transactions`, or upon the first call to `/transactions/get`, if it wasn't. To be alerted when transaction data is ready to be fetched, listen for the [`INITIAL_UPDATE`](https://plaid.com/docs/api/products/transactions/#initial_update) and [`HISTORICAL_UPDATE`](https://plaid.com/docs/api/products/transactions/#historical_update) webhooks. If no transaction history is ready when `/transactions/get` is called, it will return a `PRODUCT_NOT_READY` error.
    * @see /api/products/transactions/#transactionsget
    */
   transactionsGet: (input: {
@@ -648,7 +648,7 @@ export type PlaidClient = {
   }) => Promise<TransactionsGetResponse>;
 
   /**
-   * Refresh transaction data
+   * `/transactions/refresh` is an optional endpoint that initiates an on-demand extraction to fetch the newest transactions for an Item. The on-demand extraction takes place in addition to the periodic extractions that automatically occur one or more times per day for any Transactions-enabled Item. The Item must already have Transactions added as a product in order to call `/transactions/refresh`.  If changes to transactions are discovered after calling `/transactions/refresh`, Plaid will fire a webhook: for `/transactions/sync` users, [`SYNC_UPDATES_AVAILABLE`](https://plaid.com/docs/api/products/transactions/#sync_updates_available) will be fired if there are any transactions updated, added, or removed. For users of both `/transactions/sync` and `/transactions/get`, [`TRANSACTIONS_REMOVED`](https://plaid.com/docs/api/products/transactions/#transactions_removed) will be fired if any removed transactions are detected, and [`DEFAULT_UPDATE`](https://plaid.com/docs/api/products/transactions/#default_update) will be fired if any new transactions are detected. New transactions can be fetched by calling `/transactions/get` or `/transactions/sync`.  Note that the `/transactions/refresh` endpoint is not supported for Capital One (`ins_128026`) non-depository accounts and will result in a `PRODUCTS_NOT_SUPPORTED` error if called on an Item that contains only non-depository accounts from that institution.  As this endpoint triggers a synchronous request for fresh data, latency may be higher than for other Plaid endpoints (typically less than 10 seconds, but occasionally up to 30 seconds or more); if you encounter errors, you may find it necessary to adjust your timeout period when making requests.  `/transactions/refresh` is offered as an optional add-on to Transactions and has a separate [fee model](https://plaid.com/docs/account/billing/#per-request-flat-fee). To request access to this endpoint, submit a [product access request](https://dashboard.plaid.com/team/products) or contact your Plaid account manager.
    * @see /api/products/transactions/#transactionsrefresh
    */
   transactionsRefresh: (input: {
@@ -658,7 +658,7 @@ export type PlaidClient = {
   }) => Promise<TransactionsRefreshResponse>;
 
   /**
-   * Create sandbox transactions
+   * Use the `/sandbox/transactions/create` endpoint to create new transactions for an existing Item. This endpoint can be used to add up to 10 transactions to any Item at a time.  This endpoint can only be used with Items that were created in the Sandbox environment using the `user_transactions_dynamic` test user. You can use this to add transactions to test the `/transactions/get` and `/transactions/sync` endpoints.
    * @see /api/sandbox/#sandboxtransactionscreate
    */
   sandboxTransactionsCreate: (input: {
@@ -670,7 +670,7 @@ export type PlaidClient = {
   }) => Promise<SandboxTransactionsCreateResponse>;
 
   /**
-   * Refresh transaction data in `cashflow_report`
+   * `/cashflow_report/refresh` is an endpoint that initiates an on-demand extraction to fetch the newest transactions for an item (given an `item_id`). The item must already have Cashflow Report added as a product in order to call `/cashflow_report/refresh`.  After calling `/cashflow_report/refresh`, Plaid will fire a webhook `CASHFLOW_REPORT_READY` alerting clients that new transactions data can then be ingested via `/cashflow_report/get` or the webhook will contain an error code informing there was an error in refreshing transactions data.  Note that the `/cashflow_report/refresh` endpoint is not supported for Capital One (`ins_128026`) non-depository accounts and will result in a `PRODUCTS_NOT_SUPPORTED` error if called on an Item that contains only non-depository accounts from that institution.  As this endpoint triggers a synchronous request for fresh data, latency may be higher than for other Plaid endpoints (typically less than 10 seconds, but up to 30 seconds or more). If you encounter errors, you may find it necessary to adjust your timeout period for requests.
    * @see /api/products/transactions/#cashflowReportRefresh
    */
   cashflowReportRefresh: (input: {
@@ -682,7 +682,7 @@ export type PlaidClient = {
   }) => Promise<CashflowReportRefreshResponse>;
 
   /**
-   * Gets transaction data in `cashflow_report`
+   * The `/cashflow_report/get` endpoint retrieves transactions data associated with an item. Transactions data is standardized across financial institutions. Transactions are returned in reverse-chronological order, and the sequence of transaction ordering is stable and will not shift. Transactions are not immutable and can also be removed altogether by the institution; a removed transaction will no longer appear in `/transactions/get`.  For more details, see [Pending and posted transactions](https://plaid.com/docs/transactions/transactions-data/#pending-and-posted-transactions). Due to the potentially large number of transactions associated with an Item, results are paginated. Manipulate the `count` and `cursor` parameters in conjunction with the `has_more` response body field to fetch all available transactions. Note that data isn't likely to be immediately available to `/cashflow_report/get`. Plaid will begin to prepare transactions data upon Item link, if Link was initialized with `cashflow_report`, or if it wasn't, upon the first call to `/cashflow_report/refresh`. To be alerted when transaction data is ready to be fetched, listen for the `CASHFLOW_REPORT_READY` webhook.
    * @see /api/products/transactions/#cashflowReportGet
    */
   cashflowReportGet: (input: {
@@ -699,7 +699,7 @@ export type PlaidClient = {
   }) => Promise<CashflowReportGetResponse>;
 
   /**
-   * Gets transaction data in cashflow_report
+   * The `/cashflow_report/transactions/get` endpoint retrieves transactions data associated with an item. Transactions data is standardized across financial institutions. Transactions are returned in reverse-chronological order, and the sequence of transaction ordering is stable and will not shift. Transactions are not immutable and can also be removed altogether by the institution; a removed transaction will no longer appear in `/transactions/get`.  For more details, see [Pending and posted transactions](https://plaid.com/docs/transactions/transactions-data/#pending-and-posted-transactions). Due to the potentially large number of transactions associated with an Item, results are paginated. Manipulate the `count` and `cursor` parameters in conjunction with the `has_more` response body field to fetch all available transactions. Note that data isn't likely to be immediately available to `/cashflow_report/transactions/get`. Plaid will begin to prepare transactions data upon Item link, if Link was initialized with `cashflow_report`, or if it wasn't, upon the first call to `/cashflow_report/refresh`. To be alerted when transaction data is ready to be fetched, listen for the `CASHFLOW_REPORT_READY` webhook.
    * @see /api/products/transactions/#cashflowReportTransactionsGet
    */
   cashflowReportTransactionsGet: (input: {
@@ -714,7 +714,7 @@ export type PlaidClient = {
   }) => Promise<CashflowReportTransactionsGetResponse>;
 
   /**
-   * Gets insights data in Cashflow Report
+   * The `/cashflow_report/insights/get` endpoint retrieves insights data associated with an item. Insights are only calculated on credit and depository accounts.
    * @see /api/products/transactions/#cashflowReportInsightsGet
    */
   cashflowReportInsightsGet: (input: {
@@ -724,7 +724,7 @@ export type PlaidClient = {
   }) => Promise<CashflowReportInsightsGetResponse>;
 
   /**
-   * Fetch recurring transaction streams
+   * The `/transactions/recurring/get` endpoint allows developers to receive a summary of the recurring outflow and inflow streams (expenses and deposits) from a user’s checking, savings or credit card accounts. Additionally, Plaid provides key insights about each recurring stream including the category, merchant, last amount, and more. Developers can use these insights to build tools and experiences that help their users better manage cash flow, monitor subscriptions, reduce spend, and stay on track with bill payments.  This endpoint is offered as an add-on to Transactions. To request access to this endpoint, submit a [product access request](https://dashboard.plaid.com/team/products) or contact your Plaid account manager.  This endpoint can only be called on an Item that has already been initialized with Transactions (either during Link, by specifying it in `/link/token/create`; or after Link, by calling `/transactions/get` or `/transactions/sync`).  When using Recurring Transactions, for best results, make sure to use the [`days_requested`](https://plaid.com/docs/api/link/#link-token-create-request-transactions-days-requested) parameter to request at least 180 days of history when initializing Items with Transactions. Once all historical transactions have been fetched, call `/transactions/recurring/get` to receive the Recurring Transactions streams and subscribe to the [`RECURRING_TRANSACTIONS_UPDATE`](https://plaid.com/docs/api/products/transactions/#recurring_transactions_update) webhook. To know when historical transactions have been fetched, if you are using `/transactions/sync` listen for the [`SYNC_UPDATES_AVAILABLE`](https://plaid.com/docs/api/products/transactions/#SyncUpdatesAvailableWebhook-historical-update-complete) webhook and check that the `historical_update_complete` field in the payload is `true`. If using `/transactions/get`, listen for the [`HISTORICAL_UPDATE`](https://plaid.com/docs/api/products/transactions/#historical_update) webhook.  After the initial call, you can call `/transactions/recurring/get` endpoint at any point in the future to retrieve the latest summary of recurring streams. Listen to the [`RECURRING_TRANSACTIONS_UPDATE`](https://plaid.com/docs/api/products/transactions/#recurring_transactions_update) webhook to be notified when new updates are available.
    * @see /api/products/transactions/#transactionsrecurringget
    */
   transactionsRecurringGet: (input: {
@@ -737,7 +737,7 @@ export type PlaidClient = {
   }) => Promise<TransactionsRecurringGetResponse>;
 
   /**
-   * Get incremental transaction updates on an Item
+   * The `/transactions/sync` endpoint retrieves transactions associated with an Item and can fetch updates using a cursor to track which updates have already been seen.  For important instructions on integrating with `/transactions/sync`, see the [Transactions integration overview](https://plaid.com/docs/transactions/#integration-overview). If you are migrating from an existing integration using `/transactions/get`, see the [Transactions Sync migration guide](https://plaid.com/docs/transactions/sync-migration/).  This endpoint supports `credit`, `depository`, and some `loan`-type accounts (only those with account subtype `student`). For `investments` accounts, use `/investments/transactions/get` instead.  When retrieving paginated updates, track both the `next_cursor` from the latest response and the original cursor from the first call in which `has_more` was `true`; if a call to `/transactions/sync` fails when retrieving a paginated update (e.g due to the [`TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION`](https://plaid.com/docs/errors/transactions/#transactions_sync_mutation_during_pagination) error), the entire pagination request loop must be restarted beginning with the cursor for the first page of the update, rather than retrying only the single request that failed.  If transactions data is not yet available for the Item, which can happen if the Item was not initialized with transactions during the `/link/token/create` call or if `/transactions/sync` was called within a few seconds of Item creation, `/transactions/sync` will return empty transactions arrays.  Plaid typically checks for new transactions data between one and four times per day, depending on the institution. To find out when transactions were last updated for an Item, use the [Item Debugger](https://plaid.com/docs/account/activity/#troubleshooting-with-item-debugger) or call `/item/get`; the `item.status.transactions.last_successful_update` field will show the timestamp of the most recent successful update. To force Plaid to check for new transactions, use the `/transactions/refresh` endpoint.  To be alerted when new transactions are available, listen for the [`SYNC_UPDATES_AVAILABLE`](https://plaid.com/docs/api/products/transactions/#sync_updates_available) webhook.
    * @see /api/products/transactions/#transactionssync
    */
   transactionsSync: (input: {
@@ -752,7 +752,7 @@ export type PlaidClient = {
   }) => Promise<TransactionsSyncResponse>;
 
   /**
-   * Enrich locally-held transaction data
+   * The `/transactions/enrich` endpoint enriches raw transaction data generated by your own banking products or retrieved from other non-Plaid sources.
    * @see /api/products/enrich/#transactionsenrich
    */
   transactionsEnrich: (input: {
@@ -766,7 +766,7 @@ export type PlaidClient = {
   }) => Promise<TransactionsEnrichResponse>;
 
   /**
-   * Refresh user items for Transactions bundle
+   * `/user/transactions/refresh` is an optional endpoint that initiates an on-demand extraction to fetch the newest transactions for a User using the Transactions bundle. This bundle refreshes only the Transactions product data. This endpoint is for clients who use the Transactions Insights bundle and want to proactively update all linked Items under a user. The refresh may succeed or fail on a per-Item basis. Use the `results` array in the response to understand the outcome for each Item.  This endpoint is distinct from `/transactions/refresh`, which triggers a refresh for a single Item. Use `/user/transactions/refresh` to target all Items for a user instead.
    * @see /api/products/transactions/#usertransactionsrefresh
    */
   userTransactionsRefresh: (input: {
@@ -777,7 +777,7 @@ export type PlaidClient = {
   }) => Promise<UserTransactionsRefreshResponse>;
 
   /**
-   * Refresh user items for Financial-Insights bundle
+   * `/user/financial_data/refresh` is an optional endpoint that initiates an on-demand extraction to fetch the newest transactions for a User using the Financial Insights bundle. This bundle refreshes the Transactions, Investments, and Liabilities product data. This endpoint is for clients who use the Transactions Insights bundle and want to proactively update all linked Items under a user. The refresh may succeed or fail on a per-Item basis. Use the `results` array in the response to understand the outcome for each Item.  This endpoint is distinct from `/transactions/refresh`, which triggers a refresh for a single Item. Use `/user/financial_data/refresh` to target all Items for a user instead.
    * @see /api/products/transactions/#userfinancialdatarefresh
    */
   userFinancialDataRefresh: (input: {
@@ -788,7 +788,7 @@ export type PlaidClient = {
   }) => Promise<UserFinancialDataRefreshResponse>;
 
   /**
-   * Get details of all supported institutions
+   * Returns a JSON response containing details on all financial institutions currently supported by Plaid. Because Plaid supports thousands of institutions, results are paginated.  If there is no overlap between an institution’s enabled products and a client’s enabled products, then the institution will be filtered out from the response. As a result, the number of institutions returned may not match the count specified in the call.
    * @see /api/institutions/#institutionsget
    */
   institutionsGet: (input: {
@@ -804,7 +804,7 @@ export type PlaidClient = {
   }) => Promise<InstitutionsGetResponse>;
 
   /**
-   * Search institutions
+   * Returns a JSON response containing details for institutions that match the query parameters, up to a maximum of ten institutions per query.  Versioning note: API versions 2019-05-29 and earlier allow use of the `public_key` parameter instead of the `client_id` and `secret` parameters to authenticate to this endpoint. The `public_key` parameter has since been deprecated; all customers are encouraged to use `client_id` and `secret` instead. 
    * @see /api/institutions/#institutionssearch
    */
   institutionsSearch: (input: {
@@ -820,7 +820,7 @@ export type PlaidClient = {
   }) => Promise<InstitutionsSearchResponse>;
 
   /**
-   * Get details of an institution
+   * Returns a JSON response containing details on a specified financial institution currently supported by Plaid.  Versioning note: API versions 2019-05-29 and earlier allow use of the `public_key` parameter instead of the `client_id` and `secret` to authenticate to this endpoint. The `public_key` has been deprecated; all customers are encouraged to use `client_id` and `secret` instead. 
    * @see /api/institutions/#institutionsget_by_id
    */
   institutionsGetById: (input: {
@@ -834,7 +834,7 @@ export type PlaidClient = {
   }) => Promise<InstitutionsGetByIdResponse>;
 
   /**
-   * Remove an Item
+   * The `/item/remove` endpoint allows you to remove an Item. Once removed, the `access_token`, as well as any processor tokens or bank account tokens associated with the Item, is no longer valid and cannot be used to access any data that was associated with the Item.  Calling `/item/remove` is a recommended best practice when offboarding users or if a user chooses to disconnect an account linked via Plaid. For subscription products, such as Transactions, Liabilities, and Investments, calling `/item/remove` is required to end subscription billing for the Item, unless the end user revoked permission (e.g. via [https://my.plaid.com/](https://my.plaid.com/)). For more details, see [Subscription fee model](https://plaid.com/docs/account/billing/#subscription-fee).  On a Trial plan, calling `/item/remove` does not impact the number of remaining Trial Items (bank connections) you have available.  Removing an Item does not affect any Asset Reports or Audit Copies you have already created, which will remain accessible until you remove access to them specifically using the `/asset_report/remove` endpoint.  Also note that for certain OAuth-based institutions, an Item removed via `/item/remove` may still show as an active connection in the institution's OAuth permission manager.  API versions 2019-05-29 and earlier return a `removed` boolean as part of the response.
    * @see /api/items/#itemremove
    */
   itemRemove: (input: {
@@ -847,7 +847,7 @@ export type PlaidClient = {
   }) => Promise<ItemRemoveResponse>;
 
   /**
-   * Terminate products for an Item
+   * The `/item/products/terminate` endpoint allows you to terminate an Item. Once terminated, the `access_token` associated with the Item is no longer valid, billing for the Item's products is ended, and relevant webhooks are fired.  `/item/products/terminate` is the recommended way to offboard users or disconnect accounts linked via Plaid.
    * @see /api/items/#itemproductsterminate
    */
   itemProductsTerminate: (input: {
@@ -860,7 +860,7 @@ export type PlaidClient = {
   }) => Promise<ItemProductsTerminateResponse>;
 
   /**
-   * Report fraud for an Item
+   * Use this endpoint to create a fraud report and terminate the associated Item. The `access_token` associated with the Item will be deactivated and billing for the Item's products will be ended.  This endpoint allows you to report various types of fraud incidents including account takeovers, identity fraud, unauthorized transactions, and other security events. The reported data helps improve fraud detection models and provides valuable feedback to enhance the overall security of the Plaid network. Reports can be created for confirmed incidents that have been fully investigated, or for suspected incidents that require further review. You can associate reports with specific users, sessions, or transactions to provide comprehensive context about the incident.
    * @see /api/items/#itemhandlefraudreport
    */
   itemHandleFraudReport: (input: {
@@ -881,7 +881,7 @@ export type PlaidClient = {
   }) => Promise<ItemHandleFraudReportResponse>;
 
   /**
-   * Retrieve accounts
+   * The `/accounts/get` endpoint can be used to retrieve a list of accounts associated with any linked Item. Plaid will only return active bank accounts — that is, accounts that are not closed and are capable of carrying a balance. To return new accounts that were created after the user linked their Item, you can listen for the [`NEW_ACCOUNTS_AVAILABLE`](https://plaid.com/docs/api/items/#new_accounts_available) webhook and then use Link's [update mode](https://plaid.com/docs/link/update-mode/) to request that the user share this new account with you.  `/accounts/get` is free to use and retrieves cached information, rather than extracting fresh information from the institution. The balance returned will reflect the balance at the time of the last successful Item update. If the Item is enabled for a regularly updating product, such as Transactions, Investments, or Liabilities, the balance will typically update about once a day, as long as the Item is healthy. If the Item is enabled only for products that do not frequently update, such as Auth or Identity, balance data may be much older.  For realtime balance information, use the paid endpoints `/accounts/balance/get` or `/signal/evaluate` instead.
    * @see /api/accounts/#accountsget
    */
   accountsGet: (input: {
@@ -892,7 +892,7 @@ export type PlaidClient = {
   }) => Promise<AccountsGetResponse>;
 
   /**
-   * (Deprecated) Get legacy categories
+   * Send a request to the `/categories/get` endpoint to get detailed information on legacy categories returned by Plaid. This endpoint does not require authentication.  All implementations are recommended to [use the newer `personal_finance_category` taxonomy](https://plaid.com/docs/transactions/pfc-migration/) instead of the legacy `category` taxonomy supported by this endpoint.
    * @see /api/products/transactions/#categoriesget
    */
   categoriesGet: (input: {
@@ -900,7 +900,7 @@ export type PlaidClient = {
   }) => Promise<CategoriesGetResponse>;
 
   /**
-   * Create a test Item and processor token
+   * Use the `/sandbox/processor_token/create` endpoint to create a valid `processor_token` for an arbitrary institution ID and test credentials. The created `processor_token` corresponds to a new Sandbox Item. You can then use this `processor_token` with the `/processor/` API endpoints in Sandbox. You can also use `/sandbox/processor_token/create` with the [`user_custom` test username](https://plaid.com/docs/sandbox/user-custom) to generate a test account with custom data.
    * @see /api/sandbox/#sandboxprocessor_tokencreate
    */
   sandboxProcessorTokenCreate: (input: {
@@ -912,7 +912,7 @@ export type PlaidClient = {
   }) => Promise<SandboxProcessorTokenCreateResponse>;
 
   /**
-   * Create a test Item
+   * Use the `/sandbox/public_token/create` endpoint to create a valid `public_token`  for an arbitrary institution ID, initial products, and test credentials. The created `public_token` maps to a new Sandbox Item. You can then call `/item/public_token/exchange` to exchange the `public_token` for an `access_token` and perform all API actions. `/sandbox/public_token/create` can also be used with the [`user_custom` test username](https://plaid.com/docs/sandbox/user-custom) to generate a test account with custom data, or with Plaid's [pre-populated Sandbox test accounts](https://plaid.com/docs/sandbox/test-credentials/).
    * @see /api/sandbox/#sandboxpublic_tokencreate
    */
   sandboxPublicTokenCreate: (input: {
@@ -928,7 +928,7 @@ export type PlaidClient = {
   }) => Promise<SandboxPublicTokenCreateResponse>;
 
   /**
-   * Fire a test webhook
+   * The `/sandbox/item/fire_webhook` endpoint is used to test that code correctly handles webhooks. This endpoint can trigger the following webhooks:  `DEFAULT_UPDATE`: Webhook to be fired for a given Sandbox Item simulating a default update event for the respective product as specified with the `webhook_type` in the request body. Valid Sandbox `DEFAULT_UPDATE` webhook types include: `AUTH`, `IDENTITY`, `TRANSACTIONS`, `INVESTMENTS_TRANSACTIONS`, `LIABILITIES`, `HOLDINGS`. If the Item does not support the product, a `SANDBOX_PRODUCT_NOT_ENABLED` error will result.  `NEW_ACCOUNTS_AVAILABLE`: Fired to indicate that a new account is available on the Item and you can launch update mode to request access to it.  `SMS_MICRODEPOSITS_VERIFICATION`: Fired when a given same day micro-deposit item is verified via SMS verification.  `LOGIN_REPAIRED`: Fired when an Item recovers from the `ITEM_LOGIN_REQUIRED` without the user going through update mode in your app.  `PENDING_DISCONNECT`: Fired when an Item will stop working in the near future (e.g. due to a planned bank migration) and must be sent through update mode to continue working.  `RECURRING_TRANSACTIONS_UPDATE`: Recurring Transactions webhook to be fired for a given Sandbox Item. If the Item does not support Recurring Transactions, a `SANDBOX_PRODUCT_NOT_ENABLED` error will result.  `SYNC_UPDATES_AVAILABLE`: Transactions webhook to be fired for a given Sandbox Item.  If the Item does not support Transactions, a `SANDBOX_PRODUCT_NOT_ENABLED` error will result.  `PRODUCT_READY`: Assets webhook to be fired when a given asset report has been successfully generated. If the Item does not support Assets, a `SANDBOX_PRODUCT_NOT_ENABLED` error will result.  `ERROR`: Assets webhook to be fired when asset report generation has failed. If the Item does not support Assets, a `SANDBOX_PRODUCT_NOT_ENABLED` error will result.  `USER_PERMISSION_REVOKED`: Indicates an end user has revoked the permission that they previously granted to access an Item. May not always fire upon revocation, as some institutions’ consent portals do not trigger this webhook. Upon receiving this webhook, it is recommended to delete any stored data from Plaid associated with the account or Item.  `USER_ACCOUNT_REVOKED`: Fired when an end user has revoked access to their account on the Data Provider's portal. This webhook is currently sent only for PNC Items, but may be sent in the future for other financial institutions. Upon receiving this webhook, it is recommended to delete any stored data from Plaid associated with the account or Item.  Note that this endpoint is provided for developer ease-of-use and is not required for testing webhooks; webhooks will also fire in Sandbox under the same conditions that they would in Production (except for webhooks of type `TRANSFER`).
    * @see /api/sandbox/#sandboxitemfire_webhook
    */
   sandboxItemFireWebhook: (input: {
@@ -941,7 +941,7 @@ export type PlaidClient = {
   }) => Promise<SandboxItemFireWebhookResponse>;
 
   /**
-   * Retrieve real-time balance data
+   * The `/accounts/balance/get` endpoint returns the real-time balance for each of an Item's accounts. While other endpoints, such as `/accounts/get`, return a balance object,  `/accounts/balance/get` forces the available and current balance fields to be refreshed rather than cached. This endpoint can be used for existing Items that were added via any of Plaid’s other products. This endpoint can be used as long as Link has been initialized with any other product, `balance` itself is not a product that can be used to initialize Link. As this endpoint triggers a synchronous request for fresh data, latency may be higher than for other Plaid endpoints (typically less than 10 seconds, but occasionally up to 30 seconds or more); if you encounter errors, you may find it necessary to adjust your timeout period when making requests.  Note: If you are getting real-time balance for the purpose of assessing the return risk of a proposed ACH transaction, it is recommended to use `/signal/evaluate` instead of `/accounts/balance/get`. `/signal/evaluate` returns the same real-time balance information and also provides access to Signal Rules, which provides no-code transaction business logic configuration, backtesting and recommendations for tuning your transaction acceptance logic, and the ability to easily switch between Balance and Signal Transaction Scores as needed for ultra-low-latency, ML-powered risk assessments. For more details, see the [Balance documentation](/docs/balance/#balance-integration-options).
    * @see /api/products/signal/#accountsbalanceget
    */
   accountsBalanceGet: (input: {
@@ -952,7 +952,7 @@ export type PlaidClient = {
   }) => Promise<AccountsGetResponse>;
 
   /**
-   * Retrieve identity data
+   * The `/identity/get` endpoint allows you to retrieve various account holder information on file with the financial institution, including names, emails, phone numbers, and addresses. Only name data is guaranteed to be returned; other fields will be empty arrays if not provided by the institution.  Note: In API versions 2018-05-22 and earlier, the `owners` object is not returned, and instead identity information is returned in the top level `identity` object. For more details, see [Plaid API versioning](https://plaid.com/docs/api/versioning/#version-2019-05-29).
    * @see /api/products/identity/#identityget
    */
   identityGet: (input: {
@@ -963,7 +963,7 @@ export type PlaidClient = {
   }) => Promise<IdentityGetResponse>;
 
   /**
-   * Returns uploaded document identity
+   * Use `/identity/documents/uploads/get` to retrieve identity details when using [Identity Document Upload](https://plaid.com/docs/identity/identity-document-upload/).
    * @see /api/products/identity/#identitydocumentsuploadsget
    */
   identityDocumentsUploadsGet: (input: {
@@ -974,7 +974,7 @@ export type PlaidClient = {
   }) => Promise<IdentityDocumentsUploadsGetResponse>;
 
   /**
-   * Retrieve identity match score
+   * The `/identity/match` endpoint generates a match score, which indicates how well the provided identity data matches the identity information on file with the account holder's financial institution.  Fields within the `balances` object will always be null when retrieved by `/identity/match`. Instead, use the free `/accounts/get` endpoint to request balance cached data, or `/accounts/balance/get` or `/signal/evaluate` for real-time data.
    * @see /api/products/identity/#identitymatch
    */
   identityMatch: (input: {
@@ -986,7 +986,7 @@ export type PlaidClient = {
   }) => Promise<IdentityMatchResponse>;
 
   /**
-   * Refresh identity data
+   * `/identity/refresh` is an optional endpoint for users of the Identity product. It initiates an on-demand extraction to fetch the most up to date Identity information from the Financial Institution. This on-demand extraction takes place in addition to the periodic extractions that automatically occur for any Identity-enabled Item. If changes to Identity are discovered after calling `/identity/refresh`, Plaid will fire a webhook [`DEFAULT_UPDATE`](https://plaid.com/docs/api/products/identity/#default_update).  As this endpoint triggers a synchronous request for fresh data, latency may be higher than for other Plaid endpoints (typically less than 10 seconds, but occasionally up to 30 seconds or more); if you encounter errors, you may find it necessary to adjust your timeout period when making requests.  `/identity/refresh` is offered as an add-on to Identity and has a separate [fee model](https://plaid.com/docs/account/billing/#per-request-flat-fee). To request access to this endpoint, submit a [product access request](https://dashboard.plaid.com/team/products) or contact your Plaid account manager.
    * @see /api/products/identity/#identityrefresh
    */
   identityRefresh: (input: {
@@ -996,7 +996,7 @@ export type PlaidClient = {
   }) => Promise<IdentityRefreshResponse>;
 
   /**
-   * Retrieve a dashboard user
+   * The `/dashboard_user/get` endpoint provides details (such as email address) about a specific Dashboard user based on the `dashboard_user_id` field, which is returned in the `audit_trail` object of certain Monitor and Beacon endpoints. This can be used to identify the specific reviewer who performed a Dashboard action.
    * @see /api/kyc-aml-users/#dashboard_userget
    */
   dashboardUserGet: (input: {
@@ -1006,7 +1006,7 @@ export type PlaidClient = {
   }) => Promise<DashboardUserGetResponse>;
 
   /**
-   * List dashboard users
+   * The `/dashboard_user/list` endpoint provides details (such as email address) all Dashboard users associated with your account. This can use used to audit or track the list of reviewers for Monitor, Beacon, and Identity Verification products.
    * @see /api/kyc-aml-users/#dashboard_userlist
    */
   dashboardUserList: (input: {
@@ -1016,7 +1016,7 @@ export type PlaidClient = {
   }) => Promise<DashboardUserListResponse>;
 
   /**
-   * Create a new Identity Verification
+   * Create a new Identity Verification for the user specified by the `client_user_id` and/or `user_id` field. At least one of these two fields must be provided. The requirements and behavior of the verification are determined by the `template_id` provided. If `user_id` is provided, there must be an associated user otherwise an error will be returned.   If you don't know whether an active Identity Verification exists for a given `client_user_id` and/or `user_id`, you can specify `"is_idempotent": true` in the request body. With idempotency enabled, a new Identity Verification will only be created if one does not already exist for the associated `client_user_id` and/or `user_id`, and `template_id`. If an Identity Verification is found, it will be returned unmodified with a `200 OK` HTTP status code.   If `user_id` is not provided, you can also use this endpoint to supply information you already have collected about the user; if any of these fields are specified, the screens prompting the user to enter them will be skipped during the Link flow. If `user_id` is provided, user information can not be included in the request body. Please use the `/user/update` endpoint to update user data instead. 
    * @see /api/products/identity-verification/#identity_verificationcreate
    */
   identityVerificationCreate: (input: {
@@ -1033,7 +1033,7 @@ export type PlaidClient = {
   }) => Promise<IdentityVerificationCreateResponse>;
 
   /**
-   * Retrieve Identity Verification
+   * Retrieve a previously created Identity Verification.
    * @see /api/products/identity-verification/#identity_verificationget
    */
   identityVerificationGet: (input: {
@@ -1043,7 +1043,7 @@ export type PlaidClient = {
   }) => Promise<IdentityVerificationGetResponse>;
 
   /**
-   * List Identity Verifications
+   * Filter and list Identity Verifications created by your account
    * @see /api/products/identity-verification/#identity_verificationlist
    */
   identityVerificationList: (input: {
@@ -1057,7 +1057,7 @@ export type PlaidClient = {
   }) => Promise<IdentityVerificationListResponse>;
 
   /**
-   * Retry an Identity Verification
+   * Allow a customer to retry their Identity Verification
    * @see /api/products/identity-verification/#identity_verificationretry
    */
   identityVerificationRetry: (input: {
@@ -1073,7 +1073,7 @@ export type PlaidClient = {
   }) => Promise<IdentityVerificationRetryResponse>;
 
   /**
-   * Create a watchlist screening for an entity
+   * Create a new entity watchlist screening to check your customer against watchlists defined in the associated entity watchlist program. If your associated program has ongoing screening enabled, this is the profile information that will be used to monitor your customer over time.
    * @see /api/products/monitor/#watchlist_screeningentitycreate
    */
   watchlistScreeningEntityCreate: (input: {
@@ -1084,7 +1084,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningEntityCreateResponse>;
 
   /**
-   * Get an entity screening
+   * Retrieve an entity watchlist screening.
    * @see /api/products/monitor/#watchlist_screeningentityget
    */
   watchlistScreeningEntityGet: (input: {
@@ -1094,7 +1094,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningEntityGetResponse>;
 
   /**
-   * List history for entity watchlist screenings
+   * List all changes to the entity watchlist screening in reverse-chronological order. If the watchlist screening has not been edited, no history will be returned.
    * @see /api/products/monitor/#watchlist_screeningentityhistorylist
    */
   watchlistScreeningEntityHistoryList: (input: {
@@ -1105,7 +1105,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningEntityHistoryListResponse>;
 
   /**
-   * List hits for entity watchlist screenings
+   * List all hits for the entity watchlist screening.
    * @see /api/products/monitor/#watchlist_screeningentityhitlist
    */
   watchlistScreeningEntityHitList: (input: {
@@ -1116,7 +1116,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningEntityHitListResponse>;
 
   /**
-   * List entity watchlist screenings
+   * List all entity screenings.
    * @see /api/products/monitor/#watchlist_screeningentitylist
    */
   watchlistScreeningEntityList: (input: {
@@ -1130,7 +1130,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningEntityListResponse>;
 
   /**
-   * Get entity watchlist screening program
+   * Get an entity watchlist screening program
    * @see /api/products/monitor/#watchlist_screeningentityprogramget
    */
   watchlistScreeningEntityProgramGet: (input: {
@@ -1140,7 +1140,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningEntityProgramGetResponse>;
 
   /**
-   * List entity watchlist screening programs
+   * List all entity watchlist screening programs
    * @see /api/products/monitor/#watchlist_screeningentityprogramlist
    */
   watchlistScreeningEntityProgramList: (input: {
@@ -1150,7 +1150,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningEntityProgramListResponse>;
 
   /**
-   * Create a review for an entity watchlist screening
+   * Create a review for an entity watchlist screening. Reviews are compliance reports created by users in your organization regarding the relevance of potential hits found by Plaid.
    * @see /api/products/monitor/#watchlist_screeningentityreviewcreate
    */
   watchlistScreeningEntityReviewCreate: (input: {
@@ -1165,7 +1165,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningEntityReviewCreateResponse>;
 
   /**
-   * List reviews for entity watchlist screenings
+   * List all reviews for a particular entity watchlist screening. Reviews are compliance reports created by users in your organization regarding the relevance of potential hits found by Plaid.
    * @see /api/products/monitor/#watchlist_screeningentityreviewlist
    */
   watchlistScreeningEntityReviewList: (input: {
@@ -1176,7 +1176,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningEntityReviewListResponse>;
 
   /**
-   * Update an entity screening
+   * Update an entity watchlist screening.
    * @see /api/products/monitor/#watchlist_screeningentityupdate
    */
   watchlistScreeningEntityUpdate: (input: {
@@ -1191,7 +1191,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningEntityUpdateResponse>;
 
   /**
-   * Create a watchlist screening for a person
+   * Create a new Watchlist Screening to check your customer against watchlists defined in the associated Watchlist Program. If your associated program has ongoing screening enabled, this is the profile information that will be used to monitor your customer over time.
    * @see /api/products/monitor/#watchlist_screeningindividualcreate
    */
   watchlistScreeningIndividualCreate: (input: {
@@ -1202,7 +1202,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningIndividualCreateResponse>;
 
   /**
-   * Retrieve an individual watchlist screening
+   * Retrieve a previously created individual watchlist screening
    * @see /api/products/monitor/#watchlist_screeningindividualget
    */
   watchlistScreeningIndividualGet: (input: {
@@ -1212,7 +1212,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningIndividualGetResponse>;
 
   /**
-   * List history for individual watchlist screenings
+   * List all changes to the individual watchlist screening in reverse-chronological order. If the watchlist screening has not been edited, no history will be returned.
    * @see /api/products/monitor/#watchlist_screeningindividualhistorylist
    */
   watchlistScreeningIndividualHistoryList: (input: {
@@ -1223,7 +1223,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningIndividualHistoryListResponse>;
 
   /**
-   * List hits for individual watchlist screening
+   * List all hits found by Plaid for a particular individual watchlist screening.
    * @see /api/products/monitor/#watchlist_screeningindividualhitlist
    */
   watchlistScreeningIndividualHitList: (input: {
@@ -1234,7 +1234,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningIndividualHitListResponse>;
 
   /**
-   * List Individual Watchlist Screenings
+   * List previously created watchlist screenings for individuals
    * @see /api/products/monitor/#watchlist_screeningindividuallist
    */
   watchlistScreeningIndividualList: (input: {
@@ -1248,7 +1248,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningIndividualListResponse>;
 
   /**
-   * Get individual watchlist screening program
+   * Get an individual watchlist screening program
    * @see /api/products/monitor/#watchlist_screeningindividualprogramget
    */
   watchlistScreeningIndividualProgramGet: (input: {
@@ -1258,7 +1258,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningIndividualProgramGetResponse>;
 
   /**
-   * List individual watchlist screening programs
+   * List all individual watchlist screening programs
    * @see /api/products/monitor/#watchlist_screeningindividualprogramlist
    */
   watchlistScreeningIndividualProgramList: (input: {
@@ -1268,7 +1268,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningIndividualProgramListResponse>;
 
   /**
-   * Create a review for an individual watchlist screening
+   * Create a review for the individual watchlist screening. Reviews are compliance reports created by users in your organization regarding the relevance of potential hits found by Plaid.
    * @see /api/products/monitor/#watchlist_screeningindividualreviewcreate
    */
   watchlistScreeningIndividualReviewCreate: (input: {
@@ -1283,7 +1283,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningIndividualReviewCreateResponse>;
 
   /**
-   * List reviews for individual watchlist screenings
+   * List all reviews for the individual watchlist screening.
    * @see /api/products/monitor/#watchlist_screeningindividualreviewlist
    */
   watchlistScreeningIndividualReviewList: (input: {
@@ -1294,7 +1294,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningIndividualReviewListResponse>;
 
   /**
-   * Update individual watchlist screening
+   * Update a specific individual watchlist screening. This endpoint can be used to add additional customer information, correct outdated information, add a reference id, assign the individual to a reviewer, and update which program it is associated with. Please note that you may not update `search_terms` and `status` at the same time since editing `search_terms` may trigger an automatic `status` change.
    * @see /api/products/monitor/#watchlist_screeningindividualupdate
    */
   watchlistScreeningIndividualUpdate: (input: {
@@ -1309,7 +1309,7 @@ export type PlaidClient = {
   }) => Promise<WatchlistScreeningIndividualUpdateResponse>;
 
   /**
-   * Evaluate risk of a bank account
+   * Use `/beacon/account_risk/v1/evaluate` to get risk insights for a linked account.
    * @see none
    */
   beaconAccountRiskEvaluate: (input: {
@@ -1328,7 +1328,7 @@ export type PlaidClient = {
   }) => Promise<BeaconAccountRiskEvaluateResponse>;
 
   /**
-   * Create a Beacon User
+   * Create and scan a Beacon User against your Beacon Program, according to your program's settings.  When you submit a new user to `/beacon/user/create`, several checks are performed immediately:    - The user's PII (provided within the `user` object) is searched against all other users within the Beacon Program you specified. If a match is found that violates your program's "Duplicate Information Filtering" settings, the user will be returned with a status of `pending_review`.    - The user's PII is also searched against all fraud reports created by your organization across all of your Beacon Programs. If the user's data matches a fraud report that your team created, the user will be returned with a status of `rejected`.    - Finally, the user's PII is searched against all fraud report shared with the Beacon Network by other companies. If a matching fraud report is found, the user will be returned with a `pending_review` status if your program has enabled automatic flagging based on network fraud.
    * @see /api/products/beacon/#beaconusercreate
    */
   beaconUserCreate: (input: {
@@ -1342,7 +1342,7 @@ export type PlaidClient = {
   }) => Promise<BeaconUserCreateResponse>;
 
   /**
-   * Get a Beacon User
+   * Fetch a Beacon User.  The Beacon User is returned with all of their associated information and a `status` based on the Beacon Network duplicate record and fraud checks. 
    * @see /api/products/beacon/#beaconuserget
    */
   beaconUserGet: (input: {
@@ -1352,7 +1352,7 @@ export type PlaidClient = {
   }) => Promise<BeaconUserGetResponse>;
 
   /**
-   * Review a Beacon User
+   * Update the status of a Beacon User.  When updating a Beacon User's status via this endpoint, Plaid validates that the status change is consistent with the related state for this Beacon User. Specifically, we will check:  1. Whether there are any associated Beacon Reports connected to the Beacon User, and 2. Whether there are any confirmed Beacon Report Syndications connected to the Beacon User.  When updating a Beacon User's status to `rejected`, we enforce that either a Beacon Report has been created for the Beacon User or a Beacon Report Syndication has been confirmed. When updating a Beacon User's status to `cleared`, we enforce that there are no active Beacon Reports or confirmed Beacon Report Syndications associated with the user. If you previously created a Beacon Report for this user, you must delete it before updating the Beacon User's status to `cleared`. There are no restrictions on updating a Beacon User's status to `pending_review`.  If these conditions are not met, the request will be rejected with an error explaining the issue.
    * @see /api/products/beacon/#beaconuserreview
    */
   beaconUserReview: (input: {
@@ -1363,7 +1363,7 @@ export type PlaidClient = {
   }) => Promise<BeaconUserGetResponse>;
 
   /**
-   * Create a Beacon Report
+   * Create a fraud report for a given Beacon User.
    * @see /api/products/beacon/#beaconreportcreate
    */
   beaconReportCreate: (input: {
@@ -1376,7 +1376,7 @@ export type PlaidClient = {
   }) => Promise<BeaconReportCreateResponse>;
 
   /**
-   * List Beacon Reports for a Beacon User
+   * Use the `/beacon/report/list` endpoint to view all Beacon Reports you created for a specific Beacon User. The reports returned by this endpoint are exclusively reports you created for a specific user. A Beacon User can only have one active report at a time, but a new report can be created if a previous report has been deleted. The results from this endpoint are paginated; the `next_cursor` field will be populated if there is another page of results that can be retrieved. To fetch the next page, pass the `next_cursor` value as the `cursor` parameter in the next request.
    * @see /api/products/beacon/#beaconreportlist
    */
   beaconReportList: (input: {
@@ -1387,7 +1387,7 @@ export type PlaidClient = {
   }) => Promise<BeaconReportListResponse>;
 
   /**
-   * List Beacon Report Syndications for a Beacon User
+   * Use the `/beacon/report_syndication/list` endpoint to view all Beacon Reports that have been syndicated to a specific Beacon User. This endpoint returns Beacon Report Syndications which are references to Beacon Reports created either by you, or another Beacon customer, that matched the specified Beacon User. A Beacon User can have multiple active Beacon Report Syndications at once. The results from this endpoint are paginated; the `next_cursor` field will be populated if there is another page of results that can be retrieved. To fetch the next page, pass the `next_cursor` value as the `cursor` parameter in the next request.
    * @see /api/products/beacon/#beaconreport_syndicationlist
    */
   beaconReportSyndicationList: (input: {
@@ -1398,7 +1398,7 @@ export type PlaidClient = {
   }) => Promise<BeaconReportSyndicationListResponse>;
 
   /**
-   * Get a Beacon Report
+   * Returns a Beacon report for a given Beacon report id.
    * @see /api/products/beacon/#beaconreportget
    */
   beaconReportGet: (input: {
@@ -1408,7 +1408,7 @@ export type PlaidClient = {
   }) => Promise<BeaconReportGetResponse>;
 
   /**
-   * Get a Beacon Report Syndication
+   * Returns a Beacon Report Syndication for a given Beacon Report Syndication id.
    * @see /api/products/beacon/#beaconreport_syndicationget
    */
   beaconReportSyndicationGet: (input: {
@@ -1418,7 +1418,7 @@ export type PlaidClient = {
   }) => Promise<BeaconReportSyndicationGetResponse>;
 
   /**
-   * Update the identity data of a Beacon User
+   * Update the identity data for a Beacon User in your Beacon Program or add new accounts to the Beacon User.  Similar to `/beacon/user/create`, several checks are performed immediately when you submit an identity data change to `/beacon/user/update`:    - The user's updated PII is searched against all other users within the Beacon Program you specified. If a match is found that violates your program's "Duplicate Information Filtering" settings, the user will be returned with a status of `pending_review`.    - The user's updated PII is also searched against all fraud reports created by your organization across all of your Beacon Programs. If the user's data matches a fraud report that your team created, the user will be returned with a status of `rejected`.    - Finally, the user's PII is searched against all fraud report shared with the Beacon Network by other companies. If a matching fraud report is found, the user will be returned with a `pending_review` status if your program has enabled automatic flagging based on network fraud.  Plaid maintains a version history for each Beacon User, so the Beacon User's identity data before and after the update is retained as separate versions.
    * @see /api/products/beacon/#beaconuserupdate
    */
   beaconUserUpdate: (input: {
@@ -1431,7 +1431,7 @@ export type PlaidClient = {
   }) => Promise<BeaconUserUpdateResponse>;
 
   /**
-   * Get a Beacon Duplicate
+   * Returns a Beacon Duplicate for a given Beacon Duplicate id.  A Beacon Duplicate represents a pair of similar Beacon Users within your organization.  Two Beacon User revisions are returned for each Duplicate record in either the `beacon_user1` or `beacon_user2` response fields.  The `analysis` field in the response indicates which fields matched between `beacon_user1` and `beacon_user2`. 
    * @see /api/products/beacon/#beaconduplicateget
    */
   beaconDuplicateGet: (input: {
@@ -1441,7 +1441,7 @@ export type PlaidClient = {
   }) => Promise<BeaconDuplicateGetResponse>;
 
   /**
-   * Create autofill for an Identity Verification
+   * Try to autofill an Identity Verification based of the provided phone number, date of birth and country of residence.
    * @see /api/products/identity-verification/#identity_verificationautofillcreate
    */
   identityVerificationAutofillCreate: (input: {
@@ -1451,7 +1451,7 @@ export type PlaidClient = {
   }) => Promise<IdentityVerificationAutofillCreateResponse>;
 
   /**
-   * List a Beacon User's history
+   * List all changes to the Beacon User in reverse-chronological order.
    * @see /api/products/beacon/#beaconuserhistorylist
    */
   beaconUserHistoryList: (input: {
@@ -1462,7 +1462,7 @@ export type PlaidClient = {
   }) => Promise<BeaconUserHistoryListResponse>;
 
   /**
-   * Get Account Insights for a Beacon User
+   * Get Account Insights for all Accounts linked to this Beacon User. The insights for each account are computed based on the information that was last retrieved from the financial institution.
    * @see /api/products/beacon/#beaconuseraccount_insightsget
    */
   beaconUserAccountInsightsGet: (input: {
@@ -1473,7 +1473,7 @@ export type PlaidClient = {
   }) => Promise<BeaconUserAccountInsightsGetResponse>;
 
   /**
-   * Get Protect user insights
+   * Use this endpoint to get basic information about a user as it relates to their fraud profile with Protect.
    * @see /api/products/protect/#protectuserinsightsget
    */
   protectUserInsightsGet: (input: {
@@ -1486,7 +1486,7 @@ export type PlaidClient = {
   }) => Promise<ProtectUserInsightsGetResponse>;
 
   /**
-   * Create a Protect report
+   * Use this endpoint to create a Protect report to document fraud incidents, investigation outcomes, or other risk events. This endpoint allows you to report various types of incidents including account takeovers, identity fraud, unauthorized transactions, and other security events. The reported data helps improve fraud detection models and provides valuable feedback to enhance the overall security of the Plaid network. Reports can be created for confirmed incidents that have been fully investigated, or for suspected incidents that require further review. You can associate reports with specific users, sessions, or transactions to provide comprehensive context about the incident.
    * @see /api/products/protect/#protectreportcreate
    */
   protectReportCreate: (input: {
@@ -1506,7 +1506,7 @@ export type PlaidClient = {
   }) => Promise<ProtectReportCreateResponse>;
 
   /**
-   * Compute Protect Trust Index Score
+   * Use this endpoint to compute a Protect Trust Index score and retrieve fraud attributes.  For link-session models, if the Link session is not yet complete, the endpoint returns HTTP 400 with `error_type` = `INVALID_REQUEST` and `error_code` = `FAILED_PRECONDITION`.
    * @see /api/products/protect/#protectcompute
    */
   protectCompute: (input: {
@@ -1519,7 +1519,7 @@ export type PlaidClient = {
   }) => Promise<ProtectComputeResponse>;
 
   /**
-   * Send a new event to enrich user data
+   * Send a new event to enrich user data and optionally get a Trust Index score for the event.
    * @see none
    */
   protectEventSend: (input: {
@@ -1535,7 +1535,7 @@ export type PlaidClient = {
   }) => Promise<ProtectEventSendResponse>;
 
   /**
-   * Get information about a user event
+   * Get information about a user event including Trust Index score and fraud attributes.
    * @see none
    */
   protectEventGet: (input: {
@@ -1546,7 +1546,7 @@ export type PlaidClient = {
   }) => Promise<ProtectEventGetResponse>;
 
   /**
-   * Get a business verification
+   * Retrieve the current state of a specific business verification.
    * @see /api/products/business-verification/#businessverificationget
    */
   businessVerificationGet: (input: {
@@ -1556,7 +1556,7 @@ export type PlaidClient = {
   }) => Promise<BusinessVerificationGetResponse>;
 
   /**
-   * Create a business verification
+   * Create a new business verification to check a business's identity and risk profile.
    * @see /api/products/business-verification/#businessverificationcreate
    */
   businessVerificationCreate: (input: {
@@ -1567,7 +1567,7 @@ export type PlaidClient = {
   }) => Promise<BusinessVerificationCreateResponse>;
 
   /**
-   * Retrieve Auth data
+   * The `/processor/auth/get` endpoint returns the bank account and bank identification number (such as the routing number, for US accounts), for a checking, savings, or cash management account that''s associated with a given `processor_token`. The endpoint also returns high-level account data and balances when available.  Versioning note: API versions 2019-05-29 and earlier use a different schema for the `numbers` object returned by this endpoint. For details, see [Plaid API versioning](https://plaid.com/docs/api/versioning/#version-2020-09-14). 
    * @see /api/processor-partners/#processorauthget
    */
   processorAuthGet: (input: {
@@ -1577,7 +1577,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorAuthGetResponse>;
 
   /**
-   * Retrieve the account associated with a processor token
+   * This endpoint returns the account associated with a given processor token.  This endpoint retrieves cached information, rather than extracting fresh information from the institution. As a result, the account balance returned may not be up-to-date; for realtime balance information, use `/processor/balance/get` instead. Note that some information is nullable. 
    * @see /api/processor-partners/#processoraccountget
    */
   processorAccountGet: (input: {
@@ -1587,7 +1587,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorAccountGetResponse>;
 
   /**
-   * Retrieve Investment Holdings
+   * This endpoint returns the stock position data of the account associated with a given processor token. 
    * @see /api/processor-partners/#processorinvestmentsholdingsget
    */
   processorInvestmentsHoldingsGet: (input: {
@@ -1597,7 +1597,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorInvestmentsHoldingsGetResponse>;
 
   /**
-   * Get investment account authentication data
+   * The `/processor/investments/auth/get` endpoint allows you to retrieve information about the account authorized by a processor token, including account numbers, account owners, holdings, and data provenance information.  To receive Investments Auth webhooks for a processor token, set its webhook URL via the [`/processor/token/webhook/update`](https://plaid.com/docs/api/processor-partners/#processortokenwebhookupdate) endpoint. 
    * @see /api/processor-partners/#processorinvestmentsauthget
    */
   processorInvestmentsAuthGet: (input: {
@@ -1607,7 +1607,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorInvestmentsAuthGetResponse>;
 
   /**
-   * Get investment transactions data
+   * The `/processor/investments/transactions/get` endpoint allows developers to retrieve up to 24 months of user-authorized transaction data for the investment account associated with the processor token.  Transactions are returned in reverse-chronological order, and the sequence of transaction ordering is stable and will not shift.  Due to the potentially large number of investment transactions associated with the account, results are paginated. Manipulate the count and offset parameters in conjunction with the `total_investment_transactions` response body field to fetch all available investment transactions.  Note that Investments does not have a webhook to indicate when initial transaction data has loaded (unless you use the `async_update` option). Instead, if transactions data is not ready when `/processor/investments/transactions/get` is first called, Plaid will wait for the data. For this reason, calling `/processor/investments/transactions/get` immediately after Link may take up to one to two minutes to return.  Data returned by the asynchronous investments extraction flow (when `async_update` is set to true) may not be immediately available to `/processor/investments/transactions/get`. To be alerted when the data is ready to be fetched, listen for the `HISTORICAL_UPDATE` webhook. If no investments history is ready when `/processor/investments/transactions/get` is called, it will return a `PRODUCT_NOT_READY` error.  To receive Investments Transactions webhooks for a processor token, set its webhook URL via the [`/processor/token/webhook/update`](https://plaid.com/docs/api/processor-partners/#processortokenwebhookupdate) endpoint.
    * @see /api/processor-partners/#processorinvestmentstransactionsget
    */
   processorInvestmentsTransactionsGet: (input: {
@@ -1622,7 +1622,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorInvestmentsTransactionsGetResponse>;
 
   /**
-   * Get transaction data
+   * The `/processor/transactions/get` endpoint allows developers to receive user-authorized transaction data for credit, depository, and some loan-type accounts (only those with account subtype `student`; coverage may be limited). Transaction data is standardized across financial institutions, and in many cases transactions are linked to a clean name, entity type, location, and category. Similarly, account data is standardized and returned with a clean name, number, balance, and other meta information where available.  Transactions are returned in reverse-chronological order, and the sequence of transaction ordering is stable and will not shift.  Transactions are not immutable and can also be removed altogether by the institution; a removed transaction will no longer appear in `/processor/transactions/get`.  For more details, see [Pending and posted transactions](https://plaid.com/docs/transactions/transactions-data/#pending-and-posted-transactions).  Due to the potentially large number of transactions associated with a processor token, results are paginated. Manipulate the `count` and `offset` parameters in conjunction with the `total_transactions` response body field to fetch all available transactions.  Data returned by `/processor/transactions/get` will be the data available for the processor token as of the most recent successful check for new transactions. Plaid typically checks for new data multiple times a day, but these checks may occur less frequently, such as once a day, depending on the institution. To force Plaid to check for new transactions, you can use the `/processor/transactions/refresh` endpoint.  Note that data may not be immediately available to `/processor/transactions/get`. Plaid will begin to prepare transactions data upon Item link, if Link was initialized with `transactions`, or upon the first call to `/processor/transactions/get`, if it wasn't. If no transaction history is ready when `/processor/transactions/get` is called, it will return a `PRODUCT_NOT_READY` error.  To receive Transactions webhooks for a processor token, set its webhook URL via the [`/processor/token/webhook/update`](https://plaid.com/docs/api/processor-partners/#processortokenwebhookupdate) endpoint.
    * @see /api/processor-partners/#processortransactionsget
    */
   processorTransactionsGet: (input: {
@@ -1637,7 +1637,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorTransactionsGetResponse>;
 
   /**
-   * Get incremental transaction updates on a processor token
+   *  The `/processor/transactions/sync` endpoint retrieves transactions associated with an Item and can fetch updates using a cursor to track which updates have already been seen.  For important instructions on integrating with `/processor/transactions/sync`, see the [Transactions integration overview](https://plaid.com/docs/transactions/#integration-overview). If you are migrating from an existing integration using `/processor/transactions/get`, see the [Transactions Sync migration guide](https://plaid.com/docs/transactions/sync-migration/).  This endpoint supports `credit`, `depository`, and some `loan`-type accounts (only those with account subtype `student`). For `investments` accounts, use `/investments/transactions/get` instead.  When retrieving paginated updates, track both the `next_cursor` from the latest response and the original cursor from the first call in which `has_more` was `true`; if a call to `/processor/transactions/sync` fails when retrieving a paginated update (e.g due to the [`TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION`](https://plaid.com/docs/errors/transactions/#transactions_sync_mutation_during_pagination) error), the entire pagination request loop must be restarted beginning with the cursor for the first page of the update, rather than retrying only the single request that failed.  If transactions data is not yet available for the Item, which can happen if the Item was not initialized with transactions during the `/link/token/create` call or if `/processor/transactions/sync` was called within a few seconds of Item creation, `/processor/transactions/sync` will return empty transactions arrays.  Plaid typically checks for new transactions data between one and four times per day, depending on the institution. To find out when transactions were last updated for an Item, use the [Item Debugger](https://plaid.com/docs/account/activity/#troubleshooting-with-item-debugger) or call `/item/get`; the `item.status.transactions.last_successful_update` field will show the timestamp of the most recent successful update. To force Plaid to check for new transactions, use the `/processor/transactions/refresh` endpoint.  To be alerted when new transactions are available, listen for the [`SYNC_UPDATES_AVAILABLE`](https://plaid.com/docs/api/products/transactions/#sync_updates_available) webhook.  To receive Transactions webhooks for a processor token, set its webhook URL via the [`/processor/token/webhook/update`](https://plaid.com/docs/api/processor-partners/#processortokenwebhookupdate) endpoint.
    * @see /api/processor-partners/#processortransactionssync
    */
   processorTransactionsSync: (input: {
@@ -1652,7 +1652,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorTransactionsSyncResponse>;
 
   /**
-   * Refresh transaction data
+   * `/processor/transactions/refresh` is an optional endpoint for users of the Transactions product. It initiates an on-demand extraction to fetch the newest transactions for a processor token. This on-demand extraction takes place in addition to the periodic extractions that automatically occur one or more times per day for any Transactions-enabled processor token. If changes to transactions are discovered after calling `/processor/transactions/refresh`, Plaid will fire a webhook: for `/transactions/sync` users, [`SYNC_UPDATES_AVAILABLE`](https://plaid.com/docs/api/products/transactions/#sync_updates_available) will be fired if there are any transactions updated, added, or removed. For users of both `/processor/transactions/sync` and `/processor/transactions/get`, [`TRANSACTIONS_REMOVED`](https://plaid.com/docs/api/products/transactions/#transactions_removed) will be fired if any removed transactions are detected, and [`DEFAULT_UPDATE`](https://plaid.com/docs/api/products/transactions/#default_update) will be fired if any new transactions are detected. New transactions can be fetched by calling `/processor/transactions/get` or `/processor/transactions/sync`. Note that the `/transactions/refresh` endpoint is not supported for Capital One (`ins_128026`) non-depository accounts and will result in a `PRODUCTS_NOT_SUPPORTED` error if called on an Item that contains only non-depository accounts from that institution.  As this endpoint triggers a synchronous request for fresh data, latency may be higher than for other Plaid endpoints (typically less than 10 seconds, but occasionally up to 30 seconds or more); if you encounter errors, you may find it necessary to adjust your timeout period when making requests.  `/processor/transactions/refresh` is offered as an add-on to Transactions and has a separate [fee model](https://plaid.com/docs/account/billing/#per-request-flat-fee). To request access to this endpoint, submit a [product access request](https://dashboard.plaid.com/team/products) or contact your Plaid account manager.
    * @see /api/processor-partners/#processortransactionsrefresh
    */
   processorTransactionsRefresh: (input: {
@@ -1662,7 +1662,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorTransactionsRefreshResponse>;
 
   /**
-   * Fetch recurring transaction streams
+   * The `/processor/transactions/recurring/get` endpoint allows developers to receive a summary of the recurring outflow and inflow streams (expenses and deposits) from a user’s checking, savings or credit card accounts. Additionally, Plaid provides key insights about each recurring stream including the category, merchant, last amount, and more. Developers can use these insights to build tools and experiences that help their users better manage cash flow, monitor subscriptions, reduce spend, and stay on track with bill payments.  This endpoint is offered as an add-on to Transactions. To request access to this endpoint, submit a [product access request](https://dashboard.plaid.com/team/products) or contact your Plaid account manager.  This endpoint can only be called on a processor token that has already been initialized with Transactions (either during Link, by specifying it in `/link/token/create`; or after Link, by calling `/processor/transactions/get` or `/processor/transactions/sync`). Once all historical transactions have been fetched, call `/processor/transactions/recurring/get` to receive the Recurring Transactions streams and subscribe to the [`RECURRING_TRANSACTIONS_UPDATE`](https://plaid.com/docs/api/products/transactions/#recurring_transactions_update) webhook. To know when historical transactions have been fetched, if you are using `/processor/transactions/sync` listen for the [`SYNC_UPDATES_AVAILABLE`](https://plaid.com/docs/api/products/transactions/#SyncUpdatesAvailableWebhook-historical-update-complete) webhook and check that the `historical_update_complete` field in the payload is `true`. If using `/processor/transactions/get`, listen for the [`HISTORICAL_UPDATE`](https://plaid.com/docs/api/products/transactions/#historical_update) webhook.  After the initial call, you can call `/processor/transactions/recurring/get` endpoint at any point in the future to retrieve the latest summary of recurring streams. Listen to the [`RECURRING_TRANSACTIONS_UPDATE`](https://plaid.com/docs/api/products/transactions/#recurring_transactions_update) webhook to be notified when new updates are available.  To receive Transactions webhooks for a processor token, set its webhook URL via the [`/processor/token/webhook/update`](https://plaid.com/docs/api/processor-partners/#processortokenwebhookupdate) endpoint.
    * @see /api/processor-partners/#processortransactionsrecurringget
    */
   processorTransactionsRecurringGet: (input: {
@@ -1673,7 +1673,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorTransactionsRecurringGetResponse>;
 
   /**
-   * Evaluate a planned ACH transaction
+   * Use `/processor/signal/evaluate` to evaluate a planned ACH transaction to get a return risk assessment and additional risk signals.  `/processor/signal/evaluate` uses Rulesets that are configured on the end customer's Dashboard and can be used with either the Signal Transaction Scores product or the Balance product. Which product is used will be determined by the `ruleset_key` that you provide. Note that only customer-configured rulesets work with this endpoint; as a processor partner, you cannot create or configure your own rulesets. For more details, see [Signal Rules](https://plaid.com/docs/signal/signal-rules/).  Note: This request may have higher latency if Signal Transaction Scores is being added to an existing Item for the first time, or when using a Balance-only ruleset. This is because Plaid must communicate directly with the institution to request data.
    * @see /api/processor-partners/#processorsignalevaluate
    */
   processorSignalEvaluate: (input: {
@@ -1699,7 +1699,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorSignalEvaluateResponse>;
 
   /**
-   * Report whether you initiated an ACH transaction
+   * After you call `/processor/signal/evaluate`, Plaid will normally infer the outcome from your Signal Rules. However, if you are not using Signal Rules, if the Signal Rules outcome was `REVIEW`, or if you take a different action than the one determined by the Signal Rules, you will need to call `/processor/signal/decision/report`. This helps improve Signal Transaction Score accuracy for your account and is necessary for proper functioning of the rule performance and rule tuning capabilities in the Dashboard. If your effective decision changes after calling `/processor/signal/decision/report` (for example, you indicated that you accepted a transaction, but later on, your payment processor rejected it, so it was never initiated), call `/processor/signal/decision/report` again for the transaction to correct Plaid's records.  If you are using Plaid Transfer as your payment processor, you also do not need to call `/processor/signal/decision/report`, as Plaid can infer outcomes from your Transfer activity.  If using a Balance-only ruleset, this endpoint will not impact scores (Balance does not use scores), but is necessary to view accurate transaction outcomes and tune rule logic in the Dashboard.
    * @see /api/processor-partners/#processorsignaldecisionreport
    */
   processorSignalDecisionReport: (input: {
@@ -1719,7 +1719,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorSignalDecisionReportResponse>;
 
   /**
-   * Report a return for an ACH transaction
+   * Call the `/processor/signal/return/report` endpoint to report a returned transaction that was previously sent to the `/processor/signal/evaluate` endpoint. Your feedback will be used by the model to incorporate the latest risk trend in your portfolio.  If you are using the [Plaid Transfer product](https://plaid.com/docs/transfer) to create transfers, it is not necessary to use this endpoint, as Plaid already knows whether the transfer was returned.
    * @see /api/processor-partners/#processorsignalreturnreport
    */
   processorSignalReturnReport: (input: {
@@ -1735,7 +1735,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorSignalReturnReportResponse>;
 
   /**
-   * Opt-in a processor token to Signal
+   * When a processor token is not initialized with `signal`, call `/processor/signal/prepare` to opt-in that processor token to the data collection process, which will improve the accuracy of the Signal Transaction Score.  If this endpoint is called with a processor token that is already initialized with `signal`, it will return a 200 response and will not modify the processor token.
    * @see /api/processor-partners/#processorsignalprepare
    */
   processorSignalPrepare: (input: {
@@ -1745,7 +1745,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorSignalPrepareResponse>;
 
   /**
-   * Create a bank transfer as a processor
+   * Use the `/processor/bank_transfer/create` endpoint to initiate a new bank transfer as a processor
    * @see /api/processor-partners/#bank_transfercreate
    */
   processorBankTransferCreate: (input: {
@@ -1770,7 +1770,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorBankTransferCreateResponse>;
 
   /**
-   * Retrieve Liabilities data
+   * The `/processor/liabilities/get` endpoint returns various details about a loan or credit account. Liabilities data is available primarily for US financial institutions, with some limited coverage of Canadian institutions. Currently supported account types are account type `credit` with account subtype `credit card` or `paypal`, and account type `loan` with account subtype `student` or `mortgage`.  The types of information returned by Liabilities can include balances and due dates, loan terms, and account details such as original loan amount and guarantor. Data is refreshed approximately once per day; the latest data can be retrieved by calling `/processor/liabilities/get`.  Note: This request may take some time to complete if `liabilities` was not specified as an initial product when creating the processor token. This is because Plaid must communicate directly with the institution to retrieve the additional data.
    * @see /api/processor-partners/#processorliabilitiesget
    */
   processorLiabilitiesGet: (input: {
@@ -1780,7 +1780,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorLiabilitiesGetResponse>;
 
   /**
-   * Retrieve Identity data
+   * The `/processor/identity/get` endpoint allows you to retrieve various account holder information on file with the financial institution, including names, emails, phone numbers, and addresses.
    * @see /api/processor-partners/#processoridentityget
    */
   processorIdentityGet: (input: {
@@ -1790,7 +1790,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorIdentityGetResponse>;
 
   /**
-   * Retrieve identity match score
+   * The `/processor/identity/match` endpoint generates a match score, which indicates how well the provided identity data matches the identity information on file with the account holder's financial institution.  Fields within the `balances` object will always be null when retrieved by `/identity/match`. Instead, use the free `/accounts/get` endpoint to request balance cached data, or `/accounts/balance/get` for real-time data.
    * @see /api/processor-partners/#processoridentitymatch
    */
   processorIdentityMatch: (input: {
@@ -1801,7 +1801,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorIdentityMatchResponse>;
 
   /**
-   * Retrieve Balance data
+   * The `/processor/balance/get` endpoint returns the real-time balance for each of an Item's accounts. While other endpoints may return a balance object, only `/processor/balance/get` forces the available and current balance fields to be refreshed rather than cached. 
    * @see /api/processor-partners/#processorbalanceget
    */
   processorBalanceGet: (input: {
@@ -1812,7 +1812,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorBalanceGetResponse>;
 
   /**
-   * Update Webhook URL
+   * The POST `/item/webhook/update` allows you to update the webhook URL associated with an Item. This request triggers a [`WEBHOOK_UPDATE_ACKNOWLEDGED`](https://plaid.com/docs/api/items/#webhook_update_acknowledged) webhook to the newly specified webhook URL.
    * @see /api/items/#itemwebhookupdate
    */
   itemWebhookUpdate: (input: {
@@ -1824,7 +1824,7 @@ export type PlaidClient = {
   }) => Promise<ItemWebhookUpdateResponse>;
 
   /**
-   * Invalidate access_token
+   * By default, the `access_token` associated with an Item does not expire and should be stored in a persistent, secure manner.  You can use the `/item/access_token/invalidate` endpoint to rotate the `access_token` associated with an Item. The endpoint returns a new `access_token` and immediately invalidates the previous `access_token`. 
    * @see /api/items/#itemaccess_tokeninvalidate
    */
   itemAccessTokenInvalidate: (input: {
@@ -1834,7 +1834,7 @@ export type PlaidClient = {
   }) => Promise<ItemAccessTokenInvalidateResponse>;
 
   /**
-   * Get webhook verification key
+   * Plaid signs all outgoing webhooks and provides JSON Web Tokens (JWTs) so that you can verify the authenticity of any incoming webhooks to your application. A message signature is included in the `Plaid-Verification` header.  The `/webhook_verification_key/get` endpoint provides a JSON Web Key (JWK) that can be used to verify a JWT.
    * @see /api/webhooks/webhook-verification/#get-webhook-verification-key
    */
   webhookVerificationKeyGet: (input: {
@@ -1845,7 +1845,7 @@ export type PlaidClient = {
   }) => Promise<WebhookVerificationKeyGetResponse>;
 
   /**
-   * Retrieve Liabilities data
+   * The `/liabilities/get` endpoint returns various details about an Item with loan or credit accounts. Liabilities data is available primarily for US financial institutions, with some limited coverage of Canadian institutions. Currently supported account types are account type `credit` with account subtype `credit card` or `paypal`, and account type `loan` with account subtype `student` or `mortgage`. To limit accounts listed in Link to types and subtypes supported by Liabilities, you can use the `account_filters` parameter when [creating a Link token](https://plaid.com/docs/api/link/#linktokencreate).  The types of information returned by Liabilities can include balances and due dates, loan terms, and account details such as original loan amount and guarantor. Data is refreshed approximately once per day; the latest data can be retrieved by calling `/liabilities/get`.
    * @see /api/products/liabilities/#liabilitiesget
    */
   liabilitiesGet: (input: {
@@ -1856,7 +1856,7 @@ export type PlaidClient = {
   }) => Promise<LiabilitiesGetResponse>;
 
   /**
-   * Create payment recipient
+   * Create a payment recipient for payment initiation.  The recipient must be in Europe, within a country that is a member of the Single Euro Payment Area (SEPA) or a non-Eurozone country [supported](https://plaid.com/global) by Plaid. For a standing order (recurring) payment, the recipient must be in the UK.  It is recommended to use `bacs` in the UK and `iban` in EU.  The endpoint is idempotent: if a developer has already made a request with the same payment details, Plaid will return the same `recipient_id`. 
    * @see /api/products/payment-initiation/#payment_initiationrecipientcreate
    */
   paymentInitiationRecipientCreate: (input: {
@@ -1871,7 +1871,7 @@ export type PlaidClient = {
   }) => Promise<PaymentInitiationRecipientCreateResponse>;
 
   /**
-   * Reverse an existing payment
+   * Reverse a settled payment from a Plaid virtual account.  The original payment must be in a settled state to be refunded. To refund partially, specify the amount as part of the request. If the amount is not specified, the refund amount will be equal to all of the remaining payment amount that has not been refunded yet.  The refund will go back to the source account that initiated the payment. The original payment must have been initiated to a Plaid virtual account so that this account can be used to initiate the refund.  Providing counterparty information such as date of birth and address increases the likelihood of refund being successful without human intervention. 
    * @see /api/products/payment-initiation/#payment_initiationpaymentreverse
    */
   paymentInitiationPaymentReverse: (input: {
@@ -1889,7 +1889,7 @@ export type PlaidClient = {
   }) => Promise<PaymentInitiationPaymentReverseResponse>;
 
   /**
-   * Get payment recipient
+   * Get details about a payment recipient you have previously created.
    * @see /api/products/payment-initiation/#payment_initiationrecipientget
    */
   paymentInitiationRecipientGet: (input: {
@@ -1900,7 +1900,7 @@ export type PlaidClient = {
   }) => Promise<PaymentInitiationRecipientGetResponse>;
 
   /**
-   * List payment recipients
+   * The `/payment_initiation/recipient/list` endpoint list the payment recipients that you have previously created.
    * @see /api/products/payment-initiation/#payment_initiationrecipientlist
    */
   paymentInitiationRecipientList: (input: {
@@ -1913,7 +1913,7 @@ export type PlaidClient = {
   }) => Promise<PaymentInitiationRecipientListResponse>;
 
   /**
-   * Create a payment
+   * After creating a payment recipient, you can use the `/payment_initiation/payment/create` endpoint to create a payment to that recipient.  Payments can be one-time or standing order (recurring) and can be denominated in either EUR, GBP or other chosen [currency](https://plaid.com/docs/api/products/payment-initiation/#payment_initiation-payment-create-request-amount-currency).  If making domestic GBP-denominated payments, your recipient must have been created with BACS numbers. In general, EUR-denominated payments will be sent via SEPA Credit Transfer, GBP-denominated payments will be sent via the Faster Payments network and for non-Eurozone markets typically via the local payment scheme, but the payment network used will be determined by the institution. Payments sent via Faster Payments will typically arrive immediately, while payments sent via SEPA Credit Transfer or other local payment schemes will typically arrive in one business day.  Standing orders (recurring payments) must be denominated in GBP and can only be sent to recipients in the UK. Once created, standing order payments cannot be modified or canceled via the API. An end user can cancel or modify a standing order directly on their banking application or website, or by contacting the bank. Standing orders will follow the payment rules of the underlying rails (Faster Payments in UK). Payments can be sent Monday to Friday, excluding bank holidays. If the pre-arranged date falls on a weekend or bank holiday, the payment is made on the next working day. It is not possible to guarantee the exact time the payment will reach the recipient’s account, although at least 90% of standing order payments are sent by 6am.
    * @see /api/products/payment-initiation/#payment_initiationpaymentcreate
    */
   paymentInitiationPaymentCreate: (input: {
@@ -1929,7 +1929,7 @@ export type PlaidClient = {
   }) => Promise<PaymentInitiationPaymentCreateResponse>;
 
   /**
-   * Create payment token
+   * The `/payment_initiation/payment/token/create` endpoint has been deprecated. New Plaid customers will be unable to use this endpoint, and existing customers are encouraged to migrate to the newer, `link_token`-based flow. The recommended flow is to provide the `payment_id` to `/link/token/create`, which returns a `link_token` used to initialize Link.  The `/payment_initiation/payment/token/create` is used to create a `payment_token`, which can then be used in Link initialization to enter a payment initiation flow. You can only use a `payment_token` once. If this attempt fails, the end user aborts the flow, or the token expires, you will need to create a new payment token. Creating a new payment token does not require end user input.
    * @see /link/maintain-legacy-integration/#creating-a-payment-token
    */
   createPaymentToken: (input: {
@@ -1940,7 +1940,7 @@ export type PlaidClient = {
   }) => Promise<PaymentInitiationPaymentTokenCreateResponse>;
 
   /**
-   * Create payment consent
+   * The `/payment_initiation/consent/create` endpoint is used to create a payment consent, which can be used to initiate payments on behalf of the user. Payment consents are created with `UNAUTHORISED` status by default and must be authorised by the user before payments can be initiated.  Consents can be limited in time and scope, and have constraints that describe limitations for payments.
    * @see /api/products/payment-initiation/#payment_initiationconsentcreate
    */
   paymentInitiationConsentCreate: (input: {
@@ -1959,7 +1959,7 @@ export type PlaidClient = {
   }) => Promise<PaymentInitiationConsentCreateResponse>;
 
   /**
-   * Get payment consent
+   * The `/payment_initiation/consent/get` endpoint can be used to check the status of a payment consent, as well as to receive basic information such as recipient and constraints.
    * @see /api/products/payment-initiation/#payment_initiationconsentget
    */
   paymentInitiationConsentGet: (input: {
@@ -1970,7 +1970,7 @@ export type PlaidClient = {
   }) => Promise<PaymentInitiationConsentGetResponse>;
 
   /**
-   * Revoke payment consent
+   * The `/payment_initiation/consent/revoke` endpoint can be used to revoke the payment consent. Once the consent is revoked, it is not possible to initiate payments using it.
    * @see /api/products/payment-initiation/#payment_initiationconsentrevoke
    */
   paymentInitiationConsentRevoke: (input: {
@@ -1981,7 +1981,7 @@ export type PlaidClient = {
   }) => Promise<PaymentInitiationConsentRevokeResponse>;
 
   /**
-   * Execute a single payment using consent
+   * The `/payment_initiation/consent/payment/execute` endpoint can be used to execute payments using payment consent.
    * @see /api/products/payment-initiation/#payment_initiationconsentpaymentexecute
    */
   paymentInitiationConsentPaymentExecute: (input: {
@@ -1998,7 +1998,7 @@ export type PlaidClient = {
   }) => Promise<PaymentInitiationConsentPaymentExecuteResponse>;
 
   /**
-   * Force a Sandbox Item into an error state
+   * `/sandbox/item/reset_login/` forces an Item into an `ITEM_LOGIN_REQUIRED` state in order to simulate an Item whose login is no longer valid. This makes it easy to test Link's [update mode](https://plaid.com/docs/link/update-mode) flow in the Sandbox environment.  After calling `/sandbox/item/reset_login`, You can then use Plaid Link update mode to restore the Item to a good state. An `ITEM_LOGIN_REQUIRED` webhook will also be fired after a call to this endpoint, if one is associated with the Item. In the Sandbox, Items will transition to an `ITEM_LOGIN_REQUIRED` error state automatically after 30 days, even if this endpoint is not called.
    * @see /api/sandbox/#sandboxitemreset_login
    */
   sandboxItemResetLogin: (input: {
@@ -2008,7 +2008,7 @@ export type PlaidClient = {
   }) => Promise<SandboxItemResetLoginResponse>;
 
   /**
-   * Seed a connected application for a Permissions Manager sandbox item
+   * `/sandbox/item/application/seed` creates a test connected application on an existing Permissions Manager Item's login. The seeded application will appear in subsequent calls to `/item/application/list`.  The `access_token` must belong to a Permissions Manager Item created via `/item/import` in Sandbox. The `application_id` identifies the application to seed as a connected app. To disconnect a seeded application, use `/item/application/unlink`.
    */
   sandboxItemApplicationSeed: (input: {
     client_id?: ApiClientId;
@@ -2018,7 +2018,7 @@ export type PlaidClient = {
   }) => Promise<SandboxItemApplicationSeedResponse>;
 
   /**
-   * Set verification status for Sandbox account
+   * The `/sandbox/item/set_verification_status` endpoint can be used to change the verification status of an Item in in the Sandbox in order to simulate the Automated Micro-deposit flow.  For more information on testing Automated Micro-deposits in Sandbox, see [Auth full coverage testing](https://plaid.com/docs/auth/coverage/testing#).
    * @see /api/sandbox/#sandboxitemset_verification_status
    */
   sandboxItemSetVerificationStatus: (input: {
@@ -2032,7 +2032,7 @@ export type PlaidClient = {
   }) => Promise<SandboxItemSetVerificationStatusResponse>;
 
   /**
-   * Force item(s) for a Sandbox User into an error state
+   * `/sandbox/user/reset_login/` functions the same as `/sandbox/item/reset_login`, but will modify Items related to a User. This endpoint forces each Item into an `ITEM_LOGIN_REQUIRED` state in order to simulate an Item whose login is no longer valid. This makes it easy to test Link's [update mode](https://plaid.com/docs/link/update-mode) flow in the Sandbox environment.  After calling `/sandbox/user/reset_login`, You can then use Plaid Link update mode to restore Items associated with the User to a good state. An `ITEM_LOGIN_REQUIRED` webhook will also be fired after a call to this endpoint, if one is associated with the Item. In the Sandbox, Items will transition to an `ITEM_LOGIN_REQUIRED` error state automatically after 30 days, even if this endpoint is not called.
    * @see /api/sandbox/#sandboxuserreset_login
    */
   sandboxUserResetLogin: (input: {
@@ -2045,7 +2045,7 @@ export type PlaidClient = {
   }) => Promise<SandboxUserResetLoginResponse>;
 
   /**
-   * Exchange public token for an access token
+   * Exchange a Link `public_token` for an API `access_token`. Link hands off the `public_token` client-side via the `onSuccess` callback once a user has successfully created an Item. The `public_token` is ephemeral and expires after 30 minutes. An `access_token` does not expire, but can be revoked by calling `/item/remove`.  The response also includes an `item_id` that should be stored with the `access_token`. The `item_id` is used to identify an Item in a webhook. The `item_id` can also be retrieved by making an `/item/get` request.
    * @see /api/items/#itempublic_tokenexchange
    */
   itemPublicTokenExchange: (input: {
@@ -2056,7 +2056,7 @@ export type PlaidClient = {
   }) => Promise<ItemPublicTokenExchangeResponse>;
 
   /**
-   * Create public token
+   * Note: As of July 2020, the `/item/public_token/create` endpoint is deprecated. Instead, use `/link/token/create` with an `access_token` to create a Link token for use with [update mode](https://plaid.com/docs/link/update-mode).  If you need your user to take action to restore or resolve an error associated with an Item, generate a public token with the `/item/public_token/create` endpoint and then initialize Link with that `public_token`.  A `public_token` is one-time use and expires after 30 minutes. You use a `public_token` to initialize Link in [update mode](https://plaid.com/docs/link/update-mode) for a particular Item. You can generate a `public_token` for an Item even if you did not use Link to create the Item originally.  The `/item/public_token/create` endpoint is **not** used to create your initial `public_token`. If you have not already received an `access_token` for a specific Item, use Link to obtain your `public_token` instead. See the [Quickstart](https://plaid.com/docs/quickstart) for more information.
    * @see /api/link/#itempublic_tokencreate
    */
   itemCreatePublicToken: (input: {
@@ -2066,7 +2066,7 @@ export type PlaidClient = {
   }) => Promise<ItemPublicTokenCreateResponse>;
 
   /**
-   * Create user
+   * For Plaid products and flows that use the user object, `/user/create` provides you a single token to access all data associated with the user. You must call this endpoint before calling `/link/token/create` if you are using any of the following: Plaid Check, Income Verification, Multi-Item Link, or Plaid Protect (Identity). If you are using Plaid Protect Link session scoring, you do not need to call `/user/create` first; Plaid will resolve or create the user when `user.client_user_id` is provided in `/link/token/create`. For customers who began using this endpoint on or after December 10, 2025, this endpoint takes a `client_user_id` and an `identity` object and will return a `user_id`. For customers who began using it before that date, the endpoint takes a `client_user_id` and a `consumer_report_user_identity` object and will return a `user_token` and `user_id`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). In order to create a Plaid Check Consumer Report for a user, the `identity` (new) or `consumer_report_user_identity` (legacy) object must be present. If it is not provided during the `/user/create` call, it can be added later by calling `/user/update`.   In order to generate a Plaid Check Consumer Report, the following `identity` fields, at minimum, are required and must be non-empty: `name`, `date_of_birth`, `emails`, `phone_numbers`, and `addresses`, (with at least one email, phone number, and address designated as `primary`). Plaid Check Consumer Reports can only be created for US-based users; the user's address country must be `US`. If creating a report for sharing with a GSE such as Fannie or Freddie, the user's full SSN must be provided via the `id_numbers` field. Providing at least a partial SSN is also strongly recommended for all use cases, since it improves the accuracy of matching user records during compliance processes such as file disclosure, dispute, or security freeze requests.   When using Plaid Protect, it is highly recommended that you provide an `identity` object to better identify and block fraud across your Link sessions.   Plaid will normalize identity fields before storing them and utilize the same identity across different user-based products.
    * @see /api/users/#usercreate
    */
   userCreate: (input: {
@@ -2080,30 +2080,36 @@ export type PlaidClient = {
     consumer_report_user_identity?: ConsumerReportUserIdentity;
     /** If your integration with the User API predates December 10, 2025, set this field to `true` to opt into the [new User API](https://plaid.com/docs/api/users/user-apis/). When enabled, you can use the `identity` field instead of `consumer_report_user_identity`. */
     with_upgraded_user?: boolean;
+    /** The HTTP header used in API requests to determine which set of User APIs to invoke: the legacy CRA version or the new User API version. */
+    "Plaid-New-User-API-Enabled"?: boolean;
   }, options?: { headers?: { "Plaid-New-User-API-Enabled"?: boolean } }) => Promise<UserCreateResponse>;
 
   /**
-   * Retrieve user identity and information
+   * Get user details using a `user_id`. This endpoint only supports users that were created on the new user API flow, without a `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis).
    * @see /api/users/#userget
    */
   userGet: (input: {
     client_id?: ApiClientId;
     secret?: ApiSecret;
     user_id: NewUserId;
+    /** The HTTP header used in API requests to determine which set of User APIs to invoke: the legacy CRA version or the new User API version. */
+    "Plaid-New-User-API-Enabled"?: boolean;
   }, options?: { headers?: { "Plaid-New-User-API-Enabled"?: boolean } }) => Promise<UserGetResponse>;
 
   /**
-   * Remove user identity data
+   * This endpoint allows customers to explicitly purge identity/PII data provided to Plaid for a given user. This is not exposed to customers by default, as it is meant for special scenarios or requests, but Plaid is obligated to enable customers to delete PII provided to us.
    * @see /api/users/#useridentityremove
    */
   userIdentityRemove: (input: {
     client_id?: ApiClientId;
     secret?: ApiSecret;
     user_id: NewUserId;
+    /** The HTTP header used in API requests to determine which set of User APIs to invoke: the legacy CRA version or the new User API version. */
+    "Plaid-New-User-API-Enabled"?: boolean;
   }, options?: { headers?: { "Plaid-New-User-API-Enabled"?: boolean } }) => Promise<UserIdentityRemoveResponse>;
 
   /**
-   * Update user information
+   * This endpoint updates user information for an existing `user_id` or `user_token`. If an existing `user_id` or `user_token` is missing fields required for a given use case (e.g. creating a Consumer Report) use `/user/update` to add values for those fields.  Identity updates use merge semantics: provided fields overwrite existing ones; omitted fields remain unchanged.
    * @see /api/users/#userupdate
    */
   userUpdate: (input: {
@@ -2113,10 +2119,12 @@ export type PlaidClient = {
     identity?: ClientUserIdentity;
     user_token?: UserToken;
     consumer_report_user_identity?: ConsumerReportUserIdentity;
+    /** The HTTP header used in API requests to determine which set of User APIs to invoke: the legacy CRA version or the new User API version. */
+    "Plaid-New-User-API-Enabled"?: boolean;
   }, options?: { headers?: { "Plaid-New-User-API-Enabled"?: boolean } }) => Promise<UserUpdateResponse>;
 
   /**
-   * Remove user
+   * `/user/remove` deletes a `user_id` or `user_token` and and associated information, including any Items associated with the user.
    * @see /api/users/#userremove
    */
   userRemove: (input: {
@@ -2124,10 +2132,12 @@ export type PlaidClient = {
     secret?: ApiSecret;
     user_id?: NewUserId;
     user_token?: UserToken;
+    /** The HTTP header used in API requests to determine which set of User APIs to invoke: the legacy CRA version or the new User API version. */
+    "Plaid-New-User-API-Enabled"?: boolean;
   }, options?: { headers?: { "Plaid-New-User-API-Enabled"?: boolean } }) => Promise<UserRemoveResponse>;
 
   /**
-   * Terminate user-based products
+   * `/user/products/terminate` terminates user-based recurring subscriptions for a given client user. This will remove user-based products (Financial Management, Protect, and CRA products) from all items associated with the user.
    * @see /api/users/#userproductsterminate
    */
   userProductsTerminate: (input: {
@@ -2139,7 +2149,7 @@ export type PlaidClient = {
   }) => Promise<UserProductsTerminateResponse>;
 
   /**
-   * Get Items associated with a User
+   * Returns Items associated with a `user_id`, along with their corresponding statuses. Plaid associates an Item with a User when it has been successfully connected within a Link session initialized with that `user_id`.
    * @see /api/users/#useritemsget
    */
   userItemsGet: (input: {
@@ -2150,7 +2160,7 @@ export type PlaidClient = {
   }) => Promise<UserItemsGetResponse>;
 
   /**
-   * Associate Items to a User
+   * Associates Items to the target user. If an Item is already associated to another user, the Item will be disassociated with the existing user and associated to the target user. This operation supports a max of 100 Items.
    * @see /api/users/#useritemsassociate
    */
   userItemsAssociate: (input: {
@@ -2162,7 +2172,7 @@ export type PlaidClient = {
   }) => Promise<UserItemsAssociateResponse>;
 
   /**
-   * Remove Items from a User
+   * Removes specific Items associated with a user. It is equivalent to calling `/item/remove` on each Item individually, but supports use cases (such as Plaid Check) where access tokens are not available. All specified Items must belong to the user or the entire operation fails. Similar to `/item/remove`, this deletes Item product data, terminates billing on the Item's products, and fires webhooks to the financial institution. Once removed, Items cannot be reconnected without going through Link again.
    * @see /api/users/#useritemsremove
    */
   userItemsRemove: (input: {
@@ -2175,7 +2185,7 @@ export type PlaidClient = {
   }) => Promise<UserItemsRemoveResponse>;
 
   /**
-   * Create a third-party user token
+   * This endpoint is used to create a third-party user token. This token can be shared with and used by a specified third-party client to access data associated with the user through supported endpoints.  Ensure you store the `third_party_user_token` along with the `user_token` and `third_party_client_id`, as it is not possible to retrieve a previously created `third_party_user_token`.
    * @see /api/users/#userthirdpartytokencreate
    */
   userThirdPartyTokenCreate: (input: {
@@ -2190,7 +2200,7 @@ export type PlaidClient = {
   }) => Promise<UserThirdPartyTokenCreateResponse>;
 
   /**
-   * Remove a third-party user token
+   * This endpoint is used to delete a third-party user token. Once removed, the token can longer be used to access data associated with the user.  Any subsequent calls to retrieve information using the same third-party user token will result in an error stating the third-party user token does not exist.
    * @see /api/users/#userthirdpartytokenremove
    */
   userThirdPartyTokenRemove: (input: {
@@ -2200,7 +2210,7 @@ export type PlaidClient = {
   }) => Promise<UserThirdPartyTokenRemoveResponse>;
 
   /**
-   * Retrieve Link sessions for your user
+   * This endpoint can be used for your end users after they complete the Link flow. This endpoint returns a list of Link sessions that your user completed, where each session includes the results from the Link flow.  These results include details about the Item that was created and some product related metadata (showing, for example, whether the user finished the bank income verification step).
    * @see /api/products/income/#creditsessionsget
    */
   creditSessionsGet: (input: {
@@ -2210,7 +2220,7 @@ export type PlaidClient = {
   }) => Promise<CreditSessionsGetResponse>;
 
   /**
-   * Get payment details
+   * The `/payment_initiation/payment/get` endpoint can be used to check the status of a payment, as well as to receive basic information such as recipient and payment amount. In the case of standing orders, the `/payment_initiation/payment/get` endpoint will provide information about the status of the overall standing order itself; the API cannot be used to retrieve payment status for individual payments within a standing order.  Polling for status updates in Production is highly discouraged. Repeatedly calling `/payment_initiation/payment/get` to check a payment's status is unreliable and may trigger API rate limits. Only the `payment_status_update` webhook should be used to receive real-time status updates in Production.  In the case of standing orders, the `/payment_initiation/payment/get` endpoint will provide information about the status of the overall standing order itself; the API cannot be used to retrieve payment status for individual payments within a standing order.
    * @see /api/products/payment-initiation/#payment_initiationpaymentget
    */
   paymentInitiationPaymentGet: (input: {
@@ -2221,7 +2231,7 @@ export type PlaidClient = {
   }) => Promise<PaymentInitiationPaymentGetResponse>;
 
   /**
-   * List payments
+   * The `/payment_initiation/payment/list` endpoint can be used to retrieve all created payments. By default, the 10 most recent payments are returned. You can request more payments and paginate through the results using the optional `count` and `cursor` parameters.
    * @see /api/products/payment-initiation/#payment_initiationpaymentlist
    */
   paymentInitiationPaymentList: (input: {
@@ -2236,7 +2246,7 @@ export type PlaidClient = {
   }) => Promise<PaymentInitiationPaymentListResponse>;
 
   /**
-   * Get Investment holdings
+   * The `/investments/holdings/get` endpoint allows developers to receive user-authorized stock position data for `investment`-type accounts.
    * @see /api/products/investments/#investmentsholdingsget
    */
   investmentsHoldingsGet: (input: {
@@ -2247,7 +2257,7 @@ export type PlaidClient = {
   }) => Promise<InvestmentsHoldingsGetResponse>;
 
   /**
-   * Get investment transactions
+   * The `/investments/transactions/get` endpoint allows developers to retrieve up to 24 months of user-authorized transaction data for investment accounts.  Transactions are returned in reverse-chronological order, and the sequence of transaction ordering is stable and will not shift.  Due to the potentially large number of investment transactions associated with an Item, results are paginated. Manipulate the count and offset parameters in conjunction with the `total_investment_transactions` response body field to fetch all available investment transactions.  Note that Investments does not have a webhook to indicate when initial transaction data has loaded (unless you use the `async_update` option). Instead, if transactions data is not ready when `/investments/transactions/get` is first called, Plaid will wait for the data. For this reason, calling `/investments/transactions/get` immediately after Link may take up to one to two minutes to return.  Data returned by the asynchronous investments extraction flow (when `async_update` is set to true) may not be immediately available to `/investments/transactions/get`. To be alerted when the data is ready to be fetched, listen for the `HISTORICAL_UPDATE` webhook. If no investments history is ready when `/investments/transactions/get` is called, it will return a `PRODUCT_NOT_READY` error.
    * @see /api/products/investments/#investmentstransactionsget
    */
   investmentsTransactionsGet: (input: {
@@ -2262,7 +2272,7 @@ export type PlaidClient = {
   }) => Promise<InvestmentsTransactionsGetResponse>;
 
   /**
-   * Refresh investment data
+   * `/investments/refresh` is an optional endpoint for users of the Investments product. It initiates an on-demand extraction to fetch the newest investment holdings and transactions for an Item. This on-demand extraction takes place in addition to the periodic extractions that automatically occur one or more times per day for any Investments-enabled Item. If changes to investments are discovered after calling `/investments/refresh`, Plaid will fire webhooks: [`HOLDINGS: DEFAULT_UPDATE`](https://plaid.com/docs/api/products/investments/#holdings-default_update) if any new holdings are detected, and [`INVESTMENTS_TRANSACTIONS: DEFAULT_UPDATE`](https://plaid.com/docs/api/products/investments/#investments_transactions-default_update) if any new investment transactions are detected. This webhook will typically not fire in the Sandbox environment, due to the lack of dynamic investment transactions and holdings data. To test this webhook in Sandbox, call `/sandbox/item/fire_webhook`. Updated holdings and investment transactions can be fetched by calling `/investments/holdings/get` and `/investments/transactions/get`. Note that the `/investments/refresh` endpoint is not supported by all institutions. If called on an Item from an institution that does not support this functionality, it will return a `PRODUCT_NOT_SUPPORTED` error.  As this endpoint triggers a synchronous request for fresh data, latency may be higher than for other Plaid endpoints (typically less than 10 seconds, but occasionally up to 30 seconds or more); if you encounter errors, you may find it necessary to adjust your timeout period when making requests.  `/investments/refresh` is offered as an add-on to Investments and has a separate [fee model](https://plaid.com/docs/account/billing/#per-request-flat-fee). To request access to this endpoint, submit a [product access request](https://dashboard.plaid.com/team/products) or contact your Plaid account manager.
    * @see /api/products/investments/#investmentsrefresh
    */
   investmentsRefresh: (input: {
@@ -2272,7 +2282,7 @@ export type PlaidClient = {
   }) => Promise<InvestmentsRefreshResponse>;
 
   /**
-   * Get data needed to authorize an investments transfer
+   * The `/investments/auth/get` endpoint allows developers to receive user-authorized data to facilitate the transfer of holdings
    * @see /api/products/investments-move/#investmentsauthget
    */
   investmentsAuthGet: (input: {
@@ -2283,7 +2293,7 @@ export type PlaidClient = {
   }) => Promise<InvestmentsAuthGetResponse>;
 
   /**
-   * Create processor token
+   * Used to create a token suitable for sending to one of Plaid's partners to enable integrations. Note that Stripe partnerships use bank account tokens instead; see `/processor/stripe/bank_account_token/create` for creating tokens for use with Stripe integrations. If using multiple processors, multiple different processor tokens can be created for a single access token. Once created, a processor token for a given Item can be modified by calling `/processor/token/permissions/set`. To revoke the processor's access, the entire Item must be deleted by calling `/item/remove`.
    * @see /api/processors/#processortokencreate
    */
   processorTokenCreate: (input: {
@@ -2297,7 +2307,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorTokenCreateResponse>;
 
   /**
-   * Control a processor's access to products
+   * Used to control a processor's access to products on the given processor token. By default, a processor will have access to all available products on the corresponding item. To restrict access to a particular set of products, call this endpoint with the desired products. To restore access to all available products, call this endpoint with an empty list. This endpoint can be called multiple times as your needs and your processor's needs change.
    * @see /api/processors/#processortokenpermissionsset
    */
   processorTokenPermissionsSet: (input: {
@@ -2309,7 +2319,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorTokenPermissionsSetResponse>;
 
   /**
-   * Get a processor token's product permissions
+   * Used to get a processor token's product permissions. The `products` field will be an empty list if the processor can access all available products.
    * @see /api/processors/#processortokenpermissionsget
    */
   processorTokenPermissionsGet: (input: {
@@ -2319,7 +2329,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorTokenPermissionsGetResponse>;
 
   /**
-   * Update a processor token's webhook URL
+   * This endpoint allows you, the processor, to update the webhook URL associated with a processor token. This request triggers a `WEBHOOK_UPDATE_ACKNOWLEDGED` webhook to the newly specified webhook URL.
    * @see /api/processor-partners/#processortokenwebhookupdate
    */
   processorTokenWebhookUpdate: (input: {
@@ -2331,7 +2341,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorTokenWebhookUpdateResponse>;
 
   /**
-   * Create Stripe bank account token
+   *  Used to create a token suitable for sending to Stripe to enable Plaid-Stripe integrations. For a detailed guide on integrating Stripe, see [Add Stripe to your app](https://plaid.com/docs/auth/partnerships/stripe/).  Note that the Stripe bank account token is a one-time use token. To store bank account information for later use, you can use a Stripe customer object and create an associated bank account from the token, or you can use a Stripe Custom account and create an associated external bank account from the token. This bank account information should work indefinitely, unless the user's bank account information changes or they revoke Plaid's permissions to access their account. Stripe bank account information cannot be modified once the bank account token has been created. If you ever need to change the bank account details used by Stripe for a specific customer, have the user go through Link again and create a new bank account token from the new `access_token`.  To revoke a bank account token, the entire underlying access token must be revoked using `/item/remove`.
    * @see /api/processors/#processorstripebank_account_tokencreate
    */
   processorStripeBankAccountTokenCreate: (input: {
@@ -2343,7 +2353,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorStripeBankAccountTokenCreateResponse>;
 
   /**
-   * Create Apex bank account token
+   * Used to create a token suitable for sending to Apex to enable Plaid-Apex integrations.
    * @see /none/
    */
   processorApexProcessorTokenCreate: (input: {
@@ -2355,7 +2365,7 @@ export type PlaidClient = {
   }) => Promise<ProcessorTokenCreateResponse>;
 
   /**
-   * Import Item
+   * `/item/import` creates an Item via your Plaid Exchange Integration and returns an `access_token`. As part of an `/item/import` request, you will include a User ID (`user_auth.user_id`) and Authentication Token (`user_auth.auth_token`) that enable data aggregation through your Plaid Exchange API endpoints. These authentication principals are to be chosen by you.  Upon creating an Item via `/item/import`, Plaid will automatically begin an extraction of that Item through the Plaid Exchange infrastructure you have already integrated.
    */
   itemImport: (input: {
     client_id?: ApiClientId;
@@ -2368,7 +2378,7 @@ export type PlaidClient = {
   }) => Promise<ItemImportResponse>;
 
   /**
-   * Create Link Token
+   * The `/link/token/create` endpoint creates a `link_token`, which is required as a parameter when initializing Link. Once Link has been initialized, it returns a `public_token`. For most Plaid products, the `public_token` is saved and exchanged for an `access_token` via `/item/public_token/exchange` as part of the main Link flow. For more details, see the [Link flow overview](https://plaid.com/docs/link/#link-flow-overview).  A `link_token` generated by `/link/token/create` is also used to initialize other Link flows, such as the [update mode](https://plaid.com/docs/link/update-mode) flow for tokens with expired credentials, or the Identity Verification flow.
    * @see /api/link/#linktokencreate
    */
   linkTokenCreate: (input: {
@@ -2441,7 +2451,7 @@ export type PlaidClient = {
   }) => Promise<LinkTokenCreateResponse>;
 
   /**
-   * Get Link Token
+   * The `/link/token/get` endpoint gets information about a Link session, including all callbacks fired during the session along with their metadata, including the public token. This endpoint is used with Link flows that don't provide a public token via frontend callbacks, such as the [Hosted Link flow](https://plaid.com/docs/link/hosted-link/) and the [Multi-Item Link flow](https://plaid.com/docs/link/multi-item-link/). It also can be useful for debugging purposes.  By default, this endpoint will only return complete event data for Hosted Link sessions. To use `/link/token/get` to retrieve event data for non-Hosted-Link sessions, contact your account manager to request that your account be enabled for Link events. If you do not have an account manager, you can submit this request via a support ticket. Enablement for Link events will also cause you to receive additional webhooks related to Link events, such as the `SESSION_FINISHED` and `EVENTS` webhook.
    * @see /api/link/#linktokenget
    */
   linkTokenGet: (input: {
@@ -2452,7 +2462,7 @@ export type PlaidClient = {
   }) => Promise<LinkTokenGetResponse>;
 
   /**
-   * Exchange the Link Correlation Id for a Link Token
+   * Exchange an OAuth `link_correlation_id` for the corresponding `link_token`. The `link_correlation_id` is only available for `payment_initiation` products and is provided to the client via the OAuth `redirect_uri` as a query parameter. The `link_correlation_id` is ephemeral and expires in a brief period, after which it can no longer be exchanged for the `link_token`.
    * @see /api/oauth/#linkcorrelationid
    */
   linkOauthCorrelationIdExchange: (input: {
@@ -2463,7 +2473,7 @@ export type PlaidClient = {
   }) => Promise<LinkOAuthCorrelationIdExchangeResponse>;
 
   /**
-   * Create a Link token for Layer
+   * `/session/token/create` is used to create a Link token for Layer. The returned Link token is used as an parameter when initializing the Link SDK. For more details, see the [Link flow overview](https://plaid.com/docs/link/#link-flow-overview).
    * @see /api/products/layer/#sessiontokencreate
    */
   sessionTokenCreate: (input: {
@@ -2481,7 +2491,7 @@ export type PlaidClient = {
   }) => Promise<SessionTokenCreateResponse>;
 
   /**
-   * Retrieve a transfer
+   * The `/transfer/get` endpoint fetches information about the transfer corresponding to the given `transfer_id` or `authorization_id`. One of `transfer_id` or `authorization_id` must be populated but not both.
    * @see /api/products/transfer/reading-transfers/#transferget
    */
   transferGet: (input: {
@@ -2494,7 +2504,7 @@ export type PlaidClient = {
   }) => Promise<TransferGetResponse>;
 
   /**
-   * Retrieve a recurring transfer
+   * The `/transfer/recurring/get` fetches information about the recurring transfer corresponding to the given `recurring_transfer_id`.
    * @see /api/products/transfer/recurring-transfers/#transferrecurringget
    */
   transferRecurringGet: (input: {
@@ -2504,7 +2514,7 @@ export type PlaidClient = {
   }) => Promise<TransferRecurringGetResponse>;
 
   /**
-   * Retrieve a bank transfer
+   * The `/bank_transfer/get` fetches information about the bank transfer corresponding to the given `bank_transfer_id`.
    * @see /bank-transfers/reference#bank_transferget
    */
   bankTransferGet: (input: {
@@ -2514,7 +2524,7 @@ export type PlaidClient = {
   }) => Promise<BankTransferGetResponse>;
 
   /**
-   * Create a transfer authorization
+   * Use the `/transfer/authorization/create` endpoint to authorize a transfer. This endpoint must be called prior to calling `/transfer/create`. The transfer authorization will expire if not used after one hour. (You can contact your account manager to change the default authorization lifetime.)  There are four possible outcomes to calling this endpoint:    - If the `authorization.decision` in the response is `declined`, the proposed transfer has failed the risk check and you cannot proceed with the transfer.    - If the `authorization.decision` is `user_action_required`, additional user input is needed, usually to fix a broken bank connection, before Plaid can properly assess the risk. You need to launch Link in update mode to complete the required user action. When calling `/link/token/create` to get a new Link token, instead of providing `access_token` in the request, you should set [`transfer.authorization_id`](https://plaid.com/docs/api/link/#link-token-create-request-transfer-authorization-id) as the `authorization.id`. After the Link flow is completed, you may re-attempt the authorization.    - If the `authorization.decision` is `approved`, and the `authorization.rationale_code` is `null`, the transfer has passed the risk check and you can proceed to call `/transfer/create`.    - If the `authorization.decision` is `approved` and the `authorization.rationale_code` is non-`null`, the risk check could not be run: you may proceed with the transfer, but should perform your own risk evaluation. For more details, see the response schema.  In Plaid's Sandbox environment the decisions will be returned as follows:    - To approve a transfer with `null` rationale code, make an authorization request with an `amount` less than the available balance in the account.    - To approve a transfer with the rationale code `MANUALLY_VERIFIED_ITEM`, create an Item in Link through the [Same Day Micro-deposits flow](https://plaid.com/docs/auth/coverage/testing/#testing-same-day-micro-deposits).    - To get an authorization decision of `user_action_required`, [reset the login for an Item](https://plaid.com/docs/sandbox/#item_login_required).    - To decline a transfer with the rationale code `NSF`, the available balance on the account must be less than the authorization `amount`. See [Create Sandbox test data](https://plaid.com/docs/sandbox/user-custom/) for details on how to customize data in Sandbox.    - To decline a transfer with the rationale code `RISK`, the available balance on the account must be exactly $0. See [Create Sandbox test data](https://plaid.com/docs/sandbox/user-custom/) for details on how to customize data in Sandbox.
    * @see /api/products/transfer/initiating-transfers/#transferauthorizationcreate
    */
   transferAuthorizationCreate: (input: {
@@ -2556,7 +2566,7 @@ export type PlaidClient = {
   }) => Promise<TransferAuthorizationCreateResponse>;
 
   /**
-   * Cancel a transfer authorization
+   * Use the `/transfer/authorization/cancel` endpoint to cancel a transfer authorization. A transfer authorization is eligible for cancellation if it has not yet been used to create a transfer.
    * @see /api/products/transfer/initiating-transfers/#transferauthorizationcancel
    */
   transferAuthorizationCancel: (input: {
@@ -2566,7 +2576,7 @@ export type PlaidClient = {
   }) => Promise<TransferAuthorizationCancelResponse>;
 
   /**
-   * (Deprecated) Retrieve a balance held with Plaid
+   * (Deprecated) Use the `/transfer/balance/get` endpoint to view a balance held with Plaid.
    * @see /api/products/transfer/balance/#transferbalanceget
    */
   transferBalanceGet: (input: {
@@ -2578,7 +2588,7 @@ export type PlaidClient = {
   }) => Promise<TransferBalanceGetResponse>;
 
   /**
-   * Get RTP eligibility information of a transfer
+   * Use the `/transfer/capabilities/get` endpoint to determine the RTP eligibility information of an account to be used with Transfer. This endpoint works on all Transfer-capable Items, including those created by `/transfer/migrate_account`.
    * @see /api/products/transfer/account-linking/#transfercapabilitiesget
    */
   transferCapabilitiesGet: (input: {
@@ -2590,7 +2600,7 @@ export type PlaidClient = {
   }) => Promise<TransferCapabilitiesGetResponse>;
 
   /**
-   * Get transfer product configuration
+   * Use the `/transfer/configuration/get` endpoint to view your transfer product configurations.
    * @see /api/products/transfer/metrics/#transferconfigurationget
    */
   transferConfigurationGet: (input: {
@@ -2601,7 +2611,7 @@ export type PlaidClient = {
   }) => Promise<TransferConfigurationGetResponse>;
 
   /**
-   * Retrieve Plaid Ledger balance
+   * Use the `/transfer/ledger/get` endpoint to view a balance on the ledger held with Plaid.
    * @see /api/products/transfer/ledger/#transferledgerget
    */
   transferLedgerGet: (input: {
@@ -2614,7 +2624,7 @@ export type PlaidClient = {
   }) => Promise<TransferLedgerGetResponse>;
 
   /**
-   * Move available balance between ledgers
+   * Use the `/transfer/ledger/distribute` endpoint to move available balance between ledgers, if you have multiple. If you’re a platform, you can move funds between one of your ledgers and one of your customer’s ledger.
    * @see /api/products/transfer/ledger/#transferledgerdistribute
    */
   transferLedgerDistribute: (input: {
@@ -2632,7 +2642,7 @@ export type PlaidClient = {
   }) => Promise<TransferLedgerDistributeResponse>;
 
   /**
-   * Deposit funds into a Plaid Ledger balance
+   * Use the `/transfer/ledger/deposit` endpoint to deposit funds into Plaid Ledger.
    * @see /api/products/transfer/ledger/#transferledgerdeposit
    */
   transferLedgerDeposit: (input: {
@@ -2650,7 +2660,7 @@ export type PlaidClient = {
   }) => Promise<TransferLedgerDepositResponse>;
 
   /**
-   * Withdraw funds from a Plaid Ledger balance
+   * Use the `/transfer/ledger/withdraw` endpoint to withdraw funds from a Plaid Ledger balance.
    * @see /api/products/transfer/ledger/#transferledgerwithdraw
    */
   transferLedgerWithdraw: (input: {
@@ -2668,7 +2678,7 @@ export type PlaidClient = {
   }) => Promise<TransferLedgerWithdrawResponse>;
 
   /**
-   * Update the funding account associated with the originator
+   * Use the `/transfer/originator/funding_account/update` endpoint to update the funding account associated with the originator.
    * @see /api/products/transfer/platform-payments/#transferoriginatorfunding_accountupdate
    */
   transferOriginatorFundingAccountUpdate: (input: {
@@ -2680,7 +2690,7 @@ export type PlaidClient = {
   }) => Promise<TransferOriginatorFundingAccountUpdateResponse>;
 
   /**
-   * Create a new funding account for an originator
+   * Use the `/transfer/originator/funding_account/create` endpoint to create a new funding account for the originator.
    * @see /api/products/transfer/platform-payments/#transferoriginatorfunding_accountcreate
    */
   transferOriginatorFundingAccountCreate: (input: {
@@ -2692,7 +2702,7 @@ export type PlaidClient = {
   }) => Promise<TransferOriginatorFundingAccountCreateResponse>;
 
   /**
-   * Get transfer product usage metrics
+   * Use the `/transfer/metrics/get` endpoint to view your transfer product usage metrics.  In the Sandbox environment, this endpoint returns static placeholder values rather than metrics computed from your Sandbox transfer activity.
    * @see /api/products/transfer/metrics/#transfermetricsget
    */
   transferMetricsGet: (input: {
@@ -2703,7 +2713,7 @@ export type PlaidClient = {
   }) => Promise<TransferMetricsGetResponse>;
 
   /**
-   * Create a transfer
+   * Use the `/transfer/create` endpoint to initiate a new transfer. This endpoint is retryable and idempotent; if a transfer with the provided `transfer_id` has already been created, it will return the transfer details without creating a new transfer. A transfer may still be created if a 500 error is returned; to detect this scenario, use [Transfer events](https://plaid.com/docs/transfer/reconciling-transfers/).
    * @see /api/products/transfer/initiating-transfers/#transfercreate
    */
   transferCreate: (input: {
@@ -2732,7 +2742,7 @@ export type PlaidClient = {
   }) => Promise<TransferCreateResponse>;
 
   /**
-   * Create a recurring transfer
+   * Use the `/transfer/recurring/create` endpoint to initiate a new recurring transfer. This capability is not currently supported for Transfer UI or Transfer for Platforms (beta) customers.
    * @see /api/products/transfer/recurring-transfers/#transferrecurringcreate
    */
   transferRecurringCreate: (input: {
@@ -2761,7 +2771,7 @@ export type PlaidClient = {
   }) => Promise<TransferRecurringCreateResponse>;
 
   /**
-   * Create a bank transfer
+   * Use the `/bank_transfer/create` endpoint to initiate a new bank transfer.
    * @see /bank-transfers/reference#bank_transfercreate
    */
   bankTransferCreate: (input: {
@@ -2788,7 +2798,7 @@ export type PlaidClient = {
   }) => Promise<BankTransferCreateResponse>;
 
   /**
-   * List transfers
+   * Use the `/transfer/list` endpoint to see a list of all your transfers and their statuses. Results are paginated; use the `count` and `offset` query parameters to retrieve the desired transfers. 
    * @see /api/products/transfer/reading-transfers/#transferlist
    */
   transferList: (input: {
@@ -2811,7 +2821,7 @@ export type PlaidClient = {
   }) => Promise<TransferListResponse>;
 
   /**
-   * List recurring transfers
+   * Use the `/transfer/recurring/list` endpoint to see a list of all your recurring transfers and their statuses. Results are paginated; use the `count` and `offset` query parameters to retrieve the desired recurring transfers. 
    * @see /api/products/transfer/recurring-transfers/#transferrecurringlist
    */
   transferRecurringList: (input: {
@@ -2830,7 +2840,7 @@ export type PlaidClient = {
   }) => Promise<TransferRecurringListResponse>;
 
   /**
-   * List bank transfers
+   * Use the `/bank_transfer/list` endpoint to see a list of all your bank transfers and their statuses. Results are paginated; use the `count` and `offset` query parameters to retrieve the desired bank transfers. 
    * @see /bank-transfers/reference#bank_transferlist
    */
   bankTransferList: (input: {
@@ -2850,7 +2860,7 @@ export type PlaidClient = {
   }) => Promise<BankTransferListResponse>;
 
   /**
-   * Cancel a transfer
+   * Use the `/transfer/cancel` endpoint to cancel a transfer.  A transfer is eligible for cancellation if the `cancellable` property returned by `/transfer/get` is `true`.
    * @see /api/products/transfer/initiating-transfers/#transfercancel
    */
   transferCancel: (input: {
@@ -2863,7 +2873,7 @@ export type PlaidClient = {
   }) => Promise<TransferCancelResponse>;
 
   /**
-   * Cancel a recurring transfer.
+   * Use the `/transfer/recurring/cancel` endpoint to cancel a recurring transfer.  Scheduled transfer that hasn't been submitted to bank will be cancelled.
    * @see /api/products/transfer/recurring-transfers/#transferrecurringcancel
    */
   transferRecurringCancel: (input: {
@@ -2873,7 +2883,7 @@ export type PlaidClient = {
   }) => Promise<TransferRecurringCancelResponse>;
 
   /**
-   * Cancel a bank transfer
+   * Use the `/bank_transfer/cancel` endpoint to cancel a bank transfer.  A transfer is eligible for cancelation if the `cancellable` property returned by `/bank_transfer/get` is `true`.
    * @see /bank-transfers/reference#bank_transfercancel
    */
   bankTransferCancel: (input: {
@@ -2883,7 +2893,7 @@ export type PlaidClient = {
   }) => Promise<BankTransferCancelResponse>;
 
   /**
-   * List transfer events
+   * Use the `/transfer/event/list` endpoint to get a list of transfer events based on specified filter criteria.
    * @see /api/products/transfer/reading-transfers/#transfereventlist
    */
   transferEventList: (input: {
@@ -2915,7 +2925,7 @@ export type PlaidClient = {
   }) => Promise<TransferEventListResponse>;
 
   /**
-   * List transfer ledger events
+   * Use the `/transfer/ledger/event/list` endpoint to get a list of ledger events for a specific ledger based on specified filter criteria.
    * @see /api/products/transfer/ledger/#transferledgereventlist
    */
   transferLedgerEventList: (input: {
@@ -2941,7 +2951,7 @@ export type PlaidClient = {
   }) => Promise<TransferLedgerEventListResponse>;
 
   /**
-   * List bank transfer events
+   * Use the `/bank_transfer/event/list` endpoint to get a list of Plaid-initiated ACH or bank transfer events based on specified filter criteria. When using Auth with micro-deposit verification enabled, this endpoint can be used to fetch status updates on ACH micro-deposits. For more details, see [micro-deposit events](https://plaid.com/docs/auth/coverage/microdeposit-events/).
    * @see /api/products/auth#bank_transfereventlist
    */
   bankTransferEventList: (input: {
@@ -2968,7 +2978,7 @@ export type PlaidClient = {
   }) => Promise<BankTransferEventListResponse>;
 
   /**
-   * Sync transfer events
+   * `/transfer/event/sync` allows you to request up to the next 500 transfer events that happened after a specific `event_id`. Use the `/transfer/event/sync` endpoint to guarantee you have seen all transfer events.
    * @see /api/products/transfer/reading-transfers/#transfereventsync
    */
   transferEventSync: (input: {
@@ -2981,7 +2991,7 @@ export type PlaidClient = {
   }) => Promise<TransferEventSyncResponse>;
 
   /**
-   * Sync bank transfer events
+   * `/bank_transfer/event/sync` allows you to request up to the next 25 Plaid-initiated bank transfer events that happened after a specific `event_id`. When using Auth with micro-deposit verification enabled, this endpoint can be used to fetch status updates on ACH micro-deposits. For more details, see [micro-deposit events](https://plaid.com/docs/auth/coverage/microdeposit-events/).
    * @see /api/products/auth/#bank_transfereventsync
    */
   bankTransferEventSync: (input: {
@@ -2994,7 +3004,7 @@ export type PlaidClient = {
   }) => Promise<BankTransferEventSyncResponse>;
 
   /**
-   * Retrieve a sweep
+   * The `/transfer/sweep/get` endpoint fetches a sweep corresponding to the given `sweep_id`.
    * @see /api/products/transfer/reading-transfers/#transfersweepget
    */
   transferSweepGet: (input: {
@@ -3005,7 +3015,7 @@ export type PlaidClient = {
   }) => Promise<TransferSweepGetResponse>;
 
   /**
-   * Retrieve a sweep
+   * The `/bank_transfer/sweep/get` endpoint fetches information about the sweep corresponding to the given `sweep_id`.
    * @see /api/products/transfer/#bank_transfersweepget
    */
   bankTransferSweepGet: (input: {
@@ -3016,7 +3026,7 @@ export type PlaidClient = {
   }) => Promise<BankTransferSweepGetResponse>;
 
   /**
-   * List sweeps
+   * The `/transfer/sweep/list` endpoint fetches sweeps matching the given filters.
    * @see /api/products/transfer/reading-transfers/#transfersweeplist
    */
   transferSweepList: (input: {
@@ -3043,7 +3053,7 @@ export type PlaidClient = {
   }) => Promise<TransferSweepListResponse>;
 
   /**
-   * List sweeps
+   * The `/bank_transfer/sweep/list` endpoint fetches information about the sweeps matching the given filters.
    * @see /api/products/transfer/#bank_transfersweeplist
    */
   bankTransferSweepList: (input: {
@@ -3060,7 +3070,7 @@ export type PlaidClient = {
   }) => Promise<BankTransferSweepListResponse>;
 
   /**
-   * Get balance of your Bank Transfer account
+   * Use the `/bank_transfer/balance/get` endpoint to see the available balance in your bank transfer account. Debit transfers increase this balance once their status is posted. Credit transfers decrease this balance when they are created.  The transactable balance shows the amount in your account that you are able to use for transfers, and is essentially your available balance minus your minimum balance.  Note that this endpoint can only be used with FBO accounts, when using Bank Transfers in the Full Service configuration. It cannot be used on your own account when using Bank Transfers in the BTS Platform configuration.
    * @see /bank-transfers/reference#bank_transferbalanceget
    */
   bankTransferBalanceGet: (input: {
@@ -3071,7 +3081,7 @@ export type PlaidClient = {
   }) => Promise<BankTransferBalanceGetResponse>;
 
   /**
-   * Migrate account into Bank Transfers
+   * As an alternative to adding Items via Link, you can also use the `/bank_transfer/migrate_account` endpoint to migrate known account and routing numbers to Plaid Items.  Note that Items created in this way are not compatible with endpoints for other products, such as `/accounts/balance/get`, and can only be used with Bank Transfer endpoints.  If you require access to other endpoints, create the Item through Link instead.  Access to `/bank_transfer/migrate_account` is not enabled by default; to obtain access, contact your Plaid Account Manager.
    * @see /bank-transfers/reference#bank_transfermigrate_account
    */
   bankTransferMigrateAccount: (input: {
@@ -3088,7 +3098,7 @@ export type PlaidClient = {
   }) => Promise<BankTransferMigrateAccountResponse>;
 
   /**
-   * Migrate account into Transfers
+   * As an alternative to adding Items via Link, you can also use the `/transfer/migrate_account` endpoint to migrate previously-verified account and routing numbers to Plaid Items. This endpoint is also required when adding an Item for use with wire transfers; if you intend to create wire transfers on this account, you must provide `wire_routing_number`. Note that Items created in this way are not compatible with endpoints for other products, such as `/accounts/balance/get`, and can only be used with Transfer endpoints.  If you require access to other endpoints, create the Item through Link instead.  Access to `/transfer/migrate_account` is not enabled by default; to obtain access, contact your Plaid Account Manager or [Support](https://dashboard.plaid.com/support).
    * @see /api/products/transfer/account-linking/#transfermigrate_account
    */
   transferMigrateAccount: (input: {
@@ -3105,7 +3115,7 @@ export type PlaidClient = {
   }) => Promise<TransferMigrateAccountResponse>;
 
   /**
-   * Create a transfer intent object to invoke the Transfer UI
+   * Use the `/transfer/intent/create` endpoint to generate a transfer intent object and invoke the Transfer UI.
    * @see /api/products/transfer/account-linking/#transferintentcreate
    */
   transferIntentCreate: (input: {
@@ -3131,7 +3141,7 @@ export type PlaidClient = {
   }) => Promise<TransferIntentCreateResponse>;
 
   /**
-   * Retrieve more information about a transfer intent
+   * Use the `/transfer/intent/get` endpoint to retrieve more information about a transfer intent.
    * @see /api/products/transfer/account-linking/#transferintentget
    */
   transferIntentGet: (input: {
@@ -3142,7 +3152,7 @@ export type PlaidClient = {
   }) => Promise<TransferIntentGetResponse>;
 
   /**
-   * Lists historical repayments
+   * The `/transfer/repayment/list` endpoint fetches repayments matching the given filters. Repayments are returned in reverse-chronological order (most recent first) starting at the given `start_time`.
    * @see /api/products/transfer/#transferrepaymentlist
    */
   transferRepaymentList: (input: {
@@ -3159,7 +3169,7 @@ export type PlaidClient = {
   }) => Promise<TransferRepaymentListResponse>;
 
   /**
-   * List the returns included in a repayment
+   * The `/transfer/repayment/return/list` endpoint retrieves the set of returns that were batched together into the specified repayment. The sum of amounts of returns retrieved by this request equals the amount of the repayment.
    * @see /api/products/transfer/#transferrepaymentreturnlist
    */
   transferRepaymentReturnList: (input: {
@@ -3174,7 +3184,7 @@ export type PlaidClient = {
   }) => Promise<TransferRepaymentReturnListResponse>;
 
   /**
-   * Submit additional onboarding information on behalf of an originator
+   * Use the `/transfer/platform/requirement/submit` endpoint to submit additional onboarding information that is needed by Plaid to approve or decline the originator. See [Requirement type schema documentation](https://docs.google.com/document/d/1NEQkTD0sVK50iAQi6xHigrexDUxZ4QxXqSEfV_FFTiU/) for a list of requirement types and possible values.
    * @see /api/products/transfer/platform-payments/#transferplatformrequirementsubmit
    */
   transferPlatformRequirementSubmit: (input: {
@@ -3187,7 +3197,7 @@ export type PlaidClient = {
   }) => Promise<TransferPlatformRequirementSubmitResponse>;
 
   /**
-   * Create a new originator
+   * Use the `/transfer/originator/create` endpoint to create a new originator and return an `originator_client_id`.
    * @see /api/products/transfer/platform-payments/#transferoriginatorcreate
    */
   transferOriginatorCreate: (input: {
@@ -3198,7 +3208,7 @@ export type PlaidClient = {
   }) => Promise<TransferOriginatorCreateResponse>;
 
   /**
-   * Generate a Plaid-hosted onboarding UI URL.
+   * The `/transfer/questionnaire/create` endpoint generates a Plaid-hosted onboarding UI URL. Redirect the originator to this URL to provide their due diligence information and agree to Plaid’s terms for ACH money movement.
    * @see /api/products/transfer/platform-payments/#transferquestionnairecreate
    */
   transferQuestionnaireCreate: (input: {
@@ -3211,7 +3221,7 @@ export type PlaidClient = {
   }) => Promise<TransferQuestionnaireCreateResponse>;
 
   /**
-   * Submit transfer diligence on behalf of the originator
+   * Use the `/transfer/diligence/submit` endpoint to submit transfer diligence on behalf of the originator (i.e., the end customer).
    * @see /api/products/transfer/platform-payments/#transferdiligencesubmit
    */
   transferDiligenceSubmit: (input: {
@@ -3223,7 +3233,7 @@ export type PlaidClient = {
   }) => Promise<TransferDiligenceSubmitResponse>;
 
   /**
-   * Upload transfer diligence document on behalf of the originator
+   * Third-party sender customers can use `/transfer/diligence/document/upload` endpoint to upload a document on behalf of its end customer (i.e. originator) to Plaid. You’ll need to send a request of type multipart/form-data. You must provide the `client_id` in the `PLAID-CLIENT-ID` header and `secret` in the `PLAID-SECRET` header.
    * @see /api/products/transfer/platform-payments/#transferdiligencedocumentupload
    */
   transferDiligenceDocumentUpload: (input: {
@@ -3235,7 +3245,7 @@ export type PlaidClient = {
   }) => Promise<TransferDiligenceDocumentUploadResponse>;
 
   /**
-   * Get status of an originator's onboarding
+   * The `/transfer/originator/get` endpoint gets status updates for an originator's onboarding process. This information is also available via the Transfer page on the Plaid dashboard.
    * @see /api/products/transfer/platform-payments/#transferoriginatorget
    */
   transferOriginatorGet: (input: {
@@ -3246,7 +3256,7 @@ export type PlaidClient = {
   }) => Promise<TransferOriginatorGetResponse>;
 
   /**
-   * Get status of all originators' onboarding
+   * The `/transfer/originator/list` endpoint gets status updates for all of your originators' onboarding. This information is also available via the Plaid dashboard.
    * @see /api/products/transfer/platform-payments/#transferoriginatorlist
    */
   transferOriginatorList: (input: {
@@ -3259,7 +3269,7 @@ export type PlaidClient = {
   }) => Promise<TransferOriginatorListResponse>;
 
   /**
-   * Create a refund
+   * Use the `/transfer/refund/create` endpoint to create a refund for a transfer. A transfer can be refunded if the transfer was initiated in the past 180 days.  Refunds come out of the available balance of the ledger used for the original debit transfer. If there are not enough funds in the available balance to cover the refund amount, the refund will be rejected. You can create a refund at any time. Plaid does not impose any hold time on refunds.  A refund can still be issued even if the Item's `access_token` is no longer valid (e.g. if the user revoked OAuth consent or the Item was deleted via `/item/remove`), as long as the account and routing number pair used to make the original transaction is still valid. A refund cannot be issued if the Item has an [invalidated TAN](https://plaid.com/docs/auth/#tokenized-account-numbers), which can occur at Chase or PNC.
    * @see /api/products/transfer/refunds/#transferrefundcreate
    */
   transferRefundCreate: (input: {
@@ -3271,7 +3281,7 @@ export type PlaidClient = {
   }) => Promise<TransferRefundCreateResponse>;
 
   /**
-   * Retrieve a refund
+   * The `/transfer/refund/get` endpoint fetches information about the refund corresponding to the given `refund_id`.
    * @see /api/products/transfer/refunds/#transferrefundget
    */
   transferRefundGet: (input: {
@@ -3281,7 +3291,7 @@ export type PlaidClient = {
   }) => Promise<TransferRefundGetResponse>;
 
   /**
-   * Cancel a refund
+   * Use the `/transfer/refund/cancel` endpoint to cancel a refund.  A refund is eligible for cancellation if it has not yet been submitted to the payment network.
    * @see /api/products/transfer/refunds/#transferrefundcancel
    */
   transferRefundCancel: (input: {
@@ -3291,7 +3301,7 @@ export type PlaidClient = {
   }) => Promise<TransferRefundCancelResponse>;
 
   /**
-   * Create an originator for Transfer for Platforms customers
+   * Use the `/transfer/platform/originator/create` endpoint to submit information about the originator you are onboarding, including the originator's agreement to the required legal terms.
    * @see /api/products/transfer/platform-payments/#transferplatformoriginatorcreate
    */
   transferPlatformOriginatorCreate: (input: {
@@ -3306,7 +3316,7 @@ export type PlaidClient = {
   }) => Promise<TransferPlatformOriginatorCreateResponse>;
 
   /**
-   * Create a person associated with an originator
+   * Use the `/transfer/platform/person/create` endpoint to create a person associated with an originator (e.g. beneficial owner or control person) and optionally submit personal identification information for them.
    * @see /api/products/transfer/platform-payments/#transferplatformpersoncreate
    */
   transferPlatformPersonCreate: (input: {
@@ -3331,7 +3341,7 @@ export type PlaidClient = {
   }) => Promise<TransferPlatformPersonCreateResponse>;
 
   /**
-   * Simulate a bank transfer event in Sandbox
+   * Use the `/sandbox/bank_transfer/simulate` endpoint to simulate a bank transfer event in the Sandbox environment.  Note that while an event will be simulated and will appear when using endpoints such as `/bank_transfer/event/sync` or `/bank_transfer/event/list`, no transactions will actually take place and funds will not move between accounts, even within the Sandbox.
    * @see /bank-transfers/reference/#sandboxbank_transfersimulate
    */
   sandboxBankTransferSimulate: (input: {
@@ -3344,7 +3354,7 @@ export type PlaidClient = {
   }) => Promise<SandboxBankTransferSimulateResponse>;
 
   /**
-   * Simulate creating a sweep
+   * Use the `/sandbox/transfer/sweep/simulate` endpoint to create a sweep and associated events in the Sandbox environment. Upon calling this endpoint, all transfers with a sweep status of `swept` will become `swept_settled`, all `posted` or `pending` transfers with a sweep status of `unswept` will become `swept`, and all `returned` transfers with a sweep status of `swept` will become `return_swept`.
    * @see /api/sandbox/#sandboxtransfersweepsimulate
    */
   sandboxTransferSweepSimulate: (input: {
@@ -3357,7 +3367,7 @@ export type PlaidClient = {
   }) => Promise<SandboxTransferSweepSimulateResponse>;
 
   /**
-   * Simulate a transfer event in Sandbox
+   * Use the `/sandbox/transfer/simulate` endpoint to simulate a transfer event in the Sandbox environment.  Note that while an event will be simulated and will appear when using endpoints such as `/transfer/event/sync` or `/transfer/event/list`, no transactions will actually take place and funds will not move between accounts, even within the Sandbox.
    * @see /api/sandbox/#sandboxtransfersimulate
    */
   sandboxTransferSimulate: (input: {
@@ -3374,7 +3384,7 @@ export type PlaidClient = {
   }) => Promise<SandboxTransferSimulateResponse>;
 
   /**
-   * Simulate a refund event in Sandbox
+   * Use the `/sandbox/transfer/refund/simulate` endpoint to simulate a refund event in the Sandbox environment.  Note that while an event will be simulated and will appear when using endpoints such as `/transfer/event/sync` or `/transfer/event/list`, no transactions will actually take place and funds will not move between accounts, even within the Sandbox.
    * @see /api/sandbox/#sandboxtransferrefundsimulate
    */
   sandboxTransferRefundSimulate: (input: {
@@ -3391,7 +3401,7 @@ export type PlaidClient = {
   }) => Promise<SandboxTransferRefundSimulateResponse>;
 
   /**
-   * Simulate converting pending balance to available balance
+   * Use the `/sandbox/transfer/ledger/simulate_available` endpoint to simulate converting pending balance to available balance for all originators in the Sandbox environment.
    * @see /api/sandbox/#sandboxtransferledgersimulate_available
    */
   sandboxTransferLedgerSimulateAvailable: (input: {
@@ -3408,7 +3418,7 @@ export type PlaidClient = {
   }) => Promise<SandboxTransferLedgerSimulateAvailableResponse>;
 
   /**
-   * Simulate a ledger deposit event in Sandbox
+   * Use the `/sandbox/transfer/ledger/deposit/simulate` endpoint to simulate a ledger deposit event in the Sandbox environment.
    * @see /api/sandbox/#sandboxtransferledgerdepositsimulate
    */
   sandboxTransferLedgerDepositSimulate: (input: {
@@ -3420,7 +3430,7 @@ export type PlaidClient = {
   }) => Promise<SandboxTransferLedgerDepositSimulateResponse>;
 
   /**
-   * Simulate a ledger withdraw event in Sandbox
+   * Use the `/sandbox/transfer/ledger/withdraw/simulate` endpoint to simulate a ledger withdraw event in the Sandbox environment.
    * @see /api/sandbox/#sandboxtransferledgerwithdrawsimulate
    */
   sandboxTransferLedgerWithdrawSimulate: (input: {
@@ -3432,7 +3442,7 @@ export type PlaidClient = {
   }) => Promise<SandboxTransferLedgerWithdrawSimulateResponse>;
 
   /**
-   * Trigger the creation of a repayment
+   * Use the `/sandbox/transfer/repayment/simulate` endpoint to trigger the creation of a repayment. As a side effect of calling this route, a repayment is created that includes all unreimbursed returns of guaranteed transfers. If there are no such returns, an 400 error is returned.
    * @see /api/sandbox/#sandboxtransferrepaymentsimulate
    */
   sandboxTransferRepaymentSimulate: (input: {
@@ -3441,7 +3451,7 @@ export type PlaidClient = {
   }) => Promise<SandboxTransferRepaymentSimulateResponse>;
 
   /**
-   * Manually fire a Transfer webhook
+   * Use the `/sandbox/transfer/fire_webhook` endpoint to manually trigger a `TRANSFER_EVENTS_UPDATE` webhook in the Sandbox environment.
    * @see /api/sandbox/#sandboxtransferfire_webhook
    */
   sandboxTransferFireWebhook: (input: {
@@ -3452,7 +3462,7 @@ export type PlaidClient = {
   }) => Promise<SandboxTransferFireWebhookResponse>;
 
   /**
-   * Create a test clock
+   * Use the `/sandbox/transfer/test_clock/create` endpoint to create a `test_clock` in the Sandbox environment.  A test clock object represents an independent timeline and has a `virtual_time` field indicating the current timestamp of the timeline. Test clocks are used for testing recurring transfers in Sandbox.  A test clock can be associated with up to 5 recurring transfers.
    * @see /api/sandbox/#sandboxtransfertest_clockcreate
    */
   sandboxTransferTestClockCreate: (input: {
@@ -3463,7 +3473,7 @@ export type PlaidClient = {
   }) => Promise<SandboxTransferTestClockCreateResponse>;
 
   /**
-   * Advance a test clock
+   * Use the `/sandbox/transfer/test_clock/advance` endpoint to advance a `test_clock` in the Sandbox environment.  A test clock object represents an independent timeline and has a `virtual_time` field indicating the current timestamp of the timeline. A test clock can be advanced by incrementing `virtual_time`, but may never go back to a lower `virtual_time`.  If a test clock is advanced, we will simulate the changes that ought to occur during the time that elapsed.  For example, a client creates a weekly recurring transfer with a test clock set at t. When the client advances the test clock by setting `virtual_time` = t + 15 days, 2 new originations should be created, along with the webhook events.  The advancement of the test clock from its current `virtual_time` should be limited such that there are no more than 20 originations resulting from the advance operation on each `recurring_transfer` associated with the `test_clock`.  For example, if the recurring transfer associated with this test clock originates once every 4 weeks, you can advance the `virtual_time` up to 80 weeks on each API call.
    * @see /api/sandbox/#sandboxtransfertest_clockadvance
    */
   sandboxTransferTestClockAdvance: (input: {
@@ -3474,7 +3484,7 @@ export type PlaidClient = {
   }) => Promise<SandboxTransferTestClockAdvanceResponse>;
 
   /**
-   * Get a test clock
+   * Use the `/sandbox/transfer/test_clock/get` endpoint to get a `test_clock` in the Sandbox environment.
    * @see /api/sandbox/#sandboxtransfertest_clockget
    */
   sandboxTransferTestClockGet: (input: {
@@ -3484,7 +3494,7 @@ export type PlaidClient = {
   }) => Promise<SandboxTransferTestClockGetResponse>;
 
   /**
-   * List test clocks
+   * Use the `/sandbox/transfer/test_clock/list` endpoint to see a list of all your test clocks in the Sandbox environment, by ascending `virtual_time`. Results are paginated; use the `count` and `offset` query parameters to retrieve the desired test clocks.
    * @see /api/sandbox/#sandboxtransfertest_clocklist
    */
   sandboxTransferTestClockList: (input: {
@@ -3501,7 +3511,7 @@ export type PlaidClient = {
   }) => Promise<SandboxTransferTestClockListResponse>;
 
   /**
-   * Reset the login of a Payment Profile
+   * `/sandbox/payment_profile/reset_login/` forces a Payment Profile into a state where the login is no longer valid. This makes it easy to test update mode for Payment Profile in the Sandbox environment.   After calling `/sandbox/payment_profile/reset_login`, calls to the `/transfer/authorization/create` with the Payment Profile will result in a `decision_rationale` `PAYMENT_PROFILE_LOGIN_REQUIRED`. You can then use update mode for Payment Profile to restore it into a good state.   In order to invoke this endpoint, you must first [create a Payment Profile](https://plaid.com/docs/transfer/add-to-app/#create-a-payment-profile-optional) and [go through the Link flow](https://plaid.com/docs/transfer/add-to-app/#create-a-link-token).
    * @see /api/sandbox/#sandboxpayment_profilereset_login
    */
   sandboxPaymentProfileResetLogin: (input: {
@@ -3511,7 +3521,7 @@ export type PlaidClient = {
   }) => Promise<SandboxPaymentProfileResetLoginResponse>;
 
   /**
-   * Simulate a payment event in Sandbox
+   * Use the `/sandbox/payment/simulate` endpoint to simulate various payment events in the Sandbox environment. This endpoint will trigger the corresponding payment status webhook.
    * @see /api/sandbox/#sandboxpaymentsimulate
    */
   sandboxPaymentSimulate: (input: {
@@ -3526,7 +3536,7 @@ export type PlaidClient = {
   }) => Promise<SandboxPaymentSimulateResponse>;
 
   /**
-   * Search employer database
+   * `/employers/search` allows you the ability to search Plaid’s database of known employers, for use with Deposit Switch. You can use this endpoint to look up a user's employer in order to confirm that they are supported. Users with non-supported employers can then be routed out of the Deposit Switch flow.  The data in the employer database is currently limited. As the Deposit Switch and Income products progress through their respective beta periods, more employers are being regularly added. Because the employer database is frequently updated, we recommend that you do not cache or store data from this endpoint for more than a day.
    * @see /api/employers/#employerssearch
    */
   employersSearch: (input: {
@@ -3539,7 +3549,7 @@ export type PlaidClient = {
   }) => Promise<EmployersSearchResponse>;
 
   /**
-   * (Deprecated) Create an income verification instance
+   * `/income/verification/create` begins the income verification process by returning an `income_verification_id`. You can then provide the `income_verification_id` to `/link/token/create` under the `income_verification` parameter in order to create a Link instance that will prompt the user to go through the income verification flow. Plaid will fire an `INCOME` webhook once the user completes the Payroll Income flow, or when the uploaded documents in the Document Income flow have finished processing. 
    * @see /api/products/income/#incomeverificationcreate
    */
   incomeVerificationCreate: (input: {
@@ -3553,7 +3563,7 @@ export type PlaidClient = {
   }) => Promise<IncomeVerificationCreateResponse>;
 
   /**
-   * (Deprecated) Retrieve information from the paystubs used for income verification
+   * `/income/verification/paystubs/get` returns the information collected from the paystubs that were used to verify an end user's income. It can be called once the status of the verification has been set to `VERIFICATION_STATUS_PROCESSING_COMPLETE`, as reported by the `INCOME: verification_status` webhook. Attempting to call the endpoint before verification has been completed will result in an error.  This endpoint has been deprecated; new integrations should use `/credit/payroll_income/get` instead.
    * @see /api/products/income/#incomeverificationpaystubsget
    */
   incomeVerificationPaystubsGet: (input: {
@@ -3565,7 +3575,7 @@ export type PlaidClient = {
   }) => Promise<IncomeVerificationPaystubsGetResponse>;
 
   /**
-   * (Deprecated) Download the original documents used for income verification
+   * `/income/verification/documents/download` provides the ability to download the source documents associated with the verification.  If Document Income was used, the documents will be those the user provided in Link. For Payroll Income, the most recent files available for download from the payroll provider will be available from this endpoint.  The response to `/income/verification/documents/download` is a ZIP file in binary data. If a `document_id` is passed, a single document will be contained in this file. If not, the response will contain all documents associated with the verification.  The `request_id` is returned in the `Plaid-Request-ID` header.
    * @see /api/products/income/#incomeverificationdocumentsdownload
    */
   incomeVerificationDocumentsDownload: (input: {
@@ -3579,7 +3589,7 @@ export type PlaidClient = {
   }) => Promise<string>;
 
   /**
-   * (Deprecated) Retrieve information from the tax documents used for income verification
+   * `/income/verification/taxforms/get` returns the information collected from forms that were used to verify an end user''s income. It can be called once the status of the verification has been set to `VERIFICATION_STATUS_PROCESSING_COMPLETE`, as reported by the `INCOME: verification_status` webhook. Attempting to call the endpoint before verification has been completed will result in an error.  This endpoint has been deprecated; new integrations should use `/credit/payroll_income/get` instead.
    * @see /api/products/income/#incomeverificationtaxformsget
    */
   incomeVerificationTaxformsGet: (input: {
@@ -3591,7 +3601,7 @@ export type PlaidClient = {
   }) => Promise<IncomeVerificationTaxformsGetResponse>;
 
   /**
-   * (Deprecated) Check digital income verification eligibility and optimize conversion
+   * `/income/verification/precheck` is an optional endpoint that can be called before initializing a Link session for income verification. It evaluates whether a given user is supportable by digital income verification and returns a `precheck_id` that can be provided to `/link/token/create`. If the user is eligible for digital verification, providing the `precheck_id` in this way will generate a Link UI optimized for the end user and their specific employer. If the user cannot be confirmed as eligible, the `precheck_id` can still be provided to `/link/token/create` and the user can still use the income verification flow, but they may be required to manually upload a paystub to verify their income.  While all request fields are optional, providing either `employer` or `transactions_access_tokens` data will increase the chance of receiving a useful result.  This endpoint has been deprecated; new integrations should use `/credit/payroll_income/precheck` instead.
    * @see /api/products/income/#incomeverificationprecheck
    */
   incomeVerificationPrecheck: (input: {
@@ -3607,7 +3617,7 @@ export type PlaidClient = {
   }) => Promise<IncomeVerificationPrecheckResponse>;
 
   /**
-   * (Deprecated) Retrieve a summary of an individual's employment information
+   * `/employment/verification/get` returns a list of employments through a user payroll that was verified by an end user.  This endpoint has been deprecated; new integrations should use `/credit/employment/get` instead.
    * @see /api/products/income/#employmentverificationget
    */
   employmentVerificationGet: (input: {
@@ -3617,7 +3627,7 @@ export type PlaidClient = {
   }) => Promise<EmploymentVerificationGetResponse>;
 
   /**
-   * Create Asset or Income Report Audit Copy Token
+   * Plaid can create an Audit Copy token of an Asset Report and/or Income Report to share with a participating Government Sponsored Entity (GSE) if you participate in Fannie Mae's Day 1 Certainty™ program or utilize Freddie Mac's Loan Product Advisor® (LPA®) Asset and Income Modeler (AIM). An Audit Copy token contains the same underlying data as the Asset Report and/or Income Report (result of `/credit/payroll_income/get`).  Use the `/credit/audit_copy_token/create` endpoint to create an `audit_copy_token` and then pass that token to the GSE who needs access.
    * @see /api/products/income/#creditaudit_copy_tokencreate
    */
   creditAuditCopyTokenCreate: (input: {
@@ -3628,7 +3638,7 @@ export type PlaidClient = {
   }) => Promise<CreditAuditCopyTokenCreateResponse>;
 
   /**
-   * Remove an Audit Copy token
+   * The `/credit/audit_copy_token/remove` endpoint allows you to remove an Audit Copy. Removing an Audit Copy invalidates the `audit_copy_token` associated with it, meaning both you and any third parties holding the token will no longer be able to use it to access Report data. Items associated with the Report data and other Audit Copies of it are not affected and will remain accessible after removing the given Audit Copy.
    * @see /api/products/income/#creditaudit_copy_tokenremove
    */
   creditReportAuditCopyRemove: (input: {
@@ -3639,7 +3649,7 @@ export type PlaidClient = {
   }) => Promise<CreditAuditCopyTokenRemoveResponse>;
 
   /**
-   * Retrieve an Asset Report with Freddie Mac format. Only Freddie Mac can use this endpoint.
+   * The `credit/asset_report/freddie_mac/get` endpoint retrieves the Asset Report in Freddie Mac's JSON format.
    * @see /none/
    */
   creditAssetReportFreddieMacGet: (input: {
@@ -3651,7 +3661,7 @@ export type PlaidClient = {
   }) => Promise<AssetReportFreddieGetResponse>;
 
   /**
-   * Retrieve an Asset Report with Freddie Mac format (aka VOA - Verification Of Assets), and a Verification Of Employment (VOE) report if this one is available. Only Freddie Mac can use this endpoint.
+   * The `credit/asset_report/freddie_mac/get` endpoint retrieves the Verification of Assets and Verification of Employment reports.
    * @see /none/
    */
   creditFreddieMacReportsGet: (input: {
@@ -3662,7 +3672,7 @@ export type PlaidClient = {
   }) => Promise<CreditFreddieMacReportsGetResponse>;
 
   /**
-   * Retrieve information from the bank accounts used for employment verification
+   * `/credit/bank_employment/get` returns the employment report(s) derived from bank transaction data for a specified user.
    * @see /api/products/income/#creditbank_employmentget
    */
   creditBankEmploymentGet: (input: {
@@ -3672,7 +3682,7 @@ export type PlaidClient = {
   }) => Promise<CreditBankEmploymentGetResponse>;
 
   /**
-   * Retrieve information from the bank accounts used for income verification
+   * `/credit/bank_income/get` returns the bank income report(s) for a specified user. A single report corresponds to all institutions linked in a single Link session. To include multiple institutions in a single report, use [Multi-Item Link](https://plaid.com/docs/link/multi-item-link). To return older reports, use the `options.count` field.
    * @see /api/products/income/#creditbank_incomeget
    */
   creditBankIncomeGet: (input: {
@@ -3684,7 +3694,7 @@ export type PlaidClient = {
   }) => Promise<CreditBankIncomeGetResponse>;
 
   /**
-   * Retrieve information from the bank accounts used for income verification in PDF format
+   * `/credit/bank_income/pdf/get` returns the most recent bank income report for a specified user in PDF format.  A single report corresponds to all institutions linked in a single Link session. To include multiple institutions in a single report, use [Multi-Item Link](https://plaid.com/docs/link/multi-item-link).
    * @see /api/products/income/#creditbank_incomepdfget
    */
   creditBankIncomePdfGet: (input: {
@@ -3695,7 +3705,7 @@ export type PlaidClient = {
   }) => Promise<CreditBankIncomePdfGetResponse>;
 
   /**
-   * Refresh a user's bank income information
+   * `/credit/bank_income/refresh` is deprecated. The backend implementation was removed (returns an `Unimplemented` error at runtime), and the endpoint is no longer part of the documented API surface. To refresh Bank Income data for an existing user, send the user through Link Update Mode so they can confirm their income sources. For a fully backend refresh, migrate to CRA Income Insights and call `/cra/check_report/create`.
    * @see /api/products/income/#creditbank_incomerefresh
    */
   creditBankIncomeRefresh: (input: {
@@ -3707,7 +3717,7 @@ export type PlaidClient = {
   }) => Promise<CreditBankIncomeRefreshResponse>;
 
   /**
-   * Subscribe and unsubscribe to proactive notifications for a user's income profile
+   * `/credit/bank_income/webhook/update` allows you to subscribe or unsubscribe a user for income webhook notifications. By default, all users start out unsubscribed.  If a user is subscribed, on significant changes to the user's income profile, you will receive a `BANK_INCOME_REFRESH_UPDATE` webhook, prompting you to refresh bank income data for the user.
    * @see /api/products/income/#creditbank_incomewebhookupdate
    */
   creditBankIncomeWebhookUpdate: (input: {
@@ -3720,7 +3730,7 @@ export type PlaidClient = {
   }) => Promise<CreditBankIncomeWebhookUpdateResponse>;
 
   /**
-   * Update the parsing configuration for a document income verification
+   * `/credit/payroll_income/parsing_config/update` updates the parsing configuration for a document income verification.
    * @see /api/products/income/#creditpayroll_incomeparsing_configupdate
    */
   creditPayrollIncomeParsingConfigUpdate: (input: {
@@ -3735,7 +3745,7 @@ export type PlaidClient = {
   }) => Promise<CreditPayrollIncomeParsingConfigUpdateResponse>;
 
   /**
-   * Retrieve data for a user's uploaded bank statements
+   * `/credit/bank_statements/uploads/get` returns parsed data from bank statements uploaded by users as part of the Document Income flow. If your account is not enabled for Document Parsing, contact your account manager to request access.
    * @see /api/products/income/#creditbank_statementsuploadsget
    */
   creditBankStatementsUploadsGet: (input: {
@@ -3746,7 +3756,7 @@ export type PlaidClient = {
   }) => Promise<CreditBankStatementsUploadsGetResponse>;
 
   /**
-   * Retrieve a user's payroll information
+   * This endpoint gets payroll income information for a specific user, either as a result of the user connecting to their payroll provider or uploading a pay related document.
    * @see /api/products/income/#creditpayroll_incomeget
    */
   creditPayrollIncomeGet: (input: {
@@ -3758,7 +3768,7 @@ export type PlaidClient = {
   }) => Promise<CreditPayrollIncomeGetResponse>;
 
   /**
-   * Retrieve fraud insights for a user's manually uploaded document(s).
+   * `/credit/payroll_income/risk_signals/get` can be used as part of the Document Income flow to assess a user-uploaded document for signs of potential fraud or tampering. It returns a risk score for each uploaded document that indicates the likelihood of the document being fraudulent, in addition to details on the individual risk signals contributing to the score.  To trigger risk signal generation for an Item, call `/link/token/create` with `parsing_config` set to include `risk_signals`, or call `/credit/payroll_income/parsing_config/update`. Once risk signal generation has been triggered, `/credit/payroll_income/risk_signals/get` can be called at any time after the `INCOME_VERIFICATION_RISK_SIGNALS` webhook has been fired.  `/credit/payroll_income/risk_signals/get` is offered as an add-on to Document Income and is billed separately. To request access to this endpoint, submit a product access request or contact your Plaid account manager.
    * @see /api/products/income/#creditpayroll_incomerisk_signalsget
    */
   creditPayrollIncomeRiskSignalsGet: (input: {
@@ -3769,7 +3779,7 @@ export type PlaidClient = {
   }) => Promise<CreditPayrollIncomeRiskSignalsGetResponse>;
 
   /**
-   * Check income verification eligibility and optimize conversion
+   * `/credit/payroll_income/precheck` is an optional endpoint that can be called before initializing a Link session for income verification. It evaluates whether a given user is supportable by digital income verification. If the user is eligible for digital verification, that information will be associated with the user token, and in this way will generate a Link UI optimized for the end user and their specific employer. If the user cannot be confirmed as eligible, the user can still use the income verification flow, but they may be required to manually upload a paystub to verify their income.  While all request fields are optional, providing `employer` data will increase the chance of receiving a useful result.  When testing in Sandbox, you can control the results by providing special test values in the `employer` and `access_tokens` fields. `employer_good` and `employer_bad` will result in `HIGH` and `LOW` confidence values, respectively. `employer_multi` will result in a `HIGH` confidence with multiple payroll options. Likewise, `access_good` and `access_bad` will result in `HIGH` and `LOW` confidence values, respectively. Any other value for `employer` and `access_tokens` in Sandbox will result in `UNKNOWN` confidence.
    * @see /api/products/income/#creditpayroll_incomeprecheck
    */
   creditPayrollIncomePrecheck: (input: {
@@ -3785,7 +3795,7 @@ export type PlaidClient = {
   }) => Promise<CreditPayrollIncomePrecheckResponse>;
 
   /**
-   * Retrieve a summary of an individual's employment information
+   * `/credit/employment/get` returns a list of items with employment information from a user's payroll provider that was verified by an end user.
    * @see /api/products/income/#creditemploymentget
    */
   creditEmploymentGet: (input: {
@@ -3795,7 +3805,7 @@ export type PlaidClient = {
   }) => Promise<CreditEmploymentGetResponse>;
 
   /**
-   * Refresh a digital payroll income verification
+   * `/credit/payroll_income/refresh` refreshes a given digital payroll income verification.
    * @see /api/products/income/#creditpayroll_incomerefresh
    */
   creditPayrollIncomeRefresh: (input: {
@@ -3807,7 +3817,7 @@ export type PlaidClient = {
   }) => Promise<CreditPayrollIncomeRefreshResponse>;
 
   /**
-   * Create a relay token to share an Asset Report with a partner client
+   * Plaid can share an Asset Report directly with a participating third party on your behalf. The shared Asset Report is the exact same Asset Report originally created in `/asset_report/create`.  To grant a third party access to an Asset Report, use the `/credit/relay/create` endpoint to create a `relay_token` and then pass that token to your third party. Each third party has its own `secondary_client_id`; for example, `ce5bd328dcd34123456`. You'll need to create a separate `relay_token` for each third party that needs access to the report on your behalf.
    * @see /api/products/assets/#creditrelaycreate
    */
   creditRelayCreate: (input: {
@@ -3822,7 +3832,7 @@ export type PlaidClient = {
   }) => Promise<CreditRelayCreateResponse>;
 
   /**
-   * Retrieve the reports associated with a relay token that was shared with you
+   * `/credit/relay/get` allows third parties to receive a report that was shared with them, using a `relay_token` that was created by the report owner.
    * @see /api/products/assets/#creditrelayget
    */
   creditRelayGet: (input: {
@@ -3836,7 +3846,7 @@ export type PlaidClient = {
   }) => Promise<AssetReportGetResponse>;
 
   /**
-   * Retrieve the pdf reports associated with a relay token that was shared with you (beta)
+   * `/credit/relay/pdf/get` allows third parties to receive a pdf report that was shared with them, using a `relay_token` that was created by the report owner.  The `/credit/relay/pdf/get` endpoint retrieves the Asset Report in PDF format. Before calling `/credit/relay/pdf/get`, you must first create the Asset Report using `/credit/relay/create` and then wait for the [`PRODUCT_READY`](https://plaid.com/docs/api/products/assets/#product_ready) webhook to fire, indicating that the Report is ready to be retrieved.  The response to `/credit/relay/pdf/get` is the PDF binary data. The `request_id` is returned in the `Plaid-Request-ID` header.  [View a sample PDF Asset Report](https://plaid.com/documents/sample-asset-report.pdf).
    * @see /api/products/assets/#creditrelaypdfget
    */
   creditRelayPdfGet: (input: {
@@ -3848,7 +3858,7 @@ export type PlaidClient = {
   }) => Promise<CreditRelayPdfGetResponse>;
 
   /**
-   * Refresh a report of a relay token
+   * The `/credit/relay/refresh` endpoint allows third parties to refresh a report that was relayed to them, using a `relay_token` that was created by the report owner. A new report will be created with the original report parameters, but with the most recent data available based on the `days_requested` value of the original report.
    * @see /api/products/assets/#creditrelayrefresh
    */
   creditRelayRefresh: (input: {
@@ -3862,7 +3872,7 @@ export type PlaidClient = {
   }) => Promise<CreditRelayRefreshResponse>;
 
   /**
-   * Remove relay token
+   * The `/credit/relay/remove` endpoint allows you to invalidate a `relay_token`. The third party holding the token will no longer be able to access or refresh the reports which the `relay_token` gives access to. The original report, associated Items, and other relay tokens that provide access to the same report are not affected and will remain accessible after removing the given `relay_token`.
    * @see /api/products/assets/#creditrelayremove
    */
   creditRelayRemove: (input: {
@@ -3873,7 +3883,7 @@ export type PlaidClient = {
   }) => Promise<CreditRelayRemoveResponse>;
 
   /**
-   * Manually fire a Bank Transfer webhook
+   * Use the `/sandbox/bank_transfer/fire_webhook` endpoint to manually trigger a Bank Transfers webhook in the Sandbox environment.
    * @see /bank-transfers/reference/#sandboxbank_transferfire_webhook
    */
   sandboxBankTransferFireWebhook: (input: {
@@ -3884,7 +3894,7 @@ export type PlaidClient = {
   }) => Promise<SandboxBankTransferFireWebhookResponse>;
 
   /**
-   * Manually fire an Income webhook
+   * Use the `/sandbox/income/fire_webhook` endpoint to manually trigger a Payroll or Document Income webhook in the Sandbox environment.
    * @see /api/sandbox/#sandboxincomefire_webhook
    */
   sandboxIncomeFireWebhook: (input: {
@@ -3901,7 +3911,7 @@ export type PlaidClient = {
   }) => Promise<SandboxIncomeFireWebhookResponse>;
 
   /**
-   * Manually fire a bank income webhook in sandbox
+   * Use the `/sandbox/bank_income/fire_webhook` endpoint to manually trigger a Bank Income webhook in the Sandbox environment.
    * @see /api/sandbox/#sandboxbankincomefire_webhook
    */
   sandboxBankIncomeFireWebhook: (input: {
@@ -3914,7 +3924,7 @@ export type PlaidClient = {
   }) => Promise<SandboxBankIncomeFireWebhookResponse>;
 
   /**
-   * Trigger an update for Cash Flow Updates
+   * Use the `/sandbox/cra/cashflow_updates/update` endpoint to manually trigger an update for Cash Flow Updates (Monitoring) in the Sandbox environment.
    * @see /api/sandbox/#sandboxcracashflow_updatesupdate
    */
   sandboxCraCashflowUpdatesUpdate: (input: {
@@ -3935,7 +3945,7 @@ export type PlaidClient = {
   }) => Promise<SandboxOauthSelectAccountsResponse>;
 
   /**
-   * Evaluate a planned ACH transaction
+   * Use `/signal/evaluate` to evaluate a planned ACH transaction to get a return risk assessment and additional risk signals.  Before using `/signal/evaluate`, you must first [create a ruleset](https://plaid.com/docs/signal/signal-rules/) in the Dashboard under [**Signal->Rules**](https://dashboard.plaid.com/signal/risk-profiles).  `/signal/evaluate` can be used with either Signal Transaction Scores or the Balance product. Which product is used will be determined by the `ruleset_key` that you provide. For more details, see [Signal Rules](https://plaid.com/docs/signal/signal-rules/).  Note: This request may have higher latency when using a Balance-only ruleset. This is because Plaid must communicate directly with the institution to request data. Balance-only rulesets may have latency of up to 30 seconds or more; if you encounter errors, you may find it necessary to adjust your timeout period when making requests.
    * @see /api/products/signal#signalevaluate
    */
   signalEvaluate: (input: {
@@ -3965,7 +3975,7 @@ export type PlaidClient = {
   }) => Promise<SignalEvaluateResponse>;
 
   /**
-   * Schedule a planned ACH transaction
+   * Use `/signal/schedule` to schedule a planned ACH transaction.
    * @see none
    */
   signalSchedule: (input: {
@@ -3982,7 +3992,7 @@ export type PlaidClient = {
   }) => Promise<SignalScheduleResponse>;
 
   /**
-   * Report whether you initiated an ACH transaction
+   * After you call `/signal/evaluate`, Plaid will normally infer the outcome from your Signal Rules. However, if you are not using Signal Rules, if the Signal Rules outcome was `REVIEW`, or if you take a different action than the one determined by the Signal Rules, you will need to call `/signal/decision/report`. This helps improve Signal Transaction Score accuracy for your account and is necessary for proper functioning of the rule performance and rule tuning capabilities in the Dashboard. If your effective decision changes after calling `/signal/decision/report` (for example, you indicated that you accepted a transaction, but later on, your payment processor rejected it, so it was never initiated), call `/signal/decision/report` again for the transaction to correct Plaid's records.  If you are using Plaid Transfer as your payment processor, you also do not need to call `/signal/decision/report`, as Plaid can infer outcomes from your Transfer activity.  If using a Balance-only ruleset, this endpoint will not impact scores (Balance does not use scores), but is necessary to view accurate transaction outcomes and tune rule logic in the Dashboard.
    * @see /api/products/signal#signaldecisionreport
    */
   signalDecisionReport: (input: {
@@ -4003,7 +4013,7 @@ export type PlaidClient = {
   }) => Promise<SignalDecisionReportResponse>;
 
   /**
-   * Report a return for an ACH transaction
+   * Call the `/signal/return/report` endpoint to report a returned transaction that was previously sent to the `/signal/evaluate` endpoint. Your feedback will be used by the model to incorporate the latest risk trends into your scores and tune rule logic. If using a Balance-only ruleset, this endpoint will not impact scores (as Balance does not use scores), but is necessary to view accurate transaction outcomes and tune rule logic in the Dashboard.
    * @see /api/products/signal#signalreturnreport
    */
   signalReturnReport: (input: {
@@ -4018,7 +4028,7 @@ export type PlaidClient = {
   }) => Promise<SignalReturnReportResponse>;
 
   /**
-   * Opt-in an Item to Signal Transaction Scores
+   * When an Item is not initialized with `signal`, call `/signal/prepare` to opt-in that Item to the data collection process used to develop a Signal Transaction Score. This should be done on Items where `signal` was added in the `additional_consented_products` array but not in the `products`, `optional_products`, or `required_if_supported_products` array. If `/signal/prepare` is skipped on an Item that is not initialized with `signal`, the initial call to `/signal/evaluate` on that Item will be less accurate, because Plaid will have access to less data for computing the Signal Transaction Score.  If your integration is purely Balance-only, this endpoint will have no effect, as Balance-only rulesets do not calculate a Signal Transaction Score.  If run on an Item that is already initialized with `signal`, this endpoint will return a 200 response and will not modify the Item.
    * @see /api/products/signal#signalprepare
    */
   signalPrepare: (input: {
@@ -4028,7 +4038,7 @@ export type PlaidClient = {
   }) => Promise<SignalPrepareResponse>;
 
   /**
-   * Create an e-wallet
+   * Create an e-wallet. The response is the newly created e-wallet object.
    * @see /api/products/virtual-accounts/#walletcreate
    */
   walletCreate: (input: {
@@ -4038,7 +4048,7 @@ export type PlaidClient = {
   }) => Promise<WalletCreateResponse>;
 
   /**
-   * Fetch an e-wallet
+   * Fetch an e-wallet. The response includes the current balance.
    * @see /api/products/virtual-accounts/#walletget
    */
   walletGet: (input: {
@@ -4049,7 +4059,7 @@ export type PlaidClient = {
   }) => Promise<WalletGetResponse>;
 
   /**
-   * Fetch a list of e-wallets
+   * This endpoint lists all e-wallets in descending order of creation.
    * @see /api/products/virtual-accounts/#walletlist
    */
   walletList: (input: {
@@ -4063,7 +4073,7 @@ export type PlaidClient = {
   }) => Promise<WalletListResponse>;
 
   /**
-   * Execute a transaction using an e-wallet
+   * Execute a transaction using the specified e-wallet. Specify the e-wallet to debit from, the counterparty to credit to, the idempotency key to prevent duplicate transactions, the amount and reference for the transaction. Transactions will settle in seconds to several days, depending on the underlying payment rail.
    * @see /api/products/virtual-accounts/#wallettransactionexecute
    */
   walletTransactionExecute: (input: {
@@ -4080,7 +4090,7 @@ export type PlaidClient = {
   }) => Promise<WalletTransactionExecuteResponse>;
 
   /**
-   * Fetch an e-wallet transaction
+   * Fetch a specific e-wallet transaction
    * @see /api/products/virtual-accounts/#wallettransactionget
    */
   walletTransactionGet: (input: {
@@ -4091,7 +4101,7 @@ export type PlaidClient = {
   }) => Promise<WalletTransactionGetResponse>;
 
   /**
-   * List e-wallet transactions
+   * This endpoint lists the latest transactions of the specified e-wallet. Transactions are returned in descending order by the `created_at` time.
    * @see /api/products/virtual-accounts/#wallettransactionlist
    */
   walletTransactionList: (input: {
@@ -4107,7 +4117,7 @@ export type PlaidClient = {
   }) => Promise<WalletTransactionListResponse>;
 
   /**
-   * enhance locally-held transaction data
+   * The `/beta/transactions/v1/enhance` endpoint enriches raw transaction data provided directly by clients.  The product is currently in beta.
    */
   transactionsEnhance: (input: {
     client_id?: ApiClientId;
@@ -4119,7 +4129,7 @@ export type PlaidClient = {
   }) => Promise<TransactionsEnhanceGetResponse>;
 
   /**
-   * Create transaction category rule
+   * The `/transactions/rules/v1/create` endpoint creates transaction categorization rules.  Rules will be applied on the Item's transactions returned in `/transactions/get` response.  The product is currently in beta. To request access, contact transactions-feedback@plaid.com.
    */
   transactionsRulesCreate: (input: {
     client_id?: ApiClientId;
@@ -4132,7 +4142,7 @@ export type PlaidClient = {
   }) => Promise<TransactionsRulesCreateResponse>;
 
   /**
-   * Return a list of rules created for the Item associated with the access token.
+   * The `/transactions/rules/v1/list` returns a list of transaction rules created for the Item associated with the access token.
    */
   transactionsRulesList: (input: {
     client_id?: ApiClientId;
@@ -4142,7 +4152,7 @@ export type PlaidClient = {
   }) => Promise<TransactionsRulesListResponse>;
 
   /**
-   * Remove transaction rule
+   * The `/transactions/rules/v1/remove` endpoint is used to remove a transaction rule.
    */
   transactionsRulesRemove: (input: {
     client_id?: ApiClientId;
@@ -4154,7 +4164,7 @@ export type PlaidClient = {
   }) => Promise<TransactionsRulesRemoveResponse>;
 
   /**
-   * Obtain user insights based on transactions sent through /transactions/enrich
+   * The `/beta/transactions/user_insights/v1/get` gets user insights for clients who have enriched data with `/transactions/enrich`.  The product is currently in beta.
    * @see /api/products/enrich/#userinsightsget
    */
   transactionsUserInsightsGet: (input: {
@@ -4165,7 +4175,7 @@ export type PlaidClient = {
   }) => Promise<TransactionsUserInsightsGetResponse>;
 
   /**
-   * Get EWA Score Report
+   * The `/beta/ewa_report/v1/get` endpoint provides an Earned Wage Access (EWA) score that quantifies the delinquency risk associated with a given item. The score is derived from a combination of cashflow patterns and network-based behavioral features.  The response returns a list of EWA scores, where each score corresponds to a potential advance amount range. These scores estimate the likelihood of repayment for advances within that range.  Score range: 1–99  Interpretation: Higher scores indicate a greater likelihood of repayment.  This endpoint enables clients to assess repayment risk and make data-driven decisions when determining eligibility or limits for earned wage advances.
    * @see /api/products/beta/#betaewareportv1get
    */
   betaEwaReportV1Get: (input: {
@@ -4175,7 +4185,7 @@ export type PlaidClient = {
   }) => Promise<BetaEwaReportV1GetResponse>;
 
   /**
-   * Search for an Issue
+   * Search for an issue associated with one of the following identifiers:  `item_id`, `link_session_id` or Link session `request_id`. This endpoint returns a list of `Issue` objects, with an empty list indicating that no issues are associated with the provided identifier. At least one of the identifiers must be provided to perform the search.
    * @see /api/products/issues#issuessearch
    */
   issuesSearch: (input: {
@@ -4190,7 +4200,7 @@ export type PlaidClient = {
   }) => Promise<IssuesSearchResponse>;
 
   /**
-   * Get an Issue
+   * Retrieve detailed information about a specific `Issue`. This endpoint returns a single `Issue` object.
    * @see /api/products/issues/#issuesget
    */
   issuesGet: (input: {
@@ -4201,7 +4211,7 @@ export type PlaidClient = {
   }) => Promise<IssuesGetResponse>;
 
   /**
-   * Subscribe to an Issue
+   * Allows a user to subscribe to updates on a specific `Issue` using a POST method. Subscribers will receive webhook notifications when the issue status changes, particularly when resolved.
    * @see /api/products/issues/#issuessubscribe
    */
   issuesSubscribe: (input: {
@@ -4214,7 +4224,7 @@ export type PlaidClient = {
   }) => Promise<IssuesSubscribeResponse>;
 
   /**
-   * Create payment profile
+   * Use `/payment_profile/create` endpoint to create a new payment profile. To initiate the account linking experience, call `/link/token/create` and provide the `payment_profile_token` in the `transfer.payment_profile_token` field. You can then use the `payment_profile_token` when creating transfers using `/transfer/authorization/create` and `/transfer/create`.
    * @see /api/products/transfer/#payment_profilecreate
    */
   paymentProfileCreate: (input: {
@@ -4223,7 +4233,7 @@ export type PlaidClient = {
   }) => Promise<PaymentProfileCreateResponse>;
 
   /**
-   * Get payment profile
+   * Use `/payment_profile/get` endpoint to get the status of a given Payment Profile.
    * @see /api/products/transfer/#payment_profileget
    */
   paymentProfileGet: (input: {
@@ -4233,7 +4243,7 @@ export type PlaidClient = {
   }) => Promise<PaymentProfileGetResponse>;
 
   /**
-   * Remove payment profile
+   * Use the `/payment_profile/remove` endpoint to remove a given Payment Profile. Once it’s removed, it can no longer be used to create transfers.
    * @see /api/products/transfer/#payment_profileremove
    */
   paymentProfileRemove: (input: {
@@ -4243,7 +4253,7 @@ export type PlaidClient = {
   }) => Promise<PaymentProfileRemoveResponse>;
 
   /**
-   * Creates a new end customer for a Plaid reseller.
+   * The `/partner/customer/create` endpoint is used by reseller partners to create end customers. To create end customers, it should be called in the Production environment only, even when creating Sandbox API keys. If called in the Sandbox environment, it will return a sample response, but no customer will be created and the API keys will not be valid.
    * @see /api/partner/#partnercustomercreate
    */
   partnerCustomerCreate: (input: {
@@ -4279,7 +4289,7 @@ export type PlaidClient = {
   }) => Promise<PartnerCustomerCreateResponse>;
 
   /**
-   * Returns a Plaid reseller's end customer.
+   * The `/partner/customer/get` endpoint is used by reseller partners to retrieve data about a single end customer.
    * @see /api/partner/#partnercustomerget
    */
   partnerCustomerGet: (input: {
@@ -4289,7 +4299,7 @@ export type PlaidClient = {
   }) => Promise<PartnerCustomerGetResponse>;
 
   /**
-   * Enables a Plaid reseller's end customer in the Production environment.
+   * The `/partner/customer/enable` endpoint is used by reseller partners to enable an end customer in the full Production environment.
    * @see /api/partner/#partnercustomerenable
    */
   partnerCustomerEnable: (input: {
@@ -4299,7 +4309,7 @@ export type PlaidClient = {
   }) => Promise<PartnerCustomerEnableResponse>;
 
   /**
-   * Removes a Plaid reseller's end customer.
+   * The `/partner/customer/remove` endpoint is used by reseller partners to remove an end customer. Removing an end customer will remove it from view in the Plaid Dashboard and deactivate its API keys. This endpoint can only be used to remove an end customer that has not yet been enabled in full Production.
    * @see /api/partner/#partnercustomerremove
    */
   partnerCustomerRemove: (input: {
@@ -4310,7 +4320,7 @@ export type PlaidClient = {
   }) => Promise<PartnerCustomerRemoveResponse>;
 
   /**
-   * Returns OAuth-institution registration information for a given end customer.
+   * The `/partner/customer/oauth_institutions/get` endpoint is used by reseller partners to retrieve OAuth-institution registration information about a single end customer. To learn how to set up a webhook to listen to status update events, visit the [reseller documentation](https://plaid.com/docs/account/resellers/#enabling-end-customers).
    * @see /api/partner/#partnercustomeroauth_institutionsget
    */
   partnerCustomerOauthInstitutionsGet: (input: {
@@ -4320,7 +4330,7 @@ export type PlaidClient = {
   }) => Promise<PartnerCustomerOAuthInstitutionsGetResponse>;
 
   /**
-   * Creates a new end customer for a Plaid reseller.
+   * The `/beta/partner/customer/v1/create` endpoint creates a new end customer record. You can provide as much information as you have available. If any required information is missing for the products you intend to use, it will be listed in the `requirements_due` field of the response.
    * @see /api/partner/#partnercustomercreate
    */
   betaPartnerCustomerV1Create: (input: {
@@ -4353,7 +4363,7 @@ export type PlaidClient = {
   }) => Promise<BetaPartnerCustomerV1CreateResponse>;
 
   /**
-   * Retrieves the details of a Plaid reseller's end customer.
+   * The `/beta/partner/customer/v1/get` endpoint is used by reseller partners to retrieve data about a single end customer.
    * @see /api/partner/#partnercustomerget
    */
   betaPartnerCustomerV1Get: (input: {
@@ -4363,7 +4373,7 @@ export type PlaidClient = {
   }) => Promise<BetaPartnerCustomerV1GetResponse>;
 
   /**
-   * Updates an existing end customer.
+   * The `/beta/partner/customer/v1/update` endpoint updates an existing end customer record.
    * @see /api/partner/#partnercustomercreate
    */
   betaPartnerCustomerV1Update: (input: {
@@ -4378,7 +4388,7 @@ export type PlaidClient = {
   }) => Promise<BetaPartnerCustomerV1UpdateResponse>;
 
   /**
-   * Enables a Plaid reseller's end customer in the Production environment.
+   * The `/beta/partner/customer/v1/enable` endpoint is used by reseller partners to enable an end customer in the full Production environment.
    * @see /api/partner/#partnercustomerenable
    */
   betaPartnerCustomerV1Enable: (input: {
@@ -4390,7 +4400,7 @@ export type PlaidClient = {
   }) => Promise<BetaPartnerCustomerV1EnableResponse>;
 
   /**
-   * Create Hosted Link session
+   * Use the `/link_delivery/create` endpoint to create a Hosted Link session.
    * @see /assets/waitlist/hosted-link/
    */
   linkDeliveryCreate: (input: {
@@ -4402,7 +4412,7 @@ export type PlaidClient = {
   }) => Promise<LinkDeliveryCreateResponse>;
 
   /**
-   * Get Hosted Link session
+   * Use the `/link_delivery/get` endpoint to get the status of a Hosted Link session.
    * @see /assets/waitlist/hosted-link/
    */
   linkDeliveryGet: (input: {
@@ -4413,7 +4423,7 @@ export type PlaidClient = {
   }) => Promise<LinkDeliveryGetResponse>;
 
   /**
-   * Webhook receiver for fdx notifications
+   * A generic webhook receiver endpoint for FDX Event Notifications
    * @see /api/fdx/notifications/#post
    */
   fdxNotifications: (input: {
@@ -4433,20 +4443,22 @@ export type PlaidClient = {
   }) => Promise<undefined>;
 
   /**
-   * Get Recipients
+   * Returns a list of Recipients
    */
   getRecipients: () => Promise<GetRecipientsResponse>;
 
   /**
-   * Get Recipient
+   * Get a specific recipient
    */
   getRecipient: (input: {
     /** Recipient Identifier. Uniquely identifies the recipient */
     recipientId: string;
+    /** The value that is passed into the OAuth URI 'state' query parameter. */
+    "OAUTH-STATE-ID"?: string;
   }, options?: { headers?: { "OAUTH-STATE-ID"?: string } }) => Promise<GetRecipientResponse>;
 
   /**
-   * Retrieve network insights for the provided `access_tokens`
+   * This endpoint allows you to retrieve the Network Insights from a list of `access_tokens`.
    * @see /api/network_insights/report/#get
    */
   networkInsightsReportGet: (input: {

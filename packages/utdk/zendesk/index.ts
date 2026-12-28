@@ -1,29 +1,54 @@
 import { readFile } from "node:fs/promises";
-import type { CreateClientOptions } from "../client.js";
-import { createClient, createLazyClient } from "../client.js";
+import type * as protocol from "@utdk/protocol";
+import type * as runtime from "../client.js";
+import { createClient, createLazyClient, createProviderModule } from "../client.js";
 import type { ZendeskClient } from "./types/index.js";
 import { toolMetadata } from "./metadata.js";
 
 export * from "./types/index.js";
 
+const transport: runtime.ProviderTransport = {
+  "baseUrl": "https://{subdomain}.zendesk.com/api/v2",
+  "hostDefaults": {
+    "subdomain": "example"
+  },
+  "auth": {
+    "kind": "bearer",
+    "fields": [
+      {
+        "id": "token",
+        "label": "Token",
+        "in": "header",
+        "name": "Authorization",
+        "prefix": "Bearer "
+      }
+    ],
+    "hostParams": [
+      "subdomain"
+    ]
+  }
+};
+
 export function createZendeskClient(
-  options: Omit<CreateClientOptions, "name" | "openApiDocument" | "toolMetadata"> = {},
+  options: Omit<runtime.CreateClientOptions, "name" | "openApiDocument" | "toolMetadata" | "transport"> = {},
 ): Promise<ZendeskClient> {
   return createClient<ZendeskClient>({
     ...options,
     name: "zendesk",
-    // Read + parsed on demand, and deliberately NOT via `import()`: either
-    // form of import registers the document in Node's ESM registry, which
-    // pins it for the lifetime of the process. Read from disk, the document
-    // is owned by the client alone, so evicting a cached client actually
-    // returns the memory (12MB for github). `openapi.json` ships beside this
-    // module in dist — see copy-assets.mjs — so the module-relative URL holds
-    // wherever the package is staged.
-    openApiDocument: async () => JSON.parse(await readFile(new URL("./openapi.json", import.meta.url), "utf8")),
+    transport,
     toolMetadata,
   });
 }
 
 const defaultClient = createLazyClient(() => createZendeskClient());
 
-export default defaultClient;
+export default createProviderModule({
+  name: "zendesk",
+  transport,
+  toolMetadata,
+  legacyClient: defaultClient,
+  // Read from disk rather than imported, so the manifest is not pinned in
+  // Node's module registry for the lifetime of the process.
+  loadManifest: async () =>
+    JSON.parse(await readFile(new URL("./manifest.json", import.meta.url), "utf8")) as protocol.ProviderManifest,
+});

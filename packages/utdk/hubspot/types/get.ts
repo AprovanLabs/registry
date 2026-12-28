@@ -2,7 +2,7 @@ import type { CollectionResponseSimplePublicObjectWithAssociationsForwardPaging,
 
 export type GetOperations = {
   /**
-   * Retrieve contacts
+   * Retrieve all contacts, using query parameters to specify the information that gets returned.
    */
   contactsGetPage: (input: {
     /** The paging cursor token of the last successfully read resource will be returned as the `paging.next.after` JSON property of a paged response containing more results. */
@@ -20,7 +20,7 @@ export type GetOperations = {
   }) => Promise<CollectionResponseSimplePublicObjectWithAssociationsForwardPaging>;
 
   /**
-   * Retrieve a contact
+   * Retrieve a contact by its ID (`contactId`) or by a unique property (`idProperty`). You can specify what is returned using the `properties` query parameter.
    */
   contactIdGetById: (input: {
     contactId: string;

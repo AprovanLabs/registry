@@ -2,7 +2,7 @@ import type { CommentList, OrganizationList, SearchResults, TicketList, TicketRe
 
 export type ZendeskClient = {
   /**
-   * List tickets
+   * Returns a list of all tickets in the Zendesk account. Tickets are sorted by creation date in descending order by default. Use pagination parameters to retrieve large result sets.
    */
   listTickets: (input: {
     /** Page number for pagination */
@@ -16,14 +16,14 @@ export type ZendeskClient = {
   }) => Promise<TicketList>;
 
   /**
-   * Create a ticket
+   * Create a new support ticket. You can set the subject, description, priority, type, requester, assignee, tags, and custom fields. A ticket must have at minimum a subject or description.
    */
   createTicket: (input: {
     ticket: { subject?: string; comment?: { body?: string; html_body?: string }; requester_id?: number; assignee_id?: number; group_id?: number; organization_id?: number; priority?: "urgent" | "high" | "normal" | "low"; status?: "new" | "open" | "pending" | "hold" | "solved"; type?: "problem" | "incident" | "question" | "task"; tags?: (string)[] };
   }) => Promise<TicketResponse>;
 
   /**
-   * Show a ticket
+   * Returns the details of a specific ticket by its ID, including subject, description, status, priority, requester, assignee, tags, and custom field values.
    */
   getTicket: (input: {
     /** The ticket ID */
@@ -31,7 +31,7 @@ export type ZendeskClient = {
   }) => Promise<TicketResponse>;
 
   /**
-   * Update a ticket
+   * Update one or more properties of a ticket. You can change the subject, status, priority, assignee, tags, and other fields. Only include the fields you want to change.
    */
   updateTicket: (input: {
     ticket: { subject?: string; status?: "new" | "open" | "pending" | "hold" | "solved" | "closed"; priority?: "urgent" | "high" | "normal" | "low"; assignee_id?: number; tags?: (string)[]; comment?: { body?: string; public?: boolean } };
@@ -40,7 +40,7 @@ export type ZendeskClient = {
   }) => Promise<TicketResponse>;
 
   /**
-   * Delete a ticket
+   * Permanently delete a ticket and all its associated comments. This action cannot be undone. Deleted tickets are moved to the account's deleted tickets list for 30 days before permanent deletion.
    */
   deleteTicket: (input: {
     /** The ticket ID */
@@ -48,7 +48,7 @@ export type ZendeskClient = {
   }) => Promise<undefined>;
 
   /**
-   * List ticket comments
+   * Returns all comments on a ticket, including public replies and internal notes. Comments are sorted by creation date in ascending order.
    */
   listTicketComments: (input: {
     /** The ticket ID */
@@ -60,7 +60,7 @@ export type ZendeskClient = {
   }) => Promise<CommentList>;
 
   /**
-   * List users
+   * Returns a list of users in the account. Includes end-users (customers), agents, and administrators. Use filters to narrow results by role or organization.
    */
   listUsers: (input: {
     /** Filter by user role */
@@ -70,7 +70,7 @@ export type ZendeskClient = {
   }) => Promise<UserList>;
 
   /**
-   * Show a user
+   * Returns the profile of a specific user including their name, email, role, organization membership, and custom user fields.
    */
   getUser: (input: {
     /** The user ID */
@@ -78,7 +78,7 @@ export type ZendeskClient = {
   }) => Promise<UserResponse>;
 
   /**
-   * List organizations
+   * Returns all organizations in the account. Organizations group users together and can be used to manage shared tickets and visibility rules.
    */
   listOrganizations: (input: {
     page?: number;
@@ -86,7 +86,7 @@ export type ZendeskClient = {
   }) => Promise<OrganizationList>;
 
   /**
-   * Search Zendesk
+   * Search tickets, users, organizations, groups, and other Zendesk objects using Zendesk's search syntax. Supports filtering by field values, date ranges, and full-text search.
    */
   search: (input: {
     /** Search query using Zendesk search syntax (e.g. 'type:ticket status:open priority:high') */

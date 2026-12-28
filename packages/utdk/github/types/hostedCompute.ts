@@ -2,7 +2,7 @@ import type { NetworkConfiguration, NetworkSettings } from "./schemas.js";
 
 export type HostedComputeOperations = {
   /**
-   * List hosted compute network configurations for an organization
+   * Lists all hosted compute network configurations configured in an organization.  OAuth app tokens and personal access tokens (classic) need the `read:network_configurations` scope to use this endpoint.
    * @see https://docs.github.com/rest/orgs/network-configurations#list-hosted-compute-network-configurations-for-an-organization
    */
   listNetworkConfigurationsForOrg: (input: {
@@ -15,7 +15,7 @@ export type HostedComputeOperations = {
   }) => Promise<{ total_count: number; network_configurations: (NetworkConfiguration)[] }>;
 
   /**
-   * Create a hosted compute network configuration for an organization
+   * Creates a hosted compute network configuration for an organization.  OAuth app tokens and personal access tokens (classic) need the `write:network_configurations` scope to use this endpoint.
    * @see https://docs.github.com/rest/orgs/network-configurations#create-a-hosted-compute-network-configuration-for-an-organization
    */
   createNetworkConfigurationForOrg: (input: {
@@ -34,7 +34,7 @@ export type HostedComputeOperations = {
   }) => Promise<NetworkConfiguration>;
 
   /**
-   * Get a hosted compute network configuration for an organization
+   * Gets a hosted compute network configuration configured in an organization.  OAuth app tokens and personal access tokens (classic) need the `read:network_configurations` scope to use this endpoint.
    * @see https://docs.github.com/rest/orgs/network-configurations#get-a-hosted-compute-network-configuration-for-an-organization
    */
   getNetworkConfigurationForOrg: (input: {
@@ -45,7 +45,7 @@ export type HostedComputeOperations = {
   }) => Promise<NetworkConfiguration>;
 
   /**
-   * Update a hosted compute network configuration for an organization
+   * Updates a hosted compute network configuration for an organization.  OAuth app tokens and personal access tokens (classic) need the `write:network_configurations` scope to use this endpoint.
    * @see https://docs.github.com/rest/orgs/network-configurations#update-a-hosted-compute-network-configuration-for-an-organization
    */
   updateNetworkConfigurationForOrg: (input: {
@@ -66,7 +66,7 @@ export type HostedComputeOperations = {
   }) => Promise<NetworkConfiguration>;
 
   /**
-   * Delete a hosted compute network configuration from an organization
+   * Deletes a hosted compute network configuration from an organization.  OAuth app tokens and personal access tokens (classic) need the `write:network_configurations` scope to use this endpoint.
    * @see https://docs.github.com/rest/orgs/network-configurations#delete-a-hosted-compute-network-configuration-from-an-organization
    */
   deleteNetworkConfigurationFromOrg: (input: {
@@ -77,7 +77,7 @@ export type HostedComputeOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get a hosted compute network settings resource for an organization
+   * Gets a hosted compute network settings resource configured for an organization.  OAuth app tokens and personal access tokens (classic) need the `read:network_configurations` scope to use this endpoint.
    * @see https://docs.github.com/rest/orgs/network-configurations#get-a-hosted-compute-network-settings-resource-for-an-organization
    */
   getNetworkSettingsForOrg: (input: {

@@ -6,9 +6,8 @@ export const toolMetadata = {
       "getAccount"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -19,6 +18,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve account",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -39,7 +44,7 @@ export const toolMetadata = {
       "return_url",
       "type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -48,6 +53,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "collection_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create an account link"
   },
   "PostAccountSessions": {
@@ -61,7 +76,7 @@ export const toolMetadata = {
       "components",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -70,6 +85,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "components": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create an Account Session"
   },
   "GetAccounts": {
@@ -77,9 +102,8 @@ export const toolMetadata = {
       "getAccounts"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -94,6 +118,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all connected accounts",
     "parameterDescriptions": {
       "created": "Only return connected accounts that were created during the given date interval.",
@@ -130,7 +164,7 @@ export const toolMetadata = {
       "tos_acceptance",
       "type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -139,36 +173,65 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "bank_account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "business_profile": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "capabilities": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "company": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "controller": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "documents": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "groups": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "individual": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tos_acceptance": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>With <a href=\"/docs/connect\">Connect</a>, you can create Stripe accounts for your users.\nTo do this, you’ll first need to <a href=\"https://dashboard.stripe.com/account/applications/settings\">register your platform</a>.</p>\n\n<p>If you’ve already collected information for your connected accounts, you <a href=\"/docs/connect/best-practices#onboarding\">can prefill that information</a> when\ncreating the account. Connect Onboarding won’t ask for the prefilled information during account onboarding.\nYou can prefill any information on the account.</p>"
-  },
-  "DeleteAccountsAccount": {
-    "accessPath": [
-      "deleteAccountsAccount"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/accounts/{account}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "account"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an account"
   },
   "GetAccountsAccount": {
     "accessPath": [
       "getAccountsAccount"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -181,6 +244,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve account",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -209,7 +278,7 @@ export const toolMetadata = {
       "settings",
       "tos_acceptance"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -220,7 +289,69 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "business_profile": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "capabilities": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "company": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "documents": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "groups": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "individual": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tos_acceptance": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update an account"
+  },
+  "DeleteAccountsAccount": {
+    "accessPath": [
+      "deleteAccountsAccount"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/accounts/{account}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "account"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an account"
   },
   "PostAccountsAccountBankAccounts": {
     "accessPath": [
@@ -235,7 +366,7 @@ export const toolMetadata = {
       "external_account",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -246,40 +377,29 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "bank_account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create an external account"
-  },
-  "DeleteAccountsAccountBankAccountsId": {
-    "accessPath": [
-      "deleteAccountsAccountBankAccountsId"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/accounts/{account}/bank_accounts/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "account",
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an external account",
-    "parameterDescriptions": {
-      "id": "Unique identifier for the external account to be deleted."
-    }
   },
   "GetAccountsAccountBankAccountsId": {
     "accessPath": [
       "getAccountsAccountBankAccountsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -293,6 +413,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an external account",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -323,7 +449,7 @@ export const toolMetadata = {
       "metadata",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -335,16 +461,53 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "documents": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>Updates the metadata, account holder name, account holder type of a bank account belonging to\na connected account and optionally sets it as the default for its currency. Other bank account\ndetails are not editable by design.</p>\n\n<p>You can only update bank accounts when <a href=\"/api/accounts/object#account_object-controller-requirement_collection\">account.controller.requirement_collection</a> is <code>application</code>, which includes <a href=\"/connect/custom-accounts\">Custom accounts</a>.</p>\n\n<p>You can re-enable a disabled bank account by performing an update call without providing any\narguments or changes.</p>"
+  },
+  "DeleteAccountsAccountBankAccountsId": {
+    "accessPath": [
+      "deleteAccountsAccountBankAccountsId"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/accounts/{account}/bank_accounts/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "account",
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an external account",
+    "parameterDescriptions": {
+      "id": "Unique identifier for the external account to be deleted."
+    }
   },
   "GetAccountsAccountCapabilities": {
     "accessPath": [
       "getAccountsAccountCapabilities"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -357,6 +520,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all account capabilities",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -367,9 +536,8 @@ export const toolMetadata = {
       "getAccountsAccountCapabilitiesCapability"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -383,6 +551,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an Account Capability",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -398,7 +572,7 @@ export const toolMetadata = {
       "expand",
       "requested"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -410,6 +584,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update an Account Capability"
   },
   "GetAccountsAccountExternalAccounts": {
@@ -417,9 +597,8 @@ export const toolMetadata = {
       "getAccountsAccountExternalAccounts"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -436,6 +615,12 @@ export const toolMetadata = {
       "object",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all external accounts",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -458,7 +643,7 @@ export const toolMetadata = {
       "external_account",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -469,40 +654,29 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "bank_account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create an external account"
-  },
-  "DeleteAccountsAccountExternalAccountsId": {
-    "accessPath": [
-      "deleteAccountsAccountExternalAccountsId"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/accounts/{account}/external_accounts/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "account",
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an external account",
-    "parameterDescriptions": {
-      "id": "Unique identifier for the external account to be deleted."
-    }
   },
   "GetAccountsAccountExternalAccountsId": {
     "accessPath": [
       "getAccountsAccountExternalAccountsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -516,6 +690,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an external account",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -546,7 +726,7 @@ export const toolMetadata = {
       "metadata",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -558,7 +738,45 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "documents": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>Updates the metadata, account holder name, account holder type of a bank account belonging to\na connected account and optionally sets it as the default for its currency. Other bank account\ndetails are not editable by design.</p>\n\n<p>You can only update bank accounts when <a href=\"/api/accounts/object#account_object-controller-requirement_collection\">account.controller.requirement_collection</a> is <code>application</code>, which includes <a href=\"/connect/custom-accounts\">Custom accounts</a>.</p>\n\n<p>You can re-enable a disabled bank account by performing an update call without providing any\narguments or changes.</p>"
+  },
+  "DeleteAccountsAccountExternalAccountsId": {
+    "accessPath": [
+      "deleteAccountsAccountExternalAccountsId"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/accounts/{account}/external_accounts/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "account",
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an external account",
+    "parameterDescriptions": {
+      "id": "Unique identifier for the external account to be deleted."
+    }
   },
   "PostAccountsAccountLoginLinks": {
     "accessPath": [
@@ -569,7 +787,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -580,6 +798,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a login link"
   },
   "GetAccountsAccountPeople": {
@@ -587,9 +811,8 @@ export const toolMetadata = {
       "getAccountsAccountPeople"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -606,6 +829,16 @@ export const toolMetadata = {
       "relationship",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:relationship": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all persons",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -652,7 +885,7 @@ export const toolMetadata = {
       "us_cfpb_data",
       "verification"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -663,37 +896,69 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "additional_tos_acceptances": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address_kana": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address_kanji": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "dob": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "documents": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "full_name_aliases": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "registered_address": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "relationship": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "us_cfpb_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verification": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a person"
-  },
-  "DeleteAccountsAccountPeoplePerson": {
-    "accessPath": [
-      "deleteAccountsAccountPeoplePerson"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/accounts/{account}/people/{person}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "account",
-      "person"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a person"
   },
   "GetAccountsAccountPeoplePerson": {
     "accessPath": [
       "getAccountsAccountPeoplePerson"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -707,6 +972,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a person",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -749,7 +1020,7 @@ export const toolMetadata = {
       "us_cfpb_data",
       "verification"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -761,16 +1032,90 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "additional_tos_acceptances": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address_kana": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address_kanji": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "dob": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "documents": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "full_name_aliases": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "registered_address": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "relationship": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "us_cfpb_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verification": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a person"
+  },
+  "DeleteAccountsAccountPeoplePerson": {
+    "accessPath": [
+      "deleteAccountsAccountPeoplePerson"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/accounts/{account}/people/{person}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "account",
+      "person"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a person"
   },
   "GetAccountsAccountPersons": {
     "accessPath": [
       "getAccountsAccountPersons"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -787,6 +1132,16 @@ export const toolMetadata = {
       "relationship",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:relationship": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all persons",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -833,7 +1188,7 @@ export const toolMetadata = {
       "us_cfpb_data",
       "verification"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -844,37 +1199,69 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "additional_tos_acceptances": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address_kana": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address_kanji": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "dob": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "documents": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "full_name_aliases": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "registered_address": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "relationship": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "us_cfpb_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verification": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a person"
-  },
-  "DeleteAccountsAccountPersonsPerson": {
-    "accessPath": [
-      "deleteAccountsAccountPersonsPerson"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/accounts/{account}/persons/{person}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "account",
-      "person"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a person"
   },
   "GetAccountsAccountPersonsPerson": {
     "accessPath": [
       "getAccountsAccountPersonsPerson"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -888,6 +1275,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a person",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -930,7 +1323,7 @@ export const toolMetadata = {
       "us_cfpb_data",
       "verification"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -942,7 +1335,82 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "additional_tos_acceptances": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address_kana": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address_kanji": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "dob": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "documents": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "full_name_aliases": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "registered_address": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "relationship": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "us_cfpb_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verification": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a person"
+  },
+  "DeleteAccountsAccountPersonsPerson": {
+    "accessPath": [
+      "deleteAccountsAccountPersonsPerson"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/accounts/{account}/persons/{person}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "account",
+      "person"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a person"
   },
   "PostAccountsAccountReject": {
     "accessPath": [
@@ -954,7 +1422,7 @@ export const toolMetadata = {
       "expand",
       "reason"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -965,6 +1433,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Reject an account"
   },
   "GetApplePayDomains": {
@@ -972,9 +1446,8 @@ export const toolMetadata = {
       "getApplePayDomains"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -989,6 +1462,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>List apple pay domains.</p>",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -1007,7 +1486,7 @@ export const toolMetadata = {
       "domain_name",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1016,36 +1495,21 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>Create an apple pay domain.</p>"
-  },
-  "DeleteApplePayDomainsDomain": {
-    "accessPath": [
-      "deleteApplePayDomainsDomain"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/apple_pay/domains/{domain}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "domain"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "<p>Delete an apple pay domain.</p>"
   },
   "GetApplePayDomainsDomain": {
     "accessPath": [
       "getApplePayDomainsDomain"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1058,19 +1522,44 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>Retrieve an apple pay domain.</p>",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
     }
+  },
+  "DeleteApplePayDomainsDomain": {
+    "accessPath": [
+      "deleteApplePayDomainsDomain"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/apple_pay/domains/{domain}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "domain"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "<p>Delete an apple pay domain.</p>"
   },
   "GetApplicationFees": {
     "accessPath": [
       "getApplicationFees"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1086,6 +1575,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all application fees",
     "parameterDescriptions": {
       "charge": "Only return application fees for the charge specified by this charge ID.",
@@ -1101,9 +1600,8 @@ export const toolMetadata = {
       "getApplicationFeesFeeRefundsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1117,6 +1615,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an application fee refund",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -1132,7 +1636,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1144,6 +1648,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update an application fee refund"
   },
   "GetApplicationFeesId": {
@@ -1151,9 +1665,8 @@ export const toolMetadata = {
       "getApplicationFeesId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1166,6 +1679,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an application fee",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -1182,7 +1701,7 @@ export const toolMetadata = {
       "directive",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1192,16 +1711,21 @@ export const toolMetadata = {
       "id"
     ],
     "queryConflictKeys": [],
-    "queryParameterKeys": []
+    "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    }
   },
   "GetApplicationFeesIdRefunds": {
     "accessPath": [
       "getApplicationFeesIdRefunds"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1217,6 +1741,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all application fee refunds",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -1236,7 +1766,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1247,6 +1777,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create an application fee refund"
   },
   "GetAppsSecrets": {
@@ -1254,9 +1794,8 @@ export const toolMetadata = {
       "getAppsSecrets"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1271,6 +1810,16 @@ export const toolMetadata = {
       "scope",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:scope": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List secrets",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -1293,7 +1842,7 @@ export const toolMetadata = {
       "payload",
       "scope"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1302,6 +1851,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "scope": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Set a Secret"
   },
   "PostAppsSecretsDelete": {
@@ -1315,7 +1874,7 @@ export const toolMetadata = {
       "name",
       "scope"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1324,6 +1883,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "scope": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Delete a Secret"
   },
   "GetAppsSecretsFind": {
@@ -1331,9 +1900,8 @@ export const toolMetadata = {
       "getAppsSecretsFind"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1346,6 +1914,16 @@ export const toolMetadata = {
       "name",
       "scope"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:scope": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Find a Secret",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -1358,9 +1936,8 @@ export const toolMetadata = {
       "getBalance"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1371,6 +1948,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve balance",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -1381,9 +1964,8 @@ export const toolMetadata = {
       "getBalanceHistory"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1402,6 +1984,16 @@ export const toolMetadata = {
       "starting_after",
       "type"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all balance transactions",
     "parameterDescriptions": {
       "created": "Only return transactions that were created during the given date interval.",
@@ -1420,9 +2012,8 @@ export const toolMetadata = {
       "getBalanceHistoryId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1435,6 +2026,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a balance transaction",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -1445,9 +2042,8 @@ export const toolMetadata = {
       "getBalanceSettings"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1458,6 +2054,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve balance settings",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -1473,7 +2075,7 @@ export const toolMetadata = {
       "expand",
       "payments"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1482,6 +2084,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payments": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update balance settings"
   },
   "GetBalanceTransactions": {
@@ -1489,9 +2101,8 @@ export const toolMetadata = {
       "getBalanceTransactions"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1510,6 +2121,16 @@ export const toolMetadata = {
       "starting_after",
       "type"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all balance transactions",
     "parameterDescriptions": {
       "created": "Only return transactions that were created during the given date interval.",
@@ -1528,9 +2149,8 @@ export const toolMetadata = {
       "getBalanceTransactionsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1543,6 +2163,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a balance transaction",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -1553,9 +2179,8 @@ export const toolMetadata = {
       "getBillingAlerts"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1571,6 +2196,12 @@ export const toolMetadata = {
       "meter",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List billing alerts",
     "parameterDescriptions": {
       "alert_type": "Filter results to only include this type of alert.",
@@ -1593,7 +2224,7 @@ export const toolMetadata = {
       "title",
       "usage_threshold"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1602,6 +2233,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "usage_threshold": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a billing alert"
   },
   "GetBillingAlertsId": {
@@ -1609,9 +2250,8 @@ export const toolMetadata = {
       "getBillingAlertsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1624,6 +2264,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a billing alert",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -1638,7 +2284,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1649,6 +2295,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Activate a billing alert"
   },
   "PostBillingAlertsIdArchive": {
@@ -1660,7 +2312,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1671,6 +2323,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Archive a billing alert"
   },
   "PostBillingAlertsIdDeactivate": {
@@ -1682,7 +2340,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1693,6 +2351,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Deactivate a billing alert"
   },
   "GetBillingCreditBalanceSummary": {
@@ -1700,9 +2364,8 @@ export const toolMetadata = {
       "getBillingCreditBalanceSummary"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1716,6 +2379,16 @@ export const toolMetadata = {
       "expand",
       "filter"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:filter": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve the credit balance summary for a customer",
     "parameterDescriptions": {
       "customer": "The customer whose credit balance summary you're retrieving.",
@@ -1729,9 +2402,8 @@ export const toolMetadata = {
       "getBillingCreditBalanceTransactions"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1748,6 +2420,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List credit balance transactions",
     "parameterDescriptions": {
       "credit_grant": "The credit grant for which to fetch credit balance transactions.",
@@ -1764,9 +2442,8 @@ export const toolMetadata = {
       "getBillingCreditBalanceTransactionsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1779,6 +2456,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a credit balance transaction",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -1790,9 +2473,8 @@ export const toolMetadata = {
       "getBillingCreditGrants"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1808,6 +2490,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List credit grants",
     "parameterDescriptions": {
       "customer": "Only return credit grants for this customer.",
@@ -1837,7 +2525,7 @@ export const toolMetadata = {
       "name",
       "priority"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1846,6 +2534,24 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "amount": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "applicability_config": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a credit grant"
   },
   "GetBillingCreditGrantsId": {
@@ -1853,9 +2559,8 @@ export const toolMetadata = {
       "getBillingCreditGrantsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1868,6 +2573,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a credit grant",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -1885,7 +2596,7 @@ export const toolMetadata = {
       "expires_at",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1896,6 +2607,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expires_at": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a credit grant",
     "parameterDescriptions": {
       "id": "Unique identifier for the object."
@@ -1910,7 +2635,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1921,6 +2646,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Expire a credit grant",
     "parameterDescriptions": {
       "id": "Unique identifier for the object."
@@ -1935,7 +2666,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1946,6 +2677,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Void a credit grant",
     "parameterDescriptions": {
       "id": "Unique identifier for the object."
@@ -1963,7 +2700,7 @@ export const toolMetadata = {
       "expand",
       "type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1972,6 +2709,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "cancel": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a billing meter event adjustment"
   },
   "PostBillingMeterEvents": {
@@ -1987,7 +2734,7 @@ export const toolMetadata = {
       "payload",
       "timestamp"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1996,6 +2743,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payload": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a billing meter event"
   },
   "GetBillingMeters": {
@@ -2003,9 +2760,8 @@ export const toolMetadata = {
       "getBillingMeters"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2020,6 +2776,12 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List billing meters",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -2044,7 +2806,7 @@ export const toolMetadata = {
       "expand",
       "value_settings"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2053,6 +2815,24 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "customer_mapping": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_aggregation": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "value_settings": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a billing meter"
   },
   "GetBillingMetersId": {
@@ -2060,9 +2840,8 @@ export const toolMetadata = {
       "getBillingMetersId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2075,6 +2854,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a billing meter",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -2090,7 +2875,7 @@ export const toolMetadata = {
       "display_name",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2101,6 +2886,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a billing meter"
   },
   "PostBillingMetersIdDeactivate": {
@@ -2112,7 +2903,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2123,6 +2914,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Deactivate a billing meter"
   },
   "GetBillingMetersIdEventSummaries": {
@@ -2130,9 +2927,8 @@ export const toolMetadata = {
       "getBillingMetersIdEventSummaries"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2152,6 +2948,12 @@ export const toolMetadata = {
       "starting_after",
       "value_grouping_window"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List billing meter event summaries",
     "parameterDescriptions": {
       "customer": "The customer for which to fetch event summaries.",
@@ -2174,7 +2976,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2185,6 +2987,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Reactivate a billing meter"
   },
   "GetBillingPortalConfigurations": {
@@ -2192,9 +3000,8 @@ export const toolMetadata = {
       "getBillingPortalConfigurations"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2210,6 +3017,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List portal configurations",
     "parameterDescriptions": {
       "active": "Only return configurations that are active or inactive (e.g., pass `true` to only list active configurations).",
@@ -2235,7 +3048,7 @@ export const toolMetadata = {
       "metadata",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2244,6 +3057,36 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "business_profile": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_return_url": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "features": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "login_page": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "name": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a portal configuration"
   },
   "GetBillingPortalConfigurationsConfiguration": {
@@ -2251,9 +3094,8 @@ export const toolMetadata = {
       "getBillingPortalConfigurationsConfiguration"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2266,6 +3108,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a portal configuration",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -2287,7 +3135,7 @@ export const toolMetadata = {
       "metadata",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2298,6 +3146,36 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "business_profile": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_return_url": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "features": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "login_page": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "name": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a portal configuration"
   },
   "PostBillingPortalSessions": {
@@ -2316,7 +3194,7 @@ export const toolMetadata = {
       "on_behalf_of",
       "return_url"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2325,6 +3203,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "flow_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a portal session"
   },
   "GetCharges": {
@@ -2332,9 +3220,8 @@ export const toolMetadata = {
       "getCharges"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2352,6 +3239,16 @@ export const toolMetadata = {
       "starting_after",
       "transfer_group"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all charges",
     "parameterDescriptions": {
       "created": "Only return charges that were created during the given date interval.",
@@ -2392,7 +3289,7 @@ export const toolMetadata = {
       "transfer_data",
       "transfer_group"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2401,6 +3298,36 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "card": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "destination": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "radar_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>This method is no longer recommended—use the <a href=\"/docs/api/payment_intents\">Payment Intents API</a>\nto initiate a new payment instead. Confirmation of the PaymentIntent creates the <code>Charge</code>\nobject used to request payment.</p>"
   },
   "GetChargesSearch": {
@@ -2408,9 +3335,8 @@ export const toolMetadata = {
       "getChargesSearch"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2424,6 +3350,12 @@ export const toolMetadata = {
       "page",
       "query"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Search charges",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -2437,9 +3369,8 @@ export const toolMetadata = {
       "getChargesCharge"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2452,6 +3383,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a charge",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -2473,7 +3410,7 @@ export const toolMetadata = {
       "shipping",
       "transfer_group"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2484,6 +3421,24 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "fraud_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a charge"
   },
   "PostChargesChargeCapture": {
@@ -2503,7 +3458,7 @@ export const toolMetadata = {
       "transfer_data",
       "transfer_group"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2514,6 +3469,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Capture a payment"
   },
   "GetChargesChargeDispute": {
@@ -2521,9 +3486,8 @@ export const toolMetadata = {
       "getChargesChargeDispute"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2536,6 +3500,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>Retrieve a dispute for a specified charge.</p>",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -2553,7 +3523,7 @@ export const toolMetadata = {
       "metadata",
       "submit"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2563,7 +3533,21 @@ export const toolMetadata = {
       "charge"
     ],
     "queryConflictKeys": [],
-    "queryParameterKeys": []
+    "queryParameterKeys": [],
+    "bodyEncodings": {
+      "evidence": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    }
   },
   "PostChargesChargeDisputeClose": {
     "accessPath": [
@@ -2574,7 +3558,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2584,7 +3568,13 @@ export const toolMetadata = {
       "charge"
     ],
     "queryConflictKeys": [],
-    "queryParameterKeys": []
+    "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    }
   },
   "PostChargesChargeRefund": {
     "accessPath": [
@@ -2602,7 +3592,7 @@ export const toolMetadata = {
       "refund_application_fee",
       "reverse_transfer"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2613,6 +3603,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a refund",
     "parameterDescriptions": {
       "charge": "The identifier of the charge to refund."
@@ -2623,9 +3623,8 @@ export const toolMetadata = {
       "getChargesChargeRefunds"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2641,6 +3640,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all refunds",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -2668,7 +3673,7 @@ export const toolMetadata = {
       "refund_application_fee",
       "reverse_transfer"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2679,6 +3684,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create customer balance refund",
     "parameterDescriptions": {
       "charge": "The identifier of the charge to refund."
@@ -2689,9 +3704,8 @@ export const toolMetadata = {
       "getChargesChargeRefundsRefund"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2705,6 +3719,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>Retrieves the details of an existing refund.</p>",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -2720,7 +3740,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2732,6 +3752,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>Update a specified refund.</p>"
   },
   "GetCheckoutSessions": {
@@ -2739,9 +3769,8 @@ export const toolMetadata = {
       "getCheckoutSessions"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2763,6 +3792,20 @@ export const toolMetadata = {
       "status",
       "subscription"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:customer_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all Checkout Sessions",
     "parameterDescriptions": {
       "created": "Only return Checkout Sessions that were created during the given date interval.",
@@ -2838,7 +3881,7 @@ export const toolMetadata = {
       "ui_mode",
       "wallet_options"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2847,6 +3890,128 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "adaptive_pricing": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "after_expiration": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "automatic_tax": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "branding_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "consent_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "custom_fields": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "custom_text": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "customer_update": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "excluded_payment_method_types": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_creation": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "line_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "managed_payments": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "name_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "optional_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_intent_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_types": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "permissions": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "phone_number_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "saved_payment_method_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "setup_intent_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_address_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "subscription_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax_id_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "wallet_options": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a Checkout Session"
   },
   "GetCheckoutSessionsSession": {
@@ -2854,9 +4019,8 @@ export const toolMetadata = {
       "getCheckoutSessionsSession"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2869,6 +4033,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Checkout Session",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -2887,7 +4057,7 @@ export const toolMetadata = {
       "metadata",
       "shipping_options"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2898,6 +4068,28 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "collected_information": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "line_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_options": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a Checkout Session"
   },
   "PostCheckoutSessionsSessionExpire": {
@@ -2909,7 +4101,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2920,6 +4112,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Expire a Checkout Session"
   },
   "GetCheckoutSessionsSessionLineItems": {
@@ -2927,9 +4125,8 @@ export const toolMetadata = {
       "getCheckoutSessionsSessionLineItems"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2945,6 +4142,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Checkout Session's line items",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -2958,9 +4161,8 @@ export const toolMetadata = {
       "getClimateOrders"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2974,6 +4176,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List orders",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -2997,7 +4205,7 @@ export const toolMetadata = {
       "metric_tons",
       "product"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3006,6 +4214,20 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "beneficiary": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create an order"
   },
   "GetClimateOrdersOrder": {
@@ -3013,9 +4235,8 @@ export const toolMetadata = {
       "getClimateOrdersOrder"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3028,6 +4249,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an order",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -3045,7 +4272,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3056,6 +4283,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "beneficiary": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update an order",
     "parameterDescriptions": {
       "order": "Unique identifier of the order."
@@ -3070,7 +4311,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3081,6 +4322,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Cancel an order",
     "parameterDescriptions": {
       "order": "Unique identifier of the order."
@@ -3091,9 +4338,8 @@ export const toolMetadata = {
       "getClimateProducts"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3107,6 +4353,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List products",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -3120,9 +4372,8 @@ export const toolMetadata = {
       "getClimateProductsProduct"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3135,6 +4386,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a product",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -3145,9 +4402,8 @@ export const toolMetadata = {
       "getClimateSuppliers"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3161,6 +4417,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List suppliers",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -3174,9 +4436,8 @@ export const toolMetadata = {
       "getClimateSuppliersSupplier"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3189,6 +4450,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a supplier",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -3199,9 +4466,8 @@ export const toolMetadata = {
       "getConfirmationTokensConfirmationToken"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3214,6 +4480,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a ConfirmationToken",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -3224,9 +4496,8 @@ export const toolMetadata = {
       "getCountrySpecs"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3240,6 +4511,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List Country Specs",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -3253,9 +4530,8 @@ export const toolMetadata = {
       "getCountrySpecsCountry"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3268,6 +4544,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Country Spec",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -3278,9 +4560,8 @@ export const toolMetadata = {
       "getCoupons"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3295,6 +4576,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all coupons",
     "parameterDescriptions": {
       "created": "A filter on the list, based on the object `created` field. The value can be a string with an integer Unix timestamp, or it can be a dictionary with a number of different query options.",
@@ -3325,7 +4616,7 @@ export const toolMetadata = {
       "percent_off",
       "redeem_by"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3334,36 +4625,33 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "applies_to": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "currency_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a coupon"
-  },
-  "DeleteCouponsCoupon": {
-    "accessPath": [
-      "deleteCouponsCoupon"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/coupons/{coupon}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "coupon"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a coupon"
   },
   "GetCouponsCoupon": {
     "accessPath": [
       "getCouponsCoupon"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3376,6 +4664,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a coupon",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -3393,7 +4687,7 @@ export const toolMetadata = {
       "metadata",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3404,16 +4698,49 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "currency_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a coupon"
+  },
+  "DeleteCouponsCoupon": {
+    "accessPath": [
+      "deleteCouponsCoupon"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/coupons/{coupon}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "coupon"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a coupon"
   },
   "GetCreditNotes": {
     "accessPath": [
       "getCreditNotes"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3431,6 +4758,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all credit notes",
     "parameterDescriptions": {
       "created": "Only return credit notes that were created during the given date interval.",
@@ -3465,7 +4802,7 @@ export const toolMetadata = {
       "refunds",
       "shipping_cost"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3474,6 +4811,28 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "lines": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "refunds": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_cost": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a credit note"
   },
   "GetCreditNotesPreview": {
@@ -3481,9 +4840,8 @@ export const toolMetadata = {
       "getCreditNotesPreview"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3507,6 +4865,28 @@ export const toolMetadata = {
       "refunds",
       "shipping_cost"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:lines": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:refunds": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:shipping_cost": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Preview a credit note",
     "parameterDescriptions": {
       "amount": "The integer amount in cents (or local equivalent) representing the total amount of the credit note. One of `amount`, `lines`, or `shipping_cost` must be provided.",
@@ -3530,9 +4910,8 @@ export const toolMetadata = {
       "getCreditNotesPreviewLines"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3559,6 +4938,28 @@ export const toolMetadata = {
       "shipping_cost",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:lines": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:refunds": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:shipping_cost": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a credit note preview's line items",
     "parameterDescriptions": {
       "amount": "The integer amount in cents (or local equivalent) representing the total amount of the credit note. One of `amount`, `lines`, or `shipping_cost` must be provided.",
@@ -3585,9 +4986,8 @@ export const toolMetadata = {
       "getCreditNotesCreditNoteLines"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3603,6 +5003,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a credit note's line items",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -3616,9 +5022,8 @@ export const toolMetadata = {
       "getCreditNotesId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3631,6 +5036,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a credit note",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -3647,7 +5058,7 @@ export const toolMetadata = {
       "memo",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3658,6 +5069,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a credit note"
   },
   "PostCreditNotesIdVoid": {
@@ -3669,7 +5090,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3680,6 +5101,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Void a credit note"
   },
   "PostCustomerSessions": {
@@ -3694,7 +5121,7 @@ export const toolMetadata = {
       "customer_account",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3703,6 +5130,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "components": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a Customer Session"
   },
   "GetCustomers": {
@@ -3710,9 +5147,8 @@ export const toolMetadata = {
       "getCustomers"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3729,6 +5165,16 @@ export const toolMetadata = {
       "starting_after",
       "test_clock"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all customers",
     "parameterDescriptions": {
       "created": "Only return customers that were created during the given date interval.",
@@ -3770,7 +5216,7 @@ export const toolMetadata = {
       "tax_id_data",
       "test_clock"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3779,6 +5225,52 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "address": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "business_name": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cash_balance": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "individual_name": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "preferred_locales": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax_id_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a customer"
   },
   "GetCustomersSearch": {
@@ -3786,9 +5278,8 @@ export const toolMetadata = {
       "getCustomersSearch"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3802,6 +5293,12 @@ export const toolMetadata = {
       "page",
       "query"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Search customers",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -3810,34 +5307,13 @@ export const toolMetadata = {
       "query": "The search query string. See [search query language](https://docs.stripe.com/search#search-query-language) and the list of supported [query fields for customers](https://docs.stripe.com/search#query-fields-for-customers)."
     }
   },
-  "DeleteCustomersCustomer": {
-    "accessPath": [
-      "deleteCustomersCustomer"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/customers/{customer}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "customer"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a customer"
-  },
   "GetCustomersCustomer": {
     "accessPath": [
       "getCustomersCustomer"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3850,6 +5326,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a customer",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -3888,7 +5370,7 @@ export const toolMetadata = {
       "tax",
       "tax_exempt"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3899,16 +5381,85 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "address": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "bank_account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "business_name": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "card": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cash_balance": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "individual_name": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "preferred_locales": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a customer"
+  },
+  "DeleteCustomersCustomer": {
+    "accessPath": [
+      "deleteCustomersCustomer"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/customers/{customer}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "customer"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a customer"
   },
   "GetCustomersCustomerBalanceTransactions": {
     "accessPath": [
       "getCustomersCustomerBalanceTransactions"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3926,6 +5477,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List customer balance transactions",
     "parameterDescriptions": {
       "created": "Only return customer balance transactions that were created during the given date interval.",
@@ -3949,7 +5510,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3960,6 +5521,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a customer balance transaction"
   },
   "GetCustomersCustomerBalanceTransactionsTransaction": {
@@ -3967,9 +5538,8 @@ export const toolMetadata = {
       "getCustomersCustomerBalanceTransactionsTransaction"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3983,6 +5553,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a customer balance transaction",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -3999,7 +5575,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4011,6 +5587,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a customer credit balance transaction"
   },
   "GetCustomersCustomerBankAccounts": {
@@ -4018,9 +5604,8 @@ export const toolMetadata = {
       "getCustomersCustomerBankAccounts"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4036,6 +5621,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all bank accounts",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -4058,7 +5649,7 @@ export const toolMetadata = {
       "metadata",
       "source"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4069,39 +5660,33 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "bank_account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "card": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a card"
-  },
-  "DeleteCustomersCustomerBankAccountsId": {
-    "accessPath": [
-      "deleteCustomersCustomerBankAccountsId"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "expand"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/customers/{customer}/bank_accounts/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "customer",
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a customer source"
   },
   "GetCustomersCustomerBankAccountsId": {
     "accessPath": [
       "getCustomersCustomerBankAccountsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4115,6 +5700,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a bank account",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -4142,7 +5733,7 @@ export const toolMetadata = {
       "name",
       "owner"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4154,7 +5745,50 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "owner": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>Update a specified source for a given customer.</p>"
+  },
+  "DeleteCustomersCustomerBankAccountsId": {
+    "accessPath": [
+      "deleteCustomersCustomerBankAccountsId"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "expand"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/customers/{customer}/bank_accounts/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "customer",
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
+    "description": "Delete a customer source"
   },
   "PostCustomersCustomerBankAccountsIdVerify": {
     "accessPath": [
@@ -4166,7 +5800,7 @@ export const toolMetadata = {
       "amounts",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4178,6 +5812,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "amounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Verify a bank account"
   },
   "GetCustomersCustomerCards": {
@@ -4185,9 +5829,8 @@ export const toolMetadata = {
       "getCustomersCustomerCards"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4203,6 +5846,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all cards",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -4225,7 +5874,7 @@ export const toolMetadata = {
       "metadata",
       "source"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4236,39 +5885,33 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "bank_account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "card": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a card"
-  },
-  "DeleteCustomersCustomerCardsId": {
-    "accessPath": [
-      "deleteCustomersCustomerCardsId"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "expand"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/customers/{customer}/cards/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "customer",
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a customer source"
   },
   "GetCustomersCustomerCardsId": {
     "accessPath": [
       "getCustomersCustomerCardsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4282,6 +5925,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a card",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -4309,7 +5958,7 @@ export const toolMetadata = {
       "name",
       "owner"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4321,16 +5970,58 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "owner": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>Update a specified source for a given customer.</p>"
+  },
+  "DeleteCustomersCustomerCardsId": {
+    "accessPath": [
+      "deleteCustomersCustomerCardsId"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "expand"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/customers/{customer}/cards/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "customer",
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
+    "description": "Delete a customer source"
   },
   "GetCustomersCustomerCashBalance": {
     "accessPath": [
       "getCustomersCustomerCashBalance"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4343,6 +6034,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a cash balance",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -4358,7 +6055,7 @@ export const toolMetadata = {
       "expand",
       "settings"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4369,6 +6066,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "settings": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a cash balance's settings"
   },
   "GetCustomersCustomerCashBalanceTransactions": {
@@ -4376,9 +6083,8 @@ export const toolMetadata = {
       "getCustomersCustomerCashBalanceTransactions"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4394,6 +6100,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List cash balance transactions",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -4407,9 +6119,8 @@ export const toolMetadata = {
       "getCustomersCustomerCashBalanceTransactionsTransaction"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4423,39 +6134,24 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a cash balance transaction",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
     }
-  },
-  "DeleteCustomersCustomerDiscount": {
-    "accessPath": [
-      "deleteCustomersCustomerDiscount"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/customers/{customer}/discount",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "customer"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a customer discount"
   },
   "GetCustomersCustomerDiscount": {
     "accessPath": [
       "getCustomersCustomerDiscount"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4468,9 +6164,35 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
     }
+  },
+  "DeleteCustomersCustomerDiscount": {
+    "accessPath": [
+      "deleteCustomersCustomerDiscount"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/customers/{customer}/discount",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "customer"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a customer discount"
   },
   "PostCustomersCustomerFundingInstructions": {
     "accessPath": [
@@ -4484,7 +6206,7 @@ export const toolMetadata = {
       "expand",
       "funding_type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4495,6 +6217,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "bank_transfer": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create or retrieve funding instructions for a customer cash balance"
   },
   "GetCustomersCustomerPaymentMethods": {
@@ -4502,9 +6234,8 @@ export const toolMetadata = {
       "getCustomersCustomerPaymentMethods"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4522,6 +6253,12 @@ export const toolMetadata = {
       "starting_after",
       "type"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List a Customer's PaymentMethods",
     "parameterDescriptions": {
       "allow_redisplay": "This field indicates whether this payment method can be shown again to its customer in a checkout flow. Stripe products such as Checkout and Elements use this field to determine whether a payment method can be shown as a saved payment method in a checkout flow.",
@@ -4537,9 +6274,8 @@ export const toolMetadata = {
       "getCustomersCustomerPaymentMethodsPaymentMethod"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4553,6 +6289,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Customer's PaymentMethod",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -4563,9 +6305,8 @@ export const toolMetadata = {
       "getCustomersCustomerSources"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4582,6 +6323,12 @@ export const toolMetadata = {
       "object",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>List sources for a specified customer.</p>",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -4605,7 +6352,7 @@ export const toolMetadata = {
       "metadata",
       "source"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4616,39 +6363,33 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "bank_account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "card": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a card"
-  },
-  "DeleteCustomersCustomerSourcesId": {
-    "accessPath": [
-      "deleteCustomersCustomerSourcesId"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "expand"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/customers/{customer}/sources/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "customer",
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a customer source"
   },
   "GetCustomersCustomerSourcesId": {
     "accessPath": [
       "getCustomersCustomerSourcesId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4662,6 +6403,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>Retrieve a specified source for a given customer.</p>",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -4689,7 +6436,7 @@ export const toolMetadata = {
       "name",
       "owner"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4701,7 +6448,50 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "owner": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>Update a specified source for a given customer.</p>"
+  },
+  "DeleteCustomersCustomerSourcesId": {
+    "accessPath": [
+      "deleteCustomersCustomerSourcesId"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "expand"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/customers/{customer}/sources/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "customer",
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
+    "description": "Delete a customer source"
   },
   "PostCustomersCustomerSourcesIdVerify": {
     "accessPath": [
@@ -4713,7 +6503,7 @@ export const toolMetadata = {
       "amounts",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4725,6 +6515,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "amounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Verify a bank account"
   },
   "GetCustomersCustomerSubscriptions": {
@@ -4732,9 +6532,8 @@ export const toolMetadata = {
       "getCustomersCustomerSubscriptions"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4750,6 +6549,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List active subscriptions",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -4795,7 +6600,7 @@ export const toolMetadata = {
       "trial_period_days",
       "trial_settings"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4806,41 +6611,81 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "add_invoice_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "application_fee_percent": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "automatic_tax": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "billing_thresholds": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cancel_at": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_tax_rates": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pending_invoice_item_interval": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "trial_end": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "trial_settings": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a subscription"
-  },
-  "DeleteCustomersCustomerSubscriptionsSubscriptionExposedId": {
-    "accessPath": [
-      "deleteCustomersCustomerSubscriptionsSubscriptionExposedId"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "expand",
-      "invoice_now",
-      "prorate"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/customers/{customer}/subscriptions/{subscription_exposed_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "customer",
-      "subscription_exposed_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Cancel a subscription"
   },
   "GetCustomersCustomerSubscriptionsSubscriptionExposedId": {
     "accessPath": [
       "getCustomersCustomerSubscriptionsSubscriptionExposedId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4854,6 +6699,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a subscription",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -4896,7 +6747,7 @@ export const toolMetadata = {
       "trial_from_plan",
       "trial_settings"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4908,20 +6759,102 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "add_invoice_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "application_fee_percent": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "automatic_tax": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "billing_thresholds": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cancel_at": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cancellation_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_source": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_tax_rates": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pause_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pending_invoice_item_interval": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "trial_end": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "trial_settings": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a subscription on a customer"
   },
-  "DeleteCustomersCustomerSubscriptionsSubscriptionExposedIdDiscount": {
+  "DeleteCustomersCustomerSubscriptionsSubscriptionExposedId": {
     "accessPath": [
-      "deleteCustomersCustomerSubscriptionsSubscriptionExposedIdDiscount"
+      "deleteCustomersCustomerSubscriptionsSubscriptionExposedId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "expand",
+      "invoice_now",
+      "prorate"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
-    "routeTemplate": "/v1/customers/{customer}/subscriptions/{subscription_exposed_id}/discount",
+    "routeTemplate": "/v1/customers/{customer}/subscriptions/{subscription_exposed_id}",
     "pathConflictKeys": [],
     "pathParameterKeys": [
       "customer",
@@ -4929,16 +6862,21 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Delete a customer discount"
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
+    "description": "Cancel a subscription"
   },
   "GetCustomersCustomerSubscriptionsSubscriptionExposedIdDiscount": {
     "accessPath": [
       "getCustomersCustomerSubscriptionsSubscriptionExposedIdDiscount"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4952,18 +6890,44 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
     }
+  },
+  "DeleteCustomersCustomerSubscriptionsSubscriptionExposedIdDiscount": {
+    "accessPath": [
+      "deleteCustomersCustomerSubscriptionsSubscriptionExposedIdDiscount"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/customers/{customer}/subscriptions/{subscription_exposed_id}/discount",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "customer",
+      "subscription_exposed_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a customer discount"
   },
   "GetCustomersCustomerTaxIds": {
     "accessPath": [
       "getCustomersCustomerTaxIds"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4979,6 +6943,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all Customer tax IDs",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -4998,7 +6968,7 @@ export const toolMetadata = {
       "type",
       "value"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5009,37 +6979,21 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a Customer tax ID"
-  },
-  "DeleteCustomersCustomerTaxIdsId": {
-    "accessPath": [
-      "deleteCustomersCustomerTaxIdsId"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/customers/{customer}/tax_ids/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "customer",
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a Customer tax ID"
   },
   "GetCustomersCustomerTaxIdsId": {
     "accessPath": [
       "getCustomersCustomerTaxIdsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5053,19 +7007,45 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Customer tax ID",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
     }
+  },
+  "DeleteCustomersCustomerTaxIdsId": {
+    "accessPath": [
+      "deleteCustomersCustomerTaxIdsId"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/customers/{customer}/tax_ids/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "customer",
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a Customer tax ID"
   },
   "GetDisputes": {
     "accessPath": [
       "getDisputes"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5082,6 +7062,16 @@ export const toolMetadata = {
       "payment_intent",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all disputes",
     "parameterDescriptions": {
       "charge": "Only return disputes associated to the charge specified by this charge ID.",
@@ -5098,9 +7088,8 @@ export const toolMetadata = {
       "getDisputesDispute"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5113,6 +7102,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a dispute",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -5130,7 +7125,7 @@ export const toolMetadata = {
       "metadata",
       "submit"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5141,6 +7136,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "evidence": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a dispute"
   },
   "PostDisputesDisputeClose": {
@@ -5152,7 +7161,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5163,6 +7172,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Close a dispute"
   },
   "GetEntitlementsActiveEntitlements": {
@@ -5170,9 +7185,8 @@ export const toolMetadata = {
       "getEntitlementsActiveEntitlements"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5187,6 +7201,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all active entitlements",
     "parameterDescriptions": {
       "customer": "The ID of the customer.",
@@ -5201,9 +7221,8 @@ export const toolMetadata = {
       "getEntitlementsActiveEntitlementsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5216,6 +7235,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an active entitlement",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -5227,9 +7252,8 @@ export const toolMetadata = {
       "getEntitlementsFeatures"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5245,6 +7269,12 @@ export const toolMetadata = {
       "lookup_key",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all features",
     "parameterDescriptions": {
       "archived": "If set, filter results to only include features with the given archive status.",
@@ -5267,7 +7297,7 @@ export const toolMetadata = {
       "metadata",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5276,6 +7306,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a feature"
   },
   "GetEntitlementsFeaturesId": {
@@ -5283,9 +7323,8 @@ export const toolMetadata = {
       "getEntitlementsFeaturesId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5298,6 +7337,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a feature",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -5316,7 +7361,7 @@ export const toolMetadata = {
       "metadata",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5327,6 +7372,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Updates a feature"
   },
   "PostEphemeralKeys": {
@@ -5342,7 +7397,7 @@ export const toolMetadata = {
       "nonce",
       "verification_session"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5351,6 +7406,12 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create an ephemeral key"
   },
   "DeleteEphemeralKeysKey": {
@@ -5362,7 +7423,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -5373,6 +7434,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Immediately invalidate an ephemeral key"
   },
   "GetEvents": {
@@ -5380,9 +7447,8 @@ export const toolMetadata = {
       "getEvents"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5400,6 +7466,20 @@ export const toolMetadata = {
       "type",
       "types"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:types": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all events",
     "parameterDescriptions": {
       "created": "Only return events that were created during the given date interval.",
@@ -5417,9 +7497,8 @@ export const toolMetadata = {
       "getEventsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5432,6 +7511,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an event",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -5442,9 +7527,8 @@ export const toolMetadata = {
       "getExchangeRates"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5458,6 +7542,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all exchange rates",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is the currency that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with the exchange rate for currency X your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -5471,9 +7561,8 @@ export const toolMetadata = {
       "getExchangeRatesRateId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5486,6 +7575,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an exchange rate",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -5515,7 +7610,7 @@ export const toolMetadata = {
       "metadata",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5526,6 +7621,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "documents": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>Updates the metadata, account holder name, account holder type of a bank account belonging to\na connected account and optionally sets it as the default for its currency. Other bank account\ndetails are not editable by design.</p>\n\n<p>You can only update bank accounts when <a href=\"/api/accounts/object#account_object-controller-requirement_collection\">account.controller.requirement_collection</a> is <code>application</code>, which includes <a href=\"/connect/custom-accounts\">Custom accounts</a>.</p>\n\n<p>You can re-enable a disabled bank account by performing an update call without providing any\narguments or changes.</p>"
   },
   "GetFileLinks": {
@@ -5533,9 +7642,8 @@ export const toolMetadata = {
       "getFileLinks"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5552,6 +7660,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all file links",
     "parameterDescriptions": {
       "created": "Only return links that were created during the given date interval.",
@@ -5575,7 +7693,7 @@ export const toolMetadata = {
       "file",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5584,6 +7702,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a file link"
   },
   "GetFileLinksLink": {
@@ -5591,9 +7719,8 @@ export const toolMetadata = {
       "getFileLinksLink"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5606,6 +7733,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a file link",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -5622,7 +7755,7 @@ export const toolMetadata = {
       "expires_at",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5633,6 +7766,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expires_at": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a file link"
   },
   "GetFiles": {
@@ -5640,9 +7787,8 @@ export const toolMetadata = {
       "getFiles"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5658,6 +7804,16 @@ export const toolMetadata = {
       "purpose",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all files",
     "parameterDescriptions": {
       "created": "Only return files that were created during the given date interval.",
@@ -5680,7 +7836,7 @@ export const toolMetadata = {
       "file_link_data",
       "purpose"
     ],
-    "contentType": "application/json",
+    "contentType": "multipart/form-data",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5689,16 +7845,26 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Create a file"
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "file_link_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
+    "description": "Create a file",
+    "baseUrl": "https://files.stripe.com"
   },
   "GetFilesFile": {
     "accessPath": [
       "getFilesFile"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5711,6 +7877,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a file",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -5721,9 +7893,8 @@ export const toolMetadata = {
       "getFinancialConnectionsAccounts"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5739,6 +7910,16 @@ export const toolMetadata = {
       "session",
       "starting_after"
     ],
+    "encodings": {
+      "query:account_holder": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List Accounts",
     "parameterDescriptions": {
       "account_holder": "If present, only return accounts that belong to the specified account holder. `account_holder[customer]` and `account_holder[account]` are mutually exclusive.",
@@ -5754,9 +7935,8 @@ export const toolMetadata = {
       "getFinancialConnectionsAccountsAccount"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5769,6 +7949,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an Account",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -5783,7 +7969,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5794,6 +7980,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Disconnect an Account"
   },
   "GetFinancialConnectionsAccountsAccountOwners": {
@@ -5801,9 +7993,8 @@ export const toolMetadata = {
       "getFinancialConnectionsAccountsAccountOwners"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5820,6 +8011,12 @@ export const toolMetadata = {
       "ownership",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List Account Owners",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -5839,7 +8036,7 @@ export const toolMetadata = {
       "expand",
       "features"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5850,6 +8047,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "features": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Refresh Account data"
   },
   "PostFinancialConnectionsAccountsAccountSubscribe": {
@@ -5862,7 +8069,7 @@ export const toolMetadata = {
       "expand",
       "features"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5873,6 +8080,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "features": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Subscribe to data refreshes for an Account"
   },
   "PostFinancialConnectionsAccountsAccountUnsubscribe": {
@@ -5885,7 +8102,7 @@ export const toolMetadata = {
       "expand",
       "features"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5896,6 +8113,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "features": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Unsubscribe from data refreshes for an Account"
   },
   "PostFinancialConnectionsSessions": {
@@ -5912,7 +8139,7 @@ export const toolMetadata = {
       "prefetch",
       "return_url"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -5921,6 +8148,28 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "account_holder": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "filters": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "permissions": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "prefetch": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a Session"
   },
   "GetFinancialConnectionsSessionsSession": {
@@ -5928,9 +8177,8 @@ export const toolMetadata = {
       "getFinancialConnectionsSessionsSession"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5943,6 +8191,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Session",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -5953,9 +8207,8 @@ export const toolMetadata = {
       "getFinancialConnectionsTransactions"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -5972,6 +8225,20 @@ export const toolMetadata = {
       "transacted_at",
       "transaction_refresh"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:transacted_at": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:transaction_refresh": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List Transactions",
     "parameterDescriptions": {
       "account": "The ID of the Financial Connections Account whose transactions will be retrieved.",
@@ -5988,9 +8255,8 @@ export const toolMetadata = {
       "getFinancialConnectionsTransactionsTransaction"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6003,6 +8269,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Transaction",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -6013,9 +8285,8 @@ export const toolMetadata = {
       "getForwardingRequests"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6030,6 +8301,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all ForwardingRequests",
     "parameterDescriptions": {
       "created": "Similar to other List endpoints, filters results based on created timestamp. You can pass gt, gte, lt, and lte timestamp values.",
@@ -6053,7 +8334,7 @@ export const toolMetadata = {
       "request",
       "url"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6062,6 +8343,24 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "replacements": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "request": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a ForwardingRequest"
   },
   "GetForwardingRequestsId": {
@@ -6069,9 +8368,8 @@ export const toolMetadata = {
       "getForwardingRequestsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6084,6 +8382,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a ForwardingRequest",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -6094,9 +8398,8 @@ export const toolMetadata = {
       "getIdentityVerificationReports"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6114,6 +8417,16 @@ export const toolMetadata = {
       "type",
       "verification_session"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List VerificationReports",
     "parameterDescriptions": {
       "client_reference_id": "A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems.",
@@ -6131,9 +8444,8 @@ export const toolMetadata = {
       "getIdentityVerificationReportsReport"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6146,6 +8458,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a VerificationReport",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -6156,9 +8474,8 @@ export const toolMetadata = {
       "getIdentityVerificationSessions"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6177,6 +8494,16 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List VerificationSessions",
     "parameterDescriptions": {
       "client_reference_id": "A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems.",
@@ -6209,7 +8536,7 @@ export const toolMetadata = {
       "type",
       "verification_flow"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6218,6 +8545,28 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "provided_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "related_person": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a VerificationSession"
   },
   "GetIdentityVerificationSessionsSession": {
@@ -6225,9 +8574,8 @@ export const toolMetadata = {
       "getIdentityVerificationSessionsSession"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6240,6 +8588,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a VerificationSession",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -6258,7 +8612,7 @@ export const toolMetadata = {
       "provided_details",
       "type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6269,6 +8623,24 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "provided_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a VerificationSession"
   },
   "PostIdentityVerificationSessionsSessionCancel": {
@@ -6280,7 +8652,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6291,6 +8663,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Cancel a VerificationSession"
   },
   "PostIdentityVerificationSessionsSessionRedact": {
@@ -6302,7 +8680,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6313,6 +8691,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Redact a VerificationSession"
   },
   "GetInvoicePayments": {
@@ -6320,9 +8704,8 @@ export const toolMetadata = {
       "getInvoicePayments"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6340,6 +8723,20 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:payment": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all payments for an invoice",
     "parameterDescriptions": {
       "created": "Only return invoice payments that were created during the given date interval.",
@@ -6357,9 +8754,8 @@ export const toolMetadata = {
       "getInvoicePaymentsInvoicePayment"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6372,6 +8768,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an InvoicePayment",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -6382,9 +8784,8 @@ export const toolMetadata = {
       "getInvoiceRenderingTemplates"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6399,6 +8800,12 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all invoice rendering templates",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -6412,9 +8819,8 @@ export const toolMetadata = {
       "getInvoiceRenderingTemplatesTemplate"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6428,6 +8834,12 @@ export const toolMetadata = {
       "expand",
       "version"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an invoice rendering template",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -6442,7 +8854,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6453,6 +8865,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Archive an invoice rendering template"
   },
   "PostInvoiceRenderingTemplatesTemplateUnarchive": {
@@ -6464,7 +8882,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6475,6 +8893,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Unarchive an invoice rendering template"
   },
   "GetInvoiceitems": {
@@ -6482,9 +8906,8 @@ export const toolMetadata = {
       "getInvoiceitems"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6503,6 +8926,16 @@ export const toolMetadata = {
       "pending",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all invoice items",
     "parameterDescriptions": {
       "created": "Only return invoice items that were created during the given date interval.",
@@ -6544,7 +8977,7 @@ export const toolMetadata = {
       "tax_rates",
       "unit_amount_decimal"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6553,36 +8986,49 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "period": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "price_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pricing": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax_code": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax_rates": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create an invoice item"
-  },
-  "DeleteInvoiceitemsInvoiceitem": {
-    "accessPath": [
-      "deleteInvoiceitemsInvoiceitem"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/invoiceitems/{invoiceitem}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "invoiceitem"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete an invoice item"
   },
   "GetInvoiceitemsInvoiceitem": {
     "accessPath": [
       "getInvoiceitemsInvoiceitem"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6595,6 +9041,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an invoice item",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -6623,7 +9075,7 @@ export const toolMetadata = {
       "tax_rates",
       "unit_amount_decimal"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6634,16 +9086,69 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "period": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "price_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pricing": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax_code": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax_rates": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update an invoice item"
+  },
+  "DeleteInvoiceitemsInvoiceitem": {
+    "accessPath": [
+      "deleteInvoiceitemsInvoiceitem"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/invoiceitems/{invoiceitem}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "invoiceitem"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete an invoice item"
   },
   "GetInvoices": {
     "accessPath": [
       "getInvoices"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6664,6 +9169,20 @@ export const toolMetadata = {
       "status",
       "subscription"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:due_date": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all invoices",
     "parameterDescriptions": {
       "collection_method": "The collection method of the invoice to retrieve. Either `charge_automatically` or `send_invoice`.",
@@ -6719,7 +9238,7 @@ export const toolMetadata = {
       "subscription",
       "transfer_data"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6728,6 +9247,64 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "account_tax_ids": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "automatic_tax": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "custom_fields": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_tax_rates": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "from_invoice": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "issuer": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "rendering": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_cost": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create an invoice"
   },
   "PostInvoicesCreatePreview": {
@@ -6753,7 +9330,7 @@ export const toolMetadata = {
       "subscription",
       "subscription_details"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6762,6 +9339,44 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "automatic_tax": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "customer_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "issuer": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "on_behalf_of": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "schedule_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "subscription_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a preview invoice"
   },
   "GetInvoicesSearch": {
@@ -6769,9 +9384,8 @@ export const toolMetadata = {
       "getInvoicesSearch"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6785,6 +9399,12 @@ export const toolMetadata = {
       "page",
       "query"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Search invoices",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -6793,34 +9413,13 @@ export const toolMetadata = {
       "query": "The search query string. See [search query language](https://docs.stripe.com/search#search-query-language) and the list of supported [query fields for invoices](https://docs.stripe.com/search#query-fields-for-invoices)."
     }
   },
-  "DeleteInvoicesInvoice": {
-    "accessPath": [
-      "deleteInvoicesInvoice"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/invoices/{invoice}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "invoice"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a draft invoice"
-  },
   "GetInvoicesInvoice": {
     "accessPath": [
       "getInvoicesInvoice"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6833,6 +9432,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an invoice",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -6873,7 +9478,7 @@ export const toolMetadata = {
       "statement_descriptor",
       "transfer_data"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6884,7 +9489,97 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "account_tax_ids": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "automatic_tax": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "custom_fields": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_source": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_tax_rates": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "effective_at": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "issuer": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "number": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "on_behalf_of": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "rendering": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_cost": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update an invoice"
+  },
+  "DeleteInvoicesInvoice": {
+    "accessPath": [
+      "deleteInvoicesInvoice"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/invoices/{invoice}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "invoice"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a draft invoice"
   },
   "PostInvoicesInvoiceAddLines": {
     "accessPath": [
@@ -6897,7 +9592,7 @@ export const toolMetadata = {
       "invoice_metadata",
       "lines"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6908,6 +9603,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "lines": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Bulk add invoice line items"
   },
   "PostInvoicesInvoiceAttachPayment": {
@@ -6921,7 +9630,7 @@ export const toolMetadata = {
       "payment_intent",
       "payment_record"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6932,6 +9641,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Attach a payment to an Invoice"
   },
   "PostInvoicesInvoiceFinalize": {
@@ -6944,7 +9659,7 @@ export const toolMetadata = {
       "auto_advance",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -6955,6 +9670,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Finalize an invoice"
   },
   "GetInvoicesInvoiceLines": {
@@ -6962,9 +9683,8 @@ export const toolMetadata = {
       "getInvoicesInvoiceLines"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -6980,6 +9700,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an invoice's line items",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -7009,7 +9735,7 @@ export const toolMetadata = {
       "tax_amounts",
       "tax_rates"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7021,6 +9747,40 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "period": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "price_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pricing": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax_amounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax_rates": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update an invoice's line item",
     "parameterDescriptions": {
       "invoice": "Invoice ID of line item",
@@ -7036,7 +9796,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7047,6 +9807,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Mark an invoice as uncollectible"
   },
   "PostInvoicesInvoicePay": {
@@ -7064,7 +9830,7 @@ export const toolMetadata = {
       "payment_method",
       "source"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7075,6 +9841,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "mandate": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Pay an invoice"
   },
   "PostInvoicesInvoiceRemoveLines": {
@@ -7088,7 +9864,7 @@ export const toolMetadata = {
       "invoice_metadata",
       "lines"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7099,6 +9875,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "lines": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Bulk remove invoice line items"
   },
   "PostInvoicesInvoiceSend": {
@@ -7110,7 +9900,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7121,6 +9911,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Send an invoice for manual payment"
   },
   "PostInvoicesInvoiceUpdateLines": {
@@ -7134,7 +9930,7 @@ export const toolMetadata = {
       "invoice_metadata",
       "lines"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7145,6 +9941,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "lines": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Bulk update invoice line items"
   },
   "PostInvoicesInvoiceVoid": {
@@ -7156,7 +9966,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7167,6 +9977,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Void an invoice"
   },
   "GetIssuingAuthorizations": {
@@ -7174,9 +9990,8 @@ export const toolMetadata = {
       "getIssuingAuthorizations"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7194,6 +10009,16 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all authorizations",
     "parameterDescriptions": {
       "card": "Only return authorizations that belong to the given card.",
@@ -7211,9 +10036,8 @@ export const toolMetadata = {
       "getIssuingAuthorizationsAuthorization"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7226,6 +10050,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an authorization",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -7241,7 +10071,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7252,6 +10082,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update an authorization"
   },
   "PostIssuingAuthorizationsAuthorizationApprove": {
@@ -7265,7 +10105,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7276,6 +10116,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Approve an authorization"
   },
   "PostIssuingAuthorizationsAuthorizationDecline": {
@@ -7288,7 +10138,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7299,6 +10149,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Decline an authorization"
   },
   "GetIssuingCardholders": {
@@ -7306,9 +10166,8 @@ export const toolMetadata = {
       "getIssuingCardholders"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7327,6 +10186,16 @@ export const toolMetadata = {
       "status",
       "type"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all cardholders",
     "parameterDescriptions": {
       "created": "Only return cardholders that were created during the given date interval.",
@@ -7360,7 +10229,7 @@ export const toolMetadata = {
       "status",
       "type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7369,6 +10238,36 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "billing": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "company": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "individual": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "preferred_locales": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "spending_controls": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a cardholder"
   },
   "GetIssuingCardholdersCardholder": {
@@ -7376,9 +10275,8 @@ export const toolMetadata = {
       "getIssuingCardholdersCardholder"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7391,6 +10289,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a cardholder",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -7414,7 +10318,7 @@ export const toolMetadata = {
       "spending_controls",
       "status"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7425,6 +10329,36 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "billing": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "company": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "individual": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "preferred_locales": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "spending_controls": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a cardholder"
   },
   "GetIssuingCards": {
@@ -7432,9 +10366,8 @@ export const toolMetadata = {
       "getIssuingCards"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7456,6 +10389,16 @@ export const toolMetadata = {
       "status",
       "type"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all cards",
     "parameterDescriptions": {
       "cardholder": "Only return cards belonging to the Cardholder with the provided ID.",
@@ -7496,7 +10439,7 @@ export const toolMetadata = {
       "status",
       "type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7505,6 +10448,36 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "lifecycle_controls": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pin": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "second_line": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "spending_controls": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a card"
   },
   "GetIssuingCardsCard": {
@@ -7512,9 +10485,8 @@ export const toolMetadata = {
       "getIssuingCardsCard"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7527,6 +10499,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a card",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -7548,7 +10526,7 @@ export const toolMetadata = {
       "spending_controls",
       "status"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7559,6 +10537,28 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pin": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "spending_controls": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a card"
   },
   "GetIssuingDisputes": {
@@ -7566,9 +10566,8 @@ export const toolMetadata = {
       "getIssuingDisputes"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7585,6 +10584,16 @@ export const toolMetadata = {
       "status",
       "transaction"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all disputes",
     "parameterDescriptions": {
       "created": "Only return Issuing disputes that were created during the given date interval.",
@@ -7610,7 +10619,7 @@ export const toolMetadata = {
       "transaction",
       "treasury"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7619,6 +10628,24 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "evidence": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "treasury": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a dispute"
   },
   "GetIssuingDisputesDispute": {
@@ -7626,9 +10653,8 @@ export const toolMetadata = {
       "getIssuingDisputesDispute"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7641,6 +10667,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a dispute",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -7658,7 +10690,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7669,6 +10701,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "evidence": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a dispute"
   },
   "PostIssuingDisputesDisputeSubmit": {
@@ -7681,7 +10727,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7692,6 +10738,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Submit a dispute"
   },
   "GetIssuingPersonalizationDesigns": {
@@ -7699,9 +10755,8 @@ export const toolMetadata = {
       "getIssuingPersonalizationDesigns"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7718,6 +10773,20 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:lookup_keys": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:preferences": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all personalization designs",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -7746,7 +10815,7 @@ export const toolMetadata = {
       "preferences",
       "transfer_lookup_key"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7755,6 +10824,24 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "carrier_text": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "preferences": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a personalization design"
   },
   "GetIssuingPersonalizationDesignsPersonalizationDesign": {
@@ -7762,9 +10849,8 @@ export const toolMetadata = {
       "getIssuingPersonalizationDesignsPersonalizationDesign"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7777,6 +10863,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a personalization design",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -7799,7 +10891,7 @@ export const toolMetadata = {
       "preferences",
       "transfer_lookup_key"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7810,6 +10902,36 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "card_logo": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "carrier_text": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "lookup_key": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "name": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "preferences": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a personalization design"
   },
   "GetIssuingPhysicalBundles": {
@@ -7817,9 +10939,8 @@ export const toolMetadata = {
       "getIssuingPhysicalBundles"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7835,6 +10956,12 @@ export const toolMetadata = {
       "status",
       "type"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all physical bundles",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -7850,9 +10977,8 @@ export const toolMetadata = {
       "getIssuingPhysicalBundlesPhysicalBundle"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7865,6 +10991,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a physical bundle",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -7875,9 +11007,8 @@ export const toolMetadata = {
       "getIssuingSettlementsSettlement"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7890,6 +11021,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a settlement",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -7905,7 +11042,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7916,6 +11053,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a settlement"
   },
   "GetIssuingTokens": {
@@ -7923,9 +11070,8 @@ export const toolMetadata = {
       "getIssuingTokens"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7942,6 +11088,16 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all issuing tokens for card",
     "parameterDescriptions": {
       "card": "The Issuing card identifier to list tokens for.",
@@ -7958,9 +11114,8 @@ export const toolMetadata = {
       "getIssuingTokensToken"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -7973,6 +11128,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an issuing token",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -7988,7 +11149,7 @@ export const toolMetadata = {
       "expand",
       "status"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -7999,6 +11160,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a token status"
   },
   "GetIssuingTransactions": {
@@ -8006,9 +11173,8 @@ export const toolMetadata = {
       "getIssuingTransactions"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8026,6 +11192,16 @@ export const toolMetadata = {
       "starting_after",
       "type"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all transactions",
     "parameterDescriptions": {
       "card": "Only return transactions that belong to the given card.",
@@ -8043,9 +11219,8 @@ export const toolMetadata = {
       "getIssuingTransactionsTransaction"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8058,6 +11233,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a transaction",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -8073,7 +11254,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8084,6 +11265,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a transaction"
   },
   "PostLinkAccountSessions": {
@@ -8100,7 +11291,7 @@ export const toolMetadata = {
       "prefetch",
       "return_url"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8109,6 +11300,28 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "account_holder": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "filters": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "permissions": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "prefetch": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a Session"
   },
   "GetLinkAccountSessionsSession": {
@@ -8116,9 +11329,8 @@ export const toolMetadata = {
       "getLinkAccountSessionsSession"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8131,6 +11343,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Session",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -8141,9 +11359,8 @@ export const toolMetadata = {
       "getLinkedAccounts"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8159,6 +11376,16 @@ export const toolMetadata = {
       "session",
       "starting_after"
     ],
+    "encodings": {
+      "query:account_holder": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List Accounts",
     "parameterDescriptions": {
       "account_holder": "If present, only return accounts that belong to the specified account holder. `account_holder[customer]` and `account_holder[account]` are mutually exclusive.",
@@ -8174,9 +11401,8 @@ export const toolMetadata = {
       "getLinkedAccountsAccount"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8189,6 +11415,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an Account",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -8203,7 +11435,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8214,6 +11446,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Disconnect an Account"
   },
   "GetLinkedAccountsAccountOwners": {
@@ -8221,9 +11459,8 @@ export const toolMetadata = {
       "getLinkedAccountsAccountOwners"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8240,6 +11477,12 @@ export const toolMetadata = {
       "ownership",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List Account Owners",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -8259,7 +11502,7 @@ export const toolMetadata = {
       "expand",
       "features"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8270,6 +11513,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "features": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Refresh Account data"
   },
   "GetMandatesMandate": {
@@ -8277,9 +11530,8 @@ export const toolMetadata = {
       "getMandatesMandate"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8292,6 +11544,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Mandate",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -8302,9 +11560,8 @@ export const toolMetadata = {
       "getPaymentAttemptRecords"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8318,6 +11575,12 @@ export const toolMetadata = {
       "payment_record",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List Payment Attempt Records",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -8331,9 +11594,8 @@ export const toolMetadata = {
       "getPaymentAttemptRecordsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8346,6 +11608,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Payment Attempt Record",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -8357,9 +11625,8 @@ export const toolMetadata = {
       "getPaymentIntents"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8376,6 +11643,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all PaymentIntents",
     "parameterDescriptions": {
       "created": "A filter on the list, based on the object `created` field. The value can be a string with an integer Unix timestamp or a dictionary with a number of different query options.",
@@ -8432,7 +11709,7 @@ export const toolMetadata = {
       "transfer_group",
       "use_stripe_sdk"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8441,6 +11718,68 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "amount_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "automatic_payment_methods": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "excluded_payment_method_types": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "hooks": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "mandate_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "off_session": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_types": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "radar_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a PaymentIntent"
   },
   "GetPaymentIntentsSearch": {
@@ -8448,9 +11787,8 @@ export const toolMetadata = {
       "getPaymentIntentsSearch"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8464,6 +11802,12 @@ export const toolMetadata = {
       "page",
       "query"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Search PaymentIntents",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -8477,9 +11821,8 @@ export const toolMetadata = {
       "getPaymentIntentsIntent"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8493,6 +11836,12 @@ export const toolMetadata = {
       "client_secret",
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a PaymentIntent",
     "parameterDescriptions": {
       "client_secret": "The client secret of the PaymentIntent. We require it if you use a publishable key to retrieve the source.",
@@ -8532,7 +11881,7 @@ export const toolMetadata = {
       "transfer_data",
       "transfer_group"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8543,6 +11892,60 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "amount_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "application_fee_amount": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "excluded_payment_method_types": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "hooks": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_types": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "receipt_email": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a PaymentIntent"
   },
   "GetPaymentIntentsIntentAmountDetailsLineItems": {
@@ -8550,9 +11953,8 @@ export const toolMetadata = {
       "getPaymentIntentsIntentAmountDetailsLineItems"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8568,6 +11970,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all PaymentIntent LineItems",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -8587,7 +11995,7 @@ export const toolMetadata = {
       "currency",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8598,6 +12006,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Reconcile a customer_balance PaymentIntent"
   },
   "PostPaymentIntentsIntentCancel": {
@@ -8610,7 +12024,7 @@ export const toolMetadata = {
       "cancellation_reason",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8621,6 +12035,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Cancel a PaymentIntent"
   },
   "PostPaymentIntentsIntentCapture": {
@@ -8642,7 +12062,7 @@ export const toolMetadata = {
       "statement_descriptor_suffix",
       "transfer_data"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8653,6 +12073,32 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "amount_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "hooks": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Capture a PaymentIntent"
   },
   "PostPaymentIntentsIntentConfirm": {
@@ -8686,7 +12132,7 @@ export const toolMetadata = {
       "shipping",
       "use_stripe_sdk"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8697,6 +12143,60 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "amount_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "excluded_payment_method_types": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "hooks": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "mandate_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "off_session": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_types": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "radar_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "receipt_email": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Confirm a PaymentIntent"
   },
   "PostPaymentIntentsIntentIncrementAuthorization": {
@@ -8717,7 +12217,7 @@ export const toolMetadata = {
       "statement_descriptor",
       "transfer_data"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8728,6 +12228,32 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "amount_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "hooks": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Increment an authorization"
   },
   "PostPaymentIntentsIntentVerifyMicrodeposits": {
@@ -8742,7 +12268,7 @@ export const toolMetadata = {
       "descriptor_code",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8753,6 +12279,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "amounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Verify microdeposits on a PaymentIntent"
   },
   "GetPaymentLinks": {
@@ -8760,9 +12296,8 @@ export const toolMetadata = {
       "getPaymentLinks"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8777,6 +12312,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all payment links",
     "parameterDescriptions": {
       "active": "Only return payment links that are active or inactive (e.g., pass `false` to list all inactive payment links).",
@@ -8826,7 +12367,7 @@ export const toolMetadata = {
       "tax_id_collection",
       "transfer_data"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8835,6 +12376,96 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "after_completion": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "automatic_tax": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "consent_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "custom_fields": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "custom_text": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_creation": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "line_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "managed_payments": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "name_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "optional_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_intent_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_types": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "phone_number_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "restrictions": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_address_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "subscription_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax_id_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a payment link"
   },
   "GetPaymentLinksPaymentLink": {
@@ -8842,9 +12473,8 @@ export const toolMetadata = {
       "getPaymentLinksPaymentLink"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8857,6 +12487,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve payment link",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -8895,7 +12531,7 @@ export const toolMetadata = {
       "subscription_data",
       "tax_id_collection"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -8906,6 +12542,84 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "after_completion": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "automatic_tax": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "custom_fields": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "custom_text": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "inactive_message": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_creation": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "line_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "name_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "optional_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_intent_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_types": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "phone_number_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "restrictions": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_address_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "subscription_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax_id_collection": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a payment link"
   },
   "GetPaymentLinksPaymentLinkLineItems": {
@@ -8913,9 +12627,8 @@ export const toolMetadata = {
       "getPaymentLinksPaymentLinkLineItems"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8931,6 +12644,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a payment link's line items",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -8944,9 +12663,8 @@ export const toolMetadata = {
       "getPaymentMethodConfigurations"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -8962,6 +12680,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:application": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List payment method configurations",
     "parameterDescriptions": {
       "active": "Whether the configuration is active.",
@@ -9043,7 +12771,7 @@ export const toolMetadata = {
       "wechat_pay",
       "zip"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9052,6 +12780,252 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "acss_debit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "affirm": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "afterpay_clearpay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "alipay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "alma": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "amazon_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "apple_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "apple_pay_later": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "au_becs_debit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "bacs_debit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "bancontact": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "billie": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "bizum": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "blik": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "boleto": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "card": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cartes_bancaires": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cashapp": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "crypto": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "customer_balance": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "eps": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "fpx": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "fr_meal_voucher_conecs": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "giropay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "google_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "grabpay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "ideal": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "jcb": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "kakao_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "klarna": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "konbini": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "kr_card": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "link": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "mb_way": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "mobilepay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "multibanco": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "naver_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "nz_bank_account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "oxxo": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "p24": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pay_by_bank": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payco": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "paynow": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "paypal": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payto": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pix": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "promptpay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "revolut_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "samsung_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "satispay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "scalapay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "sepa_debit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "sofort": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "sunbit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "swish": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "twint": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "upi": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "us_bank_account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "wechat_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "zip": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a payment method configuration"
   },
   "GetPaymentMethodConfigurationsConfiguration": {
@@ -9059,9 +13033,8 @@ export const toolMetadata = {
       "getPaymentMethodConfigurationsConfiguration"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9074,6 +13047,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve payment method configuration",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -9150,7 +13129,7 @@ export const toolMetadata = {
       "wechat_pay",
       "zip"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9161,6 +13140,252 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "acss_debit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "affirm": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "afterpay_clearpay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "alipay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "alma": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "amazon_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "apple_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "apple_pay_later": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "au_becs_debit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "bacs_debit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "bancontact": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "billie": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "bizum": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "blik": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "boleto": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "card": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cartes_bancaires": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cashapp": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "crypto": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "customer_balance": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "eps": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "fpx": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "fr_meal_voucher_conecs": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "giropay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "google_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "grabpay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "ideal": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "jcb": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "kakao_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "klarna": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "konbini": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "kr_card": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "link": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "mb_way": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "mobilepay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "multibanco": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "naver_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "nz_bank_account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "oxxo": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "p24": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pay_by_bank": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payco": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "paynow": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "paypal": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payto": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pix": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "promptpay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "revolut_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "samsung_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "satispay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "scalapay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "sepa_debit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "sofort": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "sunbit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "swish": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "twint": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "upi": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "us_bank_account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "wechat_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "zip": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update payment method configuration"
   },
   "GetPaymentMethodDomains": {
@@ -9168,9 +13393,8 @@ export const toolMetadata = {
       "getPaymentMethodDomains"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9186,6 +13410,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List payment method domains",
     "parameterDescriptions": {
       "domain_name": "The domain name that this payment method domain object represents.",
@@ -9207,7 +13437,7 @@ export const toolMetadata = {
       "enabled",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9216,6 +13446,12 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a payment method domain"
   },
   "GetPaymentMethodDomainsPaymentMethodDomain": {
@@ -9223,9 +13459,8 @@ export const toolMetadata = {
       "getPaymentMethodDomainsPaymentMethodDomain"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9238,6 +13473,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a payment method domain",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -9253,7 +13494,7 @@ export const toolMetadata = {
       "enabled",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9264,6 +13505,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a payment method domain"
   },
   "PostPaymentMethodDomainsPaymentMethodDomainValidate": {
@@ -9275,7 +13522,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9286,6 +13533,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Validate an existing payment method domain"
   },
   "GetPaymentMethods": {
@@ -9293,9 +13546,8 @@ export const toolMetadata = {
       "getPaymentMethods"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9313,6 +13565,12 @@ export const toolMetadata = {
       "starting_after",
       "type"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List PaymentMethods",
     "parameterDescriptions": {
       "allow_redisplay": "This field indicates whether this payment method can be shown again to its customer in a checkout flow. Stripe products such as Checkout and Elements use this field to determine whether a payment method can be shown as a saved payment method in a checkout flow.",
@@ -9397,7 +13655,7 @@ export const toolMetadata = {
       "wechat_pay",
       "zip"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9406,6 +13664,248 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "acss_debit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "affirm": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "afterpay_clearpay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "alipay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "alma": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "amazon_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "au_becs_debit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "bacs_debit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "bancontact": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "billie": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "billing_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "bizum": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "blik": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "boleto": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "card": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cashapp": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "crypto": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "custom": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "customer_balance": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "eps": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "fpx": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "giropay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "grabpay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "ideal": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "interac_present": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "kakao_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "klarna": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "konbini": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "kr_card": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "link": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "mb_way": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "mobilepay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "multibanco": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "naver_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "nz_bank_account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "oxxo": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "p24": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pay_by_bank": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payco": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "paynow": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "paypal": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payto": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pix": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "promptpay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "radar_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "revolut_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "samsung_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "satispay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "scalapay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "sepa_debit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "sofort": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "sunbit": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "swish": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "twint": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "upi": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "us_bank_account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "wechat_pay": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "zip": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Shares a PaymentMethod"
   },
   "GetPaymentMethodsPaymentMethod": {
@@ -9413,9 +13913,8 @@ export const toolMetadata = {
       "getPaymentMethodsPaymentMethod"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9428,6 +13927,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a PaymentMethod",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -9448,7 +13953,7 @@ export const toolMetadata = {
       "payto",
       "us_bank_account"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9459,6 +13964,32 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "billing_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "card": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payto": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "us_bank_account": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a PaymentMethod"
   },
   "PostPaymentMethodsPaymentMethodAttach": {
@@ -9472,7 +14003,7 @@ export const toolMetadata = {
       "customer_account",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9483,6 +14014,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Attach a PaymentMethod to a Customer"
   },
   "PostPaymentMethodsPaymentMethodDetach": {
@@ -9494,7 +14031,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9505,6 +14042,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Detach a PaymentMethod from a Customer"
   },
   "PostPaymentRecordsReportPayment": {
@@ -9528,7 +14071,7 @@ export const toolMetadata = {
       "processor_details",
       "shipping_details"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9537,6 +14080,44 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "amount_requested": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "customer_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "failed": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "guaranteed": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "processor_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Report a payment"
   },
   "GetPaymentRecordsId": {
@@ -9544,9 +14125,8 @@ export const toolMetadata = {
       "getPaymentRecordsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9559,6 +14139,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Payment Record",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -9582,7 +14168,7 @@ export const toolMetadata = {
       "payment_method_details",
       "shipping_details"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9593,6 +14179,32 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "failed": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "guaranteed": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Report a payment attempt",
     "parameterDescriptions": {
       "id": "The ID of the Payment Record."
@@ -9609,7 +14221,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9620,6 +14232,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Report payment attempt canceled",
     "parameterDescriptions": {
       "id": "The ID of the Payment Record."
@@ -9636,7 +14258,7 @@ export const toolMetadata = {
       "failed_at",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9647,6 +14269,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Report payment attempt failed",
     "parameterDescriptions": {
       "id": "The ID of the Payment Record."
@@ -9663,7 +14295,7 @@ export const toolMetadata = {
       "guaranteed_at",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9674,6 +14306,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Report payment attempt guaranteed",
     "parameterDescriptions": {
       "id": "The ID of the Payment Record."
@@ -9692,7 +14334,7 @@ export const toolMetadata = {
       "metadata",
       "shipping_details"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9703,6 +14345,28 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "customer_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "description": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Report payment attempt informational",
     "parameterDescriptions": {
       "id": "The ID of the Payment Record."
@@ -9723,7 +14387,7 @@ export const toolMetadata = {
       "processor_details",
       "refunded"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9734,6 +14398,28 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "amount": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "processor_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "refunded": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Report a refund",
     "parameterDescriptions": {
       "id": "The ID of the Payment Record."
@@ -9744,9 +14430,8 @@ export const toolMetadata = {
       "getPayouts"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9764,6 +14449,20 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:arrival_date": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all payouts",
     "parameterDescriptions": {
       "arrival_date": "Only return payouts that are expected to arrive during the given date interval.",
@@ -9794,7 +14493,7 @@ export const toolMetadata = {
       "source_type",
       "statement_descriptor"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9803,6 +14502,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a payout"
   },
   "GetPayoutsPayout": {
@@ -9810,9 +14519,8 @@ export const toolMetadata = {
       "getPayoutsPayout"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9825,6 +14533,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a payout",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -9840,7 +14554,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9851,6 +14565,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a payout"
   },
   "PostPayoutsPayoutCancel": {
@@ -9862,7 +14586,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9873,6 +14597,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Cancel a payout"
   },
   "PostPayoutsPayoutReverse": {
@@ -9885,7 +14615,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9896,6 +14626,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Reverse a payout"
   },
   "GetPlans": {
@@ -9903,9 +14643,8 @@ export const toolMetadata = {
       "getPlans"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -9922,6 +14661,16 @@ export const toolMetadata = {
       "product",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all plans",
     "parameterDescriptions": {
       "active": "Only return plans that are active or inactive (e.g., pass `false` to list all inactive plans).",
@@ -9959,7 +14708,7 @@ export const toolMetadata = {
       "trial_period_days",
       "usage_type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -9968,36 +14717,37 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "product": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tiers": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transform_usage": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a plan"
-  },
-  "DeletePlansPlan": {
-    "accessPath": [
-      "deletePlansPlan"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/plans/{plan}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "plan"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a plan"
   },
   "GetPlansPlan": {
     "accessPath": [
       "getPlansPlan"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10010,6 +14760,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a plan",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -10029,7 +14785,7 @@ export const toolMetadata = {
       "product",
       "trial_period_days"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -10040,16 +14796,45 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a plan"
+  },
+  "DeletePlansPlan": {
+    "accessPath": [
+      "deletePlansPlan"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/plans/{plan}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "plan"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a plan"
   },
   "GetPrices": {
     "accessPath": [
       "getPrices"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10070,6 +14855,24 @@ export const toolMetadata = {
       "starting_after",
       "type"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:lookup_keys": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:recurring": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all prices",
     "parameterDescriptions": {
       "active": "Only return prices that are active or inactive (e.g., pass `false` to list all inactive prices).",
@@ -10112,7 +14915,7 @@ export const toolMetadata = {
       "unit_amount",
       "unit_amount_decimal"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -10121,6 +14924,40 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "currency_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "custom_unit_amount": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "product_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "recurring": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tiers": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transform_quantity": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a price"
   },
   "GetPricesSearch": {
@@ -10128,9 +14965,8 @@ export const toolMetadata = {
       "getPricesSearch"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10144,6 +14980,12 @@ export const toolMetadata = {
       "page",
       "query"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Search prices",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -10157,9 +14999,8 @@ export const toolMetadata = {
       "getPricesPrice"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10172,6 +15013,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a price",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -10193,7 +15040,7 @@ export const toolMetadata = {
       "tax_behavior",
       "transfer_lookup_key"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -10204,6 +15051,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "currency_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a price"
   },
   "GetProducts": {
@@ -10211,9 +15072,8 @@ export const toolMetadata = {
       "getProducts"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10232,6 +15092,20 @@ export const toolMetadata = {
       "starting_after",
       "url"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:ids": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all products",
     "parameterDescriptions": {
       "active": "Only return products that are active or inactive (e.g., pass `false` to list all inactive products).",
@@ -10268,7 +15142,7 @@ export const toolMetadata = {
       "unit_label",
       "url"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -10277,6 +15151,32 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "default_price_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "images": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "marketing_features": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "package_dimensions": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a product"
   },
   "GetProductsSearch": {
@@ -10284,9 +15184,8 @@ export const toolMetadata = {
       "getProductsSearch"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10300,6 +15199,12 @@ export const toolMetadata = {
       "page",
       "query"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Search products",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -10308,34 +15213,13 @@ export const toolMetadata = {
       "query": "The search query string. See [search query language](https://docs.stripe.com/search#search-query-language) and the list of supported [query fields for products](https://docs.stripe.com/search#query-fields-for-products)."
     }
   },
-  "DeleteProductsId": {
-    "accessPath": [
-      "deleteProductsId"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/products/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a product"
-  },
   "GetProductsId": {
     "accessPath": [
       "getProductsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10348,6 +15232,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a product",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -10375,7 +15265,7 @@ export const toolMetadata = {
       "unit_label",
       "url"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -10386,16 +15276,73 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "description": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "images": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "marketing_features": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "package_dimensions": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax_code": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "unit_label": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "url": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a product"
+  },
+  "DeleteProductsId": {
+    "accessPath": [
+      "deleteProductsId"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/products/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a product"
   },
   "GetProductsProductFeatures": {
     "accessPath": [
       "getProductsProductFeatures"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10411,6 +15358,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all features attached to a product",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -10429,7 +15382,7 @@ export const toolMetadata = {
       "entitlement_feature",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -10440,37 +15393,21 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Attach a feature to a product"
-  },
-  "DeleteProductsProductFeaturesId": {
-    "accessPath": [
-      "deleteProductsProductFeaturesId"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/products/{product}/features/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "id",
-      "product"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Remove a feature from a product"
   },
   "GetProductsProductFeaturesId": {
     "accessPath": [
       "getProductsProductFeaturesId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10484,6 +15421,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a product_feature",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -10491,14 +15434,34 @@ export const toolMetadata = {
       "product": "The ID of the product."
     }
   },
+  "DeleteProductsProductFeaturesId": {
+    "accessPath": [
+      "deleteProductsProductFeaturesId"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/products/{product}/features/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "id",
+      "product"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Remove a feature from a product"
+  },
   "GetPromotionCodes": {
     "accessPath": [
       "getPromotionCodes"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10518,6 +15481,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all promotion codes",
     "parameterDescriptions": {
       "active": "Filter promotion codes by whether they are active.",
@@ -10550,7 +15523,7 @@ export const toolMetadata = {
       "promotion",
       "restrictions"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -10559,6 +15532,24 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "promotion": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "restrictions": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a promotion code"
   },
   "GetPromotionCodesPromotionCode": {
@@ -10566,9 +15557,8 @@ export const toolMetadata = {
       "getPromotionCodesPromotionCode"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10581,6 +15571,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a promotion code",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -10598,7 +15594,7 @@ export const toolMetadata = {
       "metadata",
       "restrictions"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -10609,6 +15605,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "restrictions": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a promotion code"
   },
   "GetQuotes": {
@@ -10616,9 +15626,8 @@ export const toolMetadata = {
       "getQuotes"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10636,6 +15645,12 @@ export const toolMetadata = {
       "status",
       "test_clock"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all quotes",
     "parameterDescriptions": {
       "customer": "The ID of the customer whose quotes you're retrieving.",
@@ -10677,7 +15692,7 @@ export const toolMetadata = {
       "test_clock",
       "transfer_data"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -10686,6 +15701,72 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "application_fee_amount": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "application_fee_percent": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "automatic_tax": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_tax_rates": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "description": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "footer": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "from_quote": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "header": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "line_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "on_behalf_of": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "subscription_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a quote"
   },
   "GetQuotesQuote": {
@@ -10693,9 +15774,8 @@ export const toolMetadata = {
       "getQuotesQuote"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10708,6 +15788,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a quote",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -10740,7 +15826,7 @@ export const toolMetadata = {
       "subscription_data",
       "transfer_data"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -10751,6 +15837,68 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "application_fee_amount": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "application_fee_percent": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "automatic_tax": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_tax_rates": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "description": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "footer": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "header": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "line_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "on_behalf_of": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "subscription_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a quote"
   },
   "PostQuotesQuoteAccept": {
@@ -10762,7 +15910,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -10773,6 +15921,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Accept a quote"
   },
   "PostQuotesQuoteCancel": {
@@ -10784,7 +15938,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -10795,6 +15949,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Cancel a quote"
   },
   "GetQuotesQuoteComputedUpfrontLineItems": {
@@ -10802,9 +15962,8 @@ export const toolMetadata = {
       "getQuotesQuoteComputedUpfrontLineItems"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10820,6 +15979,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a quote's upfront line items",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -10838,7 +16003,7 @@ export const toolMetadata = {
       "expand",
       "expires_at"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -10849,6 +16014,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Finalize a quote"
   },
   "GetQuotesQuoteLineItems": {
@@ -10856,9 +16027,8 @@ export const toolMetadata = {
       "getQuotesQuoteLineItems"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10874,6 +16044,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a quote's line items",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -10887,9 +16063,8 @@ export const toolMetadata = {
       "getQuotesQuotePdf"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10902,19 +16077,25 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Download quote PDF",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
-    }
+    },
+    "baseUrl": "https://files.stripe.com"
   },
   "GetRadarEarlyFraudWarnings": {
     "accessPath": [
       "getRadarEarlyFraudWarnings"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10931,6 +16112,16 @@ export const toolMetadata = {
       "payment_intent",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all early fraud warnings",
     "parameterDescriptions": {
       "charge": "Only return early fraud warnings for the charge specified by this charge ID.",
@@ -10947,9 +16138,8 @@ export const toolMetadata = {
       "getRadarEarlyFraudWarningsEarlyFraudWarning"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -10962,6 +16152,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an early fraud warning",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -10980,7 +16176,7 @@ export const toolMetadata = {
       "metadata",
       "payment_details"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -10989,6 +16185,28 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "client_device_metadata_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "customer_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a Payment Evaluation"
   },
   "GetRadarValueListItems": {
@@ -10996,9 +16214,8 @@ export const toolMetadata = {
       "getRadarValueListItems"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11015,6 +16232,16 @@ export const toolMetadata = {
       "value",
       "value_list"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all value list items",
     "parameterDescriptions": {
       "created": "Only return items that were created during the given date interval.",
@@ -11037,7 +16264,7 @@ export const toolMetadata = {
       "value",
       "value_list"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11046,36 +16273,21 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a value list item"
-  },
-  "DeleteRadarValueListItemsItem": {
-    "accessPath": [
-      "deleteRadarValueListItemsItem"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/radar/value_list_items/{item}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "item"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a value list item"
   },
   "GetRadarValueListItemsItem": {
     "accessPath": [
       "getRadarValueListItemsItem"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11088,19 +16300,44 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a value list item",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
     }
+  },
+  "DeleteRadarValueListItemsItem": {
+    "accessPath": [
+      "deleteRadarValueListItemsItem"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/radar/value_list_items/{item}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "item"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a value list item"
   },
   "GetRadarValueLists": {
     "accessPath": [
       "getRadarValueLists"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11117,6 +16354,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all value lists",
     "parameterDescriptions": {
       "alias": "The alias used to reference the value list when writing rules.",
@@ -11141,7 +16388,7 @@ export const toolMetadata = {
       "metadata",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11150,36 +16397,25 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a value list"
-  },
-  "DeleteRadarValueListsValueList": {
-    "accessPath": [
-      "deleteRadarValueListsValueList"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/radar/value_lists/{value_list}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "value_list"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a value list"
   },
   "GetRadarValueListsValueList": {
     "accessPath": [
       "getRadarValueListsValueList"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11192,6 +16428,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a value list",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -11209,7 +16451,7 @@ export const toolMetadata = {
       "metadata",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11220,16 +16462,45 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a value list"
+  },
+  "DeleteRadarValueListsValueList": {
+    "accessPath": [
+      "deleteRadarValueListsValueList"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/radar/value_lists/{value_list}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "value_list"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a value list"
   },
   "GetRefunds": {
     "accessPath": [
       "getRefunds"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11246,6 +16517,16 @@ export const toolMetadata = {
       "payment_intent",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all refunds",
     "parameterDescriptions": {
       "charge": "Only return refunds for the charge specified by this charge ID.",
@@ -11277,7 +16558,7 @@ export const toolMetadata = {
       "refund_application_fee",
       "reverse_transfer"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11286,6 +16567,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create customer balance refund"
   },
   "GetRefundsRefund": {
@@ -11293,9 +16584,8 @@ export const toolMetadata = {
       "getRefundsRefund"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11308,6 +16598,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a refund",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -11323,7 +16619,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11334,6 +16630,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a refund"
   },
   "PostRefundsRefundCancel": {
@@ -11345,7 +16651,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11356,6 +16662,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Cancel a refund"
   },
   "GetReportingReportRuns": {
@@ -11363,9 +16675,8 @@ export const toolMetadata = {
       "getReportingReportRuns"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11380,6 +16691,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all Report Runs",
     "parameterDescriptions": {
       "created": "Only return Report Runs that were created during the given date interval.",
@@ -11400,7 +16721,7 @@ export const toolMetadata = {
       "parameters",
       "report_type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11409,6 +16730,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "parameters": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a Report Run"
   },
   "GetReportingReportRunsReportRun": {
@@ -11416,9 +16747,8 @@ export const toolMetadata = {
       "getReportingReportRunsReportRun"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11431,6 +16761,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Report Run",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -11441,9 +16777,8 @@ export const toolMetadata = {
       "getReportingReportTypes"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11454,6 +16789,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all Report Types",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -11464,9 +16805,8 @@ export const toolMetadata = {
       "getReportingReportTypesReportType"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11479,6 +16819,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Report Type",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -11489,9 +16835,8 @@ export const toolMetadata = {
       "getReviews"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11506,6 +16851,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all open reviews",
     "parameterDescriptions": {
       "created": "Only return reviews that were created during the given date interval.",
@@ -11520,9 +16875,8 @@ export const toolMetadata = {
       "getReviewsReview"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11535,6 +16889,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a review",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -11549,7 +16909,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11560,6 +16920,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Approve a review"
   },
   "GetSetupAttempts": {
@@ -11567,9 +16933,8 @@ export const toolMetadata = {
       "getSetupAttempts"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11585,6 +16950,16 @@ export const toolMetadata = {
       "setup_intent",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all SetupAttempts",
     "parameterDescriptions": {
       "created": "A filter on the list, based on the object `created` field. The value\ncan be a string with an integer Unix timestamp or a\ndictionary with a number of different query options.",
@@ -11600,9 +16975,8 @@ export const toolMetadata = {
       "getSetupIntents"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11621,6 +16995,16 @@ export const toolMetadata = {
       "payment_method",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all SetupIntents",
     "parameterDescriptions": {
       "attach_to_self": "If present, the SetupIntent's payment method will be attached to the in-context Stripe Account.\n\nIt can only be used for this Stripe Account’s own money movement flows like InboundTransfer and OutboundTransfers. It cannot be set to true when setting up a PaymentMethod for a Customer, and defaults to false when attaching a PaymentMethod to a Customer.",
@@ -11664,7 +17048,7 @@ export const toolMetadata = {
       "usage",
       "use_stripe_sdk"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11673,6 +17057,48 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "automatic_payment_methods": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "excluded_payment_method_types": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "flow_directions": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "mandate_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_types": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "single_use": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a SetupIntent"
   },
   "GetSetupIntentsIntent": {
@@ -11680,9 +17106,8 @@ export const toolMetadata = {
       "getSetupIntentsIntent"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11696,6 +17121,12 @@ export const toolMetadata = {
       "client_secret",
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a SetupIntent",
     "parameterDescriptions": {
       "client_secret": "The client secret of the SetupIntent. We require this string if you use a publishable key to retrieve the SetupIntent.",
@@ -11723,7 +17154,7 @@ export const toolMetadata = {
       "payment_method_options",
       "payment_method_types"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11734,6 +17165,36 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "excluded_payment_method_types": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "flow_directions": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_types": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a SetupIntent"
   },
   "PostSetupIntentsIntentCancel": {
@@ -11746,7 +17207,7 @@ export const toolMetadata = {
       "cancellation_reason",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11757,6 +17218,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Cancel a SetupIntent"
   },
   "PostSetupIntentsIntentConfirm": {
@@ -11776,7 +17243,7 @@ export const toolMetadata = {
       "return_url",
       "use_stripe_sdk"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11787,6 +17254,24 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "mandate_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_options": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Confirm a SetupIntent"
   },
   "PostSetupIntentsIntentVerifyMicrodeposits": {
@@ -11801,7 +17286,7 @@ export const toolMetadata = {
       "descriptor_code",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11812,6 +17297,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "amounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Verify microdeposits on a SetupIntent"
   },
   "GetShippingRates": {
@@ -11819,9 +17314,8 @@ export const toolMetadata = {
       "getShippingRates"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11838,6 +17332,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all shipping rates",
     "parameterDescriptions": {
       "active": "Only return shipping rates that are active or inactive.",
@@ -11865,7 +17369,7 @@ export const toolMetadata = {
       "tax_code",
       "type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11874,6 +17378,24 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "delivery_estimate": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "fixed_amount": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a shipping rate"
   },
   "GetShippingRatesShippingRateToken": {
@@ -11881,9 +17403,8 @@ export const toolMetadata = {
       "getShippingRatesShippingRateToken"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11896,6 +17417,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a shipping rate",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -11914,7 +17441,7 @@ export const toolMetadata = {
       "metadata",
       "tax_behavior"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11925,6 +17452,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "fixed_amount": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a shipping rate"
   },
   "PostSigmaSavedQueriesId": {
@@ -11938,7 +17479,7 @@ export const toolMetadata = {
       "name",
       "sql"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -11949,6 +17490,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update an existing Sigma Query",
     "parameterDescriptions": {
       "id": "The `id` of the saved query to update. This should be a valid `id` that was previously created."
@@ -11959,9 +17506,8 @@ export const toolMetadata = {
       "getSigmaScheduledQueryRuns"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -11975,6 +17521,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all scheduled query runs",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -11988,9 +17540,8 @@ export const toolMetadata = {
       "getSigmaScheduledQueryRunsScheduledQueryRun"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12003,6 +17554,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a scheduled query run",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -12032,7 +17589,7 @@ export const toolMetadata = {
       "type",
       "usage"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12041,6 +17598,36 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "mandate": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "owner": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "receiver": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "redirect": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "source_order": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Shares a source"
   },
   "GetSourcesSource": {
@@ -12048,9 +17635,8 @@ export const toolMetadata = {
       "getSourcesSource"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12064,6 +17650,12 @@ export const toolMetadata = {
       "client_secret",
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a source",
     "parameterDescriptions": {
       "client_secret": "The client secret of the source. Required if a publishable key is used to retrieve the source.",
@@ -12084,7 +17676,7 @@ export const toolMetadata = {
       "owner",
       "source_order"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12095,6 +17687,28 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "mandate": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "owner": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "source_order": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a source"
   },
   "GetSourcesSourceMandateNotificationsMandateNotification": {
@@ -12102,9 +17716,8 @@ export const toolMetadata = {
       "getSourcesSourceMandateNotificationsMandateNotification"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12118,6 +17731,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Source MandateNotification",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -12128,9 +17747,8 @@ export const toolMetadata = {
       "getSourcesSourceSourceTransactions"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12146,6 +17764,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>List source transactions for a given source.</p>",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -12159,9 +17783,8 @@ export const toolMetadata = {
       "getSourcesSourceSourceTransactionsSourceTransaction"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12175,6 +17798,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a source transaction",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -12190,7 +17819,7 @@ export const toolMetadata = {
       "expand",
       "values"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12201,6 +17830,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "values": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "<p>Verify a given source.</p>"
   },
   "GetSubscriptionItems": {
@@ -12208,9 +17847,8 @@ export const toolMetadata = {
       "getSubscriptionItems"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12225,6 +17863,12 @@ export const toolMetadata = {
       "starting_after",
       "subscription"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all subscription items",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -12254,7 +17898,7 @@ export const toolMetadata = {
       "subscription",
       "tax_rates"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12263,41 +17907,41 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "billing_thresholds": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "price_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax_rates": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a subscription item"
-  },
-  "DeleteSubscriptionItemsItem": {
-    "accessPath": [
-      "deleteSubscriptionItemsItem"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "clear_usage",
-      "payment_behavior",
-      "proration_behavior",
-      "proration_date"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/subscription_items/{item}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "item"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a subscription item"
   },
   "GetSubscriptionItemsItem": {
     "accessPath": [
       "getSubscriptionItemsItem"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12310,6 +17954,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a subscription item",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -12335,7 +17985,7 @@ export const toolMetadata = {
       "quantity",
       "tax_rates"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12346,16 +17996,66 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "billing_thresholds": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "price_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tax_rates": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a subscription item"
+  },
+  "DeleteSubscriptionItemsItem": {
+    "accessPath": [
+      "deleteSubscriptionItemsItem"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "clear_usage",
+      "payment_behavior",
+      "proration_behavior",
+      "proration_date"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/subscription_items/{item}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "item"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a subscription item"
   },
   "GetSubscriptionSchedules": {
     "accessPath": [
       "getSubscriptionSchedules"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12376,6 +18076,28 @@ export const toolMetadata = {
       "scheduled",
       "starting_after"
     ],
+    "encodings": {
+      "query:canceled_at": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:completed_at": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:released_at": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all schedules",
     "parameterDescriptions": {
       "canceled_at": "Only return subscription schedules that were created canceled the given date interval.",
@@ -12409,7 +18131,7 @@ export const toolMetadata = {
       "phases",
       "start_date"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12418,6 +18140,32 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "billing_mode": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "phases": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "start_date": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a schedule"
   },
   "GetSubscriptionSchedulesSchedule": {
@@ -12425,9 +18173,8 @@ export const toolMetadata = {
       "getSubscriptionSchedulesSchedule"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12440,6 +18187,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a schedule",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -12459,7 +18212,7 @@ export const toolMetadata = {
       "phases",
       "proration_behavior"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12470,6 +18223,24 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "default_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "phases": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a schedule"
   },
   "PostSubscriptionSchedulesScheduleCancel": {
@@ -12483,7 +18254,7 @@ export const toolMetadata = {
       "invoice_now",
       "prorate"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12494,6 +18265,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Cancel a schedule"
   },
   "PostSubscriptionSchedulesScheduleRelease": {
@@ -12506,7 +18283,7 @@ export const toolMetadata = {
       "expand",
       "preserve_cancel_date"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12517,6 +18294,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Release a schedule"
   },
   "GetSubscriptions": {
@@ -12524,9 +18307,8 @@ export const toolMetadata = {
       "getSubscriptions"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12550,6 +18332,28 @@ export const toolMetadata = {
       "status",
       "test_clock"
     ],
+    "encodings": {
+      "query:automatic_tax": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:current_period_end": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:current_period_start": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List subscriptions",
     "parameterDescriptions": {
       "automatic_tax": "Filter subscriptions by their automatic tax settings.",
@@ -12612,7 +18416,7 @@ export const toolMetadata = {
       "trial_period_days",
       "trial_settings"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12621,6 +18425,88 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "add_invoice_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "application_fee_percent": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "automatic_tax": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "billing_cycle_anchor_config": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "billing_mode": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "billing_schedules": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "billing_thresholds": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cancel_at": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_tax_rates": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "on_behalf_of": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pending_invoice_item_interval": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "trial_end": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "trial_settings": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a subscription"
   },
   "GetSubscriptionsSearch": {
@@ -12628,9 +18514,8 @@ export const toolMetadata = {
       "getSubscriptionsSearch"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12644,6 +18529,12 @@ export const toolMetadata = {
       "page",
       "query"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Search subscriptions",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -12652,39 +18543,13 @@ export const toolMetadata = {
       "query": "The search query string. See [search query language](https://docs.stripe.com/search#search-query-language) and the list of supported [query fields for subscriptions](https://docs.stripe.com/search#query-fields-for-subscriptions)."
     }
   },
-  "DeleteSubscriptionsSubscriptionExposedId": {
-    "accessPath": [
-      "deleteSubscriptionsSubscriptionExposedId"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "cancellation_details",
-      "expand",
-      "invoice_now",
-      "prorate"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/subscriptions/{subscription_exposed_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "subscription_exposed_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Cancel a subscription"
-  },
   "GetSubscriptionsSubscriptionExposedId": {
     "accessPath": [
       "getSubscriptionsSubscriptionExposedId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12697,6 +18562,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a subscription",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -12742,7 +18613,7 @@ export const toolMetadata = {
       "trial_from_plan",
       "trial_settings"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12753,7 +18624,132 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "add_invoice_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "application_fee_percent": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "automatic_tax": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "billing_schedules": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "billing_thresholds": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cancel_at": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cancellation_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_source": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "default_tax_rates": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "description": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "discounts": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "invoice_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "on_behalf_of": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pause_collection": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pending_invoice_item_interval": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "transfer_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "trial_end": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "trial_settings": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a subscription"
+  },
+  "DeleteSubscriptionsSubscriptionExposedId": {
+    "accessPath": [
+      "deleteSubscriptionsSubscriptionExposedId"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "cancellation_details",
+      "expand",
+      "invoice_now",
+      "prorate"
+    ],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/subscriptions/{subscription_exposed_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "subscription_exposed_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "bodyEncodings": {
+      "cancellation_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
+    "description": "Cancel a subscription"
   },
   "DeleteSubscriptionsSubscriptionExposedIdDiscount": {
     "accessPath": [
@@ -12762,7 +18758,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "raw",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -12785,7 +18781,7 @@ export const toolMetadata = {
       "billing_mode",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12796,6 +18792,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "billing_mode": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Migrate a subscription"
   },
   "PostSubscriptionsSubscriptionResume": {
@@ -12810,7 +18816,7 @@ export const toolMetadata = {
       "proration_behavior",
       "proration_date"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12821,6 +18827,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Resume a subscription"
   },
   "GetTaxAssociationsFind": {
@@ -12828,9 +18840,8 @@ export const toolMetadata = {
       "getTaxAssociationsFind"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12842,6 +18853,12 @@ export const toolMetadata = {
       "expand",
       "payment_intent"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Find a Tax Association",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded.",
@@ -12864,7 +18881,7 @@ export const toolMetadata = {
       "shipping_cost",
       "tax_date"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12873,6 +18890,28 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "customer_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "line_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "ship_from_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_cost": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a Calculation"
   },
   "GetTaxCalculationsCalculation": {
@@ -12880,9 +18919,8 @@ export const toolMetadata = {
       "getTaxCalculationsCalculation"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12895,6 +18933,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Calculation",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -12905,9 +18949,8 @@ export const toolMetadata = {
       "getTaxCalculationsCalculationLineItems"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12923,6 +18966,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Calculation's line items",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -12936,9 +18985,8 @@ export const toolMetadata = {
       "getTaxRegistrations"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -12953,6 +19001,12 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List registrations",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -12975,7 +19029,7 @@ export const toolMetadata = {
       "expand",
       "expires_at"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -12984,6 +19038,20 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "active_from": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "country_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a registration"
   },
   "GetTaxRegistrationsId": {
@@ -12991,9 +19059,8 @@ export const toolMetadata = {
       "getTaxRegistrationsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13006,6 +19073,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a registration",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -13022,7 +19095,7 @@ export const toolMetadata = {
       "expand",
       "expires_at"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13033,6 +19106,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "active_from": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expires_at": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a registration"
   },
   "GetTaxSettings": {
@@ -13040,9 +19127,8 @@ export const toolMetadata = {
       "getTaxSettings"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13053,6 +19139,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve settings",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -13069,7 +19161,7 @@ export const toolMetadata = {
       "expand",
       "head_office"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13078,6 +19170,20 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "defaults": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "head_office": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update settings"
   },
   "PostTaxTransactionsCreateFromCalculation": {
@@ -13093,7 +19199,7 @@ export const toolMetadata = {
       "posted_at",
       "reference"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13102,6 +19208,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a Transaction from a Calculation"
   },
   "PostTaxTransactionsCreateReversal": {
@@ -13120,7 +19236,7 @@ export const toolMetadata = {
       "reference",
       "shipping_cost"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13129,6 +19245,24 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "line_items": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping_cost": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a reversal Transaction"
   },
   "GetTaxTransactionsTransaction": {
@@ -13136,9 +19270,8 @@ export const toolMetadata = {
       "getTaxTransactionsTransaction"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13151,6 +19284,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Transaction",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -13161,9 +19300,8 @@ export const toolMetadata = {
       "getTaxTransactionsTransactionLineItems"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13179,6 +19317,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Transaction's line items",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -13192,9 +19336,8 @@ export const toolMetadata = {
       "getTaxCodes"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13208,6 +19351,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all tax codes",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -13221,9 +19370,8 @@ export const toolMetadata = {
       "getTaxCodesId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13236,6 +19384,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a tax code",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -13246,9 +19400,8 @@ export const toolMetadata = {
       "getTaxIds"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13263,6 +19416,16 @@ export const toolMetadata = {
       "owner",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:owner": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all tax IDs",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -13284,7 +19447,7 @@ export const toolMetadata = {
       "type",
       "value"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13293,36 +19456,25 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "owner": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a tax ID"
-  },
-  "DeleteTaxIdsId": {
-    "accessPath": [
-      "deleteTaxIdsId"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/tax_ids/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a tax ID"
   },
   "GetTaxIdsId": {
     "accessPath": [
       "getTaxIdsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13335,19 +19487,44 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a tax ID",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
     }
+  },
+  "DeleteTaxIdsId": {
+    "accessPath": [
+      "deleteTaxIdsId"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/tax_ids/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a tax ID"
   },
   "GetTaxRates": {
     "accessPath": [
       "getTaxRates"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13364,6 +19541,16 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all tax rates",
     "parameterDescriptions": {
       "active": "Optional flag to filter by tax rates that are either active or inactive (archived).",
@@ -13394,7 +19581,7 @@ export const toolMetadata = {
       "state",
       "tax_type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13403,6 +19590,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a tax rate"
   },
   "GetTaxRatesTaxRate": {
@@ -13410,9 +19607,8 @@ export const toolMetadata = {
       "getTaxRatesTaxRate"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13425,6 +19621,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a tax rate",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -13447,7 +19649,7 @@ export const toolMetadata = {
       "state",
       "tax_type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13458,6 +19660,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a tax rate"
   },
   "GetTerminalConfigurations": {
@@ -13465,9 +19677,8 @@ export const toolMetadata = {
       "getTerminalConfigurations"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13482,6 +19693,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all Configurations",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -13515,7 +19732,7 @@ export const toolMetadata = {
       "verifone_v660p",
       "wifi"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13524,36 +19741,77 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "bbpos_wisepad3": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "bbpos_wisepos_e": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cellular": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "offline": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "reboot_window": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "stripe_s700": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "stripe_s710": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tipping": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verifone_m425": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verifone_p400": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verifone_p630": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verifone_ux700": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verifone_v660p": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "wifi": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a Configuration"
-  },
-  "DeleteTerminalConfigurationsConfiguration": {
-    "accessPath": [
-      "deleteTerminalConfigurationsConfiguration"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/terminal/configurations/{configuration}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "configuration"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a Configuration"
   },
   "GetTerminalConfigurationsConfiguration": {
     "accessPath": [
       "getTerminalConfigurationsConfiguration"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13566,6 +19824,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Configuration",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -13595,7 +19859,7 @@ export const toolMetadata = {
       "verifone_v660p",
       "wifi"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13606,7 +19870,89 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "bbpos_wisepad3": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "bbpos_wisepos_e": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cellular": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "offline": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "reboot_window": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "stripe_s700": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "stripe_s710": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tipping": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verifone_m425": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verifone_p400": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verifone_p630": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verifone_ux700": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verifone_v660p": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "wifi": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a Configuration"
+  },
+  "DeleteTerminalConfigurationsConfiguration": {
+    "accessPath": [
+      "deleteTerminalConfigurationsConfiguration"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/terminal/configurations/{configuration}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "configuration"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a Configuration"
   },
   "PostTerminalConnectionTokens": {
     "accessPath": [
@@ -13618,7 +19964,7 @@ export const toolMetadata = {
       "expand",
       "location"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13627,6 +19973,12 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a Connection Token"
   },
   "GetTerminalLocations": {
@@ -13634,9 +19986,8 @@ export const toolMetadata = {
       "getTerminalLocations"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13650,6 +20001,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all Locations",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -13676,7 +20033,7 @@ export const toolMetadata = {
       "metadata",
       "phone"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13685,36 +20042,37 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "address": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address_kana": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address_kanji": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a Location"
-  },
-  "DeleteTerminalLocationsLocation": {
-    "accessPath": [
-      "deleteTerminalLocationsLocation"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/terminal/locations/{location}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "location"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a Location"
   },
   "GetTerminalLocationsLocation": {
     "accessPath": [
       "getTerminalLocationsLocation"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13727,6 +20085,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Location",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -13750,7 +20114,7 @@ export const toolMetadata = {
       "metadata",
       "phone"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13761,7 +20125,69 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "address": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address_kana": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "address_kanji": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "configuration_overrides": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "display_name": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "display_name_kana": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "display_name_kanji": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "phone": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a Location"
+  },
+  "DeleteTerminalLocationsLocation": {
+    "accessPath": [
+      "deleteTerminalLocationsLocation"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/terminal/locations/{location}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "location"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a Location"
   },
   "PostTerminalOnboardingLinks": {
     "accessPath": [
@@ -13775,7 +20201,7 @@ export const toolMetadata = {
       "link_type",
       "on_behalf_of"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13784,6 +20210,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "link_options": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create an Onboarding Link"
   },
   "GetTerminalReaders": {
@@ -13791,9 +20227,8 @@ export const toolMetadata = {
       "getTerminalReaders"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13811,6 +20246,12 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all Readers",
     "parameterDescriptions": {
       "device_type": "Filters readers by device type",
@@ -13836,7 +20277,7 @@ export const toolMetadata = {
       "metadata",
       "registration_code"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13845,36 +20286,25 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a Reader"
-  },
-  "DeleteTerminalReadersReader": {
-    "accessPath": [
-      "deleteTerminalReadersReader"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/terminal/readers/{reader}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "reader"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a Reader"
   },
   "GetTerminalReadersReader": {
     "accessPath": [
       "getTerminalReadersReader"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -13887,6 +20317,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Reader",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -13903,7 +20339,7 @@ export const toolMetadata = {
       "label",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13914,7 +20350,41 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "label": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a Reader"
+  },
+  "DeleteTerminalReadersReader": {
+    "accessPath": [
+      "deleteTerminalReadersReader"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/terminal/readers/{reader}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "reader"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a Reader"
   },
   "PostTerminalReadersReaderCancelAction": {
     "accessPath": [
@@ -13925,7 +20395,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13936,6 +20406,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Cancel the current reader action"
   },
   "PostTerminalReadersReaderCollectInputs": {
@@ -13949,7 +20425,7 @@ export const toolMetadata = {
       "inputs",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13960,6 +20436,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "inputs": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Collect inputs using a Reader"
   },
   "PostTerminalReadersReaderCollectPaymentMethod": {
@@ -13973,7 +20463,7 @@ export const toolMetadata = {
       "expand",
       "payment_intent"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -13984,6 +20474,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "collect_config": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Hand off a PaymentIntent to a Reader and collect card details"
   },
   "PostTerminalReadersReaderConfirmPaymentIntent": {
@@ -13997,7 +20497,7 @@ export const toolMetadata = {
       "expand",
       "payment_intent"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14008,6 +20508,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "confirm_config": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Confirm a PaymentIntent on the Reader"
   },
   "PostTerminalReadersReaderProcessPaymentIntent": {
@@ -14021,7 +20531,7 @@ export const toolMetadata = {
       "payment_intent",
       "process_config"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14032,6 +20542,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "process_config": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Hand-off a PaymentIntent to a Reader"
   },
   "PostTerminalReadersReaderProcessSetupIntent": {
@@ -14046,7 +20566,7 @@ export const toolMetadata = {
       "process_config",
       "setup_intent"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14057,6 +20577,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "process_config": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Hand-off a SetupIntent to a Reader"
   },
   "PostTerminalReadersReaderRefundPayment": {
@@ -14075,7 +20605,7 @@ export const toolMetadata = {
       "refund_payment_config",
       "reverse_transfer"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14086,6 +20616,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "refund_payment_config": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Refund a Charge or a PaymentIntent in-person"
   },
   "PostTerminalReadersReaderSetReaderDisplay": {
@@ -14099,7 +20643,7 @@ export const toolMetadata = {
       "expand",
       "type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14110,6 +20654,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "cart": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Set reader display"
   },
   "PostTerminalRefunds": {
@@ -14121,7 +20675,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14130,6 +20684,12 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a refund using a Terminal-supported device."
   },
   "PostTestHelpersConfirmationTokens": {
@@ -14147,7 +20707,7 @@ export const toolMetadata = {
       "setup_future_usage",
       "shipping"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14156,6 +20716,24 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "payment_method_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "shipping": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a test Confirmation Token"
   },
   "PostTestHelpersCustomersCustomerFundCashBalance": {
@@ -14170,7 +20748,7 @@ export const toolMetadata = {
       "expand",
       "reference"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14181,6 +20759,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Fund a test mode cash balance"
   },
   "PostTestHelpersIssuingAuthorizations": {
@@ -14208,7 +20792,7 @@ export const toolMetadata = {
       "verification_data",
       "wallet"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14217,6 +20801,40 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "amount_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "fleet": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "fuel": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "merchant_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "network_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "risk_assessment": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "verification_data": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a test-mode authorization"
   },
   "PostTestHelpersIssuingAuthorizationsAuthorizationCapture": {
@@ -14231,7 +20849,7 @@ export const toolMetadata = {
       "expand",
       "purchase_details"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14242,6 +20860,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "purchase_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Capture a test-mode authorization"
   },
   "PostTestHelpersIssuingAuthorizationsAuthorizationExpire": {
@@ -14253,7 +20881,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14264,6 +20892,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Expire a test-mode authorization"
   },
   "PostTestHelpersIssuingAuthorizationsAuthorizationFinalizeAmount": {
@@ -14278,7 +20912,7 @@ export const toolMetadata = {
       "fleet",
       "fuel"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14289,6 +20923,20 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "fleet": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "fuel": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Finalize a test-mode authorization's amount"
   },
   "PostTestHelpersIssuingAuthorizationsAuthorizationFraudChallengesRespond": {
@@ -14301,7 +20949,7 @@ export const toolMetadata = {
       "confirmed",
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14312,6 +20960,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Respond to fraud challenge"
   },
   "PostTestHelpersIssuingAuthorizationsAuthorizationIncrement": {
@@ -14325,7 +20979,7 @@ export const toolMetadata = {
       "increment_amount",
       "is_amount_controllable"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14336,6 +20990,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Increment a test-mode authorization"
   },
   "PostTestHelpersIssuingAuthorizationsAuthorizationReverse": {
@@ -14348,7 +21008,7 @@ export const toolMetadata = {
       "expand",
       "reverse_amount"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14359,6 +21019,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Reverse a test-mode authorization"
   },
   "PostTestHelpersIssuingCardsCardShippingDeliver": {
@@ -14370,7 +21036,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14381,6 +21047,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Deliver a testmode card"
   },
   "PostTestHelpersIssuingCardsCardShippingFail": {
@@ -14392,7 +21064,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14403,6 +21075,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Fail a testmode card"
   },
   "PostTestHelpersIssuingCardsCardShippingReturn": {
@@ -14414,7 +21092,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14425,6 +21103,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Return a testmode card"
   },
   "PostTestHelpersIssuingCardsCardShippingShip": {
@@ -14436,7 +21120,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14447,6 +21131,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Ship a testmode card"
   },
   "PostTestHelpersIssuingCardsCardShippingSubmit": {
@@ -14458,7 +21148,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14469,6 +21159,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Submit a testmode card"
   },
   "PostTestHelpersIssuingPersonalizationDesignsPersonalizationDesignActivate": {
@@ -14480,7 +21176,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14491,6 +21187,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Activate a testmode personalization design"
   },
   "PostTestHelpersIssuingPersonalizationDesignsPersonalizationDesignDeactivate": {
@@ -14502,7 +21204,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14513,6 +21215,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Deactivate a testmode personalization design"
   },
   "PostTestHelpersIssuingPersonalizationDesignsPersonalizationDesignReject": {
@@ -14525,7 +21233,7 @@ export const toolMetadata = {
       "expand",
       "rejection_reasons"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14536,6 +21244,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "rejection_reasons": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Reject a testmode personalization design"
   },
   "PostTestHelpersIssuingSettlements": {
@@ -14556,7 +21274,7 @@ export const toolMetadata = {
       "transaction_amount",
       "transaction_count"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14565,6 +21283,12 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a test-mode settlement"
   },
   "PostTestHelpersIssuingSettlementsSettlementComplete": {
@@ -14576,7 +21300,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14587,6 +21311,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Complete a test-mode settlement",
     "parameterDescriptions": {
       "settlement": "The settlement token to mark as complete."
@@ -14606,7 +21336,7 @@ export const toolMetadata = {
       "merchant_data",
       "purchase_details"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14615,6 +21345,20 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "merchant_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "purchase_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a test-mode force capture"
   },
   "PostTestHelpersIssuingTransactionsCreateUnlinkedRefund": {
@@ -14631,7 +21375,7 @@ export const toolMetadata = {
       "merchant_data",
       "purchase_details"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14640,6 +21384,20 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "merchant_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "purchase_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a test-mode unlinked refund"
   },
   "PostTestHelpersIssuingTransactionsTransactionRefund": {
@@ -14652,7 +21410,7 @@ export const toolMetadata = {
       "expand",
       "refund_amount"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14663,6 +21421,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Refund a test-mode transaction"
   },
   "PostTestHelpersRefundsRefundExpire": {
@@ -14674,7 +21438,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14685,6 +21449,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Expire a pending refund."
   },
   "PostTestHelpersTerminalReadersReaderPresentPaymentMethod": {
@@ -14701,7 +21471,7 @@ export const toolMetadata = {
       "interac_present",
       "type"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14712,6 +21482,24 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "card": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "card_present": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "interac_present": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Simulate presenting a payment method"
   },
   "PostTestHelpersTerminalReadersReaderSucceedInputCollection": {
@@ -14724,7 +21512,7 @@ export const toolMetadata = {
       "expand",
       "skip_non_required_inputs"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14735,6 +21523,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Simulate a successful input collection"
   },
   "PostTestHelpersTerminalReadersReaderTimeoutInputCollection": {
@@ -14746,7 +21540,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14757,6 +21551,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Simulate an input collection timeout"
   },
   "GetTestHelpersTestClocks": {
@@ -14764,9 +21564,8 @@ export const toolMetadata = {
       "getTestHelpersTestClocks"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14780,6 +21579,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all test clocks",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -14800,7 +21605,7 @@ export const toolMetadata = {
       "frozen_time",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14809,36 +21614,21 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a test clock"
-  },
-  "DeleteTestHelpersTestClocksTestClock": {
-    "accessPath": [
-      "deleteTestHelpersTestClocksTestClock"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/test_helpers/test_clocks/{test_clock}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "test_clock"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a test clock"
   },
   "GetTestHelpersTestClocksTestClock": {
     "accessPath": [
       "getTestHelpersTestClocksTestClock"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -14851,10 +21641,36 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a test clock",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
     }
+  },
+  "DeleteTestHelpersTestClocksTestClock": {
+    "accessPath": [
+      "deleteTestHelpersTestClocksTestClock"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/test_helpers/test_clocks/{test_clock}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "test_clock"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a test clock"
   },
   "PostTestHelpersTestClocksTestClockAdvance": {
     "accessPath": [
@@ -14866,7 +21682,7 @@ export const toolMetadata = {
       "expand",
       "frozen_time"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14877,6 +21693,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Advance a test clock"
   },
   "PostTestHelpersTreasuryInboundTransfersIdFail": {
@@ -14889,7 +21711,7 @@ export const toolMetadata = {
       "expand",
       "failure_details"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14900,6 +21722,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "failure_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Test mode: Fail an InboundTransfer"
   },
   "PostTestHelpersTreasuryInboundTransfersIdReturn": {
@@ -14911,7 +21743,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14922,6 +21754,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Test mode: Return an InboundTransfer"
   },
   "PostTestHelpersTreasuryInboundTransfersIdSucceed": {
@@ -14933,7 +21771,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14944,6 +21782,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Test mode: Succeed an InboundTransfer"
   },
   "PostTestHelpersTreasuryOutboundPaymentsId": {
@@ -14956,7 +21800,7 @@ export const toolMetadata = {
       "expand",
       "tracking_details"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14967,6 +21811,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tracking_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Test mode: Update an OutboundPayment"
   },
   "PostTestHelpersTreasuryOutboundPaymentsIdFail": {
@@ -14978,7 +21832,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -14989,6 +21843,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Test mode: Fail an OutboundPayment"
   },
   "PostTestHelpersTreasuryOutboundPaymentsIdPost": {
@@ -15000,7 +21860,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15011,6 +21871,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Test mode: Post an OutboundPayment"
   },
   "PostTestHelpersTreasuryOutboundPaymentsIdReturn": {
@@ -15023,7 +21889,7 @@ export const toolMetadata = {
       "expand",
       "returned_details"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15034,6 +21900,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "returned_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Test mode: Return an OutboundPayment"
   },
   "PostTestHelpersTreasuryOutboundTransfersOutboundTransfer": {
@@ -15046,7 +21922,7 @@ export const toolMetadata = {
       "expand",
       "tracking_details"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15057,6 +21933,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "tracking_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Test mode: Update an OutboundTransfer"
   },
   "PostTestHelpersTreasuryOutboundTransfersOutboundTransferFail": {
@@ -15068,7 +21954,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15079,6 +21965,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Test mode: Fail an OutboundTransfer"
   },
   "PostTestHelpersTreasuryOutboundTransfersOutboundTransferPost": {
@@ -15090,7 +21982,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15101,6 +21993,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Test mode: Post an OutboundTransfer"
   },
   "PostTestHelpersTreasuryOutboundTransfersOutboundTransferReturn": {
@@ -15113,7 +22011,7 @@ export const toolMetadata = {
       "expand",
       "returned_details"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15124,6 +22022,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "returned_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Test mode: Return an OutboundTransfer"
   },
   "PostTestHelpersTreasuryReceivedCredits": {
@@ -15141,7 +22049,7 @@ export const toolMetadata = {
       "initiating_payment_method_details",
       "network"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15150,6 +22058,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "initiating_payment_method_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Test mode: Create a ReceivedCredit"
   },
   "PostTestHelpersTreasuryReceivedDebits": {
@@ -15167,7 +22085,7 @@ export const toolMetadata = {
       "initiating_payment_method_details",
       "network"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15176,6 +22094,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "initiating_payment_method_details": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Test mode: Create a ReceivedDebit"
   },
   "PostTokens": {
@@ -15194,7 +22122,7 @@ export const toolMetadata = {
       "person",
       "pii"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15203,6 +22131,36 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "bank_account": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "card": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "cvc_update": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "person": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "pii": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a CVC update token"
   },
   "GetTokensToken": {
@@ -15210,9 +22168,8 @@ export const toolMetadata = {
       "getTokensToken"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15225,6 +22182,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a token",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -15235,9 +22198,8 @@ export const toolMetadata = {
       "getTopups"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15254,6 +22216,20 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:amount": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all top-ups",
     "parameterDescriptions": {
       "amount": "A positive integer representing how much to transfer.",
@@ -15281,7 +22257,7 @@ export const toolMetadata = {
       "statement_descriptor",
       "transfer_group"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15290,6 +22266,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a top-up"
   },
   "GetTopupsTopup": {
@@ -15297,9 +22283,8 @@ export const toolMetadata = {
       "getTopupsTopup"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15312,6 +22297,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a top-up",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -15328,7 +22319,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15339,6 +22330,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a top-up"
   },
   "PostTopupsTopupCancel": {
@@ -15350,7 +22351,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15361,6 +22362,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Cancel a top-up"
   },
   "GetTransfers": {
@@ -15368,9 +22375,8 @@ export const toolMetadata = {
       "getTransfers"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15387,6 +22393,16 @@ export const toolMetadata = {
       "starting_after",
       "transfer_group"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all transfers",
     "parameterDescriptions": {
       "created": "Only return transfers that were created during the given date interval.",
@@ -15415,7 +22431,7 @@ export const toolMetadata = {
       "source_type",
       "transfer_group"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15424,6 +22440,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a transfer"
   },
   "GetTransfersIdReversals": {
@@ -15431,9 +22457,8 @@ export const toolMetadata = {
       "getTransfersIdReversals"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15449,6 +22474,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all reversals",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -15470,7 +22501,7 @@ export const toolMetadata = {
       "metadata",
       "refund_application_fee"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15481,6 +22512,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a transfer reversal"
   },
   "GetTransfersTransfer": {
@@ -15488,9 +22529,8 @@ export const toolMetadata = {
       "getTransfersTransfer"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15503,6 +22543,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a transfer",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -15519,7 +22565,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15530,6 +22576,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a transfer"
   },
   "GetTransfersTransferReversalsId": {
@@ -15537,9 +22593,8 @@ export const toolMetadata = {
       "getTransfersTransferReversalsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15553,6 +22608,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a reversal",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -15568,7 +22629,7 @@ export const toolMetadata = {
       "expand",
       "metadata"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15580,6 +22641,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a reversal"
   },
   "GetTreasuryCreditReversals": {
@@ -15587,9 +22658,8 @@ export const toolMetadata = {
       "getTreasuryCreditReversals"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15606,6 +22676,12 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all CreditReversals",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -15628,7 +22704,7 @@ export const toolMetadata = {
       "metadata",
       "received_credit"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15637,6 +22713,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a CreditReversal"
   },
   "GetTreasuryCreditReversalsCreditReversal": {
@@ -15644,9 +22730,8 @@ export const toolMetadata = {
       "getTreasuryCreditReversalsCreditReversal"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15659,6 +22744,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a CreditReversal",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -15669,9 +22760,8 @@ export const toolMetadata = {
       "getTreasuryDebitReversals"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15689,6 +22779,12 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all DebitReversals",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -15712,7 +22808,7 @@ export const toolMetadata = {
       "metadata",
       "received_debit"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15721,6 +22817,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a DebitReversal"
   },
   "GetTreasuryDebitReversalsDebitReversal": {
@@ -15728,9 +22834,8 @@ export const toolMetadata = {
       "getTreasuryDebitReversalsDebitReversal"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15743,6 +22848,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a DebitReversal",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -15753,9 +22864,8 @@ export const toolMetadata = {
       "getTreasuryFinancialAccounts"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15771,6 +22881,16 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all FinancialAccounts",
     "parameterDescriptions": {
       "created": "Only return FinancialAccounts that were created during the given date interval.",
@@ -15795,7 +22915,7 @@ export const toolMetadata = {
       "platform_restrictions",
       "supported_currencies"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15804,6 +22924,32 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "features": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "nickname": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "platform_restrictions": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "supported_currencies": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a FinancialAccount"
   },
   "GetTreasuryFinancialAccountsFinancialAccount": {
@@ -15811,9 +22957,8 @@ export const toolMetadata = {
       "getTreasuryFinancialAccountsFinancialAccount"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15826,6 +22971,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a FinancialAccount",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -15845,7 +22996,7 @@ export const toolMetadata = {
       "nickname",
       "platform_restrictions"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15856,6 +23007,32 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "features": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "forwarding_settings": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "nickname": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "platform_restrictions": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a FinancialAccount"
   },
   "PostTreasuryFinancialAccountsFinancialAccountClose": {
@@ -15868,7 +23045,7 @@ export const toolMetadata = {
       "expand",
       "forwarding_settings"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15879,6 +23056,16 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "forwarding_settings": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Close a FinancialAccount"
   },
   "GetTreasuryFinancialAccountsFinancialAccountFeatures": {
@@ -15886,9 +23073,8 @@ export const toolMetadata = {
       "getTreasuryFinancialAccountsFinancialAccountFeatures"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15901,6 +23087,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve FinancialAccount Features",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -15922,7 +23114,7 @@ export const toolMetadata = {
       "outbound_payments",
       "outbound_transfers"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15933,6 +23125,40 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "card_issuing": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "deposit_insurance": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "financial_addresses": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "inbound_transfers": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "intra_stripe_flows": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "outbound_payments": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "outbound_transfers": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update FinancialAccount Features"
   },
   "GetTreasuryInboundTransfers": {
@@ -15940,9 +23166,8 @@ export const toolMetadata = {
       "getTreasuryInboundTransfers"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -15958,6 +23183,12 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all InboundTransfers",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -15984,7 +23215,7 @@ export const toolMetadata = {
       "origin_payment_method",
       "statement_descriptor"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -15993,6 +23224,16 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create an InboundTransfer"
   },
   "GetTreasuryInboundTransfersId": {
@@ -16000,9 +23241,8 @@ export const toolMetadata = {
       "getTreasuryInboundTransfersId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16015,6 +23255,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an InboundTransfer",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -16029,7 +23275,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -16040,6 +23286,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Cancel an InboundTransfer"
   },
   "GetTreasuryOutboundPayments": {
@@ -16047,9 +23299,8 @@ export const toolMetadata = {
       "getTreasuryOutboundPayments"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16067,6 +23318,16 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all OutboundPayments",
     "parameterDescriptions": {
       "created": "Only return OutboundPayments that were created during the given date interval.",
@@ -16099,7 +23360,7 @@ export const toolMetadata = {
       "metadata",
       "statement_descriptor"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -16108,6 +23369,28 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "destination_payment_method_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "destination_payment_method_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "end_user_details": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create an OutboundPayment"
   },
   "GetTreasuryOutboundPaymentsId": {
@@ -16115,9 +23398,8 @@ export const toolMetadata = {
       "getTreasuryOutboundPaymentsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16130,6 +23412,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an OutboundPayment",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -16144,7 +23432,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -16155,6 +23443,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Cancel an OutboundPayment"
   },
   "GetTreasuryOutboundTransfers": {
@@ -16162,9 +23456,8 @@ export const toolMetadata = {
       "getTreasuryOutboundTransfers"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16180,6 +23473,12 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all OutboundTransfers",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -16208,7 +23507,7 @@ export const toolMetadata = {
       "metadata",
       "statement_descriptor"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -16217,6 +23516,24 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "destination_payment_method_data": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "destination_payment_method_options": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create an OutboundTransfer"
   },
   "GetTreasuryOutboundTransfersOutboundTransfer": {
@@ -16224,9 +23541,8 @@ export const toolMetadata = {
       "getTreasuryOutboundTransfersOutboundTransfer"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16239,6 +23555,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve an OutboundTransfer",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -16253,7 +23575,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "expand"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -16264,6 +23586,12 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Cancel an OutboundTransfer"
   },
   "GetTreasuryReceivedCredits": {
@@ -16271,9 +23599,8 @@ export const toolMetadata = {
       "getTreasuryReceivedCredits"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16290,6 +23617,16 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:linked_flows": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all ReceivedCredits",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -16306,9 +23643,8 @@ export const toolMetadata = {
       "getTreasuryReceivedCreditsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16321,6 +23657,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a ReceivedCredit",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -16331,9 +23673,8 @@ export const toolMetadata = {
       "getTreasuryReceivedDebits"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16349,6 +23690,12 @@ export const toolMetadata = {
       "starting_after",
       "status"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all ReceivedDebits",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -16364,9 +23711,8 @@ export const toolMetadata = {
       "getTreasuryReceivedDebitsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16379,6 +23725,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a ReceivedDebit",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -16389,9 +23741,8 @@ export const toolMetadata = {
       "getTreasuryTransactionEntries"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16410,6 +23761,20 @@ export const toolMetadata = {
       "starting_after",
       "transaction"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:effective_at": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all TransactionEntries",
     "parameterDescriptions": {
       "created": "Only return TransactionEntries that were created during the given date interval.",
@@ -16427,9 +23792,8 @@ export const toolMetadata = {
       "getTreasuryTransactionEntriesId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16442,6 +23806,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a TransactionEntry",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -16452,9 +23822,8 @@ export const toolMetadata = {
       "getTreasuryTransactions"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16473,6 +23842,20 @@ export const toolMetadata = {
       "status",
       "status_transitions"
     ],
+    "encodings": {
+      "query:created": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "query:status_transitions": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all Transactions",
     "parameterDescriptions": {
       "created": "Only return Transactions that were created during the given date interval.",
@@ -16491,9 +23874,8 @@ export const toolMetadata = {
       "getTreasuryTransactionsId"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16506,6 +23888,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a Transaction",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -16516,9 +23904,8 @@ export const toolMetadata = {
       "getWebhookEndpoints"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16532,6 +23919,12 @@ export const toolMetadata = {
       "limit",
       "starting_after"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "List all webhook endpoints",
     "parameterDescriptions": {
       "ending_before": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.",
@@ -16555,7 +23948,7 @@ export const toolMetadata = {
       "metadata",
       "url"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -16564,36 +23957,33 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "description": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "enabled_events": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Create a webhook endpoint"
-  },
-  "DeleteWebhookEndpointsWebhookEndpoint": {
-    "accessPath": [
-      "deleteWebhookEndpointsWebhookEndpoint"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/v1/webhook_endpoints/{webhook_endpoint}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "webhook_endpoint"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a webhook endpoint"
   },
   "GetWebhookEndpointsWebhookEndpoint": {
     "accessPath": [
       "getWebhookEndpointsWebhookEndpoint"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -16606,6 +23996,12 @@ export const toolMetadata = {
     "queryParameterKeys": [
       "expand"
     ],
+    "encodings": {
+      "query:expand": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Retrieve a webhook endpoint",
     "parameterDescriptions": {
       "expand": "Specifies which fields in the response should be expanded."
@@ -16625,7 +24021,7 @@ export const toolMetadata = {
       "metadata",
       "url"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -16636,6 +24032,44 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "bodyEncodings": {
+      "description": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "enabled_events": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "expand": {
+        "style": "deepObject",
+        "explode": true
+      },
+      "metadata": {
+        "style": "deepObject",
+        "explode": true
+      }
+    },
     "description": "Update a webhook endpoint"
+  },
+  "DeleteWebhookEndpointsWebhookEndpoint": {
+    "accessPath": [
+      "deleteWebhookEndpointsWebhookEndpoint"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "raw",
+    "bodyPropertyKeys": [],
+    "contentType": "application/x-www-form-urlencoded",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/v1/webhook_endpoints/{webhook_endpoint}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "webhook_endpoint"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a webhook endpoint"
   }
 } satisfies ToolRuntimeMetadataMap;

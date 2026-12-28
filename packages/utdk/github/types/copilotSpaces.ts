@@ -2,7 +2,7 @@ import type { CopilotSpace, CopilotSpaceCollaborator, CopilotSpaceResource } fro
 
 export type CopilotSpacesOperations = {
   /**
-   * List organization Copilot Spaces
+   * Lists Copilot Spaces owned by an organization. The authenticated user must have read access to the organization's Copilot Spaces.  Only Spaces that are readable by the authenticated user are returned. This includes public Spaces and internal Spaces if the user is a member of the organization.  OAuth app tokens and personal access tokens (classic) need the `read:org` scope to use this endpoint.  Fine-grained tokens and GitHub App user access tokens must have been granted access to the organization that owns the space. They must also have been granted access to every repository referenced by resources in a space; spaces with inaccessible resources are omitted from the response.
    * @see https://docs.github.com/rest/copilot-spaces/copilot-spaces#list-organization-copilot-spaces
    */
   listForOrg: (input: {
@@ -17,7 +17,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<{ spaces: (CopilotSpace)[] }>;
 
   /**
-   * Create an organization Copilot Space
+   * Creates a new Copilot Space owned by an organization. The authenticated user must have permissions to create spaces in the organization.  Organization members with appropriate permissions can create Copilot Spaces to be shared within their organization.  OAuth app tokens and personal access tokens (classic) need the `read:org` scope to use this endpoint.  Fine-grained tokens and GitHub App user access tokens must have been granted access to the organization that owns the space. They must also have been granted access to every repository referenced by the submitted resources.
    * @see https://docs.github.com/rest/copilot-spaces/copilot-spaces#create-an-organization-copilot-space
    */
   createForOrg: (input: {
@@ -36,7 +36,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpace>;
 
   /**
-   * Get an organization Copilot Space
+   * Gets details about a specific Copilot Space owned by an organization. The authenticated user must have read access to the Space.  Internal Spaces require the authenticated user to be a member of the organization or have been granted read permissions.  OAuth app tokens and personal access tokens (classic) need the `read:org` scope to use this endpoint.  Fine-grained tokens and GitHub App user access tokens must have been granted access to the organization that owns the space. They must also have been granted access to every repository referenced by resources in the space.
    * @see https://docs.github.com/rest/copilot-spaces/copilot-spaces#get-an-organization-copilot-space
    */
   getForOrg: (input: {
@@ -47,7 +47,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpace>;
 
   /**
-   * Set an organization Copilot Space
+   * Updates a Copilot Space owned by an organization. The authenticated user must have permissions to update spaces in the organization.  Organization members with appropriate permissions can update Copilot Spaces owned by their organization.  OAuth app tokens and personal access tokens (classic) need the `read:org` scope to use this endpoint.  Fine-grained tokens and GitHub App user access tokens must have been granted access to the organization that owns the space. They must also have been granted access to every repository referenced by resources in the space, including any being added or updated.
    * @see https://docs.github.com/rest/copilot-spaces/copilot-spaces#set-an-organization-copilot-space
    */
   updateForOrg: (input: {
@@ -68,7 +68,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpace>;
 
   /**
-   * Delete an organization Copilot Space
+   * Deletes a Copilot Space owned by an organization. The authenticated user must have permissions to delete spaces in the organization.  **Warning:** This action is permanent and cannot be undone. Deleting a Copilot Space will remove all associated resources and configurations.  Organization members with appropriate permissions can delete Copilot Spaces owned by their organization.  OAuth app tokens and personal access tokens (classic) need both the `read:org` and `repo` scopes to use this endpoint.  Fine-grained tokens and GitHub App user access tokens must have been granted access to the organization that owns the space. They must also have been granted access to every repository referenced by resources in the space.
    * @see https://docs.github.com/rest/copilot-spaces/copilot-spaces#delete-an-organization-copilot-space
    */
   deleteForOrg: (input: {
@@ -79,7 +79,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List collaborators for an organization Copilot Space
+   * Lists all collaborators for a specific Copilot Space owned by an organization. The authenticated user must have appropriate permissions to view collaborators.  Each collaborator entry specifies which user or team has access to the space and at what level (reader, writer, or admin). The space owner (organization) is excluded from this list.  **Note:** Team collaborators listed here are teams that are defined in the organization.  OAuth app tokens and personal access tokens (classic) need the `read:org` scope to use this endpoint.  Fine-grained tokens and GitHub App user access tokens must have been granted access to the organization that owns the space. They must also have been granted access to every repository referenced by resources in the space.
    * @see https://docs.github.com/rest/copilot-spaces/collaborators#list-collaborators-for-an-organization-copilot-space
    */
   listCollaboratorsForOrg: (input: {
@@ -90,7 +90,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<{ collaborators: (CopilotSpaceCollaborator)[] }>;
 
   /**
-   * Add a collaborator to an organization Copilot Space
+   * Adds a collaborator (user or team) to a specific Copilot Space owned by an organization. The authenticated user must have appropriate permissions to manage collaborators.  **Note:** When adding users as collaborators, they must already be members of the organization. When adding teams as collaborators, they must be defined in the organization.  OAuth app tokens and personal access tokens (classic) need the `write:org` scope to use this endpoint.  Fine-grained tokens and GitHub App user access tokens must have been granted access to the organization that owns the space. They must also have been granted access to every repository referenced by resources in the space.
    * @see https://docs.github.com/rest/copilot-spaces/collaborators#add-a-collaborator-to-an-organization-copilot-space
    */
   addCollaboratorForOrg: (input: {
@@ -107,7 +107,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpaceCollaborator>;
 
   /**
-   * Set a collaborator role for an organization Copilot Space
+   * Updates the role of a collaborator for a specific Copilot Space owned by an organization. The authenticated user must have appropriate permissions to manage collaborators.  OAuth app tokens and personal access tokens (classic) need the `write:org` scope to use this endpoint.  Fine-grained tokens and GitHub App user access tokens must have been granted access to the organization that owns the space. They must also have been granted access to every repository referenced by resources in the space.
    * @see https://docs.github.com/rest/copilot-spaces/collaborators#set-a-collaborator-role-for-an-organization-copilot-space
    */
   updateCollaboratorForOrg: (input: {
@@ -124,7 +124,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpaceCollaborator>;
 
   /**
-   * Remove a collaborator from an organization Copilot Space
+   * Removes a collaborator from a specific Copilot Space owned by an organization. The authenticated user must have appropriate permissions to manage collaborators.  OAuth app tokens and personal access tokens (classic) need the `write:org` scope to use this endpoint.  Fine-grained tokens and GitHub App user access tokens must have been granted access to the organization that owns the space. They must also have been granted access to every repository referenced by resources in the space.
    * @see https://docs.github.com/rest/copilot-spaces/collaborators#remove-a-collaborator-from-an-organization-copilot-space
    */
   removeCollaboratorForOrg: (input: {
@@ -139,7 +139,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List resources for an organization Copilot Space
+   * Lists all resources attached to a specific Copilot Space owned by an organization. The authenticated user must have appropriate permissions to view the space.  OAuth app tokens and personal access tokens (classic) need the `read:org` scope to use this endpoint.  Fine-grained tokens and GitHub App user access tokens must have been granted access to the organization that owns the space. They must also have been granted access to every repository referenced by resources in the space.
    * @see https://docs.github.com/rest/copilot-spaces/resources#list-resources-for-an-organization-copilot-space
    */
   listResourcesForOrg: (input: {
@@ -150,7 +150,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<{ resources: (CopilotSpaceResource)[] }>;
 
   /**
-   * Create a resource for an organization Copilot Space
+   * Creates a new resource in a specific Copilot Space owned by an organization. The authenticated user must have write permissions on the space.  The following resource types are supported: `repository`, `github_file`, `free_text`, `github_issue`, `github_pull_request`. The `uploaded_text_file` and `media_content` types are not supported via this endpoint.  For `github_file` resources, if a resource with the same repository, file path, and SHA already exists, the existing resource is returned with a `200` status.  OAuth app tokens and personal access tokens (classic) need the `write:org` scope to use this endpoint.  Fine-grained tokens and GitHub App user access tokens must have been granted access to the organization that owns the space. They must also have been granted access to every repository referenced by resources in the space, including the resource being created.
    * @see https://docs.github.com/rest/copilot-spaces/resources#create-a-resource-for-an-organization-copilot-space
    */
   createResourceForOrg: (input: {
@@ -165,7 +165,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpaceResource>;
 
   /**
-   * Get a resource for an organization Copilot Space
+   * Gets a specific resource attached to a Copilot Space owned by an organization. The authenticated user must have appropriate permissions to view the space.  OAuth app tokens and personal access tokens (classic) need the `read:org` scope to use this endpoint.  Fine-grained tokens and GitHub App user access tokens must have been granted access to the organization that owns the space. They must also have been granted access to every repository referenced by resources in the space.
    * @see https://docs.github.com/rest/copilot-spaces/resources#get-a-resource-for-an-organization-copilot-space
    */
   getResourceForOrg: (input: {
@@ -178,7 +178,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpaceResource>;
 
   /**
-   * Set a resource for an organization Copilot Space
+   * Updates the metadata of a resource in a specific Copilot Space owned by an organization. The authenticated user must have write permissions on the space.  OAuth app tokens and personal access tokens (classic) need the `write:org` scope to use this endpoint.  Fine-grained tokens and GitHub App user access tokens must have been granted access to the organization that owns the space. They must also have been granted access to every repository referenced by resources in the space, including the resource being updated.
    * @see https://docs.github.com/rest/copilot-spaces/resources#set-a-resource-for-an-organization-copilot-space
    */
   updateResourceForOrg: (input: {
@@ -193,7 +193,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpaceResource>;
 
   /**
-   * Delete a resource from an organization Copilot Space
+   * Deletes a resource from a specific Copilot Space owned by an organization. The authenticated user must have write permissions on the space.  OAuth app tokens and personal access tokens (classic) need the `write:org` scope to use this endpoint.  Fine-grained tokens and GitHub App user access tokens must have been granted access to the organization that owns the space. They must also have been granted access to every repository referenced by resources in the space.
    * @see https://docs.github.com/rest/copilot-spaces/resources#delete-a-resource-from-an-organization-copilot-space
    */
   deleteResourceForOrg: (input: {
@@ -206,7 +206,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List Copilot Spaces for a user
+   * Lists Copilot Spaces owned by a user. The authenticated user must have read access to the user's Copilot Spaces.  Only Spaces that are readable by the authenticated user are returned. This includes the user's own spaces, and public user spaces when accessing another user's spaces.  OAuth app tokens and personal access tokens (classic) need the `read:user` scope to use this endpoint.
    * @see https://docs.github.com/rest/copilot-spaces/copilot-spaces#list-copilot-spaces-for-a-user
    */
   listForUser: (input: {
@@ -221,7 +221,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<{ spaces: (CopilotSpace)[] }>;
 
   /**
-   * Create a Copilot Space for a user
+   * Creates a new Copilot Space owned by a user. Only the authenticated user can create spaces for their own account.  Users can create personal Copilot Spaces for their individual use.  OAuth app tokens and personal access tokens (classic) need the `read:user` scope to use this endpoint.
    * @see https://docs.github.com/rest/copilot-spaces/copilot-spaces#create-a-copilot-space-for-a-user
    */
   createForUser: (input: {
@@ -240,7 +240,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpace>;
 
   /**
-   * Get a Copilot Space for a user
+   * Gets details about a specific Copilot Space owned by a user. The authenticated user must have read access to the Space.  Private user spaces require the authenticated user to be the owner of the space. Public user spaces are accessible to any authenticated user.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/copilot-spaces/copilot-spaces#get-a-copilot-space-for-a-user
    */
   getForUser: (input: {
@@ -251,7 +251,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpace>;
 
   /**
-   * Set a Copilot Space for a user
+   * Updates a Copilot Space owned by a user. Only the authenticated user can update spaces for their own account.  Users can update their personal Copilot Spaces.  OAuth app tokens and personal access tokens (classic) need the `read:user` scope to use this endpoint.
    * @see https://docs.github.com/rest/copilot-spaces/copilot-spaces#set-a-copilot-space-for-a-user
    */
   updateForUser: (input: {
@@ -272,7 +272,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpace>;
 
   /**
-   * Delete a Copilot Space for a user
+   * Deletes a Copilot Space owned by a user. The authenticated user must be the owner of the space.  **Warning:** This action is permanent and cannot be undone. Deleting a space will remove all associated resources and configurations.  OAuth app tokens and personal access tokens (classic) need the `user` scope to use this endpoint.
    * @see https://docs.github.com/rest/copilot-spaces/copilot-spaces#delete-a-copilot-space-for-a-user
    */
   deleteForUser: (input: {
@@ -283,7 +283,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List collaborators for a Copilot Space for a user
+   * Lists all collaborators for a specific Copilot Space owned by a user. The authenticated user must be the owner of the space or have admin access to the space.  Each collaborator entry specifies which user has access to the space and at what level (reader, writer, or admin). The space owner is excluded from this list.  Team collaborators are not supported for user-owned Copilot Spaces.  OAuth app tokens and personal access tokens (classic) need the `user` scope to use this endpoint.
    * @see https://docs.github.com/rest/copilot-spaces/collaborators#list-collaborators-for-a-copilot-space-for-a-user
    */
   listCollaboratorsForUser: (input: {
@@ -294,7 +294,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<{ collaborators: (CopilotSpaceCollaborator)[] }>;
 
   /**
-   * Add a collaborator to a Copilot Space for a user
+   * Adds a collaborator to a specific Copilot Space owned by a user. The authenticated user must be the owner of the space or have admin access to the space.  Team collaborators are not supported for user-owned Copilot Spaces.  OAuth app tokens and personal access tokens (classic) need the `user` scope to use this endpoint.
    * @see https://docs.github.com/rest/copilot-spaces/collaborators#add-a-collaborator-to-a-copilot-space-for-a-user
    */
   addCollaboratorForUser: (input: {
@@ -311,7 +311,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpaceCollaborator>;
 
   /**
-   * Set a collaborator role for a Copilot Space for a user
+   * Updates the role of a collaborator for a specific Copilot Space owned by a user. The authenticated user must be the owner of the space or have admin access to the space.  OAuth app tokens and personal access tokens (classic) need the `user` scope to use this endpoint.
    * @see https://docs.github.com/rest/copilot-spaces/collaborators#set-a-collaborator-role-for-a-copilot-space-for-a-user
    */
   updateCollaboratorForUser: (input: {
@@ -328,7 +328,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpaceCollaborator>;
 
   /**
-   * Remove a collaborator from a Copilot Space for a user
+   * Removes a collaborator from a specific Copilot Space owned by a user. The authenticated user must be the owner of the space or have admin access to the space.  OAuth app tokens and personal access tokens (classic) need the `user` scope to use this endpoint.
    * @see https://docs.github.com/rest/copilot-spaces/collaborators#remove-a-collaborator-from-a-copilot-space-for-a-user
    */
   removeCollaboratorForUser: (input: {
@@ -343,7 +343,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List resources for a Copilot Space for a user
+   * Lists all resources attached to a specific Copilot Space owned by a user. The authenticated user must have appropriate permissions to view the space.  OAuth app tokens and personal access tokens (classic) need the `read:user` scope to use this endpoint.
    * @see https://docs.github.com/rest/copilot-spaces/resources#list-resources-for-a-copilot-space-for-a-user
    */
   listResourcesForUser: (input: {
@@ -354,7 +354,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<{ resources: (CopilotSpaceResource)[] }>;
 
   /**
-   * Create a resource for a Copilot Space for a user
+   * Creates a new resource in a specific Copilot Space owned by a user. The authenticated user must have write permissions on the space.  The following resource types are supported: `repository`, `github_file`, `free_text`, `github_issue`, `github_pull_request`. The `uploaded_text_file` and `media_content` types are not supported via this endpoint.  For `github_file` resources, if a resource with the same repository, file path, and SHA already exists, the existing resource is returned with a `200` status.  OAuth app tokens and personal access tokens (classic) need the `write:user` scope to use this endpoint.
    * @see https://docs.github.com/rest/copilot-spaces/resources#create-a-resource-for-a-copilot-space-for-a-user
    */
   createResourceForUser: (input: {
@@ -369,7 +369,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpaceResource>;
 
   /**
-   * Get a resource for a Copilot Space for a user
+   * Gets a specific resource attached to a Copilot Space owned by a user. The authenticated user must have appropriate permissions to view the space.  OAuth app tokens and personal access tokens (classic) need the `read:user` scope to use this endpoint.
    * @see https://docs.github.com/rest/copilot-spaces/resources#get-a-resource-for-a-copilot-space-for-a-user
    */
   getResourceForUser: (input: {
@@ -382,7 +382,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpaceResource>;
 
   /**
-   * Set a resource for a Copilot Space for a user
+   * Updates the metadata of a resource in a specific Copilot Space owned by a user. The authenticated user must have write permissions on the space.  OAuth app tokens and personal access tokens (classic) need the `write:user` scope to use this endpoint.
    * @see https://docs.github.com/rest/copilot-spaces/resources#set-a-resource-for-a-copilot-space-for-a-user
    */
   updateResourceForUser: (input: {
@@ -397,7 +397,7 @@ export type CopilotSpacesOperations = {
   }) => Promise<CopilotSpaceResource>;
 
   /**
-   * Delete a resource from a Copilot Space for a user
+   * Deletes a resource from a specific Copilot Space owned by a user. The authenticated user must have write permissions on the space.  OAuth app tokens and personal access tokens (classic) need the `write:user` scope to use this endpoint.
    * @see https://docs.github.com/rest/copilot-spaces/resources#delete-a-resource-from-a-copilot-space-for-a-user
    */
   deleteResourceForUser: (input: {

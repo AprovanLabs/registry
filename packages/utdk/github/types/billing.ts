@@ -2,7 +2,7 @@ import type { BillingAiCreditUsageReportOrg, BillingAiCreditUsageReportUser, Bil
 
 export type BillingOperations = {
   /**
-   * Get billing AI credit usage report for an organization
+   * Gets a report of AI credit usage for an organization. To use this endpoint, you must be an administrator of an organization within an enterprise or an organization account.  **Note:** Only data from the past 24 months is accessible via this endpoint.
    * @see https://docs.github.com/rest/billing/usage#get-billing-ai-credit-usage-report-for-an-organization
    */
   getGithubBillingAiCreditUsageReportOrg: (input: {
@@ -23,7 +23,7 @@ export type BillingOperations = {
   }) => Promise<BillingAiCreditUsageReportOrg>;
 
   /**
-   * Get all budgets for an organization
+   * Gets all budgets for an organization. The authenticated user must be an organization admin or billing manager. Each page returns up to 100 budgets.
    * @see https://docs.github.com/rest/billing/budgets#get-all-budgets-for-an-organization
    */
   getAllBudgetsOrg: (input: {
@@ -40,7 +40,7 @@ export type BillingOperations = {
   }) => Promise<GetAllBudgets>;
 
   /**
-   * Create a budget for an organization
+   * Creates a new budget for an organization. The authenticated user must be an organization admin or billing manager.
    * @see https://docs.github.com/rest/billing/budgets#create-a-budget-for-an-organization
    */
   createOrganizationBudget: (input: {
@@ -64,7 +64,7 @@ export type BillingOperations = {
   }) => Promise<CreateBudget>;
 
   /**
-   * Get a budget by ID for an organization
+   * Gets a budget by ID. The authenticated user must be an organization admin or billing manager.
    * @see https://docs.github.com/rest/billing/budgets#get-a-budget-by-id-for-an-organization
    */
   getBudgetOrg: (input: {
@@ -75,7 +75,7 @@ export type BillingOperations = {
   }) => Promise<GetBudget>;
 
   /**
-   * Update a budget for an organization
+   * Updates an existing budget for an organization. The authenticated user must be an organization admin or billing manager.
    * @see https://docs.github.com/rest/billing/budgets#update-a-budget-for-an-organization
    */
   updateBudgetOrg: (input: {
@@ -101,7 +101,7 @@ export type BillingOperations = {
   }) => Promise<UpdateBudget>;
 
   /**
-   * Delete a budget for an organization
+   * Deletes a budget by ID for an organization. The authenticated user must be an organization admin or billing manager.
    * @see https://docs.github.com/rest/billing/budgets#delete-a-budget-for-an-organization
    */
   deleteBudgetOrg: (input: {
@@ -112,7 +112,7 @@ export type BillingOperations = {
   }) => Promise<DeleteBudget>;
 
   /**
-   * Get billing premium request usage report for an organization
+   * Gets a report of premium request usage for an organization. To use this endpoint, you must be an administrator of an organization within an enterprise or an organization account.  **Note:** Only data from the past 24 months is accessible via this endpoint.
    * @see https://docs.github.com/rest/billing/usage#get-billing-premium-request-usage-report-for-an-organization
    */
   getGithubBillingPremiumRequestUsageReportOrg: (input: {
@@ -133,7 +133,7 @@ export type BillingOperations = {
   }) => Promise<BillingPremiumRequestUsageReportOrg>;
 
   /**
-   * Get billing usage report for an organization
+   * Gets a report of the total usage for an organization. To use this endpoint, you must be an administrator of an organization within an enterprise or an organization account.  **Note:** This endpoint is only available to organizations with access to the enhanced billing platform. For more information, see "[About the enhanced billing platform](https://docs.github.com/billing/using-the-new-billing-platform)."
    * @see https://docs.github.com/rest/billing/usage#get-billing-usage-report-for-an-organization
    */
   getGithubBillingUsageReportOrg: (input: {
@@ -148,7 +148,7 @@ export type BillingOperations = {
   }) => Promise<BillingUsageReport>;
 
   /**
-   * Get billing usage summary for an organization
+   * > [!NOTE] > This endpoint is in public preview and is subject to change.  Gets a summary report of usage for an organization. To use this endpoint, you must be an administrator of an organization within an enterprise or an organization account.  **Note:** Only data from the past 24 months is accessible via this endpoint.
    * @see https://docs.github.com/rest/billing/usage#get-billing-usage-summary-for-an-organization
    */
   getGithubBillingUsageSummaryReportOrg: (input: {
@@ -169,7 +169,7 @@ export type BillingOperations = {
   }) => Promise<BillingUsageSummaryReportOrg>;
 
   /**
-   * Get billing AI credit usage report for a user
+   * Gets a report of AI credit usage for a user.  **Note:** Only data from the past 24 months is accessible via this endpoint.
    * @see https://docs.github.com/rest/billing/usage#get-billing-ai-credit-usage-report-for-a-user
    */
   getGithubBillingAiCreditUsageReportUser: (input: {
@@ -188,7 +188,7 @@ export type BillingOperations = {
   }) => Promise<BillingAiCreditUsageReportUser>;
 
   /**
-   * Get billing premium request usage report for a user
+   * Gets a report of premium request usage for a user.  **Note:** Only data from the past 24 months is accessible via this endpoint.
    * @see https://docs.github.com/rest/billing/usage#get-billing-premium-request-usage-report-for-a-user
    */
   getGithubBillingPremiumRequestUsageReportUser: (input: {
@@ -207,7 +207,7 @@ export type BillingOperations = {
   }) => Promise<BillingPremiumRequestUsageReportUser>;
 
   /**
-   * Get billing usage report for a user
+   * Gets a report of the total usage for a user.  **Note:** This endpoint is only available to users with access to the enhanced billing platform.
    * @see https://docs.github.com/rest/billing/usage#get-billing-usage-report-for-a-user
    */
   getGithubBillingUsageReportUser: (input: {
@@ -222,7 +222,7 @@ export type BillingOperations = {
   }) => Promise<BillingUsageReportUser>;
 
   /**
-   * Get billing usage summary for a user
+   * > [!NOTE] > This endpoint is in public preview and is subject to change.  Gets a summary report of usage for a user.  **Note:** Only data from the past 24 months is accessible via this endpoint.
    * @see https://docs.github.com/rest/billing/usage#get-billing-usage-summary-for-a-user
    */
   getGithubBillingUsageSummaryReportUser: (input: {

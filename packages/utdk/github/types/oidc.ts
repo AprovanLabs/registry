@@ -2,7 +2,7 @@ import type { EmptyObject, OidcCustomPropertyInclusion, OidcCustomSub } from "./
 
 export type OidcOperations = {
   /**
-   * List OIDC custom property inclusions for an enterprise
+   * Lists the repository custom properties that are included in the OIDC token for repository actions in an enterprise.  OAuth app tokens and personal access tokens (classic) need the `admin:enterprise` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/oidc#list-oidc-custom-property-inclusions-for-an-enterprise
    */
   listOidcCustomPropertyInclusionsForEnterprise: (input: {
@@ -11,7 +11,7 @@ export type OidcOperations = {
   }) => Promise<(OidcCustomPropertyInclusion)[]>;
 
   /**
-   * Create an OIDC custom property inclusion for an enterprise
+   * Adds a repository custom property to be included in the OIDC token for repository actions in an enterprise.  OAuth app tokens and personal access tokens (classic) need the `admin:enterprise` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/oidc#create-an-oidc-custom-property-inclusion-for-an-enterprise
    */
   createOidcCustomPropertyInclusionForEnterprise: (input: {
@@ -22,7 +22,7 @@ export type OidcOperations = {
   }) => Promise<OidcCustomPropertyInclusion>;
 
   /**
-   * Delete an OIDC custom property inclusion for an enterprise
+   * Removes a repository custom property from being included in the OIDC token for repository actions in an enterprise.  OAuth app tokens and personal access tokens (classic) need the `admin:enterprise` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/oidc#delete-an-oidc-custom-property-inclusion-for-an-enterprise
    */
   deleteOidcCustomPropertyInclusionForEnterprise: (input: {
@@ -33,7 +33,7 @@ export type OidcOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List OIDC custom property inclusions for an organization
+   * Lists the repository custom properties that are included in the OIDC token for repository actions in an organization.  OAuth app tokens and personal access tokens (classic) need the `read:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/oidc#list-oidc-custom-property-inclusions-for-an-organization
    */
   listOidcCustomPropertyInclusionsForOrg: (input: {
@@ -42,7 +42,7 @@ export type OidcOperations = {
   }) => Promise<(OidcCustomPropertyInclusion)[]>;
 
   /**
-   * Create an OIDC custom property inclusion for an organization
+   * Adds a repository custom property to be included in the OIDC token for repository actions in an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/oidc#create-an-oidc-custom-property-inclusion-for-an-organization
    */
   createOidcCustomPropertyInclusionForOrg: (input: {
@@ -53,7 +53,7 @@ export type OidcOperations = {
   }) => Promise<OidcCustomPropertyInclusion>;
 
   /**
-   * Delete an OIDC custom property inclusion for an organization
+   * Removes a repository custom property from being included in the OIDC token for repository actions in an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/oidc#delete-an-oidc-custom-property-inclusion-for-an-organization
    */
   deleteOidcCustomPropertyInclusionForOrg: (input: {
@@ -64,7 +64,7 @@ export type OidcOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get the customization template for an OIDC subject claim for an organization
+   * Gets the customization template for an OpenID Connect (OIDC) subject claim.  OAuth app tokens and personal access tokens (classic) need the `read:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/oidc#get-the-customization-template-for-an-oidc-subject-claim-for-an-organization
    */
   getOidcCustomSubTemplateForOrg: (input: {
@@ -73,7 +73,7 @@ export type OidcOperations = {
   }) => Promise<OidcCustomSub>;
 
   /**
-   * Set the customization template for an OIDC subject claim for an organization
+   * Creates or updates the customization template for an OpenID Connect (OIDC) subject claim.  OAuth app tokens and personal access tokens (classic) need the `write:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/oidc#set-the-customization-template-for-an-oidc-subject-claim-for-an-organization
    */
   updateOidcCustomSubTemplateForOrg: (input: {

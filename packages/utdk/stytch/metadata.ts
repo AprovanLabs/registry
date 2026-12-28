@@ -8,7 +8,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -65,7 +64,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -201,6 +199,38 @@ export const toolMetadata = {
       "client_id": "The ID of the client."
     }
   },
+  "api_b2b_scim_v1_b2b_scim_connection_GetGroups": {
+    "accessPath": [
+      "apiB2BScimV1B2BScimConnectionGetGroups"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "X-Stytch-Member-Session",
+      "X-Stytch-Member-SessionJWT"
+    ],
+    "method": "GET",
+    "routeTemplate": "/v1/b2b/scim/{organization_id}/connection/{connection_id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "organization_id",
+      "connection_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "cursor",
+      "limit"
+    ],
+    "description": "Getgroups",
+    "parameterDescriptions": {
+      "organization_id": "Globally unique UUID that identifies a specific Organization. The `organization_id` is critical to perform operations on an Organization, so be sure to preserve this value. You may also use the organization_slug or organization_external_id here as a convenience.",
+      "connection_id": "The ID of the SCIM connection.",
+      "X-Stytch-Member-Session": "A Stytch session that can be used to run the request with the given member's permissions.",
+      "X-Stytch-Member-SessionJWT": "A Stytch Session JSON Web Token (JWT) that can be used to run the request with the given member's permissions."
+    }
+  },
   "api_b2b_scim_v1_b2b_scim_connection_Update": {
     "accessPath": [
       "apiB2BScimV1B2BScimConnectionUpdate"
@@ -242,7 +272,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -258,39 +287,6 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Delete",
-    "parameterDescriptions": {
-      "organization_id": "Globally unique UUID that identifies a specific Organization. The `organization_id` is critical to perform operations on an Organization, so be sure to preserve this value. You may also use the organization_slug or organization_external_id here as a convenience.",
-      "connection_id": "The ID of the SCIM connection.",
-      "X-Stytch-Member-Session": "A Stytch session that can be used to run the request with the given member's permissions.",
-      "X-Stytch-Member-SessionJWT": "A Stytch Session JSON Web Token (JWT) that can be used to run the request with the given member's permissions."
-    }
-  },
-  "api_b2b_scim_v1_b2b_scim_connection_GetGroups": {
-    "accessPath": [
-      "apiB2BScimV1B2BScimConnectionGetGroups"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "X-Stytch-Member-Session",
-      "X-Stytch-Member-SessionJWT"
-    ],
-    "method": "GET",
-    "routeTemplate": "/v1/b2b/scim/{organization_id}/connection/{connection_id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "organization_id",
-      "connection_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "cursor",
-      "limit"
-    ],
-    "description": "Getgroups",
     "parameterDescriptions": {
       "organization_id": "Globally unique UUID that identifies a specific Organization. The `organization_id` is critical to perform operations on an Organization, so be sure to preserve this value. You may also use the organization_slug or organization_external_id here as a convenience.",
       "connection_id": "The ID of the SCIM connection.",
@@ -388,6 +384,33 @@ export const toolMetadata = {
       "X-Stytch-Member-SessionJWT": "A Stytch Session JSON Web Token (JWT) that can be used to run the request with the given member's permissions."
     }
   },
+  "api_b2b_scim_v1_b2b_scim_connection_Get": {
+    "accessPath": [
+      "apiB2BScimV1B2BScimConnectionGet"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "observation",
+    "headerParameterKeys": [
+      "X-Stytch-Member-Session",
+      "X-Stytch-Member-SessionJWT"
+    ],
+    "method": "GET",
+    "routeTemplate": "/v1/b2b/scim/{organization_id}/connection",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "organization_id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Get",
+    "parameterDescriptions": {
+      "organization_id": "Globally unique UUID that identifies a specific Organization. The `organization_id` is critical to perform operations on an Organization, so be sure to preserve this value. You may also use the organization_slug or organization_external_id here as a convenience.",
+      "X-Stytch-Member-Session": "A Stytch session that can be used to run the request with the given member's permissions.",
+      "X-Stytch-Member-SessionJWT": "A Stytch Session JSON Web Token (JWT) that can be used to run the request with the given member's permissions."
+    }
+  },
   "api_b2b_scim_v1_b2b_scim_connection_Create": {
     "accessPath": [
       "apiB2BScimV1B2BScimConnectionCreate"
@@ -413,34 +436,6 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Create",
-    "parameterDescriptions": {
-      "organization_id": "Globally unique UUID that identifies a specific Organization. The `organization_id` is critical to perform operations on an Organization, so be sure to preserve this value. You may also use the organization_slug or organization_external_id here as a convenience.",
-      "X-Stytch-Member-Session": "A Stytch session that can be used to run the request with the given member's permissions.",
-      "X-Stytch-Member-SessionJWT": "A Stytch Session JSON Web Token (JWT) that can be used to run the request with the given member's permissions."
-    }
-  },
-  "api_b2b_scim_v1_b2b_scim_connection_Get": {
-    "accessPath": [
-      "apiB2BScimV1B2BScimConnectionGet"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "observation",
-    "headerParameterKeys": [
-      "X-Stytch-Member-Session",
-      "X-Stytch-Member-SessionJWT"
-    ],
-    "method": "GET",
-    "routeTemplate": "/v1/b2b/scim/{organization_id}/connection",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "organization_id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Get",
     "parameterDescriptions": {
       "organization_id": "Globally unique UUID that identifies a specific Organization. The `organization_id` is critical to perform operations on an Organization, so be sure to preserve this value. You may also use the organization_slug or organization_external_id here as a convenience.",
       "X-Stytch-Member-Session": "A Stytch session that can be used to run the request with the given member's permissions.",
@@ -495,7 +490,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -571,7 +565,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -621,7 +614,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -641,7 +633,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -669,7 +660,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -699,7 +689,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -769,7 +758,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -829,7 +817,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -859,7 +846,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -919,7 +905,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -949,7 +934,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -974,7 +958,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1070,7 +1053,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -1100,7 +1082,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -1167,7 +1148,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1193,7 +1173,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1220,7 +1199,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1247,7 +1225,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1272,7 +1249,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1299,7 +1275,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1447,7 +1422,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1500,7 +1474,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1571,7 +1544,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1594,7 +1566,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1617,7 +1588,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1640,7 +1610,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1663,7 +1632,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1686,7 +1654,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1709,7 +1676,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1732,7 +1698,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1755,7 +1720,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -1775,7 +1739,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1823,7 +1786,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1935,7 +1897,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1984,7 +1945,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2158,7 +2118,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2201,7 +2160,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2219,7 +2177,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2295,7 +2252,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2419,7 +2375,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2489,7 +2444,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2610,7 +2564,8 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Lookup"
+    "description": "Lookup",
+    "baseUrl": "https://telemetry.stytch.com"
   },
   "api_fraud_v1_fraud_rules_Set": {
     "accessPath": [
@@ -2641,7 +2596,8 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Set"
+    "description": "Set",
+    "baseUrl": "https://telemetry.stytch.com"
   },
   "api_fraud_v1_fraud_rules_List": {
     "accessPath": [
@@ -2662,7 +2618,8 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "List"
+    "description": "List",
+    "baseUrl": "https://telemetry.stytch.com"
   },
   "api_fraud_v1_fraud_verdict_reasons_Override": {
     "accessPath": [
@@ -2684,7 +2641,8 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Override"
+    "description": "Override",
+    "baseUrl": "https://telemetry.stytch.com"
   },
   "api_fraud_v1_fraud_verdict_reasons_List": {
     "accessPath": [
@@ -2704,7 +2662,8 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "List"
+    "description": "List",
+    "baseUrl": "https://telemetry.stytch.com"
   },
   "api_fraud_v1_fraud_email_Risk": {
     "accessPath": [
@@ -2724,7 +2683,8 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Risk"
+    "description": "Risk",
+    "baseUrl": "https://telemetry.stytch.com"
   },
   "api_idp_v1_idp_oauth_AuthorizeStart": {
     "accessPath": [
@@ -2812,7 +2772,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2864,7 +2823,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -4259,7 +4217,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4277,7 +4234,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -4305,7 +4261,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -4545,7 +4500,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -4577,7 +4531,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "X-Stytch-Member-Session",
@@ -4897,7 +4850,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",

@@ -2,7 +2,7 @@ import type { CampaignState, CampaignSummary } from "./schemas.js";
 
 export type CampaignsOperations = {
   /**
-   * List campaigns for an organization
+   * Lists campaigns in an organization.  The authenticated user must be an owner or security manager for the organization to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint.
    * @see https://docs.github.com/rest/campaigns/campaigns#list-campaigns-for-an-organization
    */
   listOrgCampaigns: (input: {
@@ -20,7 +20,7 @@ export type CampaignsOperations = {
   }) => Promise<(CampaignSummary)[]>;
 
   /**
-   * Create a campaign for an organization
+   * Create a campaign for an organization.  The authenticated user must be an owner or security manager for the organization to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint.  Fine-grained tokens must have the "Code scanning alerts" repository permissions (read) on all repositories included in the campaign.
    * @see https://docs.github.com/rest/campaigns/campaigns#create-a-campaign-for-an-organization
    */
   createCampaign: (input: {
@@ -30,7 +30,7 @@ export type CampaignsOperations = {
   }) => Promise<CampaignSummary>;
 
   /**
-   * Get a campaign for an organization
+   * Gets a campaign for an organization.  The authenticated user must be an owner or security manager for the organization to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint.
    * @see https://docs.github.com/rest/campaigns/campaigns#get-a-campaign-for-an-organization
    */
   getCampaignSummary: (input: {
@@ -41,7 +41,7 @@ export type CampaignsOperations = {
   }) => Promise<CampaignSummary>;
 
   /**
-   * Update a campaign
+   * Updates a campaign in an organization.  The authenticated user must be an owner or security manager for the organization to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint.
    * @see https://docs.github.com/rest/campaigns/campaigns#update-a-campaign
    */
   updateCampaign: (input: {
@@ -65,7 +65,7 @@ export type CampaignsOperations = {
   }) => Promise<CampaignSummary>;
 
   /**
-   * Delete a campaign for an organization
+   * Deletes a campaign in an organization.  The authenticated user must be an owner or security manager for the organization to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint.
    * @see https://docs.github.com/rest/campaigns/campaigns#delete-a-campaign-for-an-organization
    */
   deleteCampaign: (input: {

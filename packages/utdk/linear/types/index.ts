@@ -2,7 +2,7 @@ import type { AttachmentPayload, GraphQlResponse, TokenResponse, Webhook, Webhoo
 
 export type LinearClient = {
   /**
-   * Execute a GraphQL query or mutation
+   * Execute a GraphQL query or mutation against the Linear API. This is the primary interface for interacting with issues, projects, teams, cycles, and all Linear data.
    */
   executeGraphQl: (input: {
     /** The GraphQL query or mutation string */
@@ -14,7 +14,7 @@ export type LinearClient = {
   }) => Promise<GraphQlResponse>;
 
   /**
-   * Exchange authorization code for access token
+   * Exchange an OAuth 2.0 authorization code for an access token and refresh token. Used in the OAuth authorization code flow.
    */
   exchangeOAuthToken: (input: {
     /** Authorization code received from the OAuth callback */
@@ -30,7 +30,7 @@ export type LinearClient = {
   }) => Promise<TokenResponse>;
 
   /**
-   * Revoke an OAuth access token
+   * Revoke an OAuth access token, invalidating it immediately. Use this when a user disconnects their Linear account.
    */
   revokeOAuthToken: (input: {
     /** The access token to revoke */
@@ -38,7 +38,7 @@ export type LinearClient = {
   }) => Promise<{ [key: string]: unknown }>;
 
   /**
-   * List webhooks
+   * Returns a list of all webhooks configured for the authenticated workspace. Webhooks allow you to receive real-time notifications when issues, comments, cycles, or other resources change.
    */
   listWebhooks: (input: {
     /** Pagination cursor for fetching the next page of results */
@@ -48,7 +48,7 @@ export type LinearClient = {
   }) => Promise<WebhookList>;
 
   /**
-   * Create a webhook
+   * Create a new webhook to receive real-time notifications for issue updates, comment creation, project changes, and other events in your Linear workspace.
    */
   createWebhook: (input: {
     /** URL to receive webhook event payloads */
@@ -64,7 +64,7 @@ export type LinearClient = {
   }) => Promise<Webhook>;
 
   /**
-   * Get a webhook
+   * Retrieve details of a specific webhook by its ID, including its URL, enabled status, and resource types it listens for.
    */
   getWebhook: (input: {
     /** The unique identifier of the webhook */
@@ -72,7 +72,7 @@ export type LinearClient = {
   }) => Promise<Webhook>;
 
   /**
-   * Update a webhook
+   * Update the configuration of an existing webhook. You can change the URL, secret, enabled status, or the resource types the webhook listens for.
    */
   updateWebhook: (input: {
     /** New URL for the webhook */
@@ -88,7 +88,7 @@ export type LinearClient = {
   }) => Promise<Webhook>;
 
   /**
-   * Delete a webhook
+   * Permanently delete a webhook. Once deleted, the webhook will no longer receive event notifications.
    */
   deleteWebhook: (input: {
     /** The unique identifier of the webhook to delete */
@@ -96,7 +96,7 @@ export type LinearClient = {
   }) => Promise<{ success?: boolean; lastSyncId?: number }>;
 
   /**
-   * Create an attachment on an issue
+   * Create an attachment on a Linear issue to link external resources such as Figma designs, GitHub PRs, Sentry issues, or custom URLs. Attachments are displayed in the issue sidebar.
    */
   createAttachment: (input: {
     /** ID of the issue to attach to */

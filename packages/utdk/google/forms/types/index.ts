@@ -5,18 +5,10 @@ export type GoogleFormsClient = {
    * Create a new form using the title given in the provided form message in the request. *Important:* Only the form.info.title and form.info.document_title fields are copied to the new form. All other fields including the form description, items and settings are disallowed. To create a new form and add items, you must first call forms.create to create an empty form with a title and (optional) document title, and then call forms.update to add the items.
    */
   formsFormsCreate: (input: {
-    /** Output only. The form ID. */
-    formId?: string;
     /** Required. The title and description of the form. */
     info?: Info;
     /** Required. A list of the form's items, which can include section headers, questions, embedded media, etc. */
     items?: (Item)[];
-    /** Output only. The ID of the linked Google Sheet which is accumulating responses from this Form (if such a Sheet exists). */
-    linkedSheetId?: string;
-    /** Output only. The form URI to share with responders. This opens a page that allows the user to submit responses but not edit the questions. */
-    responderUri?: string;
-    /** Output only. The revision ID of the form. Used in the WriteControl in update requests to identify the revision on which the changes are based. The format of the revision ID may change over time, so it should be treated opaquely. A returned revision ID is only guaranteed to be valid for 24 hours after it has been returned and cannot be shared across users. If the revision ID is unchanged between calls, then the form has not changed. Conversely, a changed ID (for the same form and user) usually means the form has been updated; however, a changed ID can also be due to internal factors such as ID format changes. */
-    revisionId?: string;
     /** The form's settings. This must be updated with UpdateSettingsRequest; it is ignored during `forms.create` and UpdateFormInfoRequest. */
     settings?: FormSettings;
     /** V1 error format. */

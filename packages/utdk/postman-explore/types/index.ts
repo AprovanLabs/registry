@@ -1,38 +1,73 @@
+import type { CategoryDetailResponse, CategoryListResponse, EntityCountResponse, NetworkEntityListResponse, SearchResponse, TeamListResponse } from "./schemas.js";
+
 export type PostmanExploreClient = {
   /**
-   * Get details for a specific category
-   * Tags: categories
-   * Access as: postman-explore.getCategory(input)
+   * List public collections, workspaces, APIs, or flows with optional sorting, category filtering, and pagination. This is the primary browse endpoint powering postman.com/explore/collections. 
    */
-  getCategory: (input: { slug: string }) => Promise<{ data?: { id?: number; name?: string; summary?: string; description?: string; heroImageURL?: string; iconURL?: string; slug?: string; createdAt?: string; updatedAt?: string; publicURL?: string } }>;
+  listNetworkEntities: (input: {
+    /** Type of entity to browse */
+    entityType: "collection" | "workspace" | "api" | "flow";
+    /** Number of results per page */
+    limit?: number;
+    /** Pagination offset */
+    offset?: number;
+    /** Sort order for results */
+    sort?: "popular" | "recent" | "featured" | "new" | "week" | "alltime";
+    /** Filter by category ID (numeric, from categories endpoint) */
+    categoryId?: number;
+  }) => Promise<NetworkEntityListResponse>;
+
   /**
-   * Get total counts of entities on the network
-   * Tags: stats
-   * Access as: postman-explore.getNetworkEntityCounts(input)
+   * Returns aggregate counts of collections, workspaces, APIs, flows, notebooks, and teams.
    */
-  getNetworkEntityCounts: (input: { flattenAPIVersions?: boolean }) => Promise<{ data?: { apiCount?: number; collectionCount?: number; flowCount?: number; notebookCount?: number; workspaceCount?: number; teamCount?: number }; meta?: { [key: string]: unknown } }>;
+  getNetworkEntityCounts: (input: {
+    flattenAPIVersions?: boolean;
+  }) => Promise<EntityCountResponse>;
+
   /**
-   * List all API categories
-   * Tags: categories
-   * Access as: postman-explore.listCategories(input)
+   * Search for collections, workspaces, requests, flows, and teams by text query. Supports filtering by entity type via queryIndices and pagination via from/size. This powers the search bar at postman.com/search. 
    */
-  listCategories: (input: { sort?: "spotlighted" }) => Promise<{ data?: ({ id?: number; name?: string; summary?: string; description?: string; heroImageURL?: string; iconURL?: string; slug?: string; createdAt?: string; updatedAt?: string; publicURL?: string })[] }>;
+  searchAll: (input: {
+    /** Search query text */
+    queryText: string;
+    /** Number of results to return */
+    size: number;
+    /** Pagination offset */
+    from?: number;
+    /** Search domain scope */
+    domain?: "all" | "public";
+    /** Entity types to search across */
+    queryIndices: ("runtime.collection" | "collaboration.workspace" | "runtime.request" | "flow.flow" | "apinetwork.team")[];
+    mergeEntities?: boolean;
+    nested?: boolean;
+    nonNestedRequests?: boolean;
+    /** Additional filters (empty object for no filters) */
+    filter?: { [key: string]: unknown };
+  }) => Promise<SearchResponse>;
+
   /**
-   * Browse public entities on the API network
-   * Tags: browse
-   * Access as: postman-explore.listNetworkEntities(input)
+   * Returns all categories used to organize the API network (e.g., AI, Communication, DevOps).
    */
-  listNetworkEntities: (input: { entityType: "collection" | "workspace" | "api" | "flow"; limit?: number; offset?: number; sort?: "popular" | "recent" | "featured" | "new" | "week" | "alltime"; categoryId?: number }) => Promise<{ data?: ({ id?: number; entityId?: string; entityType?: "collection" | "workspace" | "api" | "flow"; name?: string; summary?: string; description?: string; type?: "public"; metrics?: ({ metricName?: "forkCount" | "monthForkCount" | "monthViewCount" | "monthWatchCount" | "publicViewCount" | "viewCount" | "watchCount" | "weekForkCount" | "weekViewCount" | "weekWatchCount"; metricValue?: number })[]; publisherType?: "team" | "user"; publisherId?: number; createdBy?: number; createdAt?: string; updatedAt?: string; categories?: ({ id?: number; slug?: string; name?: string; isDeleted?: boolean })[]; tags?: (string)[]; meta?: { publisherId?: string; workspaceId?: string; publisherType?: string; workspaceSlug?: string }; redirectURL?: string; redirectURLV2?: string })[]; meta?: { limit?: number; offset?: number; count?: number; totalCount?: number; publisherInfo?: { [key: string]: unknown }; model?: string; action?: string } }>;
+  listCategories: (input: {
+    /** Sort order */
+    sort?: "spotlighted";
+  }) => Promise<CategoryListResponse>;
+
   /**
-   * List publisher teams on the API network
-   * Tags: teams
-   * Access as: postman-explore.listTeams(input)
+   * Returns full details for a category by its URL slug.
    */
-  listTeams: (input: { limit?: number; sort?: "popular" }) => Promise<{ data?: ({ id?: string; name?: string; description?: string; categories?: ({ id?: number; slug?: string; name?: string; isDeleted?: boolean })[]; tags?: (string)[]; profileURL?: string; publicURL?: string; createdAt?: string; updatedAt?: string; metrics?: ({ team?: string; viewCount?: number; teamPublisherScore?: number; apinetworkentityCount?: number; collectionCount?: number; apiCount?: number; workspaceCount?: number })[] })[] }>;
+  getCategory: (input: {
+    /** Category URL slug (e.g., artificial-intelligence, devops) */
+    slug: string;
+  }) => Promise<CategoryDetailResponse>;
+
   /**
-   * Full-text search across the public API network
-   * Tags: search
-   * Access as: postman-explore.searchAll(input)
+   * Returns teams that publish collections and APIs on the network.
    */
-  searchAll: (input: { queryText: string; size: number; from?: number; domain?: "all" | "public"; queryIndices: ("runtime.collection" | "collaboration.workspace" | "runtime.request" | "flow.flow" | "apinetwork.team")[]; mergeEntities?: boolean; nested?: boolean; nonNestedRequests?: boolean; filter?: { [key: string]: unknown } }) => Promise<{ data?: ({ score?: number; normalizedScore?: number; document?: { id?: string; name?: string; summary?: string; entityType?: "collection" | "workspace" | "request" | "flow" | "team"; documentType?: string; isPublic?: boolean; isPublisherVerified?: boolean; publisherName?: string; publisherHandle?: string; publisherType?: "team" | "user"; publisherLogo?: string; categories?: ({ [key: string]: unknown })[]; tags?: (string)[]; views?: number; forkCount?: number; watcherCount?: number; requestCount?: number; workspaces?: ({ id?: string; name?: string; slug?: string; visibilityStatus?: string })[] } })[]; meta?: { total?: number; nextCursor?: string } }>;
+  listTeams: (input: {
+    limit?: number;
+    sort?: "popular";
+  }) => Promise<TeamListResponse>;
 };
+
+export * from "./schemas.js";

@@ -22,7 +22,7 @@ export type ItglueClient = {
   }) => Promise<JsonApiResource>;
 
   /**
-   * List contacts
+   * Use filter[email] or filter[organization_id] before creating contacts to avoid duplicates.
    */
   listContacts: (input: {
     "filter[id]"?: number;
@@ -37,7 +37,7 @@ export type ItglueClient = {
   }) => Promise<JsonApiCollection>;
 
   /**
-   * Create a contact
+   * Idempotent callers should first search by organization id and email address.
    */
   createContact: (input: {
     data: { type: "contacts"; attributes: ContactAttributes; [key: string]: unknown };
@@ -51,7 +51,7 @@ export type ItglueClient = {
   }) => Promise<JsonApiResource>;
 
   /**
-   * Update or deactivate a contact
+   * Use PATCH for contact deactivation; this spec intentionally does not expose DELETE.
    */
   updateContact: (input: {
     data: { type: "contacts"; id: string; attributes: ContactUpdateAttributes; [key: string]: unknown };
@@ -86,7 +86,7 @@ export type ItglueClient = {
   }) => Promise<JsonApiResource>;
 
   /**
-   * List passwords
+   * Use filter[name] plus filter[organization_id] before creating password mirror records.
    */
   listPasswords: (input: {
     "filter[id]"?: number;
@@ -100,7 +100,7 @@ export type ItglueClient = {
   }) => Promise<JsonApiCollection>;
 
   /**
-   * Create a password
+   * Creates either a general password or an embedded password when resource-id and resource-type are supplied.
    */
   createPassword: (input: {
     data: { type: "passwords"; attributes: PasswordAttributes; [key: string]: unknown };
@@ -122,7 +122,7 @@ export type ItglueClient = {
   }) => Promise<JsonApiResource>;
 
   /**
-   * List configurations
+   * Use stable fields such as organization id, name, hostname, serial number, or asset tag before creating records.
    */
   listConfigurations: (input: {
     "filter[id]"?: number;

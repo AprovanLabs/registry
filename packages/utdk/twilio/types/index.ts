@@ -2,14 +2,6 @@ import type { AccountEnumStatus, ApiV2010Account, ApiV2010AccountAddress, ApiV20
 
 export type TwilioClient = {
   /**
-   * Create a new Twilio Subaccount from the account making the request
-   */
-  createAccount: (input: {
-    /** A human readable description of the account to create, defaults to `SubAccount Created at {YYYY-MM-DD HH:MM meridian}` */
-    FriendlyName?: string;
-  }) => Promise<ApiV2010Account>;
-
-  /**
    * Retrieves a collection of Accounts belonging to the account used to make the request
    */
   listAccount: (input: {
@@ -23,6 +15,14 @@ export type TwilioClient = {
     /** The page token. This is provided by the API. */
     PageToken?: string;
   }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; accounts?: (ApiV2010Account)[] }>;
+
+  /**
+   * Create a new Twilio Subaccount from the account making the request
+   */
+  createAccount: (input: {
+    /** A human readable description of the account to create, defaults to `SubAccount Created at {YYYY-MM-DD HH:MM meridian}` */
+    FriendlyName?: string;
+  }) => Promise<ApiV2010Account>;
 
   /**
    * Fetch the account specified by the provided Account Sid
@@ -42,6 +42,25 @@ export type TwilioClient = {
     /** The Account Sid that uniquely identifies the account to update */
     Sid: string;
   }) => Promise<ApiV2010Account>;
+
+  listAddress: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that is responsible for the Address resource to read. */
+    AccountSid: string;
+    /** The `customer_name` of the Address resources to read. */
+    CustomerName?: string;
+    /** The string that identifies the Address resources to read. */
+    FriendlyName?: string;
+    /** Whether the address can be associated to a number for emergency calling. */
+    EmergencyEnabled?: boolean;
+    /** The ISO country code of the Address resources to read. */
+    IsoCountry?: string;
+    /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
+    PageSize?: number;
+    /** The page index. This value is simply for client state. */
+    Page?: number;
+    /** The page token. This is provided by the API. */
+    PageToken?: string;
+  }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; addresses?: (ApiV2010AccountAddress)[] }>;
 
   createAddress: (input: {
     /** The name to associate with the new address. */
@@ -67,32 +86,6 @@ export type TwilioClient = {
     /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will be responsible for the new Address resource. */
     AccountSid: string;
   }) => Promise<ApiV2010AccountAddress>;
-
-  listAddress: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that is responsible for the Address resource to read. */
-    AccountSid: string;
-    /** The `customer_name` of the Address resources to read. */
-    CustomerName?: string;
-    /** The string that identifies the Address resources to read. */
-    FriendlyName?: string;
-    /** Whether the address can be associated to a number for emergency calling. */
-    EmergencyEnabled?: boolean;
-    /** The ISO country code of the Address resources to read. */
-    IsoCountry?: string;
-    /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
-    PageSize?: number;
-    /** The page index. This value is simply for client state. */
-    Page?: number;
-    /** The page token. This is provided by the API. */
-    PageToken?: string;
-  }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; addresses?: (ApiV2010AccountAddress)[] }>;
-
-  deleteAddress: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that is responsible for the Address resource to delete. */
-    AccountSid: string;
-    /** The Twilio-provided string that uniquely identifies the Address resource to delete. */
-    Sid: string;
-  }) => Promise<undefined>;
 
   fetchAddress: (input: {
     /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that is responsible for the Address resource to fetch. */
@@ -125,6 +118,29 @@ export type TwilioClient = {
     /** The Twilio-provided string that uniquely identifies the Address resource to update. */
     Sid: string;
   }) => Promise<ApiV2010AccountAddress>;
+
+  deleteAddress: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that is responsible for the Address resource to delete. */
+    AccountSid: string;
+    /** The Twilio-provided string that uniquely identifies the Address resource to delete. */
+    Sid: string;
+  }) => Promise<undefined>;
+
+  /**
+   * Retrieve a list of applications representing an application within the requesting account
+   */
+  listApplication: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Application resources to read. */
+    AccountSid: string;
+    /** The string that identifies the Application resources to read. */
+    FriendlyName?: string;
+    /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
+    PageSize?: number;
+    /** The page index. This value is simply for client state. */
+    Page?: number;
+    /** The page token. This is provided by the API. */
+    PageToken?: string;
+  }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; applications?: (ApiV2010AccountApplication)[] }>;
 
   /**
    * Create a new application within your account
@@ -165,32 +181,6 @@ export type TwilioClient = {
     /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource. */
     AccountSid: string;
   }) => Promise<ApiV2010AccountApplication>;
-
-  /**
-   * Retrieve a list of applications representing an application within the requesting account
-   */
-  listApplication: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Application resources to read. */
-    AccountSid: string;
-    /** The string that identifies the Application resources to read. */
-    FriendlyName?: string;
-    /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
-    PageSize?: number;
-    /** The page index. This value is simply for client state. */
-    Page?: number;
-    /** The page token. This is provided by the API. */
-    PageToken?: string;
-  }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; applications?: (ApiV2010AccountApplication)[] }>;
-
-  /**
-   * Delete the application by the specified application sid
-   */
-  deleteApplication: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Application resources to delete. */
-    AccountSid: string;
-    /** The Twilio-provided string that uniquely identifies the Application resource to delete. */
-    Sid: string;
-  }) => Promise<undefined>;
 
   /**
    * Fetch the application specified by the provided sid
@@ -243,6 +233,16 @@ export type TwilioClient = {
     /** The Twilio-provided string that uniquely identifies the Application resource to update. */
     Sid: string;
   }) => Promise<ApiV2010AccountApplication>;
+
+  /**
+   * Delete the application by the specified application sid
+   */
+  deleteApplication: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Application resources to delete. */
+    AccountSid: string;
+    /** The Twilio-provided string that uniquely identifies the Application resource to delete. */
+    Sid: string;
+  }) => Promise<undefined>;
 
   /**
    * Fetch an instance of an authorized-connect-app
@@ -638,6 +638,39 @@ export type TwilioClient = {
   }) => Promise<ApiV2010AccountBalance>;
 
   /**
+   * Retrieves a collection of calls made to and from your account
+   */
+  listCall: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Call resource(s) to read. */
+    AccountSid: string;
+    /** Only show calls made to this phone number, SIP address, Client identifier or SIM SID. */
+    To?: string;
+    /** Only include calls from this phone number, SIP address, Client identifier or SIM SID. */
+    From?: string;
+    /** Only include calls spawned by calls with this SID. */
+    ParentCallSid?: string;
+    Status?: CallEnumStatus;
+    /** Only include calls that started on this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that started on this date. */
+    StartTime?: string;
+    /** Only include calls that started before this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that started before this date. */
+    "StartTime<"?: string;
+    /** Only include calls that started on or after this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that started on or after this date. */
+    "StartTime>"?: string;
+    /** Only include calls that ended on this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that ended on this date. */
+    EndTime?: string;
+    /** Only include calls that ended before this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that ended before this date. */
+    "EndTime<"?: string;
+    /** Only include calls that ended on or after this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that ended on or after this date. */
+    "EndTime>"?: string;
+    /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
+    PageSize?: number;
+    /** The page index. This value is simply for client state. */
+    Page?: number;
+    /** The page token. This is provided by the API. */
+    PageToken?: string;
+  }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; calls?: (ApiV2010AccountCall)[] }>;
+
+  /**
    * Create a new outgoing call to phones, SIP-enabled endpoints or Twilio Client connections
    */
   createCall: (input: {
@@ -720,49 +753,6 @@ export type TwilioClient = {
   }) => Promise<ApiV2010AccountCall>;
 
   /**
-   * Retrieves a collection of calls made to and from your account
-   */
-  listCall: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Call resource(s) to read. */
-    AccountSid: string;
-    /** Only show calls made to this phone number, SIP address, Client identifier or SIM SID. */
-    To?: string;
-    /** Only include calls from this phone number, SIP address, Client identifier or SIM SID. */
-    From?: string;
-    /** Only include calls spawned by calls with this SID. */
-    ParentCallSid?: string;
-    Status?: CallEnumStatus;
-    /** Only include calls that started on this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that started on this date. */
-    StartTime?: string;
-    /** Only include calls that started before this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that started before this date. */
-    "StartTime<"?: string;
-    /** Only include calls that started on or after this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that started on or after this date. */
-    "StartTime>"?: string;
-    /** Only include calls that ended on this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that ended on this date. */
-    EndTime?: string;
-    /** Only include calls that ended before this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that ended before this date. */
-    "EndTime<"?: string;
-    /** Only include calls that ended on or after this date. Specify a date as `YYYY-MM-DD` in UTC, for example: `2009-07-06`, to read only calls that ended on or after this date. */
-    "EndTime>"?: string;
-    /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
-    PageSize?: number;
-    /** The page index. This value is simply for client state. */
-    Page?: number;
-    /** The page token. This is provided by the API. */
-    PageToken?: string;
-  }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; calls?: (ApiV2010AccountCall)[] }>;
-
-  /**
-   * Delete a Call record from your account. Once the record is deleted, it will no longer appear in the API and Account Portal logs.
-   */
-  deleteCall: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Call resource(s) to delete. */
-    AccountSid: string;
-    /** The Twilio-provided Call SID that uniquely identifies the Call resource to delete */
-    Sid: string;
-  }) => Promise<undefined>;
-
-  /**
    * Fetch the call specified by the provided Call SID
    */
   fetchCall: (input: {
@@ -798,6 +788,16 @@ export type TwilioClient = {
     /** The Twilio-provided string that uniquely identifies the Call resource to update */
     Sid: string;
   }) => Promise<ApiV2010AccountCall>;
+
+  /**
+   * Delete a Call record from your account. Once the record is deleted, it will no longer appear in the API and Account Portal logs.
+   */
+  deleteCall: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Call resource(s) to delete. */
+    AccountSid: string;
+    /** The Twilio-provided Call SID that uniquely identifies the Call resource to delete */
+    Sid: string;
+  }) => Promise<undefined>;
 
   /**
    * Retrieve a list of all events for a call.
@@ -846,6 +846,28 @@ export type TwilioClient = {
   }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; notifications?: (ApiV2010AccountCallCallNotification)[] }>;
 
   /**
+   * Retrieve a list of recordings belonging to the call used to make the request
+   */
+  listCallRecording: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Recording resources to read. */
+    AccountSid: string;
+    /** The [Call](https://www.twilio.com/docs/voice/api/call-resource) SID of the resources to read. */
+    CallSid: string;
+    /** The `date_created` value, specified as `YYYY-MM-DD`, of the resources to read. You can also specify inequality: `DateCreated<=YYYY-MM-DD` will return recordings generated at or before midnight on a given date, and `DateCreated>=YYYY-MM-DD` returns recordings generated at or after midnight on a date. */
+    DateCreated?: string;
+    /** The `date_created` value, specified as `YYYY-MM-DD`, of the resources to read. You can also specify inequality: `DateCreated<=YYYY-MM-DD` will return recordings generated at or before midnight on a given date, and `DateCreated>=YYYY-MM-DD` returns recordings generated at or after midnight on a date. */
+    "DateCreated<"?: string;
+    /** The `date_created` value, specified as `YYYY-MM-DD`, of the resources to read. You can also specify inequality: `DateCreated<=YYYY-MM-DD` will return recordings generated at or before midnight on a given date, and `DateCreated>=YYYY-MM-DD` returns recordings generated at or after midnight on a date. */
+    "DateCreated>"?: string;
+    /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
+    PageSize?: number;
+    /** The page index. This value is simply for client state. */
+    Page?: number;
+    /** The page token. This is provided by the API. */
+    PageToken?: string;
+  }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; recordings?: (ApiV2010AccountCallCallRecording)[] }>;
+
+  /**
    * Create a recording for the call
    */
   createCallRecording: (input: {
@@ -870,26 +892,16 @@ export type TwilioClient = {
   }) => Promise<ApiV2010AccountCallCallRecording>;
 
   /**
-   * Retrieve a list of recordings belonging to the call used to make the request
+   * Fetch an instance of a recording for a call
    */
-  listCallRecording: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Recording resources to read. */
+  fetchCallRecording: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Recording resource to fetch. */
     AccountSid: string;
-    /** The [Call](https://www.twilio.com/docs/voice/api/call-resource) SID of the resources to read. */
+    /** The [Call](https://www.twilio.com/docs/voice/api/call-resource) SID of the resource to fetch. */
     CallSid: string;
-    /** The `date_created` value, specified as `YYYY-MM-DD`, of the resources to read. You can also specify inequality: `DateCreated<=YYYY-MM-DD` will return recordings generated at or before midnight on a given date, and `DateCreated>=YYYY-MM-DD` returns recordings generated at or after midnight on a date. */
-    DateCreated?: string;
-    /** The `date_created` value, specified as `YYYY-MM-DD`, of the resources to read. You can also specify inequality: `DateCreated<=YYYY-MM-DD` will return recordings generated at or before midnight on a given date, and `DateCreated>=YYYY-MM-DD` returns recordings generated at or after midnight on a date. */
-    "DateCreated<"?: string;
-    /** The `date_created` value, specified as `YYYY-MM-DD`, of the resources to read. You can also specify inequality: `DateCreated<=YYYY-MM-DD` will return recordings generated at or before midnight on a given date, and `DateCreated>=YYYY-MM-DD` returns recordings generated at or after midnight on a date. */
-    "DateCreated>"?: string;
-    /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
-    PageSize?: number;
-    /** The page index. This value is simply for client state. */
-    Page?: number;
-    /** The page token. This is provided by the API. */
-    PageToken?: string;
-  }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; recordings?: (ApiV2010AccountCallCallRecording)[] }>;
+    /** The Twilio-provided string that uniquely identifies the Recording resource to fetch. */
+    Sid: string;
+  }) => Promise<ApiV2010AccountCallCallRecording>;
 
   /**
    * Changes the status of the recording to paused, stopped, or in-progress. Note: Pass `Twilio.CURRENT` instead of recording sid to reference current active recording.
@@ -903,18 +915,6 @@ export type TwilioClient = {
     /** The [Call](https://www.twilio.com/docs/voice/api/call-resource) SID of the resource to update. */
     CallSid: string;
     /** The Twilio-provided string that uniquely identifies the Recording resource to update. */
-    Sid: string;
-  }) => Promise<ApiV2010AccountCallCallRecording>;
-
-  /**
-   * Fetch an instance of a recording for a call
-   */
-  fetchCallRecording: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Recording resource to fetch. */
-    AccountSid: string;
-    /** The [Call](https://www.twilio.com/docs/voice/api/call-resource) SID of the resource to fetch. */
-    CallSid: string;
-    /** The Twilio-provided string that uniquely identifies the Recording resource to fetch. */
     Sid: string;
   }) => Promise<ApiV2010AccountCallCallRecording>;
 
@@ -1004,6 +1004,18 @@ export type TwilioClient = {
   }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; recordings?: (ApiV2010AccountConferenceConferenceRecording)[] }>;
 
   /**
+   * Fetch an instance of a recording for a call
+   */
+  fetchConferenceRecording: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Conference Recording resource to fetch. */
+    AccountSid: string;
+    /** The Conference SID that identifies the conference associated with the recording to fetch. */
+    ConferenceSid: string;
+    /** The Twilio-provided string that uniquely identifies the Conference Recording resource to fetch. */
+    Sid: string;
+  }) => Promise<ApiV2010AccountConferenceConferenceRecording>;
+
+  /**
    * Changes the status of the recording to paused, stopped, or in-progress. Note: To use `Twilio.CURRENT`, pass it as recording sid.
    */
   updateConferenceRecording: (input: {
@@ -1015,18 +1027,6 @@ export type TwilioClient = {
     /** The Conference SID that identifies the conference associated with the recording to update. */
     ConferenceSid: string;
     /** The Twilio-provided string that uniquely identifies the Conference Recording resource to update. Use `Twilio.CURRENT` to reference the current active recording. */
-    Sid: string;
-  }) => Promise<ApiV2010AccountConferenceConferenceRecording>;
-
-  /**
-   * Fetch an instance of a recording for a call
-   */
-  fetchConferenceRecording: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Conference Recording resource to fetch. */
-    AccountSid: string;
-    /** The Conference SID that identifies the conference associated with the recording to fetch. */
-    ConferenceSid: string;
-    /** The Twilio-provided string that uniquely identifies the Conference Recording resource to fetch. */
     Sid: string;
   }) => Promise<ApiV2010AccountConferenceConferenceRecording>;
 
@@ -1116,6 +1116,16 @@ export type TwilioClient = {
   }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; dependent_phone_numbers?: (ApiV2010AccountAddressDependentPhoneNumber)[] }>;
 
   /**
+   * Fetch an incoming-phone-number belonging to the account used to make the request.
+   */
+  fetchIncomingPhoneNumber: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the IncomingPhoneNumber resource to fetch. */
+    AccountSid: string;
+    /** The Twilio-provided string that uniquely identifies the IncomingPhoneNumber resource to fetch. */
+    Sid: string;
+  }) => Promise<ApiV2010AccountIncomingPhoneNumber>;
+
+  /**
    * Update an incoming-phone-number instance.
    */
   updateIncomingPhoneNumber: (input: {
@@ -1163,19 +1173,11 @@ export type TwilioClient = {
     AddressSid?: string;
     /** The SID of the Bundle resource that you associate with the phone number. Some regions require a Bundle to meet local Regulations. */
     BundleSid?: string;
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the IncomingPhoneNumber resource to update.  For more information, see [Exchanging Numbers Between Subaccounts](https://www.twilio.com/docs/iam/api/subaccounts#exchanging-numbers). */
+    pathAccountSid: string;
     /** The Twilio-provided string that uniquely identifies the IncomingPhoneNumber resource to update. */
     Sid: string;
-  }, options: { params: { AccountSid: string } }) => Promise<ApiV2010AccountIncomingPhoneNumber>;
-
-  /**
-   * Fetch an incoming-phone-number belonging to the account used to make the request.
-   */
-  fetchIncomingPhoneNumber: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the IncomingPhoneNumber resource to fetch. */
-    AccountSid: string;
-    /** The Twilio-provided string that uniquely identifies the IncomingPhoneNumber resource to fetch. */
-    Sid: string;
-  }) => Promise<ApiV2010AccountIncomingPhoneNumber>;
+  }, options?: { params: { AccountSid: string } }) => Promise<ApiV2010AccountIncomingPhoneNumber>;
 
   /**
    * Delete a phone-numbers belonging to the account used to make the request.
@@ -1593,18 +1595,6 @@ export type TwilioClient = {
   }) => Promise<ApiV2010AccountNewKey>;
 
   /**
-   * Delete the Media resource.
-   */
-  deleteMedia: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that is associated with the Media resource. */
-    AccountSid: string;
-    /** The SID of the Message resource that is associated with the Media resource. */
-    MessageSid: string;
-    /** The unique identifier of the to-be-deleted Media resource. */
-    Sid: string;
-  }) => Promise<undefined>;
-
-  /**
    * Fetch a single Media resource associated with a specific Message resource
    */
   fetchMedia: (input: {
@@ -1615,6 +1605,18 @@ export type TwilioClient = {
     /** The Twilio-provided string that uniquely identifies the Media resource to fetch. */
     Sid: string;
   }) => Promise<ApiV2010AccountMessageMedia>;
+
+  /**
+   * Delete the Media resource.
+   */
+  deleteMedia: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that is associated with the Media resource. */
+    AccountSid: string;
+    /** The SID of the Message resource that is associated with the Media resource. */
+    MessageSid: string;
+    /** The unique identifier of the to-be-deleted Media resource. */
+    Sid: string;
+  }) => Promise<undefined>;
 
   /**
    * Read a list of Media resources associated with a specific Message resource
@@ -1683,6 +1685,30 @@ export type TwilioClient = {
   }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; queue_members?: (ApiV2010AccountQueueMember)[] }>;
 
   /**
+   * Retrieve a list of Message resources associated with a Twilio Account
+   */
+  listMessage: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) associated with the Message resources. */
+    AccountSid: string;
+    /** Filter by recipient. For example: Set this parameter to `+15558881111` to retrieve a list of Message resources sent to `+15558881111`. */
+    To?: string;
+    /** Filter by sender. For example: Set this parameter to `+15552229999` to retrieve a list of Message resources sent by `+15552229999`. */
+    From?: string;
+    /** Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date). */
+    DateSent?: string;
+    /** Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date). */
+    "DateSent<"?: string;
+    /** Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date). */
+    "DateSent>"?: string;
+    /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
+    PageSize?: number;
+    /** The page index. This value is simply for client state. */
+    Page?: number;
+    /** The page token. This is provided by the API. */
+    PageToken?: string;
+  }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; messages?: (ApiV2010AccountMessage)[] }>;
+
+  /**
    * Send a message
    */
   createMessage: (input: {
@@ -1736,40 +1762,6 @@ export type TwilioClient = {
   }) => Promise<ApiV2010AccountMessage>;
 
   /**
-   * Retrieve a list of Message resources associated with a Twilio Account
-   */
-  listMessage: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) associated with the Message resources. */
-    AccountSid: string;
-    /** Filter by recipient. For example: Set this parameter to `+15558881111` to retrieve a list of Message resources sent to `+15558881111`. */
-    To?: string;
-    /** Filter by sender. For example: Set this parameter to `+15552229999` to retrieve a list of Message resources sent by `+15552229999`. */
-    From?: string;
-    /** Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date). */
-    DateSent?: string;
-    /** Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date). */
-    "DateSent<"?: string;
-    /** Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date). */
-    "DateSent>"?: string;
-    /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
-    PageSize?: number;
-    /** The page index. This value is simply for client state. */
-    Page?: number;
-    /** The page token. This is provided by the API. */
-    PageToken?: string;
-  }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; messages?: (ApiV2010AccountMessage)[] }>;
-
-  /**
-   * Deletes a Message resource from your account
-   */
-  deleteMessage: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) associated with the Message resource */
-    AccountSid: string;
-    /** The SID of the Message resource you wish to delete */
-    Sid: string;
-  }) => Promise<undefined>;
-
-  /**
    * Fetch a specific Message
    */
   fetchMessage: (input: {
@@ -1793,6 +1785,16 @@ export type TwilioClient = {
   }) => Promise<ApiV2010AccountMessage>;
 
   /**
+   * Deletes a Message resource from your account
+   */
+  deleteMessage: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) associated with the Message resource */
+    AccountSid: string;
+    /** The SID of the Message resource you wish to delete */
+    Sid: string;
+  }) => Promise<undefined>;
+
+  /**
    * Create Message Feedback to confirm a tracked user action was performed by the recipient of the associated Message
    */
   createMessageFeedback: (input: {
@@ -1803,16 +1805,6 @@ export type TwilioClient = {
     MessageSid: string;
   }) => Promise<ApiV2010AccountMessageMessageFeedback>;
 
-  /**
-   * Create a new Signing Key for the account making the request.
-   */
-  createNewSigningKey: (input: {
-    /** A descriptive string that you create to describe the resource. It can be up to 64 characters long. */
-    FriendlyName?: string;
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will be responsible for the new Key resource. */
-    AccountSid: string;
-  }) => Promise<ApiV2010AccountNewSigningKey>;
-
   listSigningKey: (input: {
     AccountSid: string;
     /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
@@ -1822,6 +1814,16 @@ export type TwilioClient = {
     /** The page token. This is provided by the API. */
     PageToken?: string;
   }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; signing_keys?: (ApiV2010AccountSigningKey)[] }>;
+
+  /**
+   * Create a new Signing Key for the account making the request.
+   */
+  createNewSigningKey: (input: {
+    /** A descriptive string that you create to describe the resource. It can be up to 64 characters long. */
+    FriendlyName?: string;
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will be responsible for the new Key resource. */
+    AccountSid: string;
+  }) => Promise<ApiV2010AccountNewSigningKey>;
 
   /**
    * Fetch a notification belonging to the account used to make the request
@@ -1982,6 +1984,28 @@ export type TwilioClient = {
     CallSid: string;
   }) => Promise<undefined>;
 
+  /**
+   * Retrieve a list of participants belonging to the account used to make the request
+   */
+  listParticipant: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Participant resources to read. */
+    AccountSid: string;
+    /** The SID of the conference with the participants to read. */
+    ConferenceSid: string;
+    /** Whether to return only participants that are muted. Can be: `true` or `false`. */
+    Muted?: boolean;
+    /** Whether to return only participants that are on hold. Can be: `true` or `false`. */
+    Hold?: boolean;
+    /** Whether to return only participants who are coaching another call. Can be: `true` or `false`. */
+    Coaching?: boolean;
+    /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
+    PageSize?: number;
+    /** The page index. This value is simply for client state. */
+    Page?: number;
+    /** The page token. This is provided by the API. */
+    PageToken?: string;
+  }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; participants?: (ApiV2010AccountConferenceParticipant)[] }>;
+
   createParticipant: (input: {
     /** The phone number, Client identifier, or username portion of SIP address that made this call. Phone numbers are in [E.164](https://www.twilio.com/docs/glossary/what-e164) format (e.g., +16175551212). Client identifiers are formatted `client:name`. If using a phone number, it must be a Twilio number or a Verified [outgoing caller id](https://www.twilio.com/docs/voice/api/outgoing-caller-ids) for your account. If the `to` parameter is a phone number, `from` must also be a phone number. If `to` is sip address, this value of `from` should be a username portion to be used to populate the P-Asserted-Identity header that is passed to the SIP endpoint. */
     From: string;
@@ -2090,28 +2114,6 @@ export type TwilioClient = {
     /** The SID of the participant's conference. */
     ConferenceSid: string;
   }) => Promise<ApiV2010AccountConferenceParticipant>;
-
-  /**
-   * Retrieve a list of participants belonging to the account used to make the request
-   */
-  listParticipant: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the Participant resources to read. */
-    AccountSid: string;
-    /** The SID of the conference with the participants to read. */
-    ConferenceSid: string;
-    /** Whether to return only participants that are muted. Can be: `true` or `false`. */
-    Muted?: boolean;
-    /** Whether to return only participants that are on hold. Can be: `true` or `false`. */
-    Hold?: boolean;
-    /** Whether to return only participants who are coaching another call. Can be: `true` or `false`. */
-    Coaching?: boolean;
-    /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
-    PageSize?: number;
-    /** The page index. This value is simply for client state. */
-    Page?: number;
-    /** The page token. This is provided by the API. */
-    PageToken?: string;
-  }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; participants?: (ApiV2010AccountConferenceParticipant)[] }>;
 
   /**
    * create an instance of payments. This will start a new payments session
@@ -2538,18 +2540,6 @@ export type TwilioClient = {
   }) => Promise<undefined>;
 
   /**
-   * Create a new credential list mapping resource
-   */
-  createSipAuthCallsCredentialListMapping: (input: {
-    /** The SID of the CredentialList resource to map to the SIP domain. */
-    CredentialListSid: string;
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource. */
-    AccountSid: string;
-    /** The SID of the SIP domain that will contain the new resource. */
-    DomainSid: string;
-  }) => Promise<ApiV2010AccountSipSipDomainSipAuthSipAuthCallsSipAuthCallsCredentialListMapping>;
-
-  /**
    * Retrieve a list of credential list mappings belonging to the domain used in the request
    */
   listSipAuthCallsCredentialListMapping: (input: {
@@ -2564,6 +2554,18 @@ export type TwilioClient = {
     /** The page token. This is provided by the API. */
     PageToken?: string;
   }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; contents?: (ApiV2010AccountSipSipDomainSipAuthSipAuthCallsSipAuthCallsCredentialListMapping)[] }>;
+
+  /**
+   * Create a new credential list mapping resource
+   */
+  createSipAuthCallsCredentialListMapping: (input: {
+    /** The SID of the CredentialList resource to map to the SIP domain. */
+    CredentialListSid: string;
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource. */
+    AccountSid: string;
+    /** The SID of the SIP domain that will contain the new resource. */
+    DomainSid: string;
+  }) => Promise<ApiV2010AccountSipSipDomainSipAuthSipAuthCallsSipAuthCallsCredentialListMapping>;
 
   /**
    * Fetch a specific instance of a credential list mapping
@@ -2590,18 +2592,6 @@ export type TwilioClient = {
   }) => Promise<undefined>;
 
   /**
-   * Create a new IP Access Control List mapping
-   */
-  createSipAuthCallsIpAccessControlListMapping: (input: {
-    /** The SID of the IpAccessControlList resource to map to the SIP domain. */
-    IpAccessControlListSid: string;
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource. */
-    AccountSid: string;
-    /** The SID of the SIP domain that will contain the new resource. */
-    DomainSid: string;
-  }) => Promise<ApiV2010AccountSipSipDomainSipAuthSipAuthCallsSipAuthCallsIpAccessControlListMapping>;
-
-  /**
    * Retrieve a list of IP Access Control List mappings belonging to the domain used in the request
    */
   listSipAuthCallsIpAccessControlListMapping: (input: {
@@ -2616,6 +2606,18 @@ export type TwilioClient = {
     /** The page token. This is provided by the API. */
     PageToken?: string;
   }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; contents?: (ApiV2010AccountSipSipDomainSipAuthSipAuthCallsSipAuthCallsIpAccessControlListMapping)[] }>;
+
+  /**
+   * Create a new IP Access Control List mapping
+   */
+  createSipAuthCallsIpAccessControlListMapping: (input: {
+    /** The SID of the IpAccessControlList resource to map to the SIP domain. */
+    IpAccessControlListSid: string;
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource. */
+    AccountSid: string;
+    /** The SID of the SIP domain that will contain the new resource. */
+    DomainSid: string;
+  }) => Promise<ApiV2010AccountSipSipDomainSipAuthSipAuthCallsSipAuthCallsIpAccessControlListMapping>;
 
   /**
    * Fetch a specific instance of an IP Access Control List mapping
@@ -2642,18 +2644,6 @@ export type TwilioClient = {
   }) => Promise<undefined>;
 
   /**
-   * Create a new credential list mapping resource
-   */
-  createSipAuthRegistrationsCredentialListMapping: (input: {
-    /** The SID of the CredentialList resource to map to the SIP domain. */
-    CredentialListSid: string;
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource. */
-    AccountSid: string;
-    /** The SID of the SIP domain that will contain the new resource. */
-    DomainSid: string;
-  }) => Promise<ApiV2010AccountSipSipDomainSipAuthSipAuthRegistrationsSipAuthRegistrationsCredentialListMapping>;
-
-  /**
    * Retrieve a list of credential list mappings belonging to the domain used in the request
    */
   listSipAuthRegistrationsCredentialListMapping: (input: {
@@ -2668,6 +2658,18 @@ export type TwilioClient = {
     /** The page token. This is provided by the API. */
     PageToken?: string;
   }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; contents?: (ApiV2010AccountSipSipDomainSipAuthSipAuthRegistrationsSipAuthRegistrationsCredentialListMapping)[] }>;
+
+  /**
+   * Create a new credential list mapping resource
+   */
+  createSipAuthRegistrationsCredentialListMapping: (input: {
+    /** The SID of the CredentialList resource to map to the SIP domain. */
+    CredentialListSid: string;
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource. */
+    AccountSid: string;
+    /** The SID of the SIP domain that will contain the new resource. */
+    DomainSid: string;
+  }) => Promise<ApiV2010AccountSipSipDomainSipAuthSipAuthRegistrationsSipAuthRegistrationsCredentialListMapping>;
 
   /**
    * Fetch a specific instance of a credential list mapping
@@ -2818,18 +2820,6 @@ export type TwilioClient = {
   }) => Promise<undefined>;
 
   /**
-   * Create a CredentialListMapping resource for an account.
-   */
-  createSipCredentialListMapping: (input: {
-    /** A 34 character string that uniquely identifies the CredentialList resource to map to the SIP domain. */
-    CredentialListSid: string;
-    /** The unique id of the [Account](https://www.twilio.com/docs/iam/api/account) responsible for this resource. */
-    AccountSid: string;
-    /** A 34 character string that uniquely identifies the SIP Domain for which the CredentialList resource will be mapped. */
-    DomainSid: string;
-  }) => Promise<ApiV2010AccountSipSipDomainSipCredentialListMapping>;
-
-  /**
    * Read multiple CredentialListMapping resources from an account.
    */
   listSipCredentialListMapping: (input: {
@@ -2844,6 +2834,18 @@ export type TwilioClient = {
     /** The page token. This is provided by the API. */
     PageToken?: string;
   }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; credential_list_mappings?: (ApiV2010AccountSipSipDomainSipCredentialListMapping)[] }>;
+
+  /**
+   * Create a CredentialListMapping resource for an account.
+   */
+  createSipCredentialListMapping: (input: {
+    /** A 34 character string that uniquely identifies the CredentialList resource to map to the SIP domain. */
+    CredentialListSid: string;
+    /** The unique id of the [Account](https://www.twilio.com/docs/iam/api/account) responsible for this resource. */
+    AccountSid: string;
+    /** A 34 character string that uniquely identifies the SIP Domain for which the CredentialList resource will be mapped. */
+    DomainSid: string;
+  }) => Promise<ApiV2010AccountSipSipDomainSipCredentialListMapping>;
 
   /**
    * Fetch a single CredentialListMapping resource from an account.
@@ -3054,18 +3056,6 @@ export type TwilioClient = {
   }) => Promise<undefined>;
 
   /**
-   * Create a new IpAccessControlListMapping resource.
-   */
-  createSipIpAccessControlListMapping: (input: {
-    /** The unique id of the IP access control list to map to the SIP domain. */
-    IpAccessControlListSid: string;
-    /** The unique id of the Account that is responsible for this resource. */
-    AccountSid: string;
-    /** A 34 character string that uniquely identifies the SIP domain. */
-    DomainSid: string;
-  }) => Promise<ApiV2010AccountSipSipDomainSipIpAccessControlListMapping>;
-
-  /**
    * Retrieve a list of IpAccessControlListMapping resources.
    */
   listSipIpAccessControlListMapping: (input: {
@@ -3080,6 +3070,18 @@ export type TwilioClient = {
     /** The page token. This is provided by the API. */
     PageToken?: string;
   }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; ip_access_control_list_mappings?: (ApiV2010AccountSipSipDomainSipIpAccessControlListMapping)[] }>;
+
+  /**
+   * Create a new IpAccessControlListMapping resource.
+   */
+  createSipIpAccessControlListMapping: (input: {
+    /** The unique id of the IP access control list to map to the SIP domain. */
+    IpAccessControlListSid: string;
+    /** The unique id of the Account that is responsible for this resource. */
+    AccountSid: string;
+    /** A 34 character string that uniquely identifies the SIP domain. */
+    DomainSid: string;
+  }) => Promise<ApiV2010AccountSipSipDomainSipIpAccessControlListMapping>;
 
   /**
    * Read multiple IpAddress resources.
@@ -4263,6 +4265,24 @@ export type TwilioClient = {
   }) => Promise<undefined>;
 
   /**
+   * Retrieve a list of usage-triggers belonging to the account used to make the request
+   */
+  listUsageTrigger: (input: {
+    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the UsageTrigger resources to read. */
+    AccountSid: string;
+    Recurring?: UsageTriggerEnumRecurring;
+    TriggerBy?: UsageTriggerEnumTriggerField;
+    /** The usage category of the UsageTriggers to read. Must be a supported [usage categories](https://www.twilio.com/docs/usage/api/usage-record#usage-categories). */
+    UsageCategory?: string;
+    /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
+    PageSize?: number;
+    /** The page index. This value is simply for client state. */
+    Page?: number;
+    /** The page token. This is provided by the API. */
+    PageToken?: string;
+  }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; usage_triggers?: (ApiV2010AccountUsageUsageTrigger)[] }>;
+
+  /**
    * Create a new UsageTrigger
    */
   createUsageTrigger: (input: {
@@ -4281,24 +4301,6 @@ export type TwilioClient = {
     /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that will create the resource. */
     AccountSid: string;
   }) => Promise<ApiV2010AccountUsageUsageTrigger>;
-
-  /**
-   * Retrieve a list of usage-triggers belonging to the account used to make the request
-   */
-  listUsageTrigger: (input: {
-    /** The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the UsageTrigger resources to read. */
-    AccountSid: string;
-    Recurring?: UsageTriggerEnumRecurring;
-    TriggerBy?: UsageTriggerEnumTriggerField;
-    /** The usage category of the UsageTriggers to read. Must be a supported [usage categories](https://www.twilio.com/docs/usage/api/usage-record#usage-categories). */
-    UsageCategory?: string;
-    /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
-    PageSize?: number;
-    /** The page index. This value is simply for client state. */
-    Page?: number;
-    /** The page token. This is provided by the API. */
-    PageToken?: string;
-  }) => Promise<{ end?: number; first_page_uri?: string; next_page_uri?: string | null; page?: number; page_size?: number; previous_page_uri?: string | null; start?: number; uri?: string; usage_triggers?: (ApiV2010AccountUsageUsageTrigger)[] }>;
 
   /**
    * Create a new User Defined Message for the given Call SID.

@@ -1,48 +1,60 @@
-import { OpenApiConverter } from "@utcp/http";
+import { defineProvider } from "@utdk/protocol";
 import { configureTelemetry, injectTraceContext, withSpan } from "./common/telemetry.js";
 import type { AuthProvider } from "./common/auth.js";
 import type { TelemetryExporter } from "./common/telemetry.js";
-import type { Tool } from "@utcp/sdk";
-import type { ToolEffect } from "@utdk/protocol";
+import type {
+  ProviderAuth,
+  ProviderClientOptions,
+  ProviderDefinition,
+  ProviderManifest,
+  ToolEffect,
+} from "@utdk/protocol";
 
 type OpenApiDocument = object;
 
-/**
- * A document, or a thunk that produces one.
- *
- * Generated providers pass a thunk (`() => import("./openapi.json", …)`) so
- * that importing `utdk/<provider>` does not drag the provider's OpenAPI
- * document — up to 12MB of JSON — into the heap. Node's ESM registry pins
- * modules for the lifetime of the process, so a statically imported document
- * is never reclaimed; a thunk defers the parse to the moment a client is
- * actually constructed.
- */
-export type OpenApiDocumentSource = OpenApiDocument | (() => OpenApiDocument | Promise<OpenApiDocument>);
+/** A document, or a thunk that produces one. */
+export type OpenApiDocumentSource =
+  | OpenApiDocument
+  | (() => OpenApiDocument | Promise<OpenApiDocument>);
 
-type RuntimeMethod = {
-  accessPath: string[];
-  metadata: ToolRuntimeMetadata;
-  toolName: string;
+/** Transport facts compiled into a generated provider module. */
+export type ProviderTransport = {
+  /** Base URL template, possibly with `{hostParam}` placeholders. */
+  baseUrl?: string;
+  hostDefaults?: Record<string, string>;
+  auth?: ProviderAuth;
 };
 
 export type CreateClientOptions = {
   name: string;
-  openApiDocument: OpenApiDocumentSource;
+  /** Only needed when `transport` is absent. */
+  openApiDocument?: OpenApiDocumentSource;
+  transport?: ProviderTransport;
   baseUrl?: string;
   headers?: Record<string, string>;
   toolMetadata?: ToolRuntimeMetadataMap;
   /** Optional auth provider applied to every request */
   auth?: AuthProvider;
+  /** Values for the provider's `auth.fields`, keyed by field id. */
+  credentials?: Record<string, string>;
+  hostParams?: Record<string, string>;
+  /** Cancels every request made by this client. */
+  signal?: AbortSignal;
 };
 
-/** `CreateClientOptions` after `createClient` has resolved any document thunk. */
-type ResolvedClientOptions = Omit<CreateClientOptions, "openApiDocument"> & {
-  openApiDocument: OpenApiDocument;
+type ResolvedClientOptions = {
+  options: CreateClientOptions;
+  baseUrl: string;
+  specBaseUrl?: string;
+  hostValues: Record<string, string>;
+  baseUrlOverridden: boolean;
 };
 
-async function resolveOpenApiDocument(source: OpenApiDocumentSource): Promise<OpenApiDocument> {
-  return typeof source === "function" ? await source() : source;
-}
+export type ParameterEncoding = {
+  style?: string;
+  explode?: boolean;
+  contentType?: string;
+};
 
 export type ToolRuntimeMetadata = {
   accessPath: string[];
@@ -60,6 +72,14 @@ export type ToolRuntimeMetadata = {
   pathParameterKeys: string[];
   queryConflictKeys: string[];
   queryParameterKeys: string[];
+  cookieParameterKeys?: string[];
+  /** `location:name` → the argument that carries it when names collide. */
+  argumentNames?: Record<string, string>;
+  encodings?: Record<string, ParameterEncoding>;
+  bodyEncodings?: Record<string, ParameterEncoding>;
+  /** Operation-level server, when it differs from the provider's. */
+  baseUrl?: string;
+  headerDefaults?: Record<string, string>;
 };
 
 export type ToolRuntimeMetadataMap = Record<string, ToolRuntimeMetadata>;
@@ -70,73 +90,6 @@ export type ToolTransportOverrides = {
   query?: Record<string, unknown>;
 };
 
-function sanitizeIdentifier(name: string): string {
-  return name.replace(/[^a-zA-Z0-9_]/g, "_").replace(/^[0-9]/, "_$&");
-}
-
-function splitIdentifierWords(name: string): string[] {
-  return name
-    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .replace(/([A-Za-z])([0-9])/g, "$1 $2")
-    .replace(/([0-9])([A-Za-z])/g, "$1 $2")
-    .replace(/[^a-zA-Z0-9]+/g, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-}
-
-function toCamelCase(name: string): string {
-  const cleaned = splitIdentifierWords(name);
-
-  if (cleaned.length === 0) {
-    return "_";
-  }
-
-  const [first = "_", ...rest] = cleaned;
-  return sanitizeIdentifier(
-    first.toLowerCase() +
-      rest.map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1).toLowerCase()).join(""),
-  );
-}
-
-function splitRawToolName(toolName: string): string[] {
-  return toolName.split("/").filter(Boolean);
-}
-
-function hasPathConflict(candidate: string[], usedPaths: Set<string>): boolean {
-  const key = candidate.join(".");
-
-  for (const usedPath of usedPaths) {
-    if (usedPath === key || usedPath.startsWith(`${key}.`) || key.startsWith(`${usedPath}.`)) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
-function createUniqueAccessPath(rawToolName: string, usedPaths: Set<string>): string[] {
-  const rawSegments = splitRawToolName(rawToolName);
-  const basePath = (rawSegments.length > 0 ? rawSegments : [rawToolName]).map(toCamelCase);
-
-  if (basePath.length > 1 && basePath.at(-1) === basePath.at(-2)) {
-    basePath[basePath.length - 1] = "call";
-  }
-
-  const baseLeaf = basePath[basePath.length - 1] ?? "_";
-  let accessPath = [...basePath];
-  let suffix = 2;
-
-  while (hasPathConflict(accessPath, usedPaths)) {
-    accessPath = [...basePath.slice(0, -1), `${baseLeaf}_${suffix}`];
-    suffix += 1;
-  }
-
-  usedPaths.add(accessPath.join("."));
-  return accessPath;
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
 }
@@ -146,61 +99,7 @@ function hasOwn(value: Record<string, unknown>, key: string): boolean {
 }
 
 function extractPathParameters(pathTemplate: string): string[] {
-  const matches = pathTemplate.match(/\{([^}]+)\}/g) ?? [];
-  return matches.map((match) => match.slice(1, -1));
-}
-
-function createFallbackMetadata(rawToolName: string, tool: Tool, usedPaths: Set<string>): ToolRuntimeMetadata {
-  const routeTemplate =
-    tool.tool_call_template && typeof tool.tool_call_template.url === "string"
-      ? tool.tool_call_template.url.replace(/^https?:\/\/[^/]+/u, "")
-      : "/";
-
-  return {
-    accessPath: createUniqueAccessPath(rawToolName, usedPaths),
-    bodyKind: "none",
-    bodyPropertyKeys: [],
-    contentType:
-      tool.tool_call_template && typeof tool.tool_call_template.content_type === "string"
-        ? tool.tool_call_template.content_type
-        : undefined,
-    headerParameterKeys: [],
-    method:
-      tool.tool_call_template && typeof tool.tool_call_template.http_method === "string"
-        ? tool.tool_call_template.http_method
-        : "GET",
-    routeTemplate,
-    pathConflictKeys: [],
-    pathParameterKeys: extractPathParameters(routeTemplate),
-    queryConflictKeys: [],
-    queryParameterKeys: [],
-  };
-}
-
-function applyTransportValues(
-  target: Record<string, unknown>,
-  input: Record<string, unknown>,
-  overrides: Record<string, unknown>,
-  keys: string[],
-  conflictKeys: Set<string>,
-  allowConflictingInput: boolean,
-  consumedKeys: Set<string>,
-): void {
-  for (const key of keys) {
-    if (hasOwn(overrides, key)) {
-      target[key] = overrides[key];
-      continue;
-    }
-
-    if (conflictKeys.has(key) && !allowConflictingInput) {
-      continue;
-    }
-
-    if (hasOwn(input, key)) {
-      target[key] = input[key];
-      consumedKeys.add(key);
-    }
-  }
+  return [...pathTemplate.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]!);
 }
 
 export type AssembledRequest = {
@@ -208,63 +107,165 @@ export type AssembledRequest = {
   headers: Record<string, unknown>;
   pathParams: Record<string, unknown>;
   queryParams: Record<string, unknown>;
+  cookies?: Record<string, unknown>;
 };
+
+function declaredArguments(metadata: ToolRuntimeMetadata): Set<string> {
+  const names = new Set<string>();
+  const locations: Array<[string, string[] | undefined]> = [
+    ["path", metadata.pathParameterKeys],
+    ["query", metadata.queryParameterKeys],
+    ["header", metadata.headerParameterKeys],
+    ["cookie", metadata.cookieParameterKeys],
+  ];
+  for (const [location, keys] of locations) {
+    for (const key of keys ?? []) names.add(metadata.argumentNames?.[`${location}:${key}`] ?? key);
+  }
+  for (const key of metadata.bodyPropertyKeys) names.add(key);
+  return names;
+}
+
+/** Lifts `{ headers }`, `{ params }`, and `{ query }` wrappers out of the arguments. */
+function splitInlineOverrides(
+  metadata: ToolRuntimeMetadata,
+  input: Record<string, unknown>
+): { input: Record<string, unknown>; inline: ToolTransportOverrides } {
+  if (!hasOwn(input, "headers") && !hasOwn(input, "params") && !hasOwn(input, "query")) {
+    return { input, inline: {} };
+  }
+  const declared = declaredArguments(metadata);
+  const locations = {
+    headers: metadata.headerParameterKeys,
+    params: metadata.pathParameterKeys,
+    query: metadata.queryParameterKeys,
+  } as const;
+  const inline: ToolTransportOverrides = {};
+  let rest = input;
+  for (const key of ["headers", "params", "query"] as const) {
+    const value = input[key];
+    if (declared.has(key) || !isRecord(value)) continue;
+    const keys = Object.keys(value);
+    if (keys.length > 0 && keys.every((name) => locations[key].includes(name))) {
+      inline[key] = value;
+      if (rest === input) rest = { ...input };
+      delete rest[key];
+    }
+  }
+  return { input: rest, inline };
+}
 
 export function assembleRequest(
   metadata: ToolRuntimeMetadata,
   input: Record<string, unknown> = {},
-  overrides: ToolTransportOverrides = {},
+  overrides: ToolTransportOverrides = {}
 ): AssembledRequest {
-  const sourceInput = isRecord(input) ? input : {};
-  const paramsOverrides = isRecord(overrides.params) ? overrides.params : {};
-  const queryOverrides = isRecord(overrides.query) ? overrides.query : {};
-  const headerOverrides = isRecord(overrides.headers) ? overrides.headers : {};
+  const { input: sourceInput, inline } = splitInlineOverrides(
+    metadata,
+    isRecord(input) ? input : {}
+  );
+  const paramsOverrides = {
+    ...inline.params,
+    ...(isRecord(overrides.params) ? overrides.params : {}),
+  };
+  const queryOverrides = { ...inline.query, ...(isRecord(overrides.query) ? overrides.query : {}) };
+  const headerOverrides = {
+    ...inline.headers,
+    ...(isRecord(overrides.headers) ? overrides.headers : {}),
+  };
   const consumedKeys = new Set<string>();
   const pathParams: Record<string, unknown> = {};
   const queryParams: Record<string, unknown> = {};
   const headers: Record<string, unknown> = {};
-  const hasExplicitBodyWrapper = hasOwn(sourceInput, "body");
-  const transportConflictKeys = new Set([...metadata.pathConflictKeys, ...metadata.queryConflictKeys]);
-  let structuredBody = metadata.bodyKind === "properties" ? (isRecord(sourceInput.body) ? { ...sourceInput.body } : {}) : undefined;
+  const cookies: Record<string, unknown> = {};
+  const bodyHasOwnBody = metadata.bodyPropertyKeys.includes("body");
+  const paramNamedBody = [
+    metadata.pathParameterKeys,
+    metadata.queryParameterKeys,
+    metadata.headerParameterKeys,
+  ].some((keys) => keys.includes("body"));
+  const hasExplicitBodyWrapper =
+    hasOwn(sourceInput, "body") &&
+    !bodyHasOwnBody &&
+    (metadata.bodyKind === "raw" || (!paramNamedBody && metadata.bodyKind === "properties"));
+  const aliases = metadata.argumentNames ?? {};
+  const conflictKeys = new Set([...metadata.pathConflictKeys, ...metadata.queryConflictKeys]);
+  let structuredBody: Record<string, unknown> | undefined =
+    metadata.bodyKind === "properties"
+      ? hasExplicitBodyWrapper && isRecord(sourceInput.body)
+        ? { ...sourceInput.body }
+        : {}
+      : undefined;
   let body: unknown;
 
   if (metadata.bodyKind === "properties") {
     for (const key of metadata.bodyPropertyKeys) {
-      if (hasOwn(sourceInput, key) && (!hasExplicitBodyWrapper || !transportConflictKeys.has(key))) {
+      if (hasOwn(sourceInput, key) && (!hasExplicitBodyWrapper || !conflictKeys.has(key))) {
         structuredBody ??= {};
         structuredBody[key] = sourceInput[key];
         consumedKeys.add(key);
       }
     }
-
-    if (hasExplicitBodyWrapper) {
-      consumedKeys.add("body");
-    }
-
+    if (hasExplicitBodyWrapper) consumedKeys.add("body");
   } else if (metadata.bodyKind === "raw" && hasExplicitBodyWrapper) {
     body = sourceInput.body;
     consumedKeys.add("body");
   }
 
-  applyTransportValues(
-    pathParams,
-    sourceInput,
-    paramsOverrides,
-    metadata.pathParameterKeys,
-    new Set(metadata.pathConflictKeys),
-    hasExplicitBodyWrapper,
-    consumedKeys,
-  );
-  applyTransportValues(
+  const bodyKeys = new Set(metadata.bodyKind === "raw" ? ["body"] : metadata.bodyPropertyKeys);
+  const take = (
+    location: string,
+    target: Record<string, unknown>,
+    keys: string[],
+    locationOverrides: Record<string, unknown>,
+    legacyConflicts: string[]
+  ): void => {
+    for (const key of keys) {
+      const alias = aliases[`${location}:${key}`];
+      if (hasOwn(locationOverrides, key)) {
+        target[key] = locationOverrides[key];
+        if (alias) consumedKeys.add(alias);
+        continue;
+      }
+      if (alias) {
+        if (hasOwn(sourceInput, alias)) {
+          target[key] = sourceInput[alias];
+          consumedKeys.add(alias);
+          if (hasExplicitBodyWrapper && hasOwn(sourceInput, key)) consumedKeys.add(key);
+          continue;
+        }
+        if (
+          hasExplicitBodyWrapper &&
+          bodyKeys.has(key) &&
+          key !== "body" &&
+          hasOwn(sourceInput, key)
+        ) {
+          target[key] = sourceInput[key];
+          consumedKeys.add(key);
+        } else if (location === "path" && hasOwn(sourceInput, key) && key !== "body") {
+          // A single shared value still identifies the resource.
+          target[key] = sourceInput[key];
+          consumedKeys.add(key);
+        }
+        continue;
+      }
+      if (legacyConflicts.includes(key) && !hasExplicitBodyWrapper) continue;
+      if (hasOwn(sourceInput, key)) {
+        target[key] = sourceInput[key];
+        consumedKeys.add(key);
+      }
+    }
+  };
+
+  take("path", pathParams, metadata.pathParameterKeys, paramsOverrides, metadata.pathConflictKeys);
+  take(
+    "query",
     queryParams,
-    sourceInput,
-    queryOverrides,
     metadata.queryParameterKeys,
-    new Set(metadata.queryConflictKeys),
-    hasExplicitBodyWrapper,
-    consumedKeys,
+    queryOverrides,
+    metadata.queryConflictKeys
   );
-  applyTransportValues(headers, sourceInput, headerOverrides, metadata.headerParameterKeys, new Set(), false, consumedKeys);
+  take("header", headers, metadata.headerParameterKeys, headerOverrides, []);
+  take("cookie", cookies, metadata.cookieParameterKeys ?? [], {}, []);
 
   for (const [key, value] of Object.entries(sourceInput)) {
     if (!consumedKeys.has(key)) {
@@ -273,12 +274,15 @@ export function assembleRequest(
         structuredBody[key] = value;
         continue;
       }
-
       queryParams[key] = value;
     }
   }
 
-  if (metadata.bodyKind === "properties" && structuredBody && Object.keys(structuredBody).length > 0) {
+  if (
+    metadata.bodyKind === "properties" &&
+    structuredBody &&
+    Object.keys(structuredBody).length > 0
+  ) {
     body = structuredBody;
   }
 
@@ -287,15 +291,32 @@ export function assembleRequest(
     headers,
     pathParams,
     queryParams,
+    ...(Object.keys(cookies).length > 0 ? { cookies } : {}),
   };
 }
 
-function getFallbackBaseUrl(openApiDocument: OpenApiDocument): string {
-  const document = openApiDocument as { servers?: Array<{ url?: string }>; schemes?: string[]; host?: string; basePath?: string };
-  const serverUrl = document.servers?.find((server) => typeof server.url === "string")?.url;
+type LooseDocument = {
+  paths?: Record<string, Record<string, any>>;
+  servers?: Array<{ url?: string; variables?: Record<string, { default?: string }> }>;
+  schemes?: string[];
+  host?: string;
+  basePath?: string;
+};
 
-  if (serverUrl) {
-    return serverUrl;
+function getFallbackBaseUrl(openApiDocument: OpenApiDocument | undefined): string {
+  const document = (openApiDocument ?? {}) as LooseDocument;
+  const server = document.servers?.find((entry) => typeof entry.url === "string");
+
+  if (server?.url) {
+    return fillPlaceholders(
+      server.url,
+      Object.fromEntries(
+        Object.entries(server.variables ?? {}).map(([key, value]) => [
+          key,
+          String(value?.default ?? ""),
+        ])
+      )
+    );
   }
 
   if (document.host) {
@@ -307,35 +328,203 @@ function getFallbackBaseUrl(openApiDocument: OpenApiDocument): string {
   return "https://example.com";
 }
 
+function fillPlaceholders(
+  template: string,
+  values: Record<string, string>,
+  encode = (value: string) => value
+): string {
+  return template.replace(/\{([^}]+)\}/gu, (match, key: string) =>
+    Object.prototype.hasOwnProperty.call(values, key) ? encode(values[key]!) : match
+  );
+}
+
+function encodeHostParam(value: string): string {
+  return encodeURIComponent(value).replace(/%3A/giu, ":");
+}
+
+function deriveBasePath(baseUrl: string): string {
+  return baseUrl.replace(/^[a-z]+:\/\/[^/]*/iu, "").replace(/\/+$/u, "");
+}
+
+function toCamelCase(name: string): string {
+  const words = name
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Za-z])([0-9])/g, "$1 $2")
+    .replace(/([0-9])([A-Za-z])/g, "$1 $2")
+    .replace(/[^a-zA-Z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const [first = "_", ...rest] = words;
+  return (
+    first.toLowerCase() +
+    rest.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join("")
+  ).replace(/^[0-9]/, "_$&");
+}
+
+/** Minimal metadata for callers that pass only an OpenAPI 3 document. */
+function deriveMetadata(openApiDocument: OpenApiDocument): ToolRuntimeMetadataMap {
+  const document = openApiDocument as LooseDocument;
+  const resolve = (value: any): any => {
+    for (let i = 0; value?.$ref && i < 20; i += 1) {
+      value = String(value.$ref)
+        .slice(2)
+        .split("/")
+        .reduce<any>(
+          (node, part) => node?.[part.replace(/~1/g, "/").replace(/~0/g, "~")],
+          document
+        );
+    }
+    return value;
+  };
+  const baseUrl = getFallbackBaseUrl(openApiDocument);
+  const basePath = /^https?:/u.test(baseUrl) ? deriveBasePath(baseUrl) : "";
+  const result: ToolRuntimeMetadataMap = {};
+  for (const [route, rawItem] of Object.entries(document.paths ?? {})) {
+    const item = resolve(rawItem) ?? {};
+    for (const method of ["get", "post", "put", "patch", "delete", "head", "options"]) {
+      const operation = item[method];
+      if (!operation) continue;
+      const id: string = operation.operationId ?? `${method}_${route}`;
+      const params = [...(item.parameters ?? []), ...(operation.parameters ?? [])]
+        .map(resolve)
+        .filter(Boolean);
+      const keys = (location: string) => [
+        ...new Set(params.filter((p: any) => p.in === location).map((p: any) => String(p.name))),
+      ];
+      const content = resolve(operation.requestBody)?.content ?? {};
+      const types = Object.keys(content);
+      const contentType = types.find((t) => t.includes("json")) ?? types[0];
+      const schema = contentType ? resolve(content[contentType]?.schema) : undefined;
+      const bodyKeys = Object.keys(schema?.properties ?? {});
+      result[id] = {
+        accessPath: id.split("/").filter(Boolean).map(toCamelCase),
+        bodyKind:
+          !contentType || method === "get" || method === "head"
+            ? "none"
+            : bodyKeys.length
+              ? "properties"
+              : "raw",
+        bodyPropertyKeys: bodyKeys,
+        ...(contentType ? { contentType } : {}),
+        headerParameterKeys: keys("header"),
+        method: method.toUpperCase(),
+        routeTemplate: `${basePath}${route}`,
+        pathConflictKeys: [],
+        pathParameterKeys: extractPathParameters(route),
+        queryConflictKeys: [],
+        queryParameterKeys: keys("query"),
+      };
+    }
+  }
+  return result;
+}
+
+function scalar(value: unknown): string {
+  return value instanceof Date
+    ? value.toISOString()
+    : isRecord(value) || Array.isArray(value)
+      ? JSON.stringify(value)
+      : String(value);
+}
+
+/** Serializes one query or form field following OpenAPI parameter styles. */
+function appendField(
+  out: Array<[string, string]>,
+  key: string,
+  value: unknown,
+  encoding: ParameterEncoding | undefined,
+  fallbackObjectStyle: "form" | "deepObject"
+): void {
+  if (value === undefined) return;
+  if (encoding?.contentType?.includes("json")) {
+    out.push([key, typeof value === "string" ? value : JSON.stringify(value)]);
+    return;
+  }
+  const style = encoding?.style ?? (isRecord(value) ? fallbackObjectStyle : "form");
+  const explode = encoding?.explode ?? style === "form";
+
+  if (Array.isArray(value)) {
+    if (style === "deepObject") {
+      value.forEach((item, index) =>
+        appendField(out, `${key}[${index}]`, item, { style: "deepObject" }, "deepObject")
+      );
+    } else if (explode && style === "form") {
+      for (const item of value) {
+        if (isRecord(item))
+          appendField(
+            out,
+            key,
+            item,
+            undefined,
+            fallbackObjectStyle === "deepObject" ? "deepObject" : "form"
+          );
+        else out.push([key, scalar(item)]);
+      }
+    } else {
+      const separator = style === "spaceDelimited" ? " " : style === "pipeDelimited" ? "|" : ",";
+      out.push([key, value.map(scalar).join(separator)]);
+    }
+    return;
+  }
+
+  if (isRecord(value)) {
+    const entries = Object.entries(value).filter(([, item]) => item !== undefined);
+    if (style === "deepObject") {
+      for (const [name, item] of entries)
+        appendField(out, `${key}[${name}]`, item, { style: "deepObject" }, "deepObject");
+    } else if (explode) {
+      for (const [name, item] of entries) out.push([name, scalar(item)]);
+    } else {
+      out.push([key, entries.flatMap(([name, item]) => [name, scalar(item)]).join(",")]);
+    }
+    return;
+  }
+
+  out.push([key, scalar(value)]);
+}
+
+function simpleValue(value: unknown, encode: (v: string) => string = (v) => v): string {
+  if (Array.isArray(value)) return value.map((item) => encode(scalar(item))).join(",");
+  if (isRecord(value))
+    return Object.entries(value)
+      .flatMap(([k, v]) => [encode(k), encode(scalar(v))])
+      .join(",");
+  return encode(scalar(value));
+}
+
 function methodAcceptsInput(metadata: ToolRuntimeMetadata): boolean {
-  return metadata.bodyKind !== "none" || metadata.pathParameterKeys.length > 0 || metadata.queryParameterKeys.length > 0;
+  return (
+    metadata.bodyKind !== "none" ||
+    metadata.pathParameterKeys.length > 0 ||
+    metadata.queryParameterKeys.length > 0 ||
+    metadata.headerParameterKeys.length > 0 ||
+    (metadata.cookieParameterKeys?.length ?? 0) > 0
+  );
 }
 
 function buildUrl(
   baseUrl: string,
   routeTemplate: string,
-  pathParams: Record<string, unknown>,
-  queryParams: Record<string, unknown>,
-  specBaseUrl?: string,
+  request: AssembledRequest,
+  metadata: ToolRuntimeMetadata,
+  specBaseUrl: string | undefined,
+  extraQuery: Array<[string, string]>
 ): string {
-  let pathname = routeTemplate;
-
-  for (const match of routeTemplate.match(/\{([^}]+)\}/g) ?? []) {
-    const key = match.slice(1, -1);
-
-    if (!(key in pathParams)) {
+  const { pathParams, queryParams } = request;
+  let pathname = routeTemplate.replace(/\{([^}]+)\}/g, (_match, key: string) => {
+    if (!(key in pathParams) || pathParams[key] === undefined || pathParams[key] === null) {
       throw new Error(`Missing required path parameter: ${key}`);
     }
-
-    pathname = pathname.replace(match, encodeURIComponent(String(pathParams[key])));
-  }
+    return simpleValue(pathParams[key], encodeURIComponent);
+  });
 
   // Route templates carry the spec server's base path (e.g. "/v1/chat/completions"
   // for a server of "https://api.openai.com/v1"). When the caller overrides
   // `baseUrl`, treat it as the API root the spec server would have been —
   // strip the spec base path from the route and resolve the remainder under
-  // the override's full path. This matches the OpenAI-SDK `baseURL` convention
-  // ("https://api.synthetic.new/openai/v1" + "/chat/completions").
+  // the override's full path.
   if (specBaseUrl) {
     let specPath = "/";
     try {
@@ -344,7 +533,10 @@ function buildUrl(
       // Unparseable spec server URL — keep the route template as-is.
     }
     const trimmedSpecPath = specPath.replace(/\/+$/u, "");
-    if (trimmedSpecPath && (pathname === trimmedSpecPath || pathname.startsWith(`${trimmedSpecPath}/`))) {
+    if (
+      trimmedSpecPath &&
+      (pathname === trimmedSpecPath || pathname.startsWith(`${trimmedSpecPath}/`))
+    ) {
       pathname = pathname.slice(trimmedSpecPath.length) || "/";
     }
     const overrideBase = new URL(baseUrl);
@@ -354,47 +546,95 @@ function buildUrl(
   }
 
   const url = new URL(pathname, baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`);
-
+  const fields: Array<[string, string]> = [];
   for (const [key, value] of Object.entries(queryParams)) {
-    if (value === undefined) {
-      continue;
-    }
-
-    if (Array.isArray(value)) {
-      for (const item of value) {
-        url.searchParams.append(key, String(item));
-      }
-
-      continue;
-    }
-
-    url.searchParams.append(key, String(value));
+    appendField(fields, key, value, metadata.encodings?.[`query:${key}`], "form");
   }
-
+  for (const [key, value] of [...fields, ...extraQuery]) url.searchParams.append(key, value);
   return url.toString();
 }
 
-function toBodyInit(body: unknown, contentType: string | undefined): BodyInit | undefined {
+function toBlobPart(value: unknown, filename: string): [Blob | string, string?] {
+  if (value instanceof Blob) return [value];
+  if (value instanceof ArrayBuffer || ArrayBuffer.isView(value))
+    return [new Blob([value as ArrayBuffer]), filename];
+  if (isRecord(value) && (value.data !== undefined || value.content !== undefined)) {
+    const data = value.data ?? value.content;
+    const type =
+      typeof value.contentType === "string"
+        ? value.contentType
+        : typeof value.type === "string"
+          ? value.type
+          : "";
+    const blob = new Blob([data instanceof Blob ? data : (data as ArrayBuffer | string)], { type });
+    return [
+      blob,
+      typeof value.filename === "string"
+        ? value.filename
+        : typeof value.name === "string"
+          ? value.name
+          : filename,
+    ];
+  }
+  return [scalar(value)];
+}
+
+function toBodyInit(body: unknown, metadata: ToolRuntimeMetadata): BodyInit | undefined {
   if (body === undefined) {
     return undefined;
   }
 
   if (
-    typeof body === "string" ||
     body instanceof ArrayBuffer ||
+    ArrayBuffer.isView(body) ||
     body instanceof Blob ||
     body instanceof FormData ||
     body instanceof URLSearchParams ||
     body instanceof ReadableStream
   ) {
+    return body as BodyInit;
+  }
+
+  const mediaType = metadata.contentType?.split(";")[0]?.trim().toLowerCase() ?? "";
+
+  if (mediaType === "application/x-www-form-urlencoded" && isRecord(body)) {
+    const fields: Array<[string, string]> = [];
+    for (const [key, value] of Object.entries(body)) {
+      appendField(fields, key, value, metadata.bodyEncodings?.[key], "deepObject");
+    }
+    return new URLSearchParams(fields);
+  }
+
+  if (mediaType === "multipart/form-data" && (isRecord(body) || Array.isArray(body))) {
+    const form = new FormData();
+    const entries = Array.isArray(body) ? [["file", body] as const] : Object.entries(body);
+    for (const [key, value] of entries) {
+      if (value === undefined || value === null) continue;
+      const encoding = metadata.bodyEncodings?.[key];
+      for (const item of Array.isArray(value) ? value : [value]) {
+        if (encoding?.contentType?.includes("json")) {
+          const json = typeof item === "string" ? item : JSON.stringify(item);
+          form.append(key, new Blob([json], { type: encoding.contentType }));
+          continue;
+        }
+        const [part, filename] = toBlobPart(item, key);
+        if (filename) form.append(key, part as Blob, filename);
+        else form.append(key, part);
+      }
+    }
+    return form;
+  }
+
+  if (mediaType.includes("json")) {
+    // Strings pass through as already-encoded JSON for body parameters.
+    return typeof body === "string" ? body : JSON.stringify(body);
+  }
+
+  if (typeof body === "string") {
     return body;
   }
 
-  if (contentType?.includes("json") || contentType?.includes("+json") || typeof body === "object") {
-    return JSON.stringify(body);
-  }
-
-  return String(body);
+  return typeof body === "object" && body !== null ? JSON.stringify(body) : String(body);
 }
 
 async function parseResponse(response: Response): Promise<unknown> {
@@ -414,7 +654,11 @@ async function parseResponse(response: Response): Promise<unknown> {
     return response.json();
   }
 
-  if (contentType.startsWith("text/") || contentType.includes("xml") || contentType.includes("yaml")) {
+  if (
+    contentType.startsWith("text/") ||
+    contentType.includes("xml") ||
+    contentType.includes("yaml")
+  ) {
     return response.text();
   }
 
@@ -434,9 +678,7 @@ async function ensureTelemetryInit(): Promise<void> {
 
   try {
     const exporter: string | undefined =
-      typeof process !== "undefined" && process.env
-        ? process.env["UTDK_OTEL_EXPORTER"]
-        : undefined;
+      typeof process !== "undefined" && process.env ? process.env["UTDK_OTEL_EXPORTER"] : undefined;
 
     if (exporter === "otlp" || exporter === "console") {
       await configureTelemetry({ enabled: true, exporter: exporter as TelemetryExporter });
@@ -451,128 +693,189 @@ async function ensureTelemetryInit(): Promise<void> {
 // HTTP execution with telemetry
 // ---------------------------------------------------------------------------
 
+function setHeader(headers: Record<string, string>, key: string, value: string): void {
+  const lower = key.toLowerCase();
+  for (const existing of Object.keys(headers)) {
+    if (existing !== key && existing.toLowerCase() === lower) delete headers[existing];
+  }
+  headers[key] = value;
+}
+
+function hasHeader(headers: Record<string, string>, key: string): boolean {
+  const lower = key.toLowerCase();
+  return Object.keys(headers).some((existing) => existing.toLowerCase() === lower);
+}
+
+function applyCredentials(
+  auth: ProviderAuth | undefined,
+  credentials: Record<string, string> | undefined,
+  headers: Record<string, string>,
+  query: Array<[string, string]>
+): void {
+  if (!auth || !credentials) return;
+  if (auth.kind === "basic") {
+    const [user, pass] = auth.fields.map((field) => credentials[field.id]);
+    if (user !== undefined)
+      setHeader(headers, "Authorization", `Basic ${btoa(`${user}:${pass ?? ""}`)}`);
+    return;
+  }
+  for (const field of auth.fields) {
+    const value = credentials[field.id];
+    if (value === undefined) continue;
+    const rendered = `${field.prefix ?? ""}${value}`;
+    if (field.in === "query") query.push([field.name, rendered]);
+    else setHeader(headers, field.name, rendered);
+  }
+}
+
 async function executeRequest(
   metadata: ToolRuntimeMetadata,
-  options: ResolvedClientOptions,
+  resolved: ResolvedClientOptions,
   input: Record<string, unknown>,
   overrides?: ToolTransportOverrides,
+  signal?: AbortSignal
 ): Promise<unknown> {
   await ensureTelemetryInit();
 
+  const { options } = resolved;
   const provider = options.name;
   const operation = metadata.accessPath.join(".");
 
-  return withSpan(
-    { provider, operation, spanName: "utdk.request" },
-    async (span) => {
-      const request = assembleRequest(metadata, input, overrides);
-      const baseUrl = options.baseUrl ?? getFallbackBaseUrl(options.openApiDocument);
-      const requestHeaders: Record<string, string> = {
-        ...(options.headers ?? {}),
-        ...Object.fromEntries(Object.entries(request.headers).map(([key, value]) => [key, String(value)])),
-      };
-
-      if (options.auth) {
-        await options.auth.authenticate(requestHeaders);
-      }
-
-      const body = toBodyInit(request.body, metadata.contentType);
-
-      if (body !== undefined && metadata.contentType && !Object.keys(requestHeaders).some((key) => key.toLowerCase() === "content-type")) {
-        requestHeaders["Content-Type"] = metadata.contentType;
-      }
-
-      const url = buildUrl(
-        baseUrl,
-        metadata.routeTemplate,
-        request.pathParams,
-        request.queryParams,
-        options.baseUrl ? getFallbackBaseUrl(options.openApiDocument) : undefined,
+  return withSpan({ provider, operation, spanName: "utdk.request" }, async (span) => {
+    const request = assembleRequest(metadata, input, overrides);
+    const auth = options.transport?.auth;
+    const requestHeaders: Record<string, string> = {};
+    for (const source of [auth?.defaultHeaders, metadata.headerDefaults, options.headers]) {
+      for (const [key, value] of Object.entries(source ?? {}))
+        setHeader(requestHeaders, key, value);
+    }
+    const protectedHeaders = new Set([
+      "authorization",
+      ...(auth?.fields ?? []).filter((f) => f.in === "header").map((f) => f.name.toLowerCase()),
+    ]);
+    const ownHeaders = new Set(Object.keys(options.headers ?? {}).map((key) => key.toLowerCase()));
+    for (const [key, value] of Object.entries(request.headers)) {
+      if (value === undefined || value === null) continue;
+      const lower = key.toLowerCase();
+      // Call arguments never replace the credentials the client was built with.
+      if (ownHeaders.has(lower) && protectedHeaders.has(lower)) continue;
+      setHeader(requestHeaders, key, simpleValue(value));
+    }
+    if (request.cookies) {
+      setHeader(
+        requestHeaders,
+        "Cookie",
+        Object.entries(request.cookies)
+          .map(([key, value]) => `${key}=${simpleValue(value, encodeURIComponent)}`)
+          .join("; ")
       );
+    }
+    const credentialQuery: Array<[string, string]> = [];
+    applyCredentials(auth, options.credentials, requestHeaders, credentialQuery);
 
-      // Set UTDK-specific span attributes
-      span.setAttribute("utdk.provider", provider);
-      span.setAttribute("utdk.operation", operation);
-      span.setAttribute("http.method", metadata.method);
-      span.setAttribute("http.url", url);
+    if (options.auth) {
+      await options.auth.authenticate(requestHeaders);
+    }
 
-      // Propagate W3C trace context (traceparent / tracestate) into outgoing headers
-      injectTraceContext(requestHeaders);
+    const body = toBodyInit(request.body, metadata);
 
-      const response = await fetch(url, {
-        body,
-        headers: requestHeaders,
-        method: metadata.method,
-      });
+    if (body instanceof FormData) {
+      // fetch adds the multipart boundary.
+      for (const key of Object.keys(requestHeaders))
+        if (key.toLowerCase() === "content-type") delete requestHeaders[key];
+    } else if (
+      body !== undefined &&
+      metadata.contentType &&
+      !hasHeader(requestHeaders, "content-type")
+    ) {
+      requestHeaders["Content-Type"] = metadata.contentType;
+    }
 
-      span.setAttribute("http.status_code", response.status);
+    const routeTemplate = metadata.routeTemplate.includes("{")
+      ? metadata.routeTemplate.replace(/\{([^}]+)\}/gu, (match, key: string) =>
+          !metadata.pathParameterKeys.includes(key) && hasOwn(resolved.hostValues, key)
+            ? encodeHostParam(resolved.hostValues[key]!)
+            : match
+        )
+      : metadata.routeTemplate;
 
-      if (!response.ok) {
-        const errorBody = await response.text();
-        const message = `Request failed: ${response.status} ${response.statusText}${errorBody ? `\n${errorBody}` : ""}`;
-        span.setAttribute("error.message", message);
-        throw new Error(message);
-      }
-
-      return parseResponse(response);
-    },
-  );
-}
-
-function toRuntimeMethods(tools: Tool[], toolMetadata: ToolRuntimeMetadataMap): RuntimeMethod[] {
-  const usedPaths = new Set<string>();
-
-  return tools.map((tool) => {
-    const [, rawToolName = tool.name] = tool.name.split(".", 2);
-    const metadata = toolMetadata[tool.name] ?? createFallbackMetadata(rawToolName, tool, usedPaths);
-
-    usedPaths.add(metadata.accessPath.join("."));
-
-    return {
-      accessPath: metadata.accessPath,
+    const operationBase =
+      metadata.baseUrl && !resolved.baseUrlOverridden ? metadata.baseUrl : undefined;
+    const url = buildUrl(
+      operationBase ?? resolved.baseUrl,
+      routeTemplate,
+      request,
       metadata,
-      toolName: tool.name,
-    };
+      operationBase
+        ? (resolved.specBaseUrl ?? resolved.baseUrl)
+        : resolved.baseUrlOverridden
+          ? resolved.specBaseUrl
+          : undefined,
+      credentialQuery
+    );
+
+    // Set UTDK-specific span attributes
+    span.setAttribute("utdk.provider", provider);
+    span.setAttribute("utdk.operation", operation);
+    span.setAttribute("http.method", metadata.method);
+    span.setAttribute("http.url", credentialQuery.length > 0 ? url.split("?")[0]! : url);
+
+    // Propagate W3C trace context (traceparent / tracestate) into outgoing headers
+    injectTraceContext(requestHeaders);
+
+    const abortSignal = signal ?? options.signal;
+    const response = await fetch(url, {
+      body,
+      headers: requestHeaders,
+      method: metadata.method,
+      ...(abortSignal ? { signal: abortSignal } : {}),
+    });
+
+    span.setAttribute("http.status_code", response.status);
+
+    if (!response.ok) {
+      const errorBody = await response.text();
+      const message = `Request failed: ${response.status} ${response.statusText}${errorBody ? `\n${errorBody}` : ""}`;
+      span.setAttribute("error.message", message);
+      throw new Error(message);
+    }
+
+    return parseResponse(response);
   });
 }
 
-function buildClient<TClient extends object>(tools: Tool[], toolMetadata: ToolRuntimeMetadataMap, options: ResolvedClientOptions): TClient {
-  return buildClientFromMethods<TClient>(toRuntimeMethods(tools, toolMetadata), options);
+function setPath(target: Record<string, unknown>, path: string[], entry: unknown): void {
+  let current = target;
+  for (let i = 0; i < path.length - 1; i += 1) {
+    const segment = path[i]!;
+    const next = current[segment];
+    if (isRecord(next)) {
+      current = next;
+    } else {
+      const child: Record<string, unknown> = {};
+      current[segment] = child;
+      current = child;
+    }
+  }
+  const leaf = path[path.length - 1];
+  if (leaf) current[leaf] = entry;
 }
 
-function buildClientFromMethods<TClient extends object>(methods: RuntimeMethod[], options: ResolvedClientOptions): TClient {
+function buildClientFromMethods<TClient extends object>(
+  methods: ToolRuntimeMetadata[],
+  resolved: ResolvedClientOptions
+): TClient {
   const value: Record<string, unknown> = {};
 
-  function setPath(target: Record<string, unknown>, path: string[], entry: unknown): void {
-    const [segment, ...rest] = path;
-
-    if (!segment) {
-      return;
-    }
-
-    if (rest.length === 0) {
-      target[segment] = entry;
-      return;
-    }
-
-    const next = target[segment];
-    const child =
-      next && typeof next === "object" && !Array.isArray(next) ? (next as Record<string, unknown>) : {};
-
-    target[segment] = child;
-    setPath(child, rest, entry);
-  }
-
-  for (const method of methods) {
-    const acceptsInput = methodAcceptsInput(method.metadata);
-
+  for (const metadata of methods) {
+    const acceptsInput = methodAcceptsInput(metadata);
     setPath(
       value,
-      method.accessPath,
+      metadata.accessPath,
       async (firstArg?: Record<string, unknown>, secondArg?: ToolTransportOverrides) =>
         executeRequest(
-          method.metadata,
-          options,
+          metadata,
+          resolved,
           acceptsInput && isRecord(firstArg) ? firstArg : {},
           acceptsInput
             ? secondArg
@@ -580,49 +883,121 @@ function buildClientFromMethods<TClient extends object>(methods: RuntimeMethod[]
               ? secondArg
               : isRecord(firstArg)
                 ? (firstArg as ToolTransportOverrides)
-                : undefined,
-        ),
+                : undefined
+        )
     );
   }
 
   return value as TClient;
 }
 
-export async function createClient<TClient extends object>(
-  options: CreateClientOptions,
-): Promise<TClient> {
-  // Generated providers ship a complete runtime-metadata map (one entry per
-  // tool, same codegen pass as the OpenAPI manual), and request execution
-  // only reads metadata + options. Skip the OpenAPI → manual conversion in
-  // that case: on large documents (github: 12MB, 1204 tools) the conversion
-  // costs seconds per client — tens of seconds on small Lambdas.
-  // `openApiDocument` may be a thunk (that is what generated providers pass, so
-  // that importing a provider does not parse its document). Resolve it exactly
-  // once, here, and hand the resolved options to everything downstream —
-  // `executeRequest` reads `options.openApiDocument` on every call and must
-  // never see the thunk.
-  const resolvedOptions: ResolvedClientOptions = {
-    ...options,
-    openApiDocument: await resolveOpenApiDocument(options.openApiDocument),
-  };
+async function resolveClientOptions(
+  options: CreateClientOptions
+): Promise<{ resolved: ResolvedClientOptions; methods: ToolRuntimeMetadata[] }> {
+  let methods = Object.values(options.toolMetadata ?? {});
+  const hostValues: Record<string, string> = { ...options.transport?.hostDefaults };
+  for (const param of options.transport?.auth?.hostParams ?? []) {
+    const value = options.credentials?.[param];
+    if (value !== undefined) hostValues[param] = value;
+  }
+  Object.assign(hostValues, options.hostParams);
 
-  const metadataEntries = Object.entries(resolvedOptions.toolMetadata ?? {});
-  if (metadataEntries.length > 0) {
-    const methods: RuntimeMethod[] = metadataEntries.map(([toolName, metadata]) => ({
-      accessPath: metadata.accessPath,
-      metadata,
-      toolName,
-    }));
-    return buildClientFromMethods<TClient>(methods, resolvedOptions);
+  if (options.transport) {
+    const template = options.transport.baseUrl ?? "https://example.com";
+    const specBaseUrl = fillPlaceholders(template, hostValues, encodeHostParam);
+    return {
+      methods,
+      resolved: {
+        options,
+        baseUrl: options.baseUrl ?? specBaseUrl,
+        specBaseUrl,
+        hostValues,
+        baseUrlOverridden: Boolean(options.baseUrl),
+      },
+    };
   }
 
-  const converter = new OpenApiConverter(resolvedOptions.openApiDocument, {
-    callTemplateName: resolvedOptions.name,
-    baseUrl: resolvedOptions.baseUrl,
-    headers: resolvedOptions.headers,
+  const source = options.openApiDocument;
+  const document = typeof source === "function" ? await source() : source;
+  if (methods.length === 0 && document) methods = Object.values(deriveMetadata(document));
+  const specBaseUrl = getFallbackBaseUrl(document);
+  return {
+    methods,
+    resolved: {
+      options,
+      baseUrl: options.baseUrl ?? specBaseUrl,
+      specBaseUrl,
+      hostValues,
+      baseUrlOverridden: Boolean(options.baseUrl),
+    },
+  };
+}
+
+export async function createClient<TClient extends object>(
+  options: CreateClientOptions
+): Promise<TClient> {
+  const { resolved, methods } = await resolveClientOptions(options);
+  return buildClientFromMethods<TClient>(methods, resolved);
+}
+
+const operationIndexes = new WeakMap<ToolRuntimeMetadataMap, Map<string, ToolRuntimeMetadata>>();
+
+function operationIndex(toolMetadata: ToolRuntimeMetadataMap): Map<string, ToolRuntimeMetadata> {
+  let index = operationIndexes.get(toolMetadata);
+  if (!index) {
+    index = new Map(
+      Object.values(toolMetadata).map((metadata) => [metadata.accessPath.join("."), metadata])
+    );
+    operationIndexes.set(toolMetadata, index);
+  }
+  return index;
+}
+
+/**
+ * The default export of a generated provider: a `ProviderDefinition` that
+ * also forwards operation calls to the provider's lazy default client.
+ */
+export function createProviderModule<TClient extends object>(config: {
+  name: string;
+  transport: ProviderTransport;
+  toolMetadata: ToolRuntimeMetadataMap;
+  legacyClient: TClient;
+  loadManifest: () => Promise<ProviderManifest>;
+}): TClient & ProviderDefinition {
+  const definition = defineProvider({
+    namespace: config.name,
+    manifest: () => config.loadManifest(),
+    createClient: async (clientOptions: ProviderClientOptions = {}) => {
+      const { resolved } = await resolveClientOptions({
+        name: config.name,
+        transport: config.transport,
+        toolMetadata: {},
+        ...clientOptions,
+      });
+      const index = operationIndex(config.toolMetadata);
+      return {
+        async call(operation, args, context) {
+          const metadata = index.get(operation);
+          if (!metadata)
+            throw new Error(`Unknown operation "${operation}" on provider "${config.name}"`);
+          return executeRequest(
+            metadata,
+            resolved,
+            args ?? {},
+            undefined,
+            context?.signal as AbortSignal | undefined
+          );
+        },
+      };
+    },
   });
-  const manual = converter.convert();
-  return buildClient<TClient>(manual.tools, resolvedOptions.toolMetadata ?? {}, resolvedOptions);
+  return new Proxy(definition, {
+    get(target, property, receiver) {
+      if (Object.prototype.hasOwnProperty.call(target, property))
+        return Reflect.get(target, property, receiver);
+      return Reflect.get(config.legacyClient, property);
+    },
+  }) as unknown as TClient & ProviderDefinition;
 }
 
 function getPathValue(value: unknown, path: readonly PropertyKey[]): unknown {
@@ -635,9 +1010,7 @@ function getPathValue(value: unknown, path: readonly PropertyKey[]): unknown {
   }, value);
 }
 
-export function createLazyClient<TClient extends object>(
-  factory: () => Promise<TClient>,
-): TClient {
+export function createLazyClient<TClient extends object>(factory: () => Promise<TClient>): TClient {
   let clientPromise: Promise<TClient> | undefined;
 
   function loadClient(): Promise<TClient> {

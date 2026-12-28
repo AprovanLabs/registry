@@ -1,0 +1,19 @@
+{
+  "auth": {
+    "kind": "fields",
+    "fields": [
+      {
+        "id": "clientId",
+        "label": "Client ID",
+        "in": "header",
+        "name": "PLAID-CLIENT-ID"
+      },
+      {
+        "id": "secret",
+        "label": "Secret",
+        "in": "header",
+        "name": "PLAID-SECRET"
+      }
+    ]
+  }
+}

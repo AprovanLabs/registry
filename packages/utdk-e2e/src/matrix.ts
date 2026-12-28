@@ -144,12 +144,6 @@ export const PROVIDERS: ProviderEntry[] = [
       // 500 on /store/inventory for everyone. getPetById(1) is served.
       op: "getPetById",
       args: { petId: 1 },
-      // The spec's only server entry is the relative "/api/v3", which the client
-      // cannot turn into an absolute URL. Override with the ORIGIN only: the
-      // route templates already carry "/api/v3", and buildUrl's spec-base-path
-      // stripping is skipped when the spec server URL is relative (it fails to
-      // parse), so a path-bearing override would be duplicated.
-      baseUrl: "https://petstore3.swagger.io",
       expect: hasKey("id", "name"),
     },
     signup: "not-applicable",

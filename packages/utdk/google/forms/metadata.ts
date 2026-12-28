@@ -8,12 +8,8 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "properties",
     "bodyPropertyKeys": [
-      "formId",
       "info",
       "items",
-      "linkedSheetId",
-      "responderUri",
-      "revisionId",
       "settings"
     ],
     "contentType": "application/json",
@@ -37,7 +33,20 @@ export const toolMetadata = {
       "upload_protocol",
       "uploadType"
     ],
-    "description": "Create a new form using the title given in the provided form message in the request. *Important:* Only the form.info.title and form.info.document_title fields are copied to the new form. All other fields including the form description, items and settings are disallowed. To create a new form and add items, you must first call forms.create to create an empty form with a title and (optional) document title, and then call forms.update to add the items."
+    "description": "Create a new form using the title given in the provided form message in the request. *Important:* Only the form.info.title and form.info.document_title fields are copied to the new form. All other fields including the form description, items and settings are disallowed. To create a new form and add items, you must first call forms.create to create an empty form with a title and (optional) document title, and then call forms.update to add the items.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\")."
+    }
   },
   "forms.forms.get": {
     "accessPath": [
@@ -46,7 +55,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -71,6 +79,17 @@ export const toolMetadata = {
     ],
     "description": "Get a form.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "formId": "Required. The form ID."
     }
   },
@@ -81,7 +100,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -109,6 +127,17 @@ export const toolMetadata = {
     ],
     "description": "List a form's responses.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "formId": "Required. ID of the Form whose responses to list.",
       "filter": "Which form responses to return. Currently, the only supported filters are: * timestamp > *N* which means to get all form responses submitted after (but not at) timestamp *N*. * timestamp >= *N* which means to get all form responses submitted at and after timestamp *N*. For both supported filters, timestamp must be formatted in RFC3339 UTC \"Zulu\" format. Examples: \"2014-10-02T15:01:23Z\" and \"2014-10-02T15:01:23.045123456Z\".",
       "pageSize": "The maximum number of responses to return. The service may return fewer than this value. If unspecified or zero, at most 5000 responses are returned.",
@@ -122,7 +151,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -148,6 +176,17 @@ export const toolMetadata = {
     ],
     "description": "Get one response from the form.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "formId": "Required. The form ID.",
       "responseId": "Required. The response ID within the form."
     }
@@ -159,7 +198,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -184,6 +222,17 @@ export const toolMetadata = {
     ],
     "description": "Return a list of the watches owned by the invoking project. The maximum number of watches is two: For each invoker, the limit is one for each event type per form.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "formId": "Required. ID of the Form whose watches to list."
     }
   },
@@ -222,6 +271,17 @@ export const toolMetadata = {
     ],
     "description": "Create a new watch. If a watch ID is provided, it must be unused. For each invoking project, the per form limit is one watch per Watch.EventType. A watch expires seven days after it is created (see Watch.expire_time).",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "formId": "Required. ID of the Form to watch."
     }
   },
@@ -232,7 +292,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "DELETE",
@@ -258,6 +317,17 @@ export const toolMetadata = {
     ],
     "description": "Delete a watch.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "formId": "Required. The ID of the Form.",
       "watchId": "Required. The ID of the Watch to delete."
     }
@@ -295,6 +365,17 @@ export const toolMetadata = {
     ],
     "description": "Renew an existing watch for seven days. The state of the watch after renewal is `ACTIVE`, and the `expire_time` is seven days from the renewal. Renewing a watch in an error state (e.g. `SUSPENDED`) succeeds if the error is no longer present, but fail otherwise. After a watch has expired, RenewWatch returns `NOT_FOUND`.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "formId": "Required. The ID of the Form.",
       "watchId": "Required. The ID of the Watch to renew."
     }
@@ -335,6 +416,17 @@ export const toolMetadata = {
     ],
     "description": "Change the form with a batch of updates.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "formId": "Required. The form ID."
     }
   }

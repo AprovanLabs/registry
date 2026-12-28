@@ -63,11 +63,6 @@ export type DiscordClient = {
     with_localizations?: boolean;
   }) => Promise<unknown[] | null>;
 
-  bulkSetApplicationCommands: (input: {
-    body: unknown[] | null;
-    application_id: SnowflakeType;
-  }) => Promise<unknown[] | null>;
-
   createApplicationCommand: (input: {
     name: string;
     name_localizations?: { [key: string]: unknown } | null;
@@ -83,15 +78,15 @@ export type DiscordClient = {
     application_id: SnowflakeType;
   }) => Promise<ApplicationCommandResponse>;
 
+  bulkSetApplicationCommands: (input: {
+    body: unknown[] | null;
+    application_id: SnowflakeType;
+  }) => Promise<unknown[] | null>;
+
   getApplicationCommand: (input: {
     application_id: SnowflakeType;
     command_id: SnowflakeType;
   }) => Promise<ApplicationCommandResponse>;
-
-  deleteApplicationCommand: (input: {
-    application_id: SnowflakeType;
-    command_id: SnowflakeType;
-  }) => Promise<undefined>;
 
   updateApplicationCommand: (input: {
     name?: string;
@@ -108,6 +103,11 @@ export type DiscordClient = {
     command_id: SnowflakeType;
   }) => Promise<ApplicationCommandResponse>;
 
+  deleteApplicationCommand: (input: {
+    application_id: SnowflakeType;
+    command_id: SnowflakeType;
+  }) => Promise<undefined>;
+
   listApplicationEmojis: (input: {
     application_id: SnowflakeType;
   }) => Promise<ListApplicationEmojisResponse>;
@@ -123,16 +123,16 @@ export type DiscordClient = {
     emoji_id: SnowflakeType;
   }) => Promise<EmojiResponse>;
 
-  deleteApplicationEmoji: (input: {
-    application_id: SnowflakeType;
-    emoji_id: SnowflakeType;
-  }) => Promise<undefined>;
-
   updateApplicationEmoji: (input: {
     name?: string;
     application_id: SnowflakeType;
     emoji_id: SnowflakeType;
   }) => Promise<EmojiResponse>;
+
+  deleteApplicationEmoji: (input: {
+    application_id: SnowflakeType;
+    emoji_id: SnowflakeType;
+  }) => Promise<undefined>;
 
   getEntitlements: (input: {
     application_id: SnowflakeType;
@@ -175,12 +175,6 @@ export type DiscordClient = {
     with_localizations?: boolean;
   }) => Promise<unknown[] | null>;
 
-  bulkSetGuildApplicationCommands: (input: {
-    body: unknown[] | null;
-    application_id: SnowflakeType;
-    guild_id: SnowflakeType;
-  }) => Promise<unknown[] | null>;
-
   createGuildApplicationCommand: (input: {
     name: string;
     name_localizations?: { [key: string]: unknown } | null;
@@ -197,6 +191,12 @@ export type DiscordClient = {
     guild_id: SnowflakeType;
   }) => Promise<ApplicationCommandResponse>;
 
+  bulkSetGuildApplicationCommands: (input: {
+    body: unknown[] | null;
+    application_id: SnowflakeType;
+    guild_id: SnowflakeType;
+  }) => Promise<unknown[] | null>;
+
   listGuildApplicationCommandPermissions: (input: {
     application_id: SnowflakeType;
     guild_id: SnowflakeType;
@@ -207,12 +207,6 @@ export type DiscordClient = {
     guild_id: SnowflakeType;
     command_id: SnowflakeType;
   }) => Promise<ApplicationCommandResponse>;
-
-  deleteGuildApplicationCommand: (input: {
-    application_id: SnowflakeType;
-    guild_id: SnowflakeType;
-    command_id: SnowflakeType;
-  }) => Promise<undefined>;
 
   updateGuildApplicationCommand: (input: {
     name?: string;
@@ -229,6 +223,12 @@ export type DiscordClient = {
     guild_id: SnowflakeType;
     command_id: SnowflakeType;
   }) => Promise<ApplicationCommandResponse>;
+
+  deleteGuildApplicationCommand: (input: {
+    application_id: SnowflakeType;
+    guild_id: SnowflakeType;
+    command_id: SnowflakeType;
+  }) => Promise<undefined>;
 
   getGuildApplicationCommandPermissions: (input: {
     application_id: SnowflakeType;
@@ -256,12 +256,12 @@ export type DiscordClient = {
     channel_id: SnowflakeType;
   }) => Promise<GuildChannelResponse | PrivateChannelResponse | PrivateGroupChannelResponse | ThreadResponse>;
 
-  deleteChannel: (input: {
+  updateChannel: (input: {
+    body: UpdateDmRequestPartial | UpdateGroupDmRequestPartial | UpdateGuildChannelRequestPartial | UpdateThreadRequestPartial;
     channel_id: SnowflakeType;
   }) => Promise<GuildChannelResponse | PrivateChannelResponse | PrivateGroupChannelResponse | ThreadResponse>;
 
-  updateChannel: (input: {
-    body: UpdateDmRequestPartial | UpdateGroupDmRequestPartial | UpdateGuildChannelRequestPartial | UpdateThreadRequestPartial;
+  deleteChannel: (input: {
     channel_id: SnowflakeType;
   }) => Promise<GuildChannelResponse | PrivateChannelResponse | PrivateGroupChannelResponse | ThreadResponse>;
 
@@ -330,11 +330,6 @@ export type DiscordClient = {
     message_id: SnowflakeType;
   }) => Promise<MessageResponse>;
 
-  deleteMessage: (input: {
-    channel_id: SnowflakeType;
-    message_id: SnowflakeType;
-  }) => Promise<undefined>;
-
   updateMessage: (input: {
     content?: string | null;
     embeds?: unknown[] | null;
@@ -346,6 +341,11 @@ export type DiscordClient = {
     channel_id: SnowflakeType;
     message_id: SnowflakeType;
   }) => Promise<MessageResponse>;
+
+  deleteMessage: (input: {
+    channel_id: SnowflakeType;
+    message_id: SnowflakeType;
+  }) => Promise<undefined>;
 
   crosspostMessage: (input: {
     channel_id: SnowflakeType;
@@ -611,16 +611,16 @@ export type DiscordClient = {
     rule_id: SnowflakeType;
   }) => Promise<DefaultKeywordRuleResponse | KeywordRuleResponse | MlSpamRuleResponse | MentionSpamRuleResponse | SpamLinkRuleResponse>;
 
-  deleteAutoModerationRule: (input: {
-    guild_id: SnowflakeType;
-    rule_id: SnowflakeType;
-  }) => Promise<undefined>;
-
   updateAutoModerationRule: (input: {
     body: DefaultKeywordListUpsertRequestPartial | KeywordUpsertRequestPartial | MlSpamUpsertRequestPartial | MentionSpamUpsertRequestPartial;
     guild_id: SnowflakeType;
     rule_id: SnowflakeType;
   }) => Promise<DefaultKeywordRuleResponse | KeywordRuleResponse | MlSpamRuleResponse | MentionSpamRuleResponse | SpamLinkRuleResponse>;
+
+  deleteAutoModerationRule: (input: {
+    guild_id: SnowflakeType;
+    rule_id: SnowflakeType;
+  }) => Promise<undefined>;
 
   listGuildBans: (input: {
     guild_id: SnowflakeType;
@@ -701,17 +701,17 @@ export type DiscordClient = {
     emoji_id: SnowflakeType;
   }) => Promise<EmojiResponse>;
 
-  deleteGuildEmoji: (input: {
-    guild_id: SnowflakeType;
-    emoji_id: SnowflakeType;
-  }) => Promise<undefined>;
-
   updateGuildEmoji: (input: {
     name?: string;
     roles?: unknown[] | null;
     guild_id: SnowflakeType;
     emoji_id: SnowflakeType;
   }) => Promise<EmojiResponse>;
+
+  deleteGuildEmoji: (input: {
+    guild_id: SnowflakeType;
+    emoji_id: SnowflakeType;
+  }) => Promise<undefined>;
 
   listGuildIntegrations: (input: {
     guild_id: SnowflakeType;
@@ -762,11 +762,6 @@ export type DiscordClient = {
     user_id: SnowflakeType;
   }) => Promise<GuildMemberResponse>;
 
-  deleteGuildMember: (input: {
-    guild_id: SnowflakeType;
-    user_id: SnowflakeType;
-  }) => Promise<undefined>;
-
   updateGuildMember: (input: {
     nick?: string | null;
     roles?: unknown[] | null;
@@ -778,6 +773,11 @@ export type DiscordClient = {
     guild_id: SnowflakeType;
     user_id: SnowflakeType;
   }) => Promise<GuildMemberResponse>;
+
+  deleteGuildMember: (input: {
+    guild_id: SnowflakeType;
+    user_id: SnowflakeType;
+  }) => Promise<undefined>;
 
   addGuildMemberRole: (input: {
     guild_id: SnowflakeType;
@@ -909,11 +909,6 @@ export type DiscordClient = {
     role_id: SnowflakeType;
   }) => Promise<GuildRoleResponse>;
 
-  deleteGuildRole: (input: {
-    guild_id: SnowflakeType;
-    role_id: SnowflakeType;
-  }) => Promise<undefined>;
-
   updateGuildRole: (input: {
     name?: string | null;
     permissions?: number | null;
@@ -926,6 +921,11 @@ export type DiscordClient = {
     guild_id: SnowflakeType;
     role_id: SnowflakeType;
   }) => Promise<GuildRoleResponse>;
+
+  deleteGuildRole: (input: {
+    guild_id: SnowflakeType;
+    role_id: SnowflakeType;
+  }) => Promise<undefined>;
 
   listGuildScheduledEvents: (input: {
     guild_id: SnowflakeType;
@@ -943,16 +943,16 @@ export type DiscordClient = {
     with_user_count?: boolean;
   }) => Promise<ExternalScheduledEventResponse | StageScheduledEventResponse | VoiceScheduledEventResponse>;
 
-  deleteGuildScheduledEvent: (input: {
-    guild_id: SnowflakeType;
-    guild_scheduled_event_id: SnowflakeType;
-  }) => Promise<undefined>;
-
   updateGuildScheduledEvent: (input: {
     body: ExternalScheduledEventPatchRequestPartial | StageScheduledEventPatchRequestPartial | VoiceScheduledEventPatchRequestPartial;
     guild_id: SnowflakeType;
     guild_scheduled_event_id: SnowflakeType;
   }) => Promise<ExternalScheduledEventResponse | StageScheduledEventResponse | VoiceScheduledEventResponse>;
+
+  deleteGuildScheduledEvent: (input: {
+    guild_id: SnowflakeType;
+    guild_scheduled_event_id: SnowflakeType;
+  }) => Promise<undefined>;
 
   listGuildScheduledEventUsers: (input: {
     guild_id: SnowflakeType;
@@ -981,11 +981,6 @@ export type DiscordClient = {
     sound_id: SnowflakeType;
   }) => Promise<SoundboardSoundResponse>;
 
-  deleteGuildSoundboardSound: (input: {
-    guild_id: SnowflakeType;
-    sound_id: SnowflakeType;
-  }) => Promise<undefined>;
-
   updateGuildSoundboardSound: (input: {
     name?: string;
     volume?: number | null;
@@ -994,6 +989,11 @@ export type DiscordClient = {
     guild_id: SnowflakeType;
     sound_id: SnowflakeType;
   }) => Promise<SoundboardSoundResponse>;
+
+  deleteGuildSoundboardSound: (input: {
+    guild_id: SnowflakeType;
+    sound_id: SnowflakeType;
+  }) => Promise<undefined>;
 
   listGuildStickers: (input: {
     guild_id: SnowflakeType;
@@ -1012,11 +1012,6 @@ export type DiscordClient = {
     sticker_id: SnowflakeType;
   }) => Promise<GuildStickerResponse>;
 
-  deleteGuildSticker: (input: {
-    guild_id: SnowflakeType;
-    sticker_id: SnowflakeType;
-  }) => Promise<undefined>;
-
   updateGuildSticker: (input: {
     name?: string;
     tags?: string;
@@ -1024,6 +1019,11 @@ export type DiscordClient = {
     guild_id: SnowflakeType;
     sticker_id: SnowflakeType;
   }) => Promise<GuildStickerResponse>;
+
+  deleteGuildSticker: (input: {
+    guild_id: SnowflakeType;
+    sticker_id: SnowflakeType;
+  }) => Promise<undefined>;
 
   listGuildTemplates: (input: {
     guild_id: SnowflakeType;
@@ -1040,14 +1040,14 @@ export type DiscordClient = {
     code: string;
   }) => Promise<GuildTemplateResponse>;
 
-  deleteGuildTemplate: (input: {
+  updateGuildTemplate: (input: {
+    name?: string;
+    description?: string | null;
     guild_id: SnowflakeType;
     code: string;
   }) => Promise<GuildTemplateResponse>;
 
-  updateGuildTemplate: (input: {
-    name?: string;
-    description?: string | null;
+  deleteGuildTemplate: (input: {
     guild_id: SnowflakeType;
     code: string;
   }) => Promise<GuildTemplateResponse>;
@@ -1156,20 +1156,20 @@ export type DiscordClient = {
     code: string;
   }) => Promise<TargetUsersJobStatusResponse>;
 
-  createOrJoinLobby: (input: {
-    idle_timeout_seconds?: number | null;
-    lobby_metadata?: { [key: string]: unknown } | null;
-    member_metadata?: { [key: string]: unknown } | null;
-    secret: string;
-    flags?: null | 1;
-  }) => Promise<LobbyResponse>;
-
   createLobby: (input: {
     idle_timeout_seconds?: number | null;
     members?: unknown[] | null;
     metadata?: { [key: string]: unknown } | null;
     flags?: null | 1;
     override_event_webhooks_url?: string | null;
+  }) => Promise<LobbyResponse>;
+
+  createOrJoinLobby: (input: {
+    idle_timeout_seconds?: number | null;
+    lobby_metadata?: { [key: string]: unknown } | null;
+    member_metadata?: { [key: string]: unknown } | null;
+    secret: string;
+    flags?: null | 1;
   }) => Promise<LobbyResponse>;
 
   getLobby: (input: {
@@ -1309,15 +1309,15 @@ export type DiscordClient = {
     channel_id: SnowflakeType;
   }) => Promise<StageInstanceResponse>;
 
-  deleteStageInstance: (input: {
-    channel_id: SnowflakeType;
-  }) => Promise<undefined>;
-
   updateStageInstance: (input: {
     topic?: string;
     privacy_level?: StageInstancesPrivacyLevels;
     channel_id: SnowflakeType;
   }) => Promise<StageInstanceResponse>;
+
+  deleteStageInstance: (input: {
+    channel_id: SnowflakeType;
+  }) => Promise<undefined>;
 
   listStickerPacks: () => Promise<StickerPackCollectionResponse>;
 
@@ -1391,16 +1391,16 @@ export type DiscordClient = {
     webhook_id: SnowflakeType;
   }) => Promise<ApplicationIncomingWebhookResponse | ChannelFollowerWebhookResponse | GuildIncomingWebhookResponse>;
 
-  deleteWebhook: (input: {
-    webhook_id: SnowflakeType;
-  }) => Promise<undefined>;
-
   updateWebhook: (input: {
     name?: string;
     avatar?: string | null;
     channel_id?: null | SnowflakeType;
     webhook_id: SnowflakeType;
   }) => Promise<ApplicationIncomingWebhookResponse | ChannelFollowerWebhookResponse | GuildIncomingWebhookResponse>;
+
+  deleteWebhook: (input: {
+    webhook_id: SnowflakeType;
+  }) => Promise<undefined>;
 
   getWebhookByToken: (input: {
     webhook_id: SnowflakeType;
@@ -1416,17 +1416,17 @@ export type DiscordClient = {
     with_components?: boolean;
   }) => Promise<MessageResponse>;
 
-  deleteWebhookByToken: (input: {
-    webhook_id: SnowflakeType;
-    webhook_token: string;
-  }) => Promise<undefined>;
-
   updateWebhookByToken: (input: {
     name?: string;
     avatar?: string | null;
     webhook_id: SnowflakeType;
     webhook_token: string;
   }) => Promise<ApplicationIncomingWebhookResponse | ChannelFollowerWebhookResponse | GuildIncomingWebhookResponse>;
+
+  deleteWebhookByToken: (input: {
+    webhook_id: SnowflakeType;
+    webhook_token: string;
+  }) => Promise<undefined>;
 
   executeGithubCompatibleWebhook: (input: {
     action?: string | null;
@@ -1461,12 +1461,6 @@ export type DiscordClient = {
     thread_id?: SnowflakeType;
   }) => Promise<MessageResponse>;
 
-  deleteOriginalWebhookMessage: (input: {
-    webhook_id: SnowflakeType;
-    webhook_token: string;
-    thread_id?: SnowflakeType;
-  }) => Promise<undefined>;
-
   updateOriginalWebhookMessage: (input: {
     content?: string | null;
     embeds?: unknown[] | null;
@@ -1481,19 +1475,18 @@ export type DiscordClient = {
     with_components?: boolean;
   }) => Promise<MessageResponse>;
 
+  deleteOriginalWebhookMessage: (input: {
+    webhook_id: SnowflakeType;
+    webhook_token: string;
+    thread_id?: SnowflakeType;
+  }) => Promise<undefined>;
+
   getWebhookMessage: (input: {
     webhook_id: SnowflakeType;
     webhook_token: string;
     message_id: SnowflakeType;
     thread_id?: SnowflakeType;
   }) => Promise<MessageResponse>;
-
-  deleteWebhookMessage: (input: {
-    webhook_id: SnowflakeType;
-    webhook_token: string;
-    message_id: SnowflakeType;
-    thread_id?: SnowflakeType;
-  }) => Promise<undefined>;
 
   updateWebhookMessage: (input: {
     content?: string | null;
@@ -1509,6 +1502,13 @@ export type DiscordClient = {
     thread_id?: SnowflakeType;
     with_components?: boolean;
   }) => Promise<MessageResponse>;
+
+  deleteWebhookMessage: (input: {
+    webhook_id: SnowflakeType;
+    webhook_token: string;
+    message_id: SnowflakeType;
+    thread_id?: SnowflakeType;
+  }) => Promise<undefined>;
 
   executeSlackCompatibleWebhook: (input: {
     text?: string | null;

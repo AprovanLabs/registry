@@ -1,50 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { buildClientToolMap } from "./client-api.js";
-import type { Tool } from "@utcp/sdk";
+import { buildClientToolMap as compileToolMap } from "./client-api.js";
+import { fixtureOperation } from "./fixtures/operations.js";
 import type { OpenAPIV3 } from "openapi-types";
 
+type Fixture = { name: string; method: string; url: string };
 
-function createTool(name: string, httpMethod: string, url: string, contentType = "application/json"): Tool {
-  return {
-    name,
-    description: name,
-    tags: [],
-    tool_call_template: {
-      call_template_type: "http",
-      http_method: httpMethod,
-      url,
-      content_type: contentType,
-    },
-    inputs: {
-      type: "object",
-      properties: {},
-    },
-    outputs: {
-      type: "object",
-      properties: {},
-    },
-  } as unknown as Tool;
+function createTool(name: string, method: string, url: string): Fixture {
+  return { name, method, url };
 }
 
-function createToolWithoutHttpMethod(name: string, url: string): Tool {
-  return {
-    name,
-    description: name,
-    tags: [],
-    tool_call_template: {
-      call_template_type: "http",
-      url,
-      content_type: "application/json",
-    },
-    inputs: {
-      type: "object",
-      properties: {},
-    },
-    outputs: {
-      type: "object",
-      properties: {},
-    },
-  } as unknown as Tool;
+function buildClientToolMap(document: OpenAPIV3.Document, tools: Fixture[], provider: Parameters<typeof compileToolMap>[2]) {
+  return compileToolMap(document, tools.map((t) => fixtureOperation(document, t.name, t.method, t.url)), provider);
 }
 
 describe("buildClientToolMap", () => {
@@ -95,25 +61,6 @@ describe("buildClientToolMap", () => {
       expect(metadata?.runtimeMetadata.method).toBe(method);
       expect(metadata?.runtimeMetadata.effect).toBe("action");
     }
-  });
-
-  it("stamps effect action when http_method is missing (fail closed)", () => {
-    const tool = createToolWithoutHttpMethod("example.mystery", "https://api.example.com/v1/items");
-    const openApiDocument = {
-      openapi: "3.0.0",
-      info: { title: "Example", version: "1.0.0" },
-      paths: {
-        "/v1/items": {
-          get: {
-            responses: { "200": { description: "ok" } },
-          },
-        },
-      },
-    } as OpenAPIV3.Document;
-
-    const metadata = buildClientToolMap(openApiDocument, [tool], { name: "example" }).get(tool.name);
-
-    expect(metadata?.runtimeMetadata.effect).toBe("action");
   });
 
   it("renames duplicate nested method leaves to call", () => {
@@ -290,7 +237,7 @@ describe("buildClientToolMap", () => {
   });
 
   it("keeps primitive request bodies as raw body input", () => {
-    const tool = createTool("spotify.uploadPlaylistCover", "PUT", "https://api.spotify.com/playlists/{playlist_id}/images", "image/jpeg");
+    const tool = createTool("spotify.uploadPlaylistCover", "PUT", "https://api.spotify.com/playlists/{playlist_id}/images");
     const openApiDocument = {
       openapi: "3.0.0",
       info: { title: "Spotify", version: "1.0.0" },

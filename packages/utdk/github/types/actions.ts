@@ -2,7 +2,7 @@ import type { ActionsArtifactAndLogRetentionResponse, ActionsCacheList, ActionsC
 
 export type ActionsOperations = {
   /**
-   * Get GitHub Actions cache retention limit for an enterprise
+   * Gets GitHub Actions cache retention limit for an enterprise. All organizations and repositories under this enterprise may not set a higher cache retention limit.  OAuth tokens and personal access tokens (classic) need the `admin:enterprise` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#get-github-actions-cache-retention-limit-for-an-enterprise
    */
   getActionsCacheRetentionLimitForEnterprise: (input: {
@@ -11,7 +11,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsCacheRetentionLimitForEnterprise>;
 
   /**
-   * Set GitHub Actions cache retention limit for an enterprise
+   * Sets GitHub Actions cache retention limit for an enterprise. All organizations and repositories under this enterprise may not set a higher cache retention limit.  OAuth tokens and personal access tokens (classic) need the `admin:enterprise` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#set-github-actions-cache-retention-limit-for-an-enterprise
    */
   setActionsCacheRetentionLimitForEnterprise: (input: {
@@ -22,7 +22,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get GitHub Actions cache storage limit for an enterprise
+   * Gets GitHub Actions cache storage limit for an enterprise. All organizations and repositories under this enterprise may not set a higher cache storage limit.  OAuth tokens and personal access tokens (classic) need the `admin:enterprise` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#get-github-actions-cache-storage-limit-for-an-enterprise
    */
   getActionsCacheStorageLimitForEnterprise: (input: {
@@ -31,7 +31,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsCacheStorageLimitForEnterprise>;
 
   /**
-   * Set GitHub Actions cache storage limit for an enterprise
+   * Sets GitHub Actions cache storage limit for an enterprise. All organizations and repositories under this enterprise may not set a higher cache storage limit.  OAuth tokens and personal access tokens (classic) need the `admin:enterprise` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#set-github-actions-cache-storage-limit-for-an-enterprise
    */
   setActionsCacheStorageLimitForEnterprise: (input: {
@@ -42,7 +42,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get GitHub Actions cache retention limit for an organization
+   * Gets GitHub Actions cache retention limit for an organization. All repositories under this organization may not set a higher cache retention limit.  OAuth tokens and personal access tokens (classic) need the `admin:organization` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#get-github-actions-cache-retention-limit-for-an-organization
    */
   getActionsCacheRetentionLimitForOrganization: (input: {
@@ -51,7 +51,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsCacheRetentionLimitForOrganization>;
 
   /**
-   * Set GitHub Actions cache retention limit for an organization
+   * Sets GitHub Actions cache retention limit for an organization. All repositories under this organization may not set a higher cache retention limit.  OAuth tokens and personal access tokens (classic) need the `admin:organization` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#set-github-actions-cache-retention-limit-for-an-organization
    */
   setActionsCacheRetentionLimitForOrganization: (input: {
@@ -62,7 +62,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get GitHub Actions cache storage limit for an organization
+   * Gets GitHub Actions cache storage limit for an organization. All repositories under this organization may not set a higher cache storage limit.  OAuth tokens and personal access tokens (classic) need the `admin:organization` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#get-github-actions-cache-storage-limit-for-an-organization
    */
   getActionsCacheStorageLimitForOrganization: (input: {
@@ -71,7 +71,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsCacheStorageLimitForOrganization>;
 
   /**
-   * Set GitHub Actions cache storage limit for an organization
+   * Sets GitHub Actions cache storage limit for an organization. All organizations and repositories under this organization may not set a higher cache storage limit.  OAuth tokens and personal access tokens (classic) need the `admin:organization` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#set-github-actions-cache-storage-limit-for-an-organization
    */
   setActionsCacheStorageLimitForOrganization: (input: {
@@ -82,7 +82,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get GitHub Actions cache usage for an organization
+   * Gets the total GitHub Actions cache usage for an organization. The data fetched using this API is refreshed approximately every 5 minutes, so values returned from this endpoint may take at least 5 minutes to get updated.  OAuth tokens and personal access tokens (classic) need the `read:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#get-github-actions-cache-usage-for-an-organization
    */
   getActionsCacheUsageForOrg: (input: {
@@ -91,7 +91,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsCacheUsageOrgEnterprise>;
 
   /**
-   * List repositories with GitHub Actions cache usage for an organization
+   * Lists repositories and their GitHub Actions cache usage for an organization. The data fetched using this API is refreshed approximately every 5 minutes, so values returned from this endpoint may take at least 5 minutes to get updated.  OAuth tokens and personal access tokens (classic) need the `read:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#list-repositories-with-github-actions-cache-usage-for-an-organization
    */
   getActionsCacheUsageByRepoForOrg: (input: {
@@ -104,7 +104,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; repository_cache_usages: (ActionsCacheUsageByRepository)[] }>;
 
   /**
-   * List GitHub-hosted runners for an organization
+   * Lists all GitHub-hosted runners configured in an organization.  OAuth app tokens and personal access tokens (classic) need the `manage_runner:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/hosted-runners#list-github-hosted-runners-for-an-organization
    */
   listHostedRunnersForOrg: (input: {
@@ -117,7 +117,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; runners: (ActionsHostedRunner)[] }>;
 
   /**
-   * Create a GitHub-hosted runner for an organization
+   * Creates a GitHub-hosted runner for an organization. OAuth tokens and personal access tokens (classic) need the `manage_runners:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/hosted-runners#create-a-github-hosted-runner-for-an-organization
    */
   createHostedRunnerForOrg: (input: {
@@ -140,7 +140,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsHostedRunner>;
 
   /**
-   * List custom images for an organization
+   * List custom images for an organization.  OAuth tokens and personal access tokens (classic) need the `manage_runners:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/hosted-runners#list-custom-images-for-an-organization
    */
   listCustomImagesForOrg: (input: {
@@ -149,7 +149,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; images: (ActionsHostedRunnerCustomImage)[] }>;
 
   /**
-   * Get a custom image definition for GitHub Actions Hosted Runners
+   * Get a custom image definition for GitHub Actions Hosted Runners.  OAuth tokens and personal access tokens (classic) need the `manage_runners:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/hosted-runners#get-a-custom-image-definition-for-github-actions-hosted-runners
    */
   getCustomImageForOrg: (input: {
@@ -160,7 +160,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsHostedRunnerCustomImage>;
 
   /**
-   * Delete a custom image from the organization
+   * Delete a custom image from the organization.  OAuth tokens and personal access tokens (classic) need the `manage_runners:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/hosted-runners#delete-a-custom-image-from-the-organization
    */
   deleteCustomImageFromOrg: (input: {
@@ -171,7 +171,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List image versions of a custom image for an organization
+   * List image versions of a custom image for an organization.  OAuth tokens and personal access tokens (classic) need the `manage_runners:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/hosted-runners#list-image-versions-of-a-custom-image-for-an-organization
    */
   listCustomImageVersionsForOrg: (input: {
@@ -182,7 +182,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; image_versions: (ActionsHostedRunnerCustomImageVersion)[] }>;
 
   /**
-   * Get an image version of a custom image for GitHub Actions Hosted Runners
+   * Get an image version of a custom image for GitHub Actions Hosted Runners.  OAuth tokens and personal access tokens (classic) need the `manage_runners:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/hosted-runners#get-an-image-version-of-a-custom-image-for-github-actions-hosted-runners
    */
   getCustomImageVersionForOrg: (input: {
@@ -195,7 +195,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsHostedRunnerCustomImageVersion>;
 
   /**
-   * Delete an image version of custom image from the organization
+   * Delete an image version of custom image from the organization.  OAuth tokens and personal access tokens (classic) need the `manage_runners:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/hosted-runners#delete-an-image-version-of-custom-image-from-the-organization
    */
   deleteCustomImageVersionFromOrg: (input: {
@@ -208,7 +208,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get GitHub-owned images for GitHub-hosted runners in an organization
+   * Get the list of GitHub-owned images available for GitHub-hosted runners for an organization.
    * @see https://docs.github.com/rest/actions/hosted-runners#get-github-owned-images-for-github-hosted-runners-in-an-organization
    */
   getHostedRunnersGithubOwnedImagesForOrg: (input: {
@@ -217,7 +217,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; images: (ActionsHostedRunnerCuratedImage)[] }>;
 
   /**
-   * Get partner images for GitHub-hosted runners in an organization
+   * Get the list of partner images available for GitHub-hosted runners for an organization.
    * @see https://docs.github.com/rest/actions/hosted-runners#get-partner-images-for-github-hosted-runners-in-an-organization
    */
   getHostedRunnersPartnerImagesForOrg: (input: {
@@ -226,7 +226,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; images: (ActionsHostedRunnerCuratedImage)[] }>;
 
   /**
-   * Get limits on GitHub-hosted runners for an organization
+   * Get the GitHub-hosted runners limits for an organization.
    * @see https://docs.github.com/rest/actions/hosted-runners#get-limits-on-github-hosted-runners-for-an-organization
    */
   getHostedRunnersLimitsForOrg: (input: {
@@ -235,7 +235,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsHostedRunnerLimits>;
 
   /**
-   * Get GitHub-hosted runners machine specs for an organization
+   * Get the list of machine specs available for GitHub-hosted runners for an organization.
    * @see https://docs.github.com/rest/actions/hosted-runners#get-github-hosted-runners-machine-specs-for-an-organization
    */
   getHostedRunnersMachineSpecsForOrg: (input: {
@@ -244,7 +244,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; machine_specs: (ActionsHostedRunnerMachineSpec)[] }>;
 
   /**
-   * Get platforms for GitHub-hosted runners in an organization
+   * Get the list of platforms available for GitHub-hosted runners for an organization.
    * @see https://docs.github.com/rest/actions/hosted-runners#get-platforms-for-github-hosted-runners-in-an-organization
    */
   getHostedRunnersPlatformsForOrg: (input: {
@@ -253,7 +253,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; platforms: (string)[] }>;
 
   /**
-   * Get a GitHub-hosted runner for an organization
+   * Gets a GitHub-hosted runner configured in an organization.  OAuth app tokens and personal access tokens (classic) need the `manage_runners:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/hosted-runners#get-a-github-hosted-runner-for-an-organization
    */
   getHostedRunnerForOrg: (input: {
@@ -264,7 +264,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsHostedRunner>;
 
   /**
-   * Update a GitHub-hosted runner for an organization
+   * Updates a GitHub-hosted runner for an organization. OAuth app tokens and personal access tokens (classic) need the `manage_runners:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/hosted-runners#update-a-github-hosted-runner-for-an-organization
    */
   updateHostedRunnerForOrg: (input: {
@@ -293,7 +293,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsHostedRunner>;
 
   /**
-   * Delete a GitHub-hosted runner for an organization
+   * Deletes a GitHub-hosted runner for an organization.
    * @see https://docs.github.com/rest/actions/hosted-runners#delete-a-github-hosted-runner-for-an-organization
    */
   deleteHostedRunnerForOrg: (input: {
@@ -304,7 +304,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsHostedRunner>;
 
   /**
-   * Get GitHub Actions permissions for an organization
+   * Gets the GitHub Actions permissions policy for repositories and allowed actions and reusable workflows in an organization.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#get-github-actions-permissions-for-an-organization
    */
   getGithubActionsPermissionsOrganization: (input: {
@@ -313,7 +313,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsOrganizationPermissions>;
 
   /**
-   * Set GitHub Actions permissions for an organization
+   * Sets the GitHub Actions permissions policy for repositories and allowed actions and reusable workflows in an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-github-actions-permissions-for-an-organization
    */
   setGithubActionsPermissionsOrganization: (input: {
@@ -325,7 +325,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get artifact and log retention settings for an organization
+   * Gets artifact and log retention settings for an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope or the "Actions policies" fine-grained permission to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#get-artifact-and-log-retention-settings-for-an-organization
    */
   getArtifactAndLogRetentionSettingsOrganization: (input: {
@@ -334,7 +334,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsArtifactAndLogRetentionResponse>;
 
   /**
-   * Set artifact and log retention settings for an organization
+   * Sets artifact and log retention settings for an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope or the "Actions policies" fine-grained permission to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-artifact-and-log-retention-settings-for-an-organization
    */
   setArtifactAndLogRetentionSettingsOrganization: (input: {
@@ -345,7 +345,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get fork PR contributor approval permissions for an organization
+   * Gets the fork PR contributor approval policy for an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope or the "Actions policies" fine-grained permission to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#get-fork-pr-contributor-approval-permissions-for-an-organization
    */
   getForkPrContributorApprovalPermissionsOrganization: (input: {
@@ -354,7 +354,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsForkPrContributorApproval>;
 
   /**
-   * Set fork PR contributor approval permissions for an organization
+   * Sets the fork PR contributor approval policy for an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-fork-pr-contributor-approval-permissions-for-an-organization
    */
   setForkPrContributorApprovalPermissionsOrganization: (input: {
@@ -365,7 +365,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get private repo fork PR workflow settings for an organization
+   * Gets the settings for whether workflows from fork pull requests can run on private repositories in an organization.
    * @see https://docs.github.com/rest/actions/permissions#get-private-repo-fork-pr-workflow-settings-for-an-organization
    */
   getPrivateRepoForkPrWorkflowsSettingsOrganization: (input: {
@@ -374,7 +374,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsForkPrWorkflowsPrivateRepos>;
 
   /**
-   * Set private repo fork PR workflow settings for an organization
+   * Sets the settings for whether workflows from fork pull requests can run on private repositories in an organization.
    * @see https://docs.github.com/rest/actions/permissions#set-private-repo-fork-pr-workflow-settings-for-an-organization
    */
   setPrivateRepoForkPrWorkflowsSettingsOrganization: (input: {
@@ -391,7 +391,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List selected repositories enabled for GitHub Actions in an organization
+   * Lists the selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an organization](#set-github-actions-permissions-for-an-organization)."  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#list-selected-repositories-enabled-for-github-actions-in-an-organization
    */
   listSelectedRepositoriesEnabledGithubActionsOrganization: (input: {
@@ -404,7 +404,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; repositories: (Repository)[] }>;
 
   /**
-   * Set selected repositories enabled for GitHub Actions in an organization
+   * Replaces the list of selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an organization](#set-github-actions-permissions-for-an-organization)."   OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-selected-repositories-enabled-for-github-actions-in-an-organization
    */
   setSelectedRepositoriesEnabledGithubActionsOrganization: (input: {
@@ -415,7 +415,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Enable a selected repository for GitHub Actions in an organization
+   * Adds a repository to the list of selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an organization](#set-github-actions-permissions-for-an-organization)."  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#enable-a-selected-repository-for-github-actions-in-an-organization
    */
   enableSelectedRepositoryGithubActionsOrganization: (input: {
@@ -426,7 +426,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Disable a selected repository for GitHub Actions in an organization
+   * Removes a repository from the list of selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an organization](#set-github-actions-permissions-for-an-organization)."  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#disable-a-selected-repository-for-github-actions-in-an-organization
    */
   disableSelectedRepositoryGithubActionsOrganization: (input: {
@@ -437,7 +437,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get allowed actions and reusable workflows for an organization
+   * Gets the selected actions and reusable workflows that are allowed in an organization. To use this endpoint, the organization permission policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an organization](#set-github-actions-permissions-for-an-organization)."  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#get-allowed-actions-and-reusable-workflows-for-an-organization
    */
   getAllowedActionsOrganization: (input: {
@@ -446,7 +446,7 @@ export type ActionsOperations = {
   }) => Promise<SelectedActions>;
 
   /**
-   * Set allowed actions and reusable workflows for an organization
+   * Sets the actions and reusable workflows that are allowed in an organization. To use this endpoint, the organization permission policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an organization](#set-github-actions-permissions-for-an-organization)."  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-allowed-actions-and-reusable-workflows-for-an-organization
    */
   setAllowedActionsOrganization: (input: {
@@ -461,7 +461,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get self-hosted runners settings for an organization
+   * Gets the settings for self-hosted runners for an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope or the "Actions policies" fine-grained permission to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#get-self-hosted-runners-settings-for-an-organization
    */
   getSelfHostedRunnersPermissionsOrganization: (input: {
@@ -470,7 +470,7 @@ export type ActionsOperations = {
   }) => Promise<SelfHostedRunnersSettings>;
 
   /**
-   * Set self-hosted runners settings for an organization
+   * Sets the settings for self-hosted runners for an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope or the "Actions policies" fine-grained permission to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-self-hosted-runners-settings-for-an-organization
    */
   setSelfHostedRunnersPermissionsOrganization: (input: {
@@ -481,7 +481,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List repositories allowed to use self-hosted runners in an organization
+   * Lists repositories that are allowed to use self-hosted runners in an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope or the "Actions policies" fine-grained permission to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#list-repositories-allowed-to-use-self-hosted-runners-in-an-organization
    */
   listSelectedRepositoriesSelfHostedRunnersOrganization: (input: {
@@ -494,7 +494,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count?: number; repositories?: (Repository)[] }>;
 
   /**
-   * Set repositories allowed to use self-hosted runners in an organization
+   * Sets repositories that are allowed to use self-hosted runners in an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope or the "Actions policies" fine-grained permission to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-repositories-allowed-to-use-self-hosted-runners-in-an-organization
    */
   setSelectedRepositoriesSelfHostedRunnersOrganization: (input: {
@@ -505,7 +505,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Add a repository to the list of repositories allowed to use self-hosted runners in an organization
+   * Adds a repository to the list of repositories that are allowed to use self-hosted runners in an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope or the "Actions policies" fine-grained permission to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#add-a-repository-to-the-list-of-repositories-allowed-to-use-self-hosted-runners-in-an-organization
    */
   enableSelectedRepositorySelfHostedRunnersOrganization: (input: {
@@ -516,7 +516,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Remove a repository from the list of repositories allowed to use self-hosted runners in an organization
+   * Removes a repository from the list of repositories that are allowed to use self-hosted runners in an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope or the "Actions policies" fine-grained permission to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#remove-a-repository-from-the-list-of-repositories-allowed-to-use-self-hosted-runners-in-an-organization
    */
   disableSelectedRepositorySelfHostedRunnersOrganization: (input: {
@@ -527,7 +527,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get default workflow permissions for an organization
+   * Gets the default workflow permissions granted to the `GITHUB_TOKEN` when running workflows in an organization, as well as whether GitHub Actions can submit approving pull request reviews. For more information, see "[Setting the permissions of the GITHUB_TOKEN for your organization](https://docs.github.com/organizations/managing-organization-settings/disabling-or-limiting-github-actions-for-your-organization#setting-the-permissions-of-the-github_token-for-your-organization)."  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#get-default-workflow-permissions-for-an-organization
    */
   getGithubActionsDefaultWorkflowPermissionsOrganization: (input: {
@@ -536,7 +536,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsGetDefaultWorkflowPermissions>;
 
   /**
-   * Set default workflow permissions for an organization
+   * Sets the default workflow permissions granted to the `GITHUB_TOKEN` when running workflows in an organization, and sets if GitHub Actions can submit approving pull request reviews. For more information, see "[Setting the permissions of the GITHUB_TOKEN for your organization](https://docs.github.com/organizations/managing-organization-settings/disabling-or-limiting-github-actions-for-your-organization#setting-the-permissions-of-the-github_token-for-your-organization)."  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-default-workflow-permissions-for-an-organization
    */
   setGithubActionsDefaultWorkflowPermissionsOrganization: (input: {
@@ -547,7 +547,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List self-hosted runner groups for an organization
+   * Lists all self-hosted runner groups configured in an organization and inherited from an enterprise.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runner-groups#list-self-hosted-runner-groups-for-an-organization
    */
   listSelfHostedRunnerGroupsForOrg: (input: {
@@ -562,7 +562,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; runner_groups: (RunnerGroupsOrg)[] }>;
 
   /**
-   * Create a self-hosted runner group for an organization
+   * Creates a new self-hosted runner group for an organization.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runner-groups#create-a-self-hosted-runner-group-for-an-organization
    */
   createSelfHostedRunnerGroupForOrg: (input: {
@@ -587,7 +587,7 @@ export type ActionsOperations = {
   }) => Promise<RunnerGroupsOrg>;
 
   /**
-   * Get a self-hosted runner group for an organization
+   * Gets a specific self-hosted runner group for an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runner-groups#get-a-self-hosted-runner-group-for-an-organization
    */
   getSelfHostedRunnerGroupForOrg: (input: {
@@ -598,7 +598,7 @@ export type ActionsOperations = {
   }) => Promise<RunnerGroupsOrg>;
 
   /**
-   * Update a self-hosted runner group for an organization
+   * Updates the `name` and `visibility` of a self-hosted runner group in an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runner-groups#update-a-self-hosted-runner-group-for-an-organization
    */
   updateSelfHostedRunnerGroupForOrg: (input: {
@@ -621,7 +621,7 @@ export type ActionsOperations = {
   }) => Promise<RunnerGroupsOrg>;
 
   /**
-   * Delete a self-hosted runner group from an organization
+   * Deletes a self-hosted runner group for an organization.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runner-groups#delete-a-self-hosted-runner-group-from-an-organization
    */
   deleteSelfHostedRunnerGroupFromOrg: (input: {
@@ -632,7 +632,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List GitHub-hosted runners in a group for an organization
+   * Lists the GitHub-hosted runners in an organization group.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runner-groups#list-github-hosted-runners-in-a-group-for-an-organization
    */
   listGithubHostedRunnersInGroupForOrg: (input: {
@@ -647,7 +647,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; runners: (ActionsHostedRunner)[] }>;
 
   /**
-   * List repository access to a self-hosted runner group in an organization
+   * Lists the repositories with access to a self-hosted runner group configured in an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runner-groups#list-repository-access-to-a-self-hosted-runner-group-in-an-organization
    */
   listRepoAccessToSelfHostedRunnerGroupInOrg: (input: {
@@ -662,7 +662,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; repositories: (MinimalRepository)[] }>;
 
   /**
-   * Set repository access for a self-hosted runner group in an organization
+   * Replaces the list of repositories that have access to a self-hosted runner group configured in an organization.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runner-groups#set-repository-access-for-a-self-hosted-runner-group-in-an-organization
    */
   setRepoAccessToSelfHostedRunnerGroupInOrg: (input: {
@@ -675,7 +675,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Add repository access to a self-hosted runner group in an organization
+   * Adds a repository to the list of repositories that can access a self-hosted runner group. The runner group must have `visibility` set to `selected`. For more information, see "[Create a self-hosted runner group for an organization](#create-a-self-hosted-runner-group-for-an-organization)."  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runner-groups#add-repository-access-to-a-self-hosted-runner-group-in-an-organization
    */
   addRepoAccessToSelfHostedRunnerGroupInOrg: (input: {
@@ -688,7 +688,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Remove repository access to a self-hosted runner group in an organization
+   * Removes a repository from the list of selected repositories that can access a self-hosted runner group. The runner group must have `visibility` set to `selected`. For more information, see "[Create a self-hosted runner group for an organization](#create-a-self-hosted-runner-group-for-an-organization)."  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runner-groups#remove-repository-access-to-a-self-hosted-runner-group-in-an-organization
    */
   removeRepoAccessToSelfHostedRunnerGroupInOrg: (input: {
@@ -701,7 +701,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List self-hosted runners in a group for an organization
+   * Lists self-hosted runners that are in a specific organization group.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runner-groups#list-self-hosted-runners-in-a-group-for-an-organization
    */
   listSelfHostedRunnersInGroupForOrg: (input: {
@@ -716,7 +716,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; runners: (Runner)[] }>;
 
   /**
-   * Set self-hosted runners in a group for an organization
+   * Replaces the list of self-hosted runners that are part of an organization runner group.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runner-groups#set-self-hosted-runners-in-a-group-for-an-organization
    */
   setSelfHostedRunnersInGroupForOrg: (input: {
@@ -729,7 +729,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Add a self-hosted runner to a group for an organization
+   * Adds a self-hosted runner to a runner group configured in an organization.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runner-groups#add-a-self-hosted-runner-to-a-group-for-an-organization
    */
   addSelfHostedRunnerToGroupForOrg: (input: {
@@ -742,7 +742,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Remove a self-hosted runner from a group for an organization
+   * Removes a self-hosted runner from a group configured in an organization. The runner is then returned to the default group.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runner-groups#remove-a-self-hosted-runner-from-a-group-for-an-organization
    */
   removeSelfHostedRunnerFromGroupForOrg: (input: {
@@ -755,7 +755,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List self-hosted runners for an organization
+   * Lists all self-hosted runners configured in an organization.  Authenticated users must have admin access to the organization to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#list-self-hosted-runners-for-an-organization
    */
   listSelfHostedRunnersForOrg: (input: {
@@ -770,7 +770,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; runners: (Runner)[] }>;
 
   /**
-   * List runner applications for an organization
+   * Lists binaries for the runner application that you can download and run.  Authenticated users must have admin access to the organization to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.  If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#list-runner-applications-for-an-organization
    */
   listRunnerApplicationsForOrg: (input: {
@@ -779,7 +779,7 @@ export type ActionsOperations = {
   }) => Promise<(RunnerApplication)[]>;
 
   /**
-   * Create configuration for a just-in-time runner for an organization
+   * Generates a configuration that can be passed to the runner application at startup.  The authenticated user must have admin access to the organization.  OAuth tokens and personal access tokens (classic) need the`admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#create-configuration-for-a-just-in-time-runner-for-an-organization
    */
   generateRunnerJitconfigForOrg: (input: {
@@ -796,7 +796,7 @@ export type ActionsOperations = {
   }) => Promise<{ runner: Runner; encoded_jit_config: string }>;
 
   /**
-   * Create a registration token for an organization
+   * Returns a token that you can pass to the `config` script. The token expires after one hour.  For example, you can replace `TOKEN` in the following example with the registration token provided by this endpoint to configure your self-hosted runner:  ``` ./config.sh --url https://github.com/octo-org --token TOKEN ```  Authenticated users must have admin access to the organization to use this endpoint.  OAuth tokens and personal access tokens (classic) need the`admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#create-a-registration-token-for-an-organization
    */
   createRegistrationTokenForOrg: (input: {
@@ -805,7 +805,7 @@ export type ActionsOperations = {
   }) => Promise<AuthenticationToken>;
 
   /**
-   * Create a remove token for an organization
+   * Returns a token that you can pass to the `config` script to remove a self-hosted runner from an organization. The token expires after one hour.  For example, you can replace `TOKEN` in the following example with the registration token provided by this endpoint to remove your self-hosted runner from an organization:  ``` ./config.sh remove --token TOKEN ```  Authenticated users must have admin access to the organization to use this endpoint.  OAuth tokens and personal access tokens (classic) need the`admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#create-a-remove-token-for-an-organization
    */
   createRemoveTokenForOrg: (input: {
@@ -814,7 +814,7 @@ export type ActionsOperations = {
   }) => Promise<AuthenticationToken>;
 
   /**
-   * Get a self-hosted runner for an organization
+   * Gets a specific self-hosted runner configured in an organization.  Authenticated users must have admin access to the organization to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#get-a-self-hosted-runner-for-an-organization
    */
   getSelfHostedRunnerForOrg: (input: {
@@ -825,7 +825,7 @@ export type ActionsOperations = {
   }) => Promise<Runner>;
 
   /**
-   * Delete a self-hosted runner from an organization
+   * Forces the removal of a self-hosted runner from an organization. You can use this endpoint to completely remove the runner when the machine you were using no longer exists.  Authenticated users must have admin access to the organization to use this endpoint.  OAuth tokens and personal access tokens (classic) need the`admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#delete-a-self-hosted-runner-from-an-organization
    */
   deleteSelfHostedRunnerFromOrg: (input: {
@@ -836,7 +836,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List labels for a self-hosted runner for an organization
+   * Lists all labels for a self-hosted runner configured in an organization.  Authenticated users must have admin access to the organization to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#list-labels-for-a-self-hosted-runner-for-an-organization
    */
   listLabelsForSelfHostedRunnerForOrg: (input: {
@@ -847,7 +847,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; labels: (RunnerLabel)[] }>;
 
   /**
-   * Add custom labels to a self-hosted runner for an organization
+   * Adds custom labels to a self-hosted runner configured in an organization.  Authenticated users must have admin access to the organization to use this endpoint.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#add-custom-labels-to-a-self-hosted-runner-for-an-organization
    */
   addCustomLabelsToSelfHostedRunnerForOrg: (input: {
@@ -860,7 +860,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; labels: (RunnerLabel)[] }>;
 
   /**
-   * Set custom labels for a self-hosted runner for an organization
+   * Remove all previous custom labels and set the new custom labels for a specific self-hosted runner configured in an organization.  Authenticated users must have admin access to the organization to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#set-custom-labels-for-a-self-hosted-runner-for-an-organization
    */
   setCustomLabelsForSelfHostedRunnerForOrg: (input: {
@@ -873,7 +873,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; labels: (RunnerLabel)[] }>;
 
   /**
-   * Remove all custom labels from a self-hosted runner for an organization
+   * Remove all custom labels from a self-hosted runner configured in an organization. Returns the remaining read-only labels from the runner.  Authenticated users must have admin access to the organization to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#remove-all-custom-labels-from-a-self-hosted-runner-for-an-organization
    */
   removeAllCustomLabelsFromSelfHostedRunnerForOrg: (input: {
@@ -884,7 +884,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; labels: (RunnerLabel)[] }>;
 
   /**
-   * Remove a custom label from a self-hosted runner for an organization
+   * Remove a custom label from a self-hosted runner configured in an organization. Returns the remaining labels from the runner.  This endpoint returns a `404 Not Found` status if the custom label is not present on the runner.  Authenticated users must have admin access to the organization to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#remove-a-custom-label-from-a-self-hosted-runner-for-an-organization
    */
   removeCustomLabelFromSelfHostedRunnerForOrg: (input: {
@@ -897,7 +897,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; labels: (RunnerLabel)[] }>;
 
   /**
-   * List organization secrets
+   * Lists all secrets available in an organization without revealing their encrypted values.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/secrets#list-organization-secrets
    */
   listOrgSecrets: (input: {
@@ -910,7 +910,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; secrets: (OrganizationActionsSecret)[] }>;
 
   /**
-   * Get an organization public key
+   * Gets your public key, which you need to encrypt secrets. You need to encrypt a secret before you can create or update secrets.  The authenticated user must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the`admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#get-an-organization-public-key
    */
   getOrgPublicKey: (input: {
@@ -919,7 +919,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsPublicKey>;
 
   /**
-   * Get an organization secret
+   * Gets a single organization secret without revealing its encrypted value.  The authenticated user must have collaborator access to a repository to create, update, or read secrets  OAuth tokens and personal access tokens (classic) need the`admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#get-an-organization-secret
    */
   getOrgSecret: (input: {
@@ -930,7 +930,7 @@ export type ActionsOperations = {
   }) => Promise<OrganizationActionsSecret>;
 
   /**
-   * Create or update an organization secret
+   * Creates or updates an organization secret with an encrypted value. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)."  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the`admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#create-or-update-an-organization-secret
    */
   createOrUpdateOrgSecret: (input: {
@@ -949,7 +949,7 @@ export type ActionsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Delete an organization secret
+   * Deletes a secret in an organization using the secret name.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the`admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#delete-an-organization-secret
    */
   deleteOrgSecret: (input: {
@@ -960,7 +960,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List selected repositories for an organization secret
+   * Lists all repositories that have been selected when the `visibility` for repository access to a secret is set to `selected`.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/secrets#list-selected-repositories-for-an-organization-secret
    */
   listSelectedReposForOrgSecret: (input: {
@@ -975,7 +975,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; repositories: (MinimalRepository)[] }>;
 
   /**
-   * Set selected repositories for an organization secret
+   * Replaces all repositories for an organization secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/actions/secrets#create-or-update-an-organization-secret).  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/secrets#set-selected-repositories-for-an-organization-secret
    */
   setSelectedReposForOrgSecret: (input: {
@@ -988,7 +988,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Add selected repository to an organization secret
+   * Adds a repository to an organization secret when the `visibility` for repository access is set to `selected`. For more information about setting the visibility, see [Create or update an organization secret](https://docs.github.com/rest/actions/secrets#create-or-update-an-organization-secret).  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#add-selected-repository-to-an-organization-secret
    */
   addSelectedRepoToOrgSecret: (input: {
@@ -1000,7 +1000,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Remove selected repository from an organization secret
+   * Removes a repository from an organization secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/actions/secrets#create-or-update-an-organization-secret).  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/secrets#remove-selected-repository-from-an-organization-secret
    */
   removeSelectedRepoFromOrgSecret: (input: {
@@ -1012,7 +1012,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List organization variables
+   * Lists all organization variables.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/variables#list-organization-variables
    */
   listOrgVariables: (input: {
@@ -1025,7 +1025,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; variables: (OrganizationActionsVariable)[] }>;
 
   /**
-   * Create an organization variable
+   * Creates an organization variable that you can reference in a GitHub Actions workflow.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth tokens and personal access tokens (classic) need the`admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#create-an-organization-variable
    */
   createOrgVariable: (input: {
@@ -1042,7 +1042,7 @@ export type ActionsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Get an organization variable
+   * Gets a specific variable in an organization.  The authenticated user must have collaborator access to a repository to create, update, or read variables.  OAuth tokens and personal access tokens (classic) need the`admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#get-an-organization-variable
    */
   getOrgVariable: (input: {
@@ -1053,7 +1053,7 @@ export type ActionsOperations = {
   }) => Promise<OrganizationActionsVariable>;
 
   /**
-   * Update an organization variable
+   * Updates an organization variable that you can reference in a GitHub Actions workflow.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/variables#update-an-organization-variable
    */
   updateOrgVariable: (input: {
@@ -1067,10 +1067,12 @@ export type ActionsOperations = {
     selected_repository_ids?: (number)[];
     /** The organization name. The name is not case sensitive. */
     org: string;
-  }, options: { params: { name: string } }) => Promise<undefined>;
+    /** The name of the variable. */
+    pathName: string;
+  }, options?: { params: { name: string } }) => Promise<undefined>;
 
   /**
-   * Delete an organization variable
+   * Deletes an organization variable using the variable name.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth tokens and personal access tokens (classic) need the`admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#delete-an-organization-variable
    */
   deleteOrgVariable: (input: {
@@ -1081,7 +1083,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List selected repositories for an organization variable
+   * Lists all repositories that can access an organization variable that is available to selected repositories.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/variables#list-selected-repositories-for-an-organization-variable
    */
   listSelectedReposForOrgVariable: (input: {
@@ -1096,7 +1098,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; repositories: (MinimalRepository)[] }>;
 
   /**
-   * Set selected repositories for an organization variable
+   * Replaces all repositories for an organization variable that is available to selected repositories. Organization variables that are available to selected repositories have their `visibility` field set to `selected`.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/variables#set-selected-repositories-for-an-organization-variable
    */
   setSelectedReposForOrgVariable: (input: {
@@ -1109,7 +1111,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Add selected repository to an organization variable
+   * Adds a repository to an organization variable that is available to selected repositories. Organization variables that are available to selected repositories have their `visibility` field set to `selected`.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#add-selected-repository-to-an-organization-variable
    */
   addSelectedRepoToOrgVariable: (input: {
@@ -1121,7 +1123,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Remove selected repository from an organization variable
+   * Removes a repository from an organization variable that is available to selected repositories. Organization variables that are available to selected repositories have their `visibility` field set to `selected`.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint. If the repository is private, the `repo` scope is also required.
    * @see https://docs.github.com/rest/actions/variables#remove-selected-repository-from-an-organization-variable
    */
   removeSelectedRepoFromOrgVariable: (input: {
@@ -1133,7 +1135,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List artifacts for a repository
+   * Lists all artifacts for a repository.  Anyone with read access to the repository can use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
    * @see https://docs.github.com/rest/actions/artifacts#list-artifacts-for-a-repository
    */
   listArtifactsForRepo: (input: {
@@ -1150,7 +1152,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; artifacts: (Artifact)[] }>;
 
   /**
-   * Get an artifact
+   * Gets a specific artifact for a workflow run.  Anyone with read access to the repository can use this endpoint.  If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/artifacts#get-an-artifact
    */
   getArtifact: (input: {
@@ -1163,7 +1165,7 @@ export type ActionsOperations = {
   }) => Promise<Artifact>;
 
   /**
-   * Delete an artifact
+   * Deletes an artifact for a workflow run. OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/artifacts#delete-an-artifact
    */
   deleteArtifact: (input: {
@@ -1176,7 +1178,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Download an artifact
+   * Gets a redirect URL to download an archive for a repository. This URL expires after 1 minute. Look for `Location:` in the response header to find the URL for the download. The `:archive_format` must be `zip`.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/artifacts#download-an-artifact
    */
   downloadArtifact: (input: {
@@ -1190,7 +1192,7 @@ export type ActionsOperations = {
   }) => Promise<unknown>;
 
   /**
-   * Get GitHub Actions cache retention limit for a repository
+   * Gets GitHub Actions cache retention limit for a repository. This determines how long caches will be retained for, if not manually removed or evicted due to size constraints.  OAuth tokens and personal access tokens (classic) need the `admin:repository` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#get-github-actions-cache-retention-limit-for-a-repository
    */
   getActionsCacheRetentionLimitForRepository: (input: {
@@ -1201,7 +1203,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsCacheRetentionLimitForRepository>;
 
   /**
-   * Set GitHub Actions cache retention limit for a repository
+   * Sets GitHub Actions cache retention limit for a repository. This determines how long caches will be retained for, if not manually removed or evicted due to size constraints.  OAuth tokens and personal access tokens (classic) need the `admin:repository` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#set-github-actions-cache-retention-limit-for-a-repository
    */
   setActionsCacheRetentionLimitForRepository: (input: {
@@ -1214,7 +1216,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get GitHub Actions cache storage limit for a repository
+   * Gets GitHub Actions cache storage limit for a repository. This determines the maximum size of caches that can be stored before eviction occurs.  OAuth tokens and personal access tokens (classic) need the `admin:repository` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#get-github-actions-cache-storage-limit-for-a-repository
    */
   getActionsCacheStorageLimitForRepository: (input: {
@@ -1225,7 +1227,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsCacheStorageLimitForRepository>;
 
   /**
-   * Set GitHub Actions cache storage limit for a repository
+   * Sets GitHub Actions cache storage limit for a repository. This determines the maximum size of caches that can be stored before eviction occurs.  OAuth tokens and personal access tokens (classic) need the `admin:repository` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#set-github-actions-cache-storage-limit-for-a-repository
    */
   setActionsCacheStorageLimitForRepository: (input: {
@@ -1238,7 +1240,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get GitHub Actions cache usage for a repository
+   * Gets GitHub Actions cache usage for a repository. The data fetched using this API is refreshed approximately every 5 minutes, so values returned from this endpoint may take at least 5 minutes to get updated.  Anyone with read access to the repository can use this endpoint.  If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#get-github-actions-cache-usage-for-a-repository
    */
   getActionsCacheUsage: (input: {
@@ -1249,7 +1251,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsCacheUsageByRepository>;
 
   /**
-   * List GitHub Actions caches for a repository
+   * Lists the GitHub Actions caches for a repository.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#list-github-actions-caches-for-a-repository
    */
   getActionsCacheList: (input: {
@@ -1272,7 +1274,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsCacheList>;
 
   /**
-   * Delete GitHub Actions caches for a repository (using a cache key)
+   * Deletes one or more GitHub Actions caches for a repository, using a complete cache key. By default, all caches that match the provided key are deleted, but you can optionally provide a Git ref to restrict deletions to caches that match both the provided key and the Git ref.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#delete-github-actions-caches-for-a-repository-using-a-cache-key
    */
   deleteActionsCacheByKey: (input: {
@@ -1287,7 +1289,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsCacheList>;
 
   /**
-   * Delete a GitHub Actions cache for a repository (using a cache ID)
+   * Deletes a GitHub Actions cache for a repository, using a cache ID.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/cache#delete-a-github-actions-cache-for-a-repository-using-a-cache-id
    */
   deleteActionsCacheById: (input: {
@@ -1300,7 +1302,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List concurrency groups for a repository
+   * Lists the active concurrency groups for a repository.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
    * @see https://docs.github.com/rest/actions/concurrency-groups#list-concurrency-groups-for-a-repository
    */
   listConcurrencyGroupsForRepository: (input: {
@@ -1315,7 +1317,7 @@ export type ActionsOperations = {
   }) => Promise<ConcurrencyGroupList>;
 
   /**
-   * Get a concurrency group for a repository
+   * Gets a specific concurrency group for a repository, including all instances in the group's queue. Returns 404 if the group is inactive or does not exist.  Optionally, pass `ahead_of_run` or `ahead_of_job` to filter the results to only the items ahead of the specified workflow run or job in the queue, plus the specified item itself (returned as the last element). This is useful for determining what is blocking a particular run or job. Returns 422 if the specified run or job is not in this concurrency group.  When using `ahead_of_run`, this matches workflow-level concurrency and any reusable-workflow leases held on behalf of that run. Job-level leases within the run are not considered to block the run as a whole. Use `ahead_of_job` to match job-level concurrency and reusable-workflow leases on the job's ancestor paths.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
    * @see https://docs.github.com/rest/actions/concurrency-groups#get-a-concurrency-group-for-a-repository
    */
   getConcurrencyGroupForRepository: (input: {
@@ -1332,7 +1334,7 @@ export type ActionsOperations = {
   }) => Promise<ConcurrencyGroup>;
 
   /**
-   * Get a job for a workflow run
+   * Gets a specific job in a workflow run.  Anyone with read access to the repository can use this endpoint.  If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflow-jobs#get-a-job-for-a-workflow-run
    */
   getJobForWorkflowRun: (input: {
@@ -1345,7 +1347,7 @@ export type ActionsOperations = {
   }) => Promise<Job>;
 
   /**
-   * Download job logs for a workflow run
+   * Gets a redirect URL to download a plain text file of logs for a workflow job. This link expires after 1 minute. Look for `Location:` in the response header to find the URL for the download.  Anyone with read access to the repository can use this endpoint.  If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflow-jobs#download-job-logs-for-a-workflow-run
    */
   downloadJobLogsForWorkflowRun: (input: {
@@ -1358,7 +1360,7 @@ export type ActionsOperations = {
   }) => Promise<unknown>;
 
   /**
-   * Re-run a job from a workflow run
+   * Re-run a job and its dependent jobs in a workflow run.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflow-runs#re-run-a-job-from-a-workflow-run
    */
   reRunJobForWorkflowRun: (input: {
@@ -1375,7 +1377,7 @@ export type ActionsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Get the customization template for an OIDC subject claim for a repository
+   * Gets the customization template for an OpenID Connect (OIDC) subject claim.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/oidc#get-the-customization-template-for-an-oidc-subject-claim-for-a-repository
    */
   getCustomOidcSubClaimForRepo: (input: {
@@ -1386,7 +1388,7 @@ export type ActionsOperations = {
   }) => Promise<OidcCustomSubRepo>;
 
   /**
-   * Set the customization template for an OIDC subject claim for a repository
+   * Sets the customization template and `opt-in` or `opt-out` flag for an OpenID Connect (OIDC) subject claim for a repository.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/oidc#set-the-customization-template-for-an-oidc-subject-claim-for-a-repository
    */
   setCustomOidcSubClaimForRepo: (input: {
@@ -1403,7 +1405,7 @@ export type ActionsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * List repository organization secrets
+   * Lists all organization secrets shared with a repository without revealing their encrypted values.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#list-repository-organization-secrets
    */
   listRepoOrganizationSecrets: (input: {
@@ -1418,7 +1420,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; secrets: (ActionsSecret)[] }>;
 
   /**
-   * List repository organization variables
+   * Lists all organization variables shared with a repository.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#list-repository-organization-variables
    */
   listRepoOrganizationVariables: (input: {
@@ -1433,7 +1435,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; variables: (ActionsVariable)[] }>;
 
   /**
-   * Get GitHub Actions permissions for a repository
+   * Gets the GitHub Actions permissions policy for a repository, including whether GitHub Actions is enabled and the actions and reusable workflows allowed to run in the repository.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#get-github-actions-permissions-for-a-repository
    */
   getGithubActionsPermissionsRepository: (input: {
@@ -1444,7 +1446,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsRepositoryPermissions>;
 
   /**
-   * Set GitHub Actions permissions for a repository
+   * Sets the GitHub Actions permissions policy for enabling GitHub Actions and allowed actions and reusable workflows in the repository.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-github-actions-permissions-for-a-repository
    */
   setGithubActionsPermissionsRepository: (input: {
@@ -1458,7 +1460,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get the level of access for workflows outside of the repository
+   * Gets the level of access that workflows outside of the repository have to actions and reusable workflows in the repository. This endpoint only applies to private repositories. For more information, see "[Allowing access to components in a private repository](https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#allowing-access-to-components-in-a-private-repository)."  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#get-the-level-of-access-for-workflows-outside-of-the-repository
    */
   getWorkflowAccessToRepository: (input: {
@@ -1469,7 +1471,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsWorkflowAccessToRepository>;
 
   /**
-   * Set the level of access for workflows outside of the repository
+   * Sets the level of access that workflows outside of the repository have to actions and reusable workflows in the repository. This endpoint only applies to private repositories. For more information, see "[Allowing access to components in a private repository](https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#allowing-access-to-components-in-a-private-repository)".  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-the-level-of-access-for-workflows-outside-of-the-repository
    */
   setWorkflowAccessToRepository: (input: {
@@ -1482,7 +1484,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get artifact and log retention settings for a repository
+   * Gets artifact and log retention settings for a repository.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#get-artifact-and-log-retention-settings-for-a-repository
    */
   getArtifactAndLogRetentionSettingsRepository: (input: {
@@ -1493,7 +1495,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsArtifactAndLogRetentionResponse>;
 
   /**
-   * Set artifact and log retention settings for a repository
+   * Sets artifact and log retention settings for a repository.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-artifact-and-log-retention-settings-for-a-repository
    */
   setArtifactAndLogRetentionSettingsRepository: (input: {
@@ -1506,7 +1508,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get fork PR contributor approval permissions for a repository
+   * Gets the fork PR contributor approval policy for a repository.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#get-fork-pr-contributor-approval-permissions-for-a-repository
    */
   getForkPrContributorApprovalPermissionsRepository: (input: {
@@ -1517,7 +1519,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsForkPrContributorApproval>;
 
   /**
-   * Set fork PR contributor approval permissions for a repository
+   * Sets the fork PR contributor approval policy for a repository.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-fork-pr-contributor-approval-permissions-for-a-repository
    */
   setForkPrContributorApprovalPermissionsRepository: (input: {
@@ -1530,7 +1532,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get private repo fork PR workflow settings for a repository
+   * Gets the settings for whether workflows from fork pull requests can run on a private repository.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#get-private-repo-fork-pr-workflow-settings-for-a-repository
    */
   getPrivateRepoForkPrWorkflowsSettingsRepository: (input: {
@@ -1541,7 +1543,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsForkPrWorkflowsPrivateRepos>;
 
   /**
-   * Set private repo fork PR workflow settings for a repository
+   * Sets the settings for whether workflows from fork pull requests can run on a private repository.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-private-repo-fork-pr-workflow-settings-for-a-repository
    */
   setPrivateRepoForkPrWorkflowsSettingsRepository: (input: {
@@ -1560,7 +1562,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get allowed actions and reusable workflows for a repository
+   * Gets the settings for selected actions and reusable workflows that are allowed in a repository. To use this endpoint, the repository policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for a repository](#set-github-actions-permissions-for-a-repository)."  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#get-allowed-actions-and-reusable-workflows-for-a-repository
    */
   getAllowedActionsRepository: (input: {
@@ -1571,7 +1573,7 @@ export type ActionsOperations = {
   }) => Promise<SelectedActions>;
 
   /**
-   * Set allowed actions and reusable workflows for a repository
+   * Sets the actions and reusable workflows that are allowed in a repository. To use this endpoint, the repository permission policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for a repository](#set-github-actions-permissions-for-a-repository)."  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-allowed-actions-and-reusable-workflows-for-a-repository
    */
   setAllowedActionsRepository: (input: {
@@ -1588,7 +1590,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get default workflow permissions for a repository
+   * Gets the default workflow permissions granted to the `GITHUB_TOKEN` when running workflows in a repository, as well as if GitHub Actions can submit approving pull request reviews. For more information, see "[Setting the permissions of the GITHUB_TOKEN for your repository](https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#setting-the-permissions-of-the-github_token-for-your-repository)."  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#get-default-workflow-permissions-for-a-repository
    */
   getGithubActionsDefaultWorkflowPermissionsRepository: (input: {
@@ -1599,7 +1601,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsGetDefaultWorkflowPermissions>;
 
   /**
-   * Set default workflow permissions for a repository
+   * Sets the default workflow permissions granted to the `GITHUB_TOKEN` when running workflows in a repository, and sets if GitHub Actions can submit approving pull request reviews. For more information, see "[Setting the permissions of the GITHUB_TOKEN for your repository](https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#setting-the-permissions-of-the-github_token-for-your-repository)."  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/permissions#set-default-workflow-permissions-for-a-repository
    */
   setGithubActionsDefaultWorkflowPermissionsRepository: (input: {
@@ -1612,7 +1614,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List self-hosted runners for a repository
+   * Lists all self-hosted runners configured in a repository.  Authenticated users must have admin access to the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#list-self-hosted-runners-for-a-repository
    */
   listSelfHostedRunnersForRepo: (input: {
@@ -1629,7 +1631,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; runners: (Runner)[] }>;
 
   /**
-   * List runner applications for a repository
+   * Lists binaries for the runner application that you can download and run.  Authenticated users must have admin access to the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#list-runner-applications-for-a-repository
    */
   listRunnerApplicationsForRepo: (input: {
@@ -1640,7 +1642,7 @@ export type ActionsOperations = {
   }) => Promise<(RunnerApplication)[]>;
 
   /**
-   * Create configuration for a just-in-time runner for a repository
+   * Generates a configuration that can be passed to the runner application at startup.  The authenticated user must have admin access to the repository.  OAuth tokens and personal access tokens (classic) need the`repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#create-configuration-for-a-just-in-time-runner-for-a-repository
    */
   generateRunnerJitconfigForRepo: (input: {
@@ -1659,7 +1661,7 @@ export type ActionsOperations = {
   }) => Promise<{ runner: Runner; encoded_jit_config: string }>;
 
   /**
-   * Create a registration token for a repository
+   * Returns a token that you can pass to the `config` script. The token expires after one hour.  For example, you can replace `TOKEN` in the following example with the registration token provided by this endpoint to configure your self-hosted runner:  ``` ./config.sh --url https://github.com/octo-org --token TOKEN ```  Authenticated users must have admin access to the repository to use this endpoint.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#create-a-registration-token-for-a-repository
    */
   createRegistrationTokenForRepo: (input: {
@@ -1670,7 +1672,7 @@ export type ActionsOperations = {
   }) => Promise<AuthenticationToken>;
 
   /**
-   * Create a remove token for a repository
+   * Returns a token that you can pass to the `config` script to remove a self-hosted runner from an repository. The token expires after one hour.  For example, you can replace `TOKEN` in the following example with the registration token provided by this endpoint to remove your self-hosted runner from an organization:  ``` ./config.sh remove --token TOKEN ```  Authenticated users must have admin access to the repository to use this endpoint.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#create-a-remove-token-for-a-repository
    */
   createRemoveTokenForRepo: (input: {
@@ -1681,7 +1683,7 @@ export type ActionsOperations = {
   }) => Promise<AuthenticationToken>;
 
   /**
-   * Get a self-hosted runner for a repository
+   * Gets a specific self-hosted runner configured in a repository.  Authenticated users must have admin access to the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#get-a-self-hosted-runner-for-a-repository
    */
   getSelfHostedRunnerForRepo: (input: {
@@ -1694,7 +1696,7 @@ export type ActionsOperations = {
   }) => Promise<Runner>;
 
   /**
-   * Delete a self-hosted runner from a repository
+   * Forces the removal of a self-hosted runner from a repository. You can use this endpoint to completely remove the runner when the machine you were using no longer exists.  Authenticated users must have admin access to the repository to use this endpoint.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#delete-a-self-hosted-runner-from-a-repository
    */
   deleteSelfHostedRunnerFromRepo: (input: {
@@ -1707,7 +1709,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List labels for a self-hosted runner for a repository
+   * Lists all labels for a self-hosted runner configured in a repository.  Authenticated users must have admin access to the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#list-labels-for-a-self-hosted-runner-for-a-repository
    */
   listLabelsForSelfHostedRunnerForRepo: (input: {
@@ -1720,7 +1722,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; labels: (RunnerLabel)[] }>;
 
   /**
-   * Add custom labels to a self-hosted runner for a repository
+   * Adds custom labels to a self-hosted runner configured in a repository.  Authenticated users must have admin access to the organization to use this endpoint.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#add-custom-labels-to-a-self-hosted-runner-for-a-repository
    */
   addCustomLabelsToSelfHostedRunnerForRepo: (input: {
@@ -1735,7 +1737,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; labels: (RunnerLabel)[] }>;
 
   /**
-   * Set custom labels for a self-hosted runner for a repository
+   * Remove all previous custom labels and set the new custom labels for a specific self-hosted runner configured in a repository.  Authenticated users must have admin access to the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#set-custom-labels-for-a-self-hosted-runner-for-a-repository
    */
   setCustomLabelsForSelfHostedRunnerForRepo: (input: {
@@ -1750,7 +1752,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; labels: (RunnerLabel)[] }>;
 
   /**
-   * Remove all custom labels from a self-hosted runner for a repository
+   * Remove all custom labels from a self-hosted runner configured in a repository. Returns the remaining read-only labels from the runner.  Authenticated users must have admin access to the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#remove-all-custom-labels-from-a-self-hosted-runner-for-a-repository
    */
   removeAllCustomLabelsFromSelfHostedRunnerForRepo: (input: {
@@ -1763,7 +1765,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; labels: (RunnerLabel)[] }>;
 
   /**
-   * Remove a custom label from a self-hosted runner for a repository
+   * Remove a custom label from a self-hosted runner configured in a repository. Returns the remaining labels from the runner.  This endpoint returns a `404 Not Found` status if the custom label is not present on the runner.  Authenticated users must have admin access to the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/self-hosted-runners#remove-a-custom-label-from-a-self-hosted-runner-for-a-repository
    */
   removeCustomLabelFromSelfHostedRunnerForRepo: (input: {
@@ -1778,7 +1780,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; labels: (RunnerLabel)[] }>;
 
   /**
-   * List workflow runs for a repository
+   * Lists all workflow runs for a repository. You can use parameters to narrow the list of results. For more information about using parameters, see [Parameters](https://docs.github.com/rest/guides/getting-started-with-the-rest-api#parameters).  Anyone with read access to the repository can use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.  This endpoint will return up to 1,000 results for each search when using the following parameters: `actor`, `branch`, `check_suite_id`, `created`, `event`, `head_sha`, `status`.
    * @see https://docs.github.com/rest/actions/workflow-runs#list-workflow-runs-for-a-repository
    */
   listWorkflowRunsForRepo: (input: {
@@ -1809,7 +1811,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; workflow_runs: (WorkflowRun)[] }>;
 
   /**
-   * Get a workflow run
+   * Gets a specific workflow run.  Anyone with read access to the repository can use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
    * @see https://docs.github.com/rest/actions/workflow-runs#get-a-workflow-run
    */
   getWorkflowRun: (input: {
@@ -1824,7 +1826,7 @@ export type ActionsOperations = {
   }) => Promise<WorkflowRun>;
 
   /**
-   * Delete a workflow run
+   * Deletes a specific workflow run.  Anyone with write access to the repository can use this endpoint.  If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflow-runs#delete-a-workflow-run
    */
   deleteWorkflowRun: (input: {
@@ -1837,7 +1839,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get the review history for a workflow run
+   * Anyone with read access to the repository can use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
    * @see https://docs.github.com/rest/actions/workflow-runs#get-the-review-history-for-a-workflow-run
    */
   getReviewsForRun: (input: {
@@ -1850,7 +1852,7 @@ export type ActionsOperations = {
   }) => Promise<(EnvironmentApprovals)[]>;
 
   /**
-   * Approve a workflow run for a fork pull request
+   * Approves a workflow run for a pull request from a public fork of a first time contributor. For more information, see ["Approving workflow runs from public forks](https://docs.github.com/actions/managing-workflow-runs/approving-workflow-runs-from-public-forks)."  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflow-runs#approve-a-workflow-run-for-a-fork-pull-request
    */
   approveWorkflowRun: (input: {
@@ -1863,7 +1865,7 @@ export type ActionsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * List workflow run artifacts
+   * Lists artifacts for a workflow run.  Anyone with read access to the repository can use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
    * @see https://docs.github.com/rest/actions/artifacts#list-workflow-run-artifacts
    */
   listWorkflowRunArtifacts: (input: {
@@ -1884,7 +1886,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; artifacts: (Artifact)[] }>;
 
   /**
-   * Get a workflow run attempt
+   * Gets a specific workflow run attempt.  Anyone with read access to the repository can use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
    * @see https://docs.github.com/rest/actions/workflow-runs#get-a-workflow-run-attempt
    */
   getWorkflowRunAttempt: (input: {
@@ -1901,7 +1903,7 @@ export type ActionsOperations = {
   }) => Promise<WorkflowRun>;
 
   /**
-   * List jobs for a workflow run attempt
+   * Lists jobs for a specific workflow run attempt. You can use parameters to narrow the list of results. For more information about using parameters, see [Parameters](https://docs.github.com/rest/guides/getting-started-with-the-rest-api#parameters).  Anyone with read access to the repository can use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint  with a private repository.
    * @see https://docs.github.com/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt
    */
   listJobsForWorkflowRunAttempt: (input: {
@@ -1920,7 +1922,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; jobs: (Job)[] }>;
 
   /**
-   * Download workflow run attempt logs
+   * Gets a redirect URL to download an archive of log files for a specific workflow run attempt. This link expires after 1 minute. Look for `Location:` in the response header to find the URL for the download.  Anyone with read access to the repository can use this endpoint.  If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflow-runs#download-workflow-run-attempt-logs
    */
   downloadWorkflowRunAttemptLogs: (input: {
@@ -1935,7 +1937,7 @@ export type ActionsOperations = {
   }) => Promise<unknown>;
 
   /**
-   * Cancel a workflow run
+   * Cancels a workflow run using its `id`.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflow-runs#cancel-a-workflow-run
    */
   cancelWorkflowRun: (input: {
@@ -1948,7 +1950,7 @@ export type ActionsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * List concurrency groups for a workflow run
+   * Lists all concurrency groups associated with a workflow run or its jobs.  The set of groups is derived from the run's configuration, so a group is included even when the run no longer has any items currently holding or waiting in it. In that case the `group_members` array will be empty. `total_count` reflects the number of groups the run participates in by configuration, not the number with active items.  This differs from `GET /repos/{owner}/{repo}/actions/concurrency_groups/{group_name}`, which returns 404 when a group has no active items. That endpoint reports the live state of a group repo-wide, while this endpoint reports the groups associated with a specific run by configuration.  Results are sorted by group name and support cursor-based pagination via `before` and `after`. The `after` cursor paginates forward only and does not emit a `rel="prev"` Link; use `before` to page backward from a forward page's `next` cursor.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
    * @see https://docs.github.com/rest/actions/concurrency-groups#list-concurrency-groups-for-a-workflow-run
    */
   listConcurrencyGroupsForWorkflowRun: (input: {
@@ -1967,7 +1969,7 @@ export type ActionsOperations = {
   }) => Promise<ConcurrencyGroupRunList>;
 
   /**
-   * Review custom deployment protection rules for a workflow run
+   * Approve or reject custom deployment protection rules provided by a GitHub App for a workflow run. For more information, see "[Using environments for deployment](https://docs.github.com/actions/deployment/targeting-different-environments/using-environments-for-deployment)."  > [!NOTE] > GitHub Apps can only review their own custom deployment protection rules. To approve or reject pending deployments that are waiting for review from a specific person or team, see [`POST /repos/{owner}/{repo}/actions/runs/{run_id}/pending_deployments`](/rest/actions/workflow-runs#review-pending-deployments-for-a-workflow-run).  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
    * @see https://docs.github.com/rest/actions/workflow-runs#review-custom-deployment-protection-rules-for-a-workflow-run
    */
   reviewCustomGatesForRun: (input: {
@@ -1981,7 +1983,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Force cancel a workflow run
+   * Cancels a workflow run and bypasses conditions that would otherwise cause a workflow execution to continue, such as an `always()` condition on a job. You should only use this endpoint to cancel a workflow run when the workflow run is not responding to [`POST /repos/{owner}/{repo}/actions/runs/{run_id}/cancel`](/rest/actions/workflow-runs#cancel-a-workflow-run).  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflow-runs#force-cancel-a-workflow-run
    */
   forceCancelWorkflowRun: (input: {
@@ -1994,7 +1996,7 @@ export type ActionsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * List jobs for a workflow run
+   * Lists jobs for a workflow run. You can use parameters to narrow the list of results. For more information about using parameters, see [Parameters](https://docs.github.com/rest/guides/getting-started-with-the-rest-api#parameters).  Anyone with read access to the repository can use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
    * @see https://docs.github.com/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run
    */
   listJobsForWorkflowRun: (input: {
@@ -2013,7 +2015,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; jobs: (Job)[] }>;
 
   /**
-   * Download workflow run logs
+   * Gets a redirect URL to download an archive of log files for a workflow run. This link expires after 1 minute. Look for `Location:` in the response header to find the URL for the download.  Anyone with read access to the repository can use this endpoint.  If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflow-runs#download-workflow-run-logs
    */
   downloadWorkflowRunLogs: (input: {
@@ -2026,7 +2028,7 @@ export type ActionsOperations = {
   }) => Promise<unknown>;
 
   /**
-   * Delete workflow run logs
+   * Deletes all logs for a workflow run.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflow-runs#delete-workflow-run-logs
    */
   deleteWorkflowRunLogs: (input: {
@@ -2039,7 +2041,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get pending deployments for a workflow run
+   * Get all deployment environments for a workflow run that are waiting for protection rules to pass.  Anyone with read access to the repository can use this endpoint.  If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflow-runs#get-pending-deployments-for-a-workflow-run
    */
   getPendingDeploymentsForRun: (input: {
@@ -2052,7 +2054,7 @@ export type ActionsOperations = {
   }) => Promise<(PendingDeployment)[]>;
 
   /**
-   * Review pending deployments for a workflow run
+   * Approve or reject pending deployments that are waiting on approval by a required reviewer.  Required reviewers with read access to the repository contents and deployments can use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflow-runs#review-pending-deployments-for-a-workflow-run
    */
   reviewPendingDeploymentsForRun: (input: {
@@ -2071,7 +2073,7 @@ export type ActionsOperations = {
   }) => Promise<(Deployment)[]>;
 
   /**
-   * Re-run a workflow
+   * Re-runs your workflow run using its `id`.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflow-runs#re-run-a-workflow
    */
   reRunWorkflow: (input: {
@@ -2086,7 +2088,7 @@ export type ActionsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Re-run failed jobs from a workflow run
+   * Re-run all of the failed jobs and their dependent jobs in a workflow run using the `id` of the workflow run.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflow-runs#re-run-failed-jobs-from-a-workflow-run
    */
   reRunWorkflowFailedJobs: (input: {
@@ -2101,7 +2103,7 @@ export type ActionsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Get workflow run usage
+   * > [!WARNING]   > This endpoint is in the process of closing down. Refer to "[Actions Get workflow usage and Get workflow run usage endpoints closing down](https://github.blog/changelog/2025-02-02-actions-get-workflow-usage-and-get-workflow-run-usage-endpoints-closing-down/)" for more information.  Gets the number of billable minutes and total run time for a specific workflow run. Billable minutes only apply to workflows in private repositories that use GitHub-hosted runners. Usage is listed for each GitHub-hosted runner operating system in milliseconds. Any job re-runs are also included in the usage. The usage does not include the multiplier for macOS and Windows runners and is not rounded up to the nearest whole minute. For more information, see "[Managing billing for GitHub Actions](https://docs.github.com/github/setting-up-and-managing-billing-and-payments-on-github/managing-billing-for-github-actions)".  Anyone with read access to the repository can use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
    * @see https://docs.github.com/rest/actions/workflow-runs#get-workflow-run-usage
    */
   getWorkflowRunUsage: (input: {
@@ -2114,7 +2116,7 @@ export type ActionsOperations = {
   }) => Promise<WorkflowRunUsage>;
 
   /**
-   * List repository secrets
+   * Lists all secrets available in a repository without revealing their encrypted values.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#list-repository-secrets
    */
   listRepoSecrets: (input: {
@@ -2129,7 +2131,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; secrets: (ActionsSecret)[] }>;
 
   /**
-   * Get a repository public key
+   * Gets your public key, which you need to encrypt secrets. You need to encrypt a secret before you can create or update secrets.  Anyone with read access to the repository can use this endpoint.  If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#get-a-repository-public-key
    */
   getRepoPublicKey: (input: {
@@ -2140,7 +2142,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsPublicKey>;
 
   /**
-   * Get a repository secret
+   * Gets a single repository secret without revealing its encrypted value.  The authenticated user must have collaborator access to the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#get-a-repository-secret
    */
   getRepoSecret: (input: {
@@ -2153,7 +2155,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsSecret>;
 
   /**
-   * Create or update a repository secret
+   * Creates or updates a repository secret with an encrypted value. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)."  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#create-or-update-a-repository-secret
    */
   createOrUpdateRepoSecret: (input: {
@@ -2170,7 +2172,7 @@ export type ActionsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Delete a repository secret
+   * Deletes a secret in a repository using the secret name.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#delete-a-repository-secret
    */
   deleteRepoSecret: (input: {
@@ -2183,7 +2185,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List repository variables
+   * Lists all repository variables.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#list-repository-variables
    */
   listRepoVariables: (input: {
@@ -2198,7 +2200,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; variables: (ActionsVariable)[] }>;
 
   /**
-   * Create a repository variable
+   * Creates a repository variable that you can reference in a GitHub Actions workflow.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#create-a-repository-variable
    */
   createRepoVariable: (input: {
@@ -2213,7 +2215,7 @@ export type ActionsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Get a repository variable
+   * Gets a specific variable in a repository.  The authenticated user must have collaborator access to the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#get-a-repository-variable
    */
   getRepoVariable: (input: {
@@ -2226,7 +2228,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsVariable>;
 
   /**
-   * Update a repository variable
+   * Updates a repository variable that you can reference in a GitHub Actions workflow.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#update-a-repository-variable
    */
   updateRepoVariable: (input: {
@@ -2238,10 +2240,12 @@ export type ActionsOperations = {
     owner: string;
     /** The name of the repository without the `.git` extension. The name is not case sensitive. */
     repo: string;
-  }, options: { params: { name: string } }) => Promise<undefined>;
+    /** The name of the variable. */
+    pathName: string;
+  }, options?: { params: { name: string } }) => Promise<undefined>;
 
   /**
-   * Delete a repository variable
+   * Deletes a repository variable using the variable name.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#delete-a-repository-variable
    */
   deleteRepoVariable: (input: {
@@ -2254,7 +2258,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List repository workflows
+   * Lists the workflows in a repository.  Anyone with read access to the repository can use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
    * @see https://docs.github.com/rest/actions/workflows#list-repository-workflows
    */
   listRepoWorkflows: (input: {
@@ -2269,7 +2273,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; workflows: (Workflow)[] }>;
 
   /**
-   * Get a workflow
+   * Gets a specific workflow. You can replace `workflow_id` with the workflow file name. For example, you could use `main.yaml`.  Anyone with read access to the repository can use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
    * @see https://docs.github.com/rest/actions/workflows#get-a-workflow
    */
   getWorkflow: (input: {
@@ -2282,7 +2286,7 @@ export type ActionsOperations = {
   }) => Promise<Workflow>;
 
   /**
-   * Disable a workflow
+   * Disables a workflow and sets the `state` of the workflow to `disabled_manually`. You can replace `workflow_id` with the workflow file name. For example, you could use `main.yaml`.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflows#disable-a-workflow
    */
   disableWorkflow: (input: {
@@ -2295,7 +2299,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Create a workflow dispatch event
+   * You can use this endpoint to manually trigger a GitHub Actions workflow run. You can replace `workflow_id` with the workflow file name. For example, you could use `main.yaml`.  You must configure your GitHub Actions workflow to run when the [`workflow_dispatch` webhook](/developers/webhooks-and-events/webhook-events-and-payloads#workflow_dispatch) event occurs. The `inputs` are configured in the workflow file. For more information about how to configure the `workflow_dispatch` event in the workflow file, see "[Events that trigger workflows](/actions/reference/events-that-trigger-workflows#workflow_dispatch)."  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflows#create-a-workflow-dispatch-event
    */
   createWorkflowDispatch: (input: {
@@ -2314,7 +2318,7 @@ export type ActionsOperations = {
   }) => Promise<WorkflowDispatchResponse>;
 
   /**
-   * Enable a workflow
+   * Enables a workflow and sets the `state` of the workflow to `active`. You can replace `workflow_id` with the workflow file name. For example, you could use `main.yaml`.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/workflows#enable-a-workflow
    */
   enableWorkflow: (input: {
@@ -2327,7 +2331,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List workflow runs for a workflow
+   * List all workflow runs for a workflow. You can replace `workflow_id` with the workflow file name. For example, you could use `main.yaml`. You can use parameters to narrow the list of results. For more information about using parameters, see [Parameters](https://docs.github.com/rest/guides/getting-started-with-the-rest-api#parameters).  Anyone with read access to the repository can use this endpoint  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.  This endpoint will return up to 1,000 results for each search when using the following parameters: `actor`, `branch`, `check_suite_id`, `created`, `event`, `head_sha`, `status`.
    * @see https://docs.github.com/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow
    */
   listWorkflowRuns: (input: {
@@ -2360,7 +2364,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; workflow_runs: (WorkflowRun)[] }>;
 
   /**
-   * Get workflow usage
+   * > [!WARNING]   > This endpoint is in the process of closing down. Refer to "[Actions Get workflow usage and Get workflow run usage endpoints closing down](https://github.blog/changelog/2025-02-02-actions-get-workflow-usage-and-get-workflow-run-usage-endpoints-closing-down/)" for more information.  Gets the number of billable minutes used by a specific workflow during the current billing cycle. Billable minutes only apply to workflows in private repositories that use GitHub-hosted runners. Usage is listed for each GitHub-hosted runner operating system in milliseconds. Any job re-runs are also included in the usage. The usage does not include the multiplier for macOS and Windows runners and is not rounded up to the nearest whole minute. For more information, see "[Managing billing for GitHub Actions](https://docs.github.com/github/setting-up-and-managing-billing-and-payments-on-github/managing-billing-for-github-actions)".  You can replace `workflow_id` with the workflow file name. For example, you could use `main.yaml`.  Anyone with read access to the repository can use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
    * @see https://docs.github.com/rest/actions/workflows#get-workflow-usage
    */
   getWorkflowUsage: (input: {
@@ -2373,7 +2377,7 @@ export type ActionsOperations = {
   }) => Promise<WorkflowUsage>;
 
   /**
-   * List environment secrets
+   * Lists all secrets available in an environment without revealing their encrypted values.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#list-environment-secrets
    */
   listEnvironmentSecrets: (input: {
@@ -2390,7 +2394,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; secrets: (ActionsSecret)[] }>;
 
   /**
-   * Get an environment public key
+   * Get the public key for an environment, which you need to encrypt environment secrets. You need to encrypt a secret before you can create or update secrets.  Anyone with read access to the repository can use this endpoint.  If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#get-an-environment-public-key
    */
   getEnvironmentPublicKey: (input: {
@@ -2403,7 +2407,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsPublicKey>;
 
   /**
-   * Get an environment secret
+   * Gets a single environment secret without revealing its encrypted value.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#get-an-environment-secret
    */
   getEnvironmentSecret: (input: {
@@ -2418,7 +2422,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsSecret>;
 
   /**
-   * Create or update an environment secret
+   * Creates or updates an environment secret with an encrypted value. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)."  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#create-or-update-an-environment-secret
    */
   createOrUpdateEnvironmentSecret: (input: {
@@ -2437,7 +2441,7 @@ export type ActionsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Delete an environment secret
+   * Deletes a secret in an environment using the secret name.  Authenticated users must have collaborator access to a repository to create, update, or read secrets.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/secrets#delete-an-environment-secret
    */
   deleteEnvironmentSecret: (input: {
@@ -2452,7 +2456,7 @@ export type ActionsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List environment variables
+   * Lists all environment variables.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#list-environment-variables
    */
   listEnvironmentVariables: (input: {
@@ -2469,7 +2473,7 @@ export type ActionsOperations = {
   }) => Promise<{ total_count: number; variables: (ActionsVariable)[] }>;
 
   /**
-   * Create an environment variable
+   * Create an environment variable that you can reference in a GitHub Actions workflow.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#create-an-environment-variable
    */
   createEnvironmentVariable: (input: {
@@ -2486,7 +2490,7 @@ export type ActionsOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Get an environment variable
+   * Gets a specific variable in an environment.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#get-an-environment-variable
    */
   getEnvironmentVariable: (input: {
@@ -2501,7 +2505,7 @@ export type ActionsOperations = {
   }) => Promise<ActionsVariable>;
 
   /**
-   * Update an environment variable
+   * Updates an environment variable that you can reference in a GitHub Actions workflow.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#update-an-environment-variable
    */
   updateEnvironmentVariable: (input: {
@@ -2513,12 +2517,14 @@ export type ActionsOperations = {
     owner: string;
     /** The name of the repository without the `.git` extension. The name is not case sensitive. */
     repo: string;
+    /** The name of the variable. */
+    pathName: string;
     /** The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`. */
     environment_name: string;
-  }, options: { params: { name: string } }) => Promise<undefined>;
+  }, options?: { params: { name: string } }) => Promise<undefined>;
 
   /**
-   * Delete an environment variable
+   * Deletes an environment variable using the variable name.  Authenticated users must have collaborator access to a repository to create, update, or read variables.  OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/actions/variables#delete-an-environment-variable
    */
   deleteEnvironmentVariable: (input: {

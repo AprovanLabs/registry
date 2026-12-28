@@ -2,7 +2,7 @@ import type { AccountResponse, AnalyticsExportRequest, AnalyticsExportResponse, 
 
 export type FrontClient = {
   /**
-   * List Accounts
+   * List the accounts of the company.  Required scope: `accounts:read`
    */
   listAccounts: (input: {
     /** Max number of results per [page](https://dev.frontapp.com/docs/pagination) */
@@ -16,7 +16,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (AccountResponse)[] }>;
 
   /**
-   * Create account
+   * Create a new account.  Required scope: `accounts:write`
    */
   createAccount: (input: {
     /** Name of the Account */
@@ -32,12 +32,12 @@ export type FrontClient = {
   }) => Promise<AccountResponse>;
 
   /**
-   * List Account's custom fields
+   * Lists the custom fields that can be attached to an Account.  Required scope: `custom_fields:read`
    */
   listAccountCustomFields: () => Promise<{ _links?: { self?: string }; _results?: (CustomFieldResponse)[] }>;
 
   /**
-   * Fetch an account
+   * Fetches an account  Required scope: `accounts:read`
    */
   fetchAnAccount: (input: {
     /** The Account ID. Alternatively, you can supply the account domain or external ID as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -45,7 +45,7 @@ export type FrontClient = {
   }) => Promise<AccountResponse>;
 
   /**
-   * Update account
+   * Updates an account.  Required scope: `accounts:write`
    */
   updateAccount: (input: {
     /** Name of the Account */
@@ -61,7 +61,7 @@ export type FrontClient = {
   }) => Promise<AccountResponse>;
 
   /**
-   * Delete an account
+   * Deletes an account  Required scope: `accounts:delete`
    */
   deleteAnAccount: (input: {
     /** The Account ID. Alternatively, you can supply the account domain or external ID as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -69,7 +69,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List account contacts
+   * Lists the contacts associated with an Account  Required scope: `contacts:read`
    */
   listAccountContacts: (input: {
     /** The Account ID. Alternatively, you can supply the account domain or external ID as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -85,7 +85,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (ContactResponse)[] }>;
 
   /**
-   * Add contact to Account
+   * Adds a list of contacts to an Account  Required scope: `accounts:write`
    */
   addContactToAccount: (input: {
     /** The contact IDs to include. Alternatively, you can supply the contact source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -95,7 +95,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Remove contact from Account
+   * Removes a list of contacts from an Account  Required scope: `accounts:write`
    */
   removeContactFromAccount: (input: {
     /** The contact IDs to include. Alternatively, you can supply the contact source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -105,14 +105,14 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Create a new analytics export
+   * Create a new analytics export of messages or events (activities) over a specific time span. The export will be executed asynchronously. The response will include a link that can be used to retrieve the export status & result. Refer to the [Analytics](https://dev.frontapp.com/reference/analytics) topic for details about specific metrics.   Required scope: `analytics:read`
    */
   createAnalyticsExport: (input: {
     body?: AnalyticsExportRequest;
   }) => Promise<AnalyticsExportResponse>;
 
   /**
-   * Fetch an analytics export
+   * Fetch an analytics exports. Refer to the [Analytics](https://dev.frontapp.com/reference/analytics) topic for details about specific metrics.  Required scope: `analytics:read`
    */
   getAnalyticsExport: (input: {
     /** The export ID. */
@@ -120,7 +120,7 @@ export type FrontClient = {
   }) => Promise<AnalyticsExportResponse>;
 
   /**
-   * Create a new analytics report
+   * Create a new analytics report for a set of metrics over a specific time span. Different filters (e.g. Inbox v Tag v Teammates) will be joined with AND logic, but the IDs within a filter will be joined with OR logic (e.g. Inbox A or Inbox B, Tag A or Tag B). The report will be executed asynchronously. The response will include a link that can be used to retrieve the report status & result. Refer to the [Analytics](https://dev.frontapp.com/reference/analytics) topic for details about specific metrics.   Required scope: `analytics:read`
    */
   createAnalyticsReport: (input: {
     /** Start time of the data to include in the export (seconds since 1970-01-01T00:00:00+00). Will be rounded down to the start of the day. */
@@ -135,7 +135,7 @@ export type FrontClient = {
   }) => Promise<AnalyticsReportResponse>;
 
   /**
-   * Fetch an analytics report
+   * Fetch an analytics report. Refer to the [Analytics](https://dev.frontapp.com/reference/analytics) topic for details about specific metrics.  Required scope: `analytics:read`
    */
   getAnalyticsReport: (input: {
     /** The report UID. */
@@ -143,7 +143,7 @@ export type FrontClient = {
   }) => Promise<AnalyticsReportResponse>;
 
   /**
-   * Trigger application event
+   * Triggers an event on behalf of an application. These events can trigger Front workflows, like rules. For more information, see the [developer docs](https://dev.frontapp.com/docs/application-triggers#/).   Required scope: `feature:app_trigger`
    */
   triggerAppEvent: (input: {
     /** The type of event this application should handle */
@@ -155,12 +155,12 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List channels
+   * List the channels of the company.  Required scope: `channels:read`
    */
   listChannels: () => Promise<{ _links?: { self?: string }; _results?: (ChannelResponse)[] }>;
 
   /**
-   * Get channel
+   * Fetch a channel.  Required scope: `channels:read`
    */
   getChannel: (input: {
     /** The Channel ID. Alternatively, you can supply the channel address as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -168,7 +168,7 @@ export type FrontClient = {
   }) => Promise<ChannelResponse>;
 
   /**
-   * Update Channel
+   * Update a channel.  Required scope: `channels:write`
    */
   updateChannel: (input: {
     /** Name of the channel */
@@ -182,7 +182,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Create draft
+   * Create a draft message which is the first message of a new [conversation](https://dev.frontapp.com/reference/conversations).  Required scope: `drafts:write`
    */
   createDraft: (input: {
     /** ID of the teammate on behalf of whom the draft will be created. Alternatively, you can supply the author ID as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). If omitted, will post as the API Token or Application making the request. */
@@ -212,7 +212,7 @@ export type FrontClient = {
   }) => Promise<MessageResponse>;
 
   /**
-   * Receive custom messages
+   * Receive a custom message in Front. This endpoint is available for custom channels **ONLY**.  Required scope: `messages:write`
    */
   receiveCustomMessages: (input: {
     /** Data of the sender */
@@ -231,7 +231,7 @@ export type FrontClient = {
   }) => Promise<{ status?: string; message_uid?: string }>;
 
   /**
-   * Create message
+   * Send a new message from a channel. This is one of the ways to create a new [conversation](https://dev.frontapp.com/reference/conversations#creating-a-new-conversation). The new conversation will support both messages and comments (discussions).  Required scope: `messages:send`
    */
   createMessage: (input: {
     /** List of the recipient handles who will receive this message. One of `to`, `cc`, or `bcc` is required. */
@@ -262,7 +262,7 @@ export type FrontClient = {
   }) => Promise<{ status?: string; message_uid?: string }>;
 
   /**
-   * Validate channel
+   * Asynchronously validate an SMTP channel (this endpoint is irrelevant to other channel types). When you create an SMTP channel via the API, [create a channel](https://dev.frontapp.com/reference/post_inboxes-inbox-id-channels) with type smtp and the send_as set to the needed email address. You then [configure the email provider](https://help.front.com/en/articles/2081), after which you use this endpoint to asynchronously validate the SMTP settings.  Required scope: `channels:write`
    */
   validateChannel: (input: {
     /** The Channel ID. Alternatively, you can supply the channel address as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -270,7 +270,7 @@ export type FrontClient = {
   }) => Promise<{ status?: string }>;
 
   /**
-   * Get comment
+   * Fetches a comment.  Required scope: `comments:read`
    */
   getComment: (input: {
     /** The Comment ID */
@@ -278,12 +278,19 @@ export type FrontClient = {
   }) => Promise<CommentResponse>;
 
   /**
-   * Update comment
+   * Update a comment in a [conversation](https://dev.frontapp.com/reference/conversations).  Required scope: `comments:write`
    */
-  updateComment: () => Promise<{ _links: { self?: string; related?: { conversation?: string; mentions?: string; comment_replied_to?: string | null } }; id: string; author: { _links: { self?: string; related?: { inboxes?: string; conversations?: string; botSource?: string } }; id: string; email: string; username: string; first_name: string; last_name: string; is_admin: boolean; is_available: boolean; is_blocked: boolean; type: "user" | "visitor" | "ai" | "api" | "application" | "bulk_reply" | "csat" | "integration" | "macro" | "rule" | "smart_csat"; custom_fields: { [key: string]: unknown } }; body: string; posted_at?: number; attachments: ({ id: string; filename: string; url: string; content_type: string; size: number; metadata: { is_inline?: boolean; cid?: string } })[]; is_pinned: boolean }>;
+  updateComment: (input: {
+    /** Content of the comment. Can include markdown formatting. Can only be updated if the comment was created using the same token. */
+    body?: string;
+    /** Whether or not the comment is pinned in its conversation. */
+    is_pinned?: boolean;
+    /** The Comment ID */
+    comment_id: string;
+  }) => Promise<CommentResponse>;
 
   /**
-   * Download attachment for a comment
+   * Download an attachment file for a given comment ID  Required scope: `attachments:read`
    */
   downloadAttachmentForAComment: (input: {
     /** The Comment ID */
@@ -293,7 +300,7 @@ export type FrontClient = {
   }) => Promise<string>;
 
   /**
-   * List comment mentions
+   * List the teammates mentioned in a comment.  Required scope: `teammates:read`
    */
   listCommentMentions: (input: {
     /** The Comment ID */
@@ -301,7 +308,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (TeammateResponse)[] }>;
 
   /**
-   * Add comment reply
+   * Add a reply to a comment on a [conversation](https://dev.frontapp.com/reference/conversations). Comment replies visually indicate which comment is being responded to, helping users follow the conversation.  Required scope: `comments:write`
    */
   addCommentReply: (input: {
     /** ID of the teammate creating the comment. Alternatively, you can supply the author as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). If omitted, will post as the API Token or OAuth client of the requester. */
@@ -317,17 +324,17 @@ export type FrontClient = {
   }) => Promise<CommentResponse>;
 
   /**
-   * List all company rules
+   * List the company rules.  Required scope: `rules:read`
    */
   listAllCompanyRules: () => Promise<{ _links?: { self?: string }; _results?: (RuleResponse)[] }>;
 
   /**
-   * List company ticket statuses
+   * List the ticket statuses available for your company.  Required scope: `statuses:read`
    */
   listCompanyTicketStatuses: () => Promise<{ _links?: { self?: string }; _results?: (StatusResponse)[] }>;
 
   /**
-   * Get ticket status
+   * Fetch a ticket status.  Required scope: `statuses:read`
    */
   getTicketStatusById: (input: {
     /** The ticket status ID */
@@ -335,7 +342,7 @@ export type FrontClient = {
   }) => Promise<StatusResponse>;
 
   /**
-   * List company tags
+   * List the company tags.  Required scope: `tags:read`
    */
   listCompanyTags: (input: {
     /** Max number of results per [page](https://dev.frontapp.com/docs/pagination) */
@@ -349,7 +356,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (TagResponse)[] }>;
 
   /**
-   * Create company tag
+   * Create a company tag.  Required scope: `tags:write`
    */
   createCompanyTag: (input: {
     /** Name of the tag */
@@ -363,12 +370,12 @@ export type FrontClient = {
   }) => Promise<TagResponse>;
 
   /**
-   * List groups
+   * List the contact groups.  > ⚠️ Deprecated endpoint > > This endpoint has been deprecated. Please use the compatible contact list endpoints instead. > - `GET /contact_lists`.   Required scope: `contacts:read`
    */
   listGroups: () => Promise<{ _links?: { self?: string }; _results?: (ContactListResponses)[] }>;
 
   /**
-   * Create group
+   * Create a new contact group in the default team (workspace).  > ⚠️ Deprecated endpoint > > This endpoint has been deprecated. Please use the compatible contact list endpoints instead. > - `POST /contact_lists`.   Required scope: `contacts:write`
    */
   createGroup: (input: {
     /** Name of the contact list */
@@ -376,7 +383,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Delete group
+   * Delete a contact group.  > ⚠️ Deprecated endpoint > > This endpoint has been deprecated. Please use the compatible contact list endpoints instead. > - `DELETE /contact_lists/{contact_list_id}`.   Required scope: `contacts:delete`
    */
   deleteGroup: (input: {
     /** The contact group ID */
@@ -384,7 +391,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List contacts in group
+   * List the contacts belonging to the requested group.  > ⚠️ Deprecated endpoint > > This endpoint has been deprecated. Please use the compatible contact list endpoints instead. > - `GET /contact_lists/{contact_list_id}/contacts`.   Required scope: `contacts:read`
    */
   listContactsInGroup: (input: {
     /** The contact group ID */
@@ -396,7 +403,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (ContactResponse)[] }>;
 
   /**
-   * Add contacts to group
+   * Add contacts to the requested group.  > ⚠️ Deprecated endpoint > > This endpoint has been deprecated. Please use the compatible contact list endpoints instead. > - `POST /contact_lists/{contact_list_id}/contacts`.   Required scope: `contacts:write`
    */
   addContactsToGroup: (input: {
     /** List of IDs of the contacts to add in the requested contact list. Alternatively, you can supply the contact source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -406,7 +413,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Remove contacts from group
+   * Remove contacts from the requested group.  > ⚠️ Deprecated endpoint > > This endpoint has been deprecated. Please use the compatible contact list endpoints instead. > - `DELETE /contact_lists/{contact_list_id}/contacts`.   Required scope: `contacts:write`
    */
   removeContactsFromGroup: (input: {
     /** List of IDs of the contacts to remove from the requested contact list. Alternatively, you can supply the contact source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -416,12 +423,12 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List contact lists
+   * List contact lists.  Required scope: `contacts:read`
    */
   listContactLists: () => Promise<{ _links?: { self?: string }; _results?: (ContactListResponses)[] }>;
 
   /**
-   * Create contact list
+   * Create a new contact list in the oldest active workspace that the token has access to. If you need to specify the workspace, we recommend using the [Create team contact list](https://dev.frontapp.com/reference/create-team-contact-list) endpoint instead.  Required scope: `contacts:write`
    */
   createContactList: (input: {
     /** Name of the contact list */
@@ -429,7 +436,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Delete contact list
+   * Delete a contact lists.  Required scope: `contacts:delete`
    */
   deleteContactList: (input: {
     /** The contact list ID */
@@ -437,7 +444,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List contacts in contact list
+   * List the contacts belonging to the requested contact list.  Required scope: `contacts:read`
    */
   listContactsInContactList: (input: {
     /** The contact list ID */
@@ -449,7 +456,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (ContactResponse)[] }>;
 
   /**
-   * Add contacts to contact list
+   * Add contacts to the requested contact list.  Required scope: `contacts:write`
    */
   addContactsToContactList: (input: {
     /** List of IDs of the contacts to add in the requested contact list. Alternatively, you can supply the contact source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -459,7 +466,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Remove contacts from contact list
+   * Remove contacts from the requested contact list.  Required scope: `contacts:write`
    */
   removeContactsFromContactList: (input: {
     /** List of IDs of the contacts to remove from the requested contact list. Alternatively, you can supply the contact source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -469,7 +476,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List contacts
+   * List the contacts of the company.  Required scope: `contacts:read`
    */
   listContacts: (input: {
     /** [Search query object](https://dev.frontapp.com/docs/query-object-q) with the optional properties `updated_after` and `updated_before`, whose value should be a timestamp in seconds with up to 3 decimal places. */
@@ -485,7 +492,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (ContactResponse)[] }>;
 
   /**
-   * Create contact
+   * Create a new contact at the company level.  Required scope: `contacts:write`
    */
   createContact: (input: {
     /** Contact name */
@@ -507,12 +514,12 @@ export type FrontClient = {
   }) => Promise<ContactResponse>;
 
   /**
-   * List Contact's custom fields
+   * Lists the custom fields that can be attached to a Contact.  Required scope: `custom_fields:read`
    */
   listContactCustomFields: () => Promise<{ _links?: { self?: string }; _results?: (CustomFieldResponse)[] }>;
 
   /**
-   * Merge contacts
+   * Merges the contacts specified into a single contact, deleting the merged-in contacts. If a target contact ID is supplied, the other contacts will be merged into that one. Otherwise, some contact in the contact ID list will be treated as the target contact. Merge conflicts will be resolved in the following ways:   * name will prioritize manually-updated and non-private contact names   * descriptions will be concatenated and separated by newlines in order from     oldest to newest with the (optional) target contact's description first   * all handles, groups, links, and notes will be preserved   * other conflicts will use the most recently updated contact's value   Required scope: `contacts:write`
    */
   mergeContacts: (input: {
     /** Optional contact ID to merge the other contacts into. */
@@ -522,7 +529,7 @@ export type FrontClient = {
   }) => Promise<ContactResponse>;
 
   /**
-   * Get contact
+   * Fetch a contact.  Required scope: `contacts:read`
    */
   getContact: (input: {
     /** The contact ID. Alternatively, you can supply the contact's source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -530,7 +537,7 @@ export type FrontClient = {
   }) => Promise<ContactResponse>;
 
   /**
-   * Update a contact
+   * Updates a contact.  Required scope: `contacts:write`
    */
   updateAContact: (input: {
     /** Contact name */
@@ -552,7 +559,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Delete a contact
+   * Delete a contact.  Required scope: `contacts:delete`
    */
   deleteAContact: (input: {
     /** The contact ID. Alternatively, you can supply the contact's source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -560,7 +567,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List contact conversations
+   * List the conversations for a contact in reverse chronological order (newest first). For more advanced filtering, see the [search endpoint](https://dev.frontapp.com/reference/conversations#search-conversations).   Required scope: `conversations:read`
    */
   listContactConversations: (input: {
     /** The Contact ID. Alternatively, you can supply the contact's source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -574,7 +581,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (ConversationResponse)[] }>;
 
   /**
-   * Add contact handle
+   * Adds a new handle to a contact.  Required scope: `contacts:write`
    */
   addContactHandle: (input: {
     /** Handle used to reach the contact. */
@@ -586,7 +593,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Delete contact handle
+   * Remove a handle from a contact.  Required scope: `contacts:write`
    */
   deleteContactHandle: (input: {
     /** Handle used to reach the contact. */
@@ -600,7 +607,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List notes
+   * List the notes added to a contact.  Required scope: `contacts:read`
    */
   listNotes: (input: {
     /** The contact ID. Alternatively, you can supply the contact's source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -608,7 +615,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (ContactNoteResponses)[] }>;
 
   /**
-   * Add note
+   * Create a new note on a contact.  Required scope: `contacts:write`
    */
   addNote: (input: {
     /** ID of teammate creating the note */
@@ -620,7 +627,7 @@ export type FrontClient = {
   }) => Promise<ContactNoteResponses>;
 
   /**
-   * List conversations
+   * List the conversations in the company in reverse chronological order (most recently updated first). The order will respect your company's [bump settings](https://help.front.com/t/y729th/customize-when-conversations-bump-up), which determine when conversations bump to the top. For more advanced filtering, see the [search endpoint](https://dev.frontapp.com/reference/conversations#search-conversations).   Required scope: `conversations:read`
    */
   listConversations: (input: {
     /** [Search query object](https://dev.frontapp.com/docs/query-object-q) with a property `statuses`, whose value should be a list of conversation statuses (`assigned`, `unassigned`, `archived`, or `trashed`). If ticketing is enabled, this endpoint accepts either `status_categories` (`open`, `waiting`, `resolved`) or `status_ids` as an alternative. */
@@ -636,7 +643,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (ConversationResponse)[] }>;
 
   /**
-   * Create discussion conversation
+   * Create a new [conversation](https://dev.frontapp.com/reference/conversations#creating-a-new-conversation) that only supports comments (known as discussions in Front). If you want to create a conversation that supports messages, use the [Create message](https://dev.frontapp.com/reference/post_channels-channel-id-messages) endpoint. If you want to add a comment to an existing conversation, use the [Add comment](https://dev.frontapp.com/reference/post_conversations-conversation-id-comments) endpoint.  Required scope: `conversations:write`
    */
   createConversation: (input: {
     /** Conversation type */
@@ -654,12 +661,12 @@ export type FrontClient = {
   }) => Promise<ConversationResponse>;
 
   /**
-   * List Conversation's custom fields
+   * Lists the custom fields that can be attached to a Conversation.  Required scope: `custom_fields:read`
    */
   listConversationCustomFields: () => Promise<{ _links?: { self?: string }; _results?: (CustomFieldResponse)[] }>;
 
   /**
-   * Search conversations
+   * Search for conversations. Response will include a count of total matches and an array of conversations in descending order by last activity. See the [search syntax documentation](https://dev.frontapp.com/docs/search-1) for usage examples. **Note:** This endpoint is subject to [proportional rate limiting](https://dev.frontapp.com/docs/rate-limiting#additional-proportional-limiting) at 40% of your company's rate limit.   Required scope: `conversations:read`
    */
   searchConversations: (input: {
     /** Search query string. See [Search](https://dev.frontapp.com/docs/search-1) topic for usage details. */
@@ -671,7 +678,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _total?: number; _results?: (ConversationResponse)[] }>;
 
   /**
-   * Get conversation
+   * Fetch a conversation.   Required scope: `conversations:read`
    */
   getConversationById: (input: {
     /** The conversation ID */
@@ -679,7 +686,7 @@ export type FrontClient = {
   }) => Promise<ConversationResponse>;
 
   /**
-   * Update conversation
+   * Update a conversation.  Required scope: `conversations:write`
    */
   updateConversation: (input: {
     /** ID of the teammate to assign the conversation to. Set it to null to unassign. */
@@ -699,7 +706,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Delete conversation
+   * Permanently delete a conversation. The conversation must have status "trashed" (in the trash) before it can be permanently deleted. This action cannot be undone.   Required scope: `conversations:delete`
    */
   deleteConversation: (input: {
     /** The conversation ID */
@@ -707,7 +714,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Update conversation assignee
+   * Assign or unassign a conversation.  Required scope: `conversations:write`
    */
   updateConversationAssignee: (input: {
     /** ID of the teammate to assign the conversation to. Set it to null to unassign. */
@@ -717,7 +724,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List conversation comments
+   * List the comments in a conversation in reverse chronological order (newest first).  Required scope: `comments:read`
    */
   listConversationComments: (input: {
     /** The conversation ID */
@@ -725,7 +732,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (CommentResponse)[] }>;
 
   /**
-   * Add comment
+   * Add a comment to a [conversation](https://dev.frontapp.com/reference/conversations). If you want to create a new comment-only conversation, use the [Create discussion conversation](https://dev.frontapp.com/reference/create-conversation) endpoint.  Required scope: `comments:write`
    */
   addComment: (input: {
     /** ID of the teammate creating the comment. Alternatively, you can supply the author as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). If omitted, will post as the API Token or OAuth client of the requester. */
@@ -741,7 +748,7 @@ export type FrontClient = {
   }) => Promise<CommentResponse>;
 
   /**
-   * List conversation drafts
+   * List the drafts in a conversation.  Required scope: `drafts:read`
    */
   listConversationDrafts: (input: {
     /** The conversation ID */
@@ -749,7 +756,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (MessageResponse)[] }>;
 
   /**
-   * Create draft reply
+   * Create a new draft as a reply to the last message in the conversation.  Required scope: `drafts:write`
    */
   createDraftReply: (input: {
     /** ID of the teammate on behalf of whom the draft will be created. Alternatively, you can supply the author ID as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). If omitted, will post as the API Token or Application making the request. */
@@ -781,7 +788,7 @@ export type FrontClient = {
   }) => Promise<MessageResponse>;
 
   /**
-   * List conversation events
+   * List the events that occured for a conversation in reverse chronological order (newest first). The order will respect your company's [bump settings](https://help.front.com/t/y729th/customize-when-conversations-bump-up), which determine when conversations bump to the top.  Required scope: `events:*:read`
    */
   listConversationEvents: (input: {
     /** The conversation ID */
@@ -793,7 +800,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (EventResponse)[] }>;
 
   /**
-   * List conversation followers
+   * List the teammates following a conversation.  Required scope: `teammates:read`
    */
   listConversationFollowers: (input: {
     /** The conversation ID */
@@ -801,7 +808,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (TeammateResponse)[] }>;
 
   /**
-   * Add conversation followers
+   * Adds teammates to the list of followers of a conversation.  Required scope: `conversations:write`
    */
   addConversationFollowers: (input: {
     /** IDs of the teammate to add to the followers list. Alternatively, you can supply the teammates as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -813,7 +820,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Delete conversation followers
+   * Removes teammates from the list of followers of a conversation.  Required scope: `conversations:write`
    */
   deleteConversationFollowers: (input: {
     /** IDs of the teammate to remove from the followers list. Alternatively, you can supply the teammates as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -823,7 +830,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List conversation inboxes
+   * List the inboxes in which a conversation is listed.  Required scope: `inboxes:read`
    */
   listConversationInboxes: (input: {
     /** The conversation ID */
@@ -831,7 +838,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (InboxResponse)[] }>;
 
   /**
-   * Add conversation link
+   * Adds one or more links to a conversation For more information on links, see the [Links](https://dev.frontapp.com/reference/links) topic.   Required scope: `conversations:write`
    */
   addConversationLink: (input: {
     /** Link IDs to add. Either link_ids or link_external_urls must be specified but not both */
@@ -843,7 +850,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Remove conversation links
+   * Removes one or more links to a conversation. For more information on links, see the [Links](https://dev.frontapp.com/reference/links) topic.   Required scope: `conversations:write`
    */
   removeConversationLinks: (input: {
     /** Link IDs to remove. */
@@ -853,7 +860,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List conversation messages
+   * List the messages in a conversation in reverse chronological order (newest first).  Required scope: `messages:read`
    */
   listConversationMessages: (input: {
     /** The conversation ID */
@@ -869,7 +876,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (MessageResponse)[] }>;
 
   /**
-   * Create message reply
+   * Reply to a conversation by sending a message and appending it to the conversation.  Required scope: `messages:send`
    */
   createMessageReply: (input: {
     /** List of the recipient handles who will receive this message */
@@ -904,7 +911,7 @@ export type FrontClient = {
   }) => Promise<{ status?: string; message_uid?: string }>;
 
   /**
-   * Update conversation reminders
+   * Snooze or unsnooze a conversation for the provided user. For private conversations, reminders can only be created and edited through the API for teammates that own the conversation. For shared conversations, reminders created and edited through the API are shared for all teammates within the shared inbox(es) that the conversation belongs to.   Required scope: `conversations:write`
    */
   updateConversationReminders: (input: {
     /** ID of the teammate to create a reminder for. For a private conversation, specify the id of the teammate that owns the conversation. For a shared conversation, use the id of any teammate that has access to the conversation's shared inbox. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -918,7 +925,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Add conversation tag
+   * Adds one or more tags to a conversation  Required scope: `conversations:write`
    */
   addConversationTag: (input: {
     tag_ids: (ResourceId)[];
@@ -927,7 +934,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Remove conversation tag
+   * Removes one or more tags to a conversation  Required scope: `conversations:write`
    */
   removeConversationTag: (input: {
     tag_ids: (ResourceId)[];
@@ -936,12 +943,12 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List Contact's custom fields
+   * Lists the custom fields that can be attached to a Contact.  > ⚠️ Deprecated endpoint > > This endpoint has been deprecated. Please use the fully compatible `GET /contacts/custom_fields` endpoint instead.   Required scope: `custom_fields:read`
    */
   listCustomFields: () => Promise<{ _links?: { self?: string }; _results?: (CustomFieldResponse)[] }>;
 
   /**
-   * Download attachment
+   * Download an attachment file.  Required scope: `attachments:read`
    */
   downloadAttachment: (input: {
     /** The Attachment ID */
@@ -949,7 +956,7 @@ export type FrontClient = {
   }) => Promise<string>;
 
   /**
-   * Delete draft
+   * Delete a draft message.  Required scope: `drafts:delete`
    */
   deleteDraft: (input: {
     /** Version of the draft */
@@ -959,12 +966,41 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Edit draft
+   * Edit a draft message.  Required scope: `drafts:write`
    */
-  editDraft: () => Promise<{ _links?: { self?: string; related?: { conversation?: string; message_replied_to?: string; message_seen?: string } }; id?: string; message_uid?: string; type?: "call" | "custom" | "email" | "facebook" | "front_chat" | "googleplay" | "intercom" | "internal" | "phone-call" | "sms" | "tweet" | "tweet_dm" | "whatsapp" | "yalo_wha"; is_inbound?: boolean; draft_mode?: "shared" | "private" | null; error_type?: string; version?: string; created_at?: number; subject?: string; blurb?: string; author?: { _links: { self?: string; related?: { inboxes?: string; conversations?: string; botSource?: string } }; id: string; email: string; username: string; first_name: string; last_name: string; is_admin: boolean; is_available: boolean; is_blocked: boolean; type: "user" | "visitor" | "ai" | "api" | "application" | "bulk_reply" | "csat" | "integration" | "macro" | "rule" | "smart_csat"; custom_fields: { [key: string]: unknown } }; recipients?: ({ _links: { related?: { contact?: string | null } }; name: string | null; handle: string; role: "from" | "to" | "cc" | "bcc" | "reply-to" })[]; body?: string; text?: string; attachments?: ({ id: string; filename: string; url: string; content_type: string; size: number; metadata: { is_inline?: boolean; cid?: string } })[]; signature?: { _links: { self?: string; related?: { owner?: string } }; id: string; name: string | null; body: string; sender_info: string | null; is_visible_for_all_teammate_channels: boolean; is_default: boolean; is_private: boolean; channel_ids: (string)[] | null }; metadata?: { intercom_url?: string; duration?: number; have_been_answered?: boolean; external_id?: string; twitter_url?: string; is_retweet?: boolean; have_been_retweeted?: boolean; have_been_favorited?: boolean; thread_ref?: string; headers?: { [key: string]: unknown }; chat_visitor_url?: string } }>;
+  editDraft: (input: {
+    /** ID of the teammate on behalf of whom the draft will be created. Alternatively, you can supply the author ID as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). If omitted, will post as the API Token or Application making the request. */
+    author_id?: string;
+    /** List of recipient handles who will receive the message once the draft is sent */
+    to?: (string)[];
+    /** List of recipient handles who will receive a copy of the message once the draft is sent */
+    cc?: (string)[];
+    /** List of the recipient handles who will receive a blind copy of the message once the draft is sent */
+    bcc?: (string)[];
+    /** Subject of the draft. */
+    subject?: string;
+    /** Body of the draft */
+    body: string;
+    /** Body for the quote that the message is referencing. Only available on email channels. */
+    quote_body?: string;
+    /** Binary data of attached files. Must use `Content-Type: multipart/form-data` if specified. See [example](https://gist.github.com/hdornier/e04d04921032e98271f46ff8a539a4cb) or read more about [Attachments](https://dev.frontapp.com/docs/attachments-1). Max 25 MB. */
+    attachments?: (string)[];
+    /** Mode of the draft to update. Can only be 'shared' (draft is visible to all teammates with access to the conversation). */
+    mode?: "shared";
+    /** ID of the signature to attach to this draft. If null, no signature is attached. */
+    signature_id?: string;
+    /** Whether or not Front should try to resolve a signature for the message. Is ignored if signature_id is included. Default false; */
+    should_add_default_signature?: boolean;
+    /** ID of the channel from which the draft will be sent. Alternatively, you can supply the channel address as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
+    channel_id: string;
+    /** Version of the draft */
+    version?: string;
+    /** The draft ID */
+    message_id: string;
+  }) => Promise<MessageResponse>;
 
   /**
-   * List events
+   * Lists all the detailed events which occurred in the inboxes of the company ordered in reverse chronological order (newest first). Refer to the [Events](https://dev.frontapp.com/reference/events) topic for more information, including sorting and filtering.   Required scope: `events:*:read`
    */
   listEvents: (input: {
     /** [Search query object](https://dev.frontapp.com/docs/query-object-q) with optional properties `before`, `after`, `types`, or `inboxes`. `before` and `after` should be a timestamp in seconds with up to 3 decimal places. `types` should be a list of [event types](https://dev.frontapp.com/reference/events). `inboxes` should be a list of inbox IDs. */
@@ -980,7 +1016,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (EventResponse)[] }>;
 
   /**
-   * Get event
+   * Fetch an event. Refer to the [Events](https://dev.frontapp.com/reference/events) topic for more information, including sorting and filtering.   Required scope: `events:*:read`
    */
   getEvent: (input: {
     /** The event ID */
@@ -988,12 +1024,12 @@ export type FrontClient = {
   }) => Promise<EventResponse>;
 
   /**
-   * List inboxes
+   * List the inboxes of the company.  Required scope: `inboxes:read`
    */
   listInboxes: () => Promise<{ _links?: { self?: string }; _results?: (InboxResponse)[] }>;
 
   /**
-   * Create inbox
+   * Create an inbox in the oldest active workspace that the token has access to. If you need to specify the workspace, we recommend using the [Create team inbox](https://dev.frontapp.com/reference/create-team-inbox) endpoint instead.  Required scope: `inboxes:write`
    */
   createInbox: (input: {
     /** The name of the inbox */
@@ -1007,12 +1043,12 @@ export type FrontClient = {
   }) => Promise<InboxResponse>;
 
   /**
-   * List Inbox's custom fields
+   * Lists the custom fields that can be attached to an Inbox.  Required scope: `custom_fields:read`
    */
   listInboxCustomFields: () => Promise<{ _links?: { self?: string }; _results?: (CustomFieldResponse)[] }>;
 
   /**
-   * Get inbox
+   * Fetch an inbox.  Required scope: `inboxes:read`
    */
   getInbox: (input: {
     /** The Inbox ID */
@@ -1020,7 +1056,7 @@ export type FrontClient = {
   }) => Promise<InboxResponse>;
 
   /**
-   * List inbox channels
+   * List the channels in an inbox.  Required scope: `channels:read`
    */
   listInboxChannels: (input: {
     /** The Inbox ID */
@@ -1028,7 +1064,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (ChannelResponse)[] }>;
 
   /**
-   * Create a channel
+   * Create a channel in an inbox.  Required scope: `channels:write`
    */
   createAChannel: (input: {
     /** Name of the channel */
@@ -1044,7 +1080,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List inbox conversations
+   * List the conversations in an inbox. For more advanced filtering, see the [search endpoint](https://dev.frontapp.com/reference/conversations#search-conversations).   Required scope: `conversations:read`
    */
   listInboxConversations: (input: {
     /** The Inbox ID */
@@ -1058,7 +1094,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (ConversationResponse)[] }>;
 
   /**
-   * Import message
+   * Use this endpoint to import conversations into Front without sending data through a channel. Typical use cases include importing historical conversations or creating new conversations from non-standard sources, such as web form submissions that can't use the default Form channel (for example, forms that don't have static URLs or form providers that send email notifications after submission). Avoid using this endpoint for conversations that can be handled by a dedicated Front channel—instead, use the [Create message](https://dev.frontapp.com/reference/create-message) endpoint to send (rather than import) a new message.  Required scope: `messages:write`
    */
   importInboxMessage: (input: {
     /** Data of the sender */
@@ -1095,7 +1131,7 @@ export type FrontClient = {
   }) => Promise<{ status?: string; message_uid?: string }>;
 
   /**
-   * List inbox access
+   * List the teammates with access to an inbox.  Required scope: `teammates:read`
    */
   listInboxAccess: (input: {
     /** The Inbox ID */
@@ -1103,7 +1139,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (TeammateResponse)[] }>;
 
   /**
-   * Add inbox access
+   * Give access to one or more teammates to an inbox.  Required scope: `inboxes:write`
    */
   addInboxAccess: (input: {
     teammate_ids: (ResourceId)[];
@@ -1112,7 +1148,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Removes inbox access
+   * Remove access of one or more teammates from an inbox.  Required scope: `inboxes:write`
    */
   removesInboxAccess: (input: {
     teammate_ids: (ResourceId)[];
@@ -1121,7 +1157,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Get a knowledge base article
+   * Fetches a knowledge base article.  Required scope: `knowledge_bases:read`
    */
   getAKnowledgeBaseArticle: (input: {
     /** The ID of the article to fetch */
@@ -1129,7 +1165,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseArticleSlimResponse>;
 
   /**
-   * Delete an article
+   * Deletes an article and all its content and translations.  Required scope: `knowledge_bases:delete`
    */
   deleteAnArticle: (input: {
     /** The ID of the article to delete */
@@ -1137,7 +1173,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseArticleSlimResponse>;
 
   /**
-   * Get knowledge base article with content in default locale
+   * Fetches a knowledge base article with content in the default locale.  Required scope: `knowledge_bases:read`
    */
   getKnowledgeBaseArticleWithContentInDefaultLocale: (input: {
     /** The ID of the article to fetch */
@@ -1145,7 +1181,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseArticleResponse>;
 
   /**
-   * Update article content in default locale.
+   * Updates an article's content in the default locale  Required scope: `knowledge_bases:write`
    */
   updateArticleContentInDefaultLocale: (input: {
     /** Teammate ID of the article author */
@@ -1161,7 +1197,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseArticleResponse>;
 
   /**
-   * Download attachment from an article
+   * Downloads the attachment from an article.  Required scope: `knowledge_bases:read`
    */
   downloadAttachmentFromAnArticle: (input: {
     /** The ID of the article */
@@ -1171,7 +1207,7 @@ export type FrontClient = {
   }) => Promise<string>;
 
   /**
-   * Get knowledge base article with content in specified locale
+   * Fetches a knowledge base article with content for a given locale.  Required scope: `knowledge_bases:read`
    */
   getKnowledgeBaseArticleWithContentInSpecifiedLocale: (input: {
     /** The ID of the article to fetch */
@@ -1181,7 +1217,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseArticleResponse>;
 
   /**
-   * Update article content in specified locale
+   * Updates an article's content for a given locale.  Required scope: `knowledge_bases:write`
    */
   updateArticleContentInSpecifiedLocale: (input: {
     /** Teammate ID of the article author */
@@ -1199,7 +1235,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseArticleResponse>;
 
   /**
-   * Get a knowledge base category
+   * Fetches a knowledge base category.  Required scope: `knowledge_bases:read`
    */
   getAKnowledgeBaseCategory: (input: {
     /** The ID of the category to fetch */
@@ -1207,7 +1243,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseCategorySlimResponse>;
 
   /**
-   * Delete a knowledge base category
+   * Deletes a knowledge base category.  > ⚠️ Warning > > When a category is deleted, all articles in the category are also deleted.   Required scope: `knowledge_bases:delete`
    */
   deleteAKnowledgeBaseCategory: (input: {
     /** The ID of the category to delete */
@@ -1215,7 +1251,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List articles in a category
+   * List articles in a category.  Required scope: `knowledge_bases:read`
    */
   listArticlesInACategory: (input: {
     /** The ID of the category */
@@ -1227,7 +1263,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (KnowledgeBaseArticleSlimResponse)[] }>;
 
   /**
-   * Get knowledge base category content in default locale
+   * Fetches a knowledge base category with content in the default locale.  Required scope: `knowledge_bases:read`
    */
   getKnowledgeBaseCategoryContentInDefaultLocale: (input: {
     /** The ID of the category to fetch */
@@ -1235,7 +1271,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseCategoryResponse>;
 
   /**
-   * Update knowledge base category in default locale
+   * Updates a knowledge base category in the default locale. Will republish the knowledge base if the knowledge base is currently published.  Required scope: `knowledge_bases:write`
    */
   updateKnowledgeBaseCategoryInDefaultLocale: (input: {
     /** Name of the knowledge base category */
@@ -1247,7 +1283,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseCategoryResponse>;
 
   /**
-   * Get knowledge base category with content in specified locale
+   * Fetches a knowledge base category with content for a given locale.  Required scope: `knowledge_bases:read`
    */
   getKnowledgeBaseCategoryWithContentInSpecifiedLocale: (input: {
     /** The ID of the category to fetch */
@@ -1257,7 +1293,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseCategoryResponse>;
 
   /**
-   * Update knowledge base category in specified locale
+   * Updates a knowledge base category for a given locale. Will republish the knowledge base if the knowledge base is currently published.  Required scope: `knowledge_bases:write`
    */
   updateKnowledgeBaseCategoryInSpecifiedLocale: (input: {
     /** Name of the knowledge base category */
@@ -1271,12 +1307,12 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseCategoryResponse>;
 
   /**
-   * List knowledge bases
+   * List the knowledge bases of the company.  Required scope: `knowledge_bases:read`
    */
   listKnowledgeBases: () => Promise<{ _links?: { self?: string }; _results?: (KnowledgeBaseSlimResponse)[] }>;
 
   /**
-   * Create a knowledge base
+   * Creates a knowledge base.  Required scope: `knowledge_bases:write`
    */
   createAKnowledgeBase: (input: {
     /** Name of the knowledge base */
@@ -1286,7 +1322,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseResponse>;
 
   /**
-   * Get a knowledge base
+   * Fetches a knowledge base.  Required scope: `knowledge_bases:read`
    */
   getAKnowledgeBase: (input: {
     /** The ID of the knowledge base to fetch */
@@ -1294,7 +1330,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseSlimResponse>;
 
   /**
-   * List articles in a knowledge base
+   * List articles in a knowledge base  Required scope: `knowledge_bases:read`
    */
   listArticlesInAKnowledgeBase: (input: {
     /** The ID of the knowledge base */
@@ -1306,7 +1342,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (KnowledgeBaseArticleSlimResponse)[] }>;
 
   /**
-   * Create article in a knowledge base in default locale
+   * Creates an article in a knowledge base in the default locale.  Required scope: `knowledge_bases:write`
    */
   createArticleInAKnowledgeBaseInDefaultLocale: (input: {
     /** ID of the category this article belongs to */
@@ -1324,7 +1360,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseArticleResponse>;
 
   /**
-   * List categories in a knowledge base
+   * List categories in a knowledge base.  Required scope: `knowledge_bases:read`
    */
   listCategoriesInAKnowledgeBase: (input: {
     /** The ID of the knowledge base */
@@ -1336,7 +1372,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (KnowledgeBaseCategorySlimResponse)[] }>;
 
   /**
-   * Create knowledge base category in default locale
+   * Creates a knowledge base category in the default locale.  Required scope: `knowledge_bases:write`
    */
   createKnowledgeBaseCategoryInDefaultLocale: (input: {
     /** ID of the parent category */
@@ -1350,7 +1386,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseCategoryResponse>;
 
   /**
-   * Get a knowledge base with content in default locale
+   * Fetches a knowledge base with its content in the default locale.  Required scope: `knowledge_bases:read`
    */
   getAKnowledgeBaseWithContentInDefaultLocale: (input: {
     /** The ID of the knowledge base to fetch */
@@ -1358,7 +1394,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseResponse>;
 
   /**
-   * Update knowledge base in default locale
+   * Updates a knowledge base in the default locale. Will republish the knowledge base if the knowledge base is currently published.  Required scope: `knowledge_bases:write`
    */
   updateKnowledgeBaseInDefaultLocale: (input: {
     /** Name of the knowledge base */
@@ -1368,7 +1404,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseResponse>;
 
   /**
-   * Create article in a knowledge base in specified locale
+   * Create an article for a given locale in a knowledge base.  Required scope: `knowledge_bases:write`
    */
   createArticleInAKnowledgeBaseInSpecifiedLocale: (input: {
     /** ID of the category this article belongs to */
@@ -1388,7 +1424,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseArticleResponse>;
 
   /**
-   * Create knowledge base category in specified locale
+   * Creates a knowledge base category for a given locale.  Required scope: `knowledge_bases:write`
    */
   createKnowledgeBaseCategoryInSpecifiedLocale: (input: {
     /** ID of the parent category */
@@ -1404,7 +1440,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseCategoryResponse>;
 
   /**
-   * Get a knowledge base with content in specified locale
+   * Fetches a knowledge base with its content for a given locale.  Required scope: `knowledge_bases:read`
    */
   getAKnowledgeBaseWithContentInSpecifiedLocale: (input: {
     /** The ID of the knowledge base to fetch */
@@ -1414,7 +1450,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseResponse>;
 
   /**
-   * Update knowledge base in specified locale
+   * Updates a knowledge base for a given locale. Will republish the knowledge base if the knowledge base is currently published.  Required scope: `knowledge_bases:write`
    */
   updateKnowledgeBaseInSpecifiedLocale: (input: {
     /** Name of the knowledge base */
@@ -1426,7 +1462,7 @@ export type FrontClient = {
   }) => Promise<KnowledgeBaseResponse>;
 
   /**
-   * List links
+   * List the links of the company paginated by id. Allows filtering by link type via the q.types param. These links include application objects; for more details, see the [Links](https://dev.frontapp.com/reference/links) topic.   Required scope: `links:read`
    */
   listLinks: (input: {
     /** [Search query object](https://dev.frontapp.com/docs/query-object-q) with a property `types`, whose value should be a list of link types. Links created via the API have type `web` and links created by application objects have type `app_<uid>`, matching the app UID where the object is configured. There are also types `jira`, `asana`, `monday`, `trello`, and `github`, which correspond to the integrations built by Front. */
@@ -1442,7 +1478,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (LinkResponse)[] }>;
 
   /**
-   * Create link
+   * Create a link. You must supply either `pattern` or `external_url` in the request, but not both (`pattern` is for application objects while `external_url` is for standard links). If `pattern` is provided, the API call updates the application objects matching the exact pattern. Keep in mind this endpoint only creates or updates an existing link from an application object. It does not create new application objects. If the link is resolved to an installed links integration, any name retrieved from the integration will override the provided name in the request.  Required scope: `links:write`
    */
   createLink: (input: {
     /** Name of the link. If none is specified, the external_url is used as a default */
@@ -1454,12 +1490,12 @@ export type FrontClient = {
   }) => Promise<LinkResponse>;
 
   /**
-   * List Link's custom fields
+   * Lists the custom fields that can be attached to a Link. For more information on links, see the [Links](https://dev.frontapp.com/reference/links) topic.   Required scope: `custom_fields:read`
    */
   listLinkCustomFields: () => Promise<{ _links?: { self?: string }; _results?: (CustomFieldResponse)[] }>;
 
   /**
-   * Get link
+   * Fetch a link. For more information on links, see the [Links](https://dev.frontapp.com/reference/links) topic.   Required scope: `links:read`
    */
   getLink: (input: {
     /** The link ID */
@@ -1467,7 +1503,7 @@ export type FrontClient = {
   }) => Promise<LinkResponse>;
 
   /**
-   * Update a link
+   * Update a link. For more information on links, see the [Links](https://dev.frontapp.com/reference/links) topic.   Required scope: `links:write`
    */
   updateALink: (input: {
     /** Name of the link */
@@ -1477,7 +1513,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List link conversations
+   * List the conversations linked to a specific link. For more advanced filtering, see the [search endpoint](https://dev.frontapp.com/reference/conversations#search-conversations). For more information on links, see the [Links](https://dev.frontapp.com/reference/links) topic.   Required scope: `conversations:read`
    */
   listLinkConversations: (input: {
     /** The Link ID */
@@ -1495,12 +1531,12 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (ConversationResponse)[] }>;
 
   /**
-   * API Token details
+   * Fetch the details of the API token.
    */
   apiTokenDetails: () => Promise<IdentityResponse>;
 
   /**
-   * List folders
+   * List the message template folders.  Required scope: `message_templates:read`
    */
   listFolders: (input: {
     /** Field used to sort the message template folders. Either `created_at` or `updated_at`. */
@@ -1510,7 +1546,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (MessageTemplateFolderResponse)[] }>;
 
   /**
-   * Create folder
+   * Create a new message template folder in the oldest active workspace that the token has access to. If you need to specify the workspace, we recommend using the [Create team folder](https://dev.frontapp.com/reference/create-team-folder) endpoint instead.  Required scope: `message_templates:write`
    */
   createFolder: (input: {
     /** Name of the message template folder */
@@ -1520,7 +1556,7 @@ export type FrontClient = {
   }) => Promise<MessageTemplateFolderResponse>;
 
   /**
-   * Get folder
+   * Fetch a message template folder.  Required scope: `message_templates:read`
    */
   getFolder: (input: {
     /** The message template folder ID */
@@ -1528,7 +1564,7 @@ export type FrontClient = {
   }) => Promise<MessageTemplateFolderResponse>;
 
   /**
-   * Update folder
+   * Update message template folder  Required scope: `message_templates:write`
    */
   updateFolder: (input: {
     /** Name of the message template folder */
@@ -1540,7 +1576,7 @@ export type FrontClient = {
   }) => Promise<MessageTemplateFolderResponse>;
 
   /**
-   * Delete folder
+   * Delete a message template folder and child folders/templates  Required scope: `message_templates:delete`
    */
   deleteFolder: (input: {
     /** The message template folder id */
@@ -1548,7 +1584,7 @@ export type FrontClient = {
   }) => Promise<{ status?: string; message_template_folder_id?: string }>;
 
   /**
-   * Get child folders
+   * Fetch the child message templates folders of a message template folder.  Required scope: `message_templates:read`
    */
   getChildFolders: (input: {
     /** The message template folder ID */
@@ -1556,7 +1592,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (MessageTemplateFolderResponse)[] }>;
 
   /**
-   * Create child folder
+   * Create a new message template folder as a child of the given folder  Required scope: `message_templates:write`
    */
   createChildFolder: (input: {
     /** Name of the message template folder */
@@ -1566,7 +1602,7 @@ export type FrontClient = {
   }) => Promise<MessageTemplateFolderResponse>;
 
   /**
-   * Get child templates
+   * Fetch the child message templates of a message template folder.  Required scope: `message_templates:read`
    */
   getChildTemplates: (input: {
     /** The message template folder ID */
@@ -1574,7 +1610,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (MessageTemplateFolderResponse)[] }>;
 
   /**
-   * Create child template
+   * Create a new message template as a child of the given folder  Required scope: `message_templates:write`
    */
   createChildTemplate: (input: {
     /** Name of the message template */
@@ -1590,7 +1626,7 @@ export type FrontClient = {
   }) => Promise<MessageTemplateResponse>;
 
   /**
-   * List message templates
+   * List the message templates.  Required scope: `message_templates:read`
    */
   listMessageTemplates: (input: {
     /** Field used to sort the message templates. Either `created_at`, `updated_at`, or `sort_order`. */
@@ -1600,7 +1636,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (MessageTemplateResponse)[] }>;
 
   /**
-   * Create message template
+   * Create a new message template in the oldest active workspace that the token has access to. If you need to specify the workspace, we recommend using the [Create team message template](https://dev.frontapp.com/reference/create-team-message-template) endpoint instead.  Required scope: `message_templates:write`
    */
   createMessageTemplate: (input: {
     /** Name of the message template */
@@ -1618,7 +1654,7 @@ export type FrontClient = {
   }) => Promise<MessageTemplateResponse>;
 
   /**
-   * Get message template
+   * Fetch a message template.  Required scope: `message_templates:read`
    */
   getMessageTemplate: (input: {
     /** The message template ID */
@@ -1626,7 +1662,7 @@ export type FrontClient = {
   }) => Promise<MessageTemplateResponse>;
 
   /**
-   * Update message template
+   * Update a message template.  Required scope: `message_templates:write`
    */
   updateMessageTemplate: (input: {
     /** The message template ID */
@@ -1634,7 +1670,7 @@ export type FrontClient = {
   }) => Promise<MessageTemplateResponse>;
 
   /**
-   * Delete message template
+   * Delete a message template  Required scope: `message_templates:delete`
    */
   deleteMessageTemplate: (input: {
     /** The message template ID */
@@ -1642,7 +1678,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Download attachment for a message template
+   * Download an attachment file for a given message template ID  Required scope: `attachments:read`
    */
   downloadAttachmentForAMessageTemplate: (input: {
     /** The Message Template ID */
@@ -1652,7 +1688,7 @@ export type FrontClient = {
   }) => Promise<string>;
 
   /**
-   * Get message
+   * Fetch a message.  > ℹ️ The HTTP Header `Accept` can be used to request the message in a different format. > By default, Front will return the documented JSON response. By requesting `message/rfc822`, the response will contain the message in the EML format (for email messages only).   Required scope: `messages:read`
    */
   getMessage: (input: {
     /** The message ID */
@@ -1660,7 +1696,7 @@ export type FrontClient = {
   }) => Promise<MessageResponse>;
 
   /**
-   * Download attachment for a message
+   * Download an attachment file for a given message id. Should be used by partner channels.  Required scope: `attachments:read`
    */
   downloadAttachmentForAMessage: (input: {
     /** The Message ID */
@@ -1670,7 +1706,7 @@ export type FrontClient = {
   }) => Promise<string>;
 
   /**
-   * Get message seen status
+   * Get the seen receipts for the given message. If no seen-by information is available, there will be a single entry for the first time the message was seen by any recipient. If seen-by information is available, there will be an entry for each recipient who has seen the message.  Required scope: `messages:read`
    */
   getMessageSeenStatus: (input: {
     /** The message ID */
@@ -1678,7 +1714,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (SeenReceiptResponse)[] }>;
 
   /**
-   * Mark message seen
+   * Mark an outbound message from Front as seen. Note, the message seen route should only be called in response to an actual end-user's message-seen action. In accordance with this behavior, the route is rate limited to 10 requests per message per hour.  Required scope: `messages:write`
    */
   markMessageSeen: (input: {
     body?: { [key: string]: unknown };
@@ -1687,12 +1723,12 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List rules
+   * List the rules of the company.  Required scope: `rules:read`
    */
   listRules: () => Promise<{ _links?: { self?: string }; _results?: (RuleResponse)[] }>;
 
   /**
-   * Get rule
+   * Fetch a rule.  Required scope: `rules:read`
    */
   getRule: (input: {
     /** The Rule ID */
@@ -1700,12 +1736,12 @@ export type FrontClient = {
   }) => Promise<RuleResponse>;
 
   /**
-   * List Shifts
+   * List the shifts.  Required scope: `shifts:read`
    */
   listShifts: () => Promise<{ _links?: { self?: string }; _results?: (ShiftResponse)[] }>;
 
   /**
-   * Create shift
+   * Create a shift in the oldest active workspace that the token has access to. If you need to specify the workspace, we recommend using the [Create team shift](https://dev.frontapp.com/reference/create-team-shift) endpoint instead.  Required scope: `shifts:write`
    */
   createShift: (input: {
     /** Name of the shift */
@@ -1721,7 +1757,7 @@ export type FrontClient = {
   }) => Promise<ShiftResponse>;
 
   /**
-   * Get shift
+   * Fetch a shift.  Required scope: `shifts:read`
    */
   getShift: (input: {
     /** The Shift ID */
@@ -1729,7 +1765,7 @@ export type FrontClient = {
   }) => Promise<ShiftResponse>;
 
   /**
-   * Update shift
+   * Update a shift.  Required scope: `shifts:write`
    */
   updateShift: (input: {
     /** Name of the shift */
@@ -1747,7 +1783,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List shift's teammates
+   * List the teammates assigned to a shift.  Required scope: `teammates:read`
    */
   listShiftsTeammates: (input: {
     /** The Shift ID */
@@ -1755,7 +1791,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (TeammateResponse)[] }>;
 
   /**
-   * Add teammates to shift
+   * Add teammates to a shift. The selected teammates must be in the team that owns the shift.  Required scope: `shifts:write`
    */
   addTeammatesToShift: (input: {
     teammate_ids: (ResourceId)[];
@@ -1764,7 +1800,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Remove teammates from shift
+   * Remove teammates from a shift.  Required scope: `shifts:write`
    */
   removeTeammatesFromShift: (input: {
     teammate_ids: (ResourceId)[];
@@ -1773,7 +1809,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Get signatures
+   * Get the given signature.  Required scope: `signatures:read`
    */
   getSignatures: (input: {
     /** The signature ID */
@@ -1781,7 +1817,7 @@ export type FrontClient = {
   }) => Promise<SignatureResponse>;
 
   /**
-   * Update signature
+   * Update signature  Required scope: `signatures:write`
    */
   updateSignature: (input: {
     /** Name of the signature */
@@ -1801,7 +1837,7 @@ export type FrontClient = {
   }) => Promise<SignatureResponse>;
 
   /**
-   * Delete signature
+   * Delete signature  Required scope: `signatures:delete`
    */
   deleteSignature: (input: {
     /** The signature ID */
@@ -1809,7 +1845,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List tags
+   * List all the tags of the company that the API token has access to, whether they be company tags, team tags, or teammate tags.  Required scope: `tags:read`
    */
   listTags: (input: {
     /** Max number of results per [page](https://dev.frontapp.com/docs/pagination) */
@@ -1823,7 +1859,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (TagResponse)[] }>;
 
   /**
-   * Create tag
+   * Create a tag in the oldest team (workspace). This is a legacy endpoint. Use the Create company tag, Create team tag, or Create teammate tag endpoints instead.  Required scope: `tags:write`
    */
   createTag: (input: {
     /** Name of the tag */
@@ -1837,7 +1873,7 @@ export type FrontClient = {
   }) => Promise<TagResponse>;
 
   /**
-   * Get tag
+   * Fetch a tag.  Required scope: `tags:read`
    */
   getTag: (input: {
     /** The tag ID */
@@ -1845,7 +1881,7 @@ export type FrontClient = {
   }) => Promise<TagResponse>;
 
   /**
-   * Update a tag
+   * Update a tag.  Required scope: `tags:write`
    */
   updateATag: (input: {
     /** Name of the tag */
@@ -1863,7 +1899,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Delete tag
+   * Delete a tag.  Required scope: `tags:delete`
    */
   deleteTag: (input: {
     /** The ID of the tag to delete */
@@ -1871,7 +1907,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List tag children
+   * List the children of a specific tag.  Required scope: `tags:read`
    */
   listTagChildren: (input: {
     /** The tag ID */
@@ -1879,7 +1915,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (TagResponse)[] }>;
 
   /**
-   * Create child tag
+   * Creates a child tag.  Required scope: `tags:write`
    */
   createChildTag: (input: {
     /** Name of the tag */
@@ -1895,7 +1931,7 @@ export type FrontClient = {
   }) => Promise<TagResponse>;
 
   /**
-   * List tagged conversations
+   * List the conversations tagged with a tag. For more advanced filtering, see the [search endpoint](https://dev.frontapp.com/reference/conversations#search-conversations).   Required scope: `conversations:read`
    */
   listTaggedConversations: (input: {
     /** The ID of the tag */
@@ -1909,12 +1945,12 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (ConversationResponse)[] }>;
 
   /**
-   * List teammate groups
+   * List the teammate groups in the company.  Required scope: `teammate_groups:read`
    */
   listCompanyTeammateGroups: () => Promise<{ _links?: { self?: string }; _results?: (TeammateGroupResponse)[] }>;
 
   /**
-   * Create teammate group
+   * Create a new teammate group.  Required scope: `teammate_groups:write`
    */
   createCompanyTeammateGroup: (input: {
     /** Name of the teammate group */
@@ -1926,7 +1962,7 @@ export type FrontClient = {
   }) => Promise<TeammateGroupResponse>;
 
   /**
-   * Get teammate group
+   * Fetch a teammate group.  Required scope: `teammate_groups:read`
    */
   getCompanyTeammateGroup: (input: {
     /** The teammate group ID. */
@@ -1934,7 +1970,7 @@ export type FrontClient = {
   }) => Promise<TeammateGroupResponse>;
 
   /**
-   * Update a teammate group
+   * Updates a teammate group. Note - You cannot modify a teammate group that is managed by SCIM.  Required scope: `teammate_groups:write`
    */
   updateACompanyTeammateGroup: (input: {
     /** Name of the teammate group */
@@ -1948,7 +1984,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Delete teammate group
+   * Deletes a teammate group. Note - You cannot delete a teammate group that is managed by SCIM.  Required scope: `teammate_groups:delete`
    */
   deleteCompanyTeammateGroup: (input: {
     /** The teammate group ID. */
@@ -1956,7 +1992,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List teammate group team inboxes
+   * List inboxes that the teammate group has access to via its associated teams.  Required scope: `inboxes:read`
    */
   listCompanyTeammateGroupTeamInboxes: (input: {
     /** The teammate group ID. */
@@ -1964,7 +2000,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (InboxResponse)[] }>;
 
   /**
-   * Add teammate group team inboxes
+   * Links non-public inboxes to the teammate group. The inbox must be part of a team that has been added to the teammate group.  Required scope: `teammate_groups:write`
    */
   addCompanyTeammateGroupTeamInboxes: (input: {
     inbox_ids: (ResourceId)[];
@@ -1973,7 +2009,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Remove teammate group team inboxes
+   * Unlinks non-public inboxes from the teammate group.  Required scope: `teammate_groups:write`
    */
   removeCompanyTeammateGroupTeamInboxes: (input: {
     inbox_ids: (ResourceId)[];
@@ -1982,7 +2018,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List teammate group teammates
+   * List teammate group teammates.  Required scope: `teammates:read`
    */
   listCompanyTeammateGroupTeammates: (input: {
     /** The teammate group ID. */
@@ -1990,7 +2026,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (TeammateResponse)[] }>;
 
   /**
-   * Add teammate group teammates
+   * Add teammate group teammates. Note - You cannot modify a teammate group that is managed by SCIM.  Required scope: `teammate_groups:write`
    */
   addCompanyTeammateGroupTeammates: (input: {
     teammate_ids: (ResourceId)[];
@@ -1999,7 +2035,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Remove teammate group teammates
+   * Remove teammate group teammates. Note - You cannot modify a teammate group that is managed by SCIM.  Required scope: `teammate_groups:write`
    */
   removeCompanyTeammateGroupTeammates: (input: {
     teammate_ids: (ResourceId)[];
@@ -2008,7 +2044,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List teammate group teams
+   * List teams added to the teammate group. Any teams added to the teammate group will automatically link public inboxes.  Required scope: `teams:read`
    */
   listCompanyTeammateGroupTeams: (input: {
     /** The teammate group ID. */
@@ -2016,7 +2052,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (TeamPreviewResponse)[] }>;
 
   /**
-   * Add teammate group teams
+   * Adds teams to the teammate group. Any teams added to the teammate group will automatically link public inboxes. Non-public inboxes can be added to the teammate group separately.  Required scope: `teammate_groups:write`
    */
   addCompanyTeammateGroupTeams: (input: {
     team_ids: (ResourceId)[];
@@ -2025,7 +2061,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Remove teammate group teams
+   * Remove teams from the teammate group. Unlinks to any associated team inboxes.  Required scope: `teammate_groups:write`
    */
   removeCompanyTeammateGroupTeams: (input: {
     team_ids: (ResourceId)[];
@@ -2034,17 +2070,17 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List teammates
+   * List the teammates in the company.  Required scope: `teammates:read`
    */
   listTeammates: () => Promise<{ _links?: { self?: string }; _results?: (TeammateResponse)[] }>;
 
   /**
-   * List Teammate's custom fields
+   * Lists the custom fields that can be attached to a Teammate.  Required scope: `custom_fields:read`
    */
   listTeammateCustomFields: () => Promise<{ _links?: { self?: string }; _results?: (CustomFieldResponse)[] }>;
 
   /**
-   * Get teammate
+   * Fetch a teammate.  Required scope: `teammates:read`
    */
   getTeammate: (input: {
     /** The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -2052,7 +2088,7 @@ export type FrontClient = {
   }) => Promise<TeammateResponse>;
 
   /**
-   * Update teammate
+   * Update a teammate.  Required scope: `teammates:write`
    */
   updateTeammate: (input: {
     /** New username. It must be unique and can only contains lowercase letters, numbers and underscores. */
@@ -2070,7 +2106,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List teammate channels
+   * List the channels of a teammate.  Required scope: `channels:read`
    */
   listTeammateChannels: (input: {
     /** The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -2078,7 +2114,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (ChannelResponse)[] }>;
 
   /**
-   * List teammate groups
+   * List the contact groups belonging to the requested teammate.  > ⚠️ Deprecated endpoint > > This endpoint has been deprecated. Please use the compatible contact list endpoints instead. > - `GET /teammates/{teammate_id}/contact_lists`.   Required scope: `contacts:read`
    */
   listTeammateGroups: (input: {
     /** The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -2086,7 +2122,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (ContactListResponses)[] }>;
 
   /**
-   * Create teammate group
+   * Create a new contact group for the requested teammate.  > ⚠️ Deprecated endpoint > > This endpoint has been deprecated. Please use the compatible contact list endpoints instead. > - `POST /teammates/{teammate_id}/contact_lists`.   Required scope: `contacts:write`
    */
   createTeammateGroup: (input: {
     /** Name of the contact list */
@@ -2096,7 +2132,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List teammate contact lists
+   * List the contact lists belonging to the requested teammate.  Required scope: `contacts:read`
    */
   listTeammateContactLists: (input: {
     /** The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -2104,7 +2140,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (ContactListResponses)[] }>;
 
   /**
-   * Create teammate contact list
+   * Create a new contact list for the requested teammate.  Required scope: `contacts:write`
    */
   createTeammateContactList: (input: {
     /** Name of the contact list */
@@ -2114,7 +2150,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List teammate contacts
+   * List the contacts of a teammate.  Required scope: `contacts:read`
    */
   listTeammateContacts: (input: {
     /** The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -2132,7 +2168,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (ContactResponse)[] }>;
 
   /**
-   * Create teammate contact
+   * Create a contact for a teammate.  Required scope: `contacts:write`
    */
   createTeammateContact: (input: {
     /** Contact name */
@@ -2156,7 +2192,7 @@ export type FrontClient = {
   }) => Promise<ContactResponse>;
 
   /**
-   * List assigned conversations
+   * List the conversations assigned to a teammate in reverse chronological order (most recently updated first). For more advanced filtering, see the [search endpoint](https://dev.frontapp.com/reference/conversations#search-conversations).   Required scope: `conversations:read`
    */
   listAssignedConversations: (input: {
     /** The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -2170,7 +2206,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (ConversationResponse)[] }>;
 
   /**
-   * List teammate inboxes
+   * Returns list of inboxes the teammate has access to.  Required scope: `inboxes:read`
    */
   listTeammateInboxes: (input: {
     /** The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -2178,7 +2214,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (InboxResponse)[] }>;
 
   /**
-   * List teammate folders
+   * List the message template folders belonging to the requested teammate.  Required scope: `message_templates:read`
    */
   listTeammateFolders: (input: {
     /** The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -2190,7 +2226,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (MessageTemplateFolderResponse)[] }>;
 
   /**
-   * Create teammate folder
+   * Create a new message template folder belonging to the requested teammate.  Required scope: `message_templates:write`
    */
   createTeammateFolder: (input: {
     /** Name of the message template folder */
@@ -2202,7 +2238,7 @@ export type FrontClient = {
   }) => Promise<MessageTemplateFolderResponse>;
 
   /**
-   * List teammate message templates
+   * List the message templates belonging to the requested teammate.  Required scope: `message_templates:read`
    */
   listTeammateMessageTemplates: (input: {
     /** The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -2214,7 +2250,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (MessageTemplateResponse)[] }>;
 
   /**
-   * Create teammate message template
+   * Create a new message template for the given teammate  Required scope: `message_templates:write`
    */
   createTeammateMessageTemplate: (input: {
     /** Name of the message template */
@@ -2230,7 +2266,7 @@ export type FrontClient = {
   }) => Promise<MessageTemplateResponse>;
 
   /**
-   * List teammate private inboxes
+   * List the private inboxes of a teammate.  Required scope: `inboxes:read`
    */
   listTeammatePrivateInboxes: (input: {
     /** The teammate ID */
@@ -2238,7 +2274,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (InboxResponse)[] }>;
 
   /**
-   * Create teammate private inbox
+   * Create a private inbox for a teammate.  Required scope: `inboxes:write`
    */
   createTeammatePrivateInbox: (input: {
     /** The name of the inbox */
@@ -2250,7 +2286,7 @@ export type FrontClient = {
   }) => Promise<InboxResponse>;
 
   /**
-   * List teammate rules
+   * List the rules of a teammate.  Required scope: `rules:read`
    */
   listTeammateRules: (input: {
     /** The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -2258,7 +2294,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (RuleResponse)[] }>;
 
   /**
-   * List Teammate Shifts
+   * Lists all the shifts for the teammate.  Required scope: `shifts:read`
    */
   listTeammateShifts: (input: {
     /** The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -2266,7 +2302,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (ShiftResponse)[] }>;
 
   /**
-   * List teammate signatures
+   * List the signatures belonging to the given teammate.  Required scope: `signatures:read`
    */
   listTeammateSignatures: (input: {
     /** The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -2274,7 +2310,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (SignatureResponse)[] }>;
 
   /**
-   * Create teammate signature
+   * Create a new signature for the given teammate  Required scope: `signatures:write`
    */
   createTeammateSignature: (input: {
     /** Name of the signature */
@@ -2292,7 +2328,7 @@ export type FrontClient = {
   }) => Promise<SignatureResponse>;
 
   /**
-   * List teammate tags
+   * List the tags for a teammate.  Required scope: `tags:read`
    */
   listTeammateTags: (input: {
     /** The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). */
@@ -2308,7 +2344,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (TagResponse)[] }>;
 
   /**
-   * Create teammate tag
+   * Create a tag for a teammate.  Required scope: `tags:write`
    */
   createTeammateTag: (input: {
     /** Name of the tag */
@@ -2324,7 +2360,7 @@ export type FrontClient = {
   }) => Promise<TagResponse>;
 
   /**
-   * List teammate time offs
+   * List the time offs of a teammate.  Required scope: `time_off:read`
    */
   listTeammateTimeOffs: (input: {
     /** The teammate ID */
@@ -2338,7 +2374,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (TimeOffResponse)[] }>;
 
   /**
-   * Create time off
+   * Create a time off for a teammate.  Required scope: `time_off:write`
    */
   createTimeOff: (input: {
     /** Name of the time off */
@@ -2353,12 +2389,12 @@ export type FrontClient = {
   }) => Promise<TimeOffResponse>;
 
   /**
-   * List teams
+   * List the teams (workspaces) in the company.  Required scope: `teams:read`
    */
   listTeams: () => Promise<{ _links?: { self?: string }; _results?: (TeamPreviewResponse)[] }>;
 
   /**
-   * Get team
+   * Fetch a team (workspace).  Required scope: `teams:read`
    */
   getTeam: (input: {
     /** The Team ID */
@@ -2366,7 +2402,7 @@ export type FrontClient = {
   }) => Promise<TeamResponse>;
 
   /**
-   * List team channels
+   * List the channels of a team (workspace).  Required scope: `channels:read`
    */
   listTeamChannels: (input: {
     /** The team ID */
@@ -2374,7 +2410,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (ChannelResponse)[] }>;
 
   /**
-   * List team groups
+   * List contact groups belonging to the requested team (workspace).  > ⚠️ Deprecated endpoint > > This endpoint has been deprecated. Please use the compatible contact list endpoints instead. > - `GET /teams/{team_id}/contact_lists`.   Required scope: `contacts:read`
    */
   listTeamGroups: (input: {
     /** The team ID */
@@ -2382,7 +2418,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (ContactListResponses)[] }>;
 
   /**
-   * Create team group
+   * Create a new contact group for the requested team (workspace).  > ⚠️ Deprecated endpoint > > This endpoint has been deprecated. Please use the compatible contact list endpoints instead. > - `POST /teams/{team_id}/contact_lists`.   Required scope: `contacts:write`
    */
   createTeamGroup: (input: {
     /** Name of the contact list */
@@ -2392,7 +2428,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List team contact lists
+   * List contact lists belonging to the requested team (workspace).  Required scope: `contacts:read`
    */
   listTeamContactLists: (input: {
     /** The team ID */
@@ -2400,7 +2436,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (ContactListResponses)[] }>;
 
   /**
-   * Create team contact list
+   * Create a new contact list for the requested team (workspace).  Required scope: `contacts:write`
    */
   createTeamContactList: (input: {
     /** Name of the contact list */
@@ -2410,7 +2446,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List team contacts
+   * List the contacts of a team (workspace).  Required scope: `contacts:read`
    */
   listTeamContacts: (input: {
     /** The team ID */
@@ -2428,7 +2464,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (ContactResponse)[] }>;
 
   /**
-   * Create team contact
+   * Create a contact for a team (workspace).  Required scope: `contacts:write`
    */
   createTeamContact: (input: {
     /** Contact name */
@@ -2452,7 +2488,7 @@ export type FrontClient = {
   }) => Promise<ContactResponse>;
 
   /**
-   * List team inboxes
+   * List the inboxes belonging to a team (workspace).  Required scope: `inboxes:read`
    */
   listTeamInboxes: (input: {
     /** The team ID */
@@ -2460,7 +2496,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (InboxResponse)[] }>;
 
   /**
-   * Create team inbox
+   * Create an inbox for a team (workspace).  Required scope: `inboxes:write`
    */
   createTeamInbox: (input: {
     /** The name of the inbox */
@@ -2476,7 +2512,7 @@ export type FrontClient = {
   }) => Promise<InboxResponse>;
 
   /**
-   * List team folders
+   * List the message template folders belonging to the requested team (workspace).  Required scope: `message_templates:read`
    */
   listTeamFolders: (input: {
     /** The team ID */
@@ -2488,7 +2524,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (MessageTemplateFolderResponse)[] }>;
 
   /**
-   * Create team folder
+   * Create a new message template folder belonging to the requested team (workspace).  Required scope: `message_templates:write`
    */
   createTeamFolder: (input: {
     /** Name of the message template folder */
@@ -2500,7 +2536,7 @@ export type FrontClient = {
   }) => Promise<MessageTemplateFolderResponse>;
 
   /**
-   * List team message templates
+   * List the message templates belonging to the requested team (workspace).  Required scope: `message_templates:read`
    */
   listTeamMessageTemplates: (input: {
     /** The team ID */
@@ -2512,7 +2548,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (MessageTemplateResponse)[] }>;
 
   /**
-   * Create team message template
+   * Create a new message template for the given team (workspace).  Required scope: `message_templates:write`
    */
   createTeamMessageTemplate: (input: {
     /** Name of the message template */
@@ -2532,7 +2568,7 @@ export type FrontClient = {
   }) => Promise<MessageTemplateResponse>;
 
   /**
-   * List team rules
+   * List the rules of a team (workspace).  Required scope: `rules:read`
    */
   listTeamRules: (input: {
     /** The team ID */
@@ -2540,7 +2576,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (RuleResponse)[] }>;
 
   /**
-   * List team Shifts
+   * List the shifts for a team (workspace).  Required scope: `shifts:read`
    */
   listTeamShifts: (input: {
     /** The team ID */
@@ -2548,7 +2584,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (ShiftResponse)[] }>;
 
   /**
-   * Create team shift
+   * Create a shift for a team (workspace).  Required scope: `shifts:write`
    */
   createTeamShift: (input: {
     /** Name of the shift */
@@ -2566,7 +2602,7 @@ export type FrontClient = {
   }) => Promise<ShiftResponse>;
 
   /**
-   * List team signatures
+   * List the signatures belonging to the given team (workspace).  Required scope: `signatures:read`
    */
   listTeamSignatures: (input: {
     /** The team ID */
@@ -2574,7 +2610,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (SignatureResponse)[] }>;
 
   /**
-   * Create team signature
+   * Create a new signature for the given team (workspace).  Required scope: `signatures:write`
    */
   createTeamSignature: (input: {
     /** Name of the signature */
@@ -2594,7 +2630,7 @@ export type FrontClient = {
   }) => Promise<SignatureResponse>;
 
   /**
-   * List team tags
+   * List the tags for a team (workspace).  Required scope: `tags:read`
    */
   listTeamTags: (input: {
     /** The team ID */
@@ -2610,7 +2646,7 @@ export type FrontClient = {
   }) => Promise<{ _links?: { self?: string }; _results?: (TagResponse)[] }>;
 
   /**
-   * Create team tag
+   * Create a tag for a team (workspace).  Required scope: `tags:write`
    */
   createTeamTag: (input: {
     /** Name of the tag */
@@ -2626,7 +2662,7 @@ export type FrontClient = {
   }) => Promise<TagResponse>;
 
   /**
-   * Add teammates to team
+   * Add one or more teammates to a team (workspace).  Required scope: `teams:write`
    */
   addTeammatesToTeam: (input: {
     teammate_ids: (ResourceId)[];
@@ -2635,7 +2671,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Remove teammates from team
+   * Remove one or more teammates from a team (workspace).  Required scope: `teams:write`
    */
   removeTeammatesFromTeam: (input: {
     teammate_ids: (ResourceId)[];
@@ -2644,7 +2680,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List team time offs
+   * List the time offs of all teammates in a team.  Required scope: `time_off:read`
    */
   listTeamTimeOffs: (input: {
     /** The team ID */
@@ -2658,7 +2694,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (TimeOffResponse)[] }>;
 
   /**
-   * List team views
+   * List the views of a team.  Required scope: `views:read`
    */
   listTeamViews: (input: {
     /** The team ID */
@@ -2670,7 +2706,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (SharedViewResponse)[] }>;
 
   /**
-   * Create team view
+   * Create a new view for a team.  Required scope: `views:write`
    */
   createTeamView: (input: {
     /** Name of the view */
@@ -2694,7 +2730,7 @@ export type FrontClient = {
   }) => Promise<SharedViewResponse>;
 
   /**
-   * Get time off
+   * Fetch a time off.  Required scope: `time_off:read`
    */
   getTimeOff: (input: {
     /** The time off ID */
@@ -2702,7 +2738,7 @@ export type FrontClient = {
   }) => Promise<TimeOffResponse>;
 
   /**
-   * Update time off
+   * Update a time off.  Required scope: `time_off:write`
    */
   updateTimeOff: (input: {
     /** Name of the time off */
@@ -2717,7 +2753,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Delete time off
+   * Delete a time off.  Required scope: `time_off:delete`
    */
   deleteTimeOff: (input: {
     /** The time off ID */
@@ -2725,7 +2761,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * List views
+   * List the views accessible to the authenticated token.  Required scope: `views:read`
    */
   listViews: (input: {
     /** Max number of results per [page](https://dev.frontapp.com/docs/pagination) */
@@ -2735,7 +2771,7 @@ export type FrontClient = {
   }) => Promise<{ _pagination?: { next?: string | null }; _links?: { self?: string }; _results?: (SharedViewResponse)[] }>;
 
   /**
-   * Get view
+   * Fetch a view.  Required scope: `views:read`
    */
   getView: (input: {
     /** The view ID */
@@ -2743,7 +2779,7 @@ export type FrontClient = {
   }) => Promise<SharedViewResponse>;
 
   /**
-   * Update view
+   * Update a view.  Required scope: `views:write`
    */
   updateView: (input: {
     /** Name of the view */
@@ -2767,7 +2803,7 @@ export type FrontClient = {
   }) => Promise<undefined>;
 
   /**
-   * Add view to teammate sidebars
+   * Makes this view visible in specified teammates' sidebar navigation.  Required scope: `views:write`
    */
   addViewTeammates: (input: {
     teammate_ids: (string)[];

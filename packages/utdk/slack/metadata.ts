@@ -12,7 +12,7 @@ export const toolMetadata = {
       "request_id",
       "team_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -35,7 +35,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -64,7 +63,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -96,7 +94,7 @@ export const toolMetadata = {
       "request_id",
       "team_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -119,7 +117,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -150,7 +147,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "channel_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -175,7 +172,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "channel_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -204,7 +201,7 @@ export const toolMetadata = {
       "org_wide",
       "team_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -229,7 +226,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "channel_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -255,7 +252,7 @@ export const toolMetadata = {
       "channel_id",
       "leaving_team_ids"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -278,7 +275,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -309,7 +305,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -335,7 +330,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -368,7 +362,7 @@ export const toolMetadata = {
       "channel_id",
       "user_ids"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -394,7 +388,7 @@ export const toolMetadata = {
       "channel_id",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -422,7 +416,7 @@ export const toolMetadata = {
       "team_id",
       "token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -440,7 +434,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -471,7 +464,7 @@ export const toolMetadata = {
       "team_id",
       "token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -489,7 +482,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -530,7 +522,7 @@ export const toolMetadata = {
       "channel_id",
       "prefs"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -558,7 +550,7 @@ export const toolMetadata = {
       "target_team_ids",
       "team_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -583,7 +575,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "channel_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -610,7 +602,7 @@ export const toolMetadata = {
       "token",
       "url"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -632,7 +624,7 @@ export const toolMetadata = {
       "name",
       "token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -650,7 +642,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -680,7 +671,7 @@ export const toolMetadata = {
       "name",
       "token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -702,7 +693,7 @@ export const toolMetadata = {
       "new_name",
       "token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -723,7 +714,7 @@ export const toolMetadata = {
       "invite_request_id",
       "team_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -746,7 +737,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -776,7 +766,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -809,7 +798,7 @@ export const toolMetadata = {
       "invite_request_id",
       "team_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -832,7 +821,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -862,7 +850,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -895,7 +882,7 @@ export const toolMetadata = {
       "team_domain",
       "team_name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -918,7 +905,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -946,7 +932,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -974,7 +959,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -1003,7 +987,7 @@ export const toolMetadata = {
       "team_id",
       "token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1024,7 +1008,7 @@ export const toolMetadata = {
       "description",
       "team_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1050,7 +1034,7 @@ export const toolMetadata = {
       "discoverability",
       "team_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1077,7 +1061,7 @@ export const toolMetadata = {
       "team_id",
       "token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -1098,7 +1082,7 @@ export const toolMetadata = {
       "name",
       "team_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1125,7 +1109,7 @@ export const toolMetadata = {
       "team_id",
       "usergroup_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1152,7 +1136,7 @@ export const toolMetadata = {
       "team_ids",
       "usergroup_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1175,7 +1159,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -1208,7 +1191,7 @@ export const toolMetadata = {
       "channel_ids",
       "usergroup_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1237,7 +1220,7 @@ export const toolMetadata = {
       "team_id",
       "user_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1270,7 +1253,7 @@ export const toolMetadata = {
       "resend",
       "team_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1293,7 +1276,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -1326,7 +1308,7 @@ export const toolMetadata = {
       "team_id",
       "user_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1352,7 +1334,7 @@ export const toolMetadata = {
       "session_id",
       "team_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1379,7 +1361,7 @@ export const toolMetadata = {
       "user_id",
       "web_only"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1405,7 +1387,7 @@ export const toolMetadata = {
       "team_id",
       "user_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1432,7 +1414,7 @@ export const toolMetadata = {
       "team_id",
       "user_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1458,7 +1440,7 @@ export const toolMetadata = {
       "team_id",
       "user_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1484,7 +1466,7 @@ export const toolMetadata = {
       "team_id",
       "user_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1507,7 +1489,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1532,7 +1513,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -1559,7 +1539,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1582,7 +1561,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1609,7 +1587,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1636,7 +1613,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1659,7 +1635,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1686,7 +1661,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1715,7 +1689,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1742,7 +1715,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1767,7 +1739,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -1790,7 +1761,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -1824,7 +1794,7 @@ export const toolMetadata = {
       "title",
       "users"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1850,7 +1820,7 @@ export const toolMetadata = {
       "duration",
       "id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1873,7 +1843,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -1902,7 +1871,7 @@ export const toolMetadata = {
       "id",
       "users"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1928,7 +1897,7 @@ export const toolMetadata = {
       "id",
       "users"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1956,7 +1925,7 @@ export const toolMetadata = {
       "join_url",
       "title"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -1983,7 +1952,7 @@ export const toolMetadata = {
       "channel",
       "ts"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2010,7 +1979,7 @@ export const toolMetadata = {
       "channel",
       "scheduled_message_id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2033,7 +2002,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2063,7 +2031,7 @@ export const toolMetadata = {
       "channel",
       "text"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2099,7 +2067,7 @@ export const toolMetadata = {
       "user",
       "username"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2138,7 +2106,7 @@ export const toolMetadata = {
       "unfurl_media",
       "username"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2174,7 +2142,7 @@ export const toolMetadata = {
       "unfurl_links",
       "unfurl_media"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2197,7 +2165,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -2238,7 +2205,7 @@ export const toolMetadata = {
       "user_auth_required",
       "user_auth_url"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2270,7 +2237,7 @@ export const toolMetadata = {
       "text",
       "ts"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2295,7 +2262,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "channel"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2320,7 +2287,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "channel"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2346,7 +2313,7 @@ export const toolMetadata = {
       "is_private",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2369,7 +2336,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2404,7 +2370,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2436,7 +2401,7 @@ export const toolMetadata = {
       "channel",
       "users"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2461,7 +2426,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "channel"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2487,7 +2452,7 @@ export const toolMetadata = {
       "channel",
       "user"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2512,7 +2477,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "channel"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2535,7 +2500,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2569,7 +2533,7 @@ export const toolMetadata = {
       "channel",
       "ts"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2592,7 +2556,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2625,7 +2588,7 @@ export const toolMetadata = {
       "return_im",
       "users"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2651,7 +2614,7 @@ export const toolMetadata = {
       "channel",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2674,7 +2637,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2714,7 +2676,7 @@ export const toolMetadata = {
       "channel",
       "purpose"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2740,7 +2702,7 @@ export const toolMetadata = {
       "channel",
       "topic"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2765,7 +2727,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "channel"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2788,7 +2750,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -2816,7 +2777,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2839,7 +2799,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2862,7 +2821,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2890,7 +2848,7 @@ export const toolMetadata = {
       "num_minutes",
       "token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -2908,7 +2866,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2933,7 +2890,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -2959,7 +2915,7 @@ export const toolMetadata = {
       "file",
       "id"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -2984,7 +2940,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "file"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -3007,7 +2963,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3038,7 +2993,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3083,7 +3037,7 @@ export const toolMetadata = {
       "title",
       "token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3101,7 +3055,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3128,7 +3081,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3165,7 +3117,7 @@ export const toolMetadata = {
       "file",
       "token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3183,7 +3135,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3221,7 +3172,7 @@ export const toolMetadata = {
       "title",
       "token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3241,7 +3192,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "file"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -3266,7 +3217,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "file"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -3299,7 +3250,7 @@ export const toolMetadata = {
       "title",
       "token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -3317,7 +3268,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3346,7 +3296,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3377,7 +3326,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3408,7 +3356,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3440,7 +3387,7 @@ export const toolMetadata = {
       "channel",
       "timestamp"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -3463,7 +3410,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3491,7 +3437,7 @@ export const toolMetadata = {
       "channel",
       "timestamp"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -3518,7 +3464,7 @@ export const toolMetadata = {
       "name",
       "timestamp"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -3541,7 +3487,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3574,7 +3519,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3613,7 +3557,7 @@ export const toolMetadata = {
       "name",
       "timestamp"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -3640,7 +3584,7 @@ export const toolMetadata = {
       "time",
       "user"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -3665,7 +3609,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "reminder"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -3690,7 +3634,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "reminder"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -3713,7 +3657,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3738,7 +3681,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3761,7 +3703,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3788,7 +3729,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3827,7 +3767,7 @@ export const toolMetadata = {
       "file_comment",
       "timestamp"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -3850,7 +3790,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3884,7 +3823,7 @@ export const toolMetadata = {
       "file_comment",
       "timestamp"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -3907,7 +3846,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3934,7 +3872,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3959,7 +3896,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -3984,7 +3920,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4017,7 +3952,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4048,7 +3982,7 @@ export const toolMetadata = {
       "include_count",
       "name"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -4074,7 +4008,7 @@ export const toolMetadata = {
       "include_count",
       "usergroup"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -4100,7 +4034,7 @@ export const toolMetadata = {
       "include_count",
       "usergroup"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -4123,7 +4057,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4159,7 +4092,7 @@ export const toolMetadata = {
       "name",
       "usergroup"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -4182,7 +4115,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4213,7 +4145,7 @@ export const toolMetadata = {
       "usergroup",
       "users"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -4236,7 +4168,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4271,7 +4202,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4289,7 +4220,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4314,7 +4244,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4337,7 +4266,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4364,7 +4292,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4393,7 +4320,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4418,7 +4344,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -4450,7 +4375,7 @@ export const toolMetadata = {
       "user",
       "value"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -4473,7 +4398,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -4502,7 +4426,7 @@ export const toolMetadata = {
       "image",
       "token"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -4522,7 +4446,7 @@ export const toolMetadata = {
     "bodyPropertyKeys": [
       "presence"
     ],
-    "contentType": "application/json",
+    "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
     "headerParameterKeys": [
       "token"
@@ -4545,7 +4469,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -4573,7 +4496,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -4603,7 +4525,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -4631,7 +4552,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -4663,7 +4583,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -4691,7 +4610,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"
@@ -4719,7 +4637,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "token"

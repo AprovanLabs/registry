@@ -2,7 +2,7 @@ import type { ProjectsV2, ProjectsV2Field, ProjectsV2FieldIterationConfiguration
 
 export type ProjectsOperations = {
   /**
-   * List projects for organization
+   * List all projects owned by a specific organization accessible by the authenticated user.
    * @see https://docs.github.com/rest/projects/projects#list-projects-for-organization
    */
   listForOrg: (input: {
@@ -19,7 +19,7 @@ export type ProjectsOperations = {
   }) => Promise<(ProjectsV2)[]>;
 
   /**
-   * Get project for organization
+   * Get a specific organization-owned project.
    * @see https://docs.github.com/rest/projects/projects#get-project-for-organization
    */
   getForOrg: (input: {
@@ -30,7 +30,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2>;
 
   /**
-   * Create draft item for organization owned project
+   * Create draft issue item for the specified organization owned project.
    * @see https://docs.github.com/rest/projects/drafts#create-draft-item-for-organization-owned-project
    */
   createDraftItemForOrg: (input: {
@@ -45,7 +45,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2ItemSimple>;
 
   /**
-   * List project fields for organization
+   * List all fields for a specific organization-owned project.
    * @see https://docs.github.com/rest/projects/fields#list-project-fields-for-organization
    */
   listFieldsForOrg: (input: {
@@ -74,7 +74,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2Field>;
 
   /**
-   * Get project field for organization
+   * Get a specific field for an organization-owned project.
    * @see https://docs.github.com/rest/projects/fields#get-project-field-for-organization
    */
   getFieldForOrg: (input: {
@@ -87,7 +87,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2Field>;
 
   /**
-   * List items for an organization owned project
+   * List all items for a specific organization-owned project accessible by the authenticated user.
    * @see https://docs.github.com/rest/projects/items#list-items-for-an-organization-owned-project
    */
   listItemsForOrg: (input: {
@@ -108,7 +108,7 @@ export type ProjectsOperations = {
   }) => Promise<(ProjectsV2ItemWithContent)[]>;
 
   /**
-   * Add item to organization owned project
+   * Add an issue or pull request item to the specified organization owned project.
    * @see https://docs.github.com/rest/projects/items#add-item-to-organization-owned-project
    */
   addItemForOrg: (input: {
@@ -120,7 +120,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2ItemSimple>;
 
   /**
-   * Get an item for an organization owned project
+   * Get a specific item from an organization-owned project.
    * @see https://docs.github.com/rest/projects/items#get-an-item-for-an-organization-owned-project
    */
   getOrgItem: (input: {
@@ -135,7 +135,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2ItemWithContent>;
 
   /**
-   * Update project item for organization
+   * Update a specific item in an organization-owned project.
    * @see https://docs.github.com/rest/projects/items#update-project-item-for-organization
    */
   updateItemForOrg: (input: {
@@ -150,7 +150,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2ItemWithContent>;
 
   /**
-   * Delete project item for organization
+   * Delete a specific item from an organization-owned project.
    * @see https://docs.github.com/rest/projects/items#delete-project-item-for-organization
    */
   deleteItemForOrg: (input: {
@@ -163,7 +163,7 @@ export type ProjectsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Create a view for an organization-owned project
+   * Create a new view in an organization-owned project. Views allow you to customize how items in a project are displayed and filtered.
    * @see https://docs.github.com/rest/projects/views#create-a-view-for-an-organization-owned-project
    */
   createViewForOrg: (input: {
@@ -182,7 +182,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2View>;
 
   /**
-   * List items for an organization project view
+   * List items in an organization project with the saved view's filter applied.
    * @see https://docs.github.com/rest/projects/items#list-items-for-an-organization-project-view
    */
   listViewItemsForOrg: (input: {
@@ -203,7 +203,7 @@ export type ProjectsOperations = {
   }) => Promise<(ProjectsV2ItemWithContent)[]>;
 
   /**
-   * Create draft item for user owned project
+   * Create draft issue item for the specified user owned project.
    * @see https://docs.github.com/rest/projects/drafts#create-draft-item-for-user-owned-project
    */
   createDraftItemForAuthenticatedUser: (input: {
@@ -218,7 +218,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2ItemSimple>;
 
   /**
-   * Create a view for a user-owned project
+   * Create a new view in a user-owned project. Views allow you to customize how items in a project are displayed and filtered.
    * @see https://docs.github.com/rest/projects/views#create-a-view-for-a-user-owned-project
    */
   createViewForUser: (input: {
@@ -237,7 +237,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2View>;
 
   /**
-   * List projects for user
+   * List all projects owned by a specific user accessible by the authenticated user.
    * @see https://docs.github.com/rest/projects/projects#list-projects-for-user
    */
   listForUser: (input: {
@@ -254,7 +254,7 @@ export type ProjectsOperations = {
   }) => Promise<(ProjectsV2)[]>;
 
   /**
-   * Get project for user
+   * Get a specific user-owned project.
    * @see https://docs.github.com/rest/projects/projects#get-project-for-user
    */
   getForUser: (input: {
@@ -265,7 +265,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2>;
 
   /**
-   * List project fields for user
+   * List all fields for a specific user-owned project.
    * @see https://docs.github.com/rest/projects/fields#list-project-fields-for-user
    */
   listFieldsForUser: (input: {
@@ -282,7 +282,7 @@ export type ProjectsOperations = {
   }) => Promise<(ProjectsV2Field)[]>;
 
   /**
-   * Add field to user owned project
+   * Add a field to a specified user owned project.
    * @see https://docs.github.com/rest/projects/fields#add-field-to-user-owned-project
    */
   addFieldForUser: (input: {
@@ -294,7 +294,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2Field>;
 
   /**
-   * Get project field for user
+   * Get a specific field for a user-owned project.
    * @see https://docs.github.com/rest/projects/fields#get-project-field-for-user
    */
   getFieldForUser: (input: {
@@ -307,7 +307,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2Field>;
 
   /**
-   * List items for a user owned project
+   * List all items for a specific user-owned project accessible by the authenticated user.
    * @see https://docs.github.com/rest/projects/items#list-items-for-a-user-owned-project
    */
   listItemsForUser: (input: {
@@ -328,7 +328,7 @@ export type ProjectsOperations = {
   }) => Promise<(ProjectsV2ItemWithContent)[]>;
 
   /**
-   * Add item to user owned project
+   * Add an issue or pull request item to the specified user owned project.
    * @see https://docs.github.com/rest/projects/items#add-item-to-user-owned-project
    */
   addItemForUser: (input: {
@@ -340,7 +340,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2ItemSimple>;
 
   /**
-   * Get an item for a user owned project
+   * Get a specific item from a user-owned project.
    * @see https://docs.github.com/rest/projects/items#get-an-item-for-a-user-owned-project
    */
   getUserItem: (input: {
@@ -355,7 +355,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2ItemWithContent>;
 
   /**
-   * Update project item for user
+   * Update a specific item in a user-owned project.
    * @see https://docs.github.com/rest/projects/items#update-project-item-for-user
    */
   updateItemForUser: (input: {
@@ -370,7 +370,7 @@ export type ProjectsOperations = {
   }) => Promise<ProjectsV2ItemWithContent>;
 
   /**
-   * Delete project item for user
+   * Delete a specific item from a user-owned project.
    * @see https://docs.github.com/rest/projects/items#delete-project-item-for-user
    */
   deleteItemForUser: (input: {
@@ -383,7 +383,7 @@ export type ProjectsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List items for a user project view
+   * List items in a user project with the saved view's filter applied.
    * @see https://docs.github.com/rest/projects/items#list-items-for-a-user-project-view
    */
   listViewItemsForUser: (input: {

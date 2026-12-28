@@ -2,7 +2,7 @@ import type { Classroom, ClassroomAcceptedAssignment, ClassroomAssignment, Class
 
 export type ClassroomOperations = {
   /**
-   * Closing down - Get an assignment
+   * > [!WARNING] > **Closing down notice:** This operation is closing down and will be removed on August 28, 2026. > For more information, see the [GitHub Classroom sunset notice](https://gh.io/classroom-sunset).  Gets a GitHub Classroom assignment. Assignment will only be returned if the current user is an administrator of the GitHub Classroom for the assignment.
    * @see https://docs.github.com/rest/classroom/classroom#closing-down---get-an-assignment
    */
   getAnAssignment: (input: {
@@ -11,7 +11,7 @@ export type ClassroomOperations = {
   }) => Promise<ClassroomAssignment>;
 
   /**
-   * Closing down - List accepted assignments for an assignment
+   * > [!WARNING] > **Closing down notice:** This operation is closing down and will be removed on August 28, 2026. > For more information, see the [GitHub Classroom sunset notice](https://gh.io/classroom-sunset).  Lists any assignment repositories that have been created by students accepting a GitHub Classroom assignment. Accepted assignments will only be returned if the current user is an administrator of the GitHub Classroom for the assignment.
    * @see https://docs.github.com/rest/classroom/classroom#closing-down---list-accepted-assignments-for-an-assignment
    */
   listAcceptedAssignmentsForAnAssignment: (input: {
@@ -24,7 +24,7 @@ export type ClassroomOperations = {
   }) => Promise<(ClassroomAcceptedAssignment)[]>;
 
   /**
-   * Closing down - Get assignment grades
+   * > [!WARNING] > **Closing down notice:** This operation is closing down and will be removed on August 28, 2026. > For more information, see the [GitHub Classroom sunset notice](https://gh.io/classroom-sunset).  Gets grades for a GitHub Classroom assignment. Grades will only be returned if the current user is an administrator of the GitHub Classroom for the assignment.
    * @see https://docs.github.com/rest/classroom/classroom#closing-down---get-assignment-grades
    */
   getAssignmentGrades: (input: {
@@ -33,7 +33,7 @@ export type ClassroomOperations = {
   }) => Promise<(ClassroomAssignmentGrade)[]>;
 
   /**
-   * Closing down - List classrooms
+   * > [!WARNING] > **Closing down notice:** This operation is closing down and will be removed on August 28, 2026. > For more information, see the [GitHub Classroom sunset notice](https://gh.io/classroom-sunset).  Lists GitHub Classroom classrooms for the current user. Classrooms will only be returned if the current user is an administrator of one or more GitHub Classrooms.
    * @see https://docs.github.com/rest/classroom/classroom#closing-down---list-classrooms
    */
   listClassrooms: (input: {
@@ -44,7 +44,7 @@ export type ClassroomOperations = {
   }) => Promise<(SimpleClassroom)[]>;
 
   /**
-   * Closing down - Get a classroom
+   * > [!WARNING] > **Closing down notice:** This operation is closing down and will be removed on August 28, 2026. > For more information, see the [GitHub Classroom sunset notice](https://gh.io/classroom-sunset).  Gets a GitHub Classroom classroom for the current user. Classroom will only be returned if the current user is an administrator of the GitHub Classroom.
    * @see https://docs.github.com/rest/classroom/classroom#closing-down---get-a-classroom
    */
   getAClassroom: (input: {
@@ -53,7 +53,7 @@ export type ClassroomOperations = {
   }) => Promise<Classroom>;
 
   /**
-   * Closing down - List assignments for a classroom
+   * > [!WARNING] > **Closing down notice:** This operation is closing down and will be removed on August 28, 2026. > For more information, see the [GitHub Classroom sunset notice](https://gh.io/classroom-sunset).  Lists GitHub Classroom assignments for a classroom. Assignments will only be returned if the current user is an administrator of the GitHub Classroom.
    * @see https://docs.github.com/rest/classroom/classroom#closing-down---list-assignments-for-a-classroom
    */
   listAssignmentsForAClassroom: (input: {

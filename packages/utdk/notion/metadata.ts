@@ -1,28 +1,6 @@
 import type { ToolRuntimeMetadataMap } from "../client.js";
 
 export const toolMetadata = {
-  "deleteABlock": {
-    "accessPath": [
-      "deleteABlock"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [
-      "Notion-Version"
-    ],
-    "method": "DELETE",
-    "routeTemplate": "/v1/blocks/{id}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "id"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [],
-    "description": "Delete a block"
-  },
   "retrieveABlock": {
     "accessPath": [
       "retrieveABlock"
@@ -30,7 +8,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Notion-Version"
@@ -69,6 +46,27 @@ export const toolMetadata = {
     "queryParameterKeys": [],
     "description": "Update a block"
   },
+  "deleteABlock": {
+    "accessPath": [
+      "deleteABlock"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [
+      "Notion-Version"
+    ],
+    "method": "DELETE",
+    "routeTemplate": "/v1/blocks/{id}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "id"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [],
+    "description": "Delete a block"
+  },
   "retrieveBlockChildren": {
     "accessPath": [
       "retrieveBlockChildren"
@@ -76,7 +74,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Notion-Version"
@@ -122,9 +119,8 @@ export const toolMetadata = {
       "retrieveComments"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Notion-Version"
@@ -147,7 +143,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Notion-Version"
@@ -218,11 +213,9 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
-      "Notion-Version",
-      ""
+      "Notion-Version"
     ],
     "method": "GET",
     "routeTemplate": "/v1/pages/{id}",
@@ -265,7 +258,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -284,9 +276,8 @@ export const toolMetadata = {
       "retrieveAUser"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
+    "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "Notion-Version"

@@ -31,6 +31,9 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "headerDefaults": {
+      "anthropic-version": "2023-06-01"
+    },
     "description": "Create a message",
     "parameterDescriptions": {
       "anthropic-version": "API version date"
@@ -59,6 +62,9 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "headerDefaults": {
+      "anthropic-version": "2023-06-01"
+    },
     "description": "Count tokens in a message",
     "parameterDescriptions": {
       "anthropic-version": "API version date"
@@ -71,7 +77,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "anthropic-version"
@@ -86,6 +91,9 @@ export const toolMetadata = {
       "before_id",
       "after_id"
     ],
+    "headerDefaults": {
+      "anthropic-version": "2023-06-01"
+    },
     "description": "List models",
     "parameterDescriptions": {
       "anthropic-version": "API version date"
@@ -98,7 +106,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [
       "anthropic-version"
@@ -111,6 +118,9 @@ export const toolMetadata = {
     ],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
+    "headerDefaults": {
+      "anthropic-version": "2023-06-01"
+    },
     "description": "Get a model",
     "parameterDescriptions": {
       "anthropic-version": "API version date",

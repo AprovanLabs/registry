@@ -4809,7 +4809,7 @@ export type FunctionTool = {
   /** The name of the function to call. */
   name: string;
   description?: string | null;
-  parameters: { [key: string]: unknown | undefined } | null;
+  parameters: { [key: string]: unknown } | null;
   strict: boolean | null;
 };
 

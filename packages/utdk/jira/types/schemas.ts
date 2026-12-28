@@ -321,7 +321,7 @@ export type AttachmentMetadata = {
   /** The MIME type of the attachment. */
   mimeType?: string;
   /** Additional properties of the attachment. */
-  properties?: { [key: string]: unknown | undefined };
+  properties?: { [key: string]: unknown };
   /** The URL of the attachment metadata details. */
   self?: string;
   /** The size of the attachment. */
@@ -2085,7 +2085,7 @@ export type DeleteFieldAssociationSchemeResponse = {
 
 export type DetailedErrorCollection = {
   /** Map of objects representing additional details for an error */
-  details?: { [key: string]: unknown | undefined };
+  details?: { [key: string]: unknown };
   /** The list of error messages produced by this operation. For example, "input parameter 'key' must be provided" */
   errorMessages?: (string)[];
   /** The list of errors by parameter returned by the operation. For example,"projectKey": "Project keys must start with an uppercase letter, followed by one or more uppercase alphanumeric characters." */
@@ -2441,7 +2441,7 @@ export type FieldCreateMetadata = {
   /** The URL that can be used to automatically complete the field. */
   autoCompleteUrl?: string;
   /** The configuration properties. */
-  configuration?: { [key: string]: unknown | undefined };
+  configuration?: { [key: string]: unknown };
   /** The default value of the field. */
   defaultValue?: unknown;
   /** The field id. */
@@ -2539,7 +2539,7 @@ export type FieldMetadata = {
   /** The URL that can be used to automatically complete the field. */
   autoCompleteUrl?: string;
   /** The configuration properties. */
-  configuration?: { [key: string]: unknown | undefined };
+  configuration?: { [key: string]: unknown };
   /** The default value of the field. */
   defaultValue?: unknown;
   /** Whether the field has a default value. */
@@ -3227,7 +3227,7 @@ export type IssueBean = {
   editmeta?: IssueUpdateMetadata;
   /** Expand options that include additional issue details in the response. */
   expand?: string;
-  fields?: { [key: string]: unknown | undefined };
+  fields?: { [key: string]: unknown };
   fieldsToInclude?: IncludedFields;
   /** The ID of the issue. */
   id?: string;
@@ -3238,9 +3238,9 @@ export type IssueBean = {
   /** The operations that can be performed on the issue. */
   operations?: Operations;
   /** Details of the issue properties identified in the request. */
-  properties?: { [key: string]: unknown | undefined };
+  properties?: { [key: string]: unknown };
   /** The rendered value of each field present on the issue. */
-  renderedFields?: { [key: string]: unknown | undefined };
+  renderedFields?: { [key: string]: unknown };
   /** The schema describing each field present on the issue. */
   schema?: { [key: string]: JsonTypeBean | undefined };
   /** The URL of the issue details. */
@@ -3248,7 +3248,7 @@ export type IssueBean = {
   /** The transitions that can be performed on the issue. */
   transitions?: (IssueTransition)[];
   /** The versions of each field on the issue. */
-  versionedRepresentations?: { [key: string]: { [key: string]: unknown | undefined } | undefined };
+  versionedRepresentations?: { [key: string]: { [key: string]: unknown } | undefined };
 };
 
 /** Issue Bulk Delete Payload */
@@ -3400,7 +3400,7 @@ export type IssueFieldOption = {
   /** The unique identifier for the option. This is only unique within the select field's set of options. */
   id: number;
   /** The properties of the object, as arbitrary key-value pairs. These properties can be searched using JQL, if the extractions (see [Issue Field Option Property Index](https://developer.atlassian.com/cloud/jira/platform/modules/issue-field-option-property-index/)) are defined in the descriptor for the issue field module. */
-  properties?: { [key: string]: unknown | undefined };
+  properties?: { [key: string]: unknown };
   /** The option's name, which is displayed in Jira. */
   value: string;
 };
@@ -3416,7 +3416,7 @@ export type IssueFieldOptionConfiguration = {
 export type IssueFieldOptionCreateBean = {
   config?: IssueFieldOptionConfiguration;
   /** The properties of the option as arbitrary key-value pairs. These properties can be searched using JQL, if the extractions (see https://developer.atlassian.com/cloud/jira/platform/modules/issue-field-option-property-index/) are defined in the descriptor for the issue field module. */
-  properties?: { [key: string]: unknown | undefined };
+  properties?: { [key: string]: unknown };
   /** The option's name, which is displayed in Jira. */
   value: string;
   [key: string]: unknown;
@@ -3453,7 +3453,7 @@ export type IssueFilterForBulkPropertySet = {
 export type IssueLayoutItemPayload = {
   itemKey?: ProjectCreateResourceIdentifier;
   /** Additional properties for this item. This field is only used when the type is FIELD. */
-  properties?: { [key: string]: unknown | undefined };
+  properties?: { [key: string]: unknown };
   /** The item section type */
   sectionType?: "content" | "primaryContext" | "secondaryContext";
   /** The item type. Currently only support FIELD */
@@ -3944,7 +3944,7 @@ export type IssueTypesWorkflowMapping = {
 /** Details of an issue update request. */
 export type IssueUpdateDetails = {
   /** List of issue screen fields to update, specifying the sub-field to update and its value for each field. This field provides a straightforward option when setting a sub-field. When multiple sub-fields or other operations are required, use `update`. Fields included in here cannot be included in `update`. */
-  fields?: { [key: string]: unknown | undefined };
+  fields?: { [key: string]: unknown };
   /** Additional issue history details. */
   historyMetadata?: HistoryMetadata;
   /** Details of issue properties to be add or update. */
@@ -4380,7 +4380,7 @@ export type JiraRichTextField = {
 };
 
 export type JiraRichTextInput = {
-  adfValue?: { [key: string]: unknown | undefined };
+  adfValue?: { [key: string]: unknown };
 };
 
 export type JiraSelectedOptionField = {
@@ -4700,7 +4700,7 @@ export type JsonNode = {
 /** The schema of a field. */
 export type JsonTypeBean = {
   /** If the field is a custom field, the configuration of the field. */
-  configuration?: { [key: string]: unknown | undefined };
+  configuration?: { [key: string]: unknown };
   /** If the field is a custom field, the URI of the field. */
   custom?: string;
   /** If the field is a custom field, the custom ID of the field. */
@@ -6701,7 +6701,7 @@ export type Project = {
   /** The [project type](https://confluence.atlassian.com/x/GwiiLQ#Jiraapplicationsoverview-Productfeaturesandprojecttypes) of the project. */
   projectTypeKey?: "software" | "service_desk" | "business";
   /** Map of project properties */
-  properties?: { [key: string]: unknown | undefined };
+  properties?: { [key: string]: unknown };
   /** The date when the project is deleted permanently. */
   retentionTillDate?: string;
   /** The name and self URL for each role defined in the project. For more information, see [Create project role](#api-rest-api-3-role-post). */
@@ -7120,7 +7120,7 @@ export type ProjectTemplateModel = {
   liveTemplateProjectIdReference?: number;
   name?: string;
   projectTemplateKey?: ProjectTemplateKey;
-  snapshotTemplate?: { [key: string]: unknown | undefined };
+  snapshotTemplate?: { [key: string]: unknown };
   templateGenerationOptions?: CustomTemplateOptions;
   type?: "LIVE" | "SNAPSHOT";
 };
@@ -8550,7 +8550,7 @@ export type Transition = {
   /** The name of the transition. */
   name: string;
   /** The properties of the transition. */
-  properties?: { [key: string]: unknown | undefined };
+  properties?: { [key: string]: unknown };
   rules?: WorkflowRules;
   screen?: TransitionScreenDetails;
   /** The status the transition goes to. */
@@ -10022,7 +10022,7 @@ export type WorkflowStatus = {
   /** The name of the status in the workflow. */
   name: string;
   /** Additional properties that modify the behavior of issues in this status. Supports the properties `jira.issue.editable` and `issueEditable` (deprecated) that indicate whether issues are editable. */
-  properties?: { [key: string]: unknown | undefined };
+  properties?: { [key: string]: unknown };
 };
 
 /** The x and y location of the status in the workflow. */

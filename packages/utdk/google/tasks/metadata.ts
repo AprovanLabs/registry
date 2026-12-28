@@ -8,7 +8,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -33,6 +32,17 @@ export const toolMetadata = {
     ],
     "description": "Clears all completed tasks from the specified task list. The affected tasks will be marked as 'hidden' and no longer be returned by default when retrieving all tasks for a task list.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "tasklist": "Task list identifier."
     }
   },
@@ -43,7 +53,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -78,6 +87,17 @@ export const toolMetadata = {
     ],
     "description": "Returns all tasks in the specified task list.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "tasklist": "Task list identifier.",
       "completedMax": "Upper bound for a task's completion date (as a RFC 3339 timestamp) to filter by. Optional. The default is not to filter by completion date.",
       "completedMin": "Lower bound for a task's completion date (as a RFC 3339 timestamp) to filter by. Optional. The default is not to filter by completion date.",
@@ -141,48 +161,25 @@ export const toolMetadata = {
       "parent",
       "previous"
     ],
+    "argumentNames": {
+      "query:parent": "queryParent"
+    },
     "description": "Creates a new task on the specified task list.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "tasklist": "Task list identifier.",
       "parent": "Parent task identifier. If the task is created at the top level, this parameter is omitted. Optional.",
       "previous": "Previous sibling task identifier. If the task is created at the first position among its siblings, this parameter is omitted. Optional."
-    }
-  },
-  "tasks.tasks.delete": {
-    "accessPath": [
-      "tasksTasksDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/tasks/v1/lists/{tasklist}/tasks/{task}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "tasklist",
-      "task"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Deletes the specified task from the task list.",
-    "parameterDescriptions": {
-      "tasklist": "Task list identifier.",
-      "task": "Task identifier."
     }
   },
   "tasks.tasks.get": {
@@ -192,7 +189,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -218,59 +214,17 @@ export const toolMetadata = {
     ],
     "description": "Returns the specified task.",
     "parameterDescriptions": {
-      "tasklist": "Task list identifier.",
-      "task": "Task identifier."
-    }
-  },
-  "tasks.tasks.patch": {
-    "accessPath": [
-      "tasksTasksPatch"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "completed",
-      "deleted",
-      "due",
-      "etag",
-      "hidden",
-      "id",
-      "kind",
-      "links",
-      "notes",
-      "parent",
-      "position",
-      "selfLink",
-      "status",
-      "title",
-      "updated"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/tasks/v1/lists/{tasklist}/tasks/{task}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "tasklist",
-      "task"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Updates the specified task. This method supports patch semantics.",
-    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "tasklist": "Task list identifier.",
       "task": "Task identifier."
     }
@@ -324,6 +278,128 @@ export const toolMetadata = {
     ],
     "description": "Updates the specified task.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "tasklist": "Task list identifier.",
+      "task": "Task identifier."
+    }
+  },
+  "tasks.tasks.patch": {
+    "accessPath": [
+      "tasksTasksPatch"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "completed",
+      "deleted",
+      "due",
+      "etag",
+      "hidden",
+      "id",
+      "kind",
+      "links",
+      "notes",
+      "parent",
+      "position",
+      "selfLink",
+      "status",
+      "title",
+      "updated"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "PATCH",
+    "routeTemplate": "/tasks/v1/lists/{tasklist}/tasks/{task}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "tasklist",
+      "task"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "description": "Updates the specified task. This method supports patch semantics.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "tasklist": "Task list identifier.",
+      "task": "Task identifier."
+    }
+  },
+  "tasks.tasks.delete": {
+    "accessPath": [
+      "tasksTasksDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/tasks/v1/lists/{tasklist}/tasks/{task}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "tasklist",
+      "task"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "description": "Deletes the specified task from the task list.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "tasklist": "Task list identifier.",
       "task": "Task identifier."
     }
@@ -335,7 +411,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -363,6 +438,17 @@ export const toolMetadata = {
     ],
     "description": "Moves the specified task to another position in the task list. This can include putting it as a child task under a new parent and/or move it to a different position among its sibling tasks.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "tasklist": "Task list identifier.",
       "task": "Task identifier.",
       "parent": "New parent task identifier. If the task is moved to the top level, this parameter is omitted. Optional.",
@@ -376,7 +462,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -401,6 +486,17 @@ export const toolMetadata = {
     ],
     "description": "Returns all the authenticated user's task lists.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "maxResults": "Maximum number of task lists returned on one page. Optional. The default is 20 (max allowed: 100).",
       "pageToken": "Token specifying the result page to return. Optional."
     }
@@ -440,41 +536,19 @@ export const toolMetadata = {
       "upload_protocol",
       "uploadType"
     ],
-    "description": "Creates a new task list and adds it to the authenticated user's task lists."
-  },
-  "tasks.tasklists.delete": {
-    "accessPath": [
-      "tasksTasklistsDelete"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/tasks/v1/users/@me/lists/{tasklist}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "tasklist"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Deletes the authenticated user's specified task list.",
+    "description": "Creates a new task list and adds it to the authenticated user's task lists.",
     "parameterDescriptions": {
-      "tasklist": "Task list identifier."
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\")."
     }
   },
   "tasks.tasklists.get": {
@@ -484,7 +558,6 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
@@ -509,48 +582,17 @@ export const toolMetadata = {
     ],
     "description": "Returns the authenticated user's specified task list.",
     "parameterDescriptions": {
-      "tasklist": "Task list identifier."
-    }
-  },
-  "tasks.tasklists.patch": {
-    "accessPath": [
-      "tasksTasklistsPatch"
-    ],
-    "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "properties",
-    "bodyPropertyKeys": [
-      "etag",
-      "id",
-      "kind",
-      "selfLink",
-      "title",
-      "updated"
-    ],
-    "contentType": "application/json",
-    "effect": "action",
-    "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/tasks/v1/users/@me/lists/{tasklist}",
-    "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "tasklist"
-    ],
-    "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "$.xgafv",
-      "access_token",
-      "alt",
-      "callback",
-      "fields",
-      "key",
-      "oauth_token",
-      "prettyPrint",
-      "quotaUser",
-      "upload_protocol",
-      "uploadType"
-    ],
-    "description": "Updates the authenticated user's specified task list. This method supports patch semantics.",
-    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "tasklist": "Task list identifier."
     }
   },
@@ -593,6 +635,115 @@ export const toolMetadata = {
     ],
     "description": "Updates the authenticated user's specified task list.",
     "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "tasklist": "Task list identifier."
+    }
+  },
+  "tasks.tasklists.patch": {
+    "accessPath": [
+      "tasksTasklistsPatch"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "etag",
+      "id",
+      "kind",
+      "selfLink",
+      "title",
+      "updated"
+    ],
+    "contentType": "application/json",
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "PATCH",
+    "routeTemplate": "/tasks/v1/users/@me/lists/{tasklist}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "tasklist"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "description": "Updates the authenticated user's specified task list. This method supports patch semantics.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "tasklist": "Task list identifier."
+    }
+  },
+  "tasks.tasklists.delete": {
+    "accessPath": [
+      "tasksTasklistsDelete"
+    ],
+    "bodyAllowsAdditionalProperties": false,
+    "bodyKind": "none",
+    "bodyPropertyKeys": [],
+    "effect": "action",
+    "headerParameterKeys": [],
+    "method": "DELETE",
+    "routeTemplate": "/tasks/v1/users/@me/lists/{tasklist}",
+    "pathConflictKeys": [],
+    "pathParameterKeys": [
+      "tasklist"
+    ],
+    "queryConflictKeys": [],
+    "queryParameterKeys": [
+      "$.xgafv",
+      "access_token",
+      "alt",
+      "callback",
+      "fields",
+      "key",
+      "oauth_token",
+      "prettyPrint",
+      "quotaUser",
+      "upload_protocol",
+      "uploadType"
+    ],
+    "description": "Deletes the authenticated user's specified task list.",
+    "parameterDescriptions": {
+      "$.xgafv": "V1 error format.",
+      "access_token": "OAuth access token.",
+      "alt": "Data format for response.",
+      "callback": "JSONP",
+      "fields": "Selector specifying which fields to include in a partial response.",
+      "key": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "oauth_token": "OAuth 2.0 token for the current user.",
+      "prettyPrint": "Returns response with indentations and line breaks.",
+      "quotaUser": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "upload_protocol": "Upload protocol for media (e.g. \"raw\", \"multipart\").",
+      "uploadType": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
       "tasklist": "Task list identifier."
     }
   }

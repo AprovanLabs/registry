@@ -2,7 +2,7 @@ import type { AlertNumber, DependabotAlert, DependabotAlertWithRepository, Depen
 
 export type DependabotOperations = {
   /**
-   * List Dependabot alerts for an enterprise
+   * Lists Dependabot alerts for repositories that are owned by the specified enterprise.  The authenticated user must be a member of the enterprise to use this endpoint.  Alerts are only returned for organizations in the enterprise for which you are an organization owner or a security manager. For more information about security managers, see "[Managing security managers in your organization](https://docs.github.com/organizations/managing-peoples-access-to-your-organization-with-roles/managing-security-managers-in-your-organization)."  OAuth app tokens and personal access tokens (classic) need the `repo` or `security_events` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/alerts#list-dependabot-alerts-for-an-enterprise
    */
   listAlertsForEnterprise: (input: {
@@ -39,7 +39,7 @@ export type DependabotOperations = {
   }) => Promise<(DependabotAlertWithRepository)[]>;
 
   /**
-   * Lists the repositories Dependabot can access in an enterprise
+   * Lists repositories that enterprise admins have allowed Dependabot to access when updating dependencies across organizations in the enterprise.  The authenticated user must be an enterprise owner to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/repository-access#lists-the-repositories-dependabot-can-access-in-an-enterprise
    */
   repositoryAccessForEnterprise: (input: {
@@ -52,7 +52,7 @@ export type DependabotOperations = {
   }) => Promise<DependabotRepositoryAccessDetails>;
 
   /**
-   * Updates Dependabot's repository access list for an enterprise
+   * Updates repositories according to the list of repositories that enterprise admins have given Dependabot access to when they've updated dependencies across organizations in the enterprise.  The authenticated user must be an enterprise owner to use this endpoint.  **Example request body:** ```json {   "repository_ids_to_add": [123, 456],   "repository_ids_to_remove": [789] } ```
    * @see https://docs.github.com/rest/dependabot/repository-access#updates-dependabots-repository-access-list-for-an-enterprise
    */
   updateRepositoryAccessForEnterprise: (input: {
@@ -65,7 +65,7 @@ export type DependabotOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Set the default repository access level for Dependabot in an enterprise
+   * Sets the default level of repository access Dependabot will have while performing an update across organizations in the enterprise. Available values are: - 'public' - Dependabot will only have access to public repositories, unless access is explicitly granted to non-public repositories. - 'internal' - Dependabot will only have access to public and internal repositories, unless access is explicitly granted to private repositories.  The authenticated user must be an enterprise owner to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/repository-access#set-the-default-repository-access-level-for-dependabot-in-an-enterprise
    */
   setRepositoryAccessDefaultLevelForEnterprise: (input: {
@@ -76,7 +76,7 @@ export type DependabotOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List Dependabot alerts for an organization
+   * Lists Dependabot alerts for an organization.  The authenticated user must be an owner or security manager for the organization to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
    * @see https://docs.github.com/rest/dependabot/alerts#list-dependabot-alerts-for-an-organization
    */
   listAlertsForOrg: (input: {
@@ -119,7 +119,7 @@ export type DependabotOperations = {
   }) => Promise<(DependabotAlertWithRepository)[]>;
 
   /**
-   * Lists the repositories Dependabot can access in an organization
+   * Lists repositories that organization admins have allowed Dependabot to access when updating dependencies. > [!NOTE] >    This operation supports both server-to-server and user-to-server access. Unauthorized users will not see the existence of this endpoint.
    * @see https://docs.github.com/rest/dependabot/repository-access#lists-the-repositories-dependabot-can-access-in-an-organization
    */
   repositoryAccessForOrg: (input: {
@@ -132,7 +132,7 @@ export type DependabotOperations = {
   }) => Promise<DependabotRepositoryAccessDetails>;
 
   /**
-   * Updates Dependabot's repository access list for an organization
+   * Updates repositories according to the list of repositories that organization admins have given Dependabot access to when they've updated dependencies.  > [!NOTE] >    This operation supports both server-to-server and user-to-server access. Unauthorized users will not see the existence of this endpoint.  **Example request body:** ```json {   "repository_ids_to_add": [123, 456],   "repository_ids_to_remove": [789] } ```
    * @see https://docs.github.com/rest/dependabot/repository-access#updates-dependabots-repository-access-list-for-an-organization
    */
   updateRepositoryAccessForOrg: (input: {
@@ -145,7 +145,7 @@ export type DependabotOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Set the default repository access level for Dependabot
+   * Sets the default level of repository access Dependabot will have while performing an update.  Available values are: - 'public' - Dependabot will only have access to public repositories, unless access is explicitly granted to non-public repositories. - 'internal' - Dependabot will only have access to public and internal repositories, unless access is explicitly granted to private repositories.  Unauthorized users will not see the existence of this endpoint.  This operation supports both server-to-server and user-to-server access.
    * @see https://docs.github.com/rest/dependabot/repository-access#set-the-default-repository-access-level-for-dependabot
    */
   setRepositoryAccessDefaultLevel: (input: {
@@ -156,7 +156,7 @@ export type DependabotOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List organization secrets
+   * Lists all secrets available in an organization without revealing their encrypted values.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/secrets#list-organization-secrets
    */
   listOrgSecrets: (input: {
@@ -169,7 +169,7 @@ export type DependabotOperations = {
   }) => Promise<{ total_count: number; secrets: (OrganizationDependabotSecret)[] }>;
 
   /**
-   * Get an organization public key
+   * Gets your public key, which you need to encrypt secrets. You need to encrypt a secret before you can create or update secrets.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/secrets#get-an-organization-public-key
    */
   getOrgPublicKey: (input: {
@@ -178,7 +178,7 @@ export type DependabotOperations = {
   }) => Promise<DependabotPublicKey>;
 
   /**
-   * Get an organization secret
+   * Gets a single organization secret without revealing its encrypted value.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/secrets#get-an-organization-secret
    */
   getOrgSecret: (input: {
@@ -189,7 +189,7 @@ export type DependabotOperations = {
   }) => Promise<OrganizationDependabotSecret>;
 
   /**
-   * Create or update an organization secret
+   * Creates or updates an organization secret with an encrypted value. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)."  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/secrets#create-or-update-an-organization-secret
    */
   createOrUpdateOrgSecret: (input: {
@@ -208,7 +208,7 @@ export type DependabotOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Delete an organization secret
+   * Deletes a secret in an organization using the secret name.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/secrets#delete-an-organization-secret
    */
   deleteOrgSecret: (input: {
@@ -219,7 +219,7 @@ export type DependabotOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List selected repositories for an organization secret
+   * Lists all repositories that have been selected when the `visibility` for repository access to a secret is set to `selected`.  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/secrets#list-selected-repositories-for-an-organization-secret
    */
   listSelectedReposForOrgSecret: (input: {
@@ -234,7 +234,7 @@ export type DependabotOperations = {
   }) => Promise<{ total_count: number; repositories: (MinimalRepository)[] }>;
 
   /**
-   * Set selected repositories for an organization secret
+   * Replaces all repositories for an organization secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/dependabot/secrets#create-or-update-an-organization-secret).  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/secrets#set-selected-repositories-for-an-organization-secret
    */
   setSelectedReposForOrgSecret: (input: {
@@ -247,7 +247,7 @@ export type DependabotOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Add selected repository to an organization secret
+   * Adds a repository to an organization secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/dependabot/secrets#create-or-update-an-organization-secret).  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/secrets#add-selected-repository-to-an-organization-secret
    */
   addSelectedRepoToOrgSecret: (input: {
@@ -259,7 +259,7 @@ export type DependabotOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Remove selected repository from an organization secret
+   * Removes a repository from an organization secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/dependabot/secrets#create-or-update-an-organization-secret).  OAuth app tokens and personal access tokens (classic) need the `admin:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/secrets#remove-selected-repository-from-an-organization-secret
    */
   removeSelectedRepoFromOrgSecret: (input: {
@@ -271,7 +271,7 @@ export type DependabotOperations = {
   }) => Promise<undefined>;
 
   /**
-   * List Dependabot alerts for a repository
+   * OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
    * @see https://docs.github.com/rest/dependabot/alerts#list-dependabot-alerts-for-a-repository
    */
   listAlertsForRepo: (input: {
@@ -312,7 +312,7 @@ export type DependabotOperations = {
   }) => Promise<(DependabotAlert)[]>;
 
   /**
-   * Get a Dependabot alert
+   * OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
    * @see https://docs.github.com/rest/dependabot/alerts#get-a-dependabot-alert
    */
   getAlert: (input: {
@@ -324,7 +324,7 @@ export type DependabotOperations = {
   }) => Promise<DependabotAlert>;
 
   /**
-   * Update a Dependabot alert
+   * The authenticated user must have access to security alerts for the repository to use this endpoint. For more information, see "[Granting access to security alerts](https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-security-and-analysis-settings-for-your-repository#granting-access-to-security-alerts)."  OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
    * @see https://docs.github.com/rest/dependabot/alerts#update-a-dependabot-alert
    */
   updateAlert: (input: {
@@ -337,7 +337,7 @@ export type DependabotOperations = {
   }) => Promise<DependabotAlert>;
 
   /**
-   * List repository secrets
+   * Lists all secrets available in a repository without revealing their encrypted values.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/secrets#list-repository-secrets
    */
   listRepoSecrets: (input: {
@@ -352,7 +352,7 @@ export type DependabotOperations = {
   }) => Promise<{ total_count: number; secrets: (DependabotSecret)[] }>;
 
   /**
-   * Get a repository public key
+   * Gets your public key, which you need to encrypt secrets. You need to encrypt a secret before you can create or update secrets. Anyone with read access to the repository can use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint if the repository is private.
    * @see https://docs.github.com/rest/dependabot/secrets#get-a-repository-public-key
    */
   getRepoPublicKey: (input: {
@@ -363,7 +363,7 @@ export type DependabotOperations = {
   }) => Promise<DependabotPublicKey>;
 
   /**
-   * Get a repository secret
+   * Gets a single repository secret without revealing its encrypted value.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/secrets#get-a-repository-secret
    */
   getRepoSecret: (input: {
@@ -376,7 +376,7 @@ export type DependabotOperations = {
   }) => Promise<DependabotSecret>;
 
   /**
-   * Create or update a repository secret
+   * Creates or updates a repository secret with an encrypted value. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)."  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/secrets#create-or-update-a-repository-secret
    */
   createOrUpdateRepoSecret: (input: {
@@ -393,7 +393,7 @@ export type DependabotOperations = {
   }) => Promise<EmptyObject>;
 
   /**
-   * Delete a repository secret
+   * Deletes a secret in a repository using the secret name.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/dependabot/secrets#delete-a-repository-secret
    */
   deleteRepoSecret: (input: {

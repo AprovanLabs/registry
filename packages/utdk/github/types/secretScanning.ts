@@ -2,7 +2,7 @@ import type { AlertNumber, OrganizationSecretScanningAlert, SecretScanningAlert,
 
 export type SecretScanningOperations = {
   /**
-   * List secret scanning alerts for an organization
+   * Lists secret scanning alerts for eligible repositories in an organization, from newest to oldest.  The authenticated user must be an administrator or security manager for the organization to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` or `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
    * @see https://docs.github.com/rest/secret-scanning/secret-scanning#list-secret-scanning-alerts-for-an-organization
    */
   listAlertsForOrg: (input: {
@@ -51,7 +51,7 @@ export type SecretScanningOperations = {
   }) => Promise<(OrganizationSecretScanningAlert)[]>;
 
   /**
-   * List organization custom patterns
+   * Lists secret scanning custom patterns for an organization.  Personal access tokens (classic) need the `read:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/secret-scanning/custom-patterns#list-organization-custom-patterns
    */
   listOrgCustomPatterns: (input: {
@@ -72,7 +72,7 @@ export type SecretScanningOperations = {
   }) => Promise<(SecretScanningCustomPattern)[]>;
 
   /**
-   * Bulk create organization custom patterns
+   * Bulk creates secret scanning custom patterns for an organization.  Personal access tokens (classic) need the `write:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/secret-scanning/custom-patterns#bulk-create-organization-custom-patterns
    */
   bulkCreateOrgCustomPatterns: (input: {
@@ -83,7 +83,7 @@ export type SecretScanningOperations = {
   }) => Promise<{ created_patterns?: (SecretScanningCustomPattern)[] }>;
 
   /**
-   * Bulk delete organization custom patterns
+   * Bulk deletes secret scanning custom patterns for an organization.  Personal access tokens (classic) need the `write:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/secret-scanning/custom-patterns#bulk-delete-organization-custom-patterns
    */
   bulkDeleteOrgCustomPatterns: (input: {
@@ -96,7 +96,7 @@ export type SecretScanningOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Update an organization custom pattern
+   * Updates a secret scanning custom pattern for an organization.  Personal access tokens (classic) need the `write:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/secret-scanning/custom-patterns#update-an-organization-custom-pattern
    */
   updateOrgCustomPattern: (input: {
@@ -108,7 +108,7 @@ export type SecretScanningOperations = {
   }) => Promise<SecretScanningCustomPattern>;
 
   /**
-   * List organization pattern configurations
+   * Lists the secret scanning pattern configurations for an organization.  Personal access tokens (classic) need the `read:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/secret-scanning/push-protection#list-organization-pattern-configurations
    */
   listOrgPatternConfigs: (input: {
@@ -117,7 +117,7 @@ export type SecretScanningOperations = {
   }) => Promise<SecretScanningPatternConfiguration>;
 
   /**
-   * Update organization pattern configurations
+   * Updates the secret scanning pattern configurations for an organization.  Personal access tokens (classic) need the `write:org` scope to use this endpoint.
    * @see https://docs.github.com/rest/secret-scanning/push-protection#update-organization-pattern-configurations
    */
   updateOrgPatternConfigs: (input: {
@@ -131,7 +131,7 @@ export type SecretScanningOperations = {
   }) => Promise<{ pattern_config_version?: string }>;
 
   /**
-   * List secret scanning alerts for a repository
+   * Lists secret scanning alerts for an eligible repository, from newest to oldest.  The authenticated user must be an administrator for the repository or for the organization that owns the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` or `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
    * @see https://docs.github.com/rest/secret-scanning/secret-scanning#list-secret-scanning-alerts-for-a-repository
    */
   listAlertsForRepo: (input: {
@@ -182,7 +182,7 @@ export type SecretScanningOperations = {
   }) => Promise<(SecretScanningAlert)[]>;
 
   /**
-   * Get a secret scanning alert
+   * Gets a single secret scanning alert detected in an eligible repository.  The authenticated user must be an administrator for the repository or for the organization that owns the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` or `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
    * @see https://docs.github.com/rest/secret-scanning/secret-scanning#get-a-secret-scanning-alert
    */
   getAlert: (input: {
@@ -196,7 +196,7 @@ export type SecretScanningOperations = {
   }) => Promise<SecretScanningAlertWithMetadata>;
 
   /**
-   * Update a secret scanning alert
+   * Updates the status of a secret scanning alert in an eligible repository.  You can also use this endpoint to assign or unassign an alert to a user who has write access to the repository.  The authenticated user must be an administrator for the repository or for the organization that owns the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` or `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
    * @see https://docs.github.com/rest/secret-scanning/secret-scanning#update-a-secret-scanning-alert
    */
   updateAlert: (input: {
@@ -209,7 +209,7 @@ export type SecretScanningOperations = {
   }) => Promise<SecretScanningAlertWithMetadata>;
 
   /**
-   * List locations for a secret scanning alert
+   * Lists all locations for a given secret scanning alert for an eligible repository.  The authenticated user must be an administrator for the repository or for the organization that owns the repository to use this endpoint.  OAuth app tokens and personal access tokens (classic) need the `repo` or `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
    * @see https://docs.github.com/rest/secret-scanning/secret-scanning#list-locations-for-a-secret-scanning-alert
    */
   listLocationsForAlert: (input: {
@@ -225,7 +225,7 @@ export type SecretScanningOperations = {
   }) => Promise<(SecretScanningLocation)[]>;
 
   /**
-   * List repository custom patterns
+   * Lists secret scanning custom patterns for a repository.  OAuth app tokens and personal access tokens (classic) need the `repo` or `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
    * @see https://docs.github.com/rest/secret-scanning/custom-patterns#list-repository-custom-patterns
    */
   listRepoCustomPatterns: (input: {
@@ -248,7 +248,7 @@ export type SecretScanningOperations = {
   }) => Promise<(SecretScanningCustomPattern)[]>;
 
   /**
-   * Bulk create repository custom patterns
+   * Bulk creates secret scanning custom patterns for a repository.  OAuth app tokens and personal access tokens (classic) need the `repo` or `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
    * @see https://docs.github.com/rest/secret-scanning/custom-patterns#bulk-create-repository-custom-patterns
    */
   bulkCreateRepoCustomPatterns: (input: {
@@ -261,7 +261,7 @@ export type SecretScanningOperations = {
   }) => Promise<{ created_patterns?: (SecretScanningCustomPattern)[] }>;
 
   /**
-   * Bulk delete repository custom patterns
+   * Bulk deletes secret scanning custom patterns for a repository.  OAuth app tokens and personal access tokens (classic) need the `repo` or `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
    * @see https://docs.github.com/rest/secret-scanning/custom-patterns#bulk-delete-repository-custom-patterns
    */
   bulkDeleteRepoCustomPatterns: (input: {
@@ -276,7 +276,7 @@ export type SecretScanningOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Update a repository custom pattern
+   * Updates a secret scanning custom pattern for a repository.  OAuth app tokens and personal access tokens (classic) need the `repo` or `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
    * @see https://docs.github.com/rest/secret-scanning/custom-patterns#update-a-repository-custom-pattern
    */
   updateRepoCustomPattern: (input: {
@@ -290,7 +290,7 @@ export type SecretScanningOperations = {
   }) => Promise<SecretScanningCustomPattern>;
 
   /**
-   * Create a push protection bypass
+   * Creates a bypass for a previously push protected secret.  The authenticated user must be the original author of the committed secret.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
    * @see https://docs.github.com/rest/secret-scanning/secret-scanning#create-a-push-protection-bypass
    */
   createPushProtectionBypass: (input: {
@@ -303,7 +303,7 @@ export type SecretScanningOperations = {
   }) => Promise<SecretScanningPushProtectionBypass>;
 
   /**
-   * Get secret scanning scan history for a repository
+   * Lists the latest default incremental and backfill scans by type for a repository.  > [!NOTE] > This endpoint requires [GitHub Advanced Security](https://docs.github.com/get-started/learning-about-github/about-github-advanced-security).  OAuth app tokens and personal access tokens (classic) need the `repo` or `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
    * @see https://docs.github.com/rest/secret-scanning/secret-scanning#get-secret-scanning-scan-history-for-a-repository
    */
   getScanHistory: (input: {

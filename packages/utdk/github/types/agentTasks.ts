@@ -1,6 +1,6 @@
 export type AgentTasksOperations = {
   /**
-   * List tasks for repository
+   * > [!NOTE] > This endpoint is in public preview and is subject to change.  Returns a list of tasks for a specific repository  **Fine-grained access tokens for "List tasks for repository"**  This endpoint works with the following fine-grained token types:  * [GitHub App user access tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app) * [Fine-grained personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token)  The fine-grained token must have the following permission set:  * "Agent tasks" repository permissions (read)  GitHub App installation access tokens are not supported for this endpoint. 
    * @see https://docs.github.com/rest/agent-tasks/agent-tasks#list-tasks-for-repository
    */
   listTasksForRepo: (input: {
@@ -27,7 +27,7 @@ export type AgentTasksOperations = {
   }) => Promise<{ tasks: ({ id: string; url?: string; html_url?: string; name?: string; creator?: { id?: number }; creator_type?: "user" | "organization"; user_collaborators?: ({ id?: number })[]; owner?: { id?: number }; repository?: { id?: number }; state: "queued" | "in_progress" | "completed" | "failed" | "idle" | "waiting_for_user" | "timed_out" | "cancelled"; session_count?: number; artifacts?: ({ provider: "github"; type: "pull" | "branch"; data: { id: number; global_id?: string } | { head_ref: string; base_ref: string } })[]; archived_at?: string | null; updated_at?: string; created_at: string })[]; total_active_count?: number; total_archived_count?: number }>;
 
   /**
-   * Start a task
+   * > [!NOTE] > This endpoint is in public preview and is subject to change.  Starts a new Copilot cloud agent task for a repository.  This endpoint is only available to users with a Copilot Business or Copilot Enterprise subscription.  **Fine-grained access tokens for "Start a task"**  This endpoint works with the following fine-grained token types:  * [GitHub App user access tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app) * [Fine-grained personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token)  The fine-grained token must have the following permission set:  * "Agent tasks" repository permissions (read and write)  GitHub App installation access tokens are not supported for this endpoint. 
    * @see https://docs.github.com/rest/agent-tasks/agent-tasks#start-a-task
    */
   createTaskInRepo: (input: {
@@ -48,7 +48,7 @@ export type AgentTasksOperations = {
   }) => Promise<{ id: string; url?: string; html_url?: string; name?: string; creator?: { id?: number }; creator_type?: "user" | "organization"; user_collaborators?: ({ id?: number })[]; owner?: { id?: number }; repository?: { id?: number }; state: "queued" | "in_progress" | "completed" | "failed" | "idle" | "waiting_for_user" | "timed_out" | "cancelled"; session_count?: number; artifacts?: ({ provider: "github"; type: "pull" | "branch"; data: { id: number; global_id?: string } | { head_ref: string; base_ref: string } })[]; archived_at?: string | null; updated_at?: string; created_at: string }>;
 
   /**
-   * Get a task by repo
+   * > [!NOTE] > This endpoint is in public preview and is subject to change.  Returns a task by ID scoped to an owner/repo path  **Fine-grained access tokens for "Get a task by repo"**  This endpoint works with the following fine-grained token types:  * [GitHub App user access tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app) * [Fine-grained personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token)  The fine-grained token must have the following permission set:  * "Agent tasks" repository permissions (read)  GitHub App installation access tokens are not supported for this endpoint. 
    * @see https://docs.github.com/rest/agent-tasks/agent-tasks#get-a-task-by-repo
    */
   getTaskByRepoAndId: (input: {
@@ -61,7 +61,7 @@ export type AgentTasksOperations = {
   }) => Promise<{ id: string; url?: string; html_url?: string; name?: string; creator?: { id?: number }; creator_type?: "user" | "organization"; user_collaborators?: ({ id?: number })[]; owner?: { id?: number }; repository?: { id?: number }; state: "queued" | "in_progress" | "completed" | "failed" | "idle" | "waiting_for_user" | "timed_out" | "cancelled"; session_count?: number; artifacts?: ({ provider: "github"; type: "pull" | "branch"; data: { id: number; global_id?: string } | { head_ref: string; base_ref: string } })[]; archived_at?: string | null; updated_at?: string; created_at: string } & { sessions?: ({ id: string; name?: string; user?: { id?: number }; owner?: { id?: number }; repository?: { id?: number }; task_id?: string; state: "queued" | "in_progress" | "completed" | "failed" | "idle" | "waiting_for_user" | "timed_out" | "cancelled"; created_at: string; updated_at?: string; completed_at?: string; prompt?: string; head_ref?: string; base_ref?: string; model?: string; error?: { message?: string } })[] }>;
 
   /**
-   * List tasks
+   * > [!NOTE] > This endpoint is in public preview and is subject to change.  Returns a list of tasks for the authenticated user  **Fine-grained access tokens for "List tasks"**  This endpoint works with the following fine-grained token types:  * [GitHub App user access tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app) * [Fine-grained personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token)  The fine-grained token must have the following permission set:  * "Agent tasks" repository permissions (read)  GitHub App installation access tokens are not supported for this endpoint. 
    * @see https://docs.github.com/rest/agent-tasks/agent-tasks#list-tasks
    */
   listTasks: (input: {
@@ -82,7 +82,7 @@ export type AgentTasksOperations = {
   }) => Promise<{ tasks: ({ id: string; url?: string; html_url?: string; name?: string; creator?: { id?: number }; creator_type?: "user" | "organization"; user_collaborators?: ({ id?: number })[]; owner?: { id?: number }; repository?: { id?: number }; state: "queued" | "in_progress" | "completed" | "failed" | "idle" | "waiting_for_user" | "timed_out" | "cancelled"; session_count?: number; artifacts?: ({ provider: "github"; type: "pull" | "branch"; data: { id: number; global_id?: string } | { head_ref: string; base_ref: string } })[]; archived_at?: string | null; updated_at?: string; created_at: string })[]; total_active_count?: number; total_archived_count?: number }>;
 
   /**
-   * Get a task by ID
+   * > [!NOTE] > This endpoint is in public preview and is subject to change.  Returns a task by ID with its associated sessions  **Fine-grained access tokens for "Get a task by ID"**  This endpoint works with the following fine-grained token types:  * [GitHub App user access tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app) * [Fine-grained personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token)  The fine-grained token must have the following permission set:  * "Agent tasks" repository permissions (read)  GitHub App installation access tokens are not supported for this endpoint. 
    * @see https://docs.github.com/rest/agent-tasks/agent-tasks#get-a-task-by-id
    */
   getTaskById: (input: {

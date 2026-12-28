@@ -2,7 +2,7 @@ import type { CodeQualityFinding, CodeQualitySetup, CodeQualitySetupUpdate, Empt
 
 export type CodeQualityOperations = {
   /**
-   * List code quality findings for a repository
+   * Lists code quality findings for a repository.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with private or public repositories, or the `public_repo` scope to use this endpoint with only public repositories.
    * @see https://docs.github.com/rest/code-quality/code-quality#list-code-quality-findings-for-a-repository
    */
   listFindingsForRepo: (input: {
@@ -23,7 +23,7 @@ export type CodeQualityOperations = {
   }) => Promise<(CodeQualityFinding)[]>;
 
   /**
-   * Get a code quality finding
+   * Gets a single code quality finding.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with private or public repositories, or the `public_repo` scope to use this endpoint with only public repositories.
    * @see https://docs.github.com/rest/code-quality/code-quality#get-a-code-quality-finding
    */
   getFinding: (input: {
@@ -36,7 +36,7 @@ export type CodeQualityOperations = {
   }) => Promise<CodeQualityFinding>;
 
   /**
-   * Get a code quality setup configuration
+   * Gets a code quality setup configuration.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with private or public repositories, or the `public_repo` scope to use this endpoint with only public repositories.
    * @see https://docs.github.com/rest/code-quality/code-quality#get-a-code-quality-setup-configuration
    */
   getSetup: (input: {
@@ -47,7 +47,7 @@ export type CodeQualityOperations = {
   }) => Promise<CodeQualitySetup>;
 
   /**
-   * Update a code quality setup configuration
+   * Updates a code quality setup configuration.  OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with private or public repositories, or the `public_repo` scope to use this endpoint with only public repositories.
    * @see https://docs.github.com/rest/code-quality/code-quality#update-a-code-quality-setup-configuration
    */
   updateSetup: (input: {

@@ -2,7 +2,7 @@ import type { OrganizationSimple } from "./schemas.js";
 
 export type EnterpriseTeamOrganizationsOperations = {
   /**
-   * Get organization assignments
+   * Get all organizations assigned to an enterprise team
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-team-organizations#get-organization-assignments
    */
   getAssignments: (input: {
@@ -17,7 +17,7 @@ export type EnterpriseTeamOrganizationsOperations = {
   }) => Promise<(OrganizationSimple)[]>;
 
   /**
-   * Add organization assignments
+   * Assign an enterprise team to multiple organizations.
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-team-organizations#add-organization-assignments
    */
   bulkAdd: (input: {
@@ -30,7 +30,7 @@ export type EnterpriseTeamOrganizationsOperations = {
   }) => Promise<(OrganizationSimple)[]>;
 
   /**
-   * Remove organization assignments
+   * Unassign an enterprise team from multiple organizations.
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-team-organizations#remove-organization-assignments
    */
   bulkRemove: (input: {
@@ -43,7 +43,7 @@ export type EnterpriseTeamOrganizationsOperations = {
   }) => Promise<undefined>;
 
   /**
-   * Get organization assignment
+   * Check if an enterprise team is assigned to an organization
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-team-organizations#get-organization-assignment
    */
   getAssignment: (input: {
@@ -56,7 +56,7 @@ export type EnterpriseTeamOrganizationsOperations = {
   }) => Promise<OrganizationSimple>;
 
   /**
-   * Add an organization assignment
+   * Assign an enterprise team to an organization.
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-team-organizations#add-an-organization-assignment
    */
   add: (input: {
@@ -69,7 +69,7 @@ export type EnterpriseTeamOrganizationsOperations = {
   }) => Promise<OrganizationSimple>;
 
   /**
-   * Delete an organization assignment
+   * Unassign an enterprise team from an organization.
    * @see https://docs.github.com/rest/enterprise-teams/enterprise-team-organizations#delete-an-organization-assignment
    */
   delete: (input: {

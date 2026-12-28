@@ -1,4 +1,4 @@
-import type { AbuseReport, AbuseType, ActivityListResponse, Caption, CaptionListResponse, CaptionSnippet, CdnSettings, Channel, ChannelAuditDetails, ChannelBannerResource, ChannelBrandingSettings, ChannelContentDetails, ChannelContentOwnerDetails, ChannelConversionPings, ChannelListResponse, ChannelLocalization, ChannelSection, ChannelSectionContentDetails, ChannelSectionListResponse, ChannelSectionLocalization, ChannelSectionSnippet, ChannelSectionTargeting, ChannelSnippet, ChannelStatistics, ChannelStatus, ChannelTopicDetails, Comment, CommentListResponse, CommentSnippet, CommentThread, CommentThreadListResponse, CommentThreadReplies, CommentThreadSnippet, Cuepoint, Entity, I18NLanguageListResponse, I18NRegionListResponse, InvideoPosition, InvideoTiming, LiveBroadcast, LiveBroadcastContentDetails, LiveBroadcastListResponse, LiveBroadcastSnippet, LiveBroadcastStatistics, LiveBroadcastStatus, LiveChatBan, LiveChatBanSnippet, LiveChatMessage, LiveChatMessageAuthorDetails, LiveChatMessageListResponse, LiveChatMessageSnippet, LiveChatModerator, LiveChatModeratorListResponse, LiveChatModeratorSnippet, LiveStream, LiveStreamContentDetails, LiveStreamListResponse, LiveStreamSnippet, LiveStreamStatus, MemberListResponse, MembershipsLevelListResponse, Playlist, PlaylistContentDetails, PlaylistItem, PlaylistItemContentDetails, PlaylistItemListResponse, PlaylistItemSnippet, PlaylistItemStatus, PlaylistListResponse, PlaylistLocalization, PlaylistPlayer, PlaylistSnippet, PlaylistStatus, RelatedEntity, SearchListResponse, Subscription, SubscriptionContentDetails, SubscriptionListResponse, SubscriptionSnippet, SubscriptionSubscriberSnippet, SuperChatEventListResponse, TestItem, TestItemTestItemSnippet, ThirdPartyLink, ThirdPartyLinkListResponse, ThirdPartyLinkSnippet, ThirdPartyLinkStatus, ThumbnailSetResponse, Video, VideoAbuseReportReasonListResponse, VideoAgeGating, VideoCategoryListResponse, VideoContentDetails, VideoFileDetails, VideoGetRatingResponse, VideoListResponse, VideoLiveStreamingDetails, VideoLocalization, VideoMonetizationDetails, VideoPlayer, VideoProcessingDetails, VideoProjectDetails, VideoRecordingDetails, VideoSnippet, VideoStatistics, VideoStatus, VideoSuggestions, VideoTopicDetails } from "./schemas.js";
+import type { AbuseReport, AbuseType, ActivityListResponse, Caption, CaptionListResponse, CdnSettings, Channel, ChannelAuditDetails, ChannelBannerResource, ChannelBrandingSettings, ChannelContentDetails, ChannelContentOwnerDetails, ChannelConversionPings, ChannelListResponse, ChannelLocalization, ChannelSection, ChannelSectionContentDetails, ChannelSectionListResponse, ChannelSectionLocalization, ChannelSectionSnippet, ChannelSectionTargeting, ChannelSnippet, ChannelStatistics, ChannelStatus, ChannelTopicDetails, Comment, CommentListResponse, CommentSnippet, CommentThread, CommentThreadListResponse, CommentThreadReplies, CommentThreadSnippet, Cuepoint, Entity, I18NLanguageListResponse, I18NRegionListResponse, InvideoBranding, LiveBroadcast, LiveBroadcastContentDetails, LiveBroadcastListResponse, LiveBroadcastSnippet, LiveBroadcastStatistics, LiveBroadcastStatus, LiveChatBan, LiveChatBanSnippet, LiveChatMessage, LiveChatMessageAuthorDetails, LiveChatMessageListResponse, LiveChatMessageSnippet, LiveChatModerator, LiveChatModeratorListResponse, LiveChatModeratorSnippet, LiveStream, LiveStreamContentDetails, LiveStreamListResponse, LiveStreamSnippet, LiveStreamStatus, MemberListResponse, MembershipsLevelListResponse, Playlist, PlaylistContentDetails, PlaylistItem, PlaylistItemContentDetails, PlaylistItemListResponse, PlaylistItemSnippet, PlaylistItemStatus, PlaylistListResponse, PlaylistLocalization, PlaylistPlayer, PlaylistSnippet, PlaylistStatus, RelatedEntity, SearchListResponse, Subscription, SubscriptionContentDetails, SubscriptionListResponse, SubscriptionSnippet, SubscriptionSubscriberSnippet, SuperChatEventListResponse, TestItem, TestItemTestItemSnippet, ThirdPartyLink, ThirdPartyLinkListResponse, ThirdPartyLinkSnippet, ThirdPartyLinkStatus, ThumbnailSetResponse, Video, VideoAbuseReportReasonListResponse, VideoAgeGating, VideoCategoryListResponse, VideoContentDetails, VideoFileDetails, VideoGetRatingResponse, VideoListResponse, VideoLiveStreamingDetails, VideoLocalization, VideoMonetizationDetails, VideoPlayer, VideoProcessingDetails, VideoProjectDetails, VideoRecordingDetails, VideoSnippet, VideoStatistics, VideoStatus, VideoSuggestions, VideoTopicDetails } from "./schemas.js";
 
 export type GoogleYoutubeClient = {
   /**
@@ -76,39 +76,6 @@ export type GoogleYoutubeClient = {
   }) => Promise<ActivityListResponse>;
 
   /**
-   * Deletes a resource.
-   */
-  youtubeCaptionsDelete: (input: {
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-    id: string;
-    /** ID of the Google+ Page for the channel that the request is be on behalf of */
-    onBehalfOf?: string;
-    /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The actual CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
-    onBehalfOfContentOwner?: string;
-  }) => Promise<undefined>;
-
-  /**
    * Retrieves a list of resources, possibly filtered.
    */
   youtubeCaptionsList: (input: {
@@ -150,14 +117,7 @@ export type GoogleYoutubeClient = {
    * Inserts a new resource into this collection.
    */
   youtubeCaptionsInsert: (input: {
-    /** Etag of this resource. */
-    etag?: string;
-    /** The ID that YouTube uses to uniquely identify the caption track. */
-    id?: string;
-    /** Identifies what kind of resource this is. Value: the fixed string "youtube#caption". */
-    kind?: string;
-    /** The snippet object contains basic details about the caption. */
-    snippet?: CaptionSnippet;
+    body?: Caption;
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -194,14 +154,7 @@ export type GoogleYoutubeClient = {
    * Updates an existing resource.
    */
   youtubeCaptionsUpdate: (input: {
-    /** Etag of this resource. */
-    etag?: string;
-    /** The ID that YouTube uses to uniquely identify the caption track. */
-    id?: string;
-    /** Identifies what kind of resource this is. Value: the fixed string "youtube#caption". */
-    kind?: string;
-    /** The snippet object contains basic details about the caption. */
-    snippet?: CaptionSnippet;
+    body?: Caption;
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -233,6 +186,39 @@ export type GoogleYoutubeClient = {
     /** Extra parameter to allow automatically syncing the uploaded caption/transcript with the audio. */
     sync?: boolean;
   }) => Promise<Caption>;
+
+  /**
+   * Deletes a resource.
+   */
+  youtubeCaptionsDelete: (input: {
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+    id: string;
+    /** ID of the Google+ Page for the channel that the request is be on behalf of */
+    onBehalfOf?: string;
+    /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The actual CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
+    onBehalfOfContentOwner?: string;
+  }) => Promise<undefined>;
 
   /**
    * Downloads a caption track.
@@ -276,11 +262,7 @@ export type GoogleYoutubeClient = {
    * Inserts a new resource into this collection.
    */
   youtubeChannelBannersInsert: (input: {
-    etag?: string;
-    /** Identifies what kind of resource this is. Value: the fixed string "youtube#channelBannerResource". */
-    kind?: string;
-    /** The URL of this banner image. */
-    url?: string;
+    body?: ChannelBannerResource;
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -310,37 +292,6 @@ export type GoogleYoutubeClient = {
     /** This parameter can only be used in a properly authorized request. *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID of the channel to which a video is being added. This parameter is required when a request specifies a value for the onBehalfOfContentOwner parameter, and it can only be used in conjunction with that parameter. In addition, the request must be authorized using a CMS account that is linked to the content owner that the onBehalfOfContentOwner parameter specifies. Finally, the channel that the onBehalfOfContentOwnerChannel parameter value specifies must be linked to the content owner that the onBehalfOfContentOwner parameter specifies. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and perform actions on behalf of the channel specified in the parameter value, without having to provide authentication credentials for each separate channel. */
     onBehalfOfContentOwnerChannel?: string;
   }) => Promise<ChannelBannerResource>;
-
-  /**
-   * Deletes a resource.
-   */
-  youtubeChannelSectionsDelete: (input: {
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-    id: string;
-    /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
-    onBehalfOfContentOwner?: string;
-  }) => Promise<undefined>;
 
   /**
    * Retrieves a list of resources, possibly filtered.
@@ -475,6 +426,37 @@ export type GoogleYoutubeClient = {
     /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
     onBehalfOfContentOwner?: string;
   }) => Promise<ChannelSection>;
+
+  /**
+   * Deletes a resource.
+   */
+  youtubeChannelSectionsDelete: (input: {
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+    id: string;
+    /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
+    onBehalfOfContentOwner?: string;
+  }) => Promise<undefined>;
 
   /**
    * Retrieves a list of resources, possibly filtered.
@@ -714,35 +696,6 @@ export type GoogleYoutubeClient = {
   }) => Promise<CommentThread>;
 
   /**
-   * Deletes a resource.
-   */
-  youtubeCommentsDelete: (input: {
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-    id: string;
-  }) => Promise<undefined>;
-
-  /**
    * Retrieves a list of resources, possibly filtered.
    */
   youtubeCommentsList: (input: {
@@ -857,6 +810,35 @@ export type GoogleYoutubeClient = {
     /** The *part* parameter identifies the properties that the API response will include. You must at least include the snippet part in the parameter value since that part contains all of the properties that the API request can update. */
     part: (string)[];
   }) => Promise<Comment>;
+
+  /**
+   * Deletes a resource.
+   */
+  youtubeCommentsDelete: (input: {
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+    id: string;
+  }) => Promise<undefined>;
 
   /**
    * Expresses the caller's opinion that one or more comments should be flagged as spam.
@@ -983,40 +965,6 @@ export type GoogleYoutubeClient = {
     part: (string)[];
     hl?: string;
   }) => Promise<I18NRegionListResponse>;
-
-  /**
-   * Delete a given broadcast.
-   */
-  youtubeLiveBroadcastsDelete: (input: {
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-    /** Broadcast to delete. */
-    id: string;
-    /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
-    onBehalfOfContentOwner?: string;
-    /** This parameter can only be used in a properly authorized request. *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID of the channel to which a video is being added. This parameter is required when a request specifies a value for the onBehalfOfContentOwner parameter, and it can only be used in conjunction with that parameter. In addition, the request must be authorized using a CMS account that is linked to the content owner that the onBehalfOfContentOwner parameter specifies. Finally, the channel that the onBehalfOfContentOwnerChannel parameter value specifies must be linked to the content owner that the onBehalfOfContentOwner parameter specifies. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and perform actions on behalf of the channel specified in the parameter value, without having to provide authentication credentials for each separate channel. */
-    onBehalfOfContentOwnerChannel?: string;
-  }) => Promise<undefined>;
 
   /**
    * Retrieve the list of broadcasts associated with the given channel.
@@ -1160,6 +1108,40 @@ export type GoogleYoutubeClient = {
   }) => Promise<LiveBroadcast>;
 
   /**
+   * Delete a given broadcast.
+   */
+  youtubeLiveBroadcastsDelete: (input: {
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+    /** Broadcast to delete. */
+    id: string;
+    /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
+    onBehalfOfContentOwner?: string;
+    /** This parameter can only be used in a properly authorized request. *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID of the channel to which a video is being added. This parameter is required when a request specifies a value for the onBehalfOfContentOwner parameter, and it can only be used in conjunction with that parameter. In addition, the request must be authorized using a CMS account that is linked to the content owner that the onBehalfOfContentOwner parameter specifies. Finally, the channel that the onBehalfOfContentOwnerChannel parameter value specifies must be linked to the content owner that the onBehalfOfContentOwner parameter specifies. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and perform actions on behalf of the channel specified in the parameter value, without having to provide authentication credentials for each separate channel. */
+    onBehalfOfContentOwnerChannel?: string;
+  }) => Promise<undefined>;
+
+  /**
    * Bind a broadcast to a stream.
    */
   youtubeLiveBroadcastsBind: (input: {
@@ -1233,6 +1215,8 @@ export type GoogleYoutubeClient = {
     upload_protocol?: string;
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
+    /** Broadcast to insert ads to, or equivalently `external_video_id` for internal use. */
+    queryId?: string;
     /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
     onBehalfOfContentOwner?: string;
     /** This parameter can only be used in a properly authorized request. *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID of the channel to which a video is being added. This parameter is required when a request specifies a value for the onBehalfOfContentOwner parameter, and it can only be used in conjunction with that parameter. In addition, the request must be authorized using a CMS account that is linked to the content owner that the onBehalfOfContentOwner parameter specifies. Finally, the channel that the onBehalfOfContentOwnerChannel parameter value specifies must be linked to the content owner that the onBehalfOfContentOwner parameter specifies. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and perform actions on behalf of the channel specified in the parameter value, without having to provide authentication credentials for each separate channel. */
@@ -1280,35 +1264,6 @@ export type GoogleYoutubeClient = {
   }) => Promise<LiveBroadcast>;
 
   /**
-   * Deletes a chat ban.
-   */
-  youtubeLiveChatBansDelete: (input: {
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-    id: string;
-  }) => Promise<undefined>;
-
-  /**
    * Inserts a new resource into this collection.
    */
   youtubeLiveChatBansInsert: (input: {
@@ -1347,9 +1302,9 @@ export type GoogleYoutubeClient = {
   }) => Promise<LiveChatBan>;
 
   /**
-   * Deletes a chat message.
+   * Deletes a chat ban.
    */
-  youtubeLiveChatMessagesDelete: (input: {
+  youtubeLiveChatBansDelete: (input: {
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -1456,9 +1411,9 @@ export type GoogleYoutubeClient = {
   }) => Promise<LiveChatMessage>;
 
   /**
-   * Deletes a chat moderator.
+   * Deletes a chat message.
    */
-  youtubeLiveChatModeratorsDelete: (input: {
+  youtubeLiveChatMessagesDelete: (input: {
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -1559,9 +1514,9 @@ export type GoogleYoutubeClient = {
   }) => Promise<LiveChatModerator>;
 
   /**
-   * Deletes an existing stream for the authenticated user.
+   * Deletes a chat moderator.
    */
-  youtubeLiveStreamsDelete: (input: {
+  youtubeLiveChatModeratorsDelete: (input: {
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -1585,10 +1540,6 @@ export type GoogleYoutubeClient = {
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
     id: string;
-    /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
-    onBehalfOfContentOwner?: string;
-    /** This parameter can only be used in a properly authorized request. *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID of the channel to which a video is being added. This parameter is required when a request specifies a value for the onBehalfOfContentOwner parameter, and it can only be used in conjunction with that parameter. In addition, the request must be authorized using a CMS account that is linked to the content owner that the onBehalfOfContentOwner parameter specifies. Finally, the channel that the onBehalfOfContentOwnerChannel parameter value specifies must be linked to the content owner that the onBehalfOfContentOwner parameter specifies. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and perform actions on behalf of the channel specified in the parameter value, without having to provide authentication credentials for each separate channel. */
-    onBehalfOfContentOwnerChannel?: string;
   }) => Promise<undefined>;
 
   /**
@@ -1729,6 +1680,39 @@ export type GoogleYoutubeClient = {
   }) => Promise<LiveStream>;
 
   /**
+   * Deletes an existing stream for the authenticated user.
+   */
+  youtubeLiveStreamsDelete: (input: {
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+    id: string;
+    /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
+    onBehalfOfContentOwner?: string;
+    /** This parameter can only be used in a properly authorized request. *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID of the channel to which a video is being added. This parameter is required when a request specifies a value for the onBehalfOfContentOwner parameter, and it can only be used in conjunction with that parameter. In addition, the request must be authorized using a CMS account that is linked to the content owner that the onBehalfOfContentOwner parameter specifies. Finally, the channel that the onBehalfOfContentOwnerChannel parameter value specifies must be linked to the content owner that the onBehalfOfContentOwner parameter specifies. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and perform actions on behalf of the channel specified in the parameter value, without having to provide authentication credentials for each separate channel. */
+    onBehalfOfContentOwnerChannel?: string;
+  }) => Promise<undefined>;
+
+  /**
    * Retrieves a list of members that match the request criteria for a channel.
    */
   youtubeMembersList: (input: {
@@ -1797,37 +1781,6 @@ export type GoogleYoutubeClient = {
     /** The *part* parameter specifies the membershipsLevel resource parts that the API response will include. Supported values are id and snippet. */
     part: (string)[];
   }) => Promise<MembershipsLevelListResponse>;
-
-  /**
-   * Deletes a resource.
-   */
-  youtubePlaylistItemsDelete: (input: {
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-    id: string;
-    /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
-    onBehalfOfContentOwner?: string;
-  }) => Promise<undefined>;
 
   /**
    * Retrieves a list of resources, possibly filtered.
@@ -1961,7 +1914,7 @@ export type GoogleYoutubeClient = {
   /**
    * Deletes a resource.
    */
-  youtubePlaylistsDelete: (input: {
+  youtubePlaylistItemsDelete: (input: {
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -2134,6 +2087,37 @@ export type GoogleYoutubeClient = {
   }) => Promise<Playlist>;
 
   /**
+   * Deletes a resource.
+   */
+  youtubePlaylistsDelete: (input: {
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+    id: string;
+    /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
+    onBehalfOfContentOwner?: string;
+  }) => Promise<undefined>;
+
+  /**
    * Retrieves a list of search resources
    */
   youtubeSearchList: (input: {
@@ -2222,35 +2206,6 @@ export type GoogleYoutubeClient = {
     /** Filter on videos of a specific type. */
     videoType?: "videoTypeUnspecified" | "any" | "movie" | "episode";
   }) => Promise<SearchListResponse>;
-
-  /**
-   * Deletes a resource.
-   */
-  youtubeSubscriptionsDelete: (input: {
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-    id: string;
-  }) => Promise<undefined>;
 
   /**
    * Retrieves a list of resources, possibly filtered.
@@ -2346,6 +2301,35 @@ export type GoogleYoutubeClient = {
   }) => Promise<Subscription>;
 
   /**
+   * Deletes a resource.
+   */
+  youtubeSubscriptionsDelete: (input: {
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+    id: string;
+  }) => Promise<undefined>;
+
+  /**
    * Retrieves a list of resources, possibly filtered.
    */
   youtubeSuperChatEventsList: (input: {
@@ -2414,42 +2398,6 @@ export type GoogleYoutubeClient = {
     part: (string)[];
     externalChannelId?: string;
   }) => Promise<TestItem>;
-
-  /**
-   * Deletes a resource.
-   */
-  youtubeThirdPartyLinksDelete: (input: {
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-    /** Delete the partner links with the given linking token. */
-    linkingToken: string;
-    /** Type of the link to be deleted. */
-    type: "linkUnspecified" | "channelToStoreLink";
-    /** Channel ID to which changes should be applied, for delegation. */
-    externalChannelId?: string;
-    /** Do not use. Required for compatibility. */
-    part?: (string)[];
-  }) => Promise<undefined>;
 
   /**
    * Retrieves a list of resources, possibly filtered.
@@ -2572,6 +2520,42 @@ export type GoogleYoutubeClient = {
   }) => Promise<ThirdPartyLink>;
 
   /**
+   * Deletes a resource.
+   */
+  youtubeThirdPartyLinksDelete: (input: {
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+    /** Delete the partner links with the given linking token. */
+    linkingToken: string;
+    /** Type of the link to be deleted. */
+    type: "linkUnspecified" | "channelToStoreLink";
+    /** Channel ID to which changes should be applied, for delegation. */
+    externalChannelId?: string;
+    /** Do not use. Required for compatibility. */
+    part?: (string)[];
+  }) => Promise<undefined>;
+
+  /**
    * As this is not an insert in a strict sense (it supports uploading/setting of a thumbnail for multiple videos, which doesn't result in creation of a single resource), I use a custom verb here.
    */
   youtubeThumbnailsSet: (input: {
@@ -2669,37 +2653,6 @@ export type GoogleYoutubeClient = {
   }) => Promise<VideoCategoryListResponse>;
 
   /**
-   * Deletes a resource.
-   */
-  youtubeVideosDelete: (input: {
-    /** V1 error format. */
-    "$.xgafv"?: "1" | "2";
-    /** OAuth access token. */
-    access_token?: string;
-    /** Data format for response. */
-    alt?: "json" | "media" | "proto";
-    /** JSONP */
-    callback?: string;
-    /** Selector specifying which fields to include in a partial response. */
-    fields?: string;
-    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
-    key?: string;
-    /** OAuth 2.0 token for the current user. */
-    oauth_token?: string;
-    /** Returns response with indentations and line breaks. */
-    prettyPrint?: boolean;
-    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
-    quotaUser?: string;
-    /** Upload protocol for media (e.g. "raw", "multipart"). */
-    upload_protocol?: string;
-    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
-    uploadType?: string;
-    id: string;
-    /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The actual CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
-    onBehalfOfContentOwner?: string;
-  }) => Promise<undefined>;
-
-  /**
    * Retrieves a list of resources, possibly filtered.
    */
   youtubeVideosList: (input: {
@@ -2755,42 +2708,7 @@ export type GoogleYoutubeClient = {
    * Inserts a new resource into this collection.
    */
   youtubeVideosInsert: (input: {
-    /** Age restriction details related to a video. This data can only be retrieved by the video owner. */
-    ageGating?: VideoAgeGating;
-    /** The contentDetails object contains information about the video content, including the length of the video and its aspect ratio. */
-    contentDetails?: VideoContentDetails;
-    /** Etag of this resource. */
-    etag?: string;
-    /** The fileDetails object encapsulates information about the video file that was uploaded to YouTube, including the file's resolution, duration, audio and video codecs, stream bitrates, and more. This data can only be retrieved by the video owner. */
-    fileDetails?: VideoFileDetails;
-    /** The ID that YouTube uses to uniquely identify the video. */
-    id?: string;
-    /** Identifies what kind of resource this is. Value: the fixed string "youtube#video". */
-    kind?: string;
-    /** The liveStreamingDetails object contains metadata about a live video broadcast. The object will only be present in a video resource if the video is an upcoming, live, or completed live broadcast. */
-    liveStreamingDetails?: VideoLiveStreamingDetails;
-    /** The localizations object contains localized versions of the basic details about the video, such as its title and description. */
-    localizations?: { [key: string]: VideoLocalization | undefined };
-    /** The monetizationDetails object encapsulates information about the monetization status of the video. */
-    monetizationDetails?: VideoMonetizationDetails;
-    /** The player object contains information that you would use to play the video in an embedded player. */
-    player?: VideoPlayer;
-    /** The processingDetails object encapsulates information about YouTube's progress in processing the uploaded video file. The properties in the object identify the current processing status and an estimate of the time remaining until YouTube finishes processing the video. This part also indicates whether different types of data or content, such as file details or thumbnail images, are available for the video. The processingProgress object is designed to be polled so that the video uploaded can track the progress that YouTube has made in processing the uploaded video file. This data can only be retrieved by the video owner. */
-    processingDetails?: VideoProcessingDetails;
-    /** The projectDetails object contains information about the project specific video metadata. b/157517979: This part was never populated after it was added. However, it sees non-zero traffic because there is generated client code in the wild that refers to it [1]. We keep this field and do NOT remove it because otherwise V3 would return an error when this part gets requested [2]. [1] https://developers.google.com/resources/api-libraries/documentation/youtube/v3/csharp/latest/classGoogle_1_1Apis_1_1YouTube_1_1v3_1_1Data_1_1VideoProjectDetails.html [2] http://google3/video/youtube/src/python/servers/data_api/common.py?l=1565-1569&rcl=344141677 */
-    projectDetails?: VideoProjectDetails;
-    /** The recordingDetails object encapsulates information about the location, date and address where the video was recorded. */
-    recordingDetails?: VideoRecordingDetails;
-    /** The snippet object contains basic details about the video, such as its title, description, and category. */
-    snippet?: VideoSnippet;
-    /** The statistics object contains statistics about the video. */
-    statistics?: VideoStatistics;
-    /** The status object contains information about the video's uploading, processing, and privacy statuses. */
-    status?: VideoStatus;
-    /** The suggestions object encapsulates suggestions that identify opportunities to improve the video quality or the metadata for the uploaded video. This data can only be retrieved by the video owner. */
-    suggestions?: VideoSuggestions;
-    /** The topicDetails object encapsulates information about Freebase topics associated with the video. */
-    topicDetails?: VideoTopicDetails;
+    body?: Video;
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -2894,6 +2812,37 @@ export type GoogleYoutubeClient = {
     /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The actual CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
     onBehalfOfContentOwner?: string;
   }) => Promise<Video>;
+
+  /**
+   * Deletes a resource.
+   */
+  youtubeVideosDelete: (input: {
+    /** V1 error format. */
+    "$.xgafv"?: "1" | "2";
+    /** OAuth access token. */
+    access_token?: string;
+    /** Data format for response. */
+    alt?: "json" | "media" | "proto";
+    /** JSONP */
+    callback?: string;
+    /** Selector specifying which fields to include in a partial response. */
+    fields?: string;
+    /** API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token. */
+    key?: string;
+    /** OAuth 2.0 token for the current user. */
+    oauth_token?: string;
+    /** Returns response with indentations and line breaks. */
+    prettyPrint?: boolean;
+    /** Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. */
+    quotaUser?: string;
+    /** Upload protocol for media (e.g. "raw", "multipart"). */
+    upload_protocol?: string;
+    /** Legacy upload protocol for media (e.g. "media", "multipart"). */
+    uploadType?: string;
+    id: string;
+    /** *Note:* This parameter is intended exclusively for YouTube content partners. The *onBehalfOfContentOwner* parameter indicates that the request's authorization credentials identify a YouTube CMS user who is acting on behalf of the content owner specified in the parameter value. This parameter is intended for YouTube content partners that own and manage many different YouTube channels. It allows content owners to authenticate once and get access to all their video and channel data, without having to provide authentication credentials for each individual channel. The actual CMS account that the user authenticates with must be linked to the specified YouTube content owner. */
+    onBehalfOfContentOwner?: string;
+  }) => Promise<undefined>;
 
   /**
    * Retrieves the ratings that the authorized user gave to a list of specified videos.
@@ -3000,16 +2949,7 @@ export type GoogleYoutubeClient = {
    * Allows upload of watermark image and setting it for a channel.
    */
   youtubeWatermarksSet: (input: {
-    /** The bytes the uploaded image. Only used in api to youtube communication. */
-    imageBytes?: string;
-    /** The url of the uploaded image. Only used in apiary to api communication. */
-    imageUrl?: string;
-    /** The spatial position within the video where the branding watermark will be displayed. */
-    position?: InvideoPosition;
-    /** The channel to which this branding links. If not present it defaults to the current channel. */
-    targetChannelId?: string;
-    /** The temporal position within the video where watermark will be displayed. */
-    timing?: InvideoTiming;
+    body?: InvideoBranding;
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */

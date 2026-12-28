@@ -1,0 +1,10 @@
+{
+  "pagination": {
+    "*": {
+      "type": "page",
+      "pageParam": "page",
+      "limitParam": "per_page",
+      "linkHeader": true
+    }
+  }
+}

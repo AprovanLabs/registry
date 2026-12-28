@@ -16,8 +16,7 @@ import {
 import { resolveRepoPath, loadRegistryProviders, resolveProvider } from "./provider.js";
 import { createProviderSchemaTypes, createSchemaRenderContext } from "./render.js";
 import { schemaToTypeScriptType } from "./schema.js";
-import { loadProviderTools, normalizeOpenApiDocument } from "./utcp.js";
-import type { Tool } from "@utcp/sdk";
+import { listSpecOperations, normalizeOpenApiDocument } from "./spec.js";
 import type { OpenAPIV3 } from "openapi-types";
 
 const UTDK_ROOT = resolveRepoPath("packages", "utdk");
@@ -82,22 +81,6 @@ function pickContentSchema(
   return contentEntry?.schema;
 }
 
-function getOperation(document: OpenAPIV3.Document, tool: Tool): OpenAPIV3.OperationObject | undefined {
-  const method =
-    tool.tool_call_template && typeof tool.tool_call_template.http_method === "string"
-      ? tool.tool_call_template.http_method.toLowerCase()
-      : undefined;
-  const rawUrl =
-    tool.tool_call_template && typeof tool.tool_call_template.url === "string" ? tool.tool_call_template.url : undefined;
-
-  if (!method || !rawUrl) return undefined;
-
-  const pathname = rawUrl.replace(/^https?:\/\/[^/]+/u, "");
-  const pathItem = document.paths?.[pathname];
-  if (!pathItem || !(method in pathItem)) return undefined;
-  return pathItem[method as keyof OpenAPIV3.PathItemObject] as OpenAPIV3.OperationObject | undefined;
-}
-
 function non2xxResponseTypes(document: OpenAPIV3.Document, operation: OpenAPIV3.OperationObject): string[] {
   const types: string[] = [];
   for (const [statusCode, responseValue] of Object.entries(operation.responses ?? {})) {
@@ -127,13 +110,13 @@ async function checkProvider(
 
   const provider = resolveProvider(registryProviders, providerName);
   const openApiDocument = normalizeOpenApiDocument(applyProviderOpenApiOptions(shipped, provider));
-  const { tools } = await loadProviderTools(provider, openApiDocument);
+  const tools = listSpecOperations(openApiDocument, provider.name);
   const schemaTypes = createProviderSchemaTypes(openApiDocument);
   const context = createSchemaRenderContext(schemaTypes);
   const typeMap = buildPublicTypeMap(openApiDocument, tools, context);
 
   for (const tool of tools) {
-    const operation = getOperation(openApiDocument, tool);
+    const operation = tool.operation;
     if (!operation) continue;
 
     const extracted = extractResponse(openApiDocument, operation, { dereference: true, context });

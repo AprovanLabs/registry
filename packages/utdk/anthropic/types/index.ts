@@ -2,7 +2,7 @@ import type { InputMessage, ModelInfo, Tool } from "./schemas.js";
 
 export type AnthropicClient = {
   /**
-   * Create a message
+   * Send a structured list of input messages and receive the model's response. Supports streaming via `stream: true` (SSE).
    */
   createMessage: (input: {
     /** Model id, e.g. claude-opus-4-8 */
@@ -17,26 +17,32 @@ export type AnthropicClient = {
     stop_sequences?: (string)[];
     stream?: boolean;
     metadata?: { user_id?: string };
-  }, options: { headers: { "anthropic-version": string } }) => Promise<ReadableStream<Uint8Array>>;
+    /** API version date */
+    "anthropic-version"?: string;
+  }, options?: { headers: { "anthropic-version": string } }) => Promise<ReadableStream<Uint8Array>>;
 
   /**
-   * Count tokens in a message
+   * Count the number of input tokens a Messages API request would consume, without creating it.
    */
   countTokens: (input: {
     model: string;
     messages: (InputMessage)[];
     system?: string;
     tools?: (Tool)[];
-  }, options: { headers: { "anthropic-version": string } }) => Promise<{ input_tokens: number }>;
+    /** API version date */
+    "anthropic-version"?: string;
+  }, options?: { headers: { "anthropic-version": string } }) => Promise<{ input_tokens: number }>;
 
   /**
-   * List models
+   * List available models, most recent first.
    */
   listModels: (input: {
     limit?: number;
     before_id?: string;
     after_id?: string;
-  }, options: { headers: { "anthropic-version": string } }) => Promise<{ data: (ModelInfo)[]; has_more: boolean; first_id?: string | null; last_id?: string | null }>;
+    /** API version date */
+    "anthropic-version"?: string;
+  }, options?: { headers: { "anthropic-version": string } }) => Promise<{ data: (ModelInfo)[]; has_more: boolean; first_id?: string | null; last_id?: string | null }>;
 
   /**
    * Get a model
@@ -44,7 +50,9 @@ export type AnthropicClient = {
   getModel: (input: {
     /** Model identifier or alias, e.g. claude-opus-4-8 */
     model_id: string;
-  }, options: { headers: { "anthropic-version": string } }) => Promise<ModelInfo>;
+    /** API version date */
+    "anthropic-version"?: string;
+  }, options?: { headers: { "anthropic-version": string } }) => Promise<ModelInfo>;
 };
 
 export * from "./schemas.js";

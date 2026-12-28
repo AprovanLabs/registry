@@ -219,13 +219,15 @@ reference client.
 - Naming and global aliases in the bundler, `@utdk/remote`, the gateway, and
   the script sandbox.
 - `ToolEffect`, `PaginationHint`, and `StreamingMode`.
+- Generated providers ship `manifest.json` and default-export a
+  `ProviderDefinition`. That export also forwards calls to the older lazy
+  client, and the `create<Provider>Client` factories remain.
 - `NamespaceInfo`, the tool routes, the tenant and source headers, the call
   body's shape, and the success envelope.
 
 These parts still use their earlier forms until they are migrated:
 
-- Providers export the older module shape and do not ship `ProviderManifest`
-  files.
+- The gateway does not yet read `ProviderManifest` files.
 - `GET /tools` and contracts list the older `ToolEntry` shape without paging.
 - The gateway still answers failures with `{ "error": "<message>" }` and maps
   provider failures to 502. `TransportError.detail` in `@utdk/remote` classifies

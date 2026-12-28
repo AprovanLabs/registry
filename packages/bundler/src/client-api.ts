@@ -1,16 +1,16 @@
 import { effectFromHttpMethod, type ToolEffect } from "@utdk/protocol";
-import { getDocumentPathItem } from "./openapi-path.js";
 import { stripProviderToolName, type RegistryProvider } from "./provider.js";
 import { schemaToTypeScriptType } from "./schema.js";
-import type { Tool } from "@utcp/sdk";
+import { deref, getRefTarget as resolveRefTarget, isObject, type SpecOperation } from "./spec.js";
+import type { ProviderConfig } from "./provider-config.js";
 import type { OpenAPIV3 } from "openapi-types";
 
-/** Raw `http_method` from a tool call template, if present. */
-export function toolCallHttpMethod(tool: Tool): string | undefined {
-  return tool.tool_call_template && typeof tool.tool_call_template.http_method === "string"
-    ? tool.tool_call_template.http_method
-    : undefined;
-}
+export type ParameterEncoding = {
+  style?: string;
+  explode?: boolean;
+  /** Encode the value as JSON, e.g. for parameters declared with `content`. */
+  contentType?: string;
+};
 
 export type ToolRuntimeMetadata = {
   accessPath: string[];
@@ -28,11 +28,22 @@ export type ToolRuntimeMetadata = {
   pathParameterKeys: string[];
   queryConflictKeys: string[];
   queryParameterKeys: string[];
+  cookieParameterKeys?: string[];
+  /** `location:name` → the argument that carries it when names collide. */
+  argumentNames?: Record<string, string>;
+  /** `location:name` → non-default serialization. */
+  encodings?: Record<string, ParameterEncoding>;
+  bodyEncodings?: Record<string, ParameterEncoding>;
+  /** Operation-level server, when it differs from the provider's. */
+  baseUrl?: string;
+  /** Header values filled when the caller omits them. */
+  headerDefaults?: Record<string, string>;
 };
 
 export type ClientToolDefinition = {
   accessPath: string[];
   hasInput: boolean;
+  inputOptional?: boolean;
   hasOptions: boolean;
   inputSchema?: OpenAPIV3.SchemaObject;
   /**
@@ -56,6 +67,7 @@ type ParameterDefinition = {
   schema: OpenAPIV3.SchemaObject;
   /** Original parameter schema with `$ref`s preserved. */
   rawSchema?: OpenAPIV3.SchemaObject | OpenAPIV3.ReferenceObject;
+  encoding?: ParameterEncoding;
 };
 
 type RequestDefinition = {
@@ -64,6 +76,8 @@ type RequestDefinition = {
   /** Original request body content schema with `$ref`s preserved. */
   rawBodySchema?: OpenAPIV3.SchemaObject | OpenAPIV3.ReferenceObject;
   parameters: ParameterDefinition[];
+  contentType?: string;
+  bodyEncodings?: Record<string, ParameterEncoding>;
 };
 
 type AdditionalProperties = OpenAPIV3.SchemaObject["additionalProperties"];
@@ -72,22 +86,7 @@ function isReferenceObject(value: unknown): value is OpenAPIV3.ReferenceObject {
   return Boolean(value && typeof value === "object" && "$ref" in value);
 }
 
-function getRefTarget(document: OpenAPIV3.Document, ref: string): unknown {
-  if (!ref.startsWith("#/")) {
-    return undefined;
-  }
-
-  return ref
-    .slice(2)
-    .split("/")
-    .reduce<unknown>((current, part) => {
-      if (!current || typeof current !== "object") {
-        return undefined;
-      }
-
-      return (current as Record<string, unknown>)[part.replace(/~1/g, "/").replace(/~0/g, "~")];
-    }, document);
-}
+const getRefTarget = resolveRefTarget;
 
 function resolveSchema(
   document: OpenAPIV3.Document,
@@ -155,49 +154,27 @@ function resolveSchema(
   return resolved;
 }
 
-function getOperationContext(
-  document: OpenAPIV3.Document,
-  tool: Tool,
-): { operation?: OpenAPIV3.OperationObject; pathItem?: OpenAPIV3.PathItemObject } {
-  const method = toolCallHttpMethod(tool)?.toLowerCase();
-  const rawUrl =
-    tool.tool_call_template && typeof tool.tool_call_template.url === "string" ? tool.tool_call_template.url : undefined;
-
-  if (!method || !rawUrl) {
-    return {};
-  }
-
-  const { pathItem } = getDocumentPathItem(document, rawUrl);
-
-  if (!pathItem || !(method in pathItem)) {
-    return {};
-  }
-
-  return {
-    operation: pathItem[method as keyof OpenAPIV3.PathItemObject] as OpenAPIV3.OperationObject | undefined,
-    pathItem,
-  };
+/** Picks the request media type: JSON first, then form, multipart, and binary. */
+export function selectMediaType(types: string[]): string | undefined {
+  const valid = types.filter((type) => type.includes("/"));
+  return (
+    valid.find((type) => type === "application/json") ??
+    valid.find((type) => /\bjson/.test(type)) ??
+    valid.find((type) => type === "application/x-www-form-urlencoded") ??
+    valid.find((type) => type === "multipart/form-data") ??
+    valid.find((type) => type === "application/octet-stream") ??
+    valid[0]
+  );
 }
 
 function getPreferredContentEntry(
   content: Record<string, OpenAPIV3.MediaTypeObject> | undefined,
 ): OpenAPIV3.MediaTypeObject | undefined {
-  if (!content) {
+  if (!isObject(content)) {
     return undefined;
   }
-
-  return (
-    content["application/json"] ??
-    Object.entries(content).find(([contentType]) => contentType.includes("json"))?.[1] ??
-    Object.values(content)[0]
-  );
-}
-
-function getPreferredContentSchema(
-  document: OpenAPIV3.Document,
-  content: Record<string, OpenAPIV3.MediaTypeObject> | undefined,
-): OpenAPIV3.SchemaObject | undefined {
-  return resolveSchema(document, getPreferredContentEntry(content)?.schema);
+  const mediaType = selectMediaType(Object.keys(content));
+  return mediaType ? content[mediaType] : undefined;
 }
 
 /**
@@ -292,34 +269,6 @@ function flattenRawObjectSchema(
     : undefined;
 }
 
-function resolveParameter(
-  document: OpenAPIV3.Document,
-  parameter: OpenAPIV3.ParameterObject | OpenAPIV3.ReferenceObject,
-): OpenAPIV3.ParameterObject | undefined {
-  if (isReferenceObject(parameter)) {
-    const target = getRefTarget(document, parameter.$ref);
-    return target && typeof target === "object" ? (target as OpenAPIV3.ParameterObject) : undefined;
-  }
-
-  return parameter;
-}
-
-function resolveRequestBody(
-  document: OpenAPIV3.Document,
-  requestBody: OpenAPIV3.RequestBodyObject | OpenAPIV3.ReferenceObject | undefined,
-): OpenAPIV3.RequestBodyObject | undefined {
-  if (!requestBody) {
-    return undefined;
-  }
-
-  if (isReferenceObject(requestBody)) {
-    const target = getRefTarget(document, requestBody.$ref);
-    return target && typeof target === "object" ? (target as OpenAPIV3.RequestBodyObject) : undefined;
-  }
-
-  return requestBody;
-}
-
 function toObjectSchema(
   properties: Record<string, OpenAPIV3.SchemaObject>,
   required: string[] = [],
@@ -374,9 +323,9 @@ function hasPathConflict(candidate: string[], usedPaths: Set<string>): boolean {
   return false;
 }
 
-function createUniqueAccessPath(rawToolName: string, usedPaths: Set<string>): string[] {
+function createUniqueAccessPath(rawToolName: string, usedPaths: Set<string>, separator: string | RegExp = "/"): string[] {
   const normalizedSegments = rawToolName
-    .split("/")
+    .split(separator)
     .filter(Boolean)
     .map(toCamelCase);
   const basePath = normalizedSegments.length > 0 ? normalizedSegments : [toCamelCase(rawToolName)];
@@ -398,46 +347,108 @@ function createUniqueAccessPath(rawToolName: string, usedPaths: Set<string>): st
   return accessPath;
 }
 
-function buildRequestDefinition(document: OpenAPIV3.Document, tool: Tool): RequestDefinition {
-  const { operation, pathItem } = getOperationContext(document, tool);
+const HEADER_NAME_RE = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/u;
+
+function parameterEncoding(parameter: OpenAPIV3.ParameterObject): ParameterEncoding | undefined {
+  const location = parameter.in;
+  const defaultStyle = location === "query" || location === "cookie" ? "form" : "simple";
+  if (!parameter.schema && parameter.content) {
+    const contentType = selectMediaType(Object.keys(parameter.content));
+    return contentType ? { contentType } : undefined;
+  }
+  const style = parameter.style ?? defaultStyle;
+  const defaultExplode = style === "form";
+  const explode = parameter.explode ?? defaultExplode;
+  const encoding: ParameterEncoding = {};
+  if (style !== defaultStyle) encoding.style = style;
+  if (explode !== defaultExplode || (style !== defaultStyle && parameter.explode !== undefined)) encoding.explode = explode;
+  return Object.keys(encoding).length > 0 ? encoding : undefined;
+}
+
+function readParameters(document: OpenAPIV3.Document, tool: SpecOperation): ParameterDefinition[] {
   const parameterMap = new Map<string, ParameterDefinition>();
-  const parameterValues = [...(pathItem?.parameters ?? []), ...(operation?.parameters ?? [])];
-
+  const parameterValues = [...(tool.pathItem.parameters ?? []), ...(tool.operation.parameters ?? [])];
   for (const parameterValue of parameterValues) {
-    const parameter = resolveParameter(document, parameterValue);
-
-    if (!parameter || !["cookie", "header", "path", "query"].includes(parameter.in)) {
-      continue;
-    }
-
-    const schema = resolveSchema(
-      document,
-      parameter.schema ?? getPreferredContentSchema(document, parameter.content),
-    );
-
-    if (!schema) {
-      continue;
-    }
-
+    const parameter = deref<OpenAPIV3.ParameterObject>(document, parameterValue);
+    if (!parameter?.name || !["cookie", "header", "path", "query"].includes(parameter.in)) continue;
+    if (parameter.in === "header" && !HEADER_NAME_RE.test(parameter.name)) continue;
+    const rawSchema = parameter.schema ?? getPreferredContentEntry(parameter.content)?.schema;
+    const schema = resolveSchema(document, rawSchema) ?? { type: "string" };
+    const encoding = parameterEncoding(parameter);
     parameterMap.set(`${parameter.in}:${parameter.name}`, {
       description: parameter.description,
       location: parameter.in as ParameterLocation,
       name: parameter.name,
       required: parameter.in === "path" ? true : Boolean(parameter.required),
       schema,
-      rawSchema: parameter.schema ?? getPreferredContentEntry(parameter.content)?.schema,
+      rawSchema: rawSchema ?? schema,
+      ...(encoding ? { encoding } : {}),
     });
   }
+  for (const [, name] of tool.path.matchAll(/\{([^}]+)\}/gu)) {
+    if (name && !parameterMap.has(`path:${name}`)) {
+      parameterMap.set(`path:${name}`, {
+        location: "path",
+        name,
+        required: true,
+        schema: { type: "string" },
+        rawSchema: { type: "string" },
+      });
+    }
+  }
+  return [...parameterMap.values()];
+}
 
-  const requestBody = resolveRequestBody(document, operation?.requestBody);
-  const bodySchema = getPreferredContentSchema(document, requestBody?.content);
-  const rawBodySchema = getPreferredContentEntry(requestBody?.content)?.schema;
+function buildRequestDefinition(document: OpenAPIV3.Document, tool: SpecOperation): RequestDefinition {
+  const parameters = readParameters(document, tool);
+  const requestBody = deref<OpenAPIV3.RequestBodyObject>(document, tool.operation.requestBody);
+  const contentType = isObject(requestBody?.content) ? selectMediaType(Object.keys(requestBody.content)) : undefined;
+  const media = contentType ? requestBody?.content[contentType] : undefined;
+  if (!requestBody || !contentType || !isObject(media)) {
+    return { bodyRequired: false, parameters };
+  }
+  const rawBodySchema = (media.schema ?? { type: "string" }) as OpenAPIV3.SchemaObject | OpenAPIV3.ReferenceObject;
+  const bodySchema = resolveSchema(document, rawBodySchema) ?? ({} as OpenAPIV3.SchemaObject);
+  const bodyEncodings: Record<string, ParameterEncoding> = {};
+  for (const [key, value] of Object.entries(media.encoding ?? {})) {
+    if (!isObject(value)) continue;
+    const encoding: ParameterEncoding = {
+      ...(value.style ? { style: value.style } : {}),
+      ...(value.explode !== undefined ? { explode: value.explode } : {}),
+      ...(value.contentType ? { contentType: value.contentType } : {}),
+    };
+    if (Object.keys(encoding).length > 0) bodyEncodings[key] = encoding;
+  }
+
+  // Fetch refuses bodies on GET and HEAD, so their fields travel as query parameters.
+  if (tool.method === "GET" || tool.method === "HEAD") {
+    const flattened = flattenObjectSchema(bodySchema);
+    const rawProperties = flattenRawObjectSchema(document, rawBodySchema)?.properties;
+    const taken = new Set(parameters.filter((p) => p.location === "query").map((p) => p.name));
+    for (const [name, schema] of Object.entries(flattened?.properties ?? {})) {
+      if (taken.has(name)) continue;
+      const encoding = bodyEncodings[name];
+      parameters.push({
+        location: "query",
+        name,
+        required: flattened!.required.includes(name),
+        schema,
+        rawSchema: rawProperties?.[name] ?? schema,
+        ...(encoding ? { encoding } : {}),
+      });
+    }
+    return { bodyRequired: false, parameters };
+  }
 
   return {
-    bodyRequired: Boolean(requestBody?.required),
+    bodyRequired: Boolean(requestBody.required),
     bodySchema,
-    ...(rawBodySchema !== undefined ? { rawBodySchema } : {}),
-    parameters: [...parameterMap.values()],
+    rawBodySchema,
+    contentType: contentType === "*/*"
+      ? bodySchema.properties || bodySchema.type === "object" ? "application/json" : "application/octet-stream"
+      : contentType,
+    ...(Object.keys(bodyEncodings).length > 0 ? { bodyEncodings } : {}),
+    parameters,
   };
 }
 
@@ -506,30 +517,53 @@ function flattenObjectSchema(
     : undefined;
 }
 
+function isStructuredMedia(contentType: string | undefined): boolean {
+  if (!contentType) return true;
+  return !/^(text|image|audio|video|message)\//u.test(contentType) && contentType !== "application/octet-stream";
+}
+
+function aliasFor(location: ParameterLocation, name: string, taken: Set<string>): string {
+  const camel = toCamelCase(name);
+  const base = `${location}${camel.charAt(0).toUpperCase()}${camel.slice(1)}`;
+  let alias = base;
+  for (let n = 2; taken.has(alias); n += 1) alias = `${base}${n}`;
+  taken.add(alias);
+  return alias;
+}
+
 function buildInputSchema(document: OpenAPIV3.Document, request: RequestDefinition): {
   hasInput: boolean;
+  headerOnly: boolean;
   schema: OpenAPIV3.SchemaObject;
   rawSchema: OpenAPIV3.SchemaObject;
   runtimeMetadata: ToolRuntimeMetadata;
 } {
-  const flattenedBodySchema = flattenObjectSchema(request.bodySchema);
+  let flattenedBodySchema = isStructuredMedia(request.contentType) ? flattenObjectSchema(request.bodySchema) : undefined;
+  if (flattenedBodySchema) {
+    const writable = Object.entries(flattenedBodySchema.properties).filter(([, s]) => !s?.readOnly);
+    flattenedBodySchema = writable.length === 0
+      ? undefined
+      : {
+          ...flattenedBodySchema,
+          properties: Object.fromEntries(writable),
+          required: flattenedBodySchema.required.filter((key) => !flattenedBodySchema!.properties[key]?.readOnly),
+        };
+  }
   const bodyPropertySchemas = flattenedBodySchema?.properties;
   const bodyAdditionalProperties = flattenedBodySchema?.additionalProperties;
   const bodyPropertyKeys = bodyPropertySchemas ? Object.keys(bodyPropertySchemas) : [];
   const pathParameters = request.parameters.filter((parameter) => parameter.location === "path");
   const queryParameters = request.parameters.filter((parameter) => parameter.location === "query");
   const headerParameters = request.parameters.filter((parameter) => parameter.location === "header");
-  const passthroughParameters = request.parameters.filter(
-    (parameter) => parameter.location !== "path" && parameter.location !== "query" && parameter.location !== "header",
-  );
+  const cookieParameters = request.parameters.filter((parameter) => parameter.location === "cookie");
   const bodyPropertyKeySet = new Set(bodyPropertyKeys);
+  if (request.bodySchema && !bodyPropertySchemas) bodyPropertyKeySet.add("body");
   const pathConflictKeys = pathParameters
     .filter((parameter) => bodyPropertyKeySet.has(parameter.name))
     .map((parameter) => parameter.name);
   const queryConflictKeys = queryParameters
     .filter((parameter) => bodyPropertyKeySet.has(parameter.name))
     .map((parameter) => parameter.name);
-  const hiddenTransportKeys = new Set([...pathConflictKeys, ...queryConflictKeys]);
   const properties: Record<string, OpenAPIV3.SchemaObject> = {};
   const rawProperties: Record<string, OpenAPIV3.SchemaObject | OpenAPIV3.ReferenceObject> = {};
   const required = new Set<string>();
@@ -555,49 +589,75 @@ function buildInputSchema(document: OpenAPIV3.Document, request: RequestDefiniti
     }
   }
 
-  for (const parameter of [...pathParameters, ...queryParameters, ...passthroughParameters]) {
-    if (hiddenTransportKeys.has(parameter.name)) {
-      continue;
-    }
+  const ordered = [...pathParameters, ...queryParameters, ...headerParameters, ...cookieParameters];
+  const taken = new Set([...Object.keys(properties), ...ordered.map((p) => p.name)]);
+  const argumentNames: Record<string, string> = {};
+  const encodings: Record<string, ParameterEncoding> = {};
 
-    properties[parameter.name] = parameter.description
+  for (const parameter of ordered) {
+    const id = `${parameter.location}:${parameter.name}`;
+    const argument = Object.prototype.hasOwnProperty.call(properties, parameter.name)
+      ? (argumentNames[id] = aliasFor(parameter.location, parameter.name, taken))
+      : parameter.name;
+    if (parameter.encoding) encodings[id] = parameter.encoding;
+
+    properties[argument] = parameter.description
       ? { ...parameter.schema, description: parameter.description }
       : parameter.schema;
 
     const rawParameterSchema = parameter.rawSchema ?? parameter.schema;
-    rawProperties[parameter.name] =
+    rawProperties[argument] =
       parameter.description && !isReferenceObject(rawParameterSchema)
         ? { ...rawParameterSchema, description: parameter.description }
         : rawParameterSchema;
 
-    if (parameter.required) {
-      required.add(parameter.name);
+    // Headers are often filled by the credential or provider defaults.
+    if (parameter.required && parameter.location !== "header") {
+      required.add(argument);
     }
   }
 
+  const meta: ToolRuntimeMetadata = {
+    accessPath: [],
+    bodyAllowsAdditionalProperties: Boolean(bodyPropertySchemas && bodyAdditionalProperties),
+    bodyKind: bodyPropertySchemas ? "properties" : request.bodySchema ? "raw" : "none",
+    bodyPropertyKeys,
+    contentType: request.bodySchema ? request.contentType : undefined,
+    effect: effectFromHttpMethod("GET"),
+    headerParameterKeys: headerParameters.map((parameter) => parameter.name),
+    method: "GET",
+    routeTemplate: "/",
+    pathConflictKeys,
+    pathParameterKeys: pathParameters.map((parameter) => parameter.name),
+    queryConflictKeys,
+    queryParameterKeys: queryParameters.map((parameter) => parameter.name),
+    ...(cookieParameters.length > 0 ? { cookieParameterKeys: cookieParameters.map((p) => p.name) } : {}),
+    ...(Object.keys(argumentNames).length > 0 ? { argumentNames } : {}),
+    ...(Object.keys(encodings).length > 0 ? { encodings } : {}),
+    ...(request.bodyEncodings ? { bodyEncodings: request.bodyEncodings } : {}),
+  };
+
+  const headerDefaults: Record<string, string> = {};
+  for (const header of headerParameters) {
+    if (!header.required) continue;
+    const values = header.schema.enum;
+    const fallback = header.schema.default ?? (Array.isArray(values) && values.length === 1 ? values[0] : undefined);
+    if (typeof fallback === "string" || typeof fallback === "number" || typeof fallback === "boolean") {
+      headerDefaults[header.name] = String(fallback);
+    }
+  }
+  if (Object.keys(headerDefaults).length > 0) meta.headerDefaults = headerDefaults;
+
   return {
     hasInput: Object.keys(properties).length > 0,
+    headerOnly: !request.bodySchema && ordered.length > 0 && ordered.every((p) => p.location === "header"),
     schema: toObjectSchema(properties, [...required], bodyPropertySchemas ? bodyAdditionalProperties : undefined),
     rawSchema: toObjectSchema(
       rawProperties as Record<string, OpenAPIV3.SchemaObject>,
       [...required],
       bodyPropertySchemas ? bodyAdditionalProperties : undefined,
     ),
-    runtimeMetadata: {
-      accessPath: [],
-      bodyAllowsAdditionalProperties: Boolean(bodyPropertySchemas && bodyAdditionalProperties),
-      bodyKind: bodyPropertySchemas ? "properties" : request.bodySchema ? "raw" : "none",
-      bodyPropertyKeys,
-      contentType: undefined,
-      effect: effectFromHttpMethod("GET"),
-      headerParameterKeys: headerParameters.map((parameter) => parameter.name),
-      method: "GET",
-      routeTemplate: "/",
-      pathConflictKeys,
-      pathParameterKeys: pathParameters.map((parameter) => parameter.name),
-      queryConflictKeys,
-      queryParameterKeys: queryParameters.map((parameter) => parameter.name),
-    },
+    runtimeMetadata: meta,
   };
 }
 
@@ -655,70 +715,94 @@ function buildOptionsSchema(request: RequestDefinition, runtimeMetadata: ToolRun
   };
 }
 
-function collectParameterDescriptions(
-  document: OpenAPIV3.Document,
-  tool: Tool,
-): Record<string, string> {
-  const { operation } = getOperationContext(document, tool);
-  const descriptions: Record<string, string> = {};
-  const parameterValues = operation?.parameters ?? [];
+const VERSION_SEGMENT_RE = /^(api|v\d+(\.\d+)*|\d+(\.\d+)+|v\d+(alpha|beta)\d*)$/iu;
 
-  for (const parameterValue of parameterValues) {
-    const parameter = resolveParameter(document, parameterValue);
-
-    if (parameter?.description) {
-      descriptions[parameter.name] = parameter.description;
-    }
-  }
-
-  return descriptions;
+/** Derives `resource.action` from the method and path. */
+export function resourceOperationName(method: string, route: string): string {
+  const segments = route.split("/").filter((s) => s && !VERSION_SEGMENT_RE.test(s));
+  const literal = segments.map((s) => s.replace(/\{[^}]+\}/gu, "").replace(/^[:._-]+|[:._-]+$/gu, ""));
+  const last = segments.at(-1) ?? "";
+  const lastIsId = /^\{[^}]+\}$/u.test(last);
+  let index = segments.length - 1;
+  while (index >= 0 && !literal[index]) index -= 1;
+  const resource = literal[index] ?? "root";
+  const group = toCamelCase(resource);
+  const verbs: Record<string, [string, string]> = {
+    GET: ["list", "get"],
+    POST: ["create", "update"],
+    PUT: ["replace", "replace"],
+    PATCH: ["update", "update"],
+    DELETE: ["clear", "delete"],
+  };
+  const [collection = method.toLowerCase(), member = method.toLowerCase()] = verbs[method] ?? [];
+  return `${group}.${lastIsId ? member : collection}`;
 }
+
+function routeTemplateFor(basePath: string, route: string, pathNames: string[]): string {
+  let normalized = route.startsWith("/") ? route : `/${route}`;
+  if (!normalized.includes("/:")) return `${basePath}${normalized}`;
+  for (const name of pathNames) {
+    normalized = normalized.replace(new RegExp(`/:${name.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}(?=/|$)`, "u"), `/{${name}}`);
+  }
+  return `${basePath}${normalized}`;
+}
+
+export type CompileOptions = {
+  config?: ProviderConfig;
+  /** Path prefix of the provider's base URL, prepended to every route. */
+  basePath?: string;
+  /** Resolves an operation-level server to an absolute base URL. */
+  operationBaseUrl?: (tool: SpecOperation) => string | undefined;
+};
 
 export function buildClientToolMap(
   document: OpenAPIV3.Document,
-  tools: Tool[],
+  tools: SpecOperation[],
   provider: Pick<RegistryProvider, "name" | "options">,
+  options: CompileOptions = {},
 ): Map<string, ClientToolDefinition> {
   const usedPaths = new Set<string>();
+  const config = options.config ?? {};
 
   return new Map(
     tools.map((tool) => {
       const rawToolName = stripProviderToolName(tool.name, provider);
       const request = buildRequestDefinition(document, tool);
-      const { hasInput, schema: inputSchema, rawSchema: rawInputSchema, runtimeMetadata } = buildInputSchema(document, request);
-      const { schema: optionsSchema, optional: optionsOptional, hasOptions } = buildOptionsSchema(request, runtimeMetadata);
-      const accessPath = createUniqueAccessPath(rawToolName, usedPaths);
-      const parameterDescriptions = collectParameterDescriptions(document, tool);
-      const { operation } = getOperationContext(document, tool);
-      const operationDescription = operation?.summary ?? operation?.description ?? tool.description;
-      const httpMethod = toolCallHttpMethod(tool);
+      const { hasInput, headerOnly, schema: inputSchema, rawSchema: rawInputSchema, runtimeMetadata } = buildInputSchema(document, request);
+      const { schema: optionsSchema, hasOptions } = buildOptionsSchema(request, runtimeMetadata);
+      const renamed = config.operations?.[tool.operationId];
+      const accessPath = renamed
+        ? createUniqueAccessPath(renamed, usedPaths, /[./]/u)
+        : config.grouping === "resource"
+          ? createUniqueAccessPath(resourceOperationName(tool.method, tool.path), usedPaths, ".")
+          : createUniqueAccessPath(rawToolName, usedPaths);
+      const parameterDescriptions = Object.fromEntries(
+        request.parameters.filter((p) => p.description).map((p) => [p.name, p.description!]),
+      );
+      const operationDescription = tool.operation.summary ?? tool.operation.description ?? tool.description;
+      const operationBaseUrl = options.operationBaseUrl?.(tool);
 
       return [
         tool.name,
         {
           accessPath,
           hasInput,
+          ...(headerOnly ? { inputOptional: true } : {}),
           hasOptions,
           inputSchema: hasInput ? inputSchema : undefined,
           rawInputSchema: hasInput ? rawInputSchema : undefined,
           inputType: schemaToTypeScriptType(inputSchema),
-          optionsOptional,
+          optionsOptional: true,
           optionsType: schemaToTypeScriptType(optionsSchema),
           runtimeMetadata: {
             ...runtimeMetadata,
             accessPath,
-            contentType:
-              tool.tool_call_template && typeof tool.tool_call_template.content_type === "string"
-                ? tool.tool_call_template.content_type
-                : undefined,
             description: operationDescription || undefined,
-            effect: effectFromHttpMethod(httpMethod),
-            method: httpMethod ?? "GET",
+            effect: effectFromHttpMethod(tool.method),
+            method: tool.method,
             parameterDescriptions: Object.keys(parameterDescriptions).length > 0 ? parameterDescriptions : undefined,
-            routeTemplate:
-              tool.tool_call_template && typeof tool.tool_call_template.url === "string"
-                ? tool.tool_call_template.url.replace(/^https?:\/\/[^/]+/u, "")
-                : "/",
+            routeTemplate: routeTemplateFor(options.basePath ?? "", tool.path, runtimeMetadata.pathParameterKeys),
+            ...(operationBaseUrl ? { baseUrl: operationBaseUrl } : {}),
           },
         },
       ];
