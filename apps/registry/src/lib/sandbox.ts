@@ -1,24 +1,19 @@
 /**
- * Thin local script sandbox host for the registry playground.
- *
- * `@utdk/remote` owns transport/proxy/policy; the iframe host lives here until
- * `@aprovan/patchwork`'s published `runScriptInSandbox` is available, then this
- * module should re-export that entry point instead.
+ * Browser script sandbox for the registry playground.
  *
  * Every `service-call` from the iframe is handed to the injected
- * {@link Transport}; this host deliberately knows nothing about *where* a call
- * executes. Credential-free operations are fetched directly from the browser
- * against the provider and everything else goes to the gateway, but that choice
- * is made one layer up in `lib/direct-dispatch.ts` — above `instrument()`, so
- * both destinations produce real spans in the live-execution panel.
+ * {@link Transport}. `lib/direct-dispatch.ts` decides where it executes.
  */
 
-import { deriveToolsPath } from "@utdk/protocol";
+import { toolError, type ToolError } from "@utdk/protocol";
+import { TransportError } from "@utdk/remote";
 import type {
   RuntimeDependency,
   RuntimeEventListener,
   Transport,
 } from "@utdk/remote";
+
+import { toToolError } from "@/lib/errors";
 
 interface ServiceCallMessage {
   type: "service-call";
@@ -56,6 +51,14 @@ type SandboxMessage =
   | SandboxDoneMessage
   | SandboxErrorMessage;
 
+/** Raised when a script run fails. */
+export class ScriptError extends Error {
+  /** True when the host ended the run, by cancellation or the run deadline. */
+  constructor(message: string, readonly stopped?: ToolError) {
+    super(message);
+  }
+}
+
 /** JSON that is safe to inline inside a <script> element. */
 function inlineJson(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
@@ -69,6 +72,7 @@ function buildSandboxDocument(
   body: string,
   dependencies: RuntimeDependency[],
   inputs: Record<string, unknown>,
+  paths: Array<[string, string]>,
 ): string {
   const bootstrap = `
 (function () {
@@ -83,7 +87,11 @@ function buildSandboxDocument(
     if (!entry) return;
     pending.delete(message.id);
     if (message.payload && message.payload.error) {
-      entry.reject(new Error(message.payload.error));
+      var detail = message.payload.detail || {};
+      var failure = new Error(message.payload.error);
+      failure.name = "TransportError";
+      Object.assign(failure, detail, { error: detail });
+      entry.reject(failure);
     } else {
       entry.resolve(message.payload ? message.payload.result : undefined);
     }
@@ -125,7 +133,7 @@ function buildSandboxDocument(
       return new Proxy(invoke, {
         get: function (_t, property) {
           if (typeof property === "symbol") return undefined;
-          if (path === "" && property === "then") return undefined;
+          if (property === "then" || property === "toJSON") return undefined;
           if (path === "" && property === "client") return configure;
           return nested(path ? path + "." + property : property, pinned, options);
         },
@@ -134,15 +142,19 @@ function buildSandboxDocument(
     return nested(pathPrefix || "", profile);
   }
 
-  var providers = ${inlineJson([...new Set(dependencies.map((d) => d.provider))].map((p) => [p, deriveToolsPath(p)]))};
   var tools = {};
-  providers.forEach(function (entry) { tools[entry[0]] = createNamespaceNode(entry[0], ""); });
-  providers.forEach(function (entry) {
-    var parts = entry[1].split(".");
-    if (parts.length < 2 || typeof tools[parts[0]] === "function") return;
+  var nodes = {};
+  ${inlineJson(dependencies.map((d) => [d.identifier, d.provider]))}.forEach(function (pair) {
+    tools[pair[0]] = nodes[pair[1]] = createNamespaceNode(pair[1], "");
+  });
+  ${inlineJson(paths)}.forEach(function (pair) {
+    var parts = pair[0].split(".");
     var group = tools;
-    parts.slice(0, -1).forEach(function (part) { group = group[part] = group[part] || {}; });
-    group[parts[parts.length - 1]] = tools[entry[0]];
+    parts.slice(0, -1).forEach(function (part) {
+      if (!Object.prototype.hasOwnProperty.call(group, part)) group[part] = {};
+      group = group[part];
+    });
+    group[parts[parts.length - 1]] = nodes[pair[1]];
   });
 
   var LEVELS = ["log", "info", "warn", "error", "debug"];
@@ -206,6 +218,8 @@ export interface RunScriptOptions {
   onEvent?: RuntimeEventListener;
   /** Wall-clock limit for the whole run (default 120_000). */
   timeoutMs?: number;
+  /** Nested `tools` paths for dependencies, such as `["aws.dynamodb", "aws/dynamodb"]`. */
+  paths?: Array<[string, string]>;
   /** Element to attach the (invisible) iframe to; defaults to document.body. */
   container?: HTMLElement;
 }
@@ -222,6 +236,7 @@ export function runScriptInSandbox(options: RunScriptOptions): SandboxRun {
   const {
     body,
     dependencies,
+    paths = [],
     transport,
     inputs = {},
     onEvent,
@@ -232,7 +247,7 @@ export function runScriptInSandbox(options: RunScriptOptions): SandboxRun {
   const iframe = document.createElement("iframe");
   iframe.setAttribute("sandbox", "allow-scripts");
   iframe.style.display = "none";
-  iframe.srcdoc = buildSandboxDocument(body, dependencies, inputs);
+  iframe.srcdoc = buildSandboxDocument(body, dependencies, inputs, paths);
 
   const startedAt = Date.now();
   const calls = new AbortController();
@@ -272,16 +287,18 @@ export function runScriptInSandbox(options: RunScriptOptions): SandboxRun {
     switch (message.type) {
       case "service-call": {
         const { namespace, procedure, args, profile, options: callSiteOptions } = message.payload;
+        // Only namespaces the script named statically may be called.
+        const allowed = dependencies.some((d) => d.provider === namespace);
         const callArgs =
           args[0] && typeof args[0] === "object" && !Array.isArray(args[0])
             ? (args[0] as Record<string, unknown>)
             : {};
-        void transport
+        void (async () => !allowed ? Promise.reject(new TransportError(`${namespace} is not declared in this script.`, 403)) : transport
           .call(namespace, procedure, callArgs, {
             signal: calls.signal,
             ...(profile ? { profile } : {}),
             ...(callSiteOptions ? { callSiteOptions } : {}),
-          })
+          }))()
           .then((value) => {
             iframe.contentWindow?.postMessage(
               {
@@ -297,10 +314,7 @@ export function runScriptInSandbox(options: RunScriptOptions): SandboxRun {
               {
                 type: "service-result",
                 id: message.id,
-                payload: {
-                  error:
-                    error instanceof Error ? error.message : String(error),
-                },
+                payload: { error: toToolError(error).message, detail: toToolError(error) },
               },
               "*",
             );
@@ -319,7 +333,7 @@ export function runScriptInSandbox(options: RunScriptOptions): SandboxRun {
         settle({ ok: true, value: message.payload.result });
         break;
       case "sandbox-error":
-        settle({ ok: false, error: new Error(message.payload.error) });
+        settle({ ok: false, error: new ScriptError(message.payload.error) });
         break;
     }
   };
@@ -327,7 +341,7 @@ export function runScriptInSandbox(options: RunScriptOptions): SandboxRun {
   const timer = setTimeout(() => {
     settle({
       ok: false,
-      error: new Error(`Script timed out after ${timeoutMs}ms`),
+      error: new ScriptError(`Script timed out after ${timeoutMs}ms`, toolError("timeout", `Script timed out after ${timeoutMs / 1000}s.`)),
     });
   }, timeoutMs);
 
@@ -344,6 +358,6 @@ export function runScriptInSandbox(options: RunScriptOptions): SandboxRun {
 
   return {
     result,
-    dispose: () => settle({ ok: false, error: new Error("Sandbox disposed") }),
+    dispose: () => settle({ ok: false, error: new ScriptError("Script stopped.", toolError("cancelled", "You stopped the script.")) }),
   };
 }

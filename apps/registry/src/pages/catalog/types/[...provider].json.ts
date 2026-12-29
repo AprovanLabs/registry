@@ -1,5 +1,5 @@
 /**
- * Static provider type bundles for the browser TS editor
+ * Static provider type bundles kept for external consumers
  * (`@aprovan/registry-ui/editor`).
  *
  * `GET /catalog/types/<provider>.json` → `{ module, files }` where `files`

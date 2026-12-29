@@ -59,6 +59,13 @@ export function contractContext(index: ContractIndex, namespace: string): DocsCo
   return contracts ? { contracts } : {};
 }
 
+/** Profile options an adapter module declares, including adapters inside a native provider. */
+export async function loadBindingOptions(clientsDist: string, module: string): Promise<string[]> {
+  const built = await importBuilt(path.join(clientsDist, ...module.split("/"), "index.js"));
+  const adapter = built?.adapter as AdapterDeclaration | undefined;
+  return [...(adapter?.bindingOptions ?? [])];
+}
+
 /** Documentation inputs for a hand-written adapter, read from its built module. */
 export async function loadAdapterDocs(
   clientsDist: string,

@@ -11,14 +11,13 @@
  * X-Registry-Tenant for explicit tenant pin.
  */
 
-import { GatewayClient } from "@aprovan/registry-main";
 import { createAuthClient, type AuthClient } from "@aprovan/ui/auth";
 import * as React from "react";
 import {
   clearSession,
   LOCAL_AUTH_SENTINEL,
   loadSession,
-  ProtocolGatewayClient,
+  createSessionClient,
   saveSession,
 } from "@/lib/gateway-session";
 import { gatewayBaseUrl, withBasePath } from "@/lib/site";
@@ -35,34 +34,21 @@ import type {
   WhoamiResponse,
 } from "./types";
 
-function createStandaloneClient(
-  token: string | undefined,
-  tenantId: string | undefined,
-): GatewayClient {
-  return new ProtocolGatewayClient({
-    baseUrl: gatewayBaseUrl(),
-    getToken: async () =>
-      token && token !== LOCAL_AUTH_SENTINEL ? token : undefined,
-    getWorkspaceId: () => tenantId,
-    scopeHeader: "X-Registry-Tenant",
-  });
+function createStandaloneClient(token: string | undefined, tenantId: string | undefined) {
+  return createSessionClient(token && token !== LOCAL_AUTH_SENTINEL ? token : undefined, tenantId);
 }
 
 async function fetchAuthConfig(): Promise<AuthConfigResponse> {
-  const base = gatewayBaseUrl();
-  const res = await fetch(`${base}/auth/config`);
-  if (!res.ok) {
-    throw new Error(`GET /auth/config failed (${res.status}) at ${base}`);
+  try {
+    return await createSessionClient().request<AuthConfigResponse>("/auth/config");
+  } catch (err) {
+    const detail = err instanceof Error ? ` (${err.message})` : "";
+    throw new Error(`Could not reach the registry server at ${gatewayBaseUrl()}${detail}.`);
   }
-  return (await res.json()) as AuthConfigResponse;
 }
 
-async function fetchWhoami(
-  token: string | undefined,
-  tenantId?: string,
-): Promise<WhoamiResponse> {
-  const client = createStandaloneClient(token, tenantId);
-  return client.request<WhoamiResponse>("/whoami", true);
+async function fetchWhoami(token: string | undefined, tenantId?: string): Promise<WhoamiResponse> {
+  return createStandaloneClient(token, tenantId).request<WhoamiResponse>("/whoami");
 }
 
 function signinMethodFor(config: AuthConfigResponse): SigninMethod {
@@ -126,6 +112,7 @@ export function useStandaloneSession(): CatalogSession {
           setState({
             status: "ready",
             client: createStandaloneClient(undefined, whoami.tenantId),
+            local: true,
             scope: { kind: "tenant", id: whoami.tenantId },
             identity: { principal: whoami.principal, role: whoami.role },
           });
@@ -220,7 +207,7 @@ export function useStandaloneSession(): CatalogSession {
         saveStandaloneOidcPending({ issuer, clientId });
         const oidc = createOidcClient(issuer, clientId);
         const returnPath = `${window.location.pathname}${window.location.search}`;
-        await oidc.signIn(returnPath || withBasePath("/account/credentials"));
+        await oidc.signIn(returnPath || withBasePath("/account/"));
         return;
       }
 

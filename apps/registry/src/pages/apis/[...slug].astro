@@ -3,9 +3,11 @@ import ApiOverview from "@/components/ApiOverview.astro";
 import ClaimPanel from "@/components/ClaimPanel.astro";
 import DocLayout from "@/components/DocLayout.astro";
 import type { DocNavSection } from "@/lib/markdown";
-import { SdkExplorer } from "@/components/SdkExplorer";
-import { TryItPanel } from "@/components/TryItPanel";
-import { exampleFields } from "@/lib/sdk";
+import Logo from "@/components/Logo.astro";
+import { InlineTryIt, TryItExplorer } from "@/components/TryItExplorer";
+import { VerificationBadge } from "@/components/VerificationBadge";
+import { getToolFeed, isTryable } from "@/lib/flow-data";
+import { verificationFor } from "@/lib/verification-report";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getApiEntries } from "@/lib/apis";
 import { getRegistryEntry } from "@/lib/registry";
@@ -20,7 +22,7 @@ export async function getStaticPaths() {
     const routes: Array<{ params: { slug: string }; props: Props }> = [
       { params: { slug: id }, props: { id, view: "overview" } },
     ];
-    if (entry.operations.length > 0) routes.push({ params: { slug: `${id}/try` }, props: { id, view: "try" } });
+    if (isTryable(entry)) routes.push({ params: { slug: `${id}/try` }, props: { id, view: "try" } });
     for (const doc of entry.docs) {
       routes.push({ params: { slug: `${id}/docs/${doc.slug}` }, props: { id, view: "doc", slug: doc.slug } });
     }
@@ -48,7 +50,10 @@ const sections: DocNavSection[] = active
   : [];
 
 const isReference = active?.section === "Reference";
-const inlineTry = active?.slug === "quickstart" && entry.operations.length > 0 ? api.example : null;
+const tryable = isTryable(entry);
+const inlineTry = active?.slug === "quickstart" && tryable ? api.example : null;
+const feed = inlineTry ? await getToolFeed(id) : undefined;
+const inlineTool = feed?.tools.find((tool) => tool.operation === inlineTry?.operation);
 const title = active
   ? isReference
     ? `${active.label} reference`
@@ -81,10 +86,10 @@ const title = active
               Connect {api.name}
             </a>
           )}
-          {entry.operations.length > 0 && !inlineTry && (
+          {tryable && !inlineTry && (
             <a
               class="site-btn site-btn-secondary !h-8 !px-3 !text-xs"
-              href={tryHref(id, isReference ? active.headings[0]?.text : api.example?.operation)}
+              href={tryHref(id, isReference ? active.headings[0]?.text : undefined)}
             >
               Try in the browser
             </a>
@@ -92,7 +97,7 @@ const title = active
         </div>
         <Fragment set:html={active.html} />
         {active.claims && <ClaimPanel claims={active.claims} slot="panel" />}
-        {inlineTry && (
+        {inlineTry && feed && inlineTool && (
           <section aria-labelledby="try-inline" class="mt-14 border-t pt-8" slot="after">
             <h2 class="mb-1 text-xl font-semibold tracking-tight" id="try-inline">Try this call</h2>
             <p class="mb-4 text-sm text-muted-foreground">
@@ -102,7 +107,7 @@ const title = active
               </a>
             </p>
             <div class="min-h-48 min-w-0">
-              <TryItPanel client:only="react" fields={exampleFields(inlineTry.args)} operation={inlineTry.operation} provider={id} />
+              <InlineTryIt client:only="react" connection={feed.connection} tool={inlineTool} />
             </div>
           </section>
         )}
@@ -118,19 +123,22 @@ const title = active
           <span aria-hidden="true">/</span>
           <span aria-current="page" class="text-foreground">Try it</span>
         </nav>
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 class="text-3xl font-semibold tracking-tight">Try {api.name}</h1>
+        <div class="flex min-w-0 items-start gap-4">
+          <Logo large name={api.name} seed={id} />
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-3">
+              <h1 class="text-3xl font-semibold tracking-tight wrap-break-word">Try {api.name}</h1>
+              <VerificationBadge status={verificationFor(id).status} />
+            </div>
             <p class="mt-2 text-sm text-muted-foreground">
-              Calls run through the registry gateway with your connected credential.
+              Pick an operation, fill in its inputs, and run a real call with your connected credential.
             </p>
           </div>
-          <a class="site-btn site-btn-secondary" href={connectHref(id)}>Connect {api.name}</a>
         </div>
         <div class="min-h-[60vh] min-w-0">
-          <SdkExplorer alias={api.alias} client:only="react" example={api.example ? { operation: api.example.operation, args: api.example.args } : undefined} provider={id}>
+          <TryItExplorer client:only="react" provider={id}>
             <p class="text-sm text-muted-foreground" slot="fallback">Loading operations…</p>
-          </SdkExplorer>
+          </TryItExplorer>
         </div>
       </main>
     </BaseLayout>

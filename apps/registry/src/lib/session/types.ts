@@ -1,9 +1,8 @@
 /**
  * Catalog session contract — one state machine, two engines (hosted / standalone).
- * See openspec change `registry-standalone-credentials` tech-plan interface 5.
  */
 
-import type { GatewayClient } from "@aprovan/registry-main";
+import type { RegistryClient } from "@utdk/remote";
 
 export type SessionMode = "hosted" | "standalone";
 
@@ -25,7 +24,9 @@ export type CatalogSessionState =
   | { status: "select-scope"; workspaces: WorkspaceSummary[] }
   | {
       status: "ready";
-      client: GatewayClient;
+      client: RegistryClient;
+      /** True when the server runs without authentication. */
+      local?: boolean;
       scope: { kind: "workspace" | "tenant"; id: string };
       identity: { principal: string; role: string };
     }

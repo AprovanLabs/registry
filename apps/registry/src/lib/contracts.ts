@@ -153,6 +153,7 @@ function compatEntriesFor(document: CompatDocument | undefined): {
         module: provider.module,
         moduleSpecifier: provider.moduleSpecifier,
         ...(provider.baseUrl !== undefined ? { baseUrl: provider.baseUrl } : {}),
+        ...(provider.credentialless ? { credentialless: true, host: true } : {}),
         defaults: { model: provider.defaultModel },
       })),
       compatSource: document.compatSource,

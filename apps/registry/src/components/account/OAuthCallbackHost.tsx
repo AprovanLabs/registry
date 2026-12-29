@@ -1,144 +1,98 @@
-/**
- * OAuth redirect handler for catalog credential flows (both session modes).
- */
-
-import {
-  clearOAuthPending,
-  loadOAuthPending,
-  type CredentialRecord,
-} from "@aprovan/registry-ui";
-import { CheckCircleIcon, Loader2Icon, XCircleIcon } from "lucide-react";
+/** OAuth redirect handler for catalog credential flows in both session modes. */
+import { toolError, type ToolError } from "@utdk/protocol";
 import * as React from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { SessionGate } from "@/components/account/SessionGate";
-import { withBasePath } from "@/lib/site";
+import { ErrorPanel } from "@/components/ErrorPanel";
+import { createAccountApi, safeReturn, saveCredential, takePendingOAuth } from "@/lib/account";
+import { toToolError } from "@/lib/errors";
+import { resolveSessionMode } from "@/lib/session";
+import type { ReadySession } from "@/lib/session/use-session";
+import { accountHref } from "@/lib/site";
 
-type Status = "processing" | "success" | "error";
+async function complete(
+  session: ReadySession
+): Promise<{ provider: string; returnTo: string | null }> {
+  const params = new URLSearchParams(window.location.search);
+  const pending = takePendingOAuth();
+  const denied = params.get("error");
+  if (denied)
+    throw {
+      error: toolError(
+        "permission_denied",
+        `The provider denied authorization: ${params.get("error_description") ?? denied}`
+      ),
+    };
+  const code = params.get("code");
+  if (!code)
+    throw { error: toolError("invalid_argument", "The provider sent no authorization code.") };
+  if (!pending)
+    throw {
+      error: toolError(
+        "invalid_argument",
+        "No sign-in is in progress. Start again from your account."
+      ),
+    };
+  if (params.get("state") !== pending.state) {
+    throw {
+      error: toolError(
+        "invalid_argument",
+        "This response doesn't match the sign-in you started. Please try again."
+      ),
+    };
+  }
+  const { provider, label, state: _state, returnTo, ...oauth } = pending;
+  await saveCredential(
+    createAccountApi(session.client, resolveSessionMode()),
+    { provider, ...(label ? { label } : {}), payload: { type: "oauth2_authcode", code, ...oauth } },
+    session.identity.role === "admin"
+  );
+  return { provider, returnTo: safeReturn(returnTo) };
+}
 
-function OAuthCallbackBody({ client }: { client: import("@aprovan/registry-main").GatewayClient }) {
-  const [status, setStatus] = React.useState<Status>("processing");
-  const [message, setMessage] = React.useState("");
-  const [provider, setProvider] = React.useState("");
+// Authorization codes work once, so a remount must reuse the first attempt.
+let attempt: ReturnType<typeof complete> | undefined;
 
+function Body({ session }: { session: ReadySession }) {
+  const [done, setDone] = React.useState<{ provider: string; returnTo: string | null } | null>(
+    null
+  );
+  const [error, setError] = React.useState<ToolError | null>(null);
   React.useEffect(() => {
-    async function complete(): Promise<void> {
-      const params = new URLSearchParams(window.location.search);
-      const code = params.get("code");
-      const returnedState = params.get("state");
-      const oauthError = params.get("error");
-
-      if (oauthError) {
-        setStatus("error");
-        setMessage(
-          `Provider denied authorization: ${params.get("error_description") ?? oauthError}`,
-        );
-        return;
-      }
-
-      if (!code) {
-        setStatus("error");
-        setMessage("No authorization code received from provider.");
-        return;
-      }
-
-      const pending = loadOAuthPending();
-      if (!pending) {
-        setStatus("error");
-        setMessage("No pending OAuth flow found. Start again from the credentials page.");
-        return;
-      }
-
-      if (returnedState !== pending.state) {
-        setStatus("error");
-        setMessage("State mismatch — possible CSRF. Please start the OAuth flow again.");
-        clearOAuthPending();
-        return;
-      }
-
-      setProvider(pending.provider);
-
-      try {
-        await client.request<CredentialRecord>("/credentials", true, {
-          method: "POST",
-          body: JSON.stringify({
-            provider: pending.provider,
-            label: pending.label,
-            payload: {
-              type: "oauth2_authcode",
-              clientId: pending.clientId,
-              clientSecret: pending.clientSecret,
-              tokenUrl: pending.tokenUrl,
-              code,
-              redirectUri: pending.redirectUri,
-              scopes: pending.scopes,
-            },
-          }),
-        });
-        clearOAuthPending();
-        setStatus("success");
-        setMessage("Credential saved successfully.");
-      } catch (err) {
-        setStatus("error");
-        setMessage(err instanceof Error ? err.message : "Failed to save credential.");
-        clearOAuthPending();
-      }
-    }
-
-    void complete();
-  }, [client]);
-
-  const credentialsHref = withBasePath("/account/credentials");
-
+    attempt ??= complete(session);
+    attempt.then(setDone, (reason: unknown) => setError(toToolError(reason)));
+  }, [session]);
   return (
-    <Card className="mx-auto max-w-lg">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          {status === "processing" ? (
-            <Loader2Icon className="size-5 animate-spin" />
-          ) : status === "success" ? (
-            <CheckCircleIcon className="size-5 text-green-600" />
-          ) : (
-            <XCircleIcon className="size-5 text-destructive" />
-          )}
-          OAuth callback
-        </CardTitle>
-        <CardDescription>
-          {provider ? (
-            <>
-              Provider <span className="font-mono">{provider}</span>
-            </>
-          ) : (
-            "Completing authorization…"
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {status === "processing" ? (
-          <p className="text-sm text-muted-foreground">Saving your credential…</p>
-        ) : (
-          <p className="text-sm text-muted-foreground">{message}</p>
-        )}
-        {status !== "processing" ? (
-          <Button asChild type="button">
-            <a href={credentialsHref}>Back to credentials</a>
-          </Button>
-        ) : null}
-      </CardContent>
-    </Card>
+    <div className="mx-auto flex max-w-lg flex-col gap-4">
+      <h1 className="text-2xl font-semibold tracking-tight">
+        {error ? "Couldn't connect" : done ? `${done.provider} is connected` : "Connecting…"}
+      </h1>
+      {error ? (
+        <ErrorPanel compact error={error} />
+      ) : done ? null : (
+        <p className="text-sm text-muted-foreground" role="status">
+          Saving your credential…
+        </p>
+      )}
+      {error || done ? (
+        <div className="flex gap-2">
+          {done?.returnTo ? (
+            <a className="site-btn site-btn-primary site-btn-sm" href={done.returnTo}>
+              Try a call
+            </a>
+          ) : null}
+          <a className="site-btn site-btn-secondary site-btn-sm" href={accountHref()}>
+            Back to account
+          </a>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
 export function OAuthCallbackHost() {
   return (
-    <SessionGate caption="complete OAuth authorization">
-      {(client) => <OAuthCallbackBody client={client} />}
+    <SessionGate caption="complete authorization">
+      {(session) => <Body session={session} />}
     </SessionGate>
   );
 }

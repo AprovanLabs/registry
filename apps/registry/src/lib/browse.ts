@@ -1,5 +1,6 @@
 /** Client-safe API browsing and search. */
 import type { CategoryId } from "@/lib/categories";
+import type { VerificationStatus } from "@/lib/verification";
 
 export type ApiCardData = {
   id: string;
@@ -9,6 +10,7 @@ export type ApiCardData = {
   category: CategoryId;
   operations: number;
   auth: string | null;
+  status: VerificationStatus;
   guides: number;
   interfaces: string[];
 };
@@ -31,6 +33,7 @@ export type BrowseFilters = {
   query: string;
   category: CategoryId | "all";
   auth: string;
+  status: string;
   guides: boolean;
 };
 
@@ -63,6 +66,7 @@ export function filterApis(apis: ApiCardData[], filters: BrowseFilters): ApiCard
     (api) =>
       (filters.category === "all" || api.category === filters.category) &&
       (filters.auth === "all" || api.auth === filters.auth) &&
+      (filters.status === "all" || api.status === filters.status) &&
       (!filters.guides || api.guides > 0)
   );
   if (!query.length) return kept;

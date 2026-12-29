@@ -7,53 +7,90 @@
  * `parseScriptDependencies` / `rewriteDefaultExport` from `@utdk/remote`.
  */
 
-import { buildProviderAliasMap, deriveGlobalAlias, nestedToolsPaths } from "@utdk/protocol";
+import { buildProviderAliasMap, nestedToolsPaths, type ProviderAliasMap } from "@utdk/protocol";
 import {
   parseScriptDependencies,
   rewriteDefaultExport,
   type RuntimeDependency,
 } from "@utdk/remote";
 import { transform } from "sucrase";
+import { namespacesNeedingCredentials } from "@/lib/credential-free";
+import type { ConnectionIndex } from "@/lib/flows";
 
 export interface CompiledScript {
   /** Executable JS body: types stripped, imports removed, default export bound. */
   body: string;
+  /** One entry per namespace. */
   dependencies: RuntimeDependency[];
+  /** Nested `tools` paths of those namespaces, such as `["aws.dynamodb", "aws/dynamodb"]`. */
+  paths: Array<[string, string]>;
 }
 
-/** Resolves `tools.aws.dynamodb` to `aws/dynamodb`. Other names pass through. */
-function resolveNested(source: string, dependencies: RuntimeDependency[], providers: Iterable<string>): RuntimeDependency[] {
-  const aliases = buildProviderAliasMap([...providers]);
-  const groups = new Set([...nestedToolsPaths(aliases).keys()].map((path) => path.split(".")[0]!));
-  return dependencies.flatMap((dep) => {
-    if (!groups.has(dep.identifier)) return [dep];
-    const only = new Map([...aliases, ...dependencies.filter((d) => !groups.has(d.identifier)).map((d) => [d.identifier, d.provider] as const)]);
-    const prefix = `tools.${dep.identifier}.`;
-    return parseScriptDependencies(source, only).dependencies.filter((d) => d.specifier.startsWith(prefix));
-  });
+/** Flat `tools.<alias>` → canonical namespace for everything the playground knows. */
+export function aliasMap(index: ConnectionIndex, extra: Iterable<string> = []): ProviderAliasMap {
+  return buildProviderAliasMap([...HOST_LABELS.keys(), ...index.interfaces.map((i) => i.id), ...index.connections.map((c) => c.id), ...extra]);
 }
+
+/** Resolves flat aliases and nested paths. Unknown top-level names pass through. */
+function resolveAll(source: string, scanned: RuntimeDependency[], known: ProviderAliasMap) {
+  const aliases = new Map(known);
+  const nested = nestedToolsPaths(known);
+  const groups = new Set([...nested.keys()].map((path) => path.split(".")[0]!));
+  for (const { identifier } of scanned) {
+    if (!groups.has(identifier) && !aliases.has(identifier)) aliases.set(identifier, identifier);
+  }
+  // A script may use both spellings of one namespace.
+  const found = new Map<string, RuntimeDependency>();
+  for (const d of parseScriptDependencies(source, aliases).dependencies) {
+    if (!found.has(d.provider)) found.set(d.provider, d);
+  }
+  const paths = [...nested].filter(([, id]) => found.has(id));
+  return { dependencies: [...found.values()], paths };
+}
+
+const stripTypes = (source: string) =>
+  transform(source, { transforms: ["typescript"], disableESTransforms: true }).code;
 
 /** Dependencies from static tools.* access — cheap enough to run on every keystroke. */
-export function detectDependencies(source: string, providers: Iterable<string> = []): {
-  dependencies: RuntimeDependency[];
-} {
-  const javascript = transform(source, {
-    transforms: ["typescript"],
-    disableESTransforms: true,
-  }).code;
-  const parsed = parseScriptDependencies(javascript);
-  return { dependencies: resolveNested(javascript, parsed.dependencies, providers) };
+export function detectDependencies(source: string, aliases: ProviderAliasMap): Omit<CompiledScript, "body"> {
+  const javascript = stripTypes(source);
+  return resolveAll(javascript, parseScriptDependencies(javascript).dependencies, aliases);
 }
 
-export function compileScript(source: string, providers: Iterable<string> = []): CompiledScript {
-  const javascript = transform(source, {
-    transforms: ["typescript"],
-    disableESTransforms: true,
-  }).code;
-
+export function compileScript(source: string, aliases: ProviderAliasMap): CompiledScript {
+  const javascript = stripTypes(source);
   const { dependencies, body } = parseScriptDependencies(javascript);
-  return { dependencies: resolveNested(javascript, dependencies, providers), body: rewriteDefaultExport(body) };
+  return { ...resolveAll(javascript, dependencies, aliases), body: rewriteDefaultExport(body) };
 }
+
+/** Namespaces in a script that need a credential, each with the path the script wrote. */
+export function credentialNeeds(
+  source: string,
+  { dependencies, paths }: Omit<CompiledScript, "body">,
+  isCredentialFree: (provider: string, operation: string) => boolean,
+): Map<string, string> {
+  const written = new Map(dependencies.map((d) => [d.identifier, d]));
+  const nested = new Map(paths);
+  const canonical = (name: string) => nested.get(name) ?? written.get(name)?.provider ?? name;
+  const needed = namespacesNeedingCredentials(
+    source,
+    (name, operation) => isCredentialFree(canonical(name), operation),
+    dependencies.map((d) => d.specifier.slice("tools.".length)),
+    [...nested.keys()],
+  );
+  return new Map(needed.map((name) => [canonical(name), name]));
+}
+
+const ERROR_SCRIPT = `export default async function inspect() {
+  try {
+    return await tools.github.repos.get({ owner: 'octocat', repo: 'this-repo-does-not-exist' });
+  } catch (error: any) {
+    // Failed calls carry the structured protocol error.
+    console.warn(\`\${error.code}: \${error.message}\`);
+    return { code: error.code, status: error.status, upstream: error.upstream?.status };
+  }
+}
+`;
 
 /**
  * Default editor contents — the north-star script, runnable as-is with no
@@ -83,185 +120,21 @@ export const SAMPLE_SCRIPT = `export default async function report({ username })
 }
 `;
 
-// ---------------------------------------------------------------------------
-// Built-in namespaces — core services, generic interfaces, and LLM chat
-// aliases. These aren't registry catalog packages (no OpenAPI spec, no
-// generated bundle) but they're first-class script namespaces: the sandbox
-// proxies them through the gateway like any provider. Declaring them here
-// gives the editor real types and the dependency panel a label instead of
-// "unregistered".
-// ---------------------------------------------------------------------------
-
-export interface BuiltinNamespace {
-  /** Provider id — also the import specifier ("vfs", "synthetic.new"). */
-  id: string;
-  /** The `tools.` binding, from `deriveGlobalAlias` (synthetic.new → syntheticNew). */
-  identifier: string;
-  label: string;
-  description: string;
-  /** Ambient module types mounted in the editor. */
-  types: string;
-}
-
-const CHAT_TYPES = `declare const client: {
-  /** OpenAI-compatible chat completion. */
-  createChatCompletion(args: {
-    model?: string;
-    messages: Array<{ role: "system" | "user" | "assistant" | "tool"; content: string }>;
-    temperature?: number;
-    max_tokens?: number;
-    [option: string]: unknown;
-  }): Promise<{ choices: Array<{ message: { role: string; content: string } }>; model?: string }>;
-  listModels(args?: Record<string, never>): Promise<{ data: Array<{ id: string }> }>;
-};
-export default client;
-`;
-
-const SQL_TYPES = `declare const client: {
-  /** Run SQL against the workspace's bound backend (postgres/snowflake/databricks). */
-  query(args: {
-    sql: string;
-    params?: unknown[] | Record<string, unknown>;
-    timeout_ms?: number;
-    [option: string]: unknown;
-  }): Promise<{ columns: Array<{ name: string; type: string }>; rows: unknown[][]; rowCount: number; truncated: boolean }>;
-};
-export default client;
-`;
-
-const anyNamespace = (doc: string) => `/** ${doc} */
-declare const client: { [operation: string]: (args?: Record<string, unknown>) => Promise<any> };
-export default client;
-`;
-
-const BUILTINS: Array<Omit<BuiltinNamespace, "identifier">> = [
-  {
-    id: "vfs",
-    label: "VFS",
-    description: "Workspace files",
-    types: `declare const client: {
-  read(args: { path: string }): Promise<{ path: string; content: string; mimeType?: string }>;
-  write(args: { path: string; content: string; mimeType?: string }): Promise<{ path: string }>;
-  list(args?: { prefix?: string }): Promise<{ entries: Array<{ path: string }> }>;
-  delete(args: { path: string; recursive?: boolean }): Promise<{ deleted: boolean }>;
-};
-export default client;
-`,
-  },
-  {
-    id: "keyvalue",
-    label: "Key value",
-    description: "Workspace-scoped KV store",
-    types: `declare const client: {
-  get(args: { key: string }): Promise<{ key: string; value: any }>;
-  set(args: { key: string; value: unknown }): Promise<{ key: string; ok: boolean }>;
-  delete(args: { key: string }): Promise<{ key: string; deleted: boolean }>;
-  list(args?: { prefix?: string }): Promise<{ keys: string[] }>;
-};
-export default client;
-`,
-  },
-  {
-    id: "events",
-    label: "Events",
-    description: "Emit + poll event channels",
-    types: `declare const client: {
-  emit(args: { channel: string; payload?: unknown }): Promise<{ id: string }>;
-  list(args: { channel: string; limit?: number }): Promise<{ events: Array<{ id: string; ts: string; payload: any }> }>;
-};
-export default client;
-`,
-  },
-  {
-    id: "llm",
-    label: "LLM",
-    description: "Generic chat interface — the workspace (or workflow) binding picks the provider",
-    types: CHAT_TYPES,
-  },
-  {
-    id: "sql",
-    label: "SQL",
-    description: "Generic SQL interface — the workspace binding picks the backend",
-    types: SQL_TYPES,
-  },
-  ...["openai", "anthropic", "gemini", "openrouter"].map((id) => ({
-    id,
-    label: id,
-    description: `${id} chat (OpenAI-compatible)`,
-    types: CHAT_TYPES,
-  })),
-  {
-    id: "synthetic.new",
-    label: "Synthetic.new",
-    description: "Synthetic.new chat (OpenAI-compatible)",
-    types: CHAT_TYPES,
-  },
-  {
-    id: "workflows",
-    label: "Workflows",
-    description: "Register + run workspace workflows",
-    types: anyNamespace("Workflow management (register/list/run/trace)"),
-  },
-  {
-    id: "sync",
-    label: "Sync",
-    description: "Source → transform → sink data pipelines",
-    types: anyNamespace("Data sync (register/run/list/delete)"),
-  },
-  {
-    id: "registry",
-    label: "Registry",
-    description: "Look up available SDKs and operations",
-    types: anyNamespace("Registry lookup (providers/search)"),
-  },
+export const EXAMPLES: Array<{ label: string; script: string; inputs: string }> = [
+  { label: "Public GitHub report", script: SAMPLE_SCRIPT, inputs: '{ "username": "octocat" }' },
+  { label: "Handle an error", script: ERROR_SCRIPT, inputs: "{}" },
 ];
 
-export const BUILTIN_NAMESPACES: BuiltinNamespace[] = BUILTINS.map((ns) => ({
-  ...ns,
-  identifier: deriveGlobalAlias(ns.id),
-}));
+// Core services some gateways expose. Interfaces and providers come from the catalog index.
+const HOST_NAMESPACES: Array<[id: string, label: string]> = [
+  ["workflows", "Workflows"],
+  ["sync", "Sync"],
+  ["registry", "Registry"],
+];
 
-export const BUILTIN_BY_ID = new Map(BUILTIN_NAMESPACES.map((ns) => [ns.id, ns]));
-export const BUILTIN_BY_IDENTIFIER = new Map(
-  BUILTIN_NAMESPACES.map((ns) => [ns.identifier, ns]),
-);
+export const HOST_LABELS = new Map(HOST_NAMESPACES);
 
-// ---------------------------------------------------------------------------
-// Auto-imports for raw workflow scripts. Workflows use bare namespace
-// globals (no imports); the playground compiles imports into sandbox
-// bindings, so a loaded script gets its import lines synthesized from usage.
-// ---------------------------------------------------------------------------
-
-/**
- * Prepend `import x from '<provider>'` for every known namespace the script
- * uses but neither imports nor declares. `catalogProviders` extends the
- * built-in set with registry packages (github, stripe, …).
- */
-export function synthesizeWorkflowImports(
-  source: string,
-  catalogProviders: Iterable<string> = [],
-): string {
-  const known = new Map<string, string>();
-  for (const ns of BUILTIN_NAMESPACES) known.set(ns.identifier, ns.id);
-  for (const provider of catalogProviders) {
-    if (/^[A-Za-z_$][\w$]*$/u.test(provider) && !known.has(provider)) {
-      known.set(provider, provider);
-    }
-  }
-
-  const imported = new Set(detectDependencies(source).dependencies.map((dep) => dep.identifier));
-  const lines: string[] = [];
-  for (const [identifier, specifier] of known) {
-    if (imported.has(identifier)) continue;
-    const used = new RegExp(`\\b${identifier}\\s*\\.`, "u").test(source);
-    if (!used) continue;
-    const declared = new RegExp(
-      `\\b(?:const|let|var|function|class)\\s+${identifier}\\b`,
-      "u",
-    ).test(source);
-    if (declared) continue;
-    lines.push(`import ${identifier} from '${specifier}';`);
-  }
-  if (lines.length === 0) return source;
-  return `${lines.join("\n")}\n\n${source}`;
-}
+/** Ambient declarations for the globals the sandbox injects. */
+export const EDITOR_GLOBALS: Record<string, string> = {
+  "/utdk-tools.d.ts": "declare var tools: any;\ndeclare var inputs: any;\ndeclare var input: any;\n",
+};

@@ -49,6 +49,7 @@ export {
   createRegistryClient,
   type RegistryClient,
   type RegistryClientOptions,
+  type RegistryRequestInit,
   type RemotePaginateOptions,
 } from "./client.js";
 

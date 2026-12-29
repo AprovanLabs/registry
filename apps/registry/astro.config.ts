@@ -150,6 +150,17 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    // In dev, gateway calls go through this same-origin proxy, so a local
+    // registry server needs no CORS configuration.
+    server: {
+      proxy: {
+        "/__gateway": {
+          target: "http://localhost:4000",
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/__gateway/u, ""),
+        },
+      },
+    },
     resolve: {
       dedupe: ["react", "react-dom"],
     },

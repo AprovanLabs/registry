@@ -7,7 +7,6 @@
  * `X-Aprovan-Authorization` / `X-Aprovan-Workspace` (CloudFront OAC).
  */
 
-import { GatewayClient } from "@aprovan/registry-main";
 import {
   configureAuth,
   resolveAuthConfig,
@@ -20,6 +19,7 @@ import {
 import * as React from "react";
 import {
   clearSession,
+  createSessionClient,
   LOCAL_AUTH_SENTINEL,
   loadSession,
   saveSession,
@@ -43,20 +43,14 @@ function getHostedAuth(): AuthClient | null {
   return hostedAuth;
 }
 
-function createHostedWidgetClient(workspaceId: string): GatewayClient {
-  return new GatewayClient({
-    baseUrl: gatewayBaseUrl(),
-    getToken: async () => {
-      const auth = getHostedAuth();
-      const token = auth ? await auth.getAccessToken() : null;
-      if (token) return token;
-      const stored = loadSession();
-      if (!stored?.token || stored.token === LOCAL_AUTH_SENTINEL) return undefined;
-      return stored.token;
-    },
-    getWorkspaceId: () => workspaceId,
-    authHeader: "X-Aprovan-Authorization",
-  });
+function createHostedWidgetClient(workspaceId: string) {
+  return createSessionClient(async () => {
+    const token = await getHostedAuth()?.getAccessToken();
+    if (token) return token;
+    const stored = loadSession();
+    if (!stored?.token || stored.token === LOCAL_AUTH_SENTINEL) return undefined;
+    return stored.token;
+  }, workspaceId);
 }
 
 function createHostedSessionClient() {
@@ -212,7 +206,7 @@ export function useHostedSession(): CatalogSession {
     const auth = getHostedAuth();
     if (!auth) return;
     const returnPath = `${window.location.pathname}${window.location.search}`;
-    await auth.signIn(returnPath || withBasePath("/account/credentials"));
+    await auth.signIn(returnPath || withBasePath("/account/"));
   }, []);
 
   const selectScope = React.useCallback(

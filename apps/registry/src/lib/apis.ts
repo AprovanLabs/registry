@@ -1,6 +1,7 @@
 import type { ApiCardData, OperationIndex } from "@/lib/browse";
 import { brandIcon } from "@/lib/brand-icons";
 import { getProviderImplementsIndex } from "@/lib/contracts";
+import { verificationFor } from "@/lib/verification-report";
 import { getRegistryCatalog, type RegistryEntry } from "@/lib/registry";
 
 /** Every browsable API: generated providers and contract adapters that expose operations. */
@@ -34,6 +35,7 @@ async function buildApis(): Promise<ApiCardData[]> {
       category: entry.api.category,
       operations,
       auth: entry.api.authKind,
+      status: verificationFor(entry.providerPath).status,
       guides: entry.api.guides.length,
       icon: brandIcon(entry.providerPath),
       interfaces,

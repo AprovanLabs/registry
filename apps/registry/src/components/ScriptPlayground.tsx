@@ -1,26 +1,10 @@
 /**
- * ScriptPlayground — write a script against `@utdk/*` providers and run it in
- * the browser sandbox.
- *
- * The script executes inside a sandboxed iframe; every namespaced call crosses
- * the iframe boundary and is dispatched by `@utdk/remote`. Where it goes
- * depends on the call:
- *
- *  - a credential-free operation (see `lib/credential-free.ts`) is fetched
- *    straight from the browser against the provider's public API. That is what
- *    lets a signed-out visitor click Run and get real data.
- *  - anything else goes to the gateway, which injects the workspace credential
- *    server-side and therefore needs a session.
- *
- * The sign-in gate is per-namespace, not per-run: it appears only when the
- * script actually reaches for something that needs a credential.
+ * ScriptPlayground — write a script against `tools.*` and run it in a
+ * sandboxed iframe. Public reads run from the browser; every other call goes
+ * through the `@utdk/remote` client.
  */
 
 import { CodeEditor } from "@aprovan/editor";
-import {
-  DependencyPanel,
-  type ProviderCatalogInfo,
-} from "@aprovan/registry-ui/dependency-panel";
 import {
   INITIAL_RUN,
   reduceRunEvent,
@@ -30,79 +14,60 @@ import {
 } from "@aprovan/registry-ui/run-view";
 import { StateEffect } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { effectFromHttpMethod } from "@utdk/protocol";
-import { instrument, withPolicy, type RuntimeEvent } from "@utdk/remote";
+import { effectFromHttpMethod, toolError, type ToolEffect, type ToolError } from "@utdk/protocol";
+import {
+  instrument,
+  TransportError,
+  withPolicy,
+  type RuntimeEvent,
+  type Transport,
+} from "@utdk/remote";
 import { PlayIcon, SquareIcon } from "lucide-react";
 import * as React from "react";
+import { BrandLogo } from "@/components/BrandLogo";
+import { ErrorPanel } from "@/components/ErrorPanel";
+import { SignInAction } from "@/components/SignInAction";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  fetchCatalogProviders,
-  fetchProviderTypes,
-  type ProviderTypesBundle,
-} from "@/lib/catalog";
-import {
-  namespacesNeedingCredentials,
-  routeKey,
-} from "@/lib/credential-free";
+import { createAccountApi } from "@/lib/account";
+import { routeKey } from "@/lib/credential-free";
 import {
   createRoutingTransport,
   fetchCredentialFreeRoutes,
   type CredentialFreeRoutes,
 } from "@/lib/direct-dispatch";
+import { errorHeadline, toToolError } from "@/lib/errors";
+import { fetchConnections, fetchToolFeed, type ConnectionIndex } from "@/lib/flows";
+import { takeHandoff } from "@/lib/handoff";
 import {
-  createPlaygroundRegistryClient,
-  LOCAL_AUTH_SENTINEL,
-  loadSession,
-} from "@/lib/gateway-session";
-import {
-  BUILTIN_NAMESPACES,
+  aliasMap,
+  credentialNeeds,
+  EDITOR_GLOBALS,
+  HOST_LABELS,
   compileScript,
   detectDependencies,
-  SAMPLE_SCRIPT,
-  synthesizeWorkflowImports,
+  EXAMPLES,
 } from "@/lib/playground";
-import { mountReferencedProviderTypes } from "@/lib/provider-types";
-import {
-  runScriptInSandbox,
-  type SandboxRun,
-} from "@/lib/sandbox";
+import { runScriptInSandbox, ScriptError, type SandboxRun } from "@/lib/sandbox";
+import { parseArgs } from "@/lib/schema-form";
 import { resolveSessionMode } from "@/lib/session";
-import { withBasePath } from "@/lib/site";
+import { useCatalogSession } from "@/lib/session/use-session";
+import { apiHref, connectHref, withBasePath } from "@/lib/site";
 
-function formatNamespaces(namespaces: string[]): string {
-  const labels = namespaces.map((namespace) => `tools.${namespace}`);
-  if (labels.length === 1) return labels[0]!;
-  if (labels.length === 2) return `${labels[0]} and ${labels[1]}`;
-  return `${labels.slice(0, -1).join(", ")}, and ${labels.at(-1)}`;
-}
+const EMPTY: ConnectionIndex = { connections: [], interfaces: [] };
+type Failure = { call?: string; namespace?: string; error: ToolError };
 
-/**
- * Sign-in requirement for the namespaces this run needs a credential for.
- * Null when the run is fully credential-free — the whole point: the sample
- * script must never see a sign-in wall.
- */
-function credentialSessionError(namespaces: string[]): string | null {
-  if (namespaces.length === 0) return null;
-  if (resolveSessionMode() !== "hosted") return null;
-
-  const session = loadSession();
-  const subject = formatNamespaces(namespaces);
-  const verb = namespaces.length === 1 ? "needs" : "need";
-
-  if (!session?.token || session.token === LOCAL_AUTH_SENTINEL) {
-    return `${subject} ${verb} a saved credential — sign in to run this script. Public, credential-free calls (like the GitHub sample) run without an account.`;
+// Effects for retry decisions come from the static descriptors, the same ones try-it uses.
+const effects = new Map<string, Promise<Map<string, ToolEffect>>>();
+async function knownEffect(provider: string, operation: string): Promise<ToolEffect | undefined> {
+  let known = effects.get(provider);
+  if (!known) {
+    known = fetchToolFeed(provider).then(
+      (feed) => new Map(feed.tools.map((t) => [t.operation, t.effect])),
+      () => new Map()
+    );
+    effects.set(provider, known);
   }
-  if (!session.workspaceId) {
-    return `Select a workspace to supply credentials for ${subject}.`;
-  }
-  return null;
+  return (await known).get(operation);
 }
 
 /**
@@ -127,7 +92,10 @@ function useEditorLineWrapping(host: React.RefObject<HTMLElement | null>): void 
         if (!view || applied.has(view)) continue;
         applied.add(view);
         view.dispatch({
-          effects: StateEffect.appendConfig.of(EditorView.lineWrapping),
+          effects: StateEffect.appendConfig.of([
+            EditorView.lineWrapping,
+            EditorView.contentAttributes.of({ "aria-label": "Script source", tabindex: "0" }),
+          ]),
         });
       }
     };
@@ -147,311 +115,383 @@ function useEditorLineWrapping(host: React.RefObject<HTMLElement | null>): void 
 const TsScriptEditor = React.lazy(() =>
   import("@aprovan/registry-ui/editor").then((module) => ({
     default: module.TsScriptEditor,
-  })),
+  }))
 );
 
-export function ScriptPlayground() {
-  const [source, setSource] = React.useState(SAMPLE_SCRIPT);
-  const [inputsJson, setInputsJson] = React.useState(
-    '{ "username": "octocat" }',
-  );
-  const [run, setRun] = React.useState<RunState>(INITIAL_RUN);
-  const [compileError, setCompileError] = React.useState<string | null>(null);
-  const [catalog, setCatalog] = React.useState<
-    Record<string, ProviderCatalogInfo> | undefined
-  >();
-  const [extraTypeFiles, setExtraTypeFiles] = React.useState<
-    Record<string, string>
-  >({});
-  const sandboxRef = React.useRef<SandboxRun | null>(null);
-  // Per-provider type-bundle cache; null marks "no generated types".
-  const typeBundlesRef = React.useRef(
-    new Map<string, ProviderTypesBundle | null>(),
-  );
-  // Credential-free routing table, fetched once. `start` awaits the promise
-  // rather than reading a state snapshot so a Run click that lands before the
-  // table arrives still routes correctly instead of demanding a sign-in.
-  const [routesPromise] = React.useState<Promise<CredentialFreeRoutes>>(() =>
-    fetchCredentialFreeRoutes(),
-  );
-  const editorHostRef = React.useRef<HTMLDivElement | null>(null);
+function initialScript() {
+  const handed = takeHandoff();
+  return handed ? { label: "Try-it call", script: handed, inputs: "{}" } : EXAMPLES[0]!;
+}
 
+export function ScriptPlayground() {
+  const session = useCatalogSession();
+  const { state } = session;
+  const client = state.status === "ready" ? state.client : null;
+
+  const [initial] = React.useState(initialScript);
+  const examples = React.useMemo(
+    () => (EXAMPLES.includes(initial) ? EXAMPLES : [initial, ...EXAMPLES]),
+    [initial]
+  );
+  const [example, setExample] = React.useState(initial.label);
+  const [source, setSource] = React.useState(initial.script);
+  const [inputsJson, setInputsJson] = React.useState(initial.inputs);
+  const [run, setRun] = React.useState<RunState>(INITIAL_RUN);
+  const [blocked, setBlocked] = React.useState<{ error: ToolError; needsSession?: boolean } | null>(
+    null
+  );
+  const [failures, setFailures] = React.useState<Failure[]>([]);
+  const [index, setIndex] = React.useState<ConnectionIndex>(EMPTY);
+  const [serverNamespaces, setServerNamespaces] = React.useState<string[]>([]);
+  const [connected, setConnected] = React.useState<Set<string> | null>(null);
+  const [routes, setRoutes] = React.useState<CredentialFreeRoutes>(new Map());
+  const sandboxRef = React.useRef<SandboxRun | null>(null);
+  const [routesPromise] = React.useState(() => fetchCredentialFreeRoutes());
+  const [indexPromise] = React.useState(() => fetchConnections().catch(() => EMPTY));
+  const editorHostRef = React.useRef<HTMLDivElement | null>(null);
   useEditorLineWrapping(editorHostRef);
 
-  // Built-in namespaces (core services, interfaces, chat aliases) are always
-  // in the catalog map so the dependency panel labels them instead of
-  // "unregistered" — registry packages merge in when the fetch lands.
-  const builtinCatalog = React.useMemo(
-    () =>
-      Object.fromEntries(
-        BUILTIN_NAMESPACES.map((ns) => [ns.id, { title: ns.label, typed: true }]),
-      ),
-    [],
-  );
-
-  const catalogRef = React.useRef<Record<string, ProviderCatalogInfo>>(builtinCatalog);
-
   React.useEffect(() => {
-    setCatalog(builtinCatalog);
-    fetchCatalogProviders()
-      .then((providers) => {
-        const merged = {
-          ...builtinCatalog,
-          ...Object.fromEntries(
-            providers.map((provider) => [
-              provider.id,
-              {
-                title: provider.title,
-                icon: provider.icon ?? undefined,
-                site: provider.site ?? undefined,
-                originDomain: provider.originDomain ?? undefined,
-                originSpecUrl: provider.originSpecUrl ?? undefined,
-                authMethods: provider.auth.declared
-                  ? provider.auth.methods
-                  : undefined,
-              },
-            ]),
-          ),
-        };
-        catalogRef.current = merged;
-        setCatalog(merged);
-        setSource((current) => synthesizeWorkflowImports(current, Object.keys(merged)));
-      })
-      .catch(() => {
-        // Panel degrades to "unregistered" rows without catalog data.
-      });
-  }, [builtinCatalog]);
-
-  React.useEffect(() => {
+    void routesPromise.then(setRoutes);
+    void indexPromise.then(setIndex);
     return () => sandboxRef.current?.dispose();
-  }, []);
+  }, [routesPromise, indexPromise]);
 
-  const { dependencies } = React.useMemo(() => {
-    try {
-      return detectDependencies(source, Object.keys(catalog ?? {}));
-    } catch {
-      return { dependencies: [] };
-    }
-  }, [source, catalog]);
-
-  // Mount real provider types for every import (registry's answer to
-  // automatic type acquisition). Bundles land at
-  // /node_modules/@utdk/<provider>/…; bare-name imports get a one-line
-  // alias module. Providers without bundles keep the ambient `any` fallback.
-  // Driven by source references only — the full catalogue is never fetched.
   React.useEffect(() => {
-    let cancelled = false;
-    const providers = [...new Set(dependencies.map((dep) => dep.provider))];
-    void mountReferencedProviderTypes({
-      providers,
-      fetchBundle: async (provider) => {
-        if (!typeBundlesRef.current.has(provider)) {
-          typeBundlesRef.current.set(
-            provider,
-            await fetchProviderTypes(provider).catch(() => null),
-          );
-        }
-        return typeBundlesRef.current.get(provider) ?? null;
-      },
-    }).then(({ files }) => {
-      if (cancelled) return;
-      setExtraTypeFiles((previous) => {
-        const prevKeys = Object.keys(previous);
-        const nextKeys = Object.keys(files);
-        const unchanged =
-          prevKeys.length === nextKeys.length &&
-          nextKeys.every((key) => previous[key] === files[key]);
-        return unchanged ? previous : files;
-      });
-    });
+    if (!client) return;
+    let stale = false;
+    client.namespaces().then(
+      (list) => !stale && setServerNamespaces(list.map((n) => n.id)),
+      () => undefined
+    );
+    createAccountApi(client, resolveSessionMode())
+      .listCredentials()
+      .then(
+        (list) => !stale && setConnected(new Set(list.map((c) => c.provider))),
+        () => undefined
+      );
     return () => {
-      cancelled = true;
+      stale = true;
     };
-  }, [dependencies]);
+  }, [client]);
+
+  const aliases = React.useMemo(() => aliasMap(index, serverNamespaces), [index, serverNamespaces]);
+  const detected = React.useMemo(() => {
+    try {
+      return detectDependencies(source, aliases);
+    } catch {
+      return { dependencies: [], paths: [] };
+    }
+  }, [source, aliases]);
+  const { dependencies } = detected;
+
+  function sessionProblem(aliases: string[]): string | null {
+    if (!aliases.length || client) return null;
+    const names = aliases.map((a) => `tools.${a}`).join(", ");
+    if (state.status === "error")
+      return `${names} runs through the registry gateway. ${state.message}`;
+    if (state.status === "select-scope") return `Choose a workspace before calling ${names}.`;
+    return `${names} needs a saved credential. Sign in to run this script.`;
+  }
+
+  const lookup = (id: string) => index.connections.find((c) => c.id === id);
 
   const start = async () => {
+    const [activeRoutes, loaded] = await Promise.all([routesPromise, indexPromise]);
+    const canonical = aliasMap(loaded, serverNamespaces);
+    setFailures([]);
+    setRun(INITIAL_RUN);
     let compiled;
-    let inputs: Record<string, unknown>;
     try {
-      compiled = compileScript(source, Object.keys(catalogRef.current));
+      compiled = compileScript(source, canonical);
     } catch (error) {
-      setCompileError(error instanceof Error ? error.message : String(error));
+      setBlocked({ error: toToolError(error, "invalid_argument") });
       return;
     }
-    try {
-      const parsed: unknown = inputsJson.trim() === "" ? {} : JSON.parse(inputsJson);
-      inputs =
-        parsed && typeof parsed === "object" && !Array.isArray(parsed)
-          ? (parsed as Record<string, unknown>)
-          : {};
-    } catch {
-      setCompileError("Inputs must be a JSON object.");
+    const parsed = parseArgs(inputsJson);
+    if (!parsed.ok) {
+      setBlocked({ error: toolError("invalid_argument", `Inputs: ${parsed.error}`) });
       return;
     }
-    // Gate on what this script actually needs, not on "is anyone signed in".
-    // Every call the scanner can pin to a credential-free route runs in the
-    // browser; only the rest requires a session, and the message says which
-    // namespace forced it.
-    const activeRoutes = await routesPromise;
-    const credentialNamespaces = namespacesNeedingCredentials(
-      compiled.body,
-      (provider, operation) => activeRoutes.has(routeKey(provider, operation)),
-      compiled.dependencies.map((dependency) => dependency.provider),
-    );
-    const sessionError = credentialSessionError(credentialNamespaces);
-    if (sessionError) {
-      setCompileError(sessionError);
+    const needed = [
+      ...credentialNeeds(compiled.body, compiled, (id, op) =>
+        activeRoutes.has(routeKey(id, op))
+      ).values(),
+    ];
+    const problem = sessionProblem(needed);
+    if (problem) {
+      setBlocked({
+        error: toolError(state.status === "error" ? "unavailable" : "unauthenticated", problem),
+        needsSession: true,
+      });
       return;
     }
-    setCompileError(null);
+    setBlocked(null);
     setRun({ events: [], running: true, startTs: Date.now() });
-
+    const known = new Map<string, string>();
     const onEvent = (event: RuntimeEvent) => {
-      setRun((previous) => reduceRunEvent(previous, event));
+      // The error panel carries the full detail, so the timeline keeps the short form.
+      const brief =
+        "error" in event && event.error
+          ? { ...event, error: known.get(event.error) ?? event.error }
+          : event;
+      setRun((previous) => reduceRunEvent(previous, brief));
+    };
+    const gatewayTransport: Transport = client?.transport ?? {
+      call: async () => {
+        throw new TransportError("Sign in to call this API.", 401);
+      },
     };
 
-    const registry = createPlaygroundRegistryClient();
-    const transport = instrument(
-      withPolicy(
-        createRoutingTransport({
-          routes: activeRoutes,
-          gateway: registry.transport,
-          credentialGuard: (provider) => credentialSessionError([provider]),
-        }),
-        { retry: { attempts: 3 } },
-        {
-          effectOf: async (provider, operation) => {
-            const route = activeRoutes.get(routeKey(provider, operation));
-            if (route) return effectFromHttpMethod(route.method);
-            if (resolveSessionMode() === "hosted") return undefined;
-            return (await registry.describe(provider, operation))?.effect;
-          },
-          onRetry: (info) =>
-            onEvent({
-              type: "call:retry",
-              callId: info.callId ?? "",
-              provider: info.provider,
-              operation: info.operation,
-              attempt: info.attempt,
-              delayMs: info.delayMs,
-              reason: info.reason,
-              ts: Date.now(),
-            }),
+    const retried = withPolicy(
+      createRoutingTransport({
+        routes: activeRoutes,
+        gateway: gatewayTransport,
+        credentialGuard: (provider) => sessionProblem([provider]),
+      }),
+      { retry: { attempts: 3 } },
+      {
+        effectOf: async (provider, operation) => {
+          const route = activeRoutes.get(routeKey(provider, operation));
+          if (route) return effectFromHttpMethod(route.method);
+          return loaded.connections.some((c) => c.id === provider && c.tryable)
+            ? knownEffect(provider, operation)
+            : undefined;
         },
-      ),
-      onEvent,
+        onRetry: (info) =>
+          onEvent({
+            type: "call:retry",
+            callId: info.callId ?? "",
+            provider: info.provider,
+            operation: info.operation,
+            attempt: info.attempt,
+            delayMs: info.delayMs,
+            reason: info.reason,
+            ts: Date.now(),
+          }),
+      }
     );
 
+    const recorded: Transport = {
+      async call(provider, operation, args, options) {
+        try {
+          return await retried.call(provider, operation, args, options);
+        } catch (error) {
+          const detail = toToolError(error);
+          known.set(detail.message, `${detail.code}: ${errorHeadline(detail)}`);
+          if (detail.code !== "cancelled") {
+            setFailures((previous) => [
+              ...previous.slice(-4),
+              { call: `${provider}.${operation}`, namespace: provider, error: detail },
+            ]);
+          }
+          throw error;
+        }
+      },
+    };
+    const transport = instrument(recorded, onEvent);
+    const inputs = parsed.value;
     const sandbox = runScriptInSandbox({
       body: compiled.body,
       dependencies: compiled.dependencies,
+      paths: compiled.paths,
       transport,
       inputs,
       onEvent,
     });
-    sandbox.result.catch(() => {
-      // Failures are surfaced through the script:end event.
-    });
     sandboxRef.current = sandbox;
+    sandbox.result.catch((error: unknown) => {
+      const stopped = error instanceof ScriptError ? error.stopped : undefined;
+      if (stopped) setFailures((previous) => [...previous, { error: stopped }]);
+    });
   };
 
-  const stop = () => sandboxRef.current?.dispose();
+  const credentialed = credentialNeeds(source, detected, (id, op) => routes.has(routeKey(id, op)));
 
   return (
-    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <Card className="min-w-0">
-        <CardHeader>
-          <CardTitle className="font-mono text-base">Script</CardTitle>
-          <CardDescription>
-            Scripts call providers through the global tools root. Public,
-            credential-free operations run straight from your browser — no
-            account needed. Calls that need a saved credential are proxied
-            through the gateway;{" "}
-            <a
-              className="font-medium underline underline-offset-2 hover:text-foreground"
-              href="https://aprovan.com/chat/?native=playground"
-            >
-              open the playground in the product app
-            </a>{" "}
-            for those.
-          </CardDescription>
-          <DependencyPanel
-            catalog={catalog}
-            className="mt-1"
-            dependencies={dependencies}
-            registryBaseUrl={withBasePath("/").replace(/\/$/, "")}
-          />
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <div className="min-w-0" ref={editorHostRef}>
-            <React.Suspense
-              fallback={
-                <CodeEditor ariaLabel="Script source" onChange={setSource} value={source} />
-              }
-            >
-              <TsScriptEditor
-                ariaLabel="Script source"
-                className="w-full overflow-hidden rounded-lg border border-input focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50"
-                extraFiles={extraTypeFiles}
-                onChange={setSource}
-                value={source}
-              />
-            </React.Suspense>
-          </div>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">
-              Inputs <span className="font-normal text-muted-foreground">(passed to the default export)</span>
-            </span>
-            <textarea
-              className="w-full rounded-lg border border-input bg-transparent px-3 py-2 font-mono text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-              onChange={(event) => setInputsJson(event.target.value)}
-              rows={2}
-              spellCheck={false}
-              value={inputsJson}
+    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
+      <section aria-labelledby="script-title" className="panel flex flex-col gap-4 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-semibold" id="script-title">
+            Script
+          </h2>
+          <select
+            aria-label="Example script"
+            className="field w-auto! max-w-full"
+            onChange={(e) => {
+              const next = examples.find((x) => x.label === e.target.value);
+              if (!next) return;
+              setExample(next.label);
+              setSource(next.script);
+              setInputsJson(next.inputs);
+            }}
+            value={example}
+          >
+            {examples.map((x) => (
+              <option key={x.label}>{x.label}</option>
+            ))}
+          </select>
+        </div>
+        <p className="-mt-2 text-sm leading-6 text-muted-foreground">
+          Call any API with <code>tools.&lt;alias&gt;</code>. Public reads run in your browser.
+          Everything else runs through the gateway with your saved credentials.
+        </p>
+        {dependencies.length ? (
+          <ul aria-label="APIs used" className="flex flex-col gap-1.5">
+            {dependencies.map((d) => {
+              const connection = lookup(d.provider);
+              const iface = index.interfaces.find((i) => i.id === d.provider);
+              const name =
+                connection?.name ?? iface?.label ?? HOST_LABELS.get(d.provider) ?? d.provider;
+              const known = Boolean(
+                connection ||
+                iface ||
+                HOST_LABELS.has(d.provider) ||
+                serverNamespaces.includes(d.provider)
+              );
+              const href = connection?.page
+                ? apiHref(connection.page)
+                : iface
+                  ? withBasePath(`/interfaces/${iface.id}/`)
+                  : null;
+              const open = !credentialed.has(d.provider) || connection?.auth?.kind === "none";
+              return (
+                <li
+                  className="flex min-w-0 flex-wrap items-center gap-2 text-sm"
+                  key={d.identifier}
+                >
+                  <BrandLogo icon={connection?.icon ?? null} id={d.provider} name={name} small />
+                  {href ? (
+                    <a className="font-medium hover:underline" href={href}>
+                      {name}
+                    </a>
+                  ) : (
+                    <span className="font-medium">{name}</span>
+                  )}
+                  <code className="text-xs wrap-anywhere text-muted-foreground">
+                    tools.{d.identifier}
+                  </code>
+                  <span className="ml-auto text-xs text-muted-foreground">
+                    {open ? (
+                      "Public"
+                    ) : !known && index !== EMPTY ? (
+                      "Unknown API"
+                    ) : connection && connected ? (
+                      connected.has(connection.id) ? (
+                        "Connected"
+                      ) : (
+                        <a className="text-link" href={connectHref(connection.id)}>
+                          Connect
+                        </a>
+                      )
+                    ) : client ? (
+                      "Via gateway"
+                    ) : (
+                      "Needs sign-in"
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        <div
+          className="min-w-0 [&_.cm-editor]:max-h-[28rem] [&_.cm-scroller]:overflow-auto"
+          ref={editorHostRef}
+        >
+          <React.Suspense
+            fallback={<CodeEditor ariaLabel="Script source" onChange={setSource} value={source} />}
+          >
+            <TsScriptEditor
+              ariaLabel="Script source"
+              className="w-full overflow-hidden rounded-lg border border-input focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50"
+              extraFiles={EDITOR_GLOBALS}
+              onChange={setSource}
+              value={source}
             />
-          </label>
-
-          {compileError && <p className="text-sm text-destructive">{compileError}</p>}
-
-          <div className="flex flex-wrap items-center gap-2">
+          </React.Suspense>
+        </div>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-sm font-medium">
+            Inputs{" "}
+            <span className="font-normal text-muted-foreground">
+              (JSON passed to the default export)
+            </span>
+          </span>
+          <textarea
+            className="field"
+            onChange={(e) => setInputsJson(e.target.value)}
+            rows={2}
+            spellCheck={false}
+            value={inputsJson}
+          />
+        </label>
+        {blocked ? (
+          <ErrorPanel compact error={blocked.error}>
+            {blocked.needsSession ? <SignInAction session={session} /> : null}
+          </ErrorPanel>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            className="site-btn site-btn-primary site-btn-sm"
+            disabled={run.running || state.status === "loading"}
+            onClick={() => void start()}
+            type="button"
+          >
+            <PlayIcon aria-hidden="true" className="size-4" />
+            {run.running ? "Running…" : "Run script"}
+          </button>
+          {run.running ? (
             <Button
-              disabled={run.running}
-              onClick={() => {
-                void start();
-              }}
+              onClick={() => sandboxRef.current?.dispose()}
+              size="lg"
               type="button"
+              variant="outline"
             >
-              <PlayIcon className="size-3.5" />
-              {run.running ? "Running…" : "Run in sandbox"}
+              <SquareIcon className="size-3" /> Stop
             </Button>
-            {run.running && (
-              <Button onClick={stop} size="sm" type="button" variant="outline">
-                <SquareIcon className="size-3" />
-                Stop
-              </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+          ) : null}
+        </div>
+      </section>
 
-      <Card className="min-w-0">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            Live execution
-            {run.running && (
-              <span className="size-2 animate-pulse rounded-full bg-syntax-fn" title="running" />
-            )}
-          </CardTitle>
-          <CardDescription>
-            Every provider call as a span — latency, retries, logs, straight from
-            the runtime event stream, whether it went direct or through the
-            gateway.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+      <section aria-labelledby="run-title" className="panel flex flex-col gap-4 p-4 sm:p-5">
+        <div>
+          <h2 className="flex items-center gap-2 font-semibold" id="run-title">
+            Output
+            {run.running ? (
+              <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-syntax-fn" />
+            ) : null}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Each call's timing, your logs, and the returned value.
+          </p>
+        </div>
+        {failures.map((failure, i) => {
+          const connection = failure.namespace ? lookup(failure.namespace) : undefined;
+          const needsCredential =
+            connection &&
+            client &&
+            connected &&
+            !connected.has(connection.id) &&
+            (failure.error.code === "not_connected" ||
+              (failure.error.code === "unauthenticated" && failure.error.upstream));
+          return (
+            <ErrorPanel context={failure.call} error={failure.error} key={i}>
+              {needsCredential ? (
+                <a
+                  className="site-btn site-btn-secondary site-btn-sm"
+                  href={connectHref(connection.id)}
+                >
+                  Connect {connection.name}
+                </a>
+              ) : null}
+            </ErrorPanel>
+          );
+        })}
+        <div className="min-w-0">
           <RunView model={runViewFromRuntimeEvents(run)} />
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </div>
   );
 }

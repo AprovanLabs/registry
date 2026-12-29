@@ -2,7 +2,14 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import {
+  cleanText,
+  effectiveContent,
+  kindOf,
+  operationOf,
   renderProviderDocs,
+  validateUnit,
+  validationContext,
+  type OperationContent,
   type DocsContentFile,
   type DocsOverridesFile,
   type DocsSummary,
@@ -16,7 +23,7 @@ import type { WebhookIntelResult } from "@utdk/common/webhooks";
 import type { ProviderManifest } from "@utdk/protocol";
 import { displayFor, type CategoryId } from "@/lib/categories";
 import { plainText, renderDoc, type Heading } from "@/lib/markdown";
-import { apiHref, docHref, operationAnchor } from "@/lib/site";
+import { apiHref, docHref, operationAnchor, tryHref } from "@/lib/site";
 
 type OpenApiDocument = {
   info?: {
@@ -192,6 +199,15 @@ export type ApiInfo = {
   operations: Array<[string, string]>;
 };
 
+/** Build-time descriptor manifest and curated examples behind try-it. */
+export type ProviderTools = {
+  manifest: ProviderManifest;
+  examples: Map<string, { summary: string; args: Record<string, unknown> }>;
+  hostDefaults: Record<string, string>;
+  /** Set for hand-written adapters, which run through their contract namespace. */
+  adapter: { credential?: string } | null;
+};
+
 /** Credential types the gateway can store (mirrors registry-server credentials). */
 export type ProviderAuthMethod =
   | "bearer_token"
@@ -344,6 +360,7 @@ export type RegistryEntry = {
   docsGenerated: boolean;
   docs: RegistryDocPage[];
   api: ApiInfo;
+  tools: ProviderTools | null;
   importSample: string;
   createClientSample: string | null;
 };
@@ -356,7 +373,7 @@ export type RegistryCatalog = {
   updatedAt: string | null;
 };
 
-const workspaceRoot = findWorkspaceRoot(process.cwd());
+export const workspaceRoot = findWorkspaceRoot(process.cwd());
 const packagesRoot = path.join(workspaceRoot, "packages", "utdk");
 
 let registryCatalogPromise: Promise<RegistryCatalog> | undefined;
@@ -512,7 +529,7 @@ async function buildRegistryEntry(
   const descriptionMarkdown =
     manifest?.description ?? openApiDocument?.info?.description ?? null;
   const description = collapseWhitespace(stripMarkdown(descriptionMarkdown));
-  const { docs, docsGenerated, api } = await loadDocs(relativePath, {
+  const { docs, docsGenerated, api, tools } = await loadDocs(relativePath, {
     id: providerPath,
     title,
     description,
@@ -566,6 +583,7 @@ async function buildRegistryEntry(
     docsGenerated,
     docs,
     api,
+    tools,
     importSample: buildImportSample(kind, packageName, providerPath, childProviderPaths),
     createClientSample:
       kind === "provider"
@@ -750,7 +768,7 @@ let contractIndexPromise: Promise<ContractIndex> | undefined;
 async function loadDocs(
   relativePath: string,
   fallback: { id: string; title: string; description: string | null }
-): Promise<{ docs: RegistryDocPage[]; docsGenerated: boolean; api: ApiInfo }> {
+): Promise<{ docs: RegistryDocPage[]; docsGenerated: boolean; api: ApiInfo; tools: ProviderTools | null }> {
   const providerDir = path.join(packagesRoot, relativePath);
   contractIndexPromise ??= loadContractIndex(path.join(workspaceRoot, "packages", "contracts"));
   const contracts = await contractIndexPromise;
@@ -781,7 +799,7 @@ async function loadDocs(
     example: null,
     operations: [],
   };
-  if (!manifest?.tools.length) return { docs: [], docsGenerated: false, api };
+  if (!manifest?.tools.length) return { docs: [], docsGenerated: false, api, tools: null };
   const content = await readJson<DocsContentFile>(path.join(providerDir, "docs", "content.json"));
   const overrides = await readJson<DocsOverridesFile>(
     path.join(providerDir, "docs", "overrides.json")
@@ -817,7 +835,16 @@ async function loadDocs(
         });
         // The outline replaces the operation index the renderer prints up top.
         const body = chunk.markdown.replace(/^- \[`[^`]+`\]\(#[\w-]*\)\n?/gmu, "").trim();
-        return { slug: chunk.slug, section, title: chunk.title, label: chunk.label, ...withDetails(renderDoc(body, operationAnchor, docPrefix)) };
+        const page = withDetails(renderDoc(body, operationAnchor, docPrefix));
+        if (!context.adapter) {
+          const byAnchor = new Map(chunk.operations.map((op) => [operationAnchor(op), op]));
+          page.html = page.html.replace(/<h2 id="([^"]+)">(.*?)<\/h2>\n?/gu, (all, anchor: string, inner: string) => {
+            const op = byAnchor.get(anchor);
+            if (!op) return all;
+            return `<h2 id="${anchor}">${inner}</h2><p class="try-link"><a href="${tryHref(fallback.id, op)}" aria-label="Try ${op} in the browser">Try it →</a></p>`;
+          });
+        }
+        return { slug: chunk.slug, section, title: chunk.title, label: chunk.label, ...page };
       });
     }
     return [
@@ -851,7 +878,34 @@ async function loadDocs(
     tool.operation,
     plainText(tool.summary).slice(0, 100),
   ]);
-  return { docs, docsGenerated: rendered.navigation.generated, api };
+  const examples: ProviderTools["examples"] = new Map();
+  if (content || overrides) {
+    const validation = validationContext(manifest);
+    for (const [unitId, unit] of effectiveContent(content ?? undefined, overrides ?? undefined)) {
+      if (kindOf(unitId) !== "operation" || validateUnit(validation, unitId, unit).length) continue;
+      const curated = unit as OperationContent;
+      examples.set(operationOf(unitId), { summary: cleanText(curated.summary), args: curated.example.args });
+    }
+  }
+  const source = context.adapter ? "" : await readFile(path.join(providerDir, "index.ts"), "utf8").catch(() => "");
+  const defaults = /"hostDefaults":\s*(\{[^}]*\})/u.exec(source)?.[1];
+  let hostDefaults: Record<string, string> = {};
+  try {
+    if (defaults) hostDefaults = JSON.parse(defaults) as Record<string, string>;
+  } catch {
+    // Defaults are only hints for the credential form.
+  }
+  const tools: ProviderTools = {
+    manifest,
+    examples,
+    hostDefaults,
+    adapter: context.adapter
+      ? {
+          ...(context.adapter.credential ? { credential: context.adapter.credential } : {}),
+        }
+      : null,
+  };
+  return { docs, docsGenerated: rendered.navigation.generated, api, tools };
 }
 
 async function readJson<T>(filePath: string): Promise<T | null> {

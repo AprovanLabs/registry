@@ -6,7 +6,8 @@ name: Deploy Registry Web
 # published by the core infra (with optional vars.* overrides).
 #
 # Only the static web app is deployed here. The standalone registry server
-# image is published separately by registry-image.yml.
+# image is published separately by registry-image.yml. The site is built from
+# the provider and contract catalog, so changes there redeploy it too.
 #
 # Required repository configuration:
 #   vars.AWS_DEPLOY_ROLE_ARN  — OIDC role to assume. Needs, at minimum:
@@ -28,6 +29,8 @@ on:
       - "packages/contracts/**"
       - "packages/docs/**"
       - "packages/protocol/**"
+      - "packages/remote/**"
+      - "data/verification.json"
       - "docs/protocol.md"
       - "scripts/deploy-web.sh"
       - "scripts/deploy-lib.sh"

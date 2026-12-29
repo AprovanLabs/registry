@@ -46,6 +46,14 @@ export interface RemotePaginateOptions extends PaginateOptions {
   call?: TransportCallOptions;
 }
 
+export interface RegistryRequestInit {
+  /** Defaults to `GET`, or `POST` when a body is given. */
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  /** Sent as JSON. */
+  body?: unknown;
+  signal?: AbortSignal;
+}
+
 export interface RegistryClient {
   /** The policy-wrapped transport, for use with the proxy helpers. */
   readonly transport: Transport;
@@ -78,6 +86,12 @@ export interface RegistryClient {
   namespace(namespace: string, options?: TransportCallOptions): NamespaceProxy;
   /** A `tools` global for every namespace the tenant can reach. */
   tools(): Promise<ToolsGlobal>;
+  /**
+   * Sends an authenticated JSON request to a management route of the same
+   * server, such as `/credentials` or `/profiles`. Failures reject with a
+   * `TransportError`; an empty response resolves to `undefined`.
+   */
+  request<T = unknown>(path: string, init?: RegistryRequestInit): Promise<T>;
   /** A client for another tenant on the same server. */
   withTenant(tenant: string): RegistryClient;
 }
@@ -94,6 +108,20 @@ export function createRegistryClient(options: RegistryClientOptions): RegistryCl
       ...(tenant ? { tenant } : {}),
     });
     return (await response.json()) as T;
+  }
+
+  async function manage<T>(path: string, init: RegistryRequestInit = {}): Promise<T> {
+    if (!path.startsWith("/") || path.startsWith("//")) {
+      throw TransportError.fromToolError(toolError("invalid_argument", `Request path must start with "/": ${path}`));
+    }
+    const response = await request(path, init);
+    const text = await response.text();
+    if (!text) return undefined as T;
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      throw new TransportError(`Registry returned an unreadable response (${response.status})`, 502);
+    }
   }
 
   const listTools = (query: ToolListQuery = {}, signal?: AbortSignal, tenant?: string) =>
@@ -249,6 +277,7 @@ export function createRegistryClient(options: RegistryClientOptions): RegistryCl
       const listed = await namespaces();
       return createToolsGlobal(new Map(listed.map((info) => [info.globalAlias, info.name])), transport);
     },
+    request: manage,
     withTenant: (tenant) => createRegistryClient({ ...options, tenant }),
   };
 }

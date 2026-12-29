@@ -12,7 +12,8 @@ import { CATALOG_VERSION } from "@/lib/catalog";
 import { CATEGORIES, displayFor, shortSummary } from "@/lib/categories";
 import { plainText, renderDoc } from "@/lib/markdown";
 import type { RegistryEntry } from "@/lib/registry";
-import { docHref, operationAnchor } from "@/lib/site";
+import { isTryable } from "@/lib/flow-data";
+import { docHref, operationAnchor, tryHref } from "@/lib/site";
 import { GET as indexFeed } from "@/pages/catalog/index.json";
 import { GET as opsFeed } from "@/pages/catalog/ops.json";
 import {
@@ -25,7 +26,13 @@ import {
   getStaticPaths as typesPaths,
 } from "@/pages/catalog/types/[...provider].json";
 
-const all: BrowseFilters = { query: "", category: "all", auth: "all", guides: false };
+const all: BrowseFilters = {
+  query: "",
+  category: "all",
+  auth: "all",
+  status: "all",
+  guides: false,
+};
 let apis: ApiCardData[];
 let entries: RegistryEntry[];
 
@@ -77,6 +84,7 @@ describe("API browsing", () => {
       .find((e) => e.providerPath === hit!.id)!
       .docs.find((d) => d.slug === `reference/${hit!.slug}`)!;
     expect(page.html).toContain(`id="${operationAnchor(hit!.operation)}"`);
+    expect(page.html).toContain(tryHref(hit!.id, hit!.operation));
   });
 
   it("cleans generated descriptions and classifies new providers", () => {
@@ -94,7 +102,12 @@ describe("API browsing", () => {
 describe("provider documentation", () => {
   it("uses the docs pipeline sections and links only to existing pages", () => {
     const known = new Set(
-      entries.flatMap((entry) => entry.docs.map((doc) => docHref(entry.providerPath, doc.slug)))
+      entries.flatMap((entry) => [
+        ...entry.docs.map((doc) => docHref(entry.providerPath, doc.slug)),
+        ...(isTryable(entry)
+          ? entry.api.operations.map(([op]) => tryHref(entry.providerPath, op))
+          : []),
+      ])
     );
     for (const entry of entries) {
       if (!entry.docs.length) continue;

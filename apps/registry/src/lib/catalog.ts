@@ -1,9 +1,8 @@
 /**
- * Client-safe catalog types + fetch helpers for static JSON under `/catalog/`.
+ * Client-safe catalog types for static JSON under `/catalog/`.
  * Build-time emission lives in `pages/catalog/*.json.ts`.
  */
 
-import { withBasePath } from "@/lib/site";
 
 /** Version of the `/catalog/*.json` feeds. Bump it when a field is removed or changes meaning. */
 export const CATALOG_VERSION = 1;
@@ -135,73 +134,4 @@ export interface CatalogProviderDetail {
   scorecardInfrastructure: string | null;
   auth: ProviderAuthInfo;
   operations: CatalogOperation[];
-}
-
-/**
- * Gateway LLM chat aliases without a UTDK package of their own. Chat
- * credentials are keyed by these ids (gateway `src/llm.ts` rides them on the
- * OpenAI-compatible module), so the credential picker must offer them even
- * though the generated catalog doesn't know them.
- */
-const LLM_CHAT_ALIASES: CatalogProviderSummary[] = [
-  {
-    id: "synthetic.new",
-    title: "Synthetic.new",
-    description: "LLM chat provider — OpenAI-compatible API (api.synthetic.new).",
-    packageName: "@utdk/clients/openai",
-    icon: null,
-    auth: { methods: ["bearer_token"], declared: true, apiKeyHeader: null, oauth: null },
-    webhooks: false,
-    site: "https://synthetic.new",
-    originDomain: null,
-    originSpecUrl: null,
-  },
-];
-
-export async function fetchCatalogProviders(): Promise<CatalogProviderSummary[]> {
-  const response = await fetch(withBasePath("/catalog/providers.json"));
-  if (!response.ok) {
-    throw new Error(`Failed to load provider catalog (${response.status})`);
-  }
-  const body = (await response.json()) as { providers: CatalogProviderSummary[] };
-  const known = new Set(body.providers.map((provider) => provider.id));
-  return [
-    ...body.providers,
-    ...LLM_CHAT_ALIASES.filter((alias) => !known.has(alias.id)),
-  ];
-}
-
-/** Provider `.d.ts` bundle for the browser TS editor (`/catalog/types/`). */
-export interface ProviderTypesBundle {
-  schemaVersion?: typeof CATALOG_VERSION;
-  module: string;
-  files: Record<string, string>;
-}
-
-/**
- * Fetch a provider's type bundle; null when the provider has no generated
- * types (the editor's ambient `any` fallback covers it).
- */
-export async function fetchProviderTypes(
-  providerPath: string,
-): Promise<ProviderTypesBundle | null> {
-  const response = await fetch(
-    withBasePath(`/catalog/types/${providerPath}.json`),
-  );
-  if (!response.ok) return null;
-  return (await response.json()) as ProviderTypesBundle;
-}
-
-export async function fetchCatalogProvider(
-  providerPath: string,
-): Promise<CatalogProviderDetail> {
-  const response = await fetch(
-    withBasePath(`/catalog/p/${providerPath}.json`),
-  );
-  if (!response.ok) {
-    throw new Error(
-      `Failed to load provider "${providerPath}" (${response.status})`,
-    );
-  }
-  return (await response.json()) as CatalogProviderDetail;
 }

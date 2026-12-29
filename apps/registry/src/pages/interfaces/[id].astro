@@ -1,4 +1,6 @@
 ---
+import { ToneBadge } from "@/components/VerificationBadge";
+import { contractVerification } from "@/lib/verification-report";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getContract, getContracts } from "@/lib/contracts";
 import { apiHref, withBasePath } from "@/lib/site";
@@ -72,6 +74,12 @@ if (!contract) throw new Error(`Unknown interface: ${Astro.params.id}`);
                 <code class="text-xs wrap-anywhere text-muted-foreground">{entry.moduleSpecifier ?? entry.module}</code>
                 <span class="flex flex-wrap gap-1.5">
                   <span class="site-pill">{!entry.available ? "Planned" : entry.host ? "Needs a host" : "Available"}</span>
+                  {(() => {
+                    const result = contractVerification(contract.id, entry.provider);
+                    if (result?.status === "passed") return <ToneBadge tone="good">Conformance passed</ToneBadge>;
+                    if (result?.status === "failed") return <ToneBadge tone="bad">Conformance failed</ToneBadge>;
+                    return null;
+                  })()}
                   {entry.credentialless && <span class="site-pill">No credential</span>}
                   {(entry.capabilities ?? []).map((capability) => <span class="site-pill">{capability}</span>)}
                 </span>

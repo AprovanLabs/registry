@@ -200,6 +200,25 @@ pre {
     @apply border border-foreground/15 bg-background text-foreground hover:bg-muted;
   }
 
+  .field {
+    @apply h-9 w-full min-w-0 rounded-lg border border-foreground/15 bg-background px-2.5 text-base outline-none placeholder:text-muted-foreground/80 focus-visible:border-syntax-fn focus-visible:ring-2 focus-visible:ring-syntax-fn/30 aria-invalid:border-red-600 md:text-sm;
+  }
+  textarea.field {
+    @apply h-auto py-2 font-mono text-sm leading-6;
+  }
+  .panel {
+    @apply min-w-0 rounded-xl border bg-card;
+  }
+  .text-link {
+    @apply font-medium text-syntax-fn underline-offset-4 hover:underline;
+  }
+  .site-btn-sm {
+    @apply h-9 px-3;
+  }
+  .site-btn:disabled {
+    @apply pointer-events-none opacity-50;
+  }
+
   .card-link {
     @apply flex h-full min-w-0 flex-col gap-2 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/30 hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-syntax-fn;
   }
@@ -256,6 +275,7 @@ pre {
   .site-doc > h2:first-child { @apply border-0 pt-0; }
   .site-doc h2 { @apply mt-12 scroll-mt-24 border-t pt-8 text-xl font-semibold tracking-tight text-foreground; }
   .site-doc h3 { @apply mt-8 scroll-mt-24 text-lg font-semibold text-foreground; }
+  .site-doc p.try-link { @apply mt-1 text-sm; }
   .site-doc-reference h2 { @apply font-mono text-lg; }
   .site-doc a { @apply font-medium text-syntax-fn underline underline-offset-4 decoration-syntax-fn/40 hover:decoration-syntax-fn; }
   .site-doc ul { @apply list-disc pl-6; }

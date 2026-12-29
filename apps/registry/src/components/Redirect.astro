@@ -20,7 +20,8 @@ const canonical = Astro.site ? new URL(target, Astro.site).href : target;
   <body>
     <p>This page has moved to <a href={target}>{label}</a>.</p>
     <script is:inline define:vars={{ target }}>
-      window.location.replace(target);
+      const query = window.location.search.slice(1);
+      window.location.replace(target + (query ? (target.includes("?") ? "&" : "?") + query : "") + window.location.hash);
     </script>
   </body>
 </html>

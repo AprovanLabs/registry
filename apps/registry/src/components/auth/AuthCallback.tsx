@@ -34,7 +34,7 @@ function HostedAuthCallback() {
 
   return (
     <UiAuthCallback
-      fallbackPath={withBasePath("/account/credentials")}
+      fallbackPath={withBasePath("/account/")}
       loading={<SigningInCard />}
       renderError={(message) => <ErrorCard message={message} />}
     />
@@ -49,7 +49,7 @@ function StandaloneAuthCallback() {
     void (async () => {
       try {
         await completeStandaloneOidcSignIn();
-        const fallback = withBasePath("/account/credentials");
+        const fallback = withBasePath("/account/");
         window.location.replace(fallback);
       } catch (err) {
         setStatus("error");
@@ -91,7 +91,7 @@ function ErrorCard({ message }: { message: string }) {
         </CardHeader>
         <CardContent>
           <Button asChild variant="outline">
-            <a href={withBasePath("/account/credentials")}>Back to credentials</a>
+            <a href={withBasePath("/account/")}>Back to account</a>
           </Button>
         </CardContent>
       </Card>

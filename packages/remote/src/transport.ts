@@ -70,7 +70,7 @@ export function registryRequester(options: RegistryTransportOptions) {
 
   return async (
     path: string,
-    init: { body?: unknown; accept?: string; signal?: AbortSignal; tenant?: string } = {},
+    init: { method?: string; body?: unknown; accept?: string; signal?: AbortSignal; tenant?: string } = {},
   ): Promise<Response> => {
     const headers = new Headers(options.headers);
     if (init.body !== undefined) headers.set("Content-Type", "application/json");
@@ -85,7 +85,7 @@ export function registryRequester(options: RegistryTransportOptions) {
     let response: Response;
     try {
       response = await fetchImpl(`${baseUrl}${path}`, {
-        method: init.body === undefined ? "GET" : "POST",
+        method: init.method ?? (init.body === undefined ? "GET" : "POST"),
         headers,
         ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
         signal: init.signal ?? null,

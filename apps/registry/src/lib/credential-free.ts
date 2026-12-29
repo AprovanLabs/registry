@@ -108,10 +108,14 @@ export const CREDENTIAL_FREE_ALLOWLIST: CredentialFreeProviderPolicy[] = [
       "orgs.listForUser",
       "gists.listForUser",
       "licenses.get",
+      "licenses.getAllCommonlyUsed",
+      "gitignore.getAllTemplates",
+      "repos.listBranches",
       "search.repos",
       "search.users",
       "rateLimit.get",
       "meta.get",
+      "meta.root",
     ],
   },
 ];
@@ -212,7 +216,8 @@ const TOOLS_CALL =
  * pin down is reported as `opaque`, which callers must treat as "needs a
  * credential".
  */
-export function scanNamespaceUsage(source: string): Map<string, NamespaceUsage> {
+export function scanNamespaceUsage(source: string, nestedPaths: readonly string[] = []): Map<string, NamespaceUsage> {
+  const groups = new Set(nestedPaths.map((path) => path.split(".")[0]!));
   const code = blankLiteralsAndComments(source);
   const usage = new Map<string, NamespaceUsage>();
   const entry = (namespace: string): NamespaceUsage => {
@@ -234,12 +239,25 @@ export function scanNamespaceUsage(source: string): Map<string, NamespaceUsage> 
       .map((segment) => segment.trim())
       .filter(Boolean)
       .join(".");
-    entry(namespace!).operations.add(operation);
+    if (!groups.has(namespace!)) {
+      entry(namespace!).operations.add(operation);
+      continue;
+    }
+    const chain = `${namespace}.${operation}`;
+    const nested = nestedPaths.find((path) => chain.startsWith(`${path}.`));
+    if (nested) entry(nested).operations.add(chain.slice(nested.length + 1));
+    else for (const path of nestedPaths) if (path.startsWith(`${namespace}.`)) entry(path).opaque = true;
   }
 
   TOOLS_ROOT.lastIndex = 0;
   for (let match = TOOLS_ROOT.exec(code); match; match = TOOLS_ROOT.exec(code)) {
     const namespace = match[1]!;
+    if (groups.has(namespace)) {
+      if (!resolved.has(match.index)) {
+        for (const path of nestedPaths) if (path.startsWith(`${namespace}.`)) entry(path).opaque = true;
+      }
+      continue;
+    }
     const record = entry(namespace);
     if (!resolved.has(match.index)) record.opaque = true;
   }
@@ -265,8 +283,9 @@ export function namespacesNeedingCredentials(
   source: string,
   isCredentialFree: (provider: string, operation: string) => boolean,
   extraNamespaces: Iterable<string> = [],
+  nestedPaths: readonly string[] = [],
 ): string[] {
-  const usage = scanNamespaceUsage(source);
+  const usage = scanNamespaceUsage(source, nestedPaths);
   const needed = new Set<string>();
 
   for (const [namespace, record] of usage) {
@@ -285,3 +304,12 @@ export function namespacesNeedingCredentials(
 
   return [...needed].sort();
 }
+
+/**
+ * A friendly public example per provider, so a visitor without an account can
+ * run something useful from try-it. It opens ahead of documented examples,
+ * whose arguments may be made up.
+ */
+export const PUBLIC_EXAMPLES: Record<string, { operation: string; args: Record<string, unknown> }> = {
+  github: { operation: "repos.get", args: { owner: "octocat", repo: "Hello-World" } },
+};
