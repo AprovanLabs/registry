@@ -54,10 +54,13 @@ cost, not a surface change.
 
 ## DynamoDB adapter credentials
 
-The `@utdk/dynamodb-kv` provider (`compat.json` → `module: dynamodb-kv`) uses:
+The `aws/dynamodb/keyvalue` adapter (`compat.json` → `provider: aws/dynamodb`)
+runs on the native `aws/dynamodb` client and uses:
 
 - **Credential** (`bearer_token`): JSON
   `{"accessKeyId":"…","secretAccessKey":"…","sessionToken":"…"?}`.
+- **Shared credential**: a `fields` credential connected for `aws/dynamodb`
+  also works, including its `region` host parameter.
 - **Binding options**: `tableName` (required), `region` (default `us-east-1`),
   `prefix` (workspace-scoped partition suffix; default `""`).
 - **Item layout**: `PK = KV#<prefix>`, `SK = KEY#<key>`; `value` JSON attribute;

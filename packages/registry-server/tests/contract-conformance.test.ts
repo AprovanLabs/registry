@@ -73,7 +73,7 @@ const SUITES: Record<string, Suite> = {
   },
   keyvalue: {
     fixtures: table({
-      dynamodb: { vendor: () => serve(dynamoVendor()), credential: () => aws, options: (v) => ({ endpoint: v.url, tableName: "kv" }) },
+      "aws/dynamodb": { vendor: () => serve(dynamoVendor()), credential: () => aws, options: (v) => ({ endpoint: v.url, tableName: "kv" }) },
     }),
     cases: (factory) => keyvalueConformance(factory),
   },
@@ -226,7 +226,7 @@ describe("contract catalog", () => {
     const server = await boot();
     const vendor = await serve(dynamoVendor());
     try {
-      const entry = catalog.interfaces.find((def) => def.id === "keyvalue")!.compat.find((one) => one.provider === "dynamodb")!;
+      const entry = catalog.interfaces.find((def) => def.id === "keyvalue")!.compat.find((one) => one.provider === "aws/dynamodb")!;
       await bind(server, "keyvalue", entry, SUITES["keyvalue"]!.fixtures(entry)!, vendor);
       await call(server, "keyvalue", "set", { key: "k", value: 1 }, { tableName: "other" });
       expect(vendor.requests[0]!.json()["TableName"]).toBe("kv");

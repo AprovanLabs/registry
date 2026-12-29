@@ -3,7 +3,7 @@
   "interface": {
     "id": "keyvalue",
     "label": "Key-value",
-    "description": "Flat JSON-valued keys with get/set/delete/list. Each backend is a handwritten UTDK provider module built on @utdk/keyvalue. The default is the workspace's own record store (credentialless, in-process). AWS credentials ride the provider credential for DynamoDB; table name, region, and workspace partition prefix ride binding options.",
+    "description": "Flat JSON-valued keys with get/set/delete/list. An adapter maps each backend's API onto @utdk/keyvalue. For DynamoDB the AWS credential is shared with the native provider, and table name, region, and partition prefix ride binding options.",
     "timeoutMs": 30000,
     "defaultsFor": []
   },
@@ -17,12 +17,10 @@
       "host": true
     },
     {
-      "provider": "dynamodb",
+      "provider": "aws/dynamodb",
       "label": "Amazon DynamoDB",
-      "module": "dynamodb-kv",
-      "defaults": {
-        "region": "us-east-1"
-      }
+      "module": "aws/dynamodb/keyvalue",
+      "moduleSpecifier": "@utdk/clients/aws/dynamodb/keyvalue"
     }
   ]
 }

@@ -18,7 +18,7 @@
 import type { RuntimeDependency } from "./types.js";
 import { AliasResolutionError } from "./types.js";
 import { scanToolsAccess } from "./tools-scan.js";
-import type { ProviderAliasMap } from "@utdk/protocol";
+import { deriveGlobalAlias, nestedToolsPaths, type ProviderAliasMap } from "@utdk/protocol";
 
 export { AliasResolutionError, DynamicToolsAccessError } from "./types.js";
 
@@ -31,25 +31,50 @@ export interface ParsedScript {
   body: string;
 }
 
-function resolveScannedAlias(alias: string, aliases?: ProviderAliasMap): string {
-  if (!aliases) return alias;
-  const provider = aliases.get(alias);
-  if (provider === undefined) {
-    throw new AliasResolutionError(alias);
-  }
-  return provider;
-}
+const dependency = (specifier: string, provider: string): RuntimeDependency => ({
+  // `createRuntimeGlobals` binds this, so it has to be one identifier.
+  identifier: specifier.includes(".") ? deriveGlobalAlias(provider) : specifier,
+  specifier: `tools.${specifier}`,
+  provider,
+  path: "",
+});
 
-function namespacesToDependencies(
+/**
+ * Resolves scanned chains against an alias map. A flat alias is one
+ * dependency; a nested path (`aws.dynamodb`) is another, named by that path.
+ * A group read without a member depends on every namespace inside it.
+ */
+function resolveDependencies(
   namespaces: string[],
+  paths: string[][],
   aliases?: ProviderAliasMap,
 ): RuntimeDependency[] {
-  return namespaces.map((namespace) => ({
-    identifier: namespace,
-    specifier: `tools.${namespace}`,
-    provider: resolveScannedAlias(namespace, aliases),
-    path: "",
-  }));
+  if (!aliases) return namespaces.map((namespace) => dependency(namespace, namespace));
+  const nested = nestedToolsPaths(aliases);
+  const found = new Map<string, string>();
+  for (const namespace of namespaces) {
+    const direct = aliases.get(namespace);
+    if (direct !== undefined) {
+      found.set(namespace, direct);
+      continue;
+    }
+    if (![...nested.keys()].some((path) => path.startsWith(`${namespace}.`))) {
+      throw new AliasResolutionError(namespace);
+    }
+    for (const chain of paths.filter((one) => one[0] === namespace)) {
+      for (let depth = 2; ; depth++) {
+        const path = chain.slice(0, depth).join(".");
+        const exact = depth <= chain.length ? nested.get(path) : undefined;
+        const inside = [...nested].filter(([one]) => one.startsWith(`${path}.`));
+        if (exact !== undefined) found.set(path, exact);
+        else if (inside.length === 0) throw new AliasResolutionError(path);
+        else if (depth < chain.length) continue;
+        else for (const [one, provider] of inside) found.set(one, provider);
+        break;
+      }
+    }
+  }
+  return [...found].sort(([a], [b]) => (a < b ? -1 : 1)).map(([path, provider]) => dependency(path, provider));
 }
 
 /** Parse a script's `tools.` accesses into runtime dependencies and strip imports. */
@@ -57,8 +82,8 @@ export function parseScriptDependencies(
   source: string,
   aliases?: ProviderAliasMap,
 ): ParsedScript {
-  const { namespaces } = scanToolsAccess(source);
-  const dependencies = namespacesToDependencies(namespaces, aliases);
+  const { namespaces, paths } = scanToolsAccess(source);
+  const dependencies = resolveDependencies(namespaces, paths, aliases);
 
   const body = source.replace(
     IMPORT_PATTERN,

@@ -2,6 +2,8 @@
 
 ## 0.8.0
 
+- `aws/dynamodb` is a native DynamoDB client generated from the AWS service model.
+- `aws/dynamodb/keyvalue` replaces `dynamodb-kv` and runs on the native client.
 - 49 new providers from current vendor specs: `alpaca`, `apollo`, `assemblyai`, `attio`, `bitbucket`, `brevo`, `calendly`, `chatwoot`, `checkly`, `circleci`, `clerk`, `clickup`, `clinicaltrials`, `coingecko`, `crossref`, `daily`, `dub`, `exa`, `finnhub`, `firecrawl`, `folk`, `frankfurter`, `granola`, `gtex`, `knock`, `lambda`, `langfuse`, `loops`, `mistral`, `modern-treasury`, `netlify`, `pinecone`, `pokeapi`, `polar`, `render`, `replicate`, `resend`, `retell`, `shortcut`, `square`, `supabase`, `tailscale`, `todoist`, `together`, `trello`, `turso`, `vercel`, `weather-gov`, `xai`.
 - Keyless public APIs: `clinicaltrials`, `crossref`, `frankfurter`, `gtex`, `pokeapi`, `weather-gov`.
 - Fuller vendor specs: `airtable` (9 to 63 operations), `anthropic` (4 to 23 operations), `gemini` (4 to 38 operations), `hubspot` (13 to 38 operations), `notion` (13 to 66 operations), `zendesk` (10 to 62 operations).

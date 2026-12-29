@@ -9,7 +9,7 @@ import {
   type DocPage,
 } from "@utdk/docs";
 import { contractContext, loadAdapterDocs, loadContractIndex, type ContractIndex } from "@utdk/docs/node";
-import { deriveGlobalAlias } from "@utdk/protocol";
+import { deriveToolsPath } from "@utdk/protocol";
 import type { CatalogOperationOutput, CatalogSchemaType } from "@/lib/catalog";
 import type { WebhookIntelResult } from "@utdk/common/webhooks";
 import type { ProviderManifest } from "@utdk/protocol";
@@ -509,7 +509,7 @@ async function buildRegistryEntry(
   const descriptionMarkdown =
     manifest?.description ?? openApiDocument?.info?.description ?? null;
   const description = collapseWhitespace(stripMarkdown(descriptionMarkdown));
-  const { docs, docsGenerated, api, adapterOperations } = await loadDocs(relativePath, {
+  const { docs, docsGenerated, api } = await loadDocs(relativePath, {
     id: providerPath,
     title,
     description,
@@ -548,7 +548,7 @@ async function buildRegistryEntry(
       openApiDocument?.info?.termsOfService ??
       null,
     openApiIcon: manifest?.utdk?.openapi?.icon ?? null,
-    operationCount: adapterOperations || countOperations(openApiDocument),
+    operationCount: countOperations(openApiDocument) || api.toolCount,
     scorecardDomain,
     scorecardInfrastructure,
     auth: extractProviderAuth(openApiDocument),
@@ -747,25 +747,21 @@ let contractIndexPromise: Promise<ContractIndex> | undefined;
 async function loadDocs(
   relativePath: string,
   fallback: { id: string; title: string; description: string | null }
-): Promise<{ docs: RegistryDocPage[]; docsGenerated: boolean; api: ApiInfo; adapterOperations: number }> {
+): Promise<{ docs: RegistryDocPage[]; docsGenerated: boolean; api: ApiInfo }> {
   const providerDir = path.join(packagesRoot, relativePath);
   contractIndexPromise ??= loadContractIndex(path.join(workspaceRoot, "packages", "contracts"));
   const contracts = await contractIndexPromise;
   let manifest = await readJson<ProviderManifest>(path.join(providerDir, "manifest.json"));
   let context = manifest ? contractContext(contracts, manifest.namespace) : {};
   const display = displayFor(fallback.id, manifest?.title ?? fallback.title, fallback.description);
-  let adapterOperations = 0;
   if (!manifest) {
     const pkg = await readJson<Parameters<typeof loadAdapterDocs>[2]>(path.join(providerDir, "package.json"));
     const adapter =
       pkg &&
       (await loadAdapterDocs(path.join(packagesRoot, "dist"), relativePath, pkg, contracts, display.name));
-    if (adapter) {
-      ({ manifest, context } = adapter);
-      adapterOperations = adapter.manifest.tools.length;
-    }
+    if (adapter) ({ manifest, context } = adapter);
   }
-  const alias = deriveGlobalAlias(manifest?.namespace ?? fallback.id);
+  const alias = deriveToolsPath(manifest?.namespace ?? fallback.id);
   const providerRoute = context.adapter?.provider ?? manifest?.namespace ?? fallback.id;
   const api: ApiInfo = {
     name: display.name,
@@ -782,7 +778,7 @@ async function loadDocs(
     example: null,
     operations: [],
   };
-  if (!manifest?.tools.length) return { docs: [], docsGenerated: false, api, adapterOperations };
+  if (!manifest?.tools.length) return { docs: [], docsGenerated: false, api };
   const content = await readJson<DocsContentFile>(path.join(providerDir, "docs", "content.json"));
   const overrides = await readJson<DocsOverridesFile>(
     path.join(providerDir, "docs", "overrides.json")
@@ -849,7 +845,7 @@ async function loadDocs(
     tool.operation,
     plainText(tool.summary).slice(0, 100),
   ]);
-  return { docs, docsGenerated: rendered.navigation.generated, api, adapterOperations };
+  return { docs, docsGenerated: rendered.navigation.generated, api };
 }
 
 async function readJson<T>(filePath: string): Promise<T | null> {

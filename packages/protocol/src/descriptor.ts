@@ -137,8 +137,12 @@ export interface ProviderManifest {
   tools: ToolDescriptor[];
 }
 
-/** `path` fills a `{name}` placeholder in the path of the provider base URL. */
-export type AuthFieldLocation = "header" | "query" | "path";
+/**
+ * `path` fills a `{name}` placeholder in the path of the provider base URL.
+ * `signature` is used by the provider client to sign each request, and the
+ * signature goes in the named header.
+ */
+export type AuthFieldLocation = "header" | "query" | "path" | "signature";
 
 export interface AuthField {
   /** Credential field name, e.g. `token` or `applicationKey`. */

@@ -67,6 +67,8 @@ export interface GeneratedProvider extends ProviderBase {
   manifest: ProviderManifest;
   operations: Map<string, OperationMetadata>;
   specPath: string;
+  /** A signed JSON RPC API (AWS): no OpenAPI document and no per-operation metadata. */
+  rpc?: boolean;
 }
 
 export interface AdapterProvider extends ProviderBase {
@@ -101,9 +103,12 @@ export async function loadProvider(
   const definition = module["default"];
   if (isProviderDefinition(definition)) {
     const manifest = await definition.manifest();
-    const { toolMetadata } = (await import(
-      /* @vite-ignore */ pathToFileURL(join(dir, "metadata.js")).href
-    )) as { toolMetadata: Record<string, OperationMetadata> };
+    const rpc = Boolean(manifest.auth?.fields.some((field) => field.in === "signature"));
+    const { toolMetadata } = rpc
+      ? { toolMetadata: {} }
+      : ((await import(/* @vite-ignore */ pathToFileURL(join(dir, "metadata.js")).href)) as {
+          toolMetadata: Record<string, OperationMetadata>;
+        });
     const operations = new Map(
       Object.values(toolMetadata).map((meta) => [meta.accessPath.join("."), meta])
     );
@@ -116,6 +121,7 @@ export async function loadProvider(
       tools: manifest.tools,
       operations,
       specPath: resolve(CLIENTS_ROOT, id, "openapi.json"),
+      ...(rpc ? { rpc } : {}),
     };
   }
   const factoryName = toClientFactoryName(id);

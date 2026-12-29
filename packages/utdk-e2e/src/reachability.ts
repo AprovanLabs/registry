@@ -5,6 +5,7 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import { argName, type CatalogProvider, type GeneratedProvider } from "./catalog.js";
+import { fixtureCredential } from "./conformance.js";
 import { Gateway } from "./gateway.js";
 import { PLANS, planFor } from "./matrix.js";
 import { propertiesOf, requiredOf, synthesize } from "./schema.js";
@@ -68,7 +69,7 @@ export const REACHABILITY: Record<string, Override> = {
   postgres: { notApplicable: "Each tenant supplies its own database connection." },
   "datadog/telemetry": { notApplicable: "The adapter has no read operation." },
   deepgram: { notApplicable: "The adapter only opens WebSocket sessions with a credential." },
-  "dynamodb-kv": { notApplicable: "The adapter signs every request and needs a tenant table." },
+  "aws/dynamodb": { operation: "listTables" },
   s3: { notApplicable: "The adapter signs every request and needs a tenant bucket." },
   sqs: { notApplicable: "The adapter signs every request and needs a tenant queue." },
 };
@@ -82,6 +83,7 @@ function candidates(
     if (!out.some((c) => c.operation === operation)) out.push({ operation, args });
   };
   if (override.operation) add(override.operation, override.args);
+  if (provider.rpc) return out;
   for (const live of planFor(provider.id)?.checks ?? []) {
     const meta = provider.operations.get(live.op);
     if (!meta || typeof live.args === "function") continue;
@@ -159,7 +161,10 @@ async function reachProvider(
     return { status: "not-applicable", reason: "Covered by its member providers.", probes: [] };
   if (override.notApplicable)
     return { status: "not-applicable", reason: override.notApplicable, probes: [] };
-  if (override.hostParams) await gateway.bind(provider.id, { hostParams: override.hostParams });
+  if (provider.kind === "generated" && provider.rpc)
+    // These clients send nothing unsigned, so a placeholder key stands in for no credential.
+    await gateway.connect(provider.id, fixtureCredential(provider.manifest.auth));
+  else if (override.hostParams) await gateway.bind(provider.id, { hostParams: override.hostParams });
   const tries =
     provider.kind === "generated"
       ? candidates(provider, override)
@@ -228,7 +233,9 @@ export function reachabilityProblems(catalog: CatalogProvider[]): string[] {
     else if (
       override.operation &&
       provider.kind === "generated" &&
-      !["GET", "POST"].includes(provider.operations.get(override.operation)!.method)
+      (provider.rpc
+        ? provider.tools.find((t) => t.operation === override.operation)?.effect !== "observation"
+        : !["GET", "POST"].includes(provider.operations.get(override.operation)!.method))
     ) {
       problems.push(`${id}: probe ${override.operation} is not a read`);
     }
@@ -236,6 +243,10 @@ export function reachabilityProblems(catalog: CatalogProvider[]): string[] {
   for (const provider of catalog) {
     if (provider.kind === "adapter" && !REACHABILITY[provider.id])
       problems.push(`${provider.id}: adapter has no reachability entry`);
+  }
+  for (const provider of catalog) {
+    if (provider.kind === "generated" && provider.rpc && !REACHABILITY[provider.id])
+      problems.push(`${provider.id}: RPC provider has no reachability entry`);
   }
   for (const plan of PLANS)
     if (!byId.has(plan.id)) problems.push(`live plan for unknown provider ${plan.id}`);

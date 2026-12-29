@@ -228,11 +228,11 @@ export function ScriptPlayground() {
 
   const { dependencies } = React.useMemo(() => {
     try {
-      return detectDependencies(source);
+      return detectDependencies(source, Object.keys(catalog ?? {}));
     } catch {
       return { dependencies: [] };
     }
-  }, [source]);
+  }, [source, catalog]);
 
   // Mount real provider types for every import (registry's answer to
   // automatic type acquisition). Bundles land at
@@ -273,7 +273,7 @@ export function ScriptPlayground() {
     let compiled;
     let inputs: Record<string, unknown>;
     try {
-      compiled = compileScript(source);
+      compiled = compileScript(source, Object.keys(catalogRef.current));
     } catch (error) {
       setCompileError(error instanceof Error ? error.message : String(error));
       return;
