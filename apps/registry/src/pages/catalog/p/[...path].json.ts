@@ -4,7 +4,7 @@
  */
 
 import type { APIRoute } from "astro";
-import type { CatalogProviderDetail } from "@/lib/catalog";
+import { CATALOG_VERSION, type CatalogProviderDetail } from "@/lib/catalog";
 import { loadProviderOperations } from "@/lib/openapi";
 import { getRegistryCatalog, getRegistryEntry } from "@/lib/registry";
 
@@ -46,6 +46,7 @@ export const GET: APIRoute = async ({ params }) => {
   );
 
   const body: CatalogProviderDetail = {
+    schemaVersion: CATALOG_VERSION,
     id: entry.providerPath,
     title: entry.title,
     description: entry.summary ?? entry.description,

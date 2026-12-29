@@ -1,0 +1,257 @@
+---
+import ApiCard from "@/components/ApiCard.astro";
+import Logo from "@/components/Logo.astro";
+import ReferenceGroups from "@/components/ReferenceGroups.astro";
+import { getApis } from "@/lib/apis";
+import { AUTH_LABELS, categoryLabel } from "@/lib/categories";
+import { getProviderImplementsIndex } from "@/lib/contracts";
+import { highlight, renderInline } from "@/lib/markdown";
+import type { RegistryEntry } from "@/lib/registry";
+import { apiHref, connectHref, docHref, tryHref, withBasePath } from "@/lib/site";
+
+interface Props {
+  entry: RegistryEntry;
+}
+
+const { entry } = Astro.props;
+const { api } = entry;
+const id = entry.providerPath;
+const all = await getApis();
+const card = all.find((candidate) => candidate.id === id);
+const children = all.filter((candidate) => entry.childProviderPaths.includes(candidate.id));
+const siblings = entry.parentProviderPath
+  ? all.filter((candidate) => candidate.id !== id && candidate.id.startsWith(`${entry.parentProviderPath}/`))
+  : [];
+const implementations = ((await getProviderImplementsIndex()).get(id) ?? []).filter((row) => row.entry.available);
+const siteUrl = entry.branding?.site ?? entry.homepage;
+const specUrl = entry.provenance?.originSpecUrl ?? entry.openApiUrl;
+const operations = card?.operations ?? api.toolCount;
+const doc = (slug: string) => docHref(id, slug);
+const essentials = [
+  ["quickstart", "Quickstart", "Make your first call."],
+  ["authentication", "Authentication", "Get and connect credentials."],
+  ["concepts", "Concepts", "Pagination, errors, and limits."],
+] as const;
+const webhook = entry.webhookIntel?.supported ? entry.webhookIntel : null;
+const facts: Array<[string, string]> = [
+  ["Tool alias", `tools.${api.alias}`],
+  ...(operations ? [["Operations", operations.toLocaleString("en-US")] as [string, string]] : []),
+  ...(api.authKind ? [["Authentication", AUTH_LABELS[api.authKind] ?? api.authKind] as [string, string]] : []),
+  ...(api.baseUrl ? [["Base URL", api.baseUrl] as [string, string]] : []),
+  ...(api.apiVersion ? [["API version", api.apiVersion] as [string, string]] : []),
+];
+const heading = "mb-4 text-xl font-semibold tracking-tight";
+---
+
+<main class="container-site py-8 lg:py-10">
+  <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap gap-2 text-sm text-muted-foreground">
+    <a class="hover:text-foreground" href={withBasePath("/apis/")}>APIs</a>
+    <span aria-hidden="true">/</span>
+    {
+      card && (
+        <>
+          <a class="hover:text-foreground" href={withBasePath(`/apis/?category=${api.category}`)}>
+            {categoryLabel(api.category)}
+          </a>
+          <span aria-hidden="true">/</span>
+        </>
+      )
+    }
+    <span aria-current="page" class="text-foreground">{api.name}</span>
+  </nav>
+
+  <header class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+    <div class="flex min-w-0 items-start gap-4">
+      <Logo large name={api.name} seed={id} />
+      <div class="min-w-0">
+        <h1 class="text-3xl font-semibold tracking-tight wrap-break-word sm:text-4xl">{api.name}</h1>
+        <p class="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">
+          {entry.kind === "namespace" ? `${children.length} ${api.name} APIs.` : api.summary}
+        </p>
+      </div>
+    </div>
+    {
+      entry.kind === "provider" && operations > 0 && (
+        <div class="flex shrink-0 flex-wrap gap-2">
+          {api.authKind !== "none" && (
+            <a class="site-btn site-btn-primary" href={connectHref(id)}>
+              Connect {api.name}
+            </a>
+          )}
+          {entry.operations.length > 0 && (
+            <a class="site-btn site-btn-secondary" href={tryHref(id, api.example?.operation)}>
+              Try it
+            </a>
+          )}
+          {entry.docs.length > 0 && (
+            <a class="site-btn site-btn-secondary" href={doc("quickstart")}>
+              Quickstart
+            </a>
+          )}
+        </div>
+      )
+    }
+  </header>
+
+  {
+    entry.kind === "namespace" ? (
+      <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {children.map((child) => <ApiCard api={child} />)}
+      </div>
+    ) : (
+      <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div class="flex min-w-0 flex-col gap-12">
+          {api.example && (
+            <section aria-labelledby="first-call">
+              <h2 class={heading} id="first-call">First call</h2>
+              {api.example.description && <p class="-mt-2 mb-3 text-sm text-muted-foreground">{api.example.description}</p>}
+              <pre class="code-block" tabindex="0"><code set:html={highlight(api.example.code)} /></pre>
+            </section>
+          )}
+
+          {api.overview && (
+            <section aria-labelledby="capabilities">
+              <h2 class={heading} id="capabilities">What you can do</h2>
+              <ul class="grid gap-2 sm:grid-cols-2">
+                {api.overview.capabilities.map((item) => (
+                  <li class="rounded-lg bg-muted/50 px-4 py-3 text-sm leading-6 [&_code]:font-mono [&_code]:text-[0.9em]" set:html={renderInline(item)} />
+                ))}
+              </ul>
+              <p class="mt-4 text-sm leading-6 text-muted-foreground">
+                <span class="font-medium text-foreground">Who uses it: </span>
+                <Fragment set:html={renderInline(api.overview.audience)} />
+              </p>
+            </section>
+          )}
+
+          {entry.docs.length > 0 && (
+            <section aria-labelledby="documentation">
+              <div class="mb-4 flex items-baseline justify-between gap-3">
+                <h2 class="text-xl font-semibold tracking-tight" id="documentation">Documentation</h2>
+                <a class="text-sm font-medium text-syntax-fn hover:underline" href={doc("overview")}>
+                  Open docs →
+                </a>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-3">
+                {essentials.map(([slug, label, body]) => (
+                  <a class="card-link" href={doc(slug)}>
+                    <span class="font-medium">{label}</span>
+                    <span class="text-sm text-muted-foreground">{body}</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {api.guides.length > 0 && (
+            <section aria-labelledby="guides">
+              <h2 class={heading} id="guides">Guides</h2>
+              <div class="grid gap-3 sm:grid-cols-2">
+                {api.guides.map((guide) => (
+                  <a class="card-link" href={doc(guide.slug)}>
+                    <span class="font-medium">{guide.title}</span>
+                    <span class="text-sm leading-6 text-muted-foreground">{guide.summary}</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {api.groups.length > 0 && (
+            <section aria-labelledby="reference">
+              <h2 class={heading} id="reference">Reference</h2>
+              <ReferenceGroups groups={api.groups} id={id} />
+            </section>
+          )}
+
+          {entry.authIntel && (
+            <section aria-labelledby="auth-setup">
+              <h2 class={heading} id="auth-setup">Setting up access</h2>
+              <p class="text-sm leading-6 text-muted-foreground">{entry.authIntel.summary}</p>
+              <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6">
+                {entry.authIntel.setupSteps.map((step) => (
+                  <li>
+                    <span class="font-medium">{step.title}.</span>{" "}
+                    <span class="text-muted-foreground">{step.detail}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {webhook && (
+            <section aria-labelledby="webhooks">
+              <h2 class={heading} id="webhooks">Webhooks</h2>
+              <p class="text-sm leading-6 text-muted-foreground">{webhook.summary}</p>
+              {webhook.events.length > 0 && (
+                <ul class="mt-3 space-y-1.5 text-sm">
+                  {webhook.events.slice(0, 10).map((event) => (
+                    <li>
+                      <code class="text-[13px]">{event.name}</code>
+                      <span class="text-muted-foreground"> — {event.description}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {webhook.events.length > 10 && (
+                <p class="mt-2 text-xs text-muted-foreground">and {webhook.events.length - 10} more events</p>
+              )}
+              {webhook.docsUrl && (
+                <a class="mt-3 inline-block text-sm font-medium text-syntax-fn hover:underline" href={webhook.docsUrl} rel="noreferrer">
+                  Provider webhook docs ↗
+                </a>
+              )}
+            </section>
+          )}
+
+          {siblings.length > 0 && (
+            <section aria-labelledby="siblings">
+              <div class="mb-4 flex items-baseline justify-between gap-3">
+                <h2 class="text-xl font-semibold tracking-tight" id="siblings">Related APIs</h2>
+                <a class="text-sm font-medium text-syntax-fn hover:underline" href={apiHref(entry.parentProviderPath!)}>
+                  See all →
+                </a>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                {siblings.slice(0, 4).map((sibling) => <ApiCard api={sibling} />)}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <aside aria-label="About this API" class="flex min-w-0 flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
+          <dl class="space-y-3 rounded-xl border p-4 text-sm">
+            {facts.map(([label, value]) => (
+              <div>
+                <dt class="text-xs text-muted-foreground">{label}</dt>
+                <dd class="mt-0.5 font-mono text-[13px] wrap-anywhere">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {implementations.length > 0 && (
+            <div>
+              <h2 class="mb-2 text-sm font-semibold">Interfaces</h2>
+              <ul class="flex flex-wrap gap-2">
+                {[...new Map(implementations.map((row) => [row.contractId, row])).values()].map((row) => (
+                  <li>
+                    <a class="site-pill hover:text-foreground" href={withBasePath(`/interfaces/${row.contractId}/`)}>
+                      {row.contractLabel}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <ul class="space-y-2 text-sm">
+            {siteUrl && (
+              <li><a class="text-syntax-fn hover:underline" href={siteUrl} rel="noreferrer">Provider website ↗</a></li>
+            )}
+            {specUrl && (
+              <li><a class="text-syntax-fn hover:underline" href={specUrl} rel="noreferrer">Original API spec ↗</a></li>
+            )}
+          </ul>
+        </aside>
+      </div>
+    )
+  }
+</main>

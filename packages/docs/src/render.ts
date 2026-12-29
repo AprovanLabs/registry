@@ -46,8 +46,19 @@ export type DocsContext = {
 
 export type DocPage = { path: string; title: string; markdown: string };
 export type NavSection = { title: string; pages: Array<{ path: string; title: string }> };
+/** Structured facts behind the rendered pages, for sites that lay them out. */
+export type DocsSummary = {
+  overview: OverviewContent | null;
+  guides: Array<Pick<Guide, "id" | "title" | "summary">>;
+  groups: ReferenceGroup[];
+  firstCall: ExampleCall | null;
+  /** `await`-ready example code for {@link firstCall}. */
+  firstCallCode: string | null;
+};
+
 export type RenderedDocs = {
   pages: DocPage[];
+  summary: DocsSummary;
   navigation: { provider: string; generated: boolean; sections: NavSection[] };
 };
 
@@ -756,6 +767,15 @@ export function renderDocs(
 
   return {
     pages: sections.flatMap((section) => section.pages),
+    summary: {
+      overview: overview ?? null,
+      guides: (guides?.guides ?? []).map(({ id, title, summary }) => ({ id, title, summary })),
+      groups,
+      firstCall: firstCall ?? null,
+      firstCallCode: firstCall
+        ? callLine(alias, "result", firstCall.operation, firstCall.args)
+        : null,
+    },
     navigation: {
       provider: manifest.namespace,
       generated: content.size > 0,

@@ -1,25 +1,33 @@
 ---
 import "@/styles/global.css";
 import { pwaInfo } from "virtual:pwa-info";
-import { RegistryHeader } from "@/components/shell/RegistryHeader";
+import { HeaderSession } from "@/components/shell/HeaderSession";
 import { withBasePath } from "@/lib/site";
+import { REPO_URL } from "@/lib/links";
+
+type Section = "start" | "guides" | "apis" | "interfaces" | "protocol" | "playground";
 
 interface Props {
   title: string;
   description?: string;
+  section?: Section;
 }
 
 const {
   title,
-  description = "Browse published UTDK packages, copy package names, inspect generated docs, and connect MCP clients.",
+  description = "Call any API from one TypeScript interface, with credentials kept on the server.",
+  section,
 } = Astro.props;
 
-const currentPath = Astro.url.pathname;
-const links = [
-  { label: "Interfaces", href: withBasePath("/interfaces"), current: currentPath.startsWith(withBasePath("/interfaces")) },
-  { label: "MCP", href: withBasePath("/docs/mcp"), current: currentPath.startsWith(withBasePath("/docs/mcp")) },
-  { label: "Playground", href: withBasePath("/playground"), current: currentPath.startsWith(withBasePath("/playground")) },
+const links: Array<[Section, string, string]> = [
+  ["start", "Get started", "/docs/"],
+  ["guides", "Guides", "/guides/"],
+  ["apis", "APIs", "/apis/"],
+  ["interfaces", "Interfaces", "/interfaces/"],
+  ["protocol", "Protocol", "/protocol/"],
+  ["playground", "Playground", "/playground/"],
 ];
+const home = withBasePath("/");
 ---
 
 <!doctype html>
@@ -27,35 +35,155 @@ const links = [
   <head>
     <meta charset="UTF-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <meta content={description} name="description" />
+    <meta content={description.slice(0, 200)} name="description" />
     <title>{title}</title>
-
-    <!-- PWA: manifest link is injected by @vite-pwa/astro (virtual:pwa-info)
-         so its href always matches the actual build output path; it's
-         absent in `astro dev` (devOptions.enabled defaults to off) and in
-         `astro preview`/`astro sync`, which is expected. -->
+    <link href={withBasePath("/icon-192.png")} rel="icon" type="image/png" />
     {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
-    <meta content="#0a0a0a" name="theme-color" />
-
-    <!-- iOS home-screen install: Safari ignores the web manifest's icons
-         and display mode, so these need to be spelled out separately. -->
+    <meta content="#ffffff" name="theme-color" />
     <meta content="yes" name="apple-mobile-web-app-capable" />
     <meta content="default" name="apple-mobile-web-app-status-bar-style" />
     <meta content="Registry" name="apple-mobile-web-app-title" />
     <link href={withBasePath("/apple-touch-icon.png")} rel="apple-touch-icon" />
   </head>
-  <body>
-    <RegistryHeader client:load homeHref={withBasePath("/")} links={links} />
-    <slot />
+  <body class="flex min-h-screen flex-col">
+    <a
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+      href="#content"
+    >
+      Skip to content
+    </a>
+    <header class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
+      <div class="container-site flex h-16 items-center gap-4">
+        <a class="flex shrink-0 items-center gap-2 font-semibold tracking-tight" href={home}>
+          <img alt="" class="size-7 rounded-md" height="28" src={withBasePath("/icon-192.png")} width="28" />
+          <span>Registry</span>
+        </a>
+        <nav aria-label="Main" class="hidden min-w-0 flex-1 items-center gap-0.5 lg:flex">
+          {
+            links.map(([id, label, href]) => (
+              <a
+                aria-current={section === id ? "page" : undefined}
+                class:list={[
+                  "rounded-md px-2.5 py-1.5 text-sm whitespace-nowrap transition-colors",
+                  section === id
+                    ? "bg-muted font-medium text-foreground"
+                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                ]}
+                href={withBasePath(href)}
+              >
+                {label}
+              </a>
+            ))
+          }
+        </nav>
+        <div class="ml-auto flex min-w-0 items-center gap-2">
+          <a
+            aria-label="Search APIs"
+            class="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            href={withBasePath("/apis/#search")}
+          >
+            <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </a>
+          <div class="flex min-w-0 items-center"><HeaderSession client:only="react" /></div>
+          <button
+            aria-controls="mobile-nav"
+            aria-expanded="false"
+            aria-label="Menu"
+            class="inline-flex size-9 items-center justify-center rounded-md border lg:hidden"
+            data-menu-toggle
+            type="button"
+          >
+            <svg aria-hidden="true" class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <nav aria-label="Mobile" class="border-t bg-background lg:hidden" hidden id="mobile-nav">
+        <div class="container-site grid grid-cols-2 gap-1 py-3">
+          {
+            links.map(([id, label, href]) => (
+              <a
+                aria-current={section === id ? "page" : undefined}
+                class="side-link !py-2.5 !text-base !text-foreground"
+                href={withBasePath(href)}
+              >
+                {label}
+              </a>
+            ))
+          }
+          <a class="side-link !py-2.5 !text-base !text-foreground" href={withBasePath("/account/credentials/")}>
+            Credentials
+          </a>
+        </div>
+      </nav>
+    </header>
+    <div class="min-w-0 flex-1" id="content" tabindex="-1"><slot /></div>
+    <footer class="mt-16 border-t">
+      <div class="container-site flex flex-col gap-6 py-10 text-sm sm:flex-row sm:justify-between">
+        <p class="max-w-xs text-muted-foreground">Registry. Every API through one TypeScript interface.</p>
+        <nav aria-label="Footer" class="grid grid-cols-2 gap-x-12 gap-y-2 sm:grid-cols-3">
+          <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/docs/")}>Get started</a>
+          <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/apis/")}>APIs</a>
+          <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/docs/mcp/")}>MCP</a>
+          <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/protocol/")}>Protocol</a>
+          <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/account/credentials/")}>Credentials</a>
+          <a class="text-muted-foreground hover:text-foreground" href={REPO_URL} rel="noreferrer">
+            Source code
+          </a>
+        </nav>
+      </div>
+    </footer>
     <script>
-      // Registers the Workbox-generated service worker. `registerType:
-      // "autoUpdate"` (astro.config.ts) means the SW itself takes care of
-      // activating new versions and reloading clients — this call just
-      // needs to happen once per page so the browser knows the SW exists.
-      // No-ops outside of `astro build` output / when the SW is disabled.
       import { registerSW } from "virtual:pwa-register";
 
       registerSW({ immediate: true });
+
+      const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+      const menu = document.getElementById("mobile-nav");
+      if (toggle && menu) {
+        const set = (open: boolean) => {
+          menu.hidden = !open;
+          toggle.setAttribute("aria-expanded", String(open));
+        };
+        toggle.addEventListener("click", () => set(Boolean(menu.hidden)));
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !menu.hidden) {
+            set(false);
+            toggle.focus();
+          }
+        });
+      }
+
+      for (const pre of document.querySelectorAll<HTMLPreElement>(".site-doc pre, pre.code-block")) {
+        const text = pre.textContent ?? "";
+        const wrapper = document.createElement("div");
+        wrapper.className = pre.closest(".site-doc") ? "copy-host relative mt-4" : "copy-host relative";
+        pre.replaceWith(wrapper);
+        pre.style.marginTop = "0";
+        wrapper.append(pre);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Copy";
+        button.setAttribute("aria-label", "Copy code");
+        button.className = "copy-button";
+        button.addEventListener("click", () => {
+          void navigator.clipboard?.writeText(text.replace(/\n$/, "")).then(() => {
+            button.textContent = "Copied";
+            setTimeout(() => (button.textContent = "Copy"), 1500);
+          });
+        });
+        wrapper.append(button);
+      }
+
+      for (const nav of document.querySelectorAll<HTMLElement>("[data-doc-nav]")) {
+        const current = nav.querySelector<HTMLElement>('[aria-current="page"]');
+        if (current && nav.scrollHeight > nav.clientHeight) {
+          nav.scrollTop = current.offsetTop - nav.clientHeight / 3;
+        }
+      }
     </script>
   </body>
 </html>

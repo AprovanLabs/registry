@@ -1,12 +1,4 @@
-/**
- * SdkExplorer — SDK-first provider surface for package pages.
- *
- * A try-it console sits at the top (the primary interaction, not a buried
- * widget); below it, a searchable symbol index presents every operation the
- * way an editor would: `namespace.method({ params })`, syntax-accented, with
- * a play button that loads the symbol into the console.
- */
-
+/** Try-it explorer: loads one provider's operations on demand and runs them through TryItPanel. */
 import { PlayIcon, SearchIcon } from "lucide-react";
 import * as React from "react";
 import { CopyButton } from "@/components/CopyButton";
@@ -20,7 +12,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import type { SdkSymbol } from "@/lib/sdk";
+import { fetchCatalogProvider } from "@/lib/catalog";
+import { buildSdkSymbols, type SdkSymbol } from "@/lib/sdk";
 import { cn } from "@/lib/utils";
 
 function schemaTypeLabel(schema: unknown): string {
@@ -115,11 +108,12 @@ function SymbolReturnsSection({ symbol }: { symbol: SdkSymbol }) {
 }
 
 export interface SdkExplorerProps {
-  /** Provider path used by the gateway (e.g. "github"). */
   provider: string;
-  packageName: string;
-  symbols: SdkSymbol[];
+  alias: string;
+  example?: { operation: string; args: Record<string, unknown> };
 }
+
+type ExplorerProps = { provider: string; alias: string; symbols: SdkSymbol[]; initial: SdkSymbol | undefined };
 
 /**
  * Hover card exploring a symbol's typed signature — every input field with
@@ -170,7 +164,11 @@ function TypeHoverCard({ symbol }: { symbol: SdkSymbol }) {
   );
 }
 
-function preferredDefault(symbols: SdkSymbol[]): SdkSymbol | undefined {
+function preferredDefault(symbols: SdkSymbol[], ...wanted: Array<string | null | undefined>): SdkSymbol | undefined {
+  for (const name of wanted) {
+    const match = name && symbols.find((symbol) => symbol.sdkPath === name || symbol.sdkPath === decodeSafe(name));
+    if (match) return match;
+  }
   return (
     symbols.find((symbol) => symbol.httpMethod === "GET" && symbol.fields.every((f) => !f.required)) ??
     symbols.find((symbol) => symbol.httpMethod === "GET") ??
@@ -178,10 +176,45 @@ function preferredDefault(symbols: SdkSymbol[]): SdkSymbol | undefined {
   );
 }
 
-export function SdkExplorer({ provider, packageName, symbols }: SdkExplorerProps) {
+function decodeSafe(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+export function SdkExplorer({ provider, alias, example }: SdkExplorerProps) {
+  const [symbols, setSymbols] = React.useState<SdkSymbol[] | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    let cancelled = false;
+    fetchCatalogProvider(provider).then(
+      (detail) => !cancelled && setSymbols(buildSdkSymbols(alias, detail.operations, example)),
+      (reason: unknown) => !cancelled && setError(reason instanceof Error ? reason.message : String(reason)),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [provider, alias, example]);
+
+  if (error) return <p className="text-sm text-destructive">Could not load operations: {error}</p>;
+  if (!symbols) return <p className="text-sm text-muted-foreground">Loading operations…</p>;
+  const requested = new URLSearchParams(window.location.search).get("op");
+  return (
+    <Explorer
+      alias={alias}
+      initial={preferredDefault(symbols, requested, example?.operation)}
+      provider={provider}
+      symbols={symbols}
+    />
+  );
+}
+
+function Explorer({ provider, alias, symbols, initial }: ExplorerProps) {
   const [query, setQuery] = React.useState("");
   const [activePath, setActivePath] = React.useState<string | undefined>(
-    () => preferredDefault(symbols)?.sdkPath,
+    initial?.sdkPath,
   );
   const consoleRef = React.useRef<HTMLDivElement>(null);
 
@@ -223,22 +256,23 @@ export function SdkExplorer({ provider, packageName, symbols }: SdkExplorerProps
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <div ref={consoleRef} className="scroll-mt-24">
-        <Card>
+      <div ref={consoleRef} className="min-w-0 scroll-mt-24">
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="flex flex-wrap items-baseline gap-2 font-mono text-base">
               {active ? (
-                <span>
+                <span className="min-w-0 break-all">
+                  <span className="text-muted-foreground">tools.</span>
                   {active.namespace ? (
                     <>
-                      <span className="text-syntax-type">{provider.split("/")[0]}</span>
+                      <span className="text-syntax-type">{alias}</span>
                       <span className="text-muted-foreground">.</span>
                       <span className="text-syntax-type">{active.namespace}</span>
                       <span className="text-muted-foreground">.</span>
                     </>
                   ) : (
                     <>
-                      <span className="text-syntax-type">{provider.split("/")[0]}</span>
+                      <span className="text-syntax-type">{alias}</span>
                       <span className="text-muted-foreground">.</span>
                     </>
                   )}
@@ -255,7 +289,7 @@ export function SdkExplorer({ provider, packageName, symbols }: SdkExplorerProps
             <CardContent className="flex flex-col gap-4">
               <div className="p-3 border rounded-xl bg-muted/50">
                 <div className="flex items-center justify-between gap-3 mb-2">
-                  <p className="text-xs font-medium text-muted-foreground">Import and Run</p>
+                  <p className="text-xs font-medium text-muted-foreground">Call from code</p>
                   <CopyButton idleLabel="Copy" size="xs" text={active.snippet} />
                 </div>
                 <div className="overflow-x-auto break-all text-xs leading-5">
@@ -276,17 +310,17 @@ export function SdkExplorer({ provider, packageName, symbols }: SdkExplorerProps
 
       <Card>
         <CardHeader>
-          <CardTitle>Functions</CardTitle>
+          <CardTitle>Operations</CardTitle>
           <CardDescription>
-            {symbols.length} operations on <code className="font-mono">{packageName}</code> — search,
-            hover for details, press play to try one.
+            {symbols.length} operations. Pick one to try it.
           </CardDescription>
           <div className="relative mt-2">
             <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               className="pl-8"
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search functions (name, summary, path)…"
+              aria-label="Search operations"
+              placeholder="Search operations"
               value={query}
             />
           </div>

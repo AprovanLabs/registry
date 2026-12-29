@@ -1,34 +1,32 @@
 ---
-import { ProviderExplorer } from "@/components/ProviderExplorer";
-import BaseLayout from "@/layouts/BaseLayout.astro";
+/** Older `/providers/?p=<provider>&op=<operation>` links from the workspace app. */
+import { getApiEntries } from "@/lib/apis";
 import { withBasePath } from "@/lib/site";
+
+const known = Object.fromEntries((await getApiEntries()).map((entry) => [entry.providerPath, entry.operations.length > 0]));
+const base = withBasePath("/apis/");
 ---
 
-<BaseLayout
-  title="Tool Catalog · Aprovan Registry"
-  description="Browse every provider and tool in the UTDK registry. Search by name, path, or summary."
->
-  <main class="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
-    <section class="flex flex-col gap-3">
-      <h1 class="max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-        Browse every tool.
-      </h1>
-      <p class="max-w-2xl text-muted-foreground">
-        Search across all providers and tools. Data loads from static catalog JSON —
-        open a provider to try any operation.
-      </p>
-      <div class="flex gap-3 text-sm">
-        <a
-          class="font-medium text-primary underline-offset-4 hover:underline"
-          href={withBasePath("/")}
-        >
-          ← Package browser
-        </a>
-      </div>
-    </section>
-
-    <ProviderExplorer client:only="react">
-      <p slot="fallback" class="text-sm text-muted-foreground">Loading catalog…</p>
-    </ProviderExplorer>
-  </main>
-</BaseLayout>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>APIs · Registry</title>
+    <meta content="noindex" name="robots" />
+  </head>
+  <body>
+    <p>This page has moved to <a href={base}>APIs</a>.</p>
+    <script is:inline define:vars={{ base, known }}>
+      const params = new URLSearchParams(window.location.search);
+      const provider = params.get("p");
+      const operation = params.get("op");
+      let target = base;
+      if (provider && Object.prototype.hasOwnProperty.call(known, provider)) {
+        target = base + provider + "/";
+        if (operation && known[provider]) target += "try/?op=" + encodeURIComponent(operation);
+      }
+      window.location.replace(target);
+    </script>
+  </body>
+</html>

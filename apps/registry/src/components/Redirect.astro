@@ -1,0 +1,26 @@
+---
+interface Props {
+  target: string;
+  label: string;
+}
+const { target, label } = Astro.props;
+const canonical = Astro.site ? new URL(target, Astro.site).href : target;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>{label} · Registry</title>
+    <meta content="noindex" name="robots" />
+    <link href={canonical} rel="canonical" />
+    <meta content={`0;url=${target}`} http-equiv="refresh" />
+  </head>
+  <body>
+    <p>This page has moved to <a href={target}>{label}</a>.</p>
+    <script is:inline define:vars={{ target }}>
+      window.location.replace(target);
+    </script>
+  </body>
+</html>

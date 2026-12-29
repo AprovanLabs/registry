@@ -1,0 +1,73 @@
+A credential is the secret a provider needs. A profile decides which credential and options a call uses.
+
+## Save a credential
+
+The simplest way is the **Connect** button on an API page. On your own server you can also use HTTP:
+
+```sh
+curl -X POST http://localhost:4000/credentials \
+  -H 'content-type: application/json' \
+  -d '{
+    "provider": "figma",
+    "label": "Figma",
+    "payload": { "type": "api_key", "value": "<token>" }
+  }'
+```
+
+| Type | Use |
+| --- | --- |
+| `bearer_token` | A token sent as `Authorization: Bearer` |
+| `api_key` | A single API key |
+| `fields` | Basic auth or several named keys |
+| `oauth2_client` | An OAuth client-credentials app |
+| `oauth2_authcode` | OAuth sign-in on behalf of a user |
+
+Providers that need several values, such as basic auth, take a `fields` credential. Any credential can also carry `hostParams` for a tenant-specific host. Each API's **Authentication** page lists the names to use.
+
+```sh
+curl -X POST http://localhost:4000/credentials \
+  -H 'content-type: application/json' \
+  -d '{
+    "provider": "jira",
+    "payload": {
+      "type": "fields",
+      "fields": { "username": "<email>", "password": "<api token>" },
+      "hostParams": { "site": "<your-site>" }
+    }
+  }'
+```
+
+## Use more than one account
+
+The `default` profile answers every plain call. Create a named profile to use a second account:
+
+```sh
+curl -X POST http://localhost:4000/profiles \
+  -H 'content-type: application/json' \
+  -d '{"name":"work","target":{"kind":"provider","provider":"github"},"credentialId":"<credential id>"}'
+```
+
+Then pin that profile in code:
+
+```ts
+const work = tools.github.client("work");
+const user = await work.users.getAuthenticated({});
+```
+
+With the `@utdk/remote` client, pass the profile as a call option:
+
+```ts
+const user = await registry.call("github", "users.getAuthenticated", {}, { profile: "work" });
+```
+
+## Bind an interface
+
+Interfaces such as `sql` and `llm` have several possible providers. A profile chooses one:
+
+```sh
+curl -X POST http://localhost:4000/profiles \
+  -H 'content-type: application/json' \
+  -d '{"name":"analytics","target":{"kind":"interface","interface":"sql"},"provider":"postgres","credentialId":"<credential id>"}'
+```
+
+Browse the available [interfaces](/interfaces/) to see which providers implement each one. Implementations marked as needing a host run only inside an embedding application, such as a workspace.

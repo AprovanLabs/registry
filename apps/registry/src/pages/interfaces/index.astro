@@ -1,12 +1,4 @@
 ---
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getContracts } from "@/lib/contracts";
 import { withBasePath } from "@/lib/site";
@@ -15,81 +7,33 @@ const contracts = await getContracts();
 ---
 
 <BaseLayout
-  title="Interfaces · Aprovan Registry"
-  description="Browse the UTDK contract interfaces — one stable tool surface per capability, implemented by swappable registry providers."
+  description="Shared interfaces for SQL, LLMs, storage, and more, each backed by several providers."
+  section="interfaces"
+  title="Interfaces · Registry"
 >
-  <main class="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
-    <section class="flex flex-col gap-3">
-      <h1 class="max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-        One contract, many providers.
-      </h1>
-      <p class="max-w-2xl text-muted-foreground">
-        The registry is a set of contracts, not just a pile of providers: scripts write
-        against a stable interface namespace (<code class="font-mono text-sm">sql.query</code>,
-        <code class="font-mono text-sm">vcs.pullRequests.diff</code>) and a binding picks
-        which vendor executes it.
-      </p>
-      <div class="flex gap-3 text-sm">
-        <a
-          class="font-medium text-primary underline-offset-4 hover:underline"
-          href={withBasePath("/providers")}
-        >
-          Browse providers →
-        </a>
-      </div>
-    </section>
-
-    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {contracts.map((contract) => {
-        const total = contract.compat.length;
-        const zero = total === 0;
-
-        return (
-          <a class="group" href={withBasePath(`/interfaces/${contract.id}`)}>
-            <Card
-              className={`h-full transition-colors group-hover:border-primary/40 ${zero ? "opacity-80" : ""}`}
-            >
-              <CardHeader>
-                <div class="flex flex-wrap items-center gap-2">
-                  <Badge variant="outline" className="font-mono">
-                    {contract.packageName}
-                  </Badge>
-                  {contract.version ? (
-                    <Badge variant="secondary">v{contract.version}</Badge>
-                  ) : null}
-                </div>
-                <CardTitle>{contract.label}</CardTitle>
-                <CardDescription className="line-clamp-3">
-                  {contract.description ?? "UTDK contract package."}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-wrap items-center gap-2 text-sm">
-                {zero ? (
-                  <span class="text-xs text-muted-foreground">
-                    0 implementers yet
-                  </span>
-                ) : (
-                  <>
-                    <Badge>
-                      {total} implementer{total === 1 ? "" : "s"}
-                    </Badge>
-                    {contract.plannedCount > 0 ? (
-                      <span class="text-xs text-muted-foreground">
-                        {contract.availableCount} available / {contract.plannedCount} planned
-                      </span>
-                    ) : null}
-                    {contract.compatSource ? (
-                      <span class="text-xs text-muted-foreground">
-                        generated from the chat-provider registry
-                      </span>
-                    ) : null}
-                  </>
-                )}
-              </CardContent>
-            </Card>
+  <main class="container-site py-10">
+    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Interfaces</h1>
+    <p class="mt-2 max-w-2xl leading-7 text-muted-foreground">
+      An interface is one set of operations that several providers share. Write against{" "}
+      <code class="rounded bg-muted px-1.5 py-0.5 text-sm text-foreground">tools.sql.query</code> and choose the
+      database that runs it with a <a class="text-syntax-fn underline underline-offset-4" href={withBasePath("/docs/credentials/#bind-an-interface")}>profile</a>.
+    </p>
+    <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        contracts.map((contract) => (
+          <a class="card-link !p-5" href={withBasePath(`/interfaces/${contract.id}/`)}>
+            <span class="flex items-baseline justify-between gap-3">
+              <span class="font-semibold">{contract.label}</span>
+              <code class="text-xs text-muted-foreground">tools.{contract.id}</code>
+            </span>
+            <span class="line-clamp-3 text-sm leading-6 text-muted-foreground">{contract.description}</span>
+            <span class="mt-auto pt-2 text-xs text-muted-foreground">
+              {contract.operations.length} {contract.operations.length === 1 ? "operation" : "operations"} ·{" "}
+              {contract.availableCount} {contract.availableCount === 1 ? "provider" : "providers"}
+            </span>
           </a>
-        );
-      })}
-    </section>
+        ))
+      }
+    </div>
   </main>
 </BaseLayout>

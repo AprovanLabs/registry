@@ -1,135 +1,106 @@
-/**
- * SDK-first presentation helpers: turn registry operations into symbols the
- * site can render like an editor renders a library — namespaces, functions,
- * short signatures — with enough metadata to feed the try-it console.
- */
+/** Turns catalog operations into the operation list behind the try-it console. */
+import type { TryItPanelProps } from "@/components/TryItPanel";
+import type { CatalogOperation, CatalogSchemaType } from "./catalog";
 
-import type { TryItField } from "@aprovan/registry-ui";
-import type { RegistryEntry, RegistryOperation } from "./registry";
+type TryItField = NonNullable<TryItPanelProps["fields"]>[number];
 
 export type SdkSymbol = {
-  /** Canonical SDK path, e.g. "orgs.list". */
   sdkPath: string;
-  /** Leading namespace ("orgs") or "" for top-level symbols. */
   namespace: string;
-  /** Trailing method name ("list"). */
   method: string;
   httpMethod: string;
   httpPath: string;
   summary: string | null;
-  /** Short parameter preview, e.g. "{ owner, repo, title? }" or "". */
   paramsPreview: string;
   fields: TryItField[];
   snippet: string;
-  outputs: RegistryOperation["outputs"];
+  outputs: CatalogOperation["outputs"];
   responseUnknown: boolean;
-};
-
-type SchemaLike = {
-  type?: string;
-  enum?: Array<string | number>;
-  default?: unknown;
-  properties?: Record<string, SchemaLike & { description?: string }>;
-  /** OpenAPI object schemas use string[]; some specs incorrectly use a boolean. */
-  required?: string[] | boolean;
 };
 
 const MAX_PREVIEW_PARAMS = 4;
 
-function requiredPropertyNames(schema: SchemaLike | null): Set<string> {
-  return new Set(Array.isArray(schema?.required) ? schema.required : []);
-}
-
-function toTryItFields(operation: RegistryOperation): TryItField[] {
-  const parameterFields: TryItField[] = operation.parameters
-    .filter((parameter) =>
-      ["path", "query", "header", "cookie"].includes(parameter.location),
-    )
-    .map((parameter) => {
-      const schema = (parameter.schema ?? {}) as SchemaLike;
-
-      return {
-        name: parameter.name,
-        location: parameter.location as TryItField["location"],
-        required: parameter.required,
-        description: parameter.description,
-        type: schema.type ?? null,
-        enumValues: schema.enum ?? null,
-        defaultValue: schema.default,
-      };
-    });
-
-  const bodySchema = (operation.input?.schema ?? null) as SchemaLike | null;
-  const bodyRequired = requiredPropertyNames(bodySchema);
-  const bodyFields: TryItField[] = Object.entries(bodySchema?.properties ?? {}).map(
-    ([name, schema]) => ({
-      name,
-      location: "body" as const,
-      required: bodyRequired.has(name),
-      description: schema.description ?? null,
-      type: schema.type ?? null,
-      enumValues: schema.enum ?? null,
-      defaultValue: schema.default,
-    }),
-  );
-
-  return [...parameterFields, ...bodyFields];
+function field(
+  source: {
+    name: string;
+    required: boolean;
+    description: string | null;
+    schema: CatalogSchemaType | null;
+  },
+  location: TryItField["location"]
+): TryItField {
+  const schema: CatalogSchemaType = source.schema ?? {};
+  return {
+    name: source.name,
+    location,
+    required: source.required,
+    description: source.description,
+    type: typeof schema.type === "string" ? schema.type : null,
+    enumValues: (schema.enum as TryItField["enumValues"]) ?? null,
+    defaultValue: schema.default,
+  };
 }
 
 function buildParamsPreview(fields: TryItField[]): string {
-  if (fields.length === 0) {
-    return "";
-  }
-
-  const sorted = [...fields].sort(
-    (left, right) => Number(right.required) - Number(left.required),
-  );
-  const shown = sorted.slice(0, MAX_PREVIEW_PARAMS);
-  const parts = shown.map((field) => `${field.name}${field.required ? "" : "?"}`);
-
-  if (fields.length > shown.length) {
-    parts.push("…");
-  }
-
+  if (fields.length === 0) return "";
+  const sorted = [...fields].sort((left, right) => Number(right.required) - Number(left.required));
+  const parts = sorted.slice(0, MAX_PREVIEW_PARAMS).map((f) => `${f.name}${f.required ? "" : "?"}`);
+  if (fields.length > MAX_PREVIEW_PARAMS) parts.push("…");
   return `{ ${parts.join(", ")} }`;
 }
 
-export function toImportIdentifier(providerPath: string): string {
-  const parts = providerPath
-    .split("/")
-    .flatMap((segment) => segment.split(/[^a-zA-Z0-9]+/))
-    .filter(Boolean)
-    .map((segment) => segment.toLowerCase());
-
-  const [first = "client", ...rest] = parts;
-
-  return [first, ...rest.map((segment) => segment[0]!.toUpperCase() + segment.slice(1))].join("");
-}
-
-export function buildSdkSymbols(entry: RegistryEntry): SdkSymbol[] {
-  const importIdentifier = toImportIdentifier(entry.providerPath);
-
-  return entry.operations.map((operation) => {
+export function buildSdkSymbols(
+  alias: string,
+  operations: CatalogOperation[],
+  example?: { operation: string; args: Record<string, unknown> }
+): SdkSymbol[] {
+  return operations.map((operation) => {
     const segments = operation.sdkPath.split(".");
     const method = segments[segments.length - 1] ?? operation.sdkPath;
-    const namespace = segments.slice(0, -1).join(".");
-    const fields = toTryItFields(operation);
-    const requiredNames = fields.filter((field) => field.required).map((field) => field.name);
-    const args = requiredNames.length > 0 ? `{ /* ${requiredNames.join(", ")} */ }` : fields.length > 0 ? "{}" : "";
-    const snippet = `import ${importIdentifier} from "${entry.packageName}";\nawait ${importIdentifier}.${operation.sdkPath}(${args});`;
-
+    const fields = [
+      ...operation.parameters.map((parameter) => field(parameter, parameter.location)),
+      ...operation.requestBodyFields.map((body) => field(body, "body")),
+    ];
+    if (example?.operation === operation.sdkPath) {
+      for (const prefilled of exampleFields(example.args)) {
+        const existing = fields.find((f) => f.name === prefilled.name);
+        if (existing)
+          Object.assign(existing, { type: prefilled.type, defaultValue: prefilled.defaultValue });
+        else fields.unshift(prefilled);
+      }
+    }
+    const required = fields.filter((f) => f.required).map((f) => f.name);
+    const path = segments
+      .map((segment) =>
+        /^[A-Za-z_$][\w$]*$/.test(segment) ? `.${segment}` : `[${JSON.stringify(segment)}]`
+      )
+      .join("");
+    const args = required.length ? `{ /* ${required.join(", ")} */ }` : "{}";
     return {
       sdkPath: operation.sdkPath,
-      namespace,
+      namespace: segments.slice(0, -1).join("."),
       method,
       httpMethod: operation.httpMethod,
       httpPath: operation.httpPath,
       summary: operation.summary ?? operation.description,
       paramsPreview: buildParamsPreview(fields),
       fields,
-      snippet,
+      snippet: `await tools.${alias}${path}(${args});`,
       outputs: operation.outputs,
       responseUnknown: operation.responseUnknown,
     };
   });
+}
+
+/** Prefilled try-it inputs for an example call. */
+export function exampleFields(args: Record<string, unknown>): TryItField[] {
+  return Object.entries(args)
+    .filter(([, value]) => value !== null && value !== undefined)
+    .map(([name, value]) => ({
+      name,
+      location: "body",
+      required: false,
+      type: Array.isArray(value) ? "array" : typeof value === "object" ? "object" : typeof value,
+      defaultValue: value,
+    }));
 }

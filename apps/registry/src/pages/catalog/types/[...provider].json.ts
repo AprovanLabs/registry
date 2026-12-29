@@ -29,6 +29,7 @@ import {
   providerModuleName,
   type ProviderTypesBundle,
 } from "@/lib/type-bundle";
+import { CATALOG_VERSION } from "@/lib/catalog";
 import { getRegistryCatalog } from "@/lib/registry";
 
 export type { ProviderTypesBundle };
@@ -103,7 +104,7 @@ export const GET: APIRoute = async ({ params }) => {
       headers: { "Content-Type": "application/json" },
     });
   }
-  return new Response(JSON.stringify(bundle), {
+  return new Response(JSON.stringify({ schemaVersion: CATALOG_VERSION, ...bundle }), {
     headers: { "Content-Type": "application/json" },
   });
 };

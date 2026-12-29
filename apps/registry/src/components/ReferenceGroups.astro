@@ -1,0 +1,179 @@
+---
+import type { ReferenceGroupLink } from "@/lib/registry";
+import { docHref, withBasePath } from "@/lib/site";
+
+interface Props {
+  id: string;
+  groups: ReferenceGroupLink[];
+}
+
+const { id, groups } = Astro.props;
+const visible = 12;
+---
+
+<div data-reference={id} data-source={withBasePath(`/search/api/${id}.json`)}>
+  <div class="mb-3">
+    <label class="sr-only" for="reference-search">Search operations in this API</label>
+    <input
+      autocomplete="off"
+      class="h-10 w-full rounded-lg border border-foreground/15 bg-background px-3 text-sm outline-none focus-visible:border-syntax-fn focus-visible:ring-2 focus-visible:ring-syntax-fn/30"
+      data-reference-search
+      id="reference-search"
+      placeholder="Find an operation"
+      type="search"
+    />
+  </div>
+  <ul aria-live="polite" class="mb-3 divide-y overflow-hidden rounded-xl border empty:hidden" data-reference-results></ul>
+  <div class="grid gap-2 sm:grid-cols-2" data-reference-groups>
+    {
+      groups.slice(0, visible).map((group) => (
+        <details class="group/ref min-w-0 rounded-xl border open:sm:col-span-2" data-group={group.slug.slice("reference/".length)}>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
+            <span class="min-w-0 truncate font-medium" data-title>{group.title}</span>
+            <span class="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+              <span data-count>{group.operations.length}</span>
+              <span aria-hidden="true" class="transition-transform group-open/ref:rotate-90">›</span>
+            </span>
+          </summary>
+          <div class="border-t px-4 py-3 text-sm">
+            {group.summary && <p class="mb-2 text-muted-foreground" data-summary>{group.summary}</p>}
+            <ul class="grid gap-x-6 gap-y-1.5 sm:grid-cols-2" data-operations>
+              <li class="text-muted-foreground">Loading operations…</li>
+            </ul>
+            <a data-page class="mt-3 inline-block font-medium text-syntax-fn hover:underline" href={docHref(id, group.slug)}>
+              Open {group.title} reference →
+            </a>
+          </div>
+        </details>
+      ))
+    }
+  </div>
+  {
+    groups.length > visible && (
+      <button class="site-btn site-btn-secondary mt-3" data-show-all type="button">
+        Show all {groups.length} groups
+      </button>
+    )
+  }
+</div>
+
+<script>
+  import type { ReferenceIndex } from "@/lib/browse";
+  import { docHref, operationAnchor } from "@/lib/site";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-reference]")) {
+    const id = root.dataset.reference!;
+    let pending: Promise<ReferenceIndex> | undefined;
+    const load = () =>
+      (pending ??= fetch(root.dataset.source!).then((response) => {
+        if (!response.ok) {
+          pending = undefined;
+          throw new Error(String(response.status));
+        }
+        return response.json() as Promise<ReferenceIndex>;
+      }));
+
+    const link = (slug: string, operation: string) => docHref(id, `reference/${slug}`, operationAnchor(operation));
+
+    const bind = (details: HTMLDetailsElement) => {
+      details.addEventListener("toggle", () => {
+        const list = details.querySelector<HTMLElement>("[data-operations]")!;
+        if (!details.open || list.dataset.loaded) return;
+        list.dataset.loaded = "1";
+        void load().then(
+          ({ groups }) => {
+            const group = groups.find(([slug]) => slug === details.dataset.group);
+            list.replaceChildren(
+              ...(group?.[1] ?? []).map(([operation, summary]) => {
+                const li = document.createElement("li");
+                li.className = "min-w-0";
+                const a = document.createElement("a");
+                a.href = link(group![0], operation);
+                a.title = summary;
+                a.className = "block truncate font-mono text-[13px] hover:text-syntax-fn hover:underline";
+                a.textContent = operation;
+                li.append(a);
+                return li;
+              })
+            );
+          },
+          () => {
+            delete list.dataset.loaded;
+            list.firstElementChild!.textContent = "Could not load operations. Open the reference page instead.";
+          }
+        );
+      });
+    };
+    root.querySelectorAll<HTMLDetailsElement>("details[data-group]").forEach(bind);
+
+    const more = root.querySelector<HTMLButtonElement>("[data-show-all]");
+    more?.addEventListener("click", async () => {
+      const { groups, titles } = await load();
+      const container = root.querySelector<HTMLElement>("[data-reference-groups]")!;
+      const template = container.querySelector<HTMLDetailsElement>("details[data-group]")!;
+      for (const [index, [slug, operations]] of groups.entries()) {
+        if (container.querySelector(`details[data-group="${CSS.escape(slug)}"]`)) continue;
+        const clone = template.cloneNode(true) as HTMLDetailsElement;
+        clone.open = false;
+        clone.dataset.group = slug;
+        clone.querySelector("[data-title]")!.textContent = titles[index]!;
+        clone.querySelector("[data-count]")!.textContent = String(operations.length);
+        clone.querySelector("[data-summary]")?.remove();
+        const list = clone.querySelector<HTMLElement>("[data-operations]")!;
+        delete list.dataset.loaded;
+        list.replaceChildren(
+          Object.assign(document.createElement("li"), { className: "text-muted-foreground", textContent: "Loading operations…" })
+        );
+        const page = clone.querySelector<HTMLAnchorElement>("[data-page]")!;
+        page.href = docHref(id, `reference/${slug}`);
+        page.textContent = `Open ${titles[index]} reference →`;
+        bind(clone);
+        container.append(clone);
+      }
+      more.remove();
+    });
+
+    const search = root.querySelector<HTMLInputElement>("[data-reference-search]")!;
+    const results = root.querySelector<HTMLUListElement>("[data-reference-results]")!;
+    search.addEventListener("focus", () => void load().catch(() => undefined));
+    search.addEventListener("input", async () => {
+      const query = search.value.trim().toLowerCase();
+      if (query.length < 2) {
+        results.replaceChildren();
+        return;
+      }
+      const { groups } = await load();
+      if (search.value.trim().toLowerCase() !== query) return;
+      const words = query.split(/\s+/);
+      const hits: HTMLLIElement[] = [];
+      for (const [slug, operations] of groups) {
+        for (const [operation, summary] of operations) {
+          const text = `${operation} ${summary}`.toLowerCase();
+          if (!words.every((word) => text.includes(word))) continue;
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = link(slug, operation);
+          a.className = "block px-4 py-2.5 hover:bg-muted/50";
+          const name = document.createElement("span");
+          name.className = "block truncate font-mono text-[13px]";
+          name.textContent = operation;
+          const detail = document.createElement("span");
+          detail.className = "block truncate text-sm text-muted-foreground";
+          detail.textContent = summary;
+          a.append(name, detail);
+          li.append(a);
+          hits.push(li);
+          if (hits.length === 10) break;
+        }
+        if (hits.length === 10) break;
+      }
+      if (!hits.length) {
+        const li = document.createElement("li");
+        li.className = "px-4 py-2.5 text-sm text-muted-foreground";
+        li.textContent = "No matching operations.";
+        hits.push(li);
+      }
+      results.replaceChildren(...hits);
+    });
+  }
+</script>

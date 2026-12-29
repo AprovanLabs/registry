@@ -5,13 +5,17 @@ import {
   renderProviderDocs,
   type DocsContentFile,
   type DocsOverridesFile,
+  type DocsSummary,
+  type DocPage,
 } from "@utdk/docs";
 import { contractContext, loadAdapterDocs, loadContractIndex, type ContractIndex } from "@utdk/docs/node";
-import { marked } from "marked";
+import { deriveGlobalAlias } from "@utdk/protocol";
 import type { CatalogOperationOutput, CatalogSchemaType } from "@/lib/catalog";
 import type { WebhookIntelResult } from "@utdk/common/webhooks";
 import type { ProviderManifest } from "@utdk/protocol";
-import { withBasePath } from "@/lib/site";
+import { displayFor, type CategoryId } from "@/lib/categories";
+import { plainText, renderDoc, type Heading } from "@/lib/markdown";
+import { apiHref, docHref, operationAnchor } from "@/lib/site";
 
 type OpenApiDocument = {
   info?: {
@@ -154,8 +158,35 @@ export type RegistryDocPage = {
   slug: string;
   section: string;
   title: string;
-  markdown: string;
+  /** Short label for navigation. */
+  label: string;
   html: string;
+  headings: Heading[];
+};
+
+export type ReferenceGroupLink = {
+  slug: string;
+  title: string;
+  summary: string | null;
+  operations: string[];
+};
+
+/** What the website shows about one API. */
+export type ApiInfo = {
+  name: string;
+  category: CategoryId;
+  summary: string;
+  alias: string;
+  authKind: string | null;
+  baseUrl: string | null;
+  apiVersion: string | null;
+  toolCount: number;
+  groups: ReferenceGroupLink[];
+  guides: Array<{ slug: string; title: string; summary: string }>;
+  overview: DocsSummary["overview"];
+  example: { operation: string; description: string | null; code: string; args: Record<string, unknown> } | null;
+  /** Operation path → one-line summary, for search. */
+  operations: Array<[string, string]>;
 };
 
 /** Credential types the gateway can store (mirrors registry-server credentials). */
@@ -285,7 +316,6 @@ export type RegistryEntry = {
   packageName: string;
   title: string;
   description: string | null;
-  descriptionHtml: string | null;
   summary: string | null;
   version: string | null;
   homepage: string | null;
@@ -310,6 +340,7 @@ export type RegistryEntry = {
   childProviderPaths: string[];
   docsGenerated: boolean;
   docs: RegistryDocPage[];
+  api: ApiInfo;
   importSample: string;
   createClientSample: string | null;
 };
@@ -338,114 +369,6 @@ export async function getRegistryEntry(
   const catalog = await getRegistryCatalog();
 
   return catalog.entries.find((entry) => entry.providerPath === providerPath);
-}
-
-export async function getRegistryRoutes(): Promise<
-  Array<{ slug: string[]; providerPath: string; docSlug: string | null }>
-> {
-  const catalog = await getRegistryCatalog();
-
-  return catalog.entries.flatMap((entry) => {
-    const overviewRoute = {
-      slug: entry.providerPath.split("/"),
-      providerPath: entry.providerPath,
-      docSlug: null,
-    };
-
-    const docRoutes = entry.docs.map((doc) => ({
-      slug: [...entry.providerPath.split("/"), "docs", ...doc.slug.split("/")],
-      providerPath: entry.providerPath,
-      docSlug: doc.slug,
-    }));
-
-    return [overviewRoute, ...docRoutes];
-  });
-}
-
-export function getDocPage(
-  entry: RegistryEntry,
-  docSlug: string | null,
-): RegistryDocPage | null {
-  if (!docSlug) {
-    return null;
-  }
-
-  return entry.docs.find((doc) => doc.slug === docSlug) ?? null;
-}
-
-/**
- * Pick a small, representative operation for example snippets: prefer simple
- * reads (GET, few required params, list/get/search-ish names) over deep or
- * heavily-parameterized calls.
- */
-export function pickExampleOperation(
-  operations: RegistryOperation[],
-): RegistryOperation | null {
-  const score = (op: RegistryOperation): number => {
-    const required = op.parameters.filter((p) => p.required).length;
-    let s = required * 2 + op.sdkPath.split(".").length;
-    if (op.httpMethod.toUpperCase() === "GET") s -= 10;
-    if (/(^|\.)(list|get|search)/iu.test(op.sdkPath)) s -= 4;
-    return s;
-  };
-  return (
-    [...operations].sort((a, b) => score(a) - score(b))[0] ?? null
-  );
-}
-
-function sampleValue(name: string, rawSchema: unknown): string {
-  const schema = (
-    rawSchema && typeof rawSchema === "object" ? rawSchema : {}
-  ) as { type?: string; enum?: unknown[]; default?: unknown };
-  if (schema.enum && schema.enum.length > 0) return JSON.stringify(schema.enum[0]);
-  if (schema.default !== undefined) return JSON.stringify(schema.default);
-  switch (schema.type) {
-    case "integer":
-    case "number":
-      return "1";
-    case "boolean":
-      return "true";
-    case "array":
-      return "[]";
-    default:
-      return `'<${name}>'`;
-  }
-}
-
-const IDENTIFIER_RE = /^[A-Za-z_$][\w$]*$/u;
-
-/**
- * A runnable-looking example call with placeholder argument values, built
- * from the operation's real SDK path and required parameters.
- */
-export function buildExampleSnippet(
-  packageName: string,
-  providerPath: string,
-  operation: RegistryOperation,
-): string {
-  const importIdentifier = toImportIdentifier(providerPath);
-  const required = operation.parameters.filter((p) => p.required).slice(0, 3);
-  const args = required
-    .map((p) => {
-      const key = IDENTIFIER_RE.test(p.name) ? p.name : JSON.stringify(p.name);
-      return `${key}: ${sampleValue(p.name, p.schema)}`;
-    })
-    .join(", ");
-  return `import ${importIdentifier} from "${packageName}";\nawait ${importIdentifier}.${operation.sdkPath}(${args ? `{ ${args} }` : ""});`;
-}
-
-export function buildOperationSnippet(
-  packageName: string,
-  providerPath: string,
-  operation: RegistryOperation,
-): string {
-  const importIdentifier = toImportIdentifier(providerPath);
-  const requiredParams = operation.parameters.filter((p) => p.required);
-  const paramsInner =
-    requiredParams.length > 0
-      ? ` /* ${requiredParams.map((p) => p.name).join(", ")} */ `
-      : "";
-  return `import ${importIdentifier} from "${packageName}";\nawait ${importIdentifier}.${operation.sdkPath}({${paramsInner}});`;
 }
 
 /**
@@ -568,7 +491,6 @@ async function buildRegistryEntry(
     path.join(absolutePath, "webhooks.json"),
     `provider "${relativePath}" webhooks.json`,
   );
-  const { docs, docsGenerated, docsSummary, adapterOperations } = await loadDocs(relativePath);
 
   const manifestNamespace = manifest?.utdk?.namespace ?? null;
   const manifestProvider = manifest?.utdk?.provider ?? null;
@@ -587,10 +509,12 @@ async function buildRegistryEntry(
   const descriptionMarkdown =
     manifest?.description ?? openApiDocument?.info?.description ?? null;
   const description = collapseWhitespace(stripMarkdown(descriptionMarkdown));
-  const descriptionHtml = descriptionMarkdown
-    ? renderMarkdown(descriptionMarkdown)
-    : null;
-  const summary = docsSummary ?? description;
+  const { docs, docsGenerated, api, adapterOperations } = await loadDocs(relativePath, {
+    id: providerPath,
+    title,
+    description,
+  });
+  const summary = providerPath === "common" ? description : api.summary;
   const childProviderPaths =
     kind === "namespace" ? [...(manifest?.utdk?.providers ?? [])].sort() : [];
   const parentProviderPath =
@@ -609,7 +533,6 @@ async function buildRegistryEntry(
     packageName,
     title,
     description,
-    descriptionHtml,
     summary,
     version: manifest?.version ?? openApiDocument?.info?.version ?? null,
     homepage: manifest?.homepage ?? null,
@@ -639,6 +562,7 @@ async function buildRegistryEntry(
     childProviderPaths,
     docsGenerated,
     docs,
+    api,
     importSample: buildImportSample(kind, packageName, providerPath, childProviderPaths),
     createClientSample:
       kind === "provider"
@@ -779,75 +703,153 @@ async function walkDirectories(directory: string): Promise<string[]> {
   return nestedDirectories;
 }
 
+/** Keeps every reference page well under the 300 KB page budget. */
+const REFERENCE_BUDGET = 100_000;
+
+type Chunk = { slug: string; label: string; title: string; markdown: string; operations: string[] };
+
+function referenceChunks(page: DocPage, label: string, operations: string[]): Chunk[] {
+  const slug = page.path.replace(/\.md$/u, "");
+  if (page.markdown.length <= REFERENCE_BUDGET || operations.length < 2) {
+    return [{ slug, label, title: page.title, markdown: page.markdown, operations }];
+  }
+  const starts = operations.map((operation) => page.markdown.indexOf(`\n## ${operation}\n`));
+  const sections = starts.map((start, index) =>
+    page.markdown.slice(start, starts[index + 1] ?? page.markdown.length).trim()
+  );
+  const head = page.markdown.slice(0, starts[0]).replace(/^- \[`.*$/gmu, "").trim();
+  const parts = Math.ceil(page.markdown.length / REFERENCE_BUDGET);
+  const target = page.markdown.length / parts;
+  const buckets: number[][] = [[]];
+  let size = 0;
+  sections.forEach((section, index) => {
+    if (size > 0 && size + section.length > target && buckets.length < parts) {
+      buckets.push([]);
+      size = 0;
+    }
+    buckets.at(-1)!.push(index);
+    size += section.length;
+  });
+  return buckets.map((bucket, index) => {
+    const suffix = ` (part ${index + 1} of ${buckets.length})`;
+    return {
+      slug: index === 0 ? slug : `${slug}--${index + 1}`,
+      label: label + suffix,
+      title: page.title + suffix,
+      markdown: [head, ...bucket.map((i) => sections[i]!)].join("\n\n"),
+      operations: bucket.map((i) => operations[i]!),
+    };
+  });
+}
+
 let contractIndexPromise: Promise<ContractIndex> | undefined;
 
-async function loadDocs(relativePath: string): Promise<{
-  docs: RegistryDocPage[];
-  docsGenerated: boolean;
-  docsSummary: string | null;
-  adapterOperations: number;
-}> {
+async function loadDocs(
+  relativePath: string,
+  fallback: { id: string; title: string; description: string | null }
+): Promise<{ docs: RegistryDocPage[]; docsGenerated: boolean; api: ApiInfo; adapterOperations: number }> {
   const providerDir = path.join(packagesRoot, relativePath);
   contractIndexPromise ??= loadContractIndex(path.join(workspaceRoot, "packages", "contracts"));
   const contracts = await contractIndexPromise;
   let manifest = await readJson<ProviderManifest>(path.join(providerDir, "manifest.json"));
   let context = manifest ? contractContext(contracts, manifest.namespace) : {};
+  const display = displayFor(fallback.id, manifest?.title ?? fallback.title, fallback.description);
   let adapterOperations = 0;
   if (!manifest) {
     const pkg = await readJson<Parameters<typeof loadAdapterDocs>[2]>(path.join(providerDir, "package.json"));
     const adapter =
       pkg &&
-      (await loadAdapterDocs(
-        path.join(packagesRoot, "dist"),
-        relativePath,
-        pkg,
-        contracts,
-        toDisplayTitle(pkg.utdk?.provider ?? relativePath),
-      ));
+      (await loadAdapterDocs(path.join(packagesRoot, "dist"), relativePath, pkg, contracts, display.name));
     if (adapter) {
       ({ manifest, context } = adapter);
       adapterOperations = adapter.manifest.tools.length;
     }
   }
-  if (!manifest?.tools.length) return { docs: [], docsGenerated: false, docsSummary: null, adapterOperations };
-  const docsManifest = manifest;
-  const providerRoute = context.adapter?.provider ?? manifest.namespace;
+  const alias = deriveGlobalAlias(manifest?.namespace ?? fallback.id);
+  const providerRoute = context.adapter?.provider ?? manifest?.namespace ?? fallback.id;
+  const api: ApiInfo = {
+    name: display.name,
+    category: display.category,
+    summary: display.summary ?? `${display.name} operations available through tools.${alias}.`,
+    alias,
+    authKind: manifest?.auth?.kind ?? null,
+    baseUrl: manifest?.baseUrl ?? null,
+    apiVersion: manifest?.version ?? null,
+    toolCount: manifest?.tools.length ?? 0,
+    groups: [],
+    guides: [],
+    overview: null,
+    example: null,
+    operations: [],
+  };
+  if (!manifest?.tools.length) return { docs: [], docsGenerated: false, api, adapterOperations };
   const content = await readJson<DocsContentFile>(path.join(providerDir, "docs", "content.json"));
   const overrides = await readJson<DocsOverridesFile>(
     path.join(providerDir, "docs", "overrides.json")
   );
-  const rendered = renderProviderDocs(docsManifest, content ?? undefined, overrides ?? undefined, context);
-  const sections = new Map(
+  const rendered = renderProviderDocs(manifest, content ?? undefined, overrides ?? undefined, context);
+  const sectionOf = new Map(
     rendered.navigation.sections.flatMap((section) =>
       section.pages.map((page) => [page.path, section.title] as const)
     )
   );
-  const docs = rendered.pages.map((page) => {
+  const groupOf = new Map(rendered.summary.groups.map((group) => [`reference/${group.id}.md`, group]));
+
+  const docPrefix = apiHref(providerRoute);
+  const docs = rendered.pages.flatMap((page): RegistryDocPage[] => {
+    const section = sectionOf.get(page.path) ?? "Docs";
     const dir = path.posix.dirname(page.path);
     const markdown = page.markdown
-      .replace(/^#\s+.+\n+/, "")
-      .replace(/\]\(([\w./-]+)\.md\)/g, (_, target: string) => {
-        const slug = normalizeDocSlug(path.posix.join(dir, `${target}.md`));
-        return `](${withBasePath(`/packages/${providerRoute}/docs/${slug}`)})`;
-      });
-    let html = renderMarkdown(markdown);
-    if (page.path.startsWith("reference/")) {
-      html = html.replace(/<h2>([\w.:-]+)<\/h2>/g, (_, operation: string) =>
-        `<h2 id="${operation.toLowerCase().replace(/[^\w-]/g, "")}">${operation}</h2>`
+      .replace(/^#\s+.+\n+/u, "")
+      .replace(/\]\(([\w./-]+)\.md\)/gu, (_, target: string) =>
+        `](${docHref(providerRoute, path.posix.join(dir, target))})`
       );
+    const group = groupOf.get(page.path);
+    if (group) {
+      return referenceChunks({ ...page, markdown }, group.title, group.operations).map((chunk) => {
+        api.groups.push({
+          slug: chunk.slug,
+          title: chunk.label,
+          summary: group.summary ? plainText(group.summary) : null,
+          operations: chunk.operations,
+        });
+        // The outline replaces the operation index the renderer prints up top.
+        const body = chunk.markdown.replace(/^- \[`[^`]+`\]\(#[\w-]*\)\n?/gmu, "").trim();
+        return { slug: chunk.slug, section, title: chunk.title, label: chunk.label, ...renderDoc(body, operationAnchor, docPrefix) };
+      });
     }
-    return {
-      slug: normalizeDocSlug(page.path),
-      section: sections.get(page.path) ?? "Docs",
-      title: page.title,
-      markdown,
-      html,
-    };
+    return [
+      {
+        slug: page.path.replace(/\.md$/u, ""),
+        section,
+        title: page.title,
+        label: section === "Guides" ? page.title : section,
+        ...renderDoc(markdown, undefined, docPrefix),
+      },
+    ];
   });
-  const summary = rendered.navigation.generated
-    ? extractSummary(docs[0]?.markdown ?? null)
-    : null;
-  return { docs, docsGenerated: rendered.navigation.generated, docsSummary: summary, adapterOperations };
+
+  const { overview, guides, firstCall, firstCallCode } = rendered.summary;
+  api.overview = overview;
+  if (overview) api.summary = plainText(overview.summary);
+  api.guides = guides.map((guide) => ({
+    slug: `guides/${guide.id}`,
+    title: guide.title,
+    summary: plainText(guide.summary),
+  }));
+  if (firstCall && firstCallCode) {
+    api.example = {
+      operation: firstCall.operation,
+      description: firstCall.description ? plainText(firstCall.description) : null,
+      code: firstCallCode,
+      args: firstCall.args,
+    };
+  }
+  api.operations = manifest.tools.map((tool) => [
+    tool.operation,
+    plainText(tool.summary).slice(0, 100),
+  ]);
+  return { docs, docsGenerated: rendered.navigation.generated, api, adapterOperations };
 }
 
 async function readJson<T>(filePath: string): Promise<T | null> {
@@ -962,34 +964,6 @@ function toDisplayTitle(value: string): string {
     .join(" / ");
 }
 
-function normalizeDocSlug(relativePath: string): string {
-  const withoutExtension = relativePath.replace(/\.(md|mdx)$/i, "");
-
-  if (withoutExtension.endsWith("/index")) {
-    return withoutExtension.slice(0, -"/index".length);
-  }
-
-  return withoutExtension;
-}
-
-function extractSummary(markdown: string | null): string | null {
-  if (!markdown) {
-    return null;
-  }
-
-  const lines = markdown
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .filter((line) => !line.startsWith("#"));
-
-  if (!lines.length) {
-    return null;
-  }
-
-  return collapseWhitespace(stripMarkdown(lines[0] ?? ""));
-}
-
 function stripMarkdown(value: string | null): string {
   if (!value) {
     return "";
@@ -998,7 +972,7 @@ function stripMarkdown(value: string | null): string {
   return value
     .replace(/`([^`]+)`/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .replace(/[*_>#-]/g, " ")
+    .replace(/^#{1,6}\s+/gm, "").replace(/(\*\*|__)/g, "")
     .trim();
 }
 
@@ -1008,10 +982,6 @@ function collapseWhitespace(value: string | null | undefined): string | null {
   }
 
   return value.replace(/\s+/g, " ").trim();
-}
-
-function renderMarkdown(markdown: string): string {
-  return marked.parse(markdown, { async: false }) as string;
 }
 
 function findWorkspaceRoot(startDirectory: string): string {

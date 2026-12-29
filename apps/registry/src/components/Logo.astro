@@ -1,0 +1,27 @@
+---
+import { brandIcon } from "@/lib/brand-icons";
+import { monogram } from "@/lib/monogram";
+
+interface Props {
+  name: string;
+  seed: string;
+  large?: boolean;
+}
+
+const { name, seed, large = false } = Astro.props;
+const icon = brandIcon(seed);
+const { initials, style } = monogram(name, seed);
+const size = large ? "!size-14 !rounded-2xl" : "";
+---
+
+{
+  icon ? (
+    <span aria-hidden="true" class:list={["brand-icon", size]}>
+      <img alt="" class="size-[66%] object-contain" decoding="async" height="24" loading={large ? "eager" : "lazy"} src={icon} width="24" />
+    </span>
+  ) : (
+    <span aria-hidden="true" class:list={["monogram", size, large && "!text-xl"]} style={style}>
+      {initials}
+    </span>
+  )
+}
