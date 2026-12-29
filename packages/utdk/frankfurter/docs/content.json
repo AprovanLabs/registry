@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "provider": "frankfurter",
+  "units": {
+    "overview": {
+      "hash": "662a65a30b78bf9c35d1c29b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Frankfurter is an open-source API for current and historical foreign exchange rates published by central banks. It serves rates blended across sources and the unblended rates of individual providers.",
+        "audience": "Developers adding currency conversion to pricing pages, accounting and expense tools, reports, and financial dashboards.",
+        "capabilities": [
+          "Look up the latest blended rate for a currency pair",
+          "Fetch rates for a past date or a full date range",
+          "Aggregate a time series by week or month",
+          "Read one central bank's rates exactly as published",
+          "Check which date range is queryable for a set of currencies",
+          "Browse supported currencies and the providers behind them"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "912cad772776ca932fa3bd42",
+      "refs": "2fdeeed8c0cc10e2a6ce4082",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Frankfurter is a public API, so you can call it without an account or credential.",
+        "call": {
+          "operation": "getRate",
+          "args": {
+            "base": "USD",
+            "quote": "EUR"
+          },
+          "description": "Fetches the latest USD to EUR rate.",
+          "read": [
+            "rate",
+            "date"
+          ]
+        },
+        "result": "`rate` is how many euros one US dollar buys, and `date` is the date that rate applies to."
+      }
+    },
+    "authentication": {
+      "hash": "1377191fa27667bd430fdfa6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Frankfurter API is open and keyless. Every operation works without signing up or sending a credential.",
+        "setup": [
+          "Call any operation directly. There is no API key to obtain.",
+          "If you republish a single provider's rates, review that provider's `terms_url` from `getProvider`."
+        ],
+        "scopes": [],
+        "docsUrl": "https://frankfurter.dev/"
+      }
+    },
+    "guides": {
+      "hash": "949601924a126593a00f44cc",
+      "refs": "01702b293e7b2ec1949dc4df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "provider-history",
+            "title": "Chart a central bank's own rates",
+            "summary": "Choose a data provider and pull its unblended monthly rates since its history begins.",
+            "steps": [
+              {
+                "title": "Look up the provider",
+                "body": "Fetch the European Central Bank's entry to learn its key and the first date it covers.",
+                "call": {
+                  "operation": "getProvider",
+                  "as": "ecb",
+                  "args": {
+                    "provider": "ECB"
+                  }
+                }
+              },
+              {
+                "title": "Fetch its rates",
+                "body": "Read the provider's rates from the start of its coverage, grouped by month to keep the series small.",
+                "call": {
+                  "operation": "getProviderRates",
+                  "as": "series",
+                  "args": {
+                    "to": "2026-12-01",
+                    "quotes": "USD",
+                    "group": "month"
+                  },
+                  "bind": {
+                    "provider": "ecb.key",
+                    "from": "ecb.start_date"
+                  }
+                },
+                "show": [
+                  "series[0].date",
+                  "series[0].rate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "export-coverage",
+            "title": "Export the available history for a pair",
+            "summary": "Find where queryable history starts before exporting a time series.",
+            "inputs": {
+              "baseCurrency": "GBP"
+            },
+            "steps": [
+              {
+                "title": "Check coverage",
+                "body": "`getCoverage` reports the first and last dates for which this pair has data. Null bounds mean the pair has no queryable history.",
+                "call": {
+                  "operation": "getCoverage",
+                  "as": "coverage",
+                  "args": {
+                    "quotes": "JPY"
+                  },
+                  "bind": {
+                    "base": "baseCurrency"
+                  }
+                },
+                "show": [
+                  "coverage.start_date"
+                ]
+              },
+              {
+                "title": "Export the series",
+                "body": "Request weekly rates across the full covered range. `getCoverage` and `getRates` take the same `base` and `quotes`.",
+                "call": {
+                  "operation": "getRates",
+                  "as": "series",
+                  "args": {
+                    "quotes": "JPY",
+                    "group": "week"
+                  },
+                  "bind": {
+                    "base": "coverage.base",
+                    "from": "coverage.start_date",
+                    "to": "coverage.end_date"
+                  }
+                },
+                "show": [
+                  "series.length",
+                  "series[0].rate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "fallback-source",
+            "title": "Trace a currency back to its source",
+            "summary": "Find a provider that publishes a currency and read that provider's own rate.",
+            "steps": [
+              {
+                "title": "Inspect the currency",
+                "body": "Load the details for the Polish złoty, including the providers that publish it.",
+                "call": {
+                  "operation": "getCurrency",
+                  "as": "currency",
+                  "args": {
+                    "code": "PLN"
+                  }
+                },
+                "show": [
+                  "currency.name"
+                ]
+              },
+              {
+                "title": "Read the source rate",
+                "body": "Ask the first listed provider for its rate against the euro.",
+                "call": {
+                  "operation": "getProviderRate",
+                  "as": "sourceRate",
+                  "args": {
+                    "base": "EUR"
+                  },
+                  "bind": {
+                    "provider": "currency.providers[0]",
+                    "quote": "currency.iso_code"
+                  }
+                },
+                "show": [
+                  "sourceRate.rate",
+                  "sourceRate.date"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "87d3396c86eedbfb941c879b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Frankfurter has no pagination. Each list comes back whole, so narrow long time series with `quotes` or aggregate them with `group`.",
+        "errors": "An unknown provider or a pair without data on the requested date returns 404. Invalid parameters, such as sending `providers` to `getProviderRates` or asking for a multi-provider daily range longer than five years, return 422.",
+        "rateLimits": "There are no daily or monthly quotas, but requests are rate limited to prevent abuse and the public API has no uptime guarantee. Cache responses, and consider self-hosting for high volumes.",
+        "webhooks": "Frankfurter offers no webhooks. Poll `getRates` once or twice a day and use `getProvider` to see each source's publication `frequency`."
+      }
+    },
+    "groups": {
+      "hash": "2a7c32c658f2bf6a337bcae7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "rates",
+            "title": "Exchange rates",
+            "summary": "Blended rates and their available history.",
+            "operations": [
+              "getRates",
+              "getRate",
+              "getCoverage"
+            ]
+          },
+          {
+            "id": "providers",
+            "title": "Providers",
+            "summary": "Central banks and other sources, with their unblended rates.",
+            "operations": [
+              "getProviders",
+              "getProvider",
+              "getProviderRates",
+              "getProviderRate"
+            ]
+          },
+          {
+            "id": "currencies",
+            "title": "Currencies",
+            "summary": "Supported currencies and other assets.",
+            "operations": [
+              "getCurrencies",
+              "getCurrency"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getCoverage": {
+      "hash": "dfd8389131dd97004c7c5afa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the first and last dates for which a rate query has data.",
+        "notes": "Null bounds mean no queryable pair, and gaps inside the range are possible.",
+        "example": {
+          "args": {
+            "base": "USD",
+            "quotes": "JPY"
+          },
+          "read": [
+            "start_date",
+            "end_date"
+          ]
+        }
+      }
+    },
+    "operations/getRates": {
+      "hash": "5dd38fbff5aa36d79ac60f2d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns blended exchange rates for the latest day, a given date, or a date range.",
+        "notes": "The base defaults to EUR. Multi-provider daily ranges over five years are rejected unless you stay within a few providers and quotes.",
+        "example": {
+          "args": {
+            "base": "USD",
+            "quotes": "EUR,GBP",
+            "from": "2026-11-01",
+            "to": "2026-11-30",
+            "group": "week"
+          },
+          "read": [
+            "[0].quote",
+            "[0].rate"
+          ]
+        }
+      }
+    },
+    "operations/getRate": {
+      "hash": "b5535d9c7c999d23a7bb14c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the blended rate for one currency pair.",
+        "notes": "A pair with the same base and quote returns a rate of 1.",
+        "example": {
+          "args": {
+            "base": "EUR",
+            "quote": "CHF",
+            "date": "2026-06-15"
+          },
+          "read": [
+            "rate",
+            "date"
+          ]
+        }
+      }
+    },
+    "operations/getProvider": {
+      "hash": "7767c3a8151f7daf54ce39a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details about one exchange rate provider.",
+        "notes": "Provider keys are case-insensitive.",
+        "example": {
+          "args": {
+            "provider": "ECB"
+          },
+          "read": [
+            "name",
+            "pivot_currency"
+          ]
+        }
+      }
+    },
+    "operations/getProviderRates": {
+      "hash": "ac806c10fd7cd24b02412d5f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one provider's rates as published, without blending.",
+        "notes": "Records in the provider's native base keep the published digits. Other bases are derived.",
+        "example": {
+          "args": {
+            "provider": "ECB",
+            "quotes": "USD,GBP",
+            "date": "2026-06-15"
+          },
+          "read": [
+            "[0].quote",
+            "[0].rate"
+          ]
+        }
+      }
+    },
+    "operations/getProviderRate": {
+      "hash": "6967992e30e4fa84cd390f5d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one provider's rate for a single currency pair.",
+        "notes": "The pair may be derived from the provider's rates for both currencies.",
+        "example": {
+          "args": {
+            "provider": "ECB",
+            "base": "EUR",
+            "quote": "USD"
+          },
+          "read": [
+            "rate",
+            "date"
+          ]
+        }
+      }
+    },
+    "operations/getCurrency": {
+      "hash": "fe17ec5b9aa021ba6cdee902",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details for one currency, including its providers or peg.",
+        "example": {
+          "args": {
+            "code": "JPY"
+          },
+          "read": [
+            "name",
+            "symbol"
+          ]
+        }
+      }
+    },
+    "operations/getCurrencies": {
+      "hash": "d3af82dd1e53256bbe15081c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the currencies, precious metals, and crypto assets Frankfurter covers.",
+        "notes": "Set `scope` to `all` to include historical currencies.",
+        "example": {
+          "args": {
+            "providers": "ECB"
+          },
+          "read": [
+            "[0].iso_code",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getProviders": {
+      "hash": "754925885b3c47738432fb2b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the data providers and the history each one covers.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].key",
+            "[0].name"
+          ]
+        }
+      }
+    }
+  }
+}
