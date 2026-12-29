@@ -1,0 +1,75 @@
+{
+  "name": "@utdk/mistral",
+  "version": "1.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Mistral AI API. Our Chat Completion and Embeddings APIs specification. Create your account on [La Plateforme](https://console.mistral.ai) to get access and read the [docs](https://docs.mistral.ai) to learn how to use it.",
+  "homepage": "https://mistral.ai",
+  "keywords": [
+    "mistral",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "mistral",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:20:41.851Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "DashboardUserContextAuth",
+          "type": "apiKey",
+          "description": "Public API key. The gateway validates the key and forwards authenticated user context to the dashboard.",
+          "name": "x-api-key",
+          "in": "header"
+        },
+        {
+          "id": "BearerUserContextAuth",
+          "type": "http",
+          "description": "Bearer token. The gateway validates the token and forwards authenticated user context to the dashboard.",
+          "scheme": "bearer"
+        },
+        {
+          "id": "DashboardUserOrServiceAccountContextAuth",
+          "type": "apiKey",
+          "description": "Public API key. The gateway validates the key and forwards authenticated user context to the dashboard.",
+          "name": "x-api-key",
+          "in": "header"
+        },
+        {
+          "id": "DashboardContextAuth",
+          "type": "apiKey",
+          "description": "Public API key. The gateway validates the key and forwards authenticated user context to the dashboard.",
+          "name": "x-api-key",
+          "in": "header"
+        },
+        {
+          "id": "ApiKey",
+          "type": "http",
+          "scheme": "bearer"
+        },
+        {
+          "id": "AdminApiKey",
+          "type": "http",
+          "description": "Admin-scoped API key passed as a bearer token. Standard workspace/inference API keys are rejected.",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Mistral AI API",
+      "url": "https://docs.mistral.ai/openapi.yaml",
+      "version": "1.0.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "mistral.ai",
+      "originSpecUrl": "https://docs.mistral.ai/openapi.yaml"
+    },
+    "branding": {
+      "site": "https://mistral.ai"
+    }
+  }
+}

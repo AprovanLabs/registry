@@ -3,31 +3,32 @@
   "provider": "hubspot",
   "units": {
     "overview": {
-      "hash": "d11f9706d99c21c215b2ff4c",
+      "hash": "27b2cb6d8678d447348e620c",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "The HubSpot Contacts API manages the people in your HubSpot CRM, so other systems can create, find, and update contact records.",
-        "audience": "Sales and marketing operations engineers and developers syncing customer data with HubSpot.",
+        "summary": "The HubSpot CRM API gives programmatic access to the contacts, companies, deals, and tickets in a HubSpot account, along with the owners and pipelines that organize them. This client uses the 2026-03 date-versioned CRM endpoints.",
+        "audience": "Revenue operations engineers and developers who keep HubSpot in sync with product signups, billing systems, support desks, and internal sales tools.",
         "capabilities": [
-          "Create, read, update, and archive individual contacts",
-          "Search contacts with property filters and sorting",
-          "Process many contacts at once with batch operations",
-          "Upsert contacts by email or another unique property",
-          "Merge duplicate contacts",
-          "Permanently delete contacts for privacy requests"
+          "Create, read, update, and archive contacts, companies, deals, and tickets",
+          "Search CRM records with property filters, free-text queries, and sorting",
+          "Read many records at once by ID or by a unique property such as a contact's email",
+          "Associate new records with existing ones, such as linking a deal to a company",
+          "Merge duplicate records into a single primary record",
+          "Look up the owners who can be assigned to CRM records",
+          "Inspect deal and ticket pipelines and the stages inside them"
         ]
       }
     },
     "quickstart": {
-      "hash": "a34d16b4946e18c8c4acd8a9",
-      "refs": "112966dba9f66686b9f6134d",
+      "hash": "64586ba057e4ad9798e142e7",
+      "refs": "4cc3d7d9877bb2681460b8dc",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
         "connect": "Create an app in HubSpot with the `crm.objects.contacts.read` scope and connect its access token as this provider's credential.",
         "call": {
-          "operation": "get.crm.v3.objects.contactsGetPage",
+          "operation": "contacts.list",
           "args": {
             "limit": 5,
             "properties": [
@@ -36,26 +37,26 @@
               "lastname"
             ]
           },
-          "description": "Fetches the first five contacts.",
+          "description": "Fetches the first five contacts in the account.",
           "read": [
             "results[0].id",
             "results[0].properties.email"
           ]
         },
-        "result": "This prints the ID and email address of the first contact."
+        "result": "The example prints the record ID and email address of the first contact. Use that ID to read, update, or archive the contact, and check `paging.next` to see whether more contacts are available."
       }
     },
     "authentication": {
-      "hash": "89f686d0ece64187ad3e39d5",
+      "hash": "c03e273e895eadebe89a0cff",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "HubSpot authenticates API requests with an access token sent as a bearer token. Scopes on that token decide which CRM objects you can reach.",
+        "summary": "HubSpot authenticates API requests with an access token sent as a bearer token. The scopes granted to that token decide which CRM objects you can read or change. Grant only the scopes your integration uses, because write scopes also allow merging and archiving records.",
         "setup": [
           "In HubSpot, open the development area of your account and create an app.",
-          "For a single account, choose a private app. For many customers, create an OAuth app.",
-          "Add the contact scopes your integration needs.",
-          "Install the app and connect the access token it provides."
+          "Choose static token authentication for an integration that serves one account, or OAuth for an app that many customers install.",
+          "Add the read and write scopes for each CRM object your integration touches.",
+          "Install the app, or complete the OAuth flow, and connect the resulting access token."
         ],
         "scopes": [
           {
@@ -65,14 +66,42 @@
           {
             "name": "crm.objects.contacts.write",
             "description": "Create, update, archive, and merge contacts."
+          },
+          {
+            "name": "crm.objects.companies.read",
+            "description": "Read and search companies."
+          },
+          {
+            "name": "crm.objects.companies.write",
+            "description": "Create, update, archive, and merge companies."
+          },
+          {
+            "name": "crm.objects.deals.read",
+            "description": "Read and search deals, and read pipelines."
+          },
+          {
+            "name": "crm.objects.deals.write",
+            "description": "Create, update, archive, and merge deals."
+          },
+          {
+            "name": "crm.objects.tickets.read",
+            "description": "Read and search tickets, and read pipelines."
+          },
+          {
+            "name": "crm.objects.tickets.write",
+            "description": "Create, update, archive, and merge tickets."
+          },
+          {
+            "name": "crm.objects.owners.read",
+            "description": "List owners and read their details."
           }
         ],
         "docsUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/overview"
       }
     },
     "guides": {
-      "hash": "fe4fc08e6a79f47b263fb270",
-      "refs": "ed97224e9edec665e867db4b",
+      "hash": "a7e868d996bb884500373244",
+      "refs": "a402290d06ba6c4432eb9218",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -80,31 +109,60 @@
           {
             "id": "capture-lead",
             "title": "Capture and qualify a lead",
-            "summary": "Create a contact, move it forward, and read back the stored record.",
+            "summary": "Create a company and its contact, then move the contact to the next lifecycle stage.",
             "steps": [
               {
-                "title": "Create the contact",
-                "body": "Create the lead. Pass an empty `associations` list when there is nothing to link.",
+                "title": "Create the company",
+                "body": "Record the account first so the new contact can be linked to it. Pass an empty `associations` list when there is nothing to link.",
                 "call": {
-                  "as": "lead",
-                  "operation": "post.crm.v3.objects.contactsCreate",
+                  "as": "company",
+                  "operation": "companies.create",
                   "args": {
                     "properties": {
-                      "email": "maria.lopez@acme.dev",
-                      "firstname": "Maria",
-                      "lastname": "Lopez",
-                      "lifecyclestage": "lead"
+                      "name": "Northwind Traders",
+                      "domain": "northwindtraders.com",
+                      "industry": "COMPUTER_SOFTWARE"
                     },
                     "associations": []
                   }
                 }
               },
               {
-                "title": "Qualify it",
-                "body": "Update the lifecycle stage on the contact you just created.",
+                "title": "Add a contact at that company",
+                "body": "Association type `1` marks the company as the contact's primary company.",
+                "call": {
+                  "as": "lead",
+                  "operation": "contacts.create",
+                  "args": {
+                    "properties": {
+                      "email": "maria.lopez@northwindtraders.com",
+                      "firstname": "Maria",
+                      "lastname": "Lopez",
+                      "lifecyclestage": "lead"
+                    },
+                    "associations": [
+                      {
+                        "to": {},
+                        "types": [
+                          {
+                            "associationCategory": "HUBSPOT_DEFINED",
+                            "associationTypeId": 1
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "associations[0].to.id": "company.id"
+                  }
+                }
+              },
+              {
+                "title": "Qualify the lead",
+                "body": "Update the lifecycle stage on the contact you just created. Other properties keep their values.",
                 "call": {
                   "as": "qualified",
-                  "operation": "patch.crm.v3.objects.contacts.contactIdUpdate",
+                  "operation": "contacts.update",
                   "args": {
                     "properties": {
                       "lifecyclestage": "marketingqualifiedlead"
@@ -113,141 +171,303 @@
                   "bind": {
                     "contactId": "lead.id"
                   }
-                }
-              },
-              {
-                "title": "Confirm the change",
-                "body": "Read the record back with the properties you care about.",
-                "call": {
-                  "as": "contact",
-                  "operation": "get.crm.v3.objects.contacts.contactIdGetById",
-                  "args": {
-                    "properties": [
-                      "email",
-                      "lifecyclestage"
-                    ]
-                  },
-                  "bind": {
-                    "contactId": "qualified.id"
-                  }
                 },
                 "show": [
-                  "contact.properties.lifecyclestage"
+                  "qualified.properties.lifecyclestage"
                 ]
               }
             ]
           },
           {
-            "id": "sync-contacts",
-            "title": "Sync contacts in bulk",
-            "summary": "Upsert a set of records and read back what HubSpot stored.",
+            "id": "open-deal",
+            "title": "Open a deal in your sales pipeline",
+            "summary": "Find a sales rep, read the pipeline's first stage, and create a deal linked to a known contact.",
+            "inputs": {
+              "buyerEmail": "maria.lopez@northwindtraders.com",
+              "salesPipeline": "default"
+            },
             "steps": [
               {
-                "title": "Upsert the batch",
-                "body": "Identify each contact by email so repeated runs update instead of duplicating.",
+                "title": "Find the contact by email",
+                "body": "Look up an existing contact by setting `idProperty` to `email`.",
                 "call": {
-                  "as": "batch",
-                  "operation": "post.crm.v3.objects.contacts.batch.upsertUpsert",
+                  "as": "buyer",
+                  "operation": "contacts.get",
                   "args": {
-                    "inputs": [
+                    "idProperty": "email",
+                    "properties": [
+                      "firstname",
+                      "lastname"
+                    ]
+                  },
+                  "bind": {
+                    "contactId": "buyerEmail"
+                  }
+                }
+              },
+              {
+                "title": "Find the owner",
+                "body": "Look up the rep who will own the deal. The owner's `id` is the value that `hubspot_owner_id` expects.",
+                "call": {
+                  "as": "reps",
+                  "operation": "owners.list",
+                  "args": {
+                    "email": "daniel.ortiz@acme.dev"
+                  }
+                }
+              },
+              {
+                "title": "Read the pipeline",
+                "body": "Read the default deal pipeline to get valid pipeline and stage IDs.",
+                "call": {
+                  "as": "pipeline",
+                  "operation": "pipelines.get",
+                  "args": {
+                    "objectType": "deals"
+                  },
+                  "bind": {
+                    "pipelineId": "salesPipeline"
+                  }
+                }
+              },
+              {
+                "title": "Create the deal",
+                "body": "Place the deal in the first stage and assign it to the rep. Association type `3` links a deal to a contact. Send the amount as a string, like every property value.",
+                "call": {
+                  "as": "deal",
+                  "operation": "deals.create",
+                  "args": {
+                    "properties": {
+                      "dealname": "Northwind annual renewal",
+                      "amount": "24000"
+                    },
+                    "associations": [
                       {
-                        "id": "maria.lopez@acme.dev",
-                        "idProperty": "email",
-                        "properties": {
-                          "email": "maria.lopez@acme.dev",
-                          "firstname": "Maria",
-                          "lastname": "Lopez",
-                          "lifecyclestage": "lead"
-                        }
-                      },
-                      {
-                        "id": "sam.chen@acme.dev",
-                        "idProperty": "email",
-                        "properties": {
-                          "email": "sam.chen@acme.dev",
-                          "firstname": "Sam",
-                          "lastname": "Chen"
-                        }
+                        "to": {},
+                        "types": [
+                          {
+                            "associationCategory": "HUBSPOT_DEFINED",
+                            "associationTypeId": 3
+                          }
+                        ]
                       }
+                    ]
+                  },
+                  "bind": {
+                    "associations[0].to.id": "buyer.id",
+                    "properties.hubspot_owner_id": "reps.results[0].id",
+                    "properties.pipeline": "pipeline.id",
+                    "properties.dealstage": "pipeline.stages[0].id"
+                  }
+                },
+                "show": [
+                  "deal.id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "file-support-ticket",
+            "title": "File a support ticket for a company",
+            "summary": "Pick a support pipeline and open a ticket that shows up on the company's record.",
+            "steps": [
+              {
+                "title": "Find the support pipeline",
+                "body": "List the pipelines configured for tickets. HubSpot stores ticket status as a pipeline stage.",
+                "call": {
+                  "as": "pipelines",
+                  "operation": "pipelines.list",
+                  "args": {
+                    "objectType": "tickets"
+                  }
+                }
+              },
+              {
+                "title": "Open the ticket",
+                "body": "Set `hs_pipeline` and `hs_pipeline_stage` from that pipeline. Association type `26` links the ticket to its primary company.",
+                "call": {
+                  "as": "ticket",
+                  "operation": "tickets.create",
+                  "args": {
+                    "properties": {
+                      "subject": "Invoices fail to export",
+                      "content": "The monthly CSV export stops with an error.",
+                      "hs_ticket_priority": "HIGH"
+                    },
+                    "associations": [
+                      {
+                        "to": {
+                          "id": "8421936507"
+                        },
+                        "types": [
+                          {
+                            "associationCategory": "HUBSPOT_DEFINED",
+                            "associationTypeId": 26
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "properties.hs_pipeline": "pipelines.results[0].id",
+                    "properties.hs_pipeline_stage": "pipelines.results[0].stages[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Check the stored status",
+                "body": "Read the ticket back to confirm its stage and priority.",
+                "call": {
+                  "as": "stored",
+                  "operation": "tickets.get",
+                  "args": {
+                    "properties": [
+                      "subject",
+                      "hs_pipeline_stage",
+                      "hs_ticket_priority"
+                    ],
+                    "associations": [
+                      "companies"
+                    ]
+                  },
+                  "bind": {
+                    "ticketId": "ticket.id"
+                  }
+                },
+                "show": [
+                  "stored.properties.hs_pipeline_stage"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "account-snapshot",
+            "title": "Build an account snapshot",
+            "summary": "Read a company and pull in a deal associated with it.",
+            "steps": [
+              {
+                "title": "Read the company and its deal links",
+                "body": "Request deal associations to get the IDs of related deals. Continue only when the company has at least one.",
+                "call": {
+                  "as": "account",
+                  "operation": "companies.get",
+                  "args": {
+                    "companyId": "8421936507",
+                    "properties": [
+                      "name",
+                      "domain"
+                    ],
+                    "associations": [
+                      "deals"
                     ]
                   }
                 },
                 "show": [
-                  "batch.status"
+                  "account.properties.name"
                 ]
               },
               {
-                "title": "Read back the records",
-                "body": "Use the IDs from the batch result.",
+                "title": "Load the linked deal",
+                "body": "Fetch the deal's amount and its position in the pipeline. A batch read lets you add more deal IDs to the same request later.",
                 "call": {
-                  "as": "stored",
-                  "operation": "post.crm.v3.objects.contacts.batch.readRead",
+                  "as": "deals",
+                  "operation": "deals.batchRead",
                   "args": {
                     "inputs": [
-                      {},
                       {}
                     ],
                     "properties": [
-                      "email",
-                      "lifecyclestage"
+                      "dealname",
+                      "amount",
+                      "pipeline",
+                      "dealstage"
                     ],
                     "propertiesWithHistory": []
                   },
                   "bind": {
-                    "inputs[0].id": "batch.results[0].id",
-                    "inputs[1].id": "batch.results[1].id"
+                    "inputs[0].id": "account.associations.deals.results[0].id"
                   }
                 },
                 "show": [
-                  "stored.results"
+                  "deals.results[0].properties.amount"
+                ]
+              },
+              {
+                "title": "Resolve the stage label",
+                "body": "The deal stores an internal stage ID. Look that stage up to show its readable label.",
+                "call": {
+                  "as": "stage",
+                  "operation": "pipelines.getStages",
+                  "args": {
+                    "objectType": "deals"
+                  },
+                  "bind": {
+                    "pipelineId": "deals.results[0].properties.pipeline",
+                    "stageId": "deals.results[0].properties.dealstage"
+                  }
+                },
+                "show": [
+                  "stage.label"
                 ]
               }
             ]
           },
           {
             "id": "clean-duplicates",
-            "title": "Find and merge duplicates",
-            "summary": "Find two matching contacts and fold them into one record.",
+            "title": "Merge duplicate companies",
+            "summary": "Compare two suspected duplicate companies and fold them into one record.",
             "steps": [
               {
-                "title": "Search for matches",
-                "body": "Search for the person's name and require at least two results before merging.",
+                "title": "Read the duplicate",
+                "body": "Check the record you plan to fold away.",
                 "call": {
-                  "as": "matches",
-                  "operation": "post.crm.v3.objects.contacts.searchDoSearch",
+                  "as": "duplicate",
+                  "operation": "companies.get",
                   "args": {
-                    "after": "0",
-                    "filterGroups": [],
-                    "limit": 5,
+                    "companyId": "8421941188",
                     "properties": [
-                      "email",
-                      "firstname",
-                      "lastname"
-                    ],
-                    "sorts": [
-                      "createdate"
-                    ],
-                    "query": "maria lopez"
+                      "name",
+                      "domain"
+                    ]
                   }
                 },
                 "show": [
-                  "matches.total"
+                  "duplicate.properties.name"
                 ]
               },
               {
-                "title": "Merge the records",
-                "body": "Keep the older record and merge the next match into it.",
+                "title": "Merge it into the primary company",
+                "body": "The primary company's values generally win when both records have a value. A merge cannot be undone.",
                 "call": {
                   "as": "merged",
-                  "operation": "post.crm.v3.objects.contacts.mergeMerge",
-                  "args": {},
+                  "operation": "companies.merge",
+                  "args": {
+                    "primaryObjectId": "8421936507"
+                  },
                   "bind": {
-                    "primaryObjectId": "matches.results[0].id",
-                    "objectIdToMerge": "matches.results[1].id"
+                    "objectIdToMerge": "duplicate.id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm the merged record",
+                "body": "Read the surviving company using the ID that the merge returned.",
+                "call": {
+                  "as": "survivor",
+                  "operation": "companies.get",
+                  "args": {
+                    "properties": [
+                      "name",
+                      "domain"
+                    ]
+                  },
+                  "bind": {
+                    "companyId": "merged.id"
                   }
                 },
                 "show": [
-                  "merged.id"
+                  "survivor.id",
+                  "survivor.properties.domain"
                 ]
               }
             ]
@@ -256,254 +476,202 @@
       }
     },
     "concepts": {
-      "hash": "b5768b5740e61ea631dd45da",
+      "hash": "289eb435e40fa711cf0aae96",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "pagination": "List and search results page with a cursor. Pass `paging.next.after` from the response as the next `after` argument.",
-        "errors": "Validation failures name the offending property. A 409 on create usually means a contact with that email already exists. Batch responses can hold per-record errors alongside successes.",
-        "rateLimits": "HubSpot limits requests per app and per account. The search operation has its own, lower limit. Wait and retry when you receive a 429.",
-        "webhooks": "This client covers contacts only, with no webhook operations. Configure webhook subscriptions in your HubSpot app settings, or poll with a search on `lastmodifieddate`."
+        "pagination": "List operations for records and owners, and the search operations, page with a cursor. Set the page size with `limit` and pass `paging.next.after` from the response as the next `after` argument. The last page has no next cursor. When you use change history through `propertiesWithHistory`, HubSpot allows fewer records per page. A single search can page through only a capped number of results, so split large exports into narrower filters such as date ranges.",
+        "errors": "Errors include a message, a category, and a `correlationId` that HubSpot support can use. Validation failures with status 400 usually point to an unknown or read-only property or an invalid value, such as a stage that is not in the chosen pipeline. A 403 often means the token lacks a required scope. A 409 when creating a contact usually means that email already exists. Batch reads can return found records alongside per-record errors for IDs that were not found.",
+        "rateLimits": "HubSpot enforces burst limits for each app and account, and some app types also have a daily limit. The search operations have their own, lower limit. When you receive a 429, wait and retry with backoff. Calling a batch read for many IDs uses fewer requests than reading records one at a time.",
+        "webhooks": "This client has no webhook operations. To get notified when CRM records are created, changed, merged, or deleted, configure webhook subscriptions in your HubSpot app settings. You can also poll with a search operation filtered on the last modified time: `lastmodifieddate` for contacts and `hs_lastmodifieddate` for companies, deals, and tickets."
       }
     },
     "groups": {
-      "hash": "3d6c5c095f06a092cb9e2a33",
+      "hash": "4f20ac0548fe0c2ac62aa208",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
         "groups": [
           {
             "id": "contacts",
-            "title": "Contact records",
-            "summary": "Work with one contact at a time, list, and search.",
+            "title": "Contacts",
+            "summary": "People in your CRM and their lifecycle stages.",
             "operations": [
-              "get.crm.v3.objects.contactsGetPage",
-              "get.crm.v3.objects.contacts.contactIdGetById",
-              "post.crm.v3.objects.contactsCreate",
-              "patch.crm.v3.objects.contacts.contactIdUpdate",
-              "post.crm.v3.objects.contacts.searchDoSearch",
-              "delete.crm.v3.objects.contacts.contactIdArchive"
+              "contacts.list",
+              "contacts.create",
+              "contacts.batchRead",
+              "contacts.merge",
+              "contacts.search",
+              "contacts.get",
+              "contacts.update",
+              "contacts.delete"
             ]
           },
           {
-            "id": "batch",
-            "title": "Batch operations",
-            "summary": "Read and write many contacts in one request.",
+            "id": "companies",
+            "title": "Companies",
+            "summary": "Organizations you sell to or support.",
             "operations": [
-              "post.crm.v3.objects.contacts.batch.createCreate",
-              "post.crm.v3.objects.contacts.batch.readRead",
-              "post.crm.v3.objects.contacts.batch.updateUpdate",
-              "post.crm.v3.objects.contacts.batch.upsertUpsert",
-              "post.crm.v3.objects.contacts.batch.archiveArchive"
+              "companies.list",
+              "companies.create",
+              "companies.batchRead",
+              "companies.merge",
+              "companies.search",
+              "companies.get",
+              "companies.update",
+              "companies.delete"
             ]
           },
           {
-            "id": "data-management",
-            "title": "Merging and deletion",
-            "summary": "Merge duplicates and permanently delete contacts.",
+            "id": "deals",
+            "title": "Deals",
+            "summary": "Sales opportunities, their amounts, and their progress.",
             "operations": [
-              "post.crm.v3.objects.contacts.mergeMerge",
-              "post.crm.v3.objects.contacts.gdprDeletePurge"
+              "deals.list",
+              "deals.create",
+              "deals.batchRead",
+              "deals.merge",
+              "deals.search",
+              "deals.get",
+              "deals.update",
+              "deals.delete"
+            ]
+          },
+          {
+            "id": "tickets",
+            "title": "Tickets",
+            "summary": "Customer support issues tracked in your service pipelines.",
+            "operations": [
+              "tickets.list",
+              "tickets.create",
+              "tickets.batchRead",
+              "tickets.merge",
+              "tickets.search",
+              "tickets.get",
+              "tickets.update",
+              "tickets.delete"
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Owners",
+            "summary": "HubSpot users who can own CRM records.",
+            "operations": [
+              "owners.list",
+              "owners.get"
+            ]
+          },
+          {
+            "id": "pipelines",
+            "title": "Pipelines",
+            "summary": "Pipelines and stages that define how deals and tickets progress.",
+            "operations": [
+              "pipelines.list",
+              "pipelines.get",
+              "pipelines.listStages",
+              "pipelines.getStages"
             ]
           }
         ]
       }
     },
-    "operations/get.crm.v3.objects.contactsGetPage": {
-      "hash": "40d86b8a7ae2779286109263",
+    "operations/contacts.list": {
+      "hash": "640b7a77436d0f77b242e2d3",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Lists contacts one page at a time.",
-        "notes": "Only a few default properties are returned unless you list them in `properties`.",
+        "summary": "Returns a page of contacts with the properties you select.",
+        "notes": "Without `properties`, only a few default fields come back. Use `contacts.search` when you need to filter.",
         "example": {
           "args": {
-            "limit": 20,
+            "limit": 25,
             "properties": [
               "email",
-              "firstname"
+              "firstname",
+              "lastname"
             ]
           },
           "read": [
-            "results[0].id"
+            "results[0].id",
+            "paging.next.after"
           ]
         }
       }
     },
-    "operations/post.crm.v3.objects.contactsCreate": {
-      "hash": "3208bdbb0f26e9956075b7fb",
+    "operations/contacts.create": {
+      "hash": "77cc4a9d43b2129c129aa6fa",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Creates a contact with the given properties.",
+        "summary": "Adds a new person to the CRM and optionally links them to other records.",
+        "notes": "An email address can belong to only one contact. In this example, association type `1` sets the primary company.",
         "example": {
           "args": {
             "properties": {
-              "email": "maria.lopez@acme.dev",
+              "email": "maria.lopez@northwindtraders.com",
               "firstname": "Maria",
               "lastname": "Lopez",
               "lifecyclestage": "lead"
             },
-            "associations": []
-          },
-          "read": [
-            "id"
-          ]
-        }
-      }
-    },
-    "operations/post.crm.v3.objects.contacts.batch.archiveArchive": {
-      "hash": "ca36a5e31b6bfb0aac219d78",
-      "model": "grok-4.8-eap",
-      "promptVersion": "2.68be95a5d8",
-      "content": {
-        "summary": "Archives several contacts at once.",
-        "example": {
-          "args": {
-            "inputs": [
+            "associations": [
               {
-                "id": "51284501"
-              },
-              {
-                "id": "51284577"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "operations/post.crm.v3.objects.contacts.batch.createCreate": {
-      "hash": "84969d57bef7d350d06e984c",
-      "model": "grok-4.8-eap",
-      "promptVersion": "2.68be95a5d8",
-      "content": {
-        "summary": "Creates several contacts in one request.",
-        "notes": "A batch accepts up to 100 inputs.",
-        "example": {
-          "args": {
-            "inputs": [
-              {
-                "properties": {
-                  "email": "maria.lopez@acme.dev",
-                  "firstname": "Maria",
-                  "lastname": "Lopez",
-                  "lifecyclestage": "lead"
+                "to": {
+                  "id": "8421936507"
                 },
-                "associations": []
-              },
-              {
-                "properties": {
-                  "email": "sam.chen@acme.dev",
-                  "firstname": "Sam",
-                  "lastname": "Chen"
-                },
-                "associations": []
+                "types": [
+                  {
+                    "associationCategory": "HUBSPOT_DEFINED",
+                    "associationTypeId": 1
+                  }
+                ]
               }
             ]
           },
           "read": [
-            "results[0].id"
+            "id",
+            "createdAt"
           ]
         }
       }
     },
-    "operations/post.crm.v3.objects.contacts.batch.readRead": {
-      "hash": "1b37078c7f3d90494d24d1b5",
+    "operations/contacts.batchRead": {
+      "hash": "2bb5fd42a380214289c043ae",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Reads several contacts by ID.",
+        "summary": "Reads several contacts at once by record ID or email address.",
+        "notes": "Omit `idProperty` to look contacts up by record ID.",
         "example": {
           "args": {
+            "idProperty": "email",
             "inputs": [
               {
-                "id": "51284501"
+                "id": "maria.lopez@northwindtraders.com"
+              },
+              {
+                "id": "sam.chen@northwindtraders.com"
               }
             ],
             "properties": [
-              "email"
+              "email",
+              "lifecyclestage"
             ],
             "propertiesWithHistory": []
           },
           "read": [
-            "results[0].properties.email"
+            "results[0].id",
+            "results[0].properties.lifecyclestage"
           ]
         }
       }
     },
-    "operations/post.crm.v3.objects.contacts.batch.updateUpdate": {
-      "hash": "6b9349d3467c0ae2cb0a8a82",
+    "operations/contacts.merge": {
+      "hash": "1c328d4a8161b80ed89dd9f3",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Updates several existing contacts.",
-        "example": {
-          "args": {
-            "inputs": [
-              {
-                "id": "51284501",
-                "properties": {
-                  "lifecyclestage": "customer"
-                }
-              }
-            ]
-          },
-          "read": [
-            "status"
-          ]
-        }
-      }
-    },
-    "operations/post.crm.v3.objects.contacts.batch.upsertUpsert": {
-      "hash": "f799daad1a9fd6dee8129f90",
-      "model": "grok-4.8-eap",
-      "promptVersion": "2.68be95a5d8",
-      "content": {
-        "summary": "Creates contacts or updates them when a matching record exists.",
-        "example": {
-          "args": {
-            "inputs": [
-              {
-                "id": "maria.lopez@acme.dev",
-                "idProperty": "email",
-                "properties": {
-                  "email": "maria.lopez@acme.dev",
-                  "firstname": "Maria",
-                  "lastname": "Lopez",
-                  "lifecyclestage": "lead"
-                }
-              }
-            ]
-          },
-          "read": [
-            "status",
-            "results[0].id"
-          ]
-        }
-      }
-    },
-    "operations/post.crm.v3.objects.contacts.gdprDeletePurge": {
-      "hash": "4cb8cd5d329dcd5e932774a5",
-      "model": "grok-4.8-eap",
-      "promptVersion": "2.68be95a5d8",
-      "content": {
-        "summary": "Permanently deletes a contact and its associated content.",
-        "notes": "Intended for data privacy requests. This cannot be undone.",
-        "example": {
-          "args": {
-            "objectId": "maria.lopez@acme.dev",
-            "idProperty": "email"
-          }
-        }
-      }
-    },
-    "operations/post.crm.v3.objects.contacts.mergeMerge": {
-      "hash": "d7b5137f63e9d3226d5e4bfd",
-      "model": "grok-4.8-eap",
-      "promptVersion": "2.68be95a5d8",
-      "content": {
-        "summary": "Merges one contact into another.",
-        "notes": "Merging is permanent.",
+        "summary": "Combines two contacts into one, keeping the primary record's values where they conflict.",
+        "notes": "Merging is permanent. Store the `id` from the response, which can differ from the ID you passed as primary.",
         "example": {
           "args": {
             "primaryObjectId": "51284501",
@@ -515,13 +683,13 @@
         }
       }
     },
-    "operations/post.crm.v3.objects.contacts.searchDoSearch": {
-      "hash": "6ef22b1507bdef69e0620925",
+    "operations/contacts.search": {
+      "hash": "3cd4113faf9a2bccdc9f1d2c",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Searches contacts with filters, sorting, and a free-text query.",
-        "notes": "Filters inside a group are combined with AND, and groups with OR. New changes can take a few seconds to appear.",
+        "summary": "Finds contacts that match property filters or a free-text query.",
+        "notes": "Filters inside a group are combined with AND, and groups with OR. Recently changed records can take a moment to appear in results.",
         "example": {
           "args": {
             "after": "0",
@@ -547,22 +715,23 @@
             ]
           },
           "read": [
-            "total"
+            "total",
+            "results[0].properties.email"
           ]
         }
       }
     },
-    "operations/get.crm.v3.objects.contacts.contactIdGetById": {
-      "hash": "2629b1546c84a1e2fcdc1a7e",
+    "operations/contacts.get": {
+      "hash": "f17183e0556a02127bc77c31",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Returns one contact by ID or a unique property.",
+        "summary": "Returns one contact by record ID, email, or another unique property.",
         "example": {
           "args": {
-            "contactId": "51284501",
+            "contactId": "maria.lopez@northwindtraders.com",
+            "idProperty": "email",
             "properties": [
-              "email",
               "lifecyclestage"
             ],
             "associations": [
@@ -570,23 +739,25 @@
             ]
           },
           "read": [
-            "properties.email"
+            "id",
+            "associations.companies"
           ]
         }
       }
     },
-    "operations/patch.crm.v3.objects.contacts.contactIdUpdate": {
-      "hash": "840b9270de733a899c278c92",
+    "operations/contacts.update": {
+      "hash": "be6eaa7897c5b579987248bb",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Updates properties on an existing contact.",
-        "notes": "Set a property to an empty string to clear it.",
+        "summary": "Changes selected properties on an existing contact.",
+        "notes": "Omitted properties stay unchanged, and an empty string clears a value. To move `lifecyclestage` backward, clear it first.",
         "example": {
           "args": {
             "contactId": "51284501",
             "properties": {
-              "phone": "+1 555 010 2040"
+              "phone": "+1 415 555 0134",
+              "jobtitle": "Head of Procurement"
             }
           },
           "read": [
@@ -595,17 +766,747 @@
         }
       }
     },
-    "operations/delete.crm.v3.objects.contacts.contactIdArchive": {
-      "hash": "fd4fe0ad6fbdf47e293a99ca",
+    "operations/contacts.delete": {
+      "hash": "b595a258de0d0136bae2b4de",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Moves a contact to the recycling bin.",
-        "notes": "Archived contacts can be restored from HubSpot for a limited time.",
+        "notes": "You can restore the contact from HubSpot for a limited time. Set `archived` on `contacts.list` to see archived contacts.",
         "example": {
           "args": {
             "contactId": "51284501"
           }
+        }
+      }
+    },
+    "operations/companies.list": {
+      "hash": "9d7839379ab27af730f9027c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a page of companies in the account.",
+        "notes": "Set `archived` to `true` to list only companies in the recycling bin.",
+        "example": {
+          "args": {
+            "limit": 25,
+            "properties": [
+              "name",
+              "domain",
+              "city"
+            ]
+          },
+          "read": [
+            "results[0].id",
+            "results[0].properties.name"
+          ]
+        }
+      }
+    },
+    "operations/companies.create": {
+      "hash": "cd59ac38ac8c227fb75171fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an organization to the CRM.",
+        "notes": "HubSpot does not enforce unique domains here, so check for an existing company with `companies.search` first.",
+        "example": {
+          "args": {
+            "properties": {
+              "name": "Northwind Traders",
+              "domain": "northwindtraders.com",
+              "city": "Seattle"
+            },
+            "associations": []
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/companies.batchRead": {
+      "hash": "b413670ddde82dc1aaea0873",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads several companies in one request by record ID.",
+        "notes": "Results may come back in a different order from the inputs, so match them by `id`.",
+        "example": {
+          "args": {
+            "inputs": [
+              {
+                "id": "8421936507"
+              },
+              {
+                "id": "8421941188"
+              }
+            ],
+            "properties": [
+              "name",
+              "domain",
+              "industry"
+            ],
+            "propertiesWithHistory": []
+          },
+          "read": [
+            "status",
+            "results[0].properties.name"
+          ]
+        }
+      }
+    },
+    "operations/companies.merge": {
+      "hash": "9bc4f46205fc6a32de14aab9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Folds a duplicate company into the primary company.",
+        "notes": "Merging is permanent, and the associated contacts, deals, and activities move to the surviving record.",
+        "example": {
+          "args": {
+            "primaryObjectId": "8421936507",
+            "objectIdToMerge": "8421941188"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/companies.search": {
+      "hash": "16cd7acf761a4dce18a6f267",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds companies by properties such as domain, industry, or lifecycle stage.",
+        "notes": "Filters inside a group are combined with AND, and groups with OR. Recently changed records can take a moment to appear in results.",
+        "example": {
+          "args": {
+            "after": "0",
+            "limit": 20,
+            "filterGroups": [
+              {
+                "filters": [
+                  {
+                    "propertyName": "domain",
+                    "operator": "EQ",
+                    "value": "northwindtraders.com"
+                  }
+                ]
+              }
+            ],
+            "properties": [
+              "name",
+              "domain"
+            ],
+            "sorts": [
+              "createdate"
+            ]
+          },
+          "read": [
+            "total",
+            "results[0].id"
+          ]
+        }
+      }
+    },
+    "operations/companies.get": {
+      "hash": "debd29f66007268482fc11f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one company with the properties and associations you request.",
+        "example": {
+          "args": {
+            "companyId": "8421936507",
+            "properties": [
+              "name",
+              "domain",
+              "industry"
+            ],
+            "associations": [
+              "contacts"
+            ]
+          },
+          "read": [
+            "properties.name",
+            "associations.contacts"
+          ]
+        }
+      }
+    },
+    "operations/companies.update": {
+      "hash": "856ec2d3a3791264a21a7e08",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected properties on an existing company.",
+        "notes": "Omitted properties stay unchanged, and an empty string clears a value.",
+        "example": {
+          "args": {
+            "companyId": "8421936507",
+            "properties": {
+              "lifecyclestage": "customer",
+              "numberofemployees": "250"
+            }
+          },
+          "read": [
+            "updatedAt",
+            "properties.lifecyclestage"
+          ]
+        }
+      }
+    },
+    "operations/companies.delete": {
+      "hash": "4ec56637254f5f4615ff7f1d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a company to the recycling bin.",
+        "notes": "HubSpot lets you restore a deleted company within 90 days.",
+        "example": {
+          "args": {
+            "companyId": "8421936507"
+          }
+        }
+      }
+    },
+    "operations/deals.list": {
+      "hash": "52d753262570ce8f52a0af18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a page of deals, useful for exporting your sales pipeline.",
+        "example": {
+          "args": {
+            "limit": 50,
+            "properties": [
+              "dealname",
+              "amount",
+              "closedate"
+            ]
+          },
+          "read": [
+            "results[0].properties.dealname",
+            "paging.next.after"
+          ]
+        }
+      }
+    },
+    "operations/deals.create": {
+      "hash": "4a086f4af0933cba9e90cbc6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a new deal in a sales pipeline.",
+        "notes": "`dealstage` must belong to the chosen `pipeline`. Association type `5` sets the deal's primary company.",
+        "example": {
+          "args": {
+            "properties": {
+              "dealname": "Northwind annual renewal",
+              "amount": "24000",
+              "pipeline": "default",
+              "dealstage": "appointmentscheduled",
+              "closedate": "2027-03-31"
+            },
+            "associations": [
+              {
+                "to": {
+                  "id": "8421936507"
+                },
+                "types": [
+                  {
+                    "associationCategory": "HUBSPOT_DEFINED",
+                    "associationTypeId": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/deals.batchRead": {
+      "hash": "bd61533f9ed8f07589e2c14e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads several deals in one request by record ID.",
+        "notes": "Results may come back in a different order from the inputs, so match them by `id`.",
+        "example": {
+          "args": {
+            "inputs": [
+              {
+                "id": "31958274601"
+              },
+              {
+                "id": "31958275544"
+              }
+            ],
+            "properties": [
+              "dealname",
+              "amount",
+              "dealstage"
+            ],
+            "propertiesWithHistory": []
+          },
+          "read": [
+            "status",
+            "results[0].properties.amount"
+          ]
+        }
+      }
+    },
+    "operations/deals.merge": {
+      "hash": "8d5d09641c72967fd9919285",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Merges two deals into a single deal record.",
+        "notes": "Merging is permanent.",
+        "example": {
+          "args": {
+            "primaryObjectId": "31958274601",
+            "objectIdToMerge": "31958275544"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/deals.search": {
+      "hash": "3b4cf3164989d306308d9096",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds deals by criteria such as stage, amount, or close date.",
+        "notes": "Filters inside a group are combined with AND, and groups with OR. Recently changed records can take a moment to appear in results. A leading `-` in a sort reverses the order.",
+        "example": {
+          "args": {
+            "after": "0",
+            "limit": 20,
+            "filterGroups": [
+              {
+                "filters": [
+                  {
+                    "propertyName": "dealstage",
+                    "operator": "EQ",
+                    "value": "closedwon"
+                  },
+                  {
+                    "propertyName": "amount",
+                    "operator": "GTE",
+                    "value": "10000"
+                  }
+                ]
+              }
+            ],
+            "properties": [
+              "dealname",
+              "amount",
+              "closedate"
+            ],
+            "sorts": [
+              "-closedate"
+            ]
+          },
+          "read": [
+            "total",
+            "results[0].properties.dealname"
+          ]
+        }
+      }
+    },
+    "operations/deals.get": {
+      "hash": "00404c6ce4989052b035ee46",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one deal with the properties and associations you request.",
+        "example": {
+          "args": {
+            "dealId": "31958274601",
+            "properties": [
+              "dealname",
+              "amount",
+              "dealstage"
+            ],
+            "associations": [
+              "companies"
+            ],
+            "propertiesWithHistory": [
+              "dealstage"
+            ]
+          },
+          "read": [
+            "properties.amount",
+            "associations.companies"
+          ]
+        },
+        "notes": "Add `dealstage` to `propertiesWithHistory` to see how the deal moved through the pipeline."
+      }
+    },
+    "operations/deals.update": {
+      "hash": "1a10939d092252363035a442",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a deal's amount, stage, or other properties.",
+        "notes": "Omitted properties stay unchanged, and an empty string clears a value.",
+        "example": {
+          "args": {
+            "dealId": "31958274601",
+            "properties": {
+              "dealstage": "closedwon",
+              "amount": "26500"
+            }
+          },
+          "read": [
+            "properties.dealstage",
+            "updatedAt"
+          ]
+        }
+      }
+    },
+    "operations/deals.delete": {
+      "hash": "19d2f788512dc357b5b172eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a deal to the recycling bin.",
+        "notes": "You can restore the deal from HubSpot for a limited time. Set `archived` on `deals.list` to see archived deals.",
+        "example": {
+          "args": {
+            "dealId": "31958274601"
+          }
+        }
+      }
+    },
+    "operations/tickets.list": {
+      "hash": "e3f9536d1f47e882fd6a9b02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a page of support tickets.",
+        "example": {
+          "args": {
+            "limit": 25,
+            "properties": [
+              "subject",
+              "hs_pipeline_stage"
+            ],
+            "associations": [
+              "contacts"
+            ]
+          },
+          "read": [
+            "results[0].id",
+            "results[0].properties.subject"
+          ]
+        }
+      }
+    },
+    "operations/tickets.create": {
+      "hash": "bab4d3f8841aa4c07449beaa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a support ticket and can link it to the customer who reported the issue.",
+        "notes": "Provide `subject`, `hs_pipeline`, and `hs_pipeline_stage`. Pipeline `0` and stage `1` are the defaults for a new ticket. Association type `16` links the ticket to a contact.",
+        "example": {
+          "args": {
+            "properties": {
+              "subject": "Cannot sign in after password reset",
+              "content": "The reset link works, but sign-in still fails.",
+              "hs_pipeline": "0",
+              "hs_pipeline_stage": "1",
+              "hs_ticket_priority": "HIGH"
+            },
+            "associations": [
+              {
+                "to": {
+                  "id": "51284501"
+                },
+                "types": [
+                  {
+                    "associationCategory": "HUBSPOT_DEFINED",
+                    "associationTypeId": 16
+                  }
+                ]
+              }
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/tickets.batchRead": {
+      "hash": "1cc94946317c7f7b647a8991",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads several tickets in one request by record ID.",
+        "notes": "Results may come back in a different order from the inputs, so match them by `id`.",
+        "example": {
+          "args": {
+            "inputs": [
+              {
+                "id": "20481736592"
+              },
+              {
+                "id": "20481739011"
+              }
+            ],
+            "properties": [
+              "subject",
+              "hs_pipeline_stage",
+              "hs_ticket_priority"
+            ],
+            "propertiesWithHistory": []
+          },
+          "read": [
+            "status",
+            "results[0].properties.subject"
+          ]
+        }
+      }
+    },
+    "operations/tickets.merge": {
+      "hash": "c0b551be75139311acb7f434",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Combines two tickets about the same issue.",
+        "notes": "Merging is permanent.",
+        "example": {
+          "args": {
+            "primaryObjectId": "20481736592",
+            "objectIdToMerge": "20481739011"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/tickets.search": {
+      "hash": "f41378d4276b6654244d0551",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds tickets by status, priority, or other properties.",
+        "notes": "Filters inside a group are combined with AND, and groups with OR. Recently changed records can take a moment to appear in results.",
+        "example": {
+          "args": {
+            "after": "0",
+            "limit": 20,
+            "filterGroups": [
+              {
+                "filters": [
+                  {
+                    "propertyName": "hs_pipeline_stage",
+                    "operator": "NEQ",
+                    "value": "4"
+                  },
+                  {
+                    "propertyName": "hs_ticket_priority",
+                    "operator": "EQ",
+                    "value": "HIGH"
+                  }
+                ]
+              }
+            ],
+            "properties": [
+              "subject",
+              "hubspot_owner_id"
+            ],
+            "sorts": [
+              "createdate"
+            ]
+          },
+          "read": [
+            "total",
+            "results[0].properties.subject"
+          ]
+        }
+      }
+    },
+    "operations/tickets.get": {
+      "hash": "418cabcf7e5c46b69ad8e8ce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one ticket with the properties and associations you request.",
+        "example": {
+          "args": {
+            "ticketId": "20481736592",
+            "properties": [
+              "subject",
+              "hs_pipeline_stage",
+              "hs_ticket_priority"
+            ],
+            "associations": [
+              "contacts"
+            ]
+          },
+          "read": [
+            "properties.subject",
+            "associations.contacts"
+          ]
+        }
+      }
+    },
+    "operations/tickets.update": {
+      "hash": "faab3e15d9f59102866841ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a ticket's status, owner, or other properties.",
+        "notes": "Stage `4` is the closed status in the default support pipeline. Omitted properties stay unchanged, and an empty string clears a value.",
+        "example": {
+          "args": {
+            "ticketId": "20481736592",
+            "properties": {
+              "hs_pipeline_stage": "4",
+              "hs_ticket_priority": "LOW"
+            }
+          },
+          "read": [
+            "properties.hs_pipeline_stage",
+            "updatedAt"
+          ]
+        }
+      }
+    },
+    "operations/tickets.delete": {
+      "hash": "f32e00ad34b95325048a1fce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a ticket to the recycling bin.",
+        "notes": "You can restore the ticket from HubSpot for a limited time. Set `archived` on `tickets.list` to see archived tickets.",
+        "example": {
+          "args": {
+            "ticketId": "20481736592"
+          }
+        }
+      }
+    },
+    "operations/owners.list": {
+      "hash": "d25db2a135695e3e5aa74f27",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the HubSpot users who can be assigned ownership of records.",
+        "notes": "Filter by `email` to find one person. Use the returned `id` as `hubspot_owner_id` on a record.",
+        "example": {
+          "args": {
+            "email": "daniel.ortiz@acme.dev"
+          },
+          "read": [
+            "results[0].id",
+            "results[0].firstName"
+          ]
+        }
+      }
+    },
+    "operations/owners.get": {
+      "hash": "e91365fe7e915377a79846f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details about one owner, including any teams they belong to.",
+        "notes": "Set `idProperty` to `userId` to look the owner up by HubSpot user ID.",
+        "example": {
+          "args": {
+            "ownerId": 68421377
+          },
+          "read": [
+            "email",
+            "teams"
+          ]
+        }
+      }
+    },
+    "operations/pipelines.list": {
+      "hash": "9c6dab3e514cf5d1f8da174d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns every pipeline for an object type, with its stages.",
+        "notes": "Use `deals` or `tickets` as `objectType`.",
+        "example": {
+          "args": {
+            "objectType": "deals"
+          },
+          "read": [
+            "results[0].id",
+            "results[0].stages"
+          ]
+        }
+      }
+    },
+    "operations/pipelines.get": {
+      "hash": "25424689961e489a5c0462c3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one pipeline and the stages it contains.",
+        "example": {
+          "args": {
+            "objectType": "tickets",
+            "pipelineId": "0"
+          },
+          "read": [
+            "label",
+            "stages"
+          ]
+        }
+      }
+    },
+    "operations/pipelines.listStages": {
+      "hash": "7ccdb3e424c58bae8225a073",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns all stages in a pipeline.",
+        "notes": "Pass a stage `id` as `dealstage` on deals or `hs_pipeline_stage` on tickets.",
+        "example": {
+          "args": {
+            "objectType": "deals",
+            "pipelineId": "default"
+          },
+          "read": [
+            "results[0].id",
+            "results[0].label"
+          ]
+        }
+      }
+    },
+    "operations/pipelines.getStages": {
+      "hash": "1955d6f70cc40f89407feace",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a single stage within a pipeline.",
+        "notes": "Despite the plural name, this reads one stage. For deals, `metadata` includes the win probability.",
+        "example": {
+          "args": {
+            "objectType": "deals",
+            "pipelineId": "default",
+            "stageId": "closedwon"
+          },
+          "read": [
+            "label",
+            "metadata"
+          ]
         }
       }
     }

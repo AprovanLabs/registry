@@ -156,6 +156,17 @@ async function defaultRunTsc(providerDir: string, outputRoot: string): Promise<I
       include: [providerDir + "/**/*.ts"],
     };
     await writeFile(tsconfigPath, JSON.stringify(config, null, 2), "utf8");
+  } else {
+    // Check only this provider rather than the whole catalog.
+    const tempDir = path.join(outputRoot, ".scorecard-tmp");
+    await mkdir(tempDir, { recursive: true });
+    tsconfigPath = path.join(tempDir, "tsconfig.json");
+    tempTsconfig = tsconfigPath;
+    await writeFile(
+      tsconfigPath,
+      JSON.stringify({ extends: parentTsconfig, files: [path.resolve(providerDir, "index.ts")], include: [] }),
+      "utf8",
+    );
   }
 
   try {
@@ -301,7 +312,7 @@ async function defaultRunEslint(providerDir: string): Promise<InfraRunResult> {
 // Default runner
 // ---------------------------------------------------------------------------
 
-const defaultRunner: InfraRunner = {
+export const defaultRunner: InfraRunner = {
   runTsc: defaultRunTsc,
   runImports: defaultRunImports,
   runCircularDeps: defaultRunCircularDeps,

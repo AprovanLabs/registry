@@ -108,7 +108,11 @@ const DISPLAY: Record<string, Display> = {
     "YouTube",
     "Search videos, channels, and playlists on YouTube.",
   ],
-  hubspot: ["crm", "HubSpot", "Manage contacts and CRM records in HubSpot."],
+  hubspot: [
+    "crm",
+    "HubSpot",
+    "Manage contacts, companies, deals, tickets, and pipelines in HubSpot CRM.",
+  ],
   intercom: [
     "crm",
     "Intercom",
@@ -135,7 +139,11 @@ const DISPLAY: Record<string, Display> = {
     "Mercury",
     "Read accounts and transactions and send payments with Mercury.",
   ],
-  notion: ["productivity", "Notion", "Read and write pages, databases, and blocks in Notion."],
+  notion: [
+    "productivity",
+    "Notion",
+    "Read and write pages, data sources, databases, and blocks in Notion.",
+  ],
   openai: ["ai", "OpenAI", "Generate text, images, and audio and run assistants with OpenAI."],
   openrouteservice: [
     "public-data",
@@ -158,11 +166,6 @@ const DISPLAY: Record<string, Display> = {
     "developer-tools",
     "PostHog",
     "Analyze product events, feature flags, and experiments in PostHog.",
-  ],
-  "postman-explore": [
-    "developer-tools",
-    "Postman Explore",
-    "Browse public API workspaces from Postman's Explore directory.",
   ],
   s3: ["infrastructure", "Amazon S3", "Read, write, and list objects in S3-compatible storage."],
   salesforce: ["crm", "Salesforce", "Query and update records in Salesforce."],
@@ -196,7 +199,204 @@ const DISPLAY: Record<string, Display> = {
     "Twilio",
     "Send SMS, place calls, and manage phone numbers with Twilio.",
   ],
-  zendesk: ["crm", "Zendesk", "Manage support tickets and users in Zendesk."],
+  zendesk: [
+    "crm",
+    "Zendesk",
+    "Manage tickets, users, organizations, and search in Zendesk Support.",
+  ],
+  alpaca: [
+    "payments",
+    "Alpaca",
+    "Trade stocks and options and track positions in the Alpaca paper trading API.",
+  ],
+  apollo: [
+    "crm",
+    "Apollo.io",
+    "Find prospects and manage contacts, accounts, and deals in Apollo.",
+  ],
+  assemblyai: ["ai", "AssemblyAI", "Transcribe audio and analyze speech with AssemblyAI."],
+  attio: ["crm", "Attio", "Read and update records, lists, notes, and tasks in the Attio CRM."],
+  bitbucket: [
+    "developer-tools",
+    "Bitbucket",
+    "Manage repositories, pull requests, and pipelines on Bitbucket Cloud.",
+  ],
+  brevo: [
+    "communication",
+    "Brevo",
+    "Send email and SMS and manage contacts and campaigns in Brevo.",
+  ],
+  calendly: [
+    "productivity",
+    "Calendly",
+    "Read and manage scheduled events, event types, and invitees in Calendly.",
+  ],
+  chatwoot: ["crm", "Chatwoot", "Handle support conversations, inboxes, and contacts in Chatwoot."],
+  checkly: [
+    "developer-tools",
+    "Checkly",
+    "Create and monitor API and browser checks with Checkly.",
+  ],
+  circleci: [
+    "developer-tools",
+    "CircleCI",
+    "Trigger pipelines and inspect workflows, jobs, and artifacts in CircleCI.",
+  ],
+  clerk: [
+    "developer-tools",
+    "Clerk",
+    "Manage users, sessions, organizations, and invitations with Clerk.",
+  ],
+  clickup: ["productivity", "ClickUp", "Manage tasks, lists, spaces, and goals in ClickUp."],
+  clinicaltrials: [
+    "public-data",
+    "ClinicalTrials.gov",
+    "Search clinical studies registered with the U.S. National Library of Medicine.",
+  ],
+  coingecko: [
+    "payments",
+    "CoinGecko",
+    "Get cryptocurrency prices, market data, and exchange information from CoinGecko.",
+  ],
+  crossref: [
+    "public-data",
+    "Crossref",
+    "Look up scholarly works, journals, funders, and DOI metadata from Crossref.",
+  ],
+  daily: [
+    "communication",
+    "Daily",
+    "Create video call rooms, meeting tokens, and recordings with Daily.",
+  ],
+  dub: [
+    "developer-tools",
+    "Dub",
+    "Create short links, manage domains, and read click analytics with Dub.",
+  ],
+  exa: ["ai", "Exa", "Search the web and retrieve page contents and answers with Exa."],
+  finnhub: [
+    "payments",
+    "Finnhub",
+    "Look up stock quotes, company profiles, and market news with Finnhub.",
+  ],
+  firecrawl: [
+    "ai",
+    "Firecrawl",
+    "Scrape, crawl, and search the web and turn pages into clean data.",
+  ],
+  folk: ["crm", "folk", "Manage people, companies, deals, and groups in the folk CRM."],
+  frankfurter: [
+    "public-data",
+    "Frankfurter",
+    "Get current and historical currency exchange rates from Frankfurter.",
+  ],
+  granola: [
+    "productivity",
+    "Granola",
+    "Read meeting notes, transcripts, and folders from Granola.",
+  ],
+  gtex: [
+    "public-data",
+    "GTEx",
+    "Query human gene expression and tissue data from the GTEx project.",
+  ],
+  knock: [
+    "communication",
+    "Knock",
+    "Trigger multi-channel notifications and manage recipients with Knock.",
+  ],
+  lambda: ["infrastructure", "Lambda", "Launch and manage GPU cloud instances on Lambda."],
+  langfuse: ["ai", "Langfuse", "Inspect LLM traces, scores, prompts, and datasets in Langfuse."],
+  loops: ["communication", "Loops", "Send product email and manage contacts and events in Loops."],
+  mistral: [
+    "ai",
+    "Mistral AI",
+    "Run chat, embeddings, OCR, files, and batch jobs on Mistral models.",
+  ],
+  "modern-treasury": [
+    "payments",
+    "Modern Treasury",
+    "Move money with payment orders, counterparties, and ledgers in Modern Treasury.",
+  ],
+  netlify: [
+    "infrastructure",
+    "Netlify",
+    "Deploy sites and manage forms, DNS, and hooks on Netlify.",
+  ],
+  pinecone: [
+    "infrastructure",
+    "Pinecone",
+    "Create and manage vector indexes, collections, and backups in Pinecone.",
+  ],
+  pokeapi: [
+    "public-data",
+    "PokéAPI",
+    "Browse Pokémon species, moves, abilities, and items with PokéAPI.",
+  ],
+  polar: [
+    "payments",
+    "Polar",
+    "Sell digital products and manage subscriptions, orders, and licenses with Polar.",
+  ],
+  render: ["infrastructure", "Render", "Run web services, databases, and deploys on Render."],
+  replicate: [
+    "ai",
+    "Replicate",
+    "Run machine learning models and manage predictions and deployments on Replicate.",
+  ],
+  resend: [
+    "communication",
+    "Resend",
+    "Send transactional email and manage domains, contacts, and broadcasts with Resend.",
+  ],
+  retell: [
+    "communication",
+    "Retell AI",
+    "Build voice agents and place and review phone calls with Retell AI.",
+  ],
+  shortcut: [
+    "developer-tools",
+    "Shortcut",
+    "Plan software work with stories, epics, and iterations in Shortcut.",
+  ],
+  square: [
+    "payments",
+    "Square",
+    "Take payments and manage orders, customers, and catalog items with Square.",
+  ],
+  supabase: [
+    "infrastructure",
+    "Supabase",
+    "Administer Supabase organizations, projects, databases, and functions.",
+  ],
+  tailscale: [
+    "infrastructure",
+    "Tailscale",
+    "Administer devices, users, DNS, and access policy on a Tailscale network.",
+  ],
+  todoist: ["productivity", "Todoist", "Organize tasks, projects, labels, and filters in Todoist."],
+  together: [
+    "ai",
+    "Together AI",
+    "Run inference, embeddings, and fine-tuning on open models with Together AI.",
+  ],
+  trello: ["productivity", "Trello", "Work with boards, lists, cards, and checklists in Trello."],
+  turso: [
+    "infrastructure",
+    "Turso",
+    "Create and manage Turso databases, groups, and organizations.",
+  ],
+  vercel: [
+    "infrastructure",
+    "Vercel",
+    "Manage projects, deployments, domains, and environment variables on Vercel.",
+  ],
+  "weather-gov": [
+    "public-data",
+    "National Weather Service",
+    "Get U.S. forecasts, alerts, and observations from the National Weather Service.",
+  ],
+  xai: ["ai", "xAI", "Generate text, images, and video with Grok models through the xAI API."],
 };
 
 const KEYWORDS: Array<[CategoryId, RegExp]> = [

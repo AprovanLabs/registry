@@ -1,5 +1,41 @@
 {
   "defaultHeaders": {
     "anthropic-version": "2023-06-01"
+  },
+  "auth": {
+    "kind": "api_key",
+    "fields": [
+      {
+        "id": "xApiKey",
+        "label": "x-api-key",
+        "in": "header",
+        "name": "x-api-key"
+      }
+    ]
+  },
+  "operations": {
+    "messages_post": "createMessage",
+    "messages_count_tokens_post": "countTokens",
+    "models_list": "listModels",
+    "models_get": "getModel",
+    "message_batches_post": "createMessageBatch",
+    "message_batches_list": "listMessageBatches",
+    "message_batches_retrieve": "getMessageBatch",
+    "message_batches_delete": "deleteMessageBatch",
+    "message_batches_cancel": "cancelMessageBatch",
+    "message_batches_results": "getMessageBatchResults",
+    "POST /v1/files": "uploadFile",
+    "GET /v1/files": "listFiles",
+    "GET /v1/files/{file_id}": "getFile",
+    "DELETE /v1/files/{file_id}": "deleteFile",
+    "GET /v1/files/{file_id}/content": "downloadFile",
+    "POST /v1/skills": "createSkill",
+    "GET /v1/skills": "listSkills",
+    "GET /v1/skills/{skill_id}": "getSkill",
+    "DELETE /v1/skills/{skill_id}": "deleteSkill",
+    "POST /v1/skills/{skill_id}/versions": "createSkillVersion",
+    "GET /v1/skills/{skill_id}/versions": "listSkillVersions",
+    "GET /v1/skills/{skill_id}/versions/{version}": "getSkillVersion",
+    "DELETE /v1/skills/{skill_id}/versions/{version}": "deleteSkillVersion"
   }
 }

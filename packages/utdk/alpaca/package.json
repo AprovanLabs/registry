@@ -1,0 +1,49 @@
+{
+  "name": "@utdk/alpaca",
+  "version": "2.0.1-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Trading API. Alpaca's Trading API is a modern platform for algorithmic trading.",
+  "homepage": "https://alpaca.markets",
+  "keywords": [
+    "alpaca",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "alpaca",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:16:56.641Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "API_Key",
+          "type": "apiKey",
+          "name": "APCA-API-KEY-ID",
+          "in": "header"
+        },
+        {
+          "id": "API_Secret",
+          "type": "apiKey",
+          "name": "APCA-API-SECRET-KEY",
+          "in": "header"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Trading API",
+      "url": "https://docs.alpaca.markets/openapi/trading-api.json",
+      "version": "2.0.1",
+      "termsOfService": "https://s3.amazonaws.com/files.alpaca.markets/disclosures/library/TermsAndConditions.pdf"
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "alpaca.markets",
+      "originSpecUrl": "https://docs.alpaca.markets/openapi/trading-api.json"
+    },
+    "branding": {
+      "site": "https://alpaca.markets"
+    }
+  }
+}

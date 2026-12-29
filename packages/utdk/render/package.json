@@ -1,0 +1,42 @@
+{
+  "name": "@utdk/render",
+  "version": "1.0.0-20261229.2",
+  "type": "module",
+  "description": "Generated UTDK provider client for Render Public API. Manage everything about your Render services",
+  "homepage": "https://render.com",
+  "keywords": [
+    "render",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "render",
+    "generation": 2,
+    "generatedAt": "2026-12-29T00:37:09.441Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "BearerAuth",
+          "type": "http",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Render Public API",
+      "url": "https://api-docs.render.com/openapi/render-public-api-1.json",
+      "version": "1.0.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "render.com",
+      "originSpecUrl": "https://api-docs.render.com/openapi/render-public-api-1.json"
+    },
+    "branding": {
+      "site": "https://render.com"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "provider": "pinecone",
+  "generatedAt": "2026-12-29T00:21:16.755Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://raw.githubusercontent.com/pinecone-io/pinecone-api/main/2026-10/db_control_2026-10.oas.yaml",
+    "hash": "sha256:0d3e0d096ac0503e29ff1358ee8510bae64926aa9e973d57f245fea96ee72b8c",
+    "fetchedAt": "2026-12-29T00:21:16.755Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

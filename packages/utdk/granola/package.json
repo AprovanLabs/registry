@@ -1,0 +1,42 @@
+{
+  "name": "@utdk/granola",
+  "version": "1.8.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Granola API. API for accessing meeting data from Granola",
+  "homepage": "https://www.granola.ai",
+  "keywords": [
+    "granola",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "granola",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:19:49.999Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "ApiKeyAuth",
+          "type": "http",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Granola API",
+      "url": "https://docs.granola.ai/api-reference/openapi.json",
+      "version": "1.8.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "granola.ai",
+      "originSpecUrl": "https://docs.granola.ai/api-reference/openapi.json"
+    },
+    "branding": {
+      "site": "https://www.granola.ai"
+    }
+  }
+}

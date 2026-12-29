@@ -1,0 +1,37 @@
+{
+  "name": "@utdk/frankfurter",
+  "version": "2.1.1-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Frankfurter API. Frankfurter is an open-source API for current and historical foreign exchange rates published by central banks.",
+  "homepage": "https://frankfurter.dev",
+  "keywords": [
+    "frankfurter",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "license": "MIT",
+  "utdk": {
+    "provider": "frankfurter",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:19:41.319Z",
+    "auth": {
+      "schemes": [],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Frankfurter API",
+      "url": "https://api.frankfurter.dev/v2/openapi.json",
+      "version": "2.1.1",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "frankfurter.dev",
+      "originSpecUrl": "https://api.frankfurter.dev/v2/openapi.json"
+    },
+    "branding": {
+      "site": "https://frankfurter.dev"
+    }
+  }
+}

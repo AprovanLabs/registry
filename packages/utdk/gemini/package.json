@@ -1,8 +1,8 @@
 {
   "name": "@utdk/gemini",
-  "version": "0.0.1-20260812.1",
+  "version": "0.0.1-20261229.3",
   "type": "module",
-  "description": "Generated UTDK provider client for Google Gemini API. Google's Gemini models via the Generative Language API: content generation, token counting, and model discovery. Chat surfaces may instead use the OpenAI-compatible endpoint at /v1beta/openai (Authorization: Bearer <api key>).",
+  "description": "Generated UTDK provider client for Gemini API. The Gemini API allows developers to build generative AI applications using Gemini models. Gemini is our most capable model, built from the ground up to be multimodal. It can generalize and seamlessly understand, operate across, and combine different types of information including language, images, audio, video, and code. You can use the Gemini API for use cases like reasoning across text and images, content generation, dialogue agents, summarization and classification systems, and more.",
   "homepage": "https://ai.google.dev",
   "keywords": [
     "gemini",
@@ -12,35 +12,57 @@
   ],
   "utdk": {
     "provider": "gemini",
-    "generation": 1,
-    "generatedAt": "2026-08-12T13:38:31.253Z",
+    "generation": 3,
+    "generatedAt": "2026-12-29T00:37:14.963Z",
     "auth": {
       "schemes": [
         {
-          "id": "ApiKeyAuth",
-          "type": "apiKey",
-          "description": "Google AI Studio API key",
-          "name": "x-goog-api-key",
-          "in": "header"
+          "id": "google_oauth_implicit",
+          "type": "oauth2",
+          "description": "Google Oauth 2.0 implicit authentication flow.",
+          "flows": {
+            "implicit": {
+              "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+              "scopes": {
+                "https://www.googleapis.com/auth/devstorage.read_only": "View your data in Google Cloud Storage"
+              }
+            }
+          }
         },
         {
-          "id": "BearerAuth",
+          "id": "google_oauth_code",
+          "type": "oauth2",
+          "description": "Google Oauth 2.0 authorizationCode authentication flow.",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+              "refreshUrl": "https://oauth2.googleapis.com/token",
+              "tokenUrl": "https://oauth2.googleapis.com/token",
+              "scopes": {
+                "https://www.googleapis.com/auth/devstorage.read_only": "View your data in Google Cloud Storage"
+              }
+            }
+          }
+        },
+        {
+          "id": "bearer_auth",
           "type": "http",
-          "description": "API key as a bearer token (used by the OpenAI-compatible surface)",
+          "description": "Http bearer authentication.",
           "scheme": "bearer"
         }
       ],
       "operationOverrides": {}
     },
     "openapi": {
-      "title": "Google Gemini API",
-      "url": "repo://data/openapi/gemini.json",
+      "title": "Gemini API",
+      "url": "https://generativelanguage.googleapis.com/$discovery/OPENAPI3_0?version=v1beta",
       "version": "v1beta",
-      "termsOfService": "https://ai.google.dev/gemini-api/terms"
+      "termsOfService": null
     },
     "provenance": {
-      "source": "manual",
-      "originDomain": "ai.google.dev"
+      "source": "vendor",
+      "originDomain": "googleapis.com",
+      "originSpecUrl": "https://generativelanguage.googleapis.com/$discovery/OPENAPI3_0?version=v1beta"
     },
     "branding": {
       "site": "https://ai.google.dev"

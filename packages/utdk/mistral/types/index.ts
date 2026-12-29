@@ -1,0 +1,47 @@
+import type { AgentsOperations } from "./agents.js";
+import type { AudioOperations } from "./audio.js";
+import type { BatchOperations } from "./batch.js";
+import type { ChatOperations } from "./chat.js";
+import type { ConversationsOperations } from "./conversations.js";
+import type { EmbeddingsOperations } from "./embeddings.js";
+import type { FilesOperations } from "./files.js";
+import type { FimOperations } from "./fim.js";
+import type { LibrariesOperations } from "./libraries.js";
+import type { ModelsOperations } from "./models.js";
+import type { ModerationsOperations } from "./moderations.js";
+import type { OcrOperations } from "./ocr.js";
+import type { ResponsesOperations } from "./responses.js";
+import type { WhoamiOperations } from "./whoami.js";
+
+export type MistralClient = {
+  agents: AgentsOperations;
+  audio: AudioOperations;
+  batch: BatchOperations;
+  chat: ChatOperations;
+  conversations: ConversationsOperations;
+  embeddings: EmbeddingsOperations;
+  files: FilesOperations;
+  fim: FimOperations;
+  libraries: LibrariesOperations;
+  models: ModelsOperations;
+  moderations: ModerationsOperations;
+  ocr: OcrOperations;
+  responses: ResponsesOperations;
+  whoami: WhoamiOperations;
+};
+
+export * from "./agents.js";
+export * from "./audio.js";
+export * from "./batch.js";
+export * from "./chat.js";
+export * from "./conversations.js";
+export * from "./embeddings.js";
+export * from "./files.js";
+export * from "./fim.js";
+export * from "./libraries.js";
+export * from "./models.js";
+export * from "./moderations.js";
+export * from "./ocr.js";
+export * from "./responses.js";
+export * from "./whoami.js";
+export * from "./schemas.js";

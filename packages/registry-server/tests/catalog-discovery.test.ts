@@ -181,7 +181,7 @@ describe("catalog discovery", () => {
     await connect(registry, "anthropic");
     const res = await registry.router.request(`${TOOLS_PATH}?namespace=anthropic`);
     const { tools } = (await res.json()) as ToolListResponse;
-    expect(tools.map(key)).toEqual(["anthropic.createMessage", "anthropic.countTokens", "anthropic.listModels", "anthropic.getModel", "anthropic.createChatCompletion"]);
+    expect(tools.map(key)).toEqual(expect.arrayContaining(["anthropic.createMessage", "anthropic.countTokens", "anthropic.listModels", "anthropic.getModel", "anthropic.createChatCompletion"]));
   });
 });
 

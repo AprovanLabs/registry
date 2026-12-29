@@ -1,0 +1,23 @@
+{
+  "provider": "clerk",
+  "generatedAt": "2026-12-29T00:18:16.119Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://raw.githubusercontent.com/clerk/openapi-specs/main/bapi/2025-04-10.yml",
+    "hash": "sha256:2ec260258985e23d523e1dd88b6eb4887fb5aa67ac7a9b1682fe13d2887ee2ff",
+    "fetchedAt": "2026-12-29T00:18:16.119Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

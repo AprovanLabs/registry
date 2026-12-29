@@ -1,5 +1,27 @@
 {
   "defaultHeaders": {
-    "Notion-Version": "2022-06-28"
+    "Notion-Version": "2026-12-01"
+  },
+  "auth": {
+    "kind": "bearer",
+    "fields": [
+      {
+        "id": "token",
+        "label": "Token",
+        "in": "header",
+        "name": "Authorization",
+        "prefix": "Bearer "
+      }
+    ]
+  },
+  "operations": {
+    "post-page": "createPage",
+    "patch-page": "updatePage",
+    "get-block-children": "listBlockChildren",
+    "patch-block-children": "appendBlockChildren",
+    "post-database-query": "queryDataSource",
+    "create-a-database": "createDataSource",
+    "post-search": "search",
+    "create-file": "createFileUpload"
   }
 }

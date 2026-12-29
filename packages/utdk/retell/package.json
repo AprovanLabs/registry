@@ -1,0 +1,44 @@
+{
+  "name": "@utdk/retell",
+  "version": "3.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Retell SDK. Generated UTDK provider types and OpenAPI-backed client for https://docs.retellai.com/openapi-final.yaml.",
+  "homepage": "https://www.retellai.com",
+  "keywords": [
+    "retell",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "license": "Apache 2.0",
+  "utdk": {
+    "provider": "retell",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:22:03.007Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "api_key",
+          "type": "http",
+          "description": "Authentication header containing API key (find it in dashboard). The format is \"Bearer YOUR_API_KEY\"",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Retell SDK",
+      "url": "https://docs.retellai.com/openapi-final.yaml",
+      "version": "3.0.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "retellai.com",
+      "originSpecUrl": "https://docs.retellai.com/openapi-final.yaml"
+    },
+    "branding": {
+      "site": "https://www.retellai.com"
+    }
+  }
+}

@@ -3,68 +3,66 @@
   "provider": "zendesk",
   "units": {
     "overview": {
-      "hash": "0892218d9328f55737a604e4",
+      "hash": "47d9f0a668312559cc0e6269",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "The Zendesk Support API connects your tools to a Zendesk help desk so you can open, read, and update tickets and look up the people behind them.",
-        "audience": "Support engineers and product teams that integrate customer support into their own applications.",
+        "summary": "The Zendesk Support API connects your tools to a Zendesk help desk. It lets you manage tickets, the users and organizations behind them, and the groups, views, and macros your support team works with.",
+        "audience": "Support engineers, operations teams, and product developers who build customer support into their own applications or automate help desk administration.",
         "capabilities": [
-          "Open support tickets and update their status or priority",
-          "Read a ticket's conversation history",
-          "Look up end users, agents, and admins",
-          "List the organizations your customers belong to",
-          "Search tickets and users with Zendesk query syntax"
+          "Open, read, update, and delete tickets, including creating and updating tickets in bulk",
+          "Read a ticket's comments, change history, and performance metrics",
+          "Add or replace tags on tickets",
+          "Sync end users and agents with your own records and manage customer organizations",
+          "Search tickets, users, groups, and organizations with Zendesk query syntax",
+          "Organize agents into groups for ticket routing",
+          "Define saved ticket queues with views and reusable ticket updates with macros"
         ]
       }
     },
     "quickstart": {
-      "hash": "cc8daac5b9697815f3d045fe",
-      "refs": "542276b7688cab26a6ee448d",
+      "hash": "27c9f11b5caf27ffdba55841",
+      "refs": "79f47d5934ab8ae90c9a2703",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "connect": "Create an OAuth access token for your Zendesk account and store it as this provider's credential. Add your account subdomain, the part before `.zendesk.com`, as the `subdomain` host parameter on that credential.",
+        "connect": "Obtain an OAuth access token for your Zendesk account and connect it as this provider's credential. Set the required `subdomain` host parameter to the part of your account address before `.zendesk.com`.",
         "call": {
-          "operation": "listTickets",
-          "args": {
-            "per_page": 5,
-            "sort_by": "updated_at",
-            "sort_order": "desc"
-          },
-          "description": "Fetches the five most recently updated tickets.",
+          "operation": "showCurrentUser",
+          "args": {},
+          "description": "Fetches the Zendesk user that the access token belongs to.",
           "read": [
-            "tickets[0].id",
-            "tickets[0].subject"
+            "user.name",
+            "user.role"
           ]
         },
-        "result": "This prints the ID and subject of the most recently updated ticket."
+        "result": "The example prints the name and role of the authenticated user, which confirms that the token and subdomain work. Most operations in this API need the `agent` or `admin` role."
       }
     },
     "authentication": {
-      "hash": "fac3cba238795c89c1f7676f",
+      "hash": "3626413f1f956f7aa21575b8",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "This client sends a Zendesk OAuth access token as a bearer token. Every request also needs the subdomain of your Zendesk account, which you set in `hostParams` on the credential or the profile.",
+        "summary": "This client sends a Zendesk OAuth access token as a bearer token to your account's subdomain. Each request is limited by both the token's scopes and the permissions of the Zendesk user it represents, so use an agent or admin account for most integrations. Organizations, groups, and views also have matching `:write` scopes.",
         "setup": [
-          "As a Zendesk admin, open **Admin Center** and go to **Apps and integrations**, then **Zendesk API**.",
+          "As a Zendesk admin, open **Admin Center** and go to the OAuth clients page under **Apps and integrations**.",
           "Add an OAuth client and note its unique identifier and secret.",
-          "Run the OAuth flow to obtain an access token with the scopes you need.",
-          "Store the token with `hostParams.subdomain` set to your account subdomain."
+          "Complete an OAuth flow supported by that client to obtain an access token with the scopes you need.",
+          "Connect the token and provide your account subdomain as the `subdomain` host parameter."
         ],
         "scopes": [
           {
             "name": "read",
-            "description": "Read access to the resources the user can see."
+            "description": "Read access across the resources the user can see."
           },
           {
             "name": "write",
-            "description": "Write access to the resources the user can change."
+            "description": "Write access across the resources the user can change."
           },
           {
             "name": "tickets:read",
-            "description": "Read tickets only."
+            "description": "Read tickets and related ticket data."
           },
           {
             "name": "tickets:write",
@@ -73,14 +71,42 @@
           {
             "name": "users:read",
             "description": "Read user profiles."
+          },
+          {
+            "name": "users:write",
+            "description": "Create and update users."
+          },
+          {
+            "name": "organizations:read",
+            "description": "Read organizations."
+          },
+          {
+            "name": "groups:read",
+            "description": "Read agent groups."
+          },
+          {
+            "name": "ticket_views:read",
+            "description": "Read views."
+          },
+          {
+            "name": "macros:read",
+            "description": "Read macros."
+          },
+          {
+            "name": "macros:write",
+            "description": "Create and update macros."
+          },
+          {
+            "name": "account_settings:read",
+            "description": "Read account configuration, including ticket fields."
           }
         ],
         "docsUrl": "https://developer.zendesk.com/api-reference/introduction/security-and-auth/"
       }
     },
     "guides": {
-      "hash": "d844191cf2001369d593aece",
-      "refs": "0bc79245c7e93e3a242f83a4",
+      "hash": "8b03a0f10e4bb84f54bd0102",
+      "refs": "631a63ed3a5bff06c9e76bf9",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -88,22 +114,26 @@
           {
             "id": "open-support-ticket",
             "title": "Open a support ticket",
-            "summary": "Find the customer and file a ticket on their behalf.",
+            "summary": "Make sure the customer exists in Zendesk and file a ticket on their behalf.",
             "steps": [
               {
-                "title": "Find the customer",
-                "body": "Search for the user with the customer's email address.",
+                "title": "Sync the customer",
+                "body": "Find the customer by email or create them. Skipping the verification email keeps a backend sync quiet.",
                 "call": {
-                  "as": "matches",
-                  "operation": "search",
+                  "as": "customer",
+                  "operation": "createOrUpdateUser",
                   "args": {
-                    "query": "type:user email:maria@acme.dev"
+                    "user": {
+                      "name": "Maria Lopez",
+                      "email": "maria.lopez@northwindtraders.com",
+                      "skip_verify_email": true
+                    }
                   }
                 }
               },
               {
                 "title": "Create the ticket",
-                "body": "Use the customer's ID as the requester and put their message in the first comment.",
+                "body": "Set the customer as the requester and put their message in the first comment, which every new ticket needs.",
                 "call": {
                   "as": "created",
                   "operation": "createTicket",
@@ -121,7 +151,7 @@
                     }
                   },
                   "bind": {
-                    "ticket.requester_id": "matches.results[0].id"
+                    "ticket.requester_id": "customer.user.id"
                   }
                 },
                 "show": [
@@ -131,43 +161,173 @@
             ]
           },
           {
-            "id": "answer-and-resolve",
-            "title": "Answer and resolve a ticket",
-            "summary": "Pick up an open ticket, read its thread, and close it with a reply.",
+            "id": "onboard-customer",
+            "title": "Onboard a customer organization",
+            "summary": "Add a company to Zendesk and open an internal task to finish its setup.",
             "steps": [
               {
-                "title": "Find an open ticket",
-                "body": "Search for open tickets.",
+                "title": "Create the organization",
+                "body": "Use a unique name. Zendesk assigns users to the organization by the email domains you list, and `external_id` ties it to your own system.",
                 "call": {
-                  "as": "queue",
+                  "as": "account",
+                  "operation": "createOrganization",
+                  "args": {
+                    "organization": {
+                      "name": "Northwind Traders",
+                      "domain_names": [
+                        "northwindtraders.com"
+                      ],
+                      "external_id": "crm-20418"
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Route its tickets to a group",
+                "body": "Map the organization to a support group so that group's agents receive its future tickets.",
+                "call": {
+                  "as": "routed",
+                  "operation": "updateOrganization",
+                  "args": {
+                    "organization": {
+                      "group_id": 360002871194
+                    }
+                  },
+                  "bind": {
+                    "organization_id": "account.organization.id"
+                  }
+                }
+              },
+              {
+                "title": "Open an onboarding task",
+                "body": "File a private task against the organization so the team can confirm the setup.",
+                "call": {
+                  "as": "task",
+                  "operation": "createTicket",
+                  "args": {
+                    "ticket": {
+                      "subject": "Complete onboarding for Northwind Traders",
+                      "type": "task",
+                      "comment": {
+                        "body": "Confirm the support contacts and send the kickoff invitation.",
+                        "public": false
+                      }
+                    }
+                  },
+                  "bind": {
+                    "ticket.organization_id": "routed.organization.id",
+                    "ticket.group_id": "routed.organization.group_id"
+                  }
+                },
+                "show": [
+                  "task.ticket.id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "route-to-agent",
+            "title": "Claim and escalate an urgent ticket",
+            "summary": "Assign the oldest urgent ticket to yourself and tag it for escalation.",
+            "steps": [
+              {
+                "title": "Find urgent tickets",
+                "body": "Search for new urgent tickets, oldest first.",
+                "call": {
+                  "as": "urgent",
                   "operation": "search",
                   "args": {
-                    "query": "type:ticket status:open",
+                    "query": "type:ticket status:new priority:urgent",
                     "sort_by": "created_at",
                     "sort_order": "asc"
                   }
                 }
               },
               {
-                "title": "Read the thread",
-                "body": "Load the comments on the oldest open ticket.",
+                "title": "Identify yourself",
+                "body": "Look up the agent behind the access token.",
                 "call": {
-                  "as": "thread",
-                  "operation": "listTicketComments",
+                  "as": "me",
+                  "operation": "showCurrentUser",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Claim the ticket",
+                "body": "Assign the ticket and open it. The `safe_update` flag rejects the change if someone else edited the ticket after your search.",
+                "call": {
+                  "as": "claimed",
+                  "operation": "updateTicket",
                   "args": {
-                    "per_page": 50
+                    "ticket": {
+                      "status": "open",
+                      "safe_update": true
+                    }
                   },
                   "bind": {
-                    "ticketId": "queue.results[0].id"
+                    "ticket_id": "urgent.results[0].id",
+                    "ticket.assignee_id": "me.user.id",
+                    "ticket.updated_stamp": "urgent.results[0].updated_at"
+                  }
+                }
+              },
+              {
+                "title": "Tag the ticket",
+                "body": "Add an escalation tag and keep the tags already on the ticket.",
+                "call": {
+                  "as": "tagged",
+                  "operation": "putTagsTicket",
+                  "args": {
+                    "tags": [
+                      "escalated"
+                    ]
+                  },
+                  "bind": {
+                    "ticket_id": "claimed.ticket.id"
                   }
                 },
                 "show": [
-                  "thread.comments[0].body"
+                  "tagged.tags"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "answer-and-resolve",
+            "title": "Answer and resolve a ticket",
+            "summary": "Review an open ticket's history, then reply and solve it in one update.",
+            "steps": [
+              {
+                "title": "Find an open ticket",
+                "body": "Search for the oldest open ticket tagged billing.",
+                "call": {
+                  "as": "queue",
+                  "operation": "search",
+                  "args": {
+                    "query": "type:ticket status:open tags:billing",
+                    "sort_by": "created_at",
+                    "sort_order": "asc"
+                  }
+                }
+              },
+              {
+                "title": "Review its history",
+                "body": "Each audit records one update to the ticket, including comments and field changes.",
+                "call": {
+                  "as": "history",
+                  "operation": "listAuditsForTicket",
+                  "args": {},
+                  "bind": {
+                    "ticket_id": "queue.results[0].id"
+                  }
+                },
+                "show": [
+                  "history.audits[0].events"
                 ]
               },
               {
                 "title": "Reply and solve",
-                "body": "Add your reply to that ticket and change its status in one update.",
+                "body": "Post a public reply and mark the ticket solved.",
                 "call": {
                   "as": "solved",
                   "operation": "updateTicket",
@@ -181,7 +341,7 @@
                     }
                   },
                   "bind": {
-                    "ticketId": "queue.results[0].id"
+                    "ticket_id": "queue.results[0].id"
                   }
                 },
                 "show": [
@@ -191,51 +351,116 @@
             ]
           },
           {
-            "id": "route-to-agent",
-            "title": "Route an urgent ticket to an agent",
-            "summary": "Find an urgent ticket and give it an owner.",
+            "id": "setup-team-queue",
+            "title": "Set up a queue for a new team",
+            "summary": "Create an agent group and a view that shows only that group's unsolved tickets.",
             "steps": [
               {
-                "title": "Find an urgent ticket",
-                "body": "Search for new tickets marked urgent.",
+                "title": "Create the group",
+                "body": "Add a group for the team. Creating groups requires an admin or a permitted custom role.",
                 "call": {
-                  "as": "urgent",
-                  "operation": "search",
+                  "as": "team",
+                  "operation": "createGroup",
                   "args": {
-                    "query": "type:ticket status:new priority:urgent"
+                    "group": {
+                      "name": "Billing escalations",
+                      "description": "Handles refunds and payment disputes."
+                    }
                   }
                 }
               },
               {
-                "title": "Find an agent",
-                "body": "List the agents in the account.",
+                "title": "Create the team's view",
+                "body": "Show unsolved tickets assigned to the group, and restrict access to its members.",
                 "call": {
-                  "as": "agents",
-                  "operation": "listUsers",
+                  "as": "queue",
+                  "operation": "createView",
                   "args": {
-                    "role": "agent",
-                    "per_page": 25
-                  }
-                }
-              },
-              {
-                "title": "Assign the ticket",
-                "body": "Assign the urgent ticket to that agent and open it.",
-                "call": {
-                  "as": "assigned",
-                  "operation": "updateTicket",
-                  "args": {
-                    "ticket": {
-                      "status": "open"
+                    "view": {
+                      "title": "Billing escalations",
+                      "all": [
+                        {
+                          "field": "status",
+                          "operator": "less_than",
+                          "value": "solved"
+                        },
+                        {
+                          "field": "group_id",
+                          "operator": "is"
+                        }
+                      ],
+                      "restriction": {
+                        "type": "Group"
+                      },
+                      "output": {
+                        "columns": [
+                          "subject",
+                          "requester",
+                          "assignee",
+                          "updated"
+                        ],
+                        "sort_by": "updated",
+                        "sort_order": "desc"
+                      }
                     }
                   },
                   "bind": {
-                    "ticketId": "urgent.results[0].id",
-                    "ticket.assignee_id": "agents.users[0].id"
+                    "view.all[1].value": "team.group.id",
+                    "view.restriction.id": "team.group.id"
                   }
                 },
                 "show": [
-                  "assigned.ticket.assignee_id"
+                  "queue.view.id",
+                  "queue.view.conditions"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "apply-macro",
+            "title": "Apply a macro to a ticket",
+            "summary": "Reuse a saved macro to update a ticket through the API.",
+            "steps": [
+              {
+                "title": "Find the macro",
+                "body": "Search active macros for a saved reply that sets a status.",
+                "call": {
+                  "as": "found",
+                  "operation": "searchMacro",
+                  "args": {
+                    "query": "awaiting customer",
+                    "active": true
+                  }
+                }
+              },
+              {
+                "title": "Preview its changes",
+                "body": "This returns the fields the macro would set and leaves every ticket untouched.",
+                "call": {
+                  "as": "preview",
+                  "operation": "showChangesToTicket",
+                  "args": {},
+                  "bind": {
+                    "macro_id": "found.macros[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Apply the status change",
+                "body": "Copy the status from the preview onto the ticket. Bind other fields the same way if your macro sets them.",
+                "call": {
+                  "as": "updated",
+                  "operation": "updateTicket",
+                  "args": {
+                    "ticket_id": 4821,
+                    "ticket": {}
+                  },
+                  "bind": {
+                    "ticket.status": "preview.result.ticket.status"
+                  }
+                },
+                "show": [
+                  "updated.ticket.status"
                 ]
               }
             ]
@@ -244,18 +469,18 @@
       }
     },
     "concepts": {
-      "hash": "7ad6209f270306f03bc60539",
+      "hash": "9713c3a293d727771fef6a31",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "pagination": "These list operations take `page` and `per_page`. Zendesk limits how deep offset pagination can go, so narrow large result sets with filters or search.",
-        "errors": "Zendesk returns an error code and description. Validation problems come back as 422 with details per field, and tickets you cannot access return 404.",
-        "rateLimits": "Rate limits depend on your Zendesk plan and apply per minute across the account. On a 429, wait the number of seconds in `Retry-After`.",
-        "webhooks": "Webhook management is not part of this client. Admins can create Zendesk webhooks in Admin Center and attach them to triggers or events."
+        "pagination": "Many list operations support two styles. For cursor pagination, which Zendesk recommends, pass `page` as an object with `size`, then continue with `page.after` set to `meta.after_cursor` while `meta.has_more` is true. For offset pagination, pass a numeric `page` with `per_page`. Pages hold at most 100 records, and Zendesk limits how deep offset pagination can go.\n\nOperations such as `search` return a `next_page` URL but take no page argument in this client, so narrow those queries with filters.",
+        "errors": "Zendesk errors carry an `error` code and often a `description`. Invalid input returns 422 with details for each field. A 403 means the user's role or the token's scopes do not allow the action, and a 404 means the record is missing or hidden from that user. Updates that use `safe_update` return 409 when the ticket changed in the meantime. Bulk ticket operations run as background jobs, so an accepted request can still fail for individual tickets.",
+        "rateLimits": "Limits apply per minute across your Zendesk account and depend on your plan. Some endpoints, such as search and ticket deletion, have tighter limits, and only so many background jobs can run at once. On a 429, wait the number of seconds given in the `Retry-After` header.",
+        "webhooks": "This client has no webhook operations. Admins can create webhooks in Zendesk Admin Center and connect them to Zendesk events or fire them from triggers and automations. With this client, you can poll for recently changed tickets through a search sorted by `updated_at`."
       }
     },
     "groups": {
-      "hash": "04ae288a3dda4cb296d0245c",
+      "hash": "38715c194b1fdb9a566b9162",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -263,30 +488,124 @@
           {
             "id": "tickets",
             "title": "Tickets",
-            "summary": "Create, read, update, and delete support tickets.",
+            "summary": "Create, read, update, and delete support tickets, one at a time or in bulk.",
             "operations": [
               "listTickets",
               "getTicket",
+              "ticketsShowMany",
               "createTicket",
               "updateTicket",
               "deleteTicket",
-              "listTicketComments"
+              "ticketsCreateMany",
+              "ticketsUpdateMany",
+              "countTickets",
+              "listTicketFields"
             ]
           },
           {
-            "id": "people",
-            "title": "Users and organizations",
-            "summary": "Look up customers, agents, and organizations.",
+            "id": "ticket-activity",
+            "title": "Ticket history and metrics",
+            "summary": "Comments, change history, and performance metrics for a ticket.",
+            "operations": [
+              "listTicketComments",
+              "listAuditsForTicket",
+              "showTicketMetricsByTicket"
+            ]
+          },
+          {
+            "id": "tags",
+            "title": "Tags",
+            "summary": "Read, add, and replace the tags on a ticket.",
+            "operations": [
+              "listResourceTags",
+              "putTagsTicket",
+              "setTagsTicket"
+            ]
+          },
+          {
+            "id": "users",
+            "title": "Users",
+            "summary": "End users, agents, and admins in your account.",
             "operations": [
               "listUsers",
               "getUser",
-              "listOrganizations"
+              "showCurrentUser",
+              "showManyUsers",
+              "searchUsers",
+              "createUser",
+              "createOrUpdateUser",
+              "updateUser",
+              "deleteUser",
+              "countUsers",
+              "listUserRequestedTickets"
+            ]
+          },
+          {
+            "id": "organizations",
+            "title": "Organizations",
+            "summary": "Customer companies and the users and tickets linked to them.",
+            "operations": [
+              "listOrganizations",
+              "showOrganization",
+              "showManyOrganizations",
+              "searchOrganizations",
+              "createOrganization",
+              "updateOrganization",
+              "deleteOrganization",
+              "countOrganizations",
+              "listOrganizationUsers",
+              "listOrganizationTickets"
+            ]
+          },
+          {
+            "id": "groups",
+            "title": "Groups",
+            "summary": "Teams of agents that tickets can be assigned to.",
+            "operations": [
+              "listGroups",
+              "showGroupById",
+              "createGroup",
+              "updateGroup",
+              "deleteGroup",
+              "countGroups"
+            ]
+          },
+          {
+            "id": "views",
+            "title": "Views",
+            "summary": "Saved ticket filters that agents use as work queues.",
+            "operations": [
+              "listViews",
+              "listActiveViews",
+              "listViewsById",
+              "showView",
+              "searchViews",
+              "createView",
+              "updateView",
+              "deleteView",
+              "countViews",
+              "listTicketsFromView"
+            ]
+          },
+          {
+            "id": "macros",
+            "title": "Macros",
+            "summary": "Saved sets of changes that agents apply to tickets.",
+            "operations": [
+              "listMacros",
+              "listActiveMacros",
+              "showMacro",
+              "searchMacro",
+              "createMacro",
+              "updateMacro",
+              "deleteMacro",
+              "showChangesToTicket"
             ]
           },
           {
             "id": "search",
             "title": "Search",
-            "summary": "Search across Zendesk resources.",
+            "summary": "Search across tickets, users, groups, and organizations.",
             "operations": [
               "search"
             ]
@@ -294,161 +613,446 @@
         ]
       }
     },
-    "operations/listTickets": {
-      "hash": "67e0e1fc1957f640fc6d7c7b",
+    "operations/listGroups": {
+      "hash": "97c98bb4834a52411308c842",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Lists support tickets in the account.",
+        "summary": "Returns the agent groups in your account.",
         "example": {
           "args": {
-            "page": 1,
-            "per_page": 25,
-            "sort_by": "created_at",
-            "sort_order": "desc"
-          },
-          "read": [
-            "tickets[0].subject"
-          ]
-        }
-      }
-    },
-    "operations/createTicket": {
-      "hash": "7a99195504c64fa90ee3d7f6",
-      "model": "grok-4.8-eap",
-      "promptVersion": "2.68be95a5d8",
-      "content": {
-        "summary": "Creates a support ticket.",
-        "notes": "Zendesk requires a comment on every new ticket.",
-        "example": {
-          "args": {
-            "ticket": {
-              "subject": "Cannot reset my password",
-              "comment": {
-                "body": "The reset email never arrives."
-              },
-              "priority": "normal"
+            "exclude_deleted": true,
+            "page": {
+              "size": 50
             }
           },
           "read": [
-            "ticket.id"
+            "groups[0].id",
+            "groups[0].name"
           ]
         }
       }
     },
-    "operations/getTicket": {
-      "hash": "9e630d32a4653f46132225a3",
+    "operations/createGroup": {
+      "hash": "7af6e42644ebe02bd875ce09",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Returns one ticket.",
+        "summary": "Creates a new group that agents and tickets can be assigned to.",
+        "notes": "Requires an admin or an Enterprise custom role that can manage groups. A private group cannot later be made public.",
         "example": {
           "args": {
-            "ticketId": 4821
-          },
-          "read": [
-            "ticket.status"
-          ]
-        }
-      }
-    },
-    "operations/updateTicket": {
-      "hash": "7a5db6ed2c4c3ef8792c29c7",
-      "model": "grok-4.8-eap",
-      "promptVersion": "2.68be95a5d8",
-      "content": {
-        "summary": "Updates a ticket and optionally adds a comment.",
-        "notes": "Set `comment.public` to false for an internal note.",
-        "example": {
-          "args": {
-            "ticketId": 4821,
-            "ticket": {
-              "status": "pending",
-              "comment": {
-                "body": "Waiting on engineering.",
-                "public": false
-              }
+            "group": {
+              "name": "Tier 2 support",
+              "description": "Handles technical issues escalated from the front line."
             }
           },
           "read": [
-            "ticket.status"
+            "group.id"
           ]
         }
       }
     },
-    "operations/deleteTicket": {
-      "hash": "d905d5409176f7eda68f65ae",
+    "operations/showGroupById": {
+      "hash": "4493559612ec1dfb2f258fd2",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Deletes a ticket.",
-        "notes": "Zendesk keeps deleted tickets recoverable for a limited period.",
+        "summary": "Returns the details of one agent group.",
         "example": {
           "args": {
-            "ticketId": 4821
+            "group_id": 360002871194
+          },
+          "read": [
+            "group.name",
+            "group.description"
+          ]
+        }
+      }
+    },
+    "operations/updateGroup": {
+      "hash": "f164f09c6d3e7353df218c60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a group or edits its description.",
+        "notes": "Only admins can update groups.",
+        "example": {
+          "args": {
+            "group_id": 360002871194,
+            "group": {
+              "name": "Technical support"
+            }
+          },
+          "read": [
+            "group.updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteGroup": {
+      "hash": "5ac8ed1608d7a944f524da9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an agent group from the account.",
+        "notes": "Requires an admin or an Enterprise custom role that can manage groups.",
+        "example": {
+          "args": {
+            "group_id": 360002871194
           }
         }
       }
     },
-    "operations/listTicketComments": {
-      "hash": "cb439b7000600bc0dc3ff418",
+    "operations/countGroups": {
+      "hash": "5eae7b0cfeaa4b498a68482b",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Lists the comments on a ticket.",
+        "summary": "Returns an approximate count of groups in the account..",
+        "notes": "Counts above 100,000 refresh once a day. `refreshed_at` shows when the count was last computed.",
         "example": {
-          "args": {
-            "ticketId": 4821,
-            "per_page": 50
-          },
+          "args": {},
           "read": [
-            "comments[0].body"
+            "count.value",
+            "count.refreshed_at"
           ]
         }
       }
     },
-    "operations/listUsers": {
-      "hash": "fe333b78b123759bc3fa6a1d",
+    "operations/listMacros": {
+      "hash": "7493bd6d0d5589c4055029e1",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Lists users, optionally filtered by role.",
+        "summary": "Returns the macros available to the current user.",
+        "notes": "Admins see every macro in the account, including other agents' personal macros. The usage sort options also consider how often a macro is applied.",
         "example": {
           "args": {
-            "role": "agent",
+            "access": "shared",
+            "per_page": 25,
+            "sort_by": "usage_30d",
+            "sort_order": "desc"
+          },
+          "read": [
+            "macros[0].title",
+            "count"
+          ]
+        }
+      }
+    },
+    "operations/createMacro": {
+      "hash": "bb68f3dda0a3aabda5712a83",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a reusable set of ticket changes for agents.",
+        "notes": "Leave out `restriction` to share the macro with everyone, or restrict it to a `Group` or `User`.",
+        "example": {
+          "args": {
+            "macro": {
+              "title": "Awaiting customer reply",
+              "actions": [
+                {
+                  "field": "status",
+                  "value": "pending"
+                },
+                {
+                  "field": "comment_value",
+                  "value": "Could you send us a screenshot so we can look into this?"
+                }
+              ]
+            }
+          },
+          "read": [
+            "macro.id"
+          ]
+        }
+      }
+    },
+    "operations/showMacro": {
+      "hash": "c538ff9851d4b3ebac8c6655",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one macro and the actions it applies.",
+        "example": {
+          "args": {
+            "macro_id": 1500009483722
+          },
+          "read": [
+            "macro.title",
+            "macro.actions"
+          ]
+        }
+      }
+    },
+    "operations/updateMacro": {
+      "hash": "55562fbe8142d9067bf9a2c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a macro's title, actions, or availability.",
+        "example": {
+          "args": {
+            "macro_id": 1500009483722,
+            "macro": {
+              "title": "Awaiting customer reply",
+              "active": false,
+              "actions": [
+                {
+                  "field": "status",
+                  "value": "pending"
+                }
+              ]
+            }
+          },
+          "read": [
+            "macro.active"
+          ]
+        }
+      }
+    },
+    "operations/deleteMacro": {
+      "hash": "6e087c151c266ebb1f374e85",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a macro.",
+        "example": {
+          "args": {
+            "macro_id": 1500009483722
+          }
+        }
+      }
+    },
+    "operations/showChangesToTicket": {
+      "hash": "ba14073d2e4250271dbf8428",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Previews the ticket fields a macro would change.",
+        "notes": "No ticket is modified. Pass the returned fields to `updateTicket` to apply them.",
+        "example": {
+          "args": {
+            "macro_id": 1500009483722
+          },
+          "read": [
+            "result.ticket"
+          ]
+        }
+      }
+    },
+    "operations/listActiveMacros": {
+      "hash": "39d2f95278c5c47d03f086e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns only the enabled macros available to the current user.",
+        "example": {
+          "args": {
+            "access": "personal",
             "per_page": 25
           },
           "read": [
-            "users[0].email"
+            "macros[0].id",
+            "macros[0].title"
           ]
         }
       }
     },
-    "operations/getUser": {
-      "hash": "9e7fc34579485a5d7406db36",
+    "operations/searchMacro": {
+      "hash": "92a315afa9510ef444d37799",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Returns one user's profile.",
+        "summary": "Finds macros that match a search query.",
         "example": {
           "args": {
-            "userId": 90317284650
+            "query": "refund",
+            "active": true
           },
           "read": [
-            "user.name"
+            "count",
+            "macros[0].id"
           ]
         }
       }
     },
     "operations/listOrganizations": {
-      "hash": "41aa8d07dad47b82b9d1cc48",
+      "hash": "621c393436eafe62e0c8d626",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Lists the organizations in the account.",
+        "summary": "Returns the organizations in your account.",
+        "notes": "Agents whose custom role limits them to their own organization receive a 403.",
         "example": {
           "args": {
-            "per_page": 25
+            "page": {
+              "size": 50
+            }
+          },
+          "read": [
+            "organizations[0].name",
+            "meta.after_cursor"
+          ]
+        }
+      }
+    },
+    "operations/createOrganization": {
+      "hash": "766970c2c7d440350fb99d24",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a customer organization to Zendesk.",
+        "notes": "The name must be unique. Near-simultaneous duplicate requests can still slip through, so send them one after another.",
+        "example": {
+          "args": {
+            "organization": {
+              "name": "Northwind Traders",
+              "domain_names": [
+                "northwindtraders.com"
+              ],
+              "external_id": "crm-20418"
+            }
+          },
+          "read": [
+            "organization.id"
+          ]
+        }
+      }
+    },
+    "operations/showOrganization": {
+      "hash": "142c8eaafd355ef61888aae3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of one organization.",
+        "example": {
+          "args": {
+            "organization_id": 360004512873
+          },
+          "read": [
+            "organization.name",
+            "organization.domain_names"
+          ]
+        }
+      }
+    },
+    "operations/updateOrganization": {
+      "hash": "66e7665d9ee5d98ed5a8baf1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes details on an existing organization.",
+        "notes": "Sending `domain_names` replaces the whole list. Standard agents can change only `notes`.",
+        "example": {
+          "args": {
+            "organization_id": 360004512873,
+            "organization": {
+              "notes": "Priority account. Contact the account manager before closing escalations."
+            }
+          },
+          "read": [
+            "organization.notes"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrganization": {
+      "hash": "1f0bb58663c8da08bc6be494",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an organization from the account.",
+        "notes": "Requires an admin or an Enterprise custom role that can manage organizations.",
+        "example": {
+          "args": {
+            "organization_id": 360004512873
+          }
+        }
+      }
+    },
+    "operations/listOrganizationTickets": {
+      "hash": "7749cf10ec87cd505bdf7e17",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the tickets that belong to one organization.",
+        "example": {
+          "args": {
+            "organization_id": 360004512873
+          },
+          "read": [
+            "tickets[0].id",
+            "tickets[0].status"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationUsers": {
+      "hash": "739ad58649dd50cfb888615a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the users who belong to one organization.",
+        "example": {
+          "args": {
+            "organization_id": 360004512873,
+            "per_page": 25,
+            "sort_by": "name",
+            "sort_order": "asc"
+          },
+          "read": [
+            "users[0].name",
+            "users[0].email"
+          ]
+        }
+      }
+    },
+    "operations/countOrganizations": {
+      "hash": "5d7f83af1799e5b682937fa7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an approximate count of organizations in the account..",
+        "notes": "Counts above 100,000 refresh once a day. `refreshed_at` shows when the count was last computed.",
+        "example": {
+          "args": {},
+          "read": [
+            "count.value",
+            "count.refreshed_at"
+          ]
+        }
+      }
+    },
+    "operations/searchOrganizations": {
+      "hash": "04e22785255cffa113b60570",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds an organization by its exact name or external ID.",
+        "notes": "Search by `name` or `external_id`, but not both in one call. Matching ignores case. For partial matches, use `search`.",
+        "example": {
+          "args": {
+            "name": "Northwind Traders"
+          },
+          "read": [
+            "organizations[0].id"
+          ]
+        }
+      }
+    },
+    "operations/showManyOrganizations": {
+      "hash": "315c1ec0f36fb2d85e5467ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns several organizations in one request.",
+        "notes": "Accepts up to 100 comma-separated IDs in `ids`, or your own identifiers in `external_ids`.",
+        "example": {
+          "args": {
+            "ids": "360004512873,360004519260"
           },
           "read": [
             "organizations[0].name"
@@ -457,19 +1061,767 @@
       }
     },
     "operations/search": {
-      "hash": "52ce9f002d32185b9dfa9396",
+      "hash": "215710a7ad3c7367592e64d0",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Searches Zendesk resources with its query syntax.",
-        "notes": "New records can take a short while to show up in search results.",
+        "summary": "Finds tickets, users, organizations, or groups with Zendesk search syntax.",
+        "notes": "Each result has a `result_type` field naming its kind. This endpoint has its own rate limit, and new records can take a short while to appear.",
         "example": {
           "args": {
-            "query": "type:ticket status:open",
-            "per_page": 20
+            "query": "type:ticket status:open priority:high",
+            "sort_by": "updated_at",
+            "sort_order": "desc"
           },
           "read": [
+            "count",
             "results[0].id"
+          ]
+        }
+      }
+    },
+    "operations/listTicketFields": {
+      "hash": "8d8ba9b3f3311eb031c50201",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the system and custom fields defined for tickets.",
+        "notes": "Use a field's `id` when setting `custom_fields` on a ticket. End users see only fields marked visible in the portal.",
+        "example": {
+          "args": {
+            "locale": "en-us"
+          },
+          "read": [
+            "ticket_fields[0].id",
+            "ticket_fields[0].type"
+          ]
+        }
+      }
+    },
+    "operations/listTickets": {
+      "hash": "e95f17c2a8cd4c696f44ae8d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns tickets in the account.",
+        "notes": "Use `search` to filter by status or priority, or pass `external_id` here to find linked tickets. By default only agent-supported tickets are included.",
+        "example": {
+          "args": {
+            "per_page": 25,
+            "sort_by": "created_at",
+            "sort_order": "desc"
+          },
+          "read": [
+            "tickets[0].id",
+            "tickets[0].subject"
+          ]
+        }
+      }
+    },
+    "operations/createTicket": {
+      "hash": "c145ed65d654dd4be6476dbd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a new support ticket.",
+        "notes": "Zendesk requires a comment on every new ticket. Your triggers run on creation and may email the requester.",
+        "example": {
+          "args": {
+            "ticket": {
+              "subject": "Cannot reset my password",
+              "comment": {
+                "body": "The password reset email never arrives."
+              },
+              "requester_id": 1903327448105,
+              "priority": "normal"
+            }
+          },
+          "read": [
+            "ticket.id",
+            "ticket.status"
+          ]
+        }
+      }
+    },
+    "operations/getTicket": {
+      "hash": "844c46f00b5a017ca4292c67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one ticket's properties.",
+        "notes": "The `description` holds the first comment. Call `listTicketComments` for the full thread.",
+        "example": {
+          "args": {
+            "ticket_id": 4821,
+            "include": "users"
+          },
+          "read": [
+            "ticket.status",
+            "ticket.assignee_id"
+          ]
+        }
+      }
+    },
+    "operations/updateTicket": {
+      "hash": "2f2f51947a5237f101cc8566",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a ticket's fields and can add a comment in the same request.",
+        "notes": "Set `public` to `false` for an internal note. To avoid overwriting someone else's edit, send `safe_update` with the ticket's last `updated_at` in `updated_stamp`.",
+        "example": {
+          "args": {
+            "ticket_id": 4821,
+            "ticket": {
+              "status": "hold",
+              "comment": {
+                "body": "Waiting on engineering to confirm the fix.",
+                "public": false
+              }
+            }
+          },
+          "read": [
+            "ticket.status",
+            "audit.id"
+          ]
+        }
+      }
+    },
+    "operations/deleteTicket": {
+      "hash": "3e4d886d5151f1ddddf82e4d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a ticket.",
+        "notes": "Agents need deletion permission. Zendesk keeps deleted tickets recoverable for a limited period and rate-limits deletions separately.",
+        "example": {
+          "args": {
+            "ticket_id": 4821
+          }
+        }
+      }
+    },
+    "operations/listAuditsForTicket": {
+      "hash": "fa5fe2ee03f7c2482058775c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the history of updates made to a ticket.",
+        "notes": "Each audit groups the events from a single update. Audits on archived tickets are not paginated.",
+        "example": {
+          "args": {
+            "ticket_id": 4821,
+            "sort_order": "desc"
+          },
+          "read": [
+            "audits[0].created_at",
+            "audits[0].events"
+          ]
+        }
+      }
+    },
+    "operations/listTicketComments": {
+      "hash": "30836764d6df30fbbd396055",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the conversation on a ticket.",
+        "notes": "Attachment and recording links can point to external hosts, so take care where you send your Zendesk credentials.",
+        "example": {
+          "args": {
+            "ticket_id": 4821,
+            "per_page": 50,
+            "sort_order": "asc"
+          },
+          "read": [
+            "comments[0].body",
+            "comments[0].public"
+          ]
+        }
+      }
+    },
+    "operations/showTicketMetricsByTicket": {
+      "hash": "2afc5c5fa283aa8fd3b9343e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns timing and activity metrics for one ticket.",
+        "notes": "Durations are reported in both calendar and business minutes. Resolution times stay empty until the ticket is solved.",
+        "example": {
+          "args": {
+            "ticket_id": 4821
+          },
+          "read": [
+            "ticket_metric.reply_time_in_minutes",
+            "ticket_metric.full_resolution_time_in_minutes"
+          ]
+        }
+      }
+    },
+    "operations/listResourceTags": {
+      "hash": "66bada43103ef9e5c96b7e76",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the tags on a ticket.",
+        "example": {
+          "args": {
+            "ticket_id": 4821
+          },
+          "read": [
+            "tags"
+          ]
+        }
+      }
+    },
+    "operations/setTagsTicket": {
+      "hash": "dc5a9356517810e3a0b9e79d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces all tags on a ticket.",
+        "notes": "Any tag you leave out is removed. Use `putTagsTicket` to keep existing tags.",
+        "example": {
+          "args": {
+            "ticket_id": 4821,
+            "tags": [
+              "billing",
+              "priority_customer"
+            ]
+          },
+          "read": [
+            "tags"
+          ]
+        }
+      }
+    },
+    "operations/putTagsTicket": {
+      "hash": "502c293cd68bf1007fb28d5d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds tags to a ticket and keeps the existing ones.",
+        "notes": "Include `safe_update` and `updated_stamp` when several processes may edit the ticket at once.",
+        "example": {
+          "args": {
+            "ticket_id": 4821,
+            "tags": [
+              "escalated"
+            ]
+          },
+          "read": [
+            "tags"
+          ]
+        }
+      }
+    },
+    "operations/countTickets": {
+      "hash": "7860c9028ab6341d83a6db2e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an approximate count of tickets in the account..",
+        "notes": "Counts above 100,000 refresh once a day. `refreshed_at` shows when the count was last computed.",
+        "example": {
+          "args": {},
+          "read": [
+            "count.value",
+            "count.refreshed_at"
+          ]
+        }
+      }
+    },
+    "operations/ticketsCreateMany": {
+      "hash": "99fe027eeb98bef2a7bc3f11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a background job that creates up to 100 tickets.",
+        "notes": "Track progress at `job_status.url`; this client has no job status operation. Business rules still run and may send emails.",
+        "example": {
+          "args": {
+            "tickets": [
+              {
+                "subject": "Scheduled maintenance follow-up",
+                "comment": {
+                  "body": "The workspace migration finished overnight. Please check that sign-in works."
+                },
+                "requester_id": 1903327448105
+              },
+              {
+                "subject": "API errors after migration",
+                "comment": {
+                  "body": "Monitoring detected elevated 500 responses for this account.",
+                  "public": false
+                },
+                "priority": "high"
+              }
+            ]
+          },
+          "read": [
+            "job_status.id",
+            "job_status.status"
+          ]
+        }
+      }
+    },
+    "operations/ticketsShowMany": {
+      "hash": "73e27ddaacac6bd2f7d32853",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns several tickets in one request.",
+        "notes": "Accepts up to 100 comma-separated ticket IDs.",
+        "example": {
+          "args": {
+            "ids": "4821,4822,4830"
+          },
+          "read": [
+            "tickets[0].id",
+            "tickets[0].status"
+          ]
+        }
+      }
+    },
+    "operations/ticketsUpdateMany": {
+      "hash": "f72273c4e1452121373cf126",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a background job that updates up to 100 tickets.",
+        "notes": "Use `ids` with `body.ticket` to apply the same change everywhere, or list separate changes in `body.tickets`. Track progress at `job_status.url`.",
+        "example": {
+          "args": {
+            "ids": "4821,4822,4830",
+            "body": {
+              "ticket": {
+                "status": "solved",
+                "comment": {
+                  "body": "The outage is resolved and service is back to normal."
+                }
+              }
+            }
+          },
+          "read": [
+            "job_status.id",
+            "job_status.url"
+          ]
+        }
+      }
+    },
+    "operations/listUsers": {
+      "hash": "d93342530b415dc19b192bb5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns users in the account, optionally filtered by role.",
+        "notes": "Accepted roles are `end-user`, `agent`, and `admin`.",
+        "example": {
+          "args": {
+            "role": "agent",
+            "per_page": 25
+          },
+          "read": [
+            "users[0].id",
+            "users[0].email"
+          ]
+        }
+      }
+    },
+    "operations/createUser": {
+      "hash": "e4329de1fbf375842551735c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an end user, agent, or admin to Zendesk.",
+        "notes": "New users are end users unless you set `role`. Use `createOrUpdateUser` if the person may already exist.",
+        "example": {
+          "args": {
+            "user": {
+              "name": "Sam Chen",
+              "email": "sam.chen@northwindtraders.com",
+              "role": "end-user",
+              "organization_id": 360004512873
+            }
+          },
+          "read": [
+            "user.id"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "4b703cd58c9384e6e73b2875",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one user's profile.",
+        "example": {
+          "args": {
+            "user_id": 1903327448105
+          },
+          "read": [
+            "user.name",
+            "user.email"
+          ]
+        }
+      }
+    },
+    "operations/updateUser": {
+      "hash": "27e9d4aa33d6aa80150be746",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes fields on an existing user's profile.",
+        "example": {
+          "args": {
+            "user_id": 1903327448105,
+            "user": {
+              "phone": "+14155550134",
+              "notes": "Prefers follow-up by phone."
+            }
+          },
+          "read": [
+            "user.updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteUser": {
+      "hash": "6c5897d3cb9273ff6fc28ec3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Soft-deletes a user and their associated records.",
+        "notes": "Zendesk warns that deleted users are not recoverable. Removing personal data for privacy compliance takes a separate permanent deletion step, which this client does not include.",
+        "example": {
+          "args": {
+            "user_id": 1903327448105
+          },
+          "read": [
+            "user.id",
+            "user.active"
+          ]
+        }
+      }
+    },
+    "operations/listUserRequestedTickets": {
+      "hash": "ba52c949a28edcebfc0ded57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the tickets a given user requested.",
+        "example": {
+          "args": {
+            "user_id": 1903327448105,
+            "per_page": 10,
+            "sort_by": "created_at",
+            "sort_order": "desc"
+          },
+          "read": [
+            "tickets[0].subject",
+            "tickets[0].status"
+          ]
+        }
+      }
+    },
+    "operations/countUsers": {
+      "hash": "a9c5d7ddbb3cef6868304293",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an approximate count of users, optionally limited to one role..",
+        "notes": "Counts above 100,000 refresh once a day. `refreshed_at` shows when the count was last computed.",
+        "example": {
+          "args": {
+            "role": "end-user"
+          },
+          "read": [
+            "count.value",
+            "count.refreshed_at"
+          ]
+        }
+      }
+    },
+    "operations/createOrUpdateUser": {
+      "hash": "43af6a3a6b7bd538095aa791",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the user matching an email or external ID, or creates that user.",
+        "notes": "`skip_verify_email` stops Zendesk from sending a verification email to a newly created user.",
+        "example": {
+          "args": {
+            "user": {
+              "name": "Maria Lopez",
+              "email": "maria.lopez@northwindtraders.com",
+              "external_id": "app-user-88214",
+              "skip_verify_email": true
+            }
+          },
+          "read": [
+            "user.id",
+            "user.created_at"
+          ]
+        }
+      }
+    },
+    "operations/showCurrentUser": {
+      "hash": "9433ab2c525b6a84e0f0ad95",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the profile of the user making the request.",
+        "notes": "Useful for checking which role the access token acts with.",
+        "example": {
+          "args": {},
+          "read": [
+            "user.id",
+            "user.role"
+          ]
+        }
+      }
+    },
+    "operations/searchUsers": {
+      "hash": "65ff449754e36081e2c8095c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds users by a search query or an external ID.",
+        "notes": "One query returns at most 10,000 records.",
+        "example": {
+          "args": {
+            "query": "maria.lopez@northwindtraders.com",
+            "per_page": 10
+          },
+          "read": [
+            "users[0].id"
+          ]
+        }
+      }
+    },
+    "operations/showManyUsers": {
+      "hash": "4c91bbf36041d126171549d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns several users in one request.",
+        "notes": "Accepts up to 100 comma-separated IDs in `ids` or `external_ids`.",
+        "example": {
+          "args": {
+            "ids": "1903327448105,1903327459921"
+          },
+          "read": [
+            "users[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listViews": {
+      "hash": "4baca156eae4f44155afa608",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the shared and personal views available to the current user.",
+        "example": {
+          "args": {
+            "access": "shared",
+            "per_page": 25
+          },
+          "read": [
+            "views[0].id",
+            "views[0].title"
+          ]
+        }
+      }
+    },
+    "operations/createView": {
+      "hash": "773db2c3ff4f342090421e78",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a saved ticket filter that agents can work from.",
+        "notes": "Include at least one `all` condition on a core field such as `status`, `type`, `group_id`, `assignee_id`, or `requester_id`.",
+        "example": {
+          "args": {
+            "view": {
+              "title": "Open urgent tickets",
+              "all": [
+                {
+                  "field": "status",
+                  "operator": "less_than",
+                  "value": "solved"
+                },
+                {
+                  "field": "priority",
+                  "operator": "is",
+                  "value": "urgent"
+                }
+              ],
+              "output": {
+                "columns": [
+                  "subject",
+                  "requester",
+                  "assignee"
+                ],
+                "sort_by": "created",
+                "sort_order": "asc"
+              }
+            }
+          },
+          "read": [
+            "view.id"
+          ]
+        }
+      }
+    },
+    "operations/showView": {
+      "hash": "8404a7dc8bbcecf109bcdb1d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the definition of one view.",
+        "notes": "`view_id` also accepts the built-in aliases `incoming`, `my`, and `my_groups`.",
+        "example": {
+          "args": {
+            "view_id": 360011284736
+          },
+          "read": [
+            "view.title",
+            "view.conditions"
+          ]
+        }
+      }
+    },
+    "operations/updateView": {
+      "hash": "dd798d8e51059af30731afed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a view's title, conditions, or layout.",
+        "notes": "Sending a condition array replaces all of its existing conditions.",
+        "example": {
+          "args": {
+            "view_id": 360011284736,
+            "view": {
+              "title": "Urgent and high priority",
+              "all": [
+                {
+                  "field": "status",
+                  "operator": "less_than",
+                  "value": "solved"
+                },
+                {
+                  "field": "priority",
+                  "operator": "greater_than",
+                  "value": "normal"
+                }
+              ]
+            }
+          },
+          "read": [
+            "view.conditions"
+          ]
+        }
+      }
+    },
+    "operations/deleteView": {
+      "hash": "a116dee3251d4cda83a4bcca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a view.",
+        "notes": "Only the saved filter is removed. The tickets it showed are unaffected.",
+        "example": {
+          "args": {
+            "view_id": 360011284736
+          }
+        }
+      }
+    },
+    "operations/listTicketsFromView": {
+      "hash": "ca6a72f2f3c924bb8b3025e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the tickets that currently match a view.",
+        "example": {
+          "args": {
+            "view_id": "my",
+            "sort_by": "updated_at",
+            "sort_order": "desc"
+          },
+          "read": [
+            "tickets[0].id",
+            "tickets[0].subject"
+          ]
+        }
+      }
+    },
+    "operations/listActiveViews": {
+      "hash": "f79d9fd68445fd8dc0f7be4d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the enabled views available to the current user.",
+        "example": {
+          "args": {
+            "group_id": 360002871194
+          },
+          "read": [
+            "count",
+            "views[0].title"
+          ]
+        }
+      }
+    },
+    "operations/countViews": {
+      "hash": "6da5bd1cf834aadbbad1b9dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an approximate count of views available to the current user..",
+        "notes": "Very large counts come from a cache that refreshes daily.",
+        "example": {
+          "args": {},
+          "read": [
+            "count.value",
+            "count.refreshed_at"
+          ]
+        }
+      }
+    },
+    "operations/searchViews": {
+      "hash": "e9f8e4f8a39ad1f20d829050",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds views that match a search query.",
+        "example": {
+          "args": {
+            "query": "unassigned",
+            "active": true
+          },
+          "read": [
+            "count",
+            "views[0].id"
+          ]
+        }
+      }
+    },
+    "operations/listViewsById": {
+      "hash": "1ebd8f88f141722fcd681400",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns several views by their IDs.",
+        "example": {
+          "args": {
+            "ids": "360011284736,360011290155"
+          },
+          "read": [
+            "count",
+            "views[0].title"
           ]
         }
       }

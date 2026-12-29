@@ -1,0 +1,23 @@
+{
+  "provider": "shortcut",
+  "generatedAt": "2026-12-29T00:22:21.237Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://developer.shortcut.com/api/rest/v3/shortcut.openapi.json",
+    "hash": "sha256:5882b74420d214d6b3c117374e989ccd0d062805df8142b4eee059a0f1534ad9",
+    "fetchedAt": "2026-12-29T00:22:21.237Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

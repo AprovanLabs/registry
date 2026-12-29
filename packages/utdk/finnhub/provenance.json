@@ -1,0 +1,23 @@
+{
+  "provider": "finnhub",
+  "generatedAt": "2026-12-29T00:19:23.435Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://finnhub.io/static/swagger.json",
+    "hash": "sha256:aa254585d38889f4e3dca238c24c02161d725065601a8fb67b9019e5449926ab",
+    "fetchedAt": "2026-12-29T00:19:23.435Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

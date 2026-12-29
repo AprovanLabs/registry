@@ -1,0 +1,42 @@
+{
+  "name": "@utdk/replicate",
+  "version": "1.0.0-a1-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Replicate HTTP API. A web service for running Replicate models",
+  "homepage": "https://replicate.com",
+  "keywords": [
+    "replicate",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "replicate",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:21:44.982Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "bearerAuth",
+          "type": "http",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Replicate HTTP API",
+      "url": "https://api.replicate.com/openapi.json",
+      "version": "1.0.0-a1",
+      "termsOfService": "https://replicate.com/terms"
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "replicate.com",
+      "originSpecUrl": "https://api.replicate.com/openapi.json"
+    },
+    "branding": {
+      "site": "https://replicate.com"
+    }
+  }
+}

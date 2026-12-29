@@ -1,0 +1,23 @@
+{
+  "provider": "attio",
+  "generatedAt": "2026-12-29T00:17:27.576Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://api.attio.com/openapi/api",
+    "hash": "sha256:156f3eaa5ac2e5ec14d513f9a43723ac1e008172c5a9dcca66b077afff17c984",
+    "fetchedAt": "2026-12-29T00:17:27.576Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

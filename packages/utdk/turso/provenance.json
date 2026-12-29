@@ -1,0 +1,23 @@
+{
+  "provider": "turso",
+  "generatedAt": "2026-12-29T00:23:36.013Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://raw.githubusercontent.com/tursodatabase/turso-docs/main/api-reference/openapi.json",
+    "hash": "sha256:439227f6d26294b8824e24c19a1c44303efdd596486515edd75c0785639e4559",
+    "fetchedAt": "2026-12-29T00:23:36.013Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

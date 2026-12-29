@@ -1,0 +1,90 @@
+{
+  "name": "@utdk/attio",
+  "version": "2.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Attio API. Generated UTDK provider types and OpenAPI-backed client for https://api.attio.com/openapi/api.",
+  "homepage": "https://attio.com",
+  "keywords": [
+    "attio",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "attio",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:17:19.804Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "oauth2",
+          "type": "oauth2",
+          "description": "This API uses OAuth 2.0 with the authorization code grant flow.",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://app.attio.com/authorize",
+              "tokenUrl": "https://app.attio.com/oauth/token",
+              "scopes": {
+                "user_management:read": "View workspace members.",
+                "user_management:read-write": "View workspace members.",
+                "record_permission:read": "View, and optionally write, records.",
+                "record_permission:read-write": "View, and optionally write, records.",
+                "object_configuration:read": "View, and optionally write, the configuration and attributes of objects.",
+                "object_configuration:read-write": "View, and optionally write, the configuration and attributes of objects.",
+                "list_entry:read": "View, and optionally write, the entries in a list.",
+                "list_entry:read-write": "View, and optionally write, the entries in a list.",
+                "list_configuration:read": "View, and optionally write, the configuration and attributes of lists.",
+                "list_configuration:read-write": "View, and optionally write, the configuration and attributes of lists.",
+                "public_collection:read": "View, and optionally write, both the settings and information within public collections.",
+                "public_collection:read-write": "View, and optionally write, both the settings and information within public collections.",
+                "private_collection:read": "View, and optionally modify, both the settings and information of all collections within the workspace, regardless of their access settings.",
+                "private_collection:read-write": "View, and optionally modify, both the settings and information of all collections within the workspace, regardless of their access settings.",
+                "comment:read": "View comments (and threads), and optionally write comments.",
+                "comment:read-write": "View comments (and threads), and optionally write comments.",
+                "task:read": "View, and optionally write, tasks.",
+                "task:read-write": "View, and optionally write, tasks.",
+                "note:read": "View, and optionally write, notes.",
+                "note:read-write": "View, and optionally write, notes.",
+                "meeting:read": "View, and optionally write, meetings.",
+                "meeting:read-write": "View, and optionally write, meetings.",
+                "call_recording:read": "View, and optionally write, call recordings, transcripts and speakers for meetings.",
+                "call_recording:read-write": "View, and optionally write, call recordings, transcripts and speakers for meetings.",
+                "webhook:read": "View, and optionally manage, webhooks.",
+                "webhook:read-write": "View, and optionally manage, webhooks.",
+                "file:read": "View, and upload files.",
+                "file:read-write": "View, and upload files.",
+                "email:read": "View email metadata. Email content is never exposed.",
+                "email:read-write": "View email metadata. Email content is never exposed.",
+                "activity_configuration:read": "View, and optionally write, the configuration and attributes of activities.",
+                "activity_configuration:read-write": "View, and optionally write, the configuration and attributes of activities.",
+                "activity_record:read": "View, and optionally write, activity records.",
+                "activity_record:read-write": "View, and optionally write, activity records.",
+                "sequence_unsubscribe:read": "View, and optionally add to, the sequence unsubscribe list.",
+                "sequence_unsubscribe:read-write": "View, and optionally add to, the sequence unsubscribe list.",
+                "email_calendar_blocklist:read": "View, and optionally manage, the addresses (email addresses and domains) whose emails and calendar events are hidden in Attio.",
+                "email_calendar_blocklist:read-write": "View, and optionally manage, the addresses (email addresses and domains) whose emails and calendar events are hidden in Attio.",
+                "view:read": "View, and optionally manage, the saved views of objects and lists, with their filters, sorts and shown attributes.",
+                "view:read-write": "View, and optionally manage, the saved views of objects and lists, with their filters, sorts and shown attributes."
+              }
+            }
+          }
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Attio API",
+      "url": "https://api.attio.com/openapi/api",
+      "version": "2.0.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "attio.com",
+      "originSpecUrl": "https://api.attio.com/openapi/api"
+    },
+    "branding": {
+      "site": "https://attio.com"
+    }
+  }
+}

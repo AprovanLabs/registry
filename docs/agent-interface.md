@@ -541,9 +541,9 @@ Checked against what is actually in this repo, not against marketing:
   `submitToolResults` onto `/v1/responses` and hands tool calls back to the
   caller. The credential is the ordinary `openai` one.
 - **Anthropic** — **`@utdk/anthropic` cannot back an agent loop, and no compat
-  entry claims it does.** It is a generated client for the Messages API and
-  nothing else: `createMessage`, `countTokens`, `listModels`, `getModel`
-  (verified in `packages/utdk/anthropic/metadata.ts`). There is no run
+  entry claims it does.** It is a generated client for the Messages, Models,
+  Files, and Skills endpoints, such as `createMessage` and `countTokens`
+  (see `packages/utdk/anthropic/metadata.ts`). There is no run
   resource, no session, no cancel — `createMessage` is one round trip, and a
   loop built on it would be a loop *we* wrote, which is the `native` runtime
   by another name. Claude Agent SDK support is a real and separate thing: the

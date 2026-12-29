@@ -1,0 +1,23 @@
+{
+  "provider": "langfuse",
+  "generatedAt": "2026-12-29T00:20:33.285Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://cloud.langfuse.com/generated/api/openapi.yml",
+    "hash": "sha256:6ac4084e33fb5ed625ed5d7e3a067c725f4a2bac295d58a1aab081913466e8b2",
+    "fetchedAt": "2026-12-29T00:20:33.285Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

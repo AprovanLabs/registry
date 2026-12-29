@@ -1,24 +1,26 @@
 {
   "provider": "airtable",
-  "generatedAt": "2026-05-30T12:22:27.673Z",
+  "generatedAt": "2026-12-29T00:37:13.813Z",
   "generation": 2,
   "source": {
     "type": "openapi",
-    "url": "repo://data/openapi/airtable.json",
-    "hash": "sha256:bc6712ea889e9f73e8e226bcd9ddaaddf99f368ceeb70f5023b9ca444218deee",
-    "fetchedAt": "2026-05-30T12:22:27.673Z"
+    "url": "https://airtable.com/developers/web/api/introduction",
+    "hash": "sha256:7828fdb37699059770dc021f6f45ca81e2fb8fdb18cd2145dbe531e44c3ffcf6",
+    "fetchedAt": "2026-12-29T00:37:13.813Z"
   },
-  "ingestSource": "composio",
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
   "pipeline": {
     "research": {
       "noveltyScore": 4,
       "competingPackages": 11
     },
     "scorecard": {
-      "infrastructure": "fail",
-      "domain": 100
+      "infrastructure": "pass",
+      "domain": 65
     },
-    "agentReadiness": "pass"
+    "agentReadiness": "fail"
   },
-  "bundlerVersion": "0.1.1"
+  "bundlerVersion": "0.2.0"
 }

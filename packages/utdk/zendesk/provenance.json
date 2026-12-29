@@ -1,24 +1,26 @@
 {
   "provider": "zendesk",
-  "generatedAt": "2026-05-30T12:26:11.920Z",
+  "generatedAt": "2026-12-29T00:37:20.237Z",
   "generation": 2,
   "source": {
     "type": "openapi",
-    "url": "repo://data/openapi/zendesk.json",
-    "hash": "sha256:f4df6f0e86268a673663a17110c2e08d6fe1827e5cb69b55628568b724a32f75",
-    "fetchedAt": "2026-05-30T12:26:11.920Z"
+    "url": "https://developer.zendesk.com/zendesk/oas.yaml",
+    "hash": "sha256:c6838b03fc1a1085424c611fe61b77a5e88053ce2351b0ba90bf1ae04883fc0d",
+    "fetchedAt": "2026-12-29T00:37:20.237Z"
   },
-  "ingestSource": "composio",
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
   "pipeline": {
     "research": {
       "noveltyScore": 1,
       "competingPackages": 16
     },
     "scorecard": {
-      "infrastructure": "fail",
-      "domain": 100
+      "infrastructure": "pass",
+      "domain": 65
     },
-    "agentReadiness": "pass"
+    "agentReadiness": "fail"
   },
-  "bundlerVersion": "0.1.1"
+  "bundlerVersion": "0.2.0"
 }

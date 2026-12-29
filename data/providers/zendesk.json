@@ -1,5 +1,26 @@
 {
+  "baseUrl": "https://{subdomain}.zendesk.com",
+  "hostParams": {
+    "subdomain": "d3v-example"
+  },
   "requiredHostParams": [
     "subdomain"
-  ]
+  ],
+  "auth": {
+    "kind": "bearer",
+    "fields": [
+      {
+        "id": "token",
+        "label": "Token",
+        "in": "header",
+        "name": "Authorization",
+        "prefix": "Bearer "
+      }
+    ]
+  },
+  "operations": {
+    "ShowTicket": "getTicket",
+    "ShowUser": "getUser",
+    "ListSearchResults": "search"
+  }
 }

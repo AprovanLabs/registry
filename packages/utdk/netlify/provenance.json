@@ -1,0 +1,23 @@
+{
+  "provider": "netlify",
+  "generatedAt": "2026-12-29T00:21:07.896Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://open-api.netlify.com/swagger.json",
+    "hash": "sha256:96460b592ff30ec280b7fe5d8affb6f6804710f96d79bb822a99490e262d5f5f",
+    "fetchedAt": "2026-12-29T00:21:07.896Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

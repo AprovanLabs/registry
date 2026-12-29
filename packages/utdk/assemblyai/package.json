@@ -1,0 +1,44 @@
+{
+  "name": "@utdk/assemblyai",
+  "version": "1.3.4-20261229.2",
+  "type": "module",
+  "description": "Generated UTDK provider client for AssemblyAI API. AssemblyAI API",
+  "homepage": "https://www.assemblyai.com",
+  "keywords": [
+    "assemblyai",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "assemblyai",
+    "generation": 2,
+    "generatedAt": "2026-12-29T00:28:23.950Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "ApiKey",
+          "type": "apiKey",
+          "description": "Add your AssemblyAI API key as the Authorization header value. Required on every request.",
+          "name": "Authorization",
+          "in": "header"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "AssemblyAI API",
+      "url": "https://www.assemblyai.com/docs/openapi.yaml",
+      "version": "1.3.4",
+      "termsOfService": "https://www.assemblyai.com/legal/terms-of-service"
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "assemblyai.com",
+      "originSpecUrl": "https://www.assemblyai.com/docs/openapi.yaml"
+    },
+    "branding": {
+      "site": "https://www.assemblyai.com"
+    }
+  }
+}

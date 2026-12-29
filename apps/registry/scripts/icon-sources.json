@@ -15,14 +15,16 @@
   "google/youtube": "logo:youtube-icon",
   "itglue": "site:https://www.itglue.com",
   "mercury": "site:https://mercury.com",
+  "mistral": "logo:mistral-ai-icon",
   "openrouteservice": "url:https://raw.githubusercontent.com/GIScience/openrouteservice/HEAD/docs/public/ors_fav.png",
   "petstore": "simple:swagger",
   "pipedrive": "site:https://www.pipedrive.com",
   "plaid": "site:https://plaid.com",
   "postgres": "logo:postgresql",
   "posthog": "logo:posthog-icon",
-  "postman-explore": "logo:postman-icon",
   "s3": "logo:aws-s3",
   "sqs": "logo:aws-sqs",
-  "stytch": "url:https://raw.githubusercontent.com/stytchauth/stytch-b2b-react-quickstart-example/HEAD/public/favicon.png"
+  "stytch": "url:https://raw.githubusercontent.com/stytchauth/stytch-b2b-react-quickstart-example/HEAD/public/favicon.png",
+  "together": "logo:togetherai-icon",
+  "xai": "logo:grok-icon"
 }

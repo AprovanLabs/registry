@@ -1,0 +1,14 @@
+{
+  "auth": {
+    "kind": "bearer",
+    "fields": [
+      {
+        "id": "token",
+        "label": "Token",
+        "in": "header",
+        "name": "Authorization",
+        "prefix": "Bearer "
+      }
+    ]
+  }
+}

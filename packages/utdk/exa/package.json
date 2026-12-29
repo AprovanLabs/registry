@@ -1,0 +1,50 @@
+{
+  "name": "@utdk/exa",
+  "version": "2.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Exa Public API. Generated UTDK provider types and OpenAPI-backed client for https://exa.ai/docs/exa-spec.yaml.",
+  "homepage": "https://exa.ai",
+  "keywords": [
+    "exa",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "exa",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:19:06.501Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "apiKey",
+          "type": "apiKey",
+          "description": "Pass your Exa API key in the x-api-key header. You can also authenticate with Authorization: Bearer <key>.",
+          "name": "x-api-key",
+          "in": "header"
+        },
+        {
+          "id": "bearer",
+          "type": "http",
+          "description": "Pass your Exa API key in the x-api-key header. You can also authenticate with Authorization: Bearer <key>.",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Exa Public API",
+      "url": "https://exa.ai/docs/exa-spec.yaml",
+      "version": "2.0.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "exa.ai",
+      "originSpecUrl": "https://exa.ai/docs/exa-spec.yaml"
+    },
+    "branding": {
+      "site": "https://exa.ai"
+    }
+  }
+}

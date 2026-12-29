@@ -22,7 +22,7 @@ export type ProviderConfig = {
    * `resource` groups operations by their path resource, e.g. `customers.list`.
    */
   grouping?: "operationId" | "resource";
-  /** operationId → dotted operation path. */
+  /** operationId or `METHOD /path` → dotted operation path. */
   operations?: Record<string, string>;
   /** operationIds or `METHOD /path` entries to leave out. */
   exclude?: string[];

@@ -1,0 +1,23 @@
+{
+  "provider": "daily",
+  "generatedAt": "2026-12-29T00:18:57.936Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://docs.daily.co/openapi.json",
+    "hash": "sha256:29384f5085e47401c38a675cff5a96f6c5fbf07bb993676a8fbec654016be8d7",
+    "fetchedAt": "2026-12-29T00:18:57.936Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

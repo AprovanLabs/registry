@@ -16,8 +16,8 @@ through an in-memory registry-server and its `Dispatcher`.
 Build the workspace first, then:
 
 ```bash
-pnpm --filter @utdk/e2e verify
-pnpm --filter @utdk/e2e test:reachability
+pnpm --filter @utdk/e2e verify [provider...]
+pnpm --filter @utdk/e2e test:reachability [provider...]
 pnpm --filter @utdk/e2e run doctor
 pnpm --filter @utdk/e2e test:live [provider...]
 pnpm --filter @utdk/e2e verify:all --write
@@ -42,7 +42,7 @@ environment. `--from-ssm` reads SecureStrings from
 `/aprovan/test/utdk-creds/<VARIABLE>`.
 
 Providers without credentials are skipped. GitHub still runs public reads
-without one. Secret values and response contents are never logged or recorded.
+without one, and keyless public APIs such as `crossref` always run. Secret values and response contents are never logged or recorded.
 
 ## Live checks
 

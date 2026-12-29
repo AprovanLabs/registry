@@ -1,0 +1,45 @@
+{
+  "name": "@utdk/checkly",
+  "version": "1.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Checkly Public API. <p><strong>Deprecated:</strong> This Swagger 2.0 document is frozen. The current public API description is available at <a href=\"https://api.checklyhq.com/openapi.json\">/openapi.json</a>.</p><p>These are the docs for the newly released Checkly Public API.<br />If you have any questions, please do not hesitate to get in touch with us.</p>",
+  "homepage": "https://www.checklyhq.com",
+  "keywords": [
+    "checkly",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "checkly",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:25:01.602Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "Bearer",
+          "type": "apiKey",
+          "description": "The Checkly Public API uses API keys to authenticate requests. You can get the API Key <a href=\"https://app.checklyhq.com/settings/user/api-keys\" target=\"_blank\">here</a>.</br>Your API key is like a password: <br>keep it secure!</br></br>Authentication to the API is performed using the Bearer auth method in the Authorization header and using the account ID.</br></br>For example, set <b>Authorization</b> header while using cURL: <code>curl -H \"Authorization: Bearer [apiKey]\" \"X-Checkly-Account: [accountId]\"</code></br>",
+          "name": "Authorization",
+          "in": "header"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Checkly Public API",
+      "url": "https://api.checklyhq.com/swagger.json",
+      "version": "v1",
+      "termsOfService": null,
+      "icon": "/logo.png"
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "checklyhq.com",
+      "originSpecUrl": "https://api.checklyhq.com/swagger.json"
+    },
+    "branding": {
+      "site": "https://www.checklyhq.com"
+    }
+  }
+}

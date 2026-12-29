@@ -1,0 +1,49 @@
+{
+  "name": "@utdk/calendly",
+  "version": "2.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Calendly API. Generated UTDK provider types and OpenAPI-backed client for https://developer.calendly.com/openapi/calendly-api.yaml.",
+  "homepage": "https://calendly.com",
+  "keywords": [
+    "calendly",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "calendly",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:17:43.364Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "oauth2",
+          "type": "http",
+          "description": "OAuth 2.0",
+          "scheme": "bearer"
+        },
+        {
+          "id": "personal_access_token",
+          "type": "http",
+          "description": "Personal Access Token",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Calendly API",
+      "url": "https://developer.calendly.com/openapi/calendly-api.yaml",
+      "version": "2.0.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "calendly.com",
+      "originSpecUrl": "https://developer.calendly.com/openapi/calendly-api.yaml"
+    },
+    "branding": {
+      "site": "https://calendly.com"
+    }
+  }
+}

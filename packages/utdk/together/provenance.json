@@ -1,0 +1,23 @@
+{
+  "provider": "together",
+  "generatedAt": "2026-12-29T00:23:17.119Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://docs.together.ai/openapi.yaml",
+    "hash": "sha256:8bda055d6f9d78ed62b96c083fcf342b99b8daba0dbae94563974e6cefbf7ef5",
+    "fetchedAt": "2026-12-29T00:23:17.119Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}
