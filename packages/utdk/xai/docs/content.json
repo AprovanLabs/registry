@@ -597,7 +597,7 @@
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Turns input text into embedding vectors.",
-        "notes": "Check `embeddingModels.list` first to confirm that an embedding model is available to your key. Prefix search queries with `query: ` and documents with `passage: ` for better results.",
+        "notes": "Check `embeddingModels.list` first to confirm that an embedding model is available to your key. Prefix search queries with `query: ` and documents with `passage: ` for better results. The API takes the text to embed in `input` as a string or a list of strings. The example leaves it out because the schema here describes a different shape.",
         "example": {
           "args": {
             "model": "v1",
