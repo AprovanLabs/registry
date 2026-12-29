@@ -1,7 +1,8 @@
 ---
 import { CopyButton } from "@/components/CopyButton";
 import MarkdownInline from "@/components/MarkdownInline.astro";
-import MarkdownContent from "@/components/MarkdownContent.astro";
+import ProviderDocs from "@/components/ProviderDocs.astro";
+import { docHref, docLabel } from "@/lib/docs";
 import { HighlightedCode } from "@aprovan/editor";
 import { SdkExplorer } from "@/components/SdkExplorer";
 import { Badge } from "@/components/ui/badge";
@@ -52,7 +53,11 @@ if (!entry) {
 const operations = entry.operations;
 
 const activeDoc = getDocPage(entry, docSlug);
-const overviewHref = withBasePath(`/packages/${entry.providerPath}`);
+const firstReference = entry.docs.find((doc) => doc.section === "Reference");
+const docLinks = [
+  ...entry.docs.filter((doc) => doc.section !== "Reference"),
+  ...(firstReference ? [firstReference] : []),
+];
 const pageTitle = activeDoc
   ? `${activeDoc.title} · ${entry.title} · Aprovan Registry`
   : `${entry.title} · Aprovan Registry`;
@@ -116,6 +121,7 @@ const hiddenWebhookEventCount = webhookIntel
       </div>
     </header>
 
+    {activeDoc ? <ProviderDocs active={activeDoc} entry={entry} /> : (
     <div class="grid min-w-0 gap-6 xl:grid-cols-[240px_minmax(0,1fr)_260px]">
       <aside class="hidden xl:block">
         <Card size="sm">
@@ -255,28 +261,27 @@ const hiddenWebhookEventCount = webhookIntel
           </CardContent>
         </Card>
 
-        {activeDoc ? (
+        {docLinks.length > 0 ? (
           <Card>
             <CardHeader>
-              <a
-                class="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-                href={overviewHref}
-              >
-                ← Back to {entry.title}
-              </a>
-              <CardTitle>{activeDoc.title}</CardTitle>
-              <CardDescription>
-                Generated reference page for <code>{entry.packageName}</code> — the
-                interactive SDK explorer on the package overview is the canonical
-                reference.
-              </CardDescription>
+              <CardTitle>Documentation</CardTitle>
+              {entry.docsGenerated && entry.summary ? (
+                <CardDescription>{entry.summary}</CardDescription>
+              ) : null}
             </CardHeader>
-            <CardContent>
-              <MarkdownContent html={activeDoc.html} />
+            <CardContent className="flex flex-wrap gap-2">
+              {docLinks.map((doc) => (
+                <a
+                  class="rounded-lg border bg-muted/40 px-3 py-1.5 text-sm transition-colors hover:bg-muted"
+                  href={docHref(entry, doc)}
+                >
+                  {doc.section === "Reference" ? "Reference" : docLabel(doc)}
+                </a>
+              ))}
             </CardContent>
           </Card>
-        ) : (
-          <>
+        ) : null}
+        <>
             {operations.length > 0 && (
               <SdkExplorer
                 client:load
@@ -435,20 +440,6 @@ const hiddenWebhookEventCount = webhookIntel
               </Card>
             ) : null}
 
-            {entry.readmeHtml ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle>README</CardTitle>
-                  <CardDescription>
-                    Embedded directly from the package source.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <MarkdownContent html={entry.readmeHtml} />
-                </CardContent>
-              </Card>
-            ) : null}
-
             {childEntries.length ? (
               <Card>
                 <CardHeader>
@@ -473,7 +464,6 @@ const hiddenWebhookEventCount = webhookIntel
               </Card>
             ) : null}
           </>
-        )}
       </section>
 
       <aside class="flex min-w-0 flex-col gap-6">
@@ -542,5 +532,6 @@ const hiddenWebhookEventCount = webhookIntel
         ) : null}
       </aside>
     </div>
+    )}
   </main>
 </BaseLayout>

@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 1,
+  "provider": "zendesk",
+  "units": {
+    "overview": {
+      "hash": "0892218d9328f55737a604e4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Zendesk Support API connects your tools to a Zendesk help desk so you can open, read, and update tickets and look up the people behind them.",
+        "audience": "Support engineers and product teams that integrate customer support into their own applications.",
+        "capabilities": [
+          "Open support tickets and update their status or priority",
+          "Read a ticket's conversation history",
+          "Look up end users, agents, and admins",
+          "List the organizations your customers belong to",
+          "Search tickets and users with Zendesk query syntax"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "cc8daac5b9697815f3d045fe",
+      "refs": "542276b7688cab26a6ee448d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create an OAuth access token for your Zendesk account and store it as this provider's credential. Add your account subdomain, the part before `.zendesk.com`, as the `subdomain` host parameter on that credential.",
+        "call": {
+          "operation": "listTickets",
+          "args": {
+            "per_page": 5,
+            "sort_by": "updated_at",
+            "sort_order": "desc"
+          },
+          "description": "Fetches the five most recently updated tickets.",
+          "read": [
+            "tickets[0].id",
+            "tickets[0].subject"
+          ]
+        },
+        "result": "This prints the ID and subject of the most recently updated ticket."
+      }
+    },
+    "authentication": {
+      "hash": "fac3cba238795c89c1f7676f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "This client sends a Zendesk OAuth access token as a bearer token. Every request also needs the subdomain of your Zendesk account, which you set in `hostParams` on the credential or the profile.",
+        "setup": [
+          "As a Zendesk admin, open **Admin Center** and go to **Apps and integrations**, then **Zendesk API**.",
+          "Add an OAuth client and note its unique identifier and secret.",
+          "Run the OAuth flow to obtain an access token with the scopes you need.",
+          "Store the token with `hostParams.subdomain` set to your account subdomain."
+        ],
+        "scopes": [
+          {
+            "name": "read",
+            "description": "Read access to the resources the user can see."
+          },
+          {
+            "name": "write",
+            "description": "Write access to the resources the user can change."
+          },
+          {
+            "name": "tickets:read",
+            "description": "Read tickets only."
+          },
+          {
+            "name": "tickets:write",
+            "description": "Create and update tickets."
+          },
+          {
+            "name": "users:read",
+            "description": "Read user profiles."
+          }
+        ],
+        "docsUrl": "https://developer.zendesk.com/api-reference/introduction/security-and-auth/"
+      }
+    },
+    "guides": {
+      "hash": "d844191cf2001369d593aece",
+      "refs": "0bc79245c7e93e3a242f83a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "open-support-ticket",
+            "title": "Open a support ticket",
+            "summary": "Find the customer and file a ticket on their behalf.",
+            "steps": [
+              {
+                "title": "Find the customer",
+                "body": "Search for the user with the customer's email address.",
+                "call": {
+                  "as": "matches",
+                  "operation": "search",
+                  "args": {
+                    "query": "type:user email:maria@acme.dev"
+                  }
+                }
+              },
+              {
+                "title": "Create the ticket",
+                "body": "Use the customer's ID as the requester and put their message in the first comment.",
+                "call": {
+                  "as": "created",
+                  "operation": "createTicket",
+                  "args": {
+                    "ticket": {
+                      "subject": "Invoice export fails",
+                      "comment": {
+                        "body": "The CSV export stops at 500 rows."
+                      },
+                      "priority": "high",
+                      "type": "incident",
+                      "tags": [
+                        "billing"
+                      ]
+                    }
+                  },
+                  "bind": {
+                    "ticket.requester_id": "matches.results[0].id"
+                  }
+                },
+                "show": [
+                  "created.ticket.id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "answer-and-resolve",
+            "title": "Answer and resolve a ticket",
+            "summary": "Pick up an open ticket, read its thread, and close it with a reply.",
+            "steps": [
+              {
+                "title": "Find an open ticket",
+                "body": "Search for open tickets.",
+                "call": {
+                  "as": "queue",
+                  "operation": "search",
+                  "args": {
+                    "query": "type:ticket status:open",
+                    "sort_by": "created_at",
+                    "sort_order": "asc"
+                  }
+                }
+              },
+              {
+                "title": "Read the thread",
+                "body": "Load the comments on the oldest open ticket.",
+                "call": {
+                  "as": "thread",
+                  "operation": "listTicketComments",
+                  "args": {
+                    "per_page": 50
+                  },
+                  "bind": {
+                    "ticketId": "queue.results[0].id"
+                  }
+                },
+                "show": [
+                  "thread.comments[0].body"
+                ]
+              },
+              {
+                "title": "Reply and solve",
+                "body": "Add your reply to that ticket and change its status in one update.",
+                "call": {
+                  "as": "solved",
+                  "operation": "updateTicket",
+                  "args": {
+                    "ticket": {
+                      "status": "solved",
+                      "comment": {
+                        "body": "The export fix is live. Let us know if anything looks off.",
+                        "public": true
+                      }
+                    }
+                  },
+                  "bind": {
+                    "ticketId": "queue.results[0].id"
+                  }
+                },
+                "show": [
+                  "solved.ticket.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "route-to-agent",
+            "title": "Route an urgent ticket to an agent",
+            "summary": "Find an urgent ticket and give it an owner.",
+            "steps": [
+              {
+                "title": "Find an urgent ticket",
+                "body": "Search for new tickets marked urgent.",
+                "call": {
+                  "as": "urgent",
+                  "operation": "search",
+                  "args": {
+                    "query": "type:ticket status:new priority:urgent"
+                  }
+                }
+              },
+              {
+                "title": "Find an agent",
+                "body": "List the agents in the account.",
+                "call": {
+                  "as": "agents",
+                  "operation": "listUsers",
+                  "args": {
+                    "role": "agent",
+                    "per_page": 25
+                  }
+                }
+              },
+              {
+                "title": "Assign the ticket",
+                "body": "Assign the urgent ticket to that agent and open it.",
+                "call": {
+                  "as": "assigned",
+                  "operation": "updateTicket",
+                  "args": {
+                    "ticket": {
+                      "status": "open"
+                    }
+                  },
+                  "bind": {
+                    "ticketId": "urgent.results[0].id",
+                    "ticket.assignee_id": "agents.users[0].id"
+                  }
+                },
+                "show": [
+                  "assigned.ticket.assignee_id"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "7ad6209f270306f03bc60539",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "These list operations take `page` and `per_page`. Zendesk limits how deep offset pagination can go, so narrow large result sets with filters or search.",
+        "errors": "Zendesk returns an error code and description. Validation problems come back as 422 with details per field, and tickets you cannot access return 404.",
+        "rateLimits": "Rate limits depend on your Zendesk plan and apply per minute across the account. On a 429, wait the number of seconds in `Retry-After`.",
+        "webhooks": "Webhook management is not part of this client. Admins can create Zendesk webhooks in Admin Center and attach them to triggers or events."
+      }
+    },
+    "groups": {
+      "hash": "04ae288a3dda4cb296d0245c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "tickets",
+            "title": "Tickets",
+            "summary": "Create, read, update, and delete support tickets.",
+            "operations": [
+              "listTickets",
+              "getTicket",
+              "createTicket",
+              "updateTicket",
+              "deleteTicket",
+              "listTicketComments"
+            ]
+          },
+          {
+            "id": "people",
+            "title": "Users and organizations",
+            "summary": "Look up customers, agents, and organizations.",
+            "operations": [
+              "listUsers",
+              "getUser",
+              "listOrganizations"
+            ]
+          },
+          {
+            "id": "search",
+            "title": "Search",
+            "summary": "Search across Zendesk resources.",
+            "operations": [
+              "search"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listTickets": {
+      "hash": "67e0e1fc1957f640fc6d7c7b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists support tickets in the account.",
+        "example": {
+          "args": {
+            "page": 1,
+            "per_page": 25,
+            "sort_by": "created_at",
+            "sort_order": "desc"
+          },
+          "read": [
+            "tickets[0].subject"
+          ]
+        }
+      }
+    },
+    "operations/createTicket": {
+      "hash": "7a99195504c64fa90ee3d7f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a support ticket.",
+        "notes": "Zendesk requires a comment on every new ticket.",
+        "example": {
+          "args": {
+            "ticket": {
+              "subject": "Cannot reset my password",
+              "comment": {
+                "body": "The reset email never arrives."
+              },
+              "priority": "normal"
+            }
+          },
+          "read": [
+            "ticket.id"
+          ]
+        }
+      }
+    },
+    "operations/getTicket": {
+      "hash": "9e630d32a4653f46132225a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one ticket.",
+        "example": {
+          "args": {
+            "ticketId": 4821
+          },
+          "read": [
+            "ticket.status"
+          ]
+        }
+      }
+    },
+    "operations/updateTicket": {
+      "hash": "7a5db6ed2c4c3ef8792c29c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a ticket and optionally adds a comment.",
+        "notes": "Set `comment.public` to false for an internal note.",
+        "example": {
+          "args": {
+            "ticketId": 4821,
+            "ticket": {
+              "status": "pending",
+              "comment": {
+                "body": "Waiting on engineering.",
+                "public": false
+              }
+            }
+          },
+          "read": [
+            "ticket.status"
+          ]
+        }
+      }
+    },
+    "operations/deleteTicket": {
+      "hash": "d905d5409176f7eda68f65ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a ticket.",
+        "notes": "Zendesk keeps deleted tickets recoverable for a limited period.",
+        "example": {
+          "args": {
+            "ticketId": 4821
+          }
+        }
+      }
+    },
+    "operations/listTicketComments": {
+      "hash": "cb439b7000600bc0dc3ff418",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the comments on a ticket.",
+        "example": {
+          "args": {
+            "ticketId": 4821,
+            "per_page": 50
+          },
+          "read": [
+            "comments[0].body"
+          ]
+        }
+      }
+    },
+    "operations/listUsers": {
+      "hash": "fe333b78b123759bc3fa6a1d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists users, optionally filtered by role.",
+        "example": {
+          "args": {
+            "role": "agent",
+            "per_page": 25
+          },
+          "read": [
+            "users[0].email"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "9e7fc34579485a5d7406db36",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one user's profile.",
+        "example": {
+          "args": {
+            "userId": 90317284650
+          },
+          "read": [
+            "user.name"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizations": {
+      "hash": "41aa8d07dad47b82b9d1cc48",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organizations in the account.",
+        "example": {
+          "args": {
+            "per_page": 25
+          },
+          "read": [
+            "organizations[0].name"
+          ]
+        }
+      }
+    },
+    "operations/search": {
+      "hash": "52ce9f002d32185b9dfa9396",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches Zendesk resources with its query syntax.",
+        "notes": "New records can take a short while to show up in search results.",
+        "example": {
+          "args": {
+            "query": "type:ticket status:open",
+            "per_page": 20
+          },
+          "read": [
+            "results[0].id"
+          ]
+        }
+      }
+    }
+  }
+}

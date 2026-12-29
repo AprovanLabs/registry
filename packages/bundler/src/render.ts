@@ -1,7 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import {
-  getProviderImportSpecifier,
   getProviderPackageRootName,
   normalizeProviderName,
   resolveRepoPath,
@@ -10,7 +9,6 @@ import {
 } from "./provider.js";
 import { escapeComment, quotePropertyName, schemaToObjectContent, schemaToTypeScriptType, type SchemaRenderContext } from "./schema.js";
 import type { ClientToolDefinition, ToolRuntimeMetadata } from "./client-api.js";
-import type { ProviderPackageDocsMetadata } from "./docs/types.js";
 import type { RegistryProvider } from "./provider.js";
 import type { SpecOperation } from "./spec.js";
 import type { ProviderTransport } from "./compile.js";
@@ -891,88 +889,6 @@ export function renderCopyAssetsScript(): string {
   return readFileSync(resolveRepoPath("packages", "utdk", "copy-assets.mjs"), "utf8");
 }
 
-export function renderProviderReadme(
-  provider: RegistryProvider,
-  options: {
-    generatedReadme?: string;
-    openApiDocument?: OpenAPIV3.Document;
-  } = {},
-): string {
-  if (options.generatedReadme) {
-    return options.generatedReadme.endsWith("\n") ? options.generatedReadme : `${options.generatedReadme}\n`;
-  }
-
-  const openApiDocument = options.openApiDocument;
-
-  if (!openApiDocument) {
-    return `# ${provider.name}\n\nGenerated UTDK provider types and OpenAPI-backed client for ${provider.url}.\n`;
-  }
-
-  const title = getNonEmptyString(openApiDocument.info?.title) ?? provider.name;
-  const description =
-    getNonEmptyString(openApiDocument.info?.description) ??
-    `Generated UTDK provider types and OpenAPI-backed client for ${provider.url}.`;
-  const auth = getStructuredAuth(openApiDocument);
-  const authText =
-    auth.schemes.length > 0
-      ? auth.schemes
-          .map((a) =>
-            a.scheme ? `${a.type}:${a.scheme}` : a.type,
-          )
-          .join(", ")
-      : "None";
-
-  let operationCount = 0;
-  const tagCounts = new Map<string, number>();
-
-  for (const pathItem of Object.values(openApiDocument.paths ?? {})) {
-    if (!pathItem || typeof pathItem !== "object") continue;
-
-    for (const method of ["get", "post", "put", "delete", "patch", "head", "options", "trace"] as const) {
-      const operation = (pathItem as OpenAPIV3.PathItemObject)[method];
-      if (operation && typeof operation === "object" && !("$ref" in operation)) {
-        operationCount++;
-        const tag = operation.tags?.[0];
-        if (tag) {
-          tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-        }
-      }
-    }
-  }
-
-  const topTags = [...tagCounts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 5)
-    .map(([tag]) => tag);
-
-  return [
-    `# ${title}`,
-    "",
-    description,
-    "",
-    `- **Provider URL**: ${provider.url}`,
-    `- **Operations**: ${operationCount}`,
-    `- **Authentication**: ${authText}`,
-    topTags.length > 0 ? `- **Top capabilities**: ${topTags.join(", ")}` : null,
-    "",
-    "## Quick start",
-    "",
-    "```ts",
-    `import client from "${getProviderImportSpecifier(provider.name)}";`,
-    "",
-    "// Use the typed client to call provider operations",
-    "const result = await client.someOperation({});",
-    "```",
-    "",
-    "## Documentation",
-    "",
-    "Refer to the typed client interface (`types.ts`) for complete operation signatures with TypeScript types.",
-    "",
-  ]
-    .filter((line): line is string => line !== null)
-    .join("\n");
-}
-
 export function renderNamespaceEntry(namespaceSegments: string[], providers: RegistryProvider[]): string {
   const childExports = new Map<string, string>();
 
@@ -1036,25 +952,6 @@ export function renderNamespacePackageJson(
   ).concat("\n");
 }
 
-/**
- * Docs metadata paths in generated package.json must be repo-relative
- * (`.registry/<p>/manifest.json`, `packages/utdk/<p>/docs`). Codegen often
- * holds absolute filesystem paths for I/O; scrub them before embedding so
- * regenerations never reintroduce developer checkout leaks.
- */
-export function toRepoRelativeDocsPath(filePath: string): string {
-  const normalized = path.normalize(filePath);
-  if (!path.isAbsolute(normalized)) {
-    return normalized.split(path.sep).join("/");
-  }
-  const relative = path.relative(resolveRepoPath(), normalized);
-  if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
-    // Outside the repo (e.g. temp-dir tests): keep the original absolute path.
-    return normalized.split(path.sep).join("/");
-  }
-  return relative.split(path.sep).join("/");
-}
-
 export function renderProviderPackageJson(
   provider: RegistryProvider,
   openApiDocument: OpenAPIV3.Document,
@@ -1062,7 +959,6 @@ export function renderProviderPackageJson(
   generatedAt: Date = new Date(),
   options: {
     includePackageName?: boolean;
-    docsMetadata?: ProviderPackageDocsMetadata;
   } = {},
 ): string {
   const includePackageName = options.includePackageName ?? true;
@@ -1108,19 +1004,6 @@ export function renderProviderPackageJson(
       // we happened to fetch through (that's provenance.source).
       ...(provider.provenance ? { provenance: provider.provenance } : {}),
       ...(provider.branding ? { branding: provider.branding } : {}),
-      ...(options.docsMetadata
-        ? {
-            docs: {
-              manifestPath: toRepoRelativeDocsPath(options.docsMetadata.manifestPath),
-              indexPath: toRepoRelativeDocsPath(options.docsMetadata.indexPath),
-              docsPath: toRepoRelativeDocsPath(options.docsMetadata.docsPath),
-              generatedAt: options.docsMetadata.generatedAt,
-              sourceCount: options.docsMetadata.sourceCount,
-              openApiHash: options.docsMetadata.openApiHash,
-              promptHash: options.docsMetadata.promptHash,
-            },
-          }
-        : {}),
     },
   };
 

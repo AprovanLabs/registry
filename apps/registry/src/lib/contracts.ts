@@ -25,6 +25,7 @@ import { keyvalueToolDescriptors } from "@utdk/keyvalue";
 import { llmToolDescriptors } from "@utdk/llm";
 import { sandboxToolDescriptors } from "@utdk/sandbox";
 import { sqlToolDescriptors } from "@utdk/sql";
+import { sttToolDescriptors } from "@utdk/stt";
 import { telemetryToolDescriptors } from "@utdk/telemetry";
 import { vcsToolDescriptors } from "@utdk/vcs";
 import { vfsToolDescriptors } from "@utdk/vfs";
@@ -80,6 +81,7 @@ const TOOL_DESCRIPTOR_FACTORIES: Record<string, () => ToolDescriptor[]> = {
       connectionOptions: [],
     }),
   llm: () => llmToolDescriptors("llm"),
+  stt: () => sttToolDescriptors("stt", { interfaceNamespace: true }),
   sandbox: () =>
     sandboxToolDescriptors("sandbox", {
       label: "the bound sandbox host",
@@ -252,7 +254,7 @@ async function buildContracts(): Promise<ContractInfo[]> {
     });
   }
 
-  const order = ["llm", "sql", "sandbox", "vcs", "agent", "keyvalue", "events", "vfs", "telemetry"];
+  const order = ["llm", "sql", "sandbox", "vcs", "agent", "keyvalue", "events", "vfs", "telemetry", "stt"];
   contracts.sort((left, right) => {
     const l = order.indexOf(left.id);
     const r = order.indexOf(right.id);

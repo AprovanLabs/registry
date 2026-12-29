@@ -98,7 +98,7 @@ await github.users.getByUsername({ username: 'octocat' });`;
           title: entry.title,
           summary: entry.summary,
           parentProviderPath: entry.parentProviderPath,
-          docsCount: entry.docs.length + (entry.readmeHtml ? 1 : 0),
+          docsCount: entry.docs.length,
           operationCount: entry.operationCount,
           openApiIcon: entry.openApiIcon,
         }))}

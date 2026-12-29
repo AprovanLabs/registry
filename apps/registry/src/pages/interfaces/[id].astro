@@ -64,8 +64,8 @@ if (!contract) {
         <CardHeader>
           <CardTitle>Operations</CardTitle>
           <CardDescription>
-            The contract surface, from the package's own tool-entry factory — the same
-            metadata every implementing provider module exports.
+            Call these through <code>tools.{contract.id}</code> once a profile binds a provider.
+            Every implementation passes the conformance suite in <code>{contract.packageName}/conformance</code>.
           </CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
@@ -144,7 +144,9 @@ if (!contract) {
                     </td>
                     <td class="py-2.5">
                       <div class="flex flex-wrap items-center gap-2">
-                        {entry.available ? (
+                        {entry.available && entry.host ? (
+                          <Badge variant="outline">needs host</Badge>
+                        ) : entry.available ? (
                           <Badge>available</Badge>
                         ) : (
                           <Badge variant="outline">not yet built</Badge>

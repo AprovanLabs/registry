@@ -2,8 +2,7 @@
  * Webhook-intel phase — LLM interpretation of a provider's webhook support.
  *
  * Reads the OpenAPI webhook surface (3.1 `webhooks`, `x-webhooks`, operation
- * `callbacks`, webhook-management operations, description prose) plus any
- * cached docs index and asks the model to produce a structured
+ * `callbacks`, webhook-management operations, description prose) and asks the model to produce a structured
  * `webhooks.json`: which events exist, how subscriptions are registered
  * (console vs API), how payloads are verified, and concrete setup steps.
  * The output renders on registry provider pages and drives the workspace
@@ -31,7 +30,6 @@ import {
   DEFAULT_OUTPUT_ROOT,
   loadRegistryProviders,
   resolveProvider,
-  resolveProviderDocsIndexPath,
   resolveProviderOutputDir,
 } from "../provider.js";
 import type { OpenAPIV3 } from "openapi-types";
@@ -290,10 +288,6 @@ export async function runWebhookIntelPhase(
     return { provider: provider.name, outputPath, skipped: true, webhookIntel: existing };
   }
 
-  // Cached docs (from load-docs) often include vendor webhook guides — give
-  // the model that context when available.
-  const docsIndex = await readOptionalText(resolveProviderDocsIndexPath(provider.name));
-
   const completion = await createStructuredCompletion({
     model,
     schema: WEBHOOK_INTEL_SCHEMA as unknown as Record<string, unknown>,
@@ -301,7 +295,7 @@ export async function runWebhookIntelPhase(
     system: [
       "You analyze API webhook capabilities for a package registry.",
       "The registry exposes stable inbound hook URLs (per workspace) that trigger user workflows; developers point provider webhooks at those URLs.",
-      "Interpret the provider's OpenAPI webhook definitions, callbacks, webhook-management operations, and any supplied docs.",
+      "Interpret the provider's OpenAPI webhook definitions, callbacks, and webhook-management operations.",
       "Be precise about event names, signature headers, and verification schemes. Only cite URLs present in the source material — never invent console/docs URLs.",
       "If the source material shows no webhook support, return supported=false with empty collections rather than guessing.",
       "Setup steps must be actionable and end with registering the hook URL in the registry webhooks area.",
@@ -313,7 +307,6 @@ export async function runWebhookIntelPhase(
       "```json",
       webhookSource,
       "```",
-      ...(docsIndex ? ["", "## Cached provider docs index", docsIndex.slice(0, 20000)] : []),
     ].join("\n"),
   });
 

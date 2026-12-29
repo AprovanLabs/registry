@@ -1,0 +1,1094 @@
+{
+  "schemaVersion": 1,
+  "provider": "google/calendar",
+  "units": {
+    "overview": {
+      "hash": "6c9325b369a6c93c695d78e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Google Calendar API lets applications view and edit calendars and events, check availability, and manage who can see each calendar.",
+        "audience": "Developers of scheduling tools, assistants, and workplace integrations that read or write Google Calendar data.",
+        "capabilities": [
+          "List, search, create, and update calendar events",
+          "Create and manage secondary calendars",
+          "Find free and busy time across several calendars",
+          "Share calendars by editing access control rules",
+          "Customize the calendars shown on a user's calendar list",
+          "Watch for changes with push notification channels"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "c7ce022c77820b17c52cb142",
+      "refs": "e434526990d2810a6bd27e6e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Authorize an OAuth 2.0 client for Google Calendar and connect the resulting access token as this provider's credential.",
+        "call": {
+          "operation": "calendarEventsList",
+          "args": {
+            "calendarId": "primary",
+            "maxResults": 10,
+            "singleEvents": true,
+            "orderBy": "startTime",
+            "timeMin": "2027-01-01T00:00:00Z"
+          },
+          "description": "Lists the next ten events on the primary calendar.",
+          "read": [
+            "items[0].summary",
+            "items[0].start"
+          ]
+        },
+        "result": "This prints the title and start time of your next event."
+      }
+    },
+    "authentication": {
+      "hash": "1bbaf7c7eebf57586a93df3c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Google Calendar uses OAuth 2.0 access tokens. `primary` works as the `calendarId` of the signed-in user's main calendar.",
+        "setup": [
+          "Create or select a project in the Google Cloud console and enable the Google Calendar API.",
+          "Configure the OAuth consent screen and add the scopes you need.",
+          "Create an OAuth 2.0 client ID for your application.",
+          "Send the user through the consent flow and connect the resulting credential."
+        ],
+        "scopes": [
+          {
+            "name": "https://www.googleapis.com/auth/calendar",
+            "description": "Full access to calendars and events."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/calendar.readonly",
+            "description": "Read calendars, events, and settings."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/calendar.events",
+            "description": "Read and write events on accessible calendars."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/calendar.events.readonly",
+            "description": "Read events on accessible calendars."
+          }
+        ],
+        "docsUrl": "https://developers.google.com/workspace/calendar/api/auth"
+      }
+    },
+    "guides": {
+      "hash": "be9def5b682db880cbf7c84b",
+      "refs": "1a57b168dcbb9b6b9ad2b3cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "schedule-meeting",
+            "title": "Add an event to your calendar",
+            "summary": "Schedule an event and then add the details your guests need.",
+            "inputs": {
+              "calendarId": "primary"
+            },
+            "steps": [
+              {
+                "title": "Create the event",
+                "body": "Create an event with its title and time. Google assigns the event ID.",
+                "call": {
+                  "as": "created",
+                  "operation": "calendarEventsInsert",
+                  "args": {
+                    "summary": "Quarterly planning",
+                    "start": {
+                      "dateTime": "2027-01-12T10:00:00-06:00",
+                      "timeZone": "America/Chicago"
+                    },
+                    "end": {
+                      "dateTime": "2027-01-12T10:30:00-06:00",
+                      "timeZone": "America/Chicago"
+                    }
+                  },
+                  "bind": {
+                    "calendarId": "calendarId"
+                  }
+                }
+              },
+              {
+                "title": "Invite a guest",
+                "body": "Patch the new event with an attendee and send the invitation.",
+                "call": {
+                  "as": "updated",
+                  "operation": "calendarEventsPatch",
+                  "args": {
+                    "attendees": [
+                      {
+                        "email": "maria@acme.dev"
+                      }
+                    ],
+                    "location": "Room 4B",
+                    "sendUpdates": "all"
+                  },
+                  "bind": {
+                    "calendarId": "calendarId",
+                    "eventId": "created.id"
+                  }
+                },
+                "show": [
+                  "updated.htmlLink"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "read-agenda",
+            "title": "Review and move an event",
+            "summary": "Find a writable calendar and reschedule its next event.",
+            "steps": [
+              {
+                "title": "Find a calendar you can edit",
+                "body": "List the calendars where you have write access.",
+                "call": {
+                  "as": "calendars",
+                  "operation": "calendarCalendarListList",
+                  "args": {
+                    "minAccessRole": "writer"
+                  }
+                }
+              },
+              {
+                "title": "List the day's events",
+                "body": "Expand recurring events with `singleEvents` so they sort by start time.",
+                "call": {
+                  "as": "agenda",
+                  "operation": "calendarEventsList",
+                  "args": {
+                    "timeMin": "2027-01-12T00:00:00-06:00",
+                    "timeMax": "2027-01-13T00:00:00-06:00",
+                    "singleEvents": true,
+                    "orderBy": "startTime"
+                  },
+                  "bind": {
+                    "calendarId": "calendars.items[0].id"
+                  }
+                },
+                "show": [
+                  "agenda.items[0].summary"
+                ]
+              },
+              {
+                "title": "Reschedule the first event",
+                "body": "Patch only the start and end of that event.",
+                "call": {
+                  "as": "moved",
+                  "operation": "calendarEventsPatch",
+                  "args": {
+                    "start": {
+                      "dateTime": "2027-01-12T15:00:00-06:00"
+                    },
+                    "end": {
+                      "dateTime": "2027-01-12T15:30:00-06:00"
+                    },
+                    "sendUpdates": "all"
+                  },
+                  "bind": {
+                    "calendarId": "calendars.items[0].id",
+                    "eventId": "agenda.items[0].id"
+                  }
+                },
+                "show": [
+                  "moved.start.dateTime"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "share-team-calendar",
+            "title": "Create and share a team calendar",
+            "summary": "Set up a shared calendar and grant a teammate access.",
+            "steps": [
+              {
+                "title": "Create the calendar",
+                "body": "Give the new calendar a name and time zone.",
+                "call": {
+                  "as": "calendar",
+                  "operation": "calendarCalendarsInsert",
+                  "args": {
+                    "summary": "Design team",
+                    "timeZone": "America/Chicago"
+                  }
+                }
+              },
+              {
+                "title": "Grant access",
+                "body": "Add an access rule on the calendar you just created.",
+                "call": {
+                  "as": "rule",
+                  "operation": "calendarAclInsert",
+                  "args": {
+                    "role": "reader",
+                    "scope": {
+                      "type": "user",
+                      "value": "maria@acme.dev"
+                    }
+                  },
+                  "bind": {
+                    "calendarId": "calendar.id"
+                  }
+                }
+              },
+              {
+                "title": "Upgrade the role",
+                "body": "Promote that same rule to write access.",
+                "call": {
+                  "as": "promoted",
+                  "operation": "calendarAclPatch",
+                  "args": {
+                    "role": "writer"
+                  },
+                  "bind": {
+                    "calendarId": "calendar.id",
+                    "ruleId": "rule.id"
+                  }
+                },
+                "show": [
+                  "promoted.role"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sync-changes",
+            "title": "Sync event changes",
+            "summary": "Take a snapshot of a calendar and then fetch only what changed.",
+            "inputs": {
+              "calendarId": "primary"
+            },
+            "steps": [
+              {
+                "title": "Do a full sync",
+                "body": "The last page of results includes `nextSyncToken`. Follow `nextPageToken` first if this page has one.",
+                "call": {
+                  "as": "snapshot",
+                  "operation": "calendarEventsList",
+                  "args": {
+                    "showDeleted": true,
+                    "maxResults": 2500
+                  },
+                  "bind": {
+                    "calendarId": "calendarId"
+                  }
+                }
+              },
+              {
+                "title": "Fetch later changes",
+                "body": "Repeat the call with the sync token to get only the events that changed since the snapshot.",
+                "call": {
+                  "as": "changes",
+                  "operation": "calendarEventsList",
+                  "args": {
+                    "showDeleted": true
+                  },
+                  "bind": {
+                    "calendarId": "calendarId",
+                    "syncToken": "snapshot.nextSyncToken"
+                  }
+                },
+                "show": [
+                  "changes.items.length",
+                  "changes.nextSyncToken"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "0253dba8322b8802e446ec52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List operations return `nextPageToken` while more results remain. Send it back as `pageToken` and keep the other arguments unchanged.",
+        "errors": "Errors carry an HTTP status and a message. A 410 on an incremental sync means the `syncToken` expired and you need to run a full sync again.",
+        "rateLimits": "Google enforces per-minute usage quotas per project and per user. On 403 or 429 quota errors, retry with exponential backoff.",
+        "webhooks": "The watch operations open push notification channels to an HTTPS endpoint. Notifications carry headers without the changed resource, so fetch changes afterward. Channels expire and must be renewed, and `calendarChannelsStop` closes one early."
+      }
+    },
+    "groups": {
+      "hash": "089875edebccd048f3dce273",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "events",
+            "title": "Events",
+            "summary": "Create, read, move, and watch calendar events.",
+            "operations": [
+              "calendarEventsList",
+              "calendarEventsGet",
+              "calendarEventsInsert",
+              "calendarEventsQuickAdd",
+              "calendarEventsImport",
+              "calendarEventsUpdate",
+              "calendarEventsPatch",
+              "calendarEventsMove",
+              "calendarEventsDelete",
+              "calendarEventsInstances",
+              "calendarEventsWatch"
+            ]
+          },
+          {
+            "id": "calendars",
+            "title": "Calendars",
+            "summary": "Manage calendar metadata.",
+            "operations": [
+              "calendarCalendarsGet",
+              "calendarCalendarsInsert",
+              "calendarCalendarsUpdate",
+              "calendarCalendarsPatch",
+              "calendarCalendarsDelete",
+              "calendarCalendarsClear"
+            ]
+          },
+          {
+            "id": "calendar-list",
+            "title": "Calendar list",
+            "summary": "Manage the calendars a user sees in their calendar list.",
+            "operations": [
+              "calendarCalendarListList",
+              "calendarCalendarListGet",
+              "calendarCalendarListInsert",
+              "calendarCalendarListUpdate",
+              "calendarCalendarListPatch",
+              "calendarCalendarListDelete",
+              "calendarCalendarListWatch"
+            ]
+          },
+          {
+            "id": "access",
+            "title": "Access control",
+            "summary": "Control who can access a calendar.",
+            "operations": [
+              "calendarAclList",
+              "calendarAclGet",
+              "calendarAclInsert",
+              "calendarAclUpdate",
+              "calendarAclPatch",
+              "calendarAclDelete",
+              "calendarAclWatch"
+            ]
+          },
+          {
+            "id": "settings",
+            "title": "Settings and colors",
+            "summary": "Read user settings and the color palette.",
+            "operations": [
+              "calendarSettingsList",
+              "calendarSettingsGet",
+              "calendarSettingsWatch",
+              "calendarColorsGet"
+            ]
+          },
+          {
+            "id": "availability-channels",
+            "title": "Availability and channels",
+            "summary": "Query free/busy time and close notification channels.",
+            "operations": [
+              "calendarFreebusyQuery",
+              "calendarChannelsStop"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/calendarCalendarsInsert": {
+      "hash": "6342b00991f512a111b5bf42",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a secondary calendar.",
+        "example": {
+          "args": {
+            "summary": "Design team",
+            "timeZone": "America/Chicago"
+          },
+          "read": [
+            "id",
+            "summary"
+          ]
+        }
+      }
+    },
+    "operations/calendarCalendarsGet": {
+      "hash": "7f2eb37341b278337a5d22d5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the metadata of a calendar.",
+        "example": {
+          "args": {
+            "calendarId": "primary"
+          },
+          "read": [
+            "id",
+            "summary"
+          ]
+        }
+      }
+    },
+    "operations/calendarCalendarsUpdate": {
+      "hash": "ca9ddf66e4bb26d7656affff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces a calendar's metadata.",
+        "example": {
+          "args": {
+            "calendarId": "c_8f2a19d4b7e3@group.calendar.google.com",
+            "summary": "Design team",
+            "timeZone": "America/New_York"
+          },
+          "read": [
+            "id",
+            "summary"
+          ]
+        }
+      }
+    },
+    "operations/calendarCalendarsPatch": {
+      "hash": "845bb99c89830f42d2caf9c3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates selected metadata of a calendar.",
+        "example": {
+          "args": {
+            "calendarId": "c_8f2a19d4b7e3@group.calendar.google.com",
+            "description": "Reviews, offsites, and team events."
+          },
+          "read": [
+            "id",
+            "summary"
+          ]
+        }
+      }
+    },
+    "operations/calendarCalendarsDelete": {
+      "hash": "03b4c810cac69fb73734f138",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a secondary calendar.",
+        "notes": "To clear a primary calendar, use `calendarCalendarsClear`.",
+        "example": {
+          "args": {
+            "calendarId": "c_8f2a19d4b7e3@group.calendar.google.com"
+          }
+        }
+      }
+    },
+    "operations/calendarAclList": {
+      "hash": "1c5a42916bff137dc6246886",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the access control rules of a calendar.",
+        "example": {
+          "args": {
+            "calendarId": "c_8f2a19d4b7e3@group.calendar.google.com"
+          },
+          "read": [
+            "items[0].role"
+          ]
+        }
+      }
+    },
+    "operations/calendarAclInsert": {
+      "hash": "902a768ddcf69d77a8ac98a6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants access to a calendar.",
+        "notes": "`role` is one of none, freeBusyReader, reader, writer, or owner.",
+        "example": {
+          "args": {
+            "calendarId": "c_8f2a19d4b7e3@group.calendar.google.com",
+            "role": "reader",
+            "scope": {
+              "type": "user",
+              "value": "maria@acme.dev"
+            }
+          },
+          "read": [
+            "id",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/calendarAclWatch": {
+      "hash": "40bf9ee311c0cc148fbadb1b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts watching a calendar's access rules for changes.",
+        "example": {
+          "args": {
+            "calendarId": "c_8f2a19d4b7e3@group.calendar.google.com",
+            "id": "01234567-89ab-4cde-8f01-23456789abcd",
+            "type": "web_hook",
+            "address": "https://hooks.acme.dev/calendar"
+          },
+          "read": [
+            "id",
+            "resourceId"
+          ]
+        }
+      }
+    },
+    "operations/calendarAclGet": {
+      "hash": "e5f3c7ce062501779eb8ae91",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one access control rule.",
+        "example": {
+          "args": {
+            "calendarId": "c_8f2a19d4b7e3@group.calendar.google.com",
+            "ruleId": "user:maria@acme.dev"
+          },
+          "read": [
+            "id",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/calendarAclUpdate": {
+      "hash": "f32b4904a47bc0eaa23c0f79",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces an access control rule.",
+        "example": {
+          "args": {
+            "calendarId": "c_8f2a19d4b7e3@group.calendar.google.com",
+            "ruleId": "user:maria@acme.dev",
+            "role": "writer",
+            "scope": {
+              "type": "user",
+              "value": "maria@acme.dev"
+            }
+          },
+          "read": [
+            "id",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/calendarAclPatch": {
+      "hash": "7e452bfa19f2f105543005ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the role of an access control rule.",
+        "example": {
+          "args": {
+            "calendarId": "c_8f2a19d4b7e3@group.calendar.google.com",
+            "ruleId": "user:maria@acme.dev",
+            "role": "writer"
+          },
+          "read": [
+            "id",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/calendarAclDelete": {
+      "hash": "f1b7560f54798f6ba780e2e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes an access control rule.",
+        "example": {
+          "args": {
+            "calendarId": "c_8f2a19d4b7e3@group.calendar.google.com",
+            "ruleId": "user:maria@acme.dev"
+          }
+        }
+      }
+    },
+    "operations/calendarCalendarsClear": {
+      "hash": "f2ed0ca5873ce1400273ad3c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes every event from a primary calendar.",
+        "example": {
+          "args": {
+            "calendarId": "primary"
+          }
+        }
+      }
+    },
+    "operations/calendarEventsList": {
+      "hash": "9c85afe0d8f7e07f2e5f803e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists events on a calendar.",
+        "notes": "`orderBy: \"startTime\"` requires `singleEvents` to be true.",
+        "example": {
+          "args": {
+            "calendarId": "primary",
+            "maxResults": 25,
+            "singleEvents": true,
+            "orderBy": "startTime"
+          },
+          "read": [
+            "items[0].summary"
+          ]
+        }
+      }
+    },
+    "operations/calendarEventsInsert": {
+      "hash": "6d448fe80e3eab34d28d727a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an event on a calendar.",
+        "example": {
+          "args": {
+            "calendarId": "primary",
+            "summary": "Design review",
+            "start": {
+              "dateTime": "2027-01-12T10:00:00-06:00",
+              "timeZone": "America/Chicago"
+            },
+            "end": {
+              "dateTime": "2027-01-12T10:30:00-06:00",
+              "timeZone": "America/Chicago"
+            },
+            "sendUpdates": "none"
+          },
+          "read": [
+            "id",
+            "htmlLink"
+          ]
+        }
+      }
+    },
+    "operations/calendarEventsImport": {
+      "hash": "82b64bfcd7115010ff840f9e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports a private copy of an existing event into a calendar.",
+        "notes": "`iCalUID` identifies the imported event.",
+        "example": {
+          "args": {
+            "calendarId": "primary",
+            "iCalUID": "review-2027@acme.dev",
+            "summary": "Design review",
+            "start": {
+              "dateTime": "2027-01-12T10:00:00-06:00",
+              "timeZone": "America/Chicago"
+            },
+            "end": {
+              "dateTime": "2027-01-12T10:30:00-06:00",
+              "timeZone": "America/Chicago"
+            }
+          },
+          "read": [
+            "id",
+            "htmlLink"
+          ]
+        }
+      }
+    },
+    "operations/calendarEventsQuickAdd": {
+      "hash": "f0cdfa475cb9b250ec115cfb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an event from a natural-language description.",
+        "example": {
+          "args": {
+            "calendarId": "primary",
+            "text": "Lunch with Maria tomorrow at noon"
+          },
+          "read": [
+            "id",
+            "htmlLink"
+          ]
+        }
+      }
+    },
+    "operations/calendarEventsWatch": {
+      "hash": "7d2cbceb6e0b9ddff1310a51",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts watching a calendar's events for changes.",
+        "example": {
+          "args": {
+            "calendarId": "primary",
+            "id": "01234567-89ab-4cde-8f01-23456789abcd",
+            "type": "web_hook",
+            "address": "https://hooks.acme.dev/calendar"
+          },
+          "read": [
+            "id",
+            "resourceId"
+          ]
+        }
+      }
+    },
+    "operations/calendarEventsGet": {
+      "hash": "ad75a8513495d4113e2b8430",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one event by its ID.",
+        "example": {
+          "args": {
+            "calendarId": "primary",
+            "eventId": "4k8m2q7r1t9v3x5z0b6d8f2h4j"
+          },
+          "read": [
+            "id",
+            "htmlLink"
+          ]
+        }
+      }
+    },
+    "operations/calendarEventsUpdate": {
+      "hash": "29507ad5dc002710ad0bc214",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces an event with the supplied data.",
+        "example": {
+          "args": {
+            "calendarId": "primary",
+            "eventId": "4k8m2q7r1t9v3x5z0b6d8f2h4j",
+            "summary": "Design review",
+            "start": {
+              "dateTime": "2027-01-12T10:00:00-06:00",
+              "timeZone": "America/Chicago"
+            },
+            "end": {
+              "dateTime": "2027-01-12T10:30:00-06:00",
+              "timeZone": "America/Chicago"
+            }
+          },
+          "read": [
+            "id",
+            "htmlLink"
+          ]
+        }
+      }
+    },
+    "operations/calendarEventsPatch": {
+      "hash": "c68fadd7c9c8f4618d7cc8dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates selected fields of an event.",
+        "example": {
+          "args": {
+            "calendarId": "primary",
+            "eventId": "4k8m2q7r1t9v3x5z0b6d8f2h4j",
+            "location": "Room 4B",
+            "sendUpdates": "all"
+          },
+          "read": [
+            "id",
+            "htmlLink"
+          ]
+        }
+      }
+    },
+    "operations/calendarEventsDelete": {
+      "hash": "06c2623e5919b7242f7b888c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an event.",
+        "example": {
+          "args": {
+            "calendarId": "primary",
+            "eventId": "4k8m2q7r1t9v3x5z0b6d8f2h4j",
+            "sendUpdates": "all"
+          }
+        }
+      }
+    },
+    "operations/calendarEventsInstances": {
+      "hash": "3e1461ad52bc4d81a1890e96",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the individual occurrences of a recurring event.",
+        "example": {
+          "args": {
+            "calendarId": "primary",
+            "eventId": "4k8m2q7r1t9v3x5z0b6d8f2h4j",
+            "maxResults": 10
+          },
+          "read": [
+            "items[0].summary"
+          ]
+        }
+      }
+    },
+    "operations/calendarEventsMove": {
+      "hash": "7976d9a81513ead4666e2cf5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves an event to another calendar.",
+        "example": {
+          "args": {
+            "calendarId": "primary",
+            "eventId": "4k8m2q7r1t9v3x5z0b6d8f2h4j",
+            "destination": "c_8f2a19d4b7e3@group.calendar.google.com"
+          },
+          "read": [
+            "id",
+            "htmlLink"
+          ]
+        }
+      }
+    },
+    "operations/calendarChannelsStop": {
+      "hash": "a6e71d2eb381a359267355e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a push notification channel.",
+        "notes": "Use the `id` and `resourceId` returned when the channel was opened.",
+        "example": {
+          "args": {
+            "id": "01234567-89ab-4cde-8f01-23456789abcd",
+            "resourceId": "o3hgv1538sdjfh"
+          }
+        }
+      }
+    },
+    "operations/calendarColorsGet": {
+      "hash": "a587dc674b338ef725ca3935",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the color definitions for calendars and events.",
+        "example": {
+          "args": {},
+          "read": [
+            "event"
+          ]
+        }
+      }
+    },
+    "operations/calendarFreebusyQuery": {
+      "hash": "e05772a15a348f2544b3a8f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns busy intervals for a set of calendars.",
+        "example": {
+          "args": {
+            "timeMin": "2027-01-12T09:00:00-06:00",
+            "timeMax": "2027-01-12T17:00:00-06:00",
+            "items": [
+              {
+                "id": "primary"
+              },
+              {
+                "id": "maria@acme.dev"
+              }
+            ]
+          },
+          "read": [
+            "calendars"
+          ]
+        }
+      }
+    },
+    "operations/calendarCalendarListList": {
+      "hash": "fb64cd88e5d5bcdd3afc96fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the calendars on the user's calendar list.",
+        "example": {
+          "args": {
+            "minAccessRole": "reader",
+            "maxResults": 50
+          },
+          "read": [
+            "items[0].summary"
+          ]
+        }
+      }
+    },
+    "operations/calendarCalendarListInsert": {
+      "hash": "5a7fe64dd4ffc67b8bfaa5d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an existing calendar to the user's calendar list.",
+        "example": {
+          "args": {
+            "id": "c_8f2a19d4b7e3@group.calendar.google.com",
+            "selected": true
+          },
+          "read": [
+            "id",
+            "accessRole"
+          ]
+        }
+      }
+    },
+    "operations/calendarCalendarListWatch": {
+      "hash": "45ebf54c7f8c5d6685bf390c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts watching the user's calendar list for changes.",
+        "example": {
+          "args": {
+            "id": "01234567-89ab-4cde-8f01-23456789abcd",
+            "type": "web_hook",
+            "address": "https://hooks.acme.dev/calendar"
+          },
+          "read": [
+            "id",
+            "resourceId"
+          ]
+        }
+      }
+    },
+    "operations/calendarCalendarListGet": {
+      "hash": "d40e8f70a091da20982a508e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one entry from the user's calendar list.",
+        "example": {
+          "args": {
+            "calendarId": "primary"
+          },
+          "read": [
+            "id",
+            "accessRole"
+          ]
+        }
+      }
+    },
+    "operations/calendarCalendarListUpdate": {
+      "hash": "3c89b4f9d9411c6284345839",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces a calendar list entry.",
+        "example": {
+          "args": {
+            "calendarId": "c_8f2a19d4b7e3@group.calendar.google.com",
+            "colorId": "7",
+            "selected": true
+          },
+          "read": [
+            "id",
+            "accessRole"
+          ]
+        }
+      }
+    },
+    "operations/calendarCalendarListPatch": {
+      "hash": "4c45399df0c792d52419652c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates selected settings of a calendar list entry.",
+        "example": {
+          "args": {
+            "calendarId": "c_8f2a19d4b7e3@group.calendar.google.com",
+            "hidden": true
+          },
+          "read": [
+            "id",
+            "accessRole"
+          ]
+        }
+      }
+    },
+    "operations/calendarCalendarListDelete": {
+      "hash": "ca58c21770476ca8a6d922b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a calendar from the user's calendar list.",
+        "notes": "The calendar itself is not deleted.",
+        "example": {
+          "args": {
+            "calendarId": "c_8f2a19d4b7e3@group.calendar.google.com"
+          }
+        }
+      }
+    },
+    "operations/calendarSettingsList": {
+      "hash": "69018787c9a4a964b0648539",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user's calendar settings.",
+        "example": {
+          "args": {},
+          "read": [
+            "items[0].value"
+          ]
+        }
+      }
+    },
+    "operations/calendarSettingsWatch": {
+      "hash": "276e95533ebaf9e8c910b224",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts watching the user's settings for changes.",
+        "example": {
+          "args": {
+            "id": "01234567-89ab-4cde-8f01-23456789abcd",
+            "type": "web_hook",
+            "address": "https://hooks.acme.dev/calendar"
+          },
+          "read": [
+            "id",
+            "resourceId"
+          ]
+        }
+      }
+    },
+    "operations/calendarSettingsGet": {
+      "hash": "1d187d889738e278a2e8ae71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a single user setting.",
+        "example": {
+          "args": {
+            "setting": "timezone"
+          },
+          "read": [
+            "value"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,9 +1,17 @@
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { WebhookIntelResult } from "@utdk/common/webhooks";
+import {
+  renderProviderDocs,
+  type DocsContentFile,
+  type DocsOverridesFile,
+} from "@utdk/docs";
+import { contractContext, loadAdapterDocs, loadContractIndex, type ContractIndex } from "@utdk/docs/node";
 import { marked } from "marked";
 import type { CatalogOperationOutput, CatalogSchemaType } from "@/lib/catalog";
+import type { WebhookIntelResult } from "@utdk/common/webhooks";
+import type { ProviderManifest } from "@utdk/protocol";
+import { withBasePath } from "@/lib/site";
 
 type OpenApiDocument = {
   info?: {
@@ -144,6 +152,7 @@ export type RegistryWebhookIntel = WebhookIntelResult;
 
 export type RegistryDocPage = {
   slug: string;
+  section: string;
   title: string;
   markdown: string;
   html: string;
@@ -299,8 +308,7 @@ export type RegistryEntry = {
   parentProviderPath: string | null;
   parentPackageName: string | null;
   childProviderPaths: string[];
-  readmeMarkdown: string | null;
-  readmeHtml: string | null;
+  docsGenerated: boolean;
   docs: RegistryDocPage[];
   importSample: string;
   createClientSample: string | null;
@@ -517,7 +525,7 @@ async function buildRegistryCatalog(): Promise<RegistryCatalog> {
   }
 
   const documentedCount = entries.filter(
-    (entry) => entry.readmeHtml || entry.docs.length > 0,
+    (entry) => entry.docs.length > 0,
   ).length;
   const updatedAt = entries.reduce<string | null>((latest, entry) => {
     if (!entry.generatedAt) {
@@ -560,8 +568,7 @@ async function buildRegistryEntry(
     path.join(absolutePath, "webhooks.json"),
     `provider "${relativePath}" webhooks.json`,
   );
-  const readmeMarkdown = await readText(path.join(absolutePath, "README.md"));
-  const docs = await loadDocs(path.join(absolutePath, "docs"));
+  const { docs, docsGenerated, docsSummary, adapterOperations } = await loadDocs(relativePath);
 
   const manifestNamespace = manifest?.utdk?.namespace ?? null;
   const manifestProvider = manifest?.utdk?.provider ?? null;
@@ -583,8 +590,7 @@ async function buildRegistryEntry(
   const descriptionHtml = descriptionMarkdown
     ? renderMarkdown(descriptionMarkdown)
     : null;
-  const summary = extractSummary(readmeMarkdown) ?? description;
-  const readmeHtml = readmeMarkdown ? renderMarkdown(readmeMarkdown) : null;
+  const summary = docsSummary ?? description;
   const childProviderPaths =
     kind === "namespace" ? [...(manifest?.utdk?.providers ?? [])].sort() : [];
   const parentProviderPath =
@@ -619,7 +625,7 @@ async function buildRegistryEntry(
       openApiDocument?.info?.termsOfService ??
       null,
     openApiIcon: manifest?.utdk?.openapi?.icon ?? null,
-    operationCount: countOperations(openApiDocument),
+    operationCount: adapterOperations || countOperations(openApiDocument),
     scorecardDomain,
     scorecardInfrastructure,
     auth: extractProviderAuth(openApiDocument),
@@ -631,8 +637,7 @@ async function buildRegistryEntry(
     parentProviderPath,
     parentPackageName: null,
     childProviderPaths,
-    readmeMarkdown,
-    readmeHtml,
+    docsGenerated,
     docs,
     importSample: buildImportSample(kind, packageName, providerPath, childProviderPaths),
     createClientSample:
@@ -736,19 +741,14 @@ async function discoverEntryDirectories(rootDirectory: string): Promise<string[]
   for (const directory of directories) {
     const relativePath = path.relative(rootDirectory, directory);
 
-    if (
-      !relativePath ||
-      relativePath === "." ||
-      relativePath.split(path.sep).includes("docs")
-    ) {
+    if (!relativePath || relativePath === ".") {
       continue;
     }
 
     const hasManifest = await readJson<UtdkManifest>(path.join(directory, "package.json"));
-    const hasReadme = await readText(path.join(directory, "README.md"));
-    const hasOpenApi = await readText(path.join(directory, "openapi.json"));
+    const hasOpenApi = existsSync(path.join(directory, "openapi.json"));
 
-    if (hasManifest || hasReadme || hasOpenApi) {
+    if (hasManifest || hasOpenApi) {
       entryDirectories.push(relativePath.split(path.sep).join("/"));
     }
   }
@@ -779,54 +779,75 @@ async function walkDirectories(directory: string): Promise<string[]> {
   return nestedDirectories;
 }
 
-async function loadDocs(docsDirectory: string): Promise<RegistryDocPage[]> {
-  const markdownFiles = await walkMarkdownFiles(docsDirectory);
+let contractIndexPromise: Promise<ContractIndex> | undefined;
 
-  const docs = await Promise.all(
-    markdownFiles.map(async (filePath) => {
-      const markdown = await readFile(filePath, "utf8");
-      const relativePath = path
-        .relative(docsDirectory, filePath)
-        .split(path.sep)
-        .join("/");
-      const slug = normalizeDocSlug(relativePath);
-
-      return {
-        slug,
-        title: extractHeading(markdown) ?? toDisplayTitle(slug),
-        markdown,
-        html: renderMarkdown(markdown),
-      };
-    }),
-  );
-
-  return docs.sort((left, right) =>
-    left.slug.localeCompare(right.slug, undefined, { sensitivity: "base" }),
-  );
-}
-
-async function walkMarkdownFiles(directory: string): Promise<string[]> {
-  try {
-    const children = await readdir(directory, { withFileTypes: true });
-    const markdownFiles: string[] = [];
-
-    for (const child of children) {
-      const childPath = path.join(directory, child.name);
-
-      if (child.isDirectory()) {
-        markdownFiles.push(...(await walkMarkdownFiles(childPath)));
-        continue;
-      }
-
-      if (child.isFile() && /\.(md|mdx)$/i.test(child.name)) {
-        markdownFiles.push(childPath);
-      }
+async function loadDocs(relativePath: string): Promise<{
+  docs: RegistryDocPage[];
+  docsGenerated: boolean;
+  docsSummary: string | null;
+  adapterOperations: number;
+}> {
+  const providerDir = path.join(packagesRoot, relativePath);
+  contractIndexPromise ??= loadContractIndex(path.join(workspaceRoot, "packages", "contracts"));
+  const contracts = await contractIndexPromise;
+  let manifest = await readJson<ProviderManifest>(path.join(providerDir, "manifest.json"));
+  let context = manifest ? contractContext(contracts, manifest.namespace) : {};
+  let adapterOperations = 0;
+  if (!manifest) {
+    const pkg = await readJson<Parameters<typeof loadAdapterDocs>[2]>(path.join(providerDir, "package.json"));
+    const adapter =
+      pkg &&
+      (await loadAdapterDocs(
+        path.join(packagesRoot, "dist"),
+        relativePath,
+        pkg,
+        contracts,
+        toDisplayTitle(pkg.utdk?.provider ?? relativePath),
+      ));
+    if (adapter) {
+      ({ manifest, context } = adapter);
+      adapterOperations = adapter.manifest.tools.length;
     }
-
-    return markdownFiles;
-  } catch {
-    return [];
   }
+  if (!manifest?.tools.length) return { docs: [], docsGenerated: false, docsSummary: null, adapterOperations };
+  const docsManifest = manifest;
+  const providerRoute = context.adapter?.provider ?? manifest.namespace;
+  const content = await readJson<DocsContentFile>(path.join(providerDir, "docs", "content.json"));
+  const overrides = await readJson<DocsOverridesFile>(
+    path.join(providerDir, "docs", "overrides.json")
+  );
+  const rendered = renderProviderDocs(docsManifest, content ?? undefined, overrides ?? undefined, context);
+  const sections = new Map(
+    rendered.navigation.sections.flatMap((section) =>
+      section.pages.map((page) => [page.path, section.title] as const)
+    )
+  );
+  const docs = rendered.pages.map((page) => {
+    const dir = path.posix.dirname(page.path);
+    const markdown = page.markdown
+      .replace(/^#\s+.+\n+/, "")
+      .replace(/\]\(([\w./-]+)\.md\)/g, (_, target: string) => {
+        const slug = normalizeDocSlug(path.posix.join(dir, `${target}.md`));
+        return `](${withBasePath(`/packages/${providerRoute}/docs/${slug}`)})`;
+      });
+    let html = renderMarkdown(markdown);
+    if (page.path.startsWith("reference/")) {
+      html = html.replace(/<h2>([\w.:-]+)<\/h2>/g, (_, operation: string) =>
+        `<h2 id="${operation.toLowerCase().replace(/[^\w-]/g, "")}">${operation}</h2>`
+      );
+    }
+    return {
+      slug: normalizeDocSlug(page.path),
+      section: sections.get(page.path) ?? "Docs",
+      title: page.title,
+      markdown,
+      html,
+    };
+  });
+  const summary = rendered.navigation.generated
+    ? extractSummary(docs[0]?.markdown ?? null)
+    : null;
+  return { docs, docsGenerated: rendered.navigation.generated, docsSummary: summary, adapterOperations };
 }
 
 async function readJson<T>(filePath: string): Promise<T | null> {
@@ -857,14 +878,6 @@ async function readJsonWarnOnMalformed<T>(filePath: string, label: string): Prom
     console.warn(
       `[registry] Malformed ${label} (${filePath}): ${error instanceof Error ? error.message : String(error)} — section omitted.`,
     );
-    return null;
-  }
-}
-
-async function readText(filePath: string): Promise<string | null> {
-  try {
-    return await readFile(filePath, "utf8");
-  } catch {
     return null;
   }
 }
@@ -957,12 +970,6 @@ function normalizeDocSlug(relativePath: string): string {
   }
 
   return withoutExtension;
-}
-
-function extractHeading(markdown: string): string | null {
-  const match = markdown.match(/^#\s+(.+)$/m);
-
-  return match ? collapseWhitespace(match[1]) : null;
 }
 
 function extractSummary(markdown: string | null): string | null {
