@@ -16,6 +16,7 @@ import {
   type SqlQueryResult,
 } from "@utdk/sql";
 import { postgresQuery } from "@utdk/sql/postgres";
+import { claimed } from "../claims.js";
 import { createLazyClient } from "../client.js";
 
 export type { SqlQueryArgs, SqlQueryResult } from "@utdk/sql";
@@ -39,8 +40,8 @@ const defaultClient = createLazyClient(() => createPostgresClient());
 export default defaultClient;
 
 /** Discovery entries for GET /tools. */
-export const tools = sqlToolDescriptors("postgres", {
+export const tools = claimed(import.meta.url, sqlToolDescriptors("postgres", {
   placeholder: "$1, $2",
   params: "positional",
   connectionOptions: [],
-});
+}));

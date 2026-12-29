@@ -1,4 +1,10 @@
-import type { ToolArgs, ToolDescriptor, ToolError } from "@utdk/protocol";
+import {
+  claimsProperty,
+  discoverableClaims,
+  type ToolArgs,
+  type ToolDescriptor,
+  type ToolError,
+} from "@utdk/protocol";
 import { descriptorName, groupTools, searchTools } from "./search.js";
 
 /** A text content block, structurally compatible with the MCP SDK. */
@@ -58,12 +64,16 @@ export const META_TOOLS = [
             "Natural language or keyword search (all words must appear in name, summary, or description)",
         },
         provider: PROVIDER_FILTER,
+        property: {
+          type: "string",
+          description:
+            "Only tools with a claim promising this property (e.g. 'sees-latest-write'). Their claims are included. A missing claim means unknown.",
+        },
         limit: {
           type: "number",
           description: "Maximum number of results to return (default 10)",
         },
       },
-      required: ["query"],
     },
   },
   {
@@ -76,6 +86,10 @@ export const META_TOOLS = [
         tool_name: {
           type: "string",
           description: "The tool name (e.g. 'github.repos.listForUser')",
+        },
+        include_lean: {
+          type: "boolean",
+          description: "Include the Lean source behind each claim that has a law",
         },
       },
       required: ["tool_name"],
@@ -123,12 +137,31 @@ export function handleSearchTools(tools: readonly ToolDescriptor[], args: Record
   const query = stringArg(args, "query") ?? "";
   const limit =
     typeof args["limit"] === "number" && args["limit"] > 0 ? Math.floor(args["limit"]) : 10;
-  const results = searchTools(tools, query, stringArg(args, "provider"), limit);
+  const property = stringArg(args, "property");
+  const provider = stringArg(args, "provider");
+  if (property === undefined) {
+    return json(
+      searchTools(tools, query, provider, limit).map((tool) => ({
+        name: descriptorName(tool),
+        summary: tool.summary,
+        effect: tool.effect,
+      }))
+    );
+  }
+  const promising = tools.filter(
+    (tool) => claimsProperty(tool, property) && (!provider || tool.namespace === provider)
+  );
+  const results = query
+    ? searchTools(promising, query, provider, limit)
+    : promising.slice(0, limit);
   return json(
     results.map((tool) => ({
       name: descriptorName(tool),
       summary: tool.summary,
       effect: tool.effect,
+      claims: discoverableClaims(tool).claims!.filter(
+        (claim) => claim.property === property && !claim.stale
+      ),
     }))
   );
 }
@@ -145,7 +178,7 @@ export function handleToolInfo(
       content: [{ type: "text" as const, text: `Unknown tool: ${requestedName}` }],
     };
   }
-  return json({ name: requestedName, ...tool });
+  return json({ name: requestedName, ...discoverableClaims(tool, args["include_lean"] === true) });
 }
 
 /** The resolved descriptor plus the arguments from the `call_tool` meta-tool. */

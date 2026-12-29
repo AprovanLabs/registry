@@ -1,0 +1,18 @@
+{
+  "module": "spec/lean/AwsDynamodbGetItem.lean",
+  "claims": [
+    {
+      "id": "eventual-default",
+      "text": "Default reads may be stale"
+    },
+    {
+      "id": "strong-read",
+      "text": "Reads the latest write",
+      "checked": "check:sees-latest-write"
+    },
+    {
+      "id": "strong-read-cost",
+      "text": "Consistent reads cost twice as much"
+    }
+  ]
+}

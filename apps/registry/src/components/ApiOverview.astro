@@ -40,6 +40,7 @@ const facts: Array<[string, string]> = [
   ...(api.baseUrl ? [["Base URL", api.baseUrl] as [string, string]] : []),
   ...(api.apiVersion ? [["API version", api.apiVersion] as [string, string]] : []),
 ];
+const guarantees = entry.docs.flatMap((page) => (page.claims ?? []).map((claim) => ({ ...claim, href: `${doc(page.slug)}#${claim.anchor}` })));
 const heading = "mb-4 text-xl font-semibold tracking-tight";
 ---
 
@@ -121,6 +122,22 @@ const heading = "mb-4 text-xl font-semibold tracking-tight";
                 <span class="font-medium text-foreground">Who uses it: </span>
                 <Fragment set:html={renderInline(api.overview.audience)} />
               </p>
+            </section>
+          )}
+
+          {guarantees.length > 0 && (
+            <section aria-labelledby="guarantees">
+              <h2 class={heading} id="guarantees">How it behaves</h2>
+              <ul class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+                {guarantees.map((claim) => (
+                  <li>
+                    <a class="group flex flex-col rounded-md py-1" href={claim.href}>
+                      <span class="font-medium group-hover:underline">{claim.summary}</span>
+                      <span class="font-mono text-xs text-muted-foreground">{claim.operation}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 

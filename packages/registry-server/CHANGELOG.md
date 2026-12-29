@@ -2,6 +2,7 @@
 
 ## 0.8.0
 
+- `GET /tools` and `/tools/search` filter by `property` and include Lean source with `lean=true`.
 - The sandbox binds `aws/dynamodb` as `tools.aws.dynamodb` as well as `tools.awsDynamodb`.
 - `compatDispatch` is replaced by `hostImplementations`, which supplies
   implementations for `compat.json` entries marked `"host": true`. Register

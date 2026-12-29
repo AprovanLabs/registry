@@ -8,6 +8,9 @@ const skippedRootFiles = new Set(["package.json", "tsconfig.json"]);
 const skippedDirs = new Set(["dist", "node_modules", "__tests__", ".turbo"]);
 // GraphQL providers ship their SDL and the NDJSON records behind graphql-index.json.
 const assetExtensions = new Set([".json", ".ndjson", ".graphql"]);
+// Reviewed claims ship with their Lean laws.
+const specExtensions = new Set([".json", ".md", ".lean"]);
+const specDirs = new Set(["spec", "shared-spec"]);
 
 async function copyAssets(currentDir, relativeDir = '') {
   const entries = await readdir(currentDir, { withFileTypes: true });
@@ -27,7 +30,8 @@ async function copyAssets(currentDir, relativeDir = '') {
       continue;
     }
 
-    if (!assetExtensions.has(path.extname(entry.name))) {
+    const allowed = relativeDir.split(path.sep).some((dir) => specDirs.has(dir)) ? specExtensions : assetExtensions;
+    if (!allowed.has(path.extname(entry.name))) {
       continue;
     }
 

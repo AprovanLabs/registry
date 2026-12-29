@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "module": "postgres",
+  "operations": {
+    "query": [
+      {
+        "id": "latest-row",
+        "summary": "Each query sees earlier writes",
+        "text": "Each call runs in its own transaction when it has no explicit transaction block. A later call sees every write that an earlier call committed, if no one else changed the row. See [PostgreSQL transaction isolation](https://www.postgresql.org/docs/current/transaction-iso.html).",
+        "implementation": "postgres",
+        "property": "sees-latest-write",
+        "source": "https://www.postgresql.org/docs/current/transaction-iso.html",
+        "law": "Postgres.latestRow",
+        "tests": [
+          {
+            "environment": "PostgreSQL 18 (local)",
+            "kind": "local",
+            "procedure": "Each case wrote a new value, waited for success, then read it back.",
+            "cases": 50,
+            "violations": 0
+          }
+        ],
+        "lean": "/-- A query returns the latest write that an earlier call committed. -/\ndef latestRow (input : Query.Input) (seen : ReadAfterWrite) : Bool :=\n  seesLatestWrite seen\n\n/-- One write, acknowledged, followed by a read of the same key with no other writers. -/\nstructure ReadAfterWrite where\n  written : String\n  read : Option String\n\ndef seesLatestWrite (o : ReadAfterWrite) : Bool := o.read == some o.written"
+      },
+      {
+        "id": "atomic-call",
+        "summary": "Statements in one call commit together",
+        "text": "Several statements sent in one call, without `params` or explicit transaction control, run as a single transaction. If one fails, none of them takes effect. See [PostgreSQL multiple statements](https://www.postgresql.org/docs/current/protocol-flow.html#PROTOCOL-FLOW-MULTI-STATEMENT).",
+        "implementation": "postgres",
+        "property": "all-or-nothing",
+        "source": "https://www.postgresql.org/docs/current/protocol-flow.html#PROTOCOL-FLOW-MULTI-STATEMENT",
+        "law": "Postgres.atomicCall",
+        "tests": [
+          {
+            "environment": "PostgreSQL 18 (local)",
+            "kind": "local",
+            "procedure": "Each case sent a group of writes, some built to fail partway, then checked every item.",
+            "cases": 20,
+            "violations": 0
+          }
+        ],
+        "lean": "/-- Statements sent together in one call all apply or none do. -/\ndef atomicCall (input : Query.Input) (seen : AtomicBatch) : Bool :=\n  allOrNothing seen\n\n/-- A batch of writes that definitely succeeded or was definitely refused.\n    `applied[i]` says whether write `i` took effect. -/\nstructure AtomicBatch where\n  succeeded : Bool\n  applied : List Bool\n\ndef allOrNothing (o : AtomicBatch) : Bool := !o.applied.isEmpty && o.applied.all (· == o.succeeded)"
+      }
+    ]
+  },
+  "approved": {
+    "query#latest-row": "6165b85ff845770f",
+    "query#atomic-call": "424ebdc37bf905bb"
+  }
+}

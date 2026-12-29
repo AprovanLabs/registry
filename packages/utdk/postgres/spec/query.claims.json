@@ -1,0 +1,15 @@
+{
+  "module": "spec/lean/PostgresQuery.lean",
+  "claims": [
+    {
+      "id": "latest-row",
+      "text": "Each query sees earlier writes",
+      "checked": "check:sees-latest-write"
+    },
+    {
+      "id": "atomic-call",
+      "text": "Statements in one call commit together",
+      "checked": "check:all-or-nothing"
+    }
+  ]
+}

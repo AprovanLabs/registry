@@ -41,6 +41,7 @@ jobs:
         run: bash scripts/ci-check.sh
         env:
           SKIP_CI_INSTALL: "1"
+          INSTALL_LEAN: "1"
           CHECK_OUT: ${{ runner.temp }}
 
       - name: Keep the verification report

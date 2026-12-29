@@ -3,7 +3,8 @@
  *
  * One table per binding: partition key `PK = "KV#<prefix>"`, sort key
  * `SK = "KEY#<key>"`, and the value in `value`. `ttl_seconds` is stored as
- * `expiresAt` in epoch seconds, the form DynamoDB TTL reads.
+ * `expiresAt` in epoch seconds, the form DynamoDB TTL reads. `get` uses a
+ * consistent read, as `spec/lean` models.
  */
 
 import {
@@ -18,6 +19,7 @@ import {
   type KeyValueListResult,
 } from "@utdk/keyvalue";
 import { jsonSecretFromFields, type AdapterDeclaration, type ProviderClientOptions } from "@utdk/protocol";
+import { claimed } from "../../../claims.js";
 import { createLazyClient } from "../../../client.js";
 import { createAwsDynamodbClient, type Shapes } from "../index.js";
 
@@ -90,7 +92,7 @@ export async function createAwsDynamodbKeyvalueClient(options: KeyValueAdapterOp
   return {
     async get(args) {
       const key = validateKey(args.key);
-      const { Item: item } = await db.getItem({ TableName, Key: keyOf(key) });
+      const { Item: item } = await db.getItem({ TableName, Key: keyOf(key), ConsistentRead: true });
       const expiresAt = decode(item?.["expiresAt"]);
       if (!item || expired(expiresAt)) return { key, value: undefined, found: false };
       return { key, value: decode(item["value"]), found: true, updatedAt: item["updatedAt"]?.S, expiresAt: iso(expiresAt) };
@@ -146,7 +148,7 @@ export async function createAwsDynamodbKeyvalueClient(options: KeyValueAdapterOp
 }
 
 export default createLazyClient(() => createAwsDynamodbKeyvalueClient());
-export const tools = keyvalueToolDescriptors("aws/dynamodb");
+export const tools = claimed(import.meta.url, keyvalueToolDescriptors("aws/dynamodb"));
 export const adapter: AdapterDeclaration = {
   bindingOptions: ["tableName", "region", "prefix", "endpoint"],
   // The native provider accepts `region` as a credential field, so the adapter does too.

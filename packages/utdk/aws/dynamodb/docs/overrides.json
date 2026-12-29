@@ -1,0 +1,126 @@
+{
+  "units": {
+    "groups": {
+      "groups": [
+        {
+          "id": "items",
+          "title": "Items",
+          "summary": "Read and write single items.",
+          "operations": [
+            "getItem",
+            "putItem",
+            "updateItem",
+            "deleteItem"
+          ]
+        },
+        {
+          "id": "queries",
+          "title": "Queries and batches",
+          "summary": "Find items, and read or write many at once.",
+          "operations": [
+            "query",
+            "scan",
+            "searchVectors",
+            "batchGetItem",
+            "batchWriteItem"
+          ]
+        },
+        {
+          "id": "transactions",
+          "title": "Transactions and PartiQL",
+          "summary": "Group writes atomically or use PartiQL statements.",
+          "operations": [
+            "transactWriteItems",
+            "transactGetItems",
+            "executeStatement",
+            "executeTransaction",
+            "batchExecuteStatement"
+          ]
+        },
+        {
+          "id": "tables",
+          "title": "Tables",
+          "summary": "Create and manage tables and their settings.",
+          "operations": [
+            "createTable",
+            "deleteTable",
+            "describeEndpoints",
+            "describeLimits",
+            "describeTable",
+            "describeTimeToLive",
+            "listTables",
+            "updateTable",
+            "updateTimeToLive"
+          ]
+        },
+        {
+          "id": "replication",
+          "title": "Replication and streams",
+          "summary": "Replicate tables across Regions and stream changes.",
+          "operations": [
+            "createGlobalTable",
+            "describeGlobalTable",
+            "describeGlobalTableSettings",
+            "describeKinesisStreamingDestination",
+            "describeTableReplicaAutoScaling",
+            "disableKinesisStreamingDestination",
+            "enableKinesisStreamingDestination",
+            "listGlobalTables",
+            "updateGlobalTable",
+            "updateGlobalTableSettings",
+            "updateKinesisStreamingDestination",
+            "updateTableReplicaAutoScaling"
+          ]
+        },
+        {
+          "id": "backups",
+          "title": "Backups",
+          "summary": "Back up and restore tables.",
+          "operations": [
+            "createBackup",
+            "deleteBackup",
+            "describeBackup",
+            "describeContinuousBackups",
+            "listBackups",
+            "restoreTableFromBackup",
+            "restoreTableToPointInTime",
+            "updateContinuousBackups"
+          ]
+        },
+        {
+          "id": "transfers",
+          "title": "Imports, exports, and bulk loads",
+          "summary": "Move data in and out of DynamoDB.",
+          "operations": [
+            "cancelBulkOperation",
+            "describeBulkOperation",
+            "describeExport",
+            "describeImport",
+            "listBulkOperations",
+            "listExports",
+            "listImports",
+            "startBulkPutItems"
+          ]
+        },
+        {
+          "id": "access",
+          "title": "Access, tags, and insights",
+          "summary": "Manage resource policies, tags, and contributor insights.",
+          "operations": [
+            "deleteResourcePolicy",
+            "describeContributorInsights",
+            "exportTableToPointInTime",
+            "getResourcePolicy",
+            "importTable",
+            "listContributorInsights",
+            "listTagsOfResource",
+            "putResourcePolicy",
+            "tagResource",
+            "untagResource",
+            "updateContributorInsights"
+          ]
+        }
+      ]
+    }
+  }
+}

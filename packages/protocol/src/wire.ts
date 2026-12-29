@@ -186,6 +186,10 @@ export interface ToolListQuery {
   namespace?: string;
   /** Search text, for `GET /tools/search`. */
   q?: string;
+  /** Only tools with a current claim that promises this property. */
+  property?: string;
+  /** Include the Lean source of claims. */
+  lean?: boolean;
   limit?: number;
   cursor?: string;
 }
@@ -204,6 +208,8 @@ export function parseToolListQuery(values: Record<string, string | undefined>): 
   const query: ToolListQuery = {};
   if (values["namespace"]) query.namespace = values["namespace"];
   if (values["q"] !== undefined) query.q = values["q"];
+  if (values["property"]) query.property = values["property"];
+  if (values["lean"] === "true") query.lean = true;
   if (values["cursor"]) query.cursor = values["cursor"];
   const limit = values["limit"];
   if (limit !== undefined) {
