@@ -24,9 +24,7 @@
 
 import {
   contractDescriptors,
-  jsonSecretFromFields,
   schema as s,
-  type AdapterDeclaration,
   type ToolDescriptor,
 } from "@utdk/protocol";
 
@@ -259,9 +257,3 @@ export function keyvalueToolDescriptors(
     },
   ]);
 }
-
-/** Binding and credential handling of the `dynamodb-kv` adapter. */
-export const dynamodbAdapter: AdapterDeclaration = {
-  bindingOptions: ["tableName", "region", "prefix", "endpoint"],
-  secretFromFields: jsonSecretFromFields(["accessKeyId", "secretAccessKey"], ["sessionToken"]),
-};

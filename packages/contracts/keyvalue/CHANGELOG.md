@@ -2,6 +2,7 @@
 
 ## 0.4.0
 
+- The DynamoDB adapter moved to `@utdk/clients/aws/dynamodb/keyvalue`, built on the native client. `@utdk/keyvalue/dynamodb` and `dynamodbAdapter` are removed.
 - Every operation declares an `outputSchema`, or a stream.
 - `@utdk/keyvalue/conformance` exports `keyvalueConformance`, the cases every implementation must pass.
 - Implementations that run in an embedding host declare `"host": true` in `compat.json`.

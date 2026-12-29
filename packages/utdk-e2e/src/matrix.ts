@@ -1729,9 +1729,9 @@ export const PLANS: ProviderPlan[] = [
     skip: "The adapter only opens billable transcription sessions.",
   },
   {
-    id: "dynamodb-kv",
+    id: "aws/dynamodb",
     credential: { kind: "none" },
-    skip: "Reads bill per request and need a provisioned table.",
+    skip: "Needs AWS credentials scoped to a test account.",
   },
   {
     id: "s3",

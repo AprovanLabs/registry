@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "UTDK provider clients for Amazon Web Services.",
+  "keywords": [
+    "aws",
+    "utdk"
+  ],
+  "utdk": {
+    "namespace": "aws",
+    "providers": [
+      "aws/dynamodb"
+    ]
+  }
+}
