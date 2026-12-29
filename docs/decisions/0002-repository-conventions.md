@@ -17,8 +17,7 @@ platform that used to live in this repository.
    `--yes` is given from a clean `main`.
 3. The existing automatic CI, release, and nightly workflows keep their
    triggers.
-4. `project.json` holds the project's id, title, summary, and services.
-5. Design notes about the workspace platform stay in place, marked archived,
+4. Design notes about the workspace platform stay in place, marked archived,
    so existing links keep working. New decision records go in
    `docs/decisions/`; the first record stays at `docs/adr/`.
 

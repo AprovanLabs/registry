@@ -163,7 +163,6 @@ docker run -p 4000:4000 -v registry-data:/data registry:dev
 
 [`.env.example`](.env.example) lists more settings. Turn on authentication and
 credential encryption before exposing a server to other people.
-[`project.json`](project.json) declares the project's identity and services.
 
 ## Documentation
 

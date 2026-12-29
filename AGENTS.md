@@ -25,7 +25,7 @@
 | `data/` | Provider sources and recorded verification |
 | `docs/` | Specs, runbooks, and `decisions/` |
 
-`project.json` names the project and its services. `.env.example` lists the
+`.env.example` lists the
 server configuration. `README.md` explains how to run everything.
 
 ## Ownership and boundaries
