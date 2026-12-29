@@ -6,9 +6,11 @@ interface Props {
   eyebrow?: { label: string; href: string };
   headings?: Heading[];
   reference?: boolean;
+  /** The `panel` slot holds detail panels that can replace the outline. */
+  panel?: boolean;
 }
 
-const { sections, title, eyebrow, headings = [], reference = false } = Astro.props;
+const { sections, title, eyebrow, headings = [], reference = false, panel = false } = Astro.props;
 const flat = sections.flatMap((section) => section.links);
 const index = flat.findIndex((link) => link.current);
 const previous = index > 0 ? flat[index - 1] : undefined;
@@ -17,9 +19,11 @@ const showOutline = headings.length > 1;
 ---
 
 <div
+  data-doc-layout
   class:list={[
     "container-site grid min-w-0 gap-6 py-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 lg:py-10",
-    showOutline && "xl:grid-cols-[240px_minmax(0,1fr)_200px]",
+    showOutline && !panel && "xl:grid-cols-[240px_minmax(0,1fr)_200px]",
+    panel && "xl:grid-cols-[240px_minmax(0,1fr)_200px] xl:data-[claim-open]:grid-cols-[200px_minmax(0,1fr)_400px] xl:data-[claim-open]:gap-8",
   ]}
 >
   <div class="min-w-0 rounded-xl border lg:sticky lg:top-24 lg:self-start lg:rounded-none lg:border-0">
@@ -90,11 +94,14 @@ const showOutline = headings.length > 1;
     }
   </main>
 
+  {(showOutline || panel) && (
+  <div class="max-xl:contents xl:sticky xl:top-24 xl:self-start">
   {
     showOutline && (
       <nav
+        data-doc-outline
         aria-label="On this page"
-        class="hidden self-start overflow-y-auto xl:sticky xl:top-24 xl:block xl:max-h-[calc(100vh-8rem)]"
+        class="hidden overflow-y-auto xl:block xl:max-h-[calc(100vh-8rem)]"
       >
         <p class="side-heading">On this page</p>
         <ul class="border-l">
@@ -109,6 +116,9 @@ const showOutline = headings.length > 1;
       </nav>
     )
   }
+  <slot name="panel" />
+  </div>
+  )}
 </div>
 
 <script>

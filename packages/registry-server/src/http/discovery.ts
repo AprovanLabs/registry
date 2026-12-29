@@ -16,6 +16,8 @@ import { searchTools } from "@utdk/mcp-core";
 import {
   assertProviderManifest,
   assertToolDescriptor,
+  claimsProperty,
+  discoverableClaims,
   DEFAULT_TOOL_LIST_LIMIT,
   isProviderDefinition,
   namespaceAliasFields,
@@ -289,10 +291,12 @@ export class DiscoveryService {
     if (query.namespace !== undefined) {
       tools = tools.filter((tool) => tool.namespace === query.namespace);
     }
+    const { property } = query;
+    if (property !== undefined) tools = tools.filter((tool) => claimsProperty(tool, property));
     if (options.search && query.q?.trim()) tools = searchTools(tools, query.q);
     const end = offset + (query.limit ?? DEFAULT_TOOL_LIST_LIMIT);
     return {
-      tools: tools.slice(offset, end),
+      tools: tools.slice(offset, end).map((tool) => discoverableClaims(tool, query.lean)),
       tenant_id: ctx.tenantId,
       ...(end < tools.length ? { nextCursor: encodeCursor(end) } : {}),
     };

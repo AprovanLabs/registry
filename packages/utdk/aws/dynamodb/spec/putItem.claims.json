@@ -1,0 +1,15 @@
+{
+  "module": "spec/lean/AwsDynamodbPutItem.lean",
+  "claims": [
+    {
+      "id": "conditional-put",
+      "text": "Writes only if the condition holds",
+      "checked": "check:conditional-write"
+    },
+    {
+      "id": "repeat-put",
+      "text": "Repeating a put changes nothing",
+      "checked": "check:idempotent-retry"
+    }
+  ]
+}

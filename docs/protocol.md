@@ -58,6 +58,7 @@ A `ToolDescriptor` describes one callable operation.
 | `pagination` | Optional paging metadata. |
 | `streaming` | `response`, `session`, or `false` (default). |
 | `deprecated` | Optional flag. |
+| `claims` | Optional reviewed statements about behavior. See [Claims](claims.md). |
 
 For HTTP operations, `GET` and `HEAD` are observations and every other method
 is an action. An unknown effect is treated as an action.
@@ -136,14 +137,18 @@ An error an adapter throws with a `status` is classified by that status.
 | `GET /tools/namespaces` | `NamespaceListResponse` |
 | `GET /tools/search?q=…` | `ToolListResponse` |
 
-`/tools` and `/tools/search` accept `namespace`, `limit`, and `cursor` query
-parameters, and `/tools/search` accepts `q`. When more results remain, the
+`/tools` and `/tools/search` accept `namespace`, `limit`, `cursor`, `property`,
+and `lean` query parameters, and `/tools/search` accepts `q`. When more results remain, the
 response carries `nextCursor`, which the caller sends back as `cursor`. `limit`
 defaults to 100 and accepts at most 1000.
 
 Search returns the descriptors whose name, summary, and description together
 contain every word of `q`, most relevant first. With no `q` it lists tools as
 `/tools` does.
+
+`property` keeps only tools that have a current claim promising that property.
+Tools left out make no claim either way. Claims omit their Lean source unless
+`lean=true`. Claims describe behavior and never affect authorization.
 
 Discovery is scoped to a tenant and lists:
 
@@ -361,8 +366,8 @@ descriptors discovery lists, limited to namespaces the caller may dispatch:
 | Meta-tool | Purpose |
 | --- | --- |
 | `list_tools` | Qualified tool names, optionally filtered by namespace or grouped. |
-| `search_tools` | The same search as `GET /tools/search`, returning name, summary, and effect. |
-| `tool_info` | The full `ToolDescriptor` for one tool. |
+| `search_tools` | The same search as `GET /tools/search`, returning name, summary, and effect. With `property`, `query` is optional and matching claims are included. |
+| `tool_info` | The full `ToolDescriptor` for one tool. `include_lean` adds the Lean source of its claims. |
 | `call_tool` | Dispatches one tool with `arguments` and optional `profile` and `options`. |
 
 `tool_name` is the qualified `{namespace}.{operation}` name.

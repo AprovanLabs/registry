@@ -98,6 +98,7 @@ describe("aws/dynamodb/keyvalue", () => {
     expect(sent[0]!.url).toContain("eu-west-1");
     expect(item).toMatchObject({ PK: { S: "KV#w1" }, SK: { S: "KEY#k" }, expiresAt: { N: "1005" } });
     expect(await kv.get({ key: "k" })).toMatchObject({ found: true, value });
+    expect(sent.at(-1)!.body.ConsistentRead).toBe(true);
     vi.setSystemTime(1_006_000);
     expect((await kv.get({ key: "k" })).found).toBe(false);
     expect((await kv.list()).keys).toEqual([]);

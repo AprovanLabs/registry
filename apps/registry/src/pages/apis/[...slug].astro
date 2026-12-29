@@ -1,5 +1,6 @@
 ---
 import ApiOverview from "@/components/ApiOverview.astro";
+import ClaimPanel from "@/components/ClaimPanel.astro";
 import DocLayout from "@/components/DocLayout.astro";
 import type { DocNavSection } from "@/lib/markdown";
 import { SdkExplorer } from "@/components/SdkExplorer";
@@ -69,6 +70,7 @@ const title = active
       <DocLayout
         eyebrow={{ label: api.name, href: apiHref(id) }}
         headings={active.headings}
+        panel={Boolean(active.claims)}
         reference={isReference}
         sections={sections}
         title={title}
@@ -89,6 +91,7 @@ const title = active
           )}
         </div>
         <Fragment set:html={active.html} />
+        {active.claims && <ClaimPanel claims={active.claims} slot="panel" />}
         {inlineTry && (
           <section aria-labelledby="try-inline" class="mt-14 border-t pt-8" slot="after">
             <h2 class="mb-1 text-xl font-semibold tracking-tight" id="try-inline">Try this call</h2>

@@ -220,3 +220,32 @@ describe("GET /tools paging and search", () => {
     expect((await get("/tools?cursor=%21%21")).status).toBe(400);
   });
 });
+
+describe("claim discovery", () => {
+  it("finds tools by promised property and withholds Lean unless asked", async () => {
+    const registry = await boot();
+    await connect(registry, "aws/dynamodb");
+    const get = async (path: string) => ((await (await registry.router.request(path)).json()) as ToolListResponse).tools;
+    const [tool, ...rest] = await get("/tools?namespace=aws/dynamodb&property=sees-latest-write");
+    expect(rest).toEqual([]);
+    const claim = tool!.claims!.find((c) => c.property === "sees-latest-write")!;
+    expect(claim.when).toEqual({ ConsistentRead: true });
+    expect(claim.lean).toBeUndefined();
+    const listed = await get("/tools/search?property=sees-latest-write&lean=true");
+    // The key-value adapter reports its own claim, attributed to its implementation.
+    expect(listed.map((one) => [key(one), one.claims!.find((c) => c.lean)!.implementation])).toEqual([["keyvalue.get", "aws/dynamodb"], ["aws/dynamodb.getItem", undefined]]);
+    const withLean = listed[1];
+    expect(withLean!.claims!.some((c) => c.lean?.includes("def strongRead"))).toBe(true);
+    expect(await get("/tools?property=no-such-property")).toEqual([]);
+
+    const mcp = await mcpCaller(registry);
+    const call = async (name: string, args: Record<string, unknown>) => JSON.parse((await mcp(name, args)).content[0]!.text);
+    const found = await call("search_tools", { property: "all-or-nothing", provider: "aws/dynamodb" });
+    expect(found.map((one: { name: string }) => one.name)).toEqual(["aws/dynamodb.transactWriteItems"]);
+    expect(found[0].claims[0].property).toBe("all-or-nothing");
+    const info = await call("tool_info", { tool_name: "aws/dynamodb.getItem" });
+    expect(info.claims[1].lean).toBeUndefined();
+    const full = await call("tool_info", { tool_name: "aws/dynamodb.getItem", include_lean: true });
+    expect(full.claims[1].lean).toContain("seesLatestWrite");
+  });
+});

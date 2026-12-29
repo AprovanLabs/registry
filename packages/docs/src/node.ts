@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import {
   summarize,
   type AdapterDeclaration,
+  type ClaimsIndex,
   type ProviderManifest,
   type ToolDescriptor,
 } from "@utdk/protocol";
@@ -100,4 +101,24 @@ export async function loadAdapterDocs(
       },
     },
   };
+}
+
+function readIndex(clientsRoot: string, module: string): ClaimsIndex | undefined {
+  const file = path.join(clientsRoot, ...module.split("/"), "spec", "claims.index.json");
+  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as ClaimsIndex) : undefined;
+}
+
+/** Generated claims of a module, or with `adapters` those of the adapters nested inside it. */
+export function loadClaims(clientsRoot: string, module: string): ClaimsIndex | undefined;
+export function loadClaims(clientsRoot: string, module: string, adapters: true): Pick<DocsContext, "adapterClaims">;
+export function loadClaims(clientsRoot: string, module: string, adapters?: true) {
+  if (!adapters) return readIndex(clientsRoot, module);
+  const dir = path.join(clientsRoot, ...module.split("/"));
+  if (!existsSync(dir)) return {};
+  const adapterClaims = readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !existsSync(path.join(dir, entry.name, "manifest.json")))
+    .map((entry) => ({ contract: entry.name, operations: readIndex(clientsRoot, `${module}/${entry.name}`)?.operations }))
+    .filter((one): one is NonNullable<DocsContext["adapterClaims"]>[number] => one.operations !== undefined)
+    .sort((a, b) => a.contract.localeCompare(b.contract));
+  return adapterClaims.length ? { adapterClaims } : {};
 }
