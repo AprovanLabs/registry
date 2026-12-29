@@ -1,5 +1,9 @@
 # The Aprovan platform: how the pieces fit
 
+> **Archived.** This note describes the workspace platform as of July 2026.
+> It is kept for history and does not describe Registry today. See the
+> [README](../README.md) for current documentation.
+
 > Written before the workspace moved to the product repo in August 2026. The
 > repo-ownership table is out of date, and colon-addressed interface instances
 > have been replaced by named profiles.

@@ -6,7 +6,8 @@ credentials on the server.
 It generates provider clients from OpenAPI specs, defines shared contracts for
 swappable capabilities such as SQL and LLMs, executes tool calls with
 credentials, grants, rate limits, and auditing, and publishes the catalog as a
-website. The product repo consumes these packages from npm.
+website. Other projects consume these packages from npm or call a registry
+server over HTTP or MCP.
 
 ## Modules
 
@@ -22,7 +23,7 @@ website. The product repo consumes these packages from npm.
 | [`packages/mcp-core`](packages/mcp-core) | Search and meta-tools behind the server's MCP endpoint |
 | [`packages/bundler`](packages/bundler) | Generates provider clients and docs from API specs |
 | [`packages/docs`](packages/docs) | Validates and renders provider documentation from descriptor manifests |
-| [`packages/utdk-e2e`](packages/utdk-e2e) | Provider integrity checks and live API probes |
+| [`packages/utdk-e2e`](packages/utdk-e2e) | Offline conformance, reachability, and live API checks |
 
 The published packages are `@utdk/protocol`, `@utdk/clients`, `@utdk/common`, the `@utdk/<contract>`
 packages, `@utdk/remote`, `@utdk/mcp-core`, and registry-server.
@@ -117,10 +118,33 @@ UTDK_DOCS_AGENT='<agent command using {promptFile}>' pnpm docs:update github
 pnpm docs:check
 ```
 
-## Running in production
+## Development
 
-Build the standalone server image. Pushes to `main` also publish it through
-[`.github/workflows/registry-image.yml`](.github/workflows/registry-image.yml).
+```sh
+pnpm check               # build, typecheck, test, verify, package
+pnpm check build test    # selected phases only
+pnpm test                # all package tests
+pnpm typecheck           # type-check every package
+```
+
+`pnpm check` ([`scripts/ci-check.sh`](scripts/ci-check.sh)) never spends money
+or touches production. It ends with the commit it checked and any skipped
+phases, which every pull request should report. CI runs the same script on
+pull requests and pushes to `main`.
+
+`pnpm --filter @utdk/clients build:types` also emits declarations for every
+provider client. See [`AGENTS.md`](AGENTS.md) for ownership and working rules.
+
+## Shipping
+
+`pnpm publish:npm` and `pnpm publish:web` are dry runs of a package release or
+a website deploy. Add `--yes` from a clean `main` to release. GitHub Actions
+also releases automatically on pushes to `main`. See
+[Releases and deployment](docs/deployment.md).
+
+## Running the server in production
+
+Build and run the standalone server image:
 
 ```sh
 docker build -f docker/registry.Dockerfile -t registry:dev .
@@ -132,38 +156,29 @@ docker run -p 4000:4000 -v registry-data:/data registry:dev
 | `REGISTRY_PORT` | `4000` | Listening port |
 | `REGISTRY_AUTH` | `none` | `none`, `api-key`, or `oidc` (with `OIDC_ISSUER` and `OIDC_AUDIENCE`) |
 | `REGISTRY_STORAGE_DRIVER` | `sqlite` | `sqlite`, `libsql`, or `dsql`; `REGISTRY_STORAGE_URL` sets the connection URL |
-| `REGISTRY_DATA_DIR` | see `packages/registry-server/src/config/env.ts` | SQLite data directory (`/data` in the image) |
+| `REGISTRY_DATA_DIR` | a hidden folder in your home directory | SQLite data directory (`/data` in the image) |
+| `CREDENTIALS_CIPHER_SECRET` | off | Encrypts stored credentials (`CREDENTIALS_KMS_KEY_ID` uses KMS) |
+| `REGISTRY_CORS_ORIGINS` | off | Browser origins allowed to call the server |
 | `REGISTRY_OTLP_ENDPOINT` | off | OTLP endpoint for traces |
 
-## Development
-
-```sh
-pnpm test        # all package tests
-pnpm typecheck   # type-check every package
-```
-
-`pnpm --filter @utdk/clients build:types` also emits declarations for every
-provider client. CI runs the build, typecheck, tests, and a check of the
-published package contents on each pull request. Pushing a new package version
-to `main` publishes it to npm.
+[`.env.example`](.env.example) lists more settings. Turn on authentication and
+credential encryption before exposing a server to other people.
 
 ## Documentation
 
 - [UTDK protocol](docs/protocol.md)
 - [Interfaces and profiles](docs/interfaces.md)
-- [Tool response envelope](docs/adr/0001-tool-response-envelope.md)
+- [Releases and deployment](docs/deployment.md)
+- [Tool response envelope decision](docs/adr/0001-tool-response-envelope.md)
+- [Repository conventions decision](docs/decisions/0002-repository-conventions.md)
 - [Test credentials](docs/test-credentials.md)
 - [Platform OAuth runbook](packages/registry-server/docs/platform-oauth-runbook.md)
 
-Design notes for the workspace platform that consumes these packages:
-
-- [Platform overview](docs/platform.md)
-- [VCS and chat sessions](docs/vcs-and-sessions.md)
-- [Sandboxes](docs/sandboxes.md)
-- [Telemetry and agents](docs/telemetry-and-agents.md)
-- [The agent interface](docs/agent-interface.md)
-- [Local mode](docs/local-mode.md)
-- [Deployment](docs/deployment.md)
+Archived design notes for the earlier workspace platform: [platform](docs/platform.md),
+[VCS and sessions](docs/vcs-and-sessions.md), [sandboxes](docs/sandboxes.md),
+[telemetry and agents](docs/telemetry-and-agents.md),
+[the agent interface](docs/agent-interface.md), and
+[local mode](docs/local-mode.md).
 
 ## License
 

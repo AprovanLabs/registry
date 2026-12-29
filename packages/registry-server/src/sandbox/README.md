@@ -90,7 +90,7 @@ binding against the namespace global; `export default` marks the entrypoint,
 invoked with the trigger payload. Bare-statement scripts with a top-level
 `return` also run (the wrapper is an async function body).
 
-## Invariants preserved from the workspace extraction
+## Runtime invariants
 
 - Suspension-safe pending-job pump via `QTS_ExecutePendingJob_MaybeAsync`
   (the library's `executePendingJobs` corrupts the heap on suspension).

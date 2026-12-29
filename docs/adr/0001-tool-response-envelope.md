@@ -1,6 +1,6 @@
 # 0001. Tool response envelope and output schemas
 
-- **Status**: accepted
+- **Status**: accepted. [The protocol](../protocol.md#results) now defines the envelope and errors, and `unwrapToolResult` settles point 4.
 - **Date**: 2026-08-03
 - **Origin**: `utdk-output-schemas` (stream 2)
 

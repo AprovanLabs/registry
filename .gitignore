@@ -147,3 +147,6 @@ temp/
 .docs-work/
 
 .DS_Store
+
+# pnpm check output
+.check/

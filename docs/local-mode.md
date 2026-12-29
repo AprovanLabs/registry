@@ -1,5 +1,9 @@
 # Local mode — the whole platform on your laptop
 
+> **Archived.** This note describes the workspace platform as of July 2026.
+> It is kept for history and does not describe Registry today. See the
+> [README](../README.md) for current documentation.
+
 > Written before the workspace moved to the product repo in August 2026.
 > `src/...` paths now live under `server/workspace/` there, and the `aws` backend
 > has since moved from DynamoDB to Aurora DSQL (`STORE_BACKEND=dsql`).
