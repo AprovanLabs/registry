@@ -1656,6 +1656,28 @@
         }
       }
     },
+    "operations/createContext": {
+      "hash": "7780a65f3c7abdf20894d97a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty context in an organization to share environment variables across projects.",
+        "notes": "Identify the owner by `slug` or by its UUID `id`. Fill the new context with `addEnvironmentVariableToContext`.",
+        "example": {
+          "args": {
+            "name": "production-deploy",
+            "owner": {
+              "type": "organization",
+              "slug": "gh/acme"
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
     "operations/getContext": {
       "hash": "bda657816259a051fbfbfbba",
       "model": "grok-4.8-eap",
