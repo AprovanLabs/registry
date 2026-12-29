@@ -1,0 +1,1412 @@
+{
+  "schemaVersion": 1,
+  "provider": "turso",
+  "units": {
+    "overview": {
+      "hash": "5cca74e5aa8583610e2c35c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Turso Platform API manages Turso Cloud databases, groups, access tokens, and organizations. It handles provisioning and administration; SQL queries go to each database's own hostname with a separate database token.",
+        "audience": "Backend and platform engineers who automate database provisioning, often giving each tenant, user, or AI agent its own SQLite database.",
+        "capabilities": [
+          "Create, branch, and delete databases",
+          "Organize databases into regional groups",
+          "Issue and invalidate SQL access tokens for a database or a whole group",
+          "Set size limits, delete protection, and network allowlists",
+          "Restore deleted databases and groups within five days on paid plans",
+          "Monitor usage, top queries, and billing",
+          "Manage organization members, invites, and scoped API tokens"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "35b0583adc4deb70057f6440",
+      "refs": "46ec6c3e60d773f3c93eb673",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Sign in with the Turso CLI and run `turso org list` to find your organization slug. Mint a token with `turso auth api-tokens mint quickstart --org <slug>`, then connect it as this provider's credential.",
+        "call": {
+          "operation": "listGroups",
+          "args": {
+            "organizationSlug": "northwind-labs"
+          },
+          "description": "Lists the groups in your organization.",
+          "read": [
+            "groups[0].name",
+            "groups[0].primary"
+          ]
+        },
+        "result": "Replace `northwind-labs` with your own slug. The output shows the name of the first group and the location code of its primary region, which confirms the token can read that organization."
+      }
+    },
+    "authentication": {
+      "hash": "f08a117b2ceddac028f1c067",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Platform API authenticates with an API token sent as a Bearer token in the `Authorization` header. Scope each token to one organization, or pin it to one group. An organization-scoped token without scopes inherits everything you can do there. Adding scopes limits it to those operations, so tasks without a scope, such as managing members or minting API tokens, need an unscoped token. Platform tokens are separate from the SQL tokens that `createDatabaseToken` issues for querying data.",
+        "setup": [
+          "Install the Turso CLI and sign in with `turso auth login`.",
+          "Run `turso org list` to find the slug of your organization.",
+          "Mint an organization-scoped token with `turso auth api-tokens mint backend --org <slug>`. Add `--group` and `--scope` flags to narrow it.",
+          "Copy the token right away, because Turso shows it only once.",
+          "Store the token as this provider's credential and confirm it works with `validateApiToken`."
+        ],
+        "scopes": [
+          {
+            "name": "read",
+            "description": "Read databases, groups, configuration, usage, instances, and locations. Also granted by the `read-only` preset."
+          },
+          {
+            "name": "db:create",
+            "description": "Create, seed, and restore databases."
+          },
+          {
+            "name": "db:delete",
+            "description": "Delete databases."
+          },
+          {
+            "name": "db:configure",
+            "description": "Change database configuration."
+          },
+          {
+            "name": "db:mint-token",
+            "description": "Issue SQL access tokens for a database."
+          },
+          {
+            "name": "db:rotate-creds",
+            "description": "Invalidate every SQL token issued for a database."
+          },
+          {
+            "name": "group:configure",
+            "description": "Configure, update, and unarchive groups."
+          },
+          {
+            "name": "group:mint-token",
+            "description": "Issue SQL access tokens for a whole group."
+          },
+          {
+            "name": "group:rotate-creds",
+            "description": "Invalidate group-level SQL tokens."
+          },
+          {
+            "name": "group:create",
+            "description": "Create groups. Available only on organization-scoped tokens."
+          },
+          {
+            "name": "group:delete",
+            "description": "Delete groups. Available only on organization-scoped tokens."
+          },
+          {
+            "name": "org:read",
+            "description": "Read members, invites, billing, audit logs, and API tokens of the organization. Not included in the `full-access` preset."
+          }
+        ],
+        "docsUrl": "https://docs.turso.tech/api-reference/authentication"
+      }
+    },
+    "guides": {
+      "hash": "ae10c1acbc85049dc7c70a3b",
+      "refs": "db945790889664563b018920",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "provision-tenant-database",
+            "title": "Provision a database for a new tenant",
+            "summary": "Create a dedicated database in a group, protect it from deletion, and issue a SQL token for your application.",
+            "inputs": {
+              "orgSlug": "northwind-labs",
+              "groupName": "production"
+            },
+            "steps": [
+              {
+                "title": "Confirm the group",
+                "body": "Look up the group that will host the tenant. Every database inherits its group's primary region.",
+                "call": {
+                  "operation": "getGroup",
+                  "as": "placement",
+                  "args": {},
+                  "bind": {
+                    "organizationSlug": "orgSlug",
+                    "groupName": "groupName"
+                  }
+                },
+                "show": [
+                  "placement.group.primary"
+                ]
+              },
+              {
+                "title": "Create the database",
+                "body": "Give the database a unique lowercase name and cap how much storage the tenant can use.",
+                "call": {
+                  "operation": "createDatabase",
+                  "as": "created",
+                  "args": {
+                    "name": "tenant-4821",
+                    "size_limit": "512mb"
+                  },
+                  "bind": {
+                    "organizationSlug": "orgSlug",
+                    "group": "placement.group.name"
+                  }
+                }
+              },
+              {
+                "title": "Protect it from deletion",
+                "body": "Enable delete protection so a stray cleanup script cannot remove the tenant's data.",
+                "call": {
+                  "operation": "updateDatabaseConfiguration",
+                  "as": "config",
+                  "args": {
+                    "delete_protection": true
+                  },
+                  "bind": {
+                    "organizationSlug": "orgSlug",
+                    "databaseName": "created.database.Name"
+                  }
+                }
+              },
+              {
+                "title": "Issue a SQL token",
+                "body": "Mint a token that can reach only this database. Your SQL client connects with the database hostname and this token.",
+                "call": {
+                  "operation": "createDatabaseToken",
+                  "as": "credentials",
+                  "args": {
+                    "expiration": "30d",
+                    "authorization": "full-access"
+                  },
+                  "bind": {
+                    "organizationSlug": "orgSlug",
+                    "databaseName": "created.database.Name"
+                  }
+                },
+                "show": [
+                  "created.database.Hostname",
+                  "credentials.jwt"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "branch-for-preview",
+            "title": "Branch a database for a preview environment",
+            "summary": "Copy a production database into a branch and give the preview read-only access to it.",
+            "inputs": {
+              "orgSlug": "northwind-labs",
+              "sourceName": "orders"
+            },
+            "steps": [
+              {
+                "title": "Load the source database",
+                "body": "Fetch the production database to learn its name and group.",
+                "call": {
+                  "operation": "getDatabase",
+                  "as": "source",
+                  "args": {},
+                  "bind": {
+                    "organizationSlug": "orgSlug",
+                    "databaseName": "sourceName"
+                  }
+                }
+              },
+              {
+                "title": "Create the branch",
+                "body": "Seed a new database from the source. To inspect an earlier state, add an ISO 8601 `timestamp` inside `seed`.",
+                "call": {
+                  "operation": "createDatabase",
+                  "as": "branch",
+                  "args": {
+                    "name": "orders-pr-214",
+                    "seed": {
+                      "type": "database"
+                    }
+                  },
+                  "bind": {
+                    "organizationSlug": "orgSlug",
+                    "group": "source.database.group",
+                    "seed.name": "source.database.Name"
+                  }
+                },
+                "show": [
+                  "branch.database.Hostname"
+                ]
+              },
+              {
+                "title": "Issue short-lived access",
+                "body": "Give the preview a read-only token that expires after three days. List remaining branches later by passing the source `DbId` as `parent` to `listDatabases`.",
+                "call": {
+                  "operation": "createDatabaseToken",
+                  "as": "access",
+                  "args": {
+                    "expiration": "3d",
+                    "authorization": "read-only"
+                  },
+                  "bind": {
+                    "organizationSlug": "orgSlug",
+                    "databaseName": "branch.database.Name"
+                  }
+                },
+                "show": [
+                  "access.jwt"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "investigate-usage",
+            "title": "Find the queries driving database usage",
+            "summary": "Pick a database from a group, check its monthly usage, and inspect its heaviest queries.",
+            "inputs": {
+              "orgSlug": "northwind-labs",
+              "groupName": "production"
+            },
+            "steps": [
+              {
+                "title": "List the group's databases",
+                "body": "A token with the `read` scope is enough for this whole walkthrough.",
+                "call": {
+                  "operation": "listDatabases",
+                  "as": "inventory",
+                  "args": {},
+                  "bind": {
+                    "organizationSlug": "orgSlug",
+                    "group": "groupName"
+                  }
+                }
+              },
+              {
+                "title": "Check this month's usage",
+                "body": "With no time range, Turso reports usage for the current calendar month.",
+                "call": {
+                  "operation": "getDatabaseUsage",
+                  "as": "usage",
+                  "args": {},
+                  "bind": {
+                    "organizationSlug": "orgSlug",
+                    "databaseName": "inventory.databases[0].Name"
+                  }
+                },
+                "show": [
+                  "usage.database.total.rows_read",
+                  "usage.database.total.rows_written"
+                ]
+              },
+              {
+                "title": "Inspect the top queries",
+                "body": "A query with a high `rows_read` count is a good candidate for an index or a narrower filter.",
+                "call": {
+                  "operation": "getDatabaseStats",
+                  "as": "stats",
+                  "args": {},
+                  "bind": {
+                    "organizationSlug": "orgSlug",
+                    "databaseName": "inventory.databases[0].Name"
+                  }
+                },
+                "show": [
+                  "stats.top_queries[0].query",
+                  "stats.top_queries[0].rows_read"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "ed6dc0566e3d58111d7e5a69",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most lists, including `listDatabases` and `listGroups`, return every item in one response. `listDeletedDatabases` and `listDeletedGroups` use cursors: set `limit` from 1 to 1000 and pass `pagination.next` back as `cursor` until it is absent. `listOrganizationAuditLogs` uses `page` and `page_size`, which default to 1 and 100, and reports `pagination.total_pages`.",
+        "errors": "Failed requests return an HTTP error status with a message in the `error` field. A 401 means the token is invalid or expired, 402 points to a missing subscription, and 403 means the role, scope, or plan does not allow the request. A 404 indicates an unknown resource or one outside the token's reach, and 409 means the resource already exists.",
+        "rateLimits": "Turso does not publish a fixed request limit for the hosted Platform API. Keep concurrency modest when provisioning in bulk and retry 429 responses with exponential backoff. Plan quotas are separate: once an organization exceeds its allowance without overages, Turso can block reads or writes, which shows in `blocked_reads` and `blocked_writes` from `getOrganization`.",
+        "webhooks": "The Platform API offers no webhooks. To follow changes, poll `listOrganizationAuditLogs`, which returns events such as `db-create` and `db-delete` newest first on the Scaler plan and above. On other plans, poll `listDatabases` or `getOrganizationUsage` periodically and compare against the previous result."
+      }
+    },
+    "groups": {
+      "hash": "4c00ed28c57e00f9bc301433",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "databases",
+            "title": "Databases",
+            "summary": "Create, inspect, configure, and delete databases.",
+            "operations": [
+              "listDatabases",
+              "createDatabase",
+              "getDatabase",
+              "deleteDatabase",
+              "getDatabaseConfiguration",
+              "updateDatabaseConfiguration",
+              "listDatabaseInstances",
+              "getDatabaseInstance"
+            ]
+          },
+          {
+            "id": "groups",
+            "title": "Groups and locations",
+            "summary": "Manage the regional groups that hold databases.",
+            "operations": [
+              "listGroups",
+              "createGroup",
+              "getGroup",
+              "deleteGroup",
+              "getGroupConfiguration",
+              "updateGroupConfiguration",
+              "transferGroup",
+              "unarchiveGroup",
+              "addLocationToGroup",
+              "removeLocationFromGroup",
+              "updateGroupDatabases",
+              "listLocations"
+            ]
+          },
+          {
+            "id": "sql-tokens",
+            "title": "SQL access tokens",
+            "summary": "Issue and invalidate the tokens clients use to query databases.",
+            "operations": [
+              "createDatabaseToken",
+              "invalidateDatabaseTokens",
+              "createGroupToken",
+              "invalidateGroupTokens"
+            ]
+          },
+          {
+            "id": "recovery",
+            "title": "Recovery",
+            "summary": "Find and restore recently deleted databases and groups.",
+            "operations": [
+              "listDeletedDatabases",
+              "restoreDatabase",
+              "listDeletedGroups",
+              "restoreGroup"
+            ]
+          },
+          {
+            "id": "usage-billing",
+            "title": "Usage and billing",
+            "summary": "Check usage, query statistics, plans, subscriptions, and invoices.",
+            "operations": [
+              "getDatabaseUsage",
+              "getDatabaseStats",
+              "listOrganizationPlans",
+              "listOrganizationInvoices",
+              "getOrganizationSubscription",
+              "getOrganizationUsage"
+            ]
+          },
+          {
+            "id": "organizations",
+            "title": "Organizations",
+            "summary": "Read your user profile and manage organization settings and audit logs.",
+            "operations": [
+              "listOrganizations",
+              "getOrganization",
+              "updateOrganization",
+              "listOrganizationAuditLogs",
+              "getCurrentUser"
+            ]
+          },
+          {
+            "id": "members",
+            "title": "Members and invites",
+            "summary": "Add teammates, change roles, and manage invitations.",
+            "operations": [
+              "listOrganizationMembers",
+              "addOrganizationMember",
+              "getOrganizationMember",
+              "updateMemberRole",
+              "removeOrganizationMember",
+              "listOrganizationInvitesV2",
+              "inviteOrganizationMemberV2",
+              "deleteOrganizationInviteByEmailV2"
+            ]
+          },
+          {
+            "id": "api-tokens",
+            "title": "Platform API tokens",
+            "summary": "Create, validate, list, and revoke tokens for the Platform API.",
+            "operations": [
+              "validateApiToken",
+              "listApiTokens",
+              "createApiToken",
+              "revokeApiToken",
+              "listOrganizationApiTokens",
+              "revokeOrganizationApiToken"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listDatabases": {
+      "hash": "0df143b0482938c6124a82ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the databases in an organization, optionally filtered by group or parent database.",
+        "notes": "The `parent` filter takes the parent database's ID (`DbId`) and returns its branches. The `schema` filter is deprecated.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "group": "production"
+          },
+          "read": [
+            "databases[0].Name",
+            "databases[0].Hostname"
+          ]
+        }
+      }
+    },
+    "operations/createDatabase": {
+      "hash": "f3578eb409b50cb6473c83dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a database in an existing group, either empty or seeded with existing data.",
+        "notes": "`name` must be unique in the organization and use at most 64 lowercase letters, digits, and dashes. Set `seed` to copy another database; adding `seed.timestamp` copies an earlier point in time within your plan's retention window.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "group": "production",
+            "name": "orders-staging",
+            "seed": {
+              "type": "database",
+              "name": "orders"
+            },
+            "size_limit": "1gb"
+          },
+          "read": [
+            "database.DbId",
+            "database.Hostname"
+          ]
+        }
+      }
+    },
+    "operations/getDatabase": {
+      "hash": "cd3178fbd9c2e1afa1523d62",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one database's ID, hostname, group, and access status.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "databaseName": "orders"
+          },
+          "read": [
+            "database.Hostname",
+            "database.group"
+          ]
+        }
+      }
+    },
+    "operations/deleteDatabase": {
+      "hash": "239285cbf166f42818659f0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a database from the organization and returns its name.",
+        "notes": "Turn off `delete_protection` first. On paid plans the database stays recoverable for five days through `restoreDatabase`.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "databaseName": "orders-preview"
+          },
+          "read": [
+            "database"
+          ]
+        }
+      }
+    },
+    "operations/getDatabaseConfiguration": {
+      "hash": "88ed69816fb99018f3dbac17",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a database's size limit, read and write blocks, delete protection, and network restrictions.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "databaseName": "orders"
+          },
+          "read": [
+            "size_limit",
+            "delete_protection"
+          ]
+        }
+      }
+    },
+    "operations/updateDatabaseConfiguration": {
+      "hash": "74fdafa9af4488721cee4e11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a database's limits, access blocks, delete protection, or network allowlists.",
+        "notes": "Setting `allowed_ips` or `allowed_aws_vpc_ids` restricts connections to the listed sources. Send an empty array to clear either list, and omit a field to leave it unchanged.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "databaseName": "orders",
+            "size_limit": "5gb",
+            "delete_protection": true
+          },
+          "read": [
+            "size_limit",
+            "delete_protection"
+          ]
+        }
+      }
+    },
+    "operations/listDatabaseInstances": {
+      "hash": "ad63218fb96d4afa19a3cace",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the primary and replica instances that serve a database in its group's regions.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "databaseName": "orders"
+          },
+          "read": [
+            "instances[0].type",
+            "instances[0].region"
+          ]
+        }
+      }
+    },
+    "operations/getDatabaseInstance": {
+      "hash": "460cc65b902bbda1a2fa69ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one instance of a database by its location code.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "databaseName": "orders",
+            "instanceName": "aws-us-east-1"
+          },
+          "read": [
+            "instance.type",
+            "instance.hostname"
+          ]
+        }
+      }
+    },
+    "operations/createDatabaseToken": {
+      "hash": "ed4643b6cc64a6407628c20a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues a SQL access token for connecting to one database.",
+        "notes": "Set `expiration` and `authorization` to limit the token's lifetime and access. Turso cannot revoke a single SQL token; `invalidateDatabaseTokens` revokes them all.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "databaseName": "orders",
+            "expiration": "7d",
+            "authorization": "read-only"
+          },
+          "read": [
+            "jwt"
+          ]
+        }
+      }
+    },
+    "operations/getDatabaseUsage": {
+      "hash": "4fd9f20186e4cee32e0f0907",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports the rows read and written, storage, and synced bytes for a database over a time range.",
+        "notes": "Without `from` and `to`, the range defaults to the current calendar month.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "databaseName": "orders",
+            "from": "2026-11-01T00:00:00Z",
+            "to": "2026-12-01T00:00:00Z"
+          },
+          "read": [
+            "database.total.rows_read",
+            "database.total.storage_bytes"
+          ]
+        }
+      }
+    },
+    "operations/getDatabaseStats": {
+      "hash": "aa68051e4f1d2760817b3419",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a database's top SQL queries with the number of rows each one read and wrote.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "databaseName": "orders"
+          },
+          "read": [
+            "top_queries[0].query",
+            "top_queries[0].rows_read"
+          ]
+        }
+      }
+    },
+    "operations/invalidateDatabaseTokens": {
+      "hash": "6e4524364bd4c149a0694042",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invalidates every SQL access token issued for one database.",
+        "notes": "Applications using those tokens lose access until they get a new one. On AWS, group tokens and tokens for other databases in the group keep working.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "databaseName": "orders"
+          }
+        }
+      }
+    },
+    "operations/listGroups": {
+      "hash": "e55bb835ac87cb08d122798a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the database groups in an organization.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs"
+          },
+          "read": [
+            "groups[0].name",
+            "groups[0].primary"
+          ]
+        }
+      }
+    },
+    "operations/createGroup": {
+      "hash": "65cbfd7b5bfe93f91d73add9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a group to hold databases in a chosen primary location.",
+        "notes": "Your plan caps the number of groups. More than one group requires a Scaler, Pro, or Enterprise plan.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "name": "production",
+            "location": "aws-us-east-1"
+          },
+          "read": [
+            "group.name",
+            "group.uuid"
+          ]
+        }
+      }
+    },
+    "operations/getGroup": {
+      "hash": "c06fcc080ef0c3ea515d7df2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one group's ID, primary location, and delete protection status.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "groupName": "production"
+          },
+          "read": [
+            "group.uuid",
+            "group.primary"
+          ]
+        }
+      }
+    },
+    "operations/deleteGroup": {
+      "hash": "e7b232b84cbdec498ad7d1d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a group together with all of its databases.",
+        "notes": "Deletion also revokes every API token scoped to the group. On paid plans, `restoreGroup` can bring back the group and its databases for five days.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "groupName": "previews"
+          },
+          "read": [
+            "group.name"
+          ]
+        }
+      }
+    },
+    "operations/getGroupConfiguration": {
+      "hash": "a2450881fc287c10627549ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows whether delete protection is enabled for a group.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "groupName": "production"
+          },
+          "read": [
+            "delete_protection"
+          ]
+        }
+      }
+    },
+    "operations/updateGroupConfiguration": {
+      "hash": "2dfedaa3537e9d1d206c2b14",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns delete protection for a group on or off.",
+        "notes": "While protection is on, neither the group nor any database in it can be deleted.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "groupName": "production",
+            "delete_protection": true
+          },
+          "read": [
+            "delete_protection"
+          ]
+        }
+      }
+    },
+    "operations/transferGroup": {
+      "hash": "f4fe49e0466e396e20ab7b1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a group to another organization.",
+        "notes": "You must be an owner or admin of the destination organization. The transfer revokes API tokens scoped to the group. Existing database URLs and SQL tokens keep working, but Turso advises switching to the new URL and token soon.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "groupName": "analytics",
+            "organization": "northwind-data"
+          },
+          "read": [
+            "name",
+            "uuid"
+          ]
+        }
+      }
+    },
+    "operations/unarchiveGroup": {
+      "hash": "dac435a23a21e5f7a955c372",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Brings back a group that was archived after a period of inactivity.",
+        "notes": "Turso archives databases on the free plan after 10 days without activity.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "groupName": "default"
+          },
+          "read": [
+            "group.name",
+            "group.primary"
+          ]
+        }
+      }
+    },
+    "operations/addLocationToGroup": {
+      "hash": "af05f474c0de680fbe0067d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a replica location to a group on legacy multi-region infrastructure.",
+        "notes": "Multi-region replication is deprecated, and Turso Cloud no longer supports it for new users.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "groupName": "production",
+            "location": "lhr"
+          },
+          "read": [
+            "group.locations"
+          ]
+        }
+      }
+    },
+    "operations/removeLocationFromGroup": {
+      "hash": "e4f78cb5f7a5eb3936915ca7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a location and its database replicas from a group.",
+        "notes": "Every replica in that location is removed immediately. This belongs to the deprecated multi-region replication feature.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "groupName": "production",
+            "location": "lhr"
+          },
+          "read": [
+            "group.locations"
+          ]
+        }
+      }
+    },
+    "operations/updateGroupDatabases": {
+      "hash": "432617e9b06d5405aa8a4cc3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Upgrades all databases in a group to the latest libSQL version.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "groupName": "production"
+          }
+        }
+      }
+    },
+    "operations/createGroupToken": {
+      "hash": "5875bd407a3c6d96c96dd09a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues a SQL access token that works for every database in a group.",
+        "notes": "Store the token when it is created, because it cannot be retrieved later or revoked on its own.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "groupName": "production",
+            "expiration": "2w",
+            "authorization": "full-access"
+          },
+          "read": [
+            "jwt"
+          ]
+        }
+      }
+    },
+    "operations/invalidateGroupTokens": {
+      "hash": "a725a743c72705db9654132e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invalidates all group-level SQL access tokens for a group.",
+        "notes": "On AWS, tokens issued for individual databases survive this call. Revoke those per database with `invalidateDatabaseTokens`.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "groupName": "production"
+          }
+        }
+      }
+    },
+    "operations/listLocations": {
+      "hash": "94703f0cba6f5ee0f525c79f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the locations available for hosting databases, as a map of codes to names.",
+        "example": {
+          "args": {},
+          "read": [
+            "locations"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizations": {
+      "hash": "c4fc679b5a1ef9115204b536",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the personal and team organizations the authenticated user belongs to.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].slug",
+            "[0].type"
+          ]
+        }
+      }
+    },
+    "operations/getOrganization": {
+      "hash": "2879df10fb64afc560b97c62",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one organization's plan, settings, and read or write block status.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs"
+          },
+          "read": [
+            "organization.plan_id",
+            "organization.restore_enabled"
+          ]
+        }
+      }
+    },
+    "operations/updateOrganization": {
+      "hash": "bcc9d2d7fa8b5e04655371e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes an organization's overage, multi-factor authentication, or recovery setting.",
+        "notes": "Change `restore_enabled` in a request of its own, which requires an admin or owner. You need MFA on your own account before you can enable `require_mfa`.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "overages": true
+          },
+          "read": [
+            "organization.overages"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationPlans": {
+      "hash": "bfbd49355c85314348c58036",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the plans available to an organization with their prices and quotas.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs"
+          },
+          "read": [
+            "plans[0].name",
+            "plans[0].quotas.databases"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationInvoices": {
+      "hash": "0417f4824f0437929d34b4ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists an organization's invoices, optionally limited to issued or upcoming ones.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "type": "issued"
+          },
+          "read": [
+            "invoices[0].amount_due",
+            "invoices[0].invoice_pdf"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationSubscription": {
+      "hash": "71bb8ca8a800f701a82449a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the plan and billing interval an organization is subscribed to.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs"
+          },
+          "read": [
+            "subscription.plan",
+            "subscription.timeline"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationUsage": {
+      "hash": "423aa7a91bfcc7e9fb343df5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports an organization's usage for the current billing cycle, in total and per database.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs"
+          },
+          "read": [
+            "organization.usage.rows_read",
+            "organization.usage.storage_bytes"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationMembers": {
+      "hash": "5e521c6bc4b759a364a700ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members of an organization and their roles.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs"
+          },
+          "read": [
+            "members[0].username",
+            "members[0].role"
+          ]
+        }
+      }
+    },
+    "operations/addOrganizationMember": {
+      "hash": "0a4696ceb296eb15d40f75d4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an existing Turso user to a team organization.",
+        "notes": "Only admins and owners can add members, and only to team organizations. Use `inviteOrganizationMemberV2` for people without a Turso account.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "username": "mokafor",
+            "role": "viewer"
+          },
+          "read": [
+            "member",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationMember": {
+      "hash": "23ab91720af1a6833baefeec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one organization member's email and role.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "username": "mokafor"
+          },
+          "read": [
+            "member.email",
+            "member.role"
+          ]
+        }
+      }
+    },
+    "operations/updateMemberRole": {
+      "hash": "840dc6ef0f01cf862e2ef229",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes an organization member's role to admin, member, or viewer.",
+        "notes": "Requires an admin or owner. The `owner` role cannot be assigned here.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "username": "mokafor",
+            "role": "member"
+          },
+          "read": [
+            "member.role"
+          ]
+        }
+      }
+    },
+    "operations/removeOrganizationMember": {
+      "hash": "fa9326b242c20b536152f8de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a member from an organization.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "username": "mokafor"
+          },
+          "read": [
+            "member"
+          ]
+        }
+      }
+    },
+    "operations/validateApiToken": {
+      "hash": "deac27cc290d44a40258594f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks that the current API token is valid and returns its expiration time.",
+        "notes": "`exp` is in Unix seconds. A value of `-1` means the token never expires.",
+        "example": {
+          "args": {},
+          "read": [
+            "exp"
+          ]
+        }
+      }
+    },
+    "operations/listApiTokens": {
+      "hash": "9062d446a9c0886da9b9dbb5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Platform API tokens that belong to the current user.",
+        "example": {
+          "args": {},
+          "read": [
+            "tokens[0].name",
+            "tokens[0].scopes"
+          ]
+        }
+      }
+    },
+    "operations/createApiToken": {
+      "hash": "f8b6e9a2d59306871c5ac8dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new Platform API token, optionally limited to one organization, group, or set of scopes.",
+        "notes": "The secret in `token` is shown only once. Always pass `organization`, because unrestricted tokens are deprecated. A group-scoped token needs an admin or owner caller and a non-empty `scopes` list.",
+        "example": {
+          "args": {
+            "tokenName": "provisioner",
+            "organization": "northwind-labs",
+            "group": "production",
+            "scopes": [
+              "read",
+              "db:create",
+              "db:mint-token"
+            ]
+          },
+          "read": [
+            "name",
+            "token"
+          ]
+        }
+      }
+    },
+    "operations/revokeApiToken": {
+      "hash": "9f67946bfea81211cb4136fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes one of the current user's Platform API tokens by name.",
+        "example": {
+          "args": {
+            "tokenName": "provisioner"
+          },
+          "read": [
+            "token"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationApiTokens": {
+      "hash": "afd9dd46b687fd31b3a7fe87",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the API tokens scoped to an organization or to one of its groups.",
+        "notes": "Admins and owners see every scoped token along with its `owner`. Members and viewers see only their own. Unrestricted tokens appear only in `listApiTokens`.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs"
+          },
+          "read": [
+            "tokens[0].id",
+            "tokens[0].owner.username"
+          ]
+        }
+      }
+    },
+    "operations/revokeOrganizationApiToken": {
+      "hash": "6846877009ef11e647155b9e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes an organization-scoped or group-scoped API token by its ID.",
+        "notes": "Pass the token ID from `listOrganizationApiTokens`. Admins and owners can revoke anyone's token; others can revoke only their own. A token from another organization returns 404.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "tokenId": "7QmZ2xLp9VbT4nKc"
+          },
+          "read": [
+            "token"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationAuditLogs": {
+      "hash": "d1872a92ed80845accf552f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists an organization's audit log entries, newest first.",
+        "notes": "Audit logs require the Scaler plan or higher.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "page": 1,
+            "page_size": 50
+          },
+          "read": [
+            "audit_logs[0].code",
+            "pagination.total_pages"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationInvitesV2": {
+      "hash": "fe34ac08de9481f11af4b802",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the pending invitations to join an organization.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs"
+          },
+          "read": [
+            "invites[0].email",
+            "invites[0].role"
+          ]
+        }
+      }
+    },
+    "operations/inviteOrganizationMemberV2": {
+      "hash": "01f6b8d12b206507e0eae58b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites someone to a team organization by email or Turso username.",
+        "notes": "Provide exactly one of `email` or `username`. Inviting the same person again replaces the pending invite. Invites require an admin or owner and the Scaler plan or higher.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "email": "priya.nair@example.com",
+            "role": "member"
+          },
+          "read": [
+            "invited.email",
+            "invited.role"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrganizationInviteByEmailV2": {
+      "hash": "eb5fba0057becb90f5d8147e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a pending organization invitation for the given email address.",
+        "example": {
+          "args": {
+            "organizationSlug": "northwind-labs",
+            "email": "priya.nair@example.com"
+          }
+        }
+      }
+    },
+    "operations/getCurrentUser": {
+      "hash": "ddd281b8ecce5ad3fc254bba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the profile, plan, and MFA status of the authenticated user.",
+        "example": {
+          "args": {},
+          "read": [
+            "user.username",
+            "user.mfa"
+          ]
+        }
+      }
+    },
+    "operations/listDeletedDatabases": {
+      "hash": "8b1dd8819f0f43e097cb190a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists databases deleted in the last five days that can still be restored.",
+        "notes": "Recovery endpoints identify the organization by UUID, which `getOrganization` returns as `id`. `deleted` must be `true`, and a paid plan is required.",
+        "example": {
+          "args": {
+            "organizationId": "3f8c1a92-6b4e-4d07-a5c3-91e2f7b60d48",
+            "deleted": true,
+            "search": "orders",
+            "limit": 50
+          },
+          "read": [
+            "databases[0].DbId",
+            "databases[0].deleted_at"
+          ]
+        }
+      }
+    },
+    "operations/restoreDatabase": {
+      "hash": "04bd5b10bb1ecc63ce1771cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores a deleted database with the data it held at the time of deletion.",
+        "notes": "Requires a paid plan, an admin or owner, and `restore_enabled` on the organization. Pass `name` if another database now uses the original. If the group was deleted too, restoring this database also restores the group.",
+        "example": {
+          "args": {
+            "organizationId": "3f8c1a92-6b4e-4d07-a5c3-91e2f7b60d48",
+            "databaseId": "b27e5d10-8c3f-4a96-9e41-0d6a2c8f5b37",
+            "name": "orders-recovered"
+          },
+          "read": [
+            "database.Name",
+            "database.Hostname"
+          ]
+        }
+      }
+    },
+    "operations/listDeletedGroups": {
+      "hash": "7c2a6f10437af1213cb53d05",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists groups deleted in the last five days, including empty ones.",
+        "notes": "Requires a paid plan and an organization-level token. `cascade_databases` counts the databases that a restore would bring back.",
+        "example": {
+          "args": {
+            "organizationId": "3f8c1a92-6b4e-4d07-a5c3-91e2f7b60d48",
+            "limit": 20
+          },
+          "read": [
+            "groups[0].uuid",
+            "groups[0].cascade_databases"
+          ]
+        }
+      }
+    },
+    "operations/restoreGroup": {
+      "hash": "07165b7491ab468cc1949932",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores a deleted group and the databases that were deleted with it.",
+        "notes": "The group becomes active even if some databases fail to restore. Retry each UUID listed in `failures` with `restoreDatabase`.",
+        "example": {
+          "args": {
+            "organizationId": "3f8c1a92-6b4e-4d07-a5c3-91e2f7b60d48",
+            "groupId": "e94a6f03-1d7b-4c28-b5e9-6a0f3d81c724"
+          },
+          "read": [
+            "group.name",
+            "failures"
+          ]
+        }
+      }
+    }
+  }
+}
