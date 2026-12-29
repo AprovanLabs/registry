@@ -1,0 +1,912 @@
+{
+  "schemaVersion": 1,
+  "provider": "finnhub",
+  "units": {
+    "overview": {
+      "hash": "093c39553301d5a786159235",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Finnhub API provides market and company data, including stock quotes, fundamentals, filings, news, and forex and crypto prices.",
+        "audience": "Fintech developers, quantitative researchers, and investors building dashboards, screeners, and research tools.",
+        "capabilities": [
+          "Look up ticker symbols and request stock quotes",
+          "Read company profiles, peers, and financial ratios",
+          "Track earnings dates, earnings surprises, and analyst recommendations",
+          "Review insider trades and SEC filings",
+          "Follow market and company news",
+          "Fetch historical stock, forex, and crypto candles on premium plans",
+          "Check market hours, holidays, and economic releases"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "f541f065203ce701d434e721",
+      "refs": "a2b2c939fb9ff5a90beaa063",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Copy your API key from the Finnhub dashboard and connect it as this provider's credential.",
+        "call": {
+          "operation": "companyProfile2",
+          "args": {
+            "symbol": "AAPL"
+          },
+          "description": "Fetches Apple's company profile.",
+          "read": [
+            "name",
+            "exchange"
+          ]
+        },
+        "result": "This prints the company name and the exchange it trades on, which confirms your API key works."
+      }
+    },
+    "authentication": {
+      "hash": "30d9a42e4b8c6869450d0d0d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finnhub authenticates every request with an API key, which this client sends in the `token` query parameter. Keys have no scopes. Your Finnhub plan decides which datasets and how much history you can access.",
+        "setup": [
+          "Sign in to Finnhub or create an account.",
+          "Open the dashboard and copy your API key.",
+          "Store the key as this provider's credential.",
+          "Confirm your plan includes any premium data you need, such as `stockCandles` or `economicCalendar`."
+        ],
+        "scopes": [],
+        "docsUrl": "https://finnhub.io/docs/api/authentication"
+      }
+    },
+    "guides": {
+      "hash": "4f42a9aa348b79c09c322338",
+      "refs": "0e962aa6feef128a9cb7ab88",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "research-earnings-release",
+            "title": "Research a company on the earnings calendar",
+            "summary": "Pick an earnings release, then review that company's earnings track record and recent news.",
+            "inputs": {
+              "startDate": "2026-12-07",
+              "endDate": "2026-12-11"
+            },
+            "steps": [
+              {
+                "title": "Find an earnings release",
+                "body": "Load the releases scheduled in your date range.",
+                "call": {
+                  "as": "calendar",
+                  "operation": "earningsCalendar",
+                  "args": {},
+                  "bind": {
+                    "from": "startDate",
+                    "to": "endDate"
+                  }
+                },
+                "show": [
+                  "calendar.earningsCalendar[0].symbol",
+                  "calendar.earningsCalendar[0].date"
+                ]
+              },
+              {
+                "title": "Check past earnings surprises",
+                "body": "Compare reported EPS with estimates over the last four quarters.",
+                "call": {
+                  "as": "history",
+                  "operation": "companyEarnings",
+                  "args": {
+                    "limit": 4
+                  },
+                  "bind": {
+                    "symbol": "calendar.earningsCalendar[0].symbol"
+                  }
+                },
+                "show": [
+                  "history[0].surprisePercent"
+                ]
+              },
+              {
+                "title": "Read related headlines",
+                "body": "Use the ticker from the earnings history to pull coverage from the same period.",
+                "call": {
+                  "as": "news",
+                  "operation": "companyNews",
+                  "args": {},
+                  "bind": {
+                    "symbol": "history[0].symbol",
+                    "from": "startDate",
+                    "to": "endDate"
+                  }
+                },
+                "show": [
+                  "news[0].headline",
+                  "news[0].url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "compare-with-peer",
+            "title": "Compare a company with a peer",
+            "summary": "Find a comparable company and load its profile and financial metrics.",
+            "steps": [
+              {
+                "title": "Find peers",
+                "body": "List companies in the same sub-industry. The first entry is often the company you asked about, so this guide uses the second.",
+                "call": {
+                  "as": "peers",
+                  "operation": "companyPeers",
+                  "args": {
+                    "symbol": "AAPL",
+                    "grouping": "subIndustry"
+                  }
+                }
+              },
+              {
+                "title": "Load the peer's profile",
+                "body": "Get the peer's name and market capitalization.",
+                "call": {
+                  "as": "peer",
+                  "operation": "companyProfile2",
+                  "args": {},
+                  "bind": {
+                    "symbol": "peers[1]"
+                  }
+                },
+                "show": [
+                  "peer.name",
+                  "peer.marketCapitalization"
+                ]
+              },
+              {
+                "title": "Load the peer's metrics",
+                "body": "Request the full set of ratios and metrics for that peer.",
+                "call": {
+                  "as": "financials",
+                  "operation": "companyBasicFinancials",
+                  "args": {
+                    "metric": "all"
+                  },
+                  "bind": {
+                    "symbol": "peer.ticker"
+                  }
+                },
+                "show": [
+                  "financials.metric[\"52WeekHigh\"]",
+                  "financials.metric.beta"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "read-quarterly-report",
+            "title": "Pull financials from a quarterly filing",
+            "summary": "Find a company's latest 10-Q and extract the figures reported in it.",
+            "steps": [
+              {
+                "title": "Find the latest 10-Q",
+                "body": "Filter the company's SEC filings to quarterly reports.",
+                "call": {
+                  "as": "reports",
+                  "operation": "filings",
+                  "args": {
+                    "symbol": "AAPL",
+                    "form": "10-Q",
+                    "from": "2026-01-01"
+                  }
+                },
+                "show": [
+                  "reports[0].filedDate",
+                  "reports[0].reportUrl"
+                ]
+              },
+              {
+                "title": "Extract the reported figures",
+                "body": "Pass the filing's accession number and ask for quarterly data, since this call defaults to annual reports.",
+                "call": {
+                  "as": "statements",
+                  "operation": "financialsReported",
+                  "args": {
+                    "freq": "quarterly"
+                  },
+                  "bind": {
+                    "accessNumber": "reports[0].accessNumber"
+                  }
+                },
+                "show": [
+                  "statements.data[0].endDate",
+                  "statements.data[0].report"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "1abf3e182cb7cb14fa51c104",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Finnhub has no page or cursor parameters. Several endpoints cap each response, so split a long period into smaller `from` and `to` windows and request them one after another.",
+        "errors": "Finnhub uses standard HTTP status codes. A 401 points to a missing or invalid API key, and a 403 usually means your plan does not include that dataset. An empty result is often still a success: candle calls, for example, report `s` as `no_data`.",
+        "rateLimits": "Each plan has its own request allowance, and every account is also capped at 30 calls per second. Finnhub answers with a 429 when you exceed a limit, so back off before retrying.",
+        "webhooks": "These operations do not include webhook subscriptions. To follow updates, poll on a schedule, for example `marketNews` with `minId` set to the last article you saw. For live prices, use Finnhub's separate WebSocket feed, which allows one connection per API key."
+      }
+    },
+    "groups": {
+      "hash": "bf2b555ee3e8cc234eefedc1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "symbols-and-markets",
+            "title": "Symbols and markets",
+            "summary": "Find securities, check exchange hours, and list index members.",
+            "operations": [
+              "symbolSearch",
+              "stockSymbols",
+              "marketStatus",
+              "marketHoliday",
+              "indicesConstituents"
+            ]
+          },
+          {
+            "id": "stock-prices",
+            "title": "Stock prices",
+            "summary": "Get current quotes and historical candles.",
+            "operations": [
+              "quote",
+              "stockCandles"
+            ]
+          },
+          {
+            "id": "companies",
+            "title": "Companies and filings",
+            "summary": "Read company profiles, financials, SEC filings, and patents.",
+            "operations": [
+              "companyProfile2",
+              "companyPeers",
+              "companyBasicFinancials",
+              "financialsReported",
+              "filings",
+              "stockUsptoPatent"
+            ]
+          },
+          {
+            "id": "earnings-and-estimates",
+            "title": "Earnings and estimates",
+            "summary": "Follow earnings results, upcoming IPOs, and analyst ratings.",
+            "operations": [
+              "companyEarnings",
+              "earningsCalendar",
+              "recommendationTrends",
+              "ipoCalendar"
+            ]
+          },
+          {
+            "id": "insiders",
+            "title": "Insiders",
+            "summary": "Review insider transactions and sentiment.",
+            "operations": [
+              "insiderTransactions",
+              "insiderSentiment"
+            ]
+          },
+          {
+            "id": "news",
+            "title": "News",
+            "summary": "Read market and company news.",
+            "operations": [
+              "marketNews",
+              "companyNews"
+            ]
+          },
+          {
+            "id": "forex",
+            "title": "Forex",
+            "summary": "Browse currency pairs and fetch exchange rates and candles.",
+            "operations": [
+              "forexExchanges",
+              "forexSymbols",
+              "forexCandles",
+              "forexRates"
+            ]
+          },
+          {
+            "id": "crypto",
+            "title": "Crypto",
+            "summary": "Browse crypto exchanges, coin profiles, and candles.",
+            "operations": [
+              "cryptoExchanges",
+              "cryptoSymbols",
+              "cryptoProfile",
+              "cryptoCandles"
+            ]
+          },
+          {
+            "id": "economics",
+            "title": "Economics",
+            "summary": "Look up country data and macroeconomic releases.",
+            "operations": [
+              "country",
+              "economicCalendar"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/symbolSearch": {
+      "hash": "8553af10ca43c13fa642099e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds the securities that best match a ticker, company name, ISIN, or CUSIP.",
+        "example": {
+          "args": {
+            "q": "apple",
+            "exchange": "US"
+          },
+          "read": [
+            "result[0].symbol",
+            "result[0].description"
+          ]
+        }
+      }
+    },
+    "operations/stockSymbols": {
+      "hash": "c406cc7b1e17865a7c1efca8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the stocks Finnhub supports on an exchange.",
+        "notes": "Non-US symbols carry an exchange suffix, as in `SAN.MC`. Pass `symbol` on to other calls.",
+        "example": {
+          "args": {
+            "exchange": "US",
+            "mic": "XNGS",
+            "securityType": "Common Stock"
+          },
+          "read": [
+            "[0].symbol",
+            "[0].description"
+          ]
+        }
+      }
+    },
+    "operations/marketStatus": {
+      "hash": "d4174465e696943698112d6e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports whether an exchange is open and which trading session is active.",
+        "example": {
+          "args": {
+            "exchange": "US"
+          },
+          "read": [
+            "isOpen",
+            "session"
+          ]
+        }
+      }
+    },
+    "operations/marketHoliday": {
+      "hash": "16557b2ad9acafa8f6925128",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists an exchange's market holidays and shortened trading days.",
+        "notes": "`tradingHour` is filled in only on days when the market is partially open.",
+        "example": {
+          "args": {
+            "exchange": "US"
+          },
+          "read": [
+            "data[0].eventName",
+            "data[0].atDate"
+          ]
+        }
+      }
+    },
+    "operations/companyProfile2": {
+      "hash": "18a654cea6084447519b1a82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a company's basic profile, including industry, exchange, and market capitalization.",
+        "notes": "Identify the company with one of `symbol`, `isin`, or `cusip`.",
+        "example": {
+          "args": {
+            "symbol": "AAPL"
+          },
+          "read": [
+            "name",
+            "finnhubIndustry"
+          ]
+        }
+      }
+    },
+    "operations/marketNews": {
+      "hash": "0d022e6f9250f0fa0d28ac8e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the latest market headlines in one news category.",
+        "notes": "`category` takes `general`, `forex`, `crypto`, or `merger`. Set `minId` to the newest `id` you have seen to fetch only later articles.",
+        "example": {
+          "args": {
+            "category": "general"
+          },
+          "read": [
+            "[0].headline",
+            "[0].url"
+          ]
+        }
+      }
+    },
+    "operations/companyNews": {
+      "hash": "b7d0d315016f395b9e94b169",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists news articles about one company within a date range.",
+        "notes": "Coverage is limited to North American companies, and the free tier includes one year of history.",
+        "example": {
+          "args": {
+            "symbol": "AAPL",
+            "from": "2026-11-01",
+            "to": "2026-11-08"
+          },
+          "read": [
+            "[0].headline",
+            "[0].source"
+          ]
+        }
+      }
+    },
+    "operations/companyPeers": {
+      "hash": "827dc5c6334a148cfd2c8238",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists comparable companies in the same country and sector or industry.",
+        "example": {
+          "args": {
+            "symbol": "AAPL",
+            "grouping": "industry"
+          },
+          "read": [
+            "[0]",
+            "[1]"
+          ]
+        }
+      }
+    },
+    "operations/companyBasicFinancials": {
+      "hash": "48bc0d48a77536d08d0cfeb3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a company's key ratios and metrics, such as margins, P/E, and the 52-week range.",
+        "example": {
+          "args": {
+            "symbol": "AAPL",
+            "metric": "all"
+          },
+          "read": [
+            "metric[\"52WeekHigh\"]",
+            "metric.beta"
+          ]
+        }
+      }
+    },
+    "operations/insiderTransactions": {
+      "hash": "04ee113a7d0af14506e40a5e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists share transactions reported by a company's insiders.",
+        "notes": "Each call returns at most 100 transactions. In `change`, a positive number indicates a buy and a negative number a sale.",
+        "example": {
+          "args": {
+            "symbol": "AAPL",
+            "from": "2026-07-01",
+            "to": "2026-10-01"
+          },
+          "read": [
+            "data[0].name",
+            "data[0].change"
+          ]
+        }
+      }
+    },
+    "operations/insiderSentiment": {
+      "hash": "4d97be521041cdbbf372e163",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns monthly insider buying and selling sentiment for a US company.",
+        "notes": "`mspr` ranges from -100 (most negative) to 100 (most positive).",
+        "example": {
+          "args": {
+            "symbol": "AAPL",
+            "from": "2026-01-01",
+            "to": "2026-10-01"
+          },
+          "read": [
+            "data[0].month",
+            "data[0].mspr"
+          ]
+        }
+      }
+    },
+    "operations/financialsReported": {
+      "hash": "dc39c2752bc3f5478f8d0a01",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns financial statements as a company reported them in its SEC filings.",
+        "notes": "`freq` defaults to `annual`. The `from` and `to` filters apply to the reporting period's end date.",
+        "example": {
+          "args": {
+            "symbol": "AAPL",
+            "freq": "quarterly",
+            "from": "2026-01-01"
+          },
+          "read": [
+            "data[0].accessNumber",
+            "data[0].report"
+          ]
+        }
+      }
+    },
+    "operations/filings": {
+      "hash": "3dcf70e04d14ba51d59e1e39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists SEC filings with links to the original documents.",
+        "notes": "Returns at most 250 filings. Omit `symbol`, `cik`, and `accessNumber` to get the latest filings across companies.",
+        "example": {
+          "args": {
+            "symbol": "AAPL",
+            "form": "10-Q",
+            "from": "2026-01-01"
+          },
+          "read": [
+            "[0].accessNumber",
+            "[0].reportUrl"
+          ]
+        }
+      }
+    },
+    "operations/ipoCalendar": {
+      "hash": "d8820b66ecc42167124acdc3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent and upcoming IPOs in a date range.",
+        "example": {
+          "args": {
+            "from": "2026-11-01",
+            "to": "2026-12-31"
+          },
+          "read": [
+            "ipoCalendar[0].name",
+            "ipoCalendar[0].status"
+          ]
+        }
+      }
+    },
+    "operations/recommendationTrends": {
+      "hash": "56d7838954f4c9aa5953e2ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns monthly counts of analyst buy, hold, and sell recommendations for a company.",
+        "example": {
+          "args": {
+            "symbol": "AAPL"
+          },
+          "read": [
+            "[0].buy",
+            "[0].hold"
+          ]
+        }
+      }
+    },
+    "operations/companyEarnings": {
+      "hash": "9cac6b102f2a4725d72bac73",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a company's past quarterly earnings against estimates.",
+        "notes": "The free tier covers only the last four quarters.",
+        "example": {
+          "args": {
+            "symbol": "AAPL",
+            "limit": 4
+          },
+          "read": [
+            "[0].actual",
+            "[0].surprisePercent"
+          ]
+        }
+      }
+    },
+    "operations/earningsCalendar": {
+      "hash": "21abd814fb39fd1ab9f276a6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists scheduled and past earnings releases with EPS and revenue figures.",
+        "notes": "EPS and revenue are adjusted (non-GAAP) figures. International markets are excluded unless `international` is `true`.",
+        "example": {
+          "args": {
+            "from": "2026-11-02",
+            "to": "2026-11-06"
+          },
+          "read": [
+            "earningsCalendar[0].symbol",
+            "earningsCalendar[0].hour"
+          ]
+        }
+      }
+    },
+    "operations/quote": {
+      "hash": "fc25e8e5218415171f68d954",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the current quote for a US stock along with the day's range and change.",
+        "notes": "Finnhub discourages constant polling and recommends its WebSocket feed for live updates.",
+        "example": {
+          "args": {
+            "symbol": "AAPL"
+          },
+          "read": [
+            "c",
+            "dp"
+          ]
+        }
+      }
+    },
+    "operations/stockCandles": {
+      "hash": "ae819066d1849333dbd37ae9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns historical OHLCV candles for a stock.",
+        "notes": "Requires premium access. Daily candles are split-adjusted and intraday candles are not. One call returns at most a month of intraday data, and `s` is `no_data` when the range is empty.",
+        "example": {
+          "args": {
+            "symbol": "AAPL",
+            "resolution": "D",
+            "from": 1788220800,
+            "to": 1790812800
+          },
+          "read": [
+            "t[0]",
+            "c[0]"
+          ]
+        }
+      }
+    },
+    "operations/indicesConstituents": {
+      "hash": "c58f5d0518d5155b5630443a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the member stocks of a market index and their weights.",
+        "notes": "Requires premium access.",
+        "example": {
+          "args": {
+            "symbol": "^GSPC"
+          },
+          "read": [
+            "constituents[0]",
+            "constituentsBreakdown[0].weight"
+          ]
+        }
+      }
+    },
+    "operations/forexExchanges": {
+      "hash": "1f36a9e718eb6e8a3d5be80b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the forex brokers and exchanges Finnhub supports.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/forexSymbols": {
+      "hash": "14222b1606c38312ce488847",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the currency pairs available on one forex exchange.",
+        "example": {
+          "args": {
+            "exchange": "oanda"
+          },
+          "read": [
+            "[0].symbol",
+            "[0].displaySymbol"
+          ]
+        }
+      }
+    },
+    "operations/forexCandles": {
+      "hash": "58a99d36d94065131db4dae3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns historical candles for a forex pair.",
+        "notes": "Requires premium access. Use the exchange-prefixed `symbol` from `forexSymbols`.",
+        "example": {
+          "args": {
+            "symbol": "OANDA:EUR_USD",
+            "resolution": "D",
+            "from": 1788220800,
+            "to": 1790812800
+          },
+          "read": [
+            "s",
+            "c[0]"
+          ]
+        }
+      }
+    },
+    "operations/forexRates": {
+      "hash": "a220fab3bc153acd55ca7e95",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns exchange rates from one base currency to every other supported currency.",
+        "notes": "Requires premium access. `base` defaults to `EUR`, and omitting `date` returns the latest rates.",
+        "example": {
+          "args": {
+            "base": "USD"
+          },
+          "read": [
+            "quote.EUR",
+            "quote.JPY"
+          ]
+        }
+      }
+    },
+    "operations/cryptoExchanges": {
+      "hash": "524cd0dbd0055ccda40e1f95",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the cryptocurrency exchanges Finnhub supports.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/cryptoSymbols": {
+      "hash": "599778e09bbe7aaaefc7cdb5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the trading pairs available on one crypto exchange.",
+        "example": {
+          "args": {
+            "exchange": "BINANCE"
+          },
+          "read": [
+            "[0].symbol",
+            "[0].description"
+          ]
+        }
+      }
+    },
+    "operations/cryptoProfile": {
+      "hash": "685c977d3a84367fd19b193f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns descriptive and supply data for a cryptocurrency.",
+        "notes": "Requires premium access. Pass the bare coin ticker, such as `BTC`, without an exchange prefix.",
+        "example": {
+          "args": {
+            "symbol": "BTC"
+          },
+          "read": [
+            "longName",
+            "circulatingSupply"
+          ]
+        }
+      }
+    },
+    "operations/cryptoCandles": {
+      "hash": "da622c21877ee8f8e858867f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns historical OHLCV candles for a crypto trading pair.",
+        "notes": "Requires premium access. Use the exchange-prefixed `symbol` from `cryptoSymbols`.",
+        "example": {
+          "args": {
+            "symbol": "BINANCE:BTCUSDT",
+            "resolution": "60",
+            "from": 1788220800,
+            "to": 1788307200
+          },
+          "read": [
+            "t[0]",
+            "c[0]"
+          ]
+        }
+      }
+    },
+    "operations/stockUsptoPatent": {
+      "hash": "e57fc72a2df6c1d8e4fe07d7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a company's US patent filings within a date range.",
+        "notes": "Each call returns at most 250 records.",
+        "example": {
+          "args": {
+            "symbol": "NVDA",
+            "from": "2026-06-01",
+            "to": "2026-09-01"
+          },
+          "read": [
+            "data[0].patentNumber",
+            "data[0].description"
+          ]
+        }
+      }
+    },
+    "operations/country": {
+      "hash": "e40ee666a9da9ce9ae7576f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists countries with their codes, currencies, and risk metrics.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].country",
+            "[0].currencyCode"
+          ]
+        }
+      }
+    },
+    "operations/economicCalendar": {
+      "hash": "5ae818e038969f68aefdf842",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent and upcoming macroeconomic releases with estimates and actual values.",
+        "notes": "Requires premium access. Historical events and surprises are available only to Enterprise clients.",
+        "example": {
+          "args": {
+            "from": "2026-12-01",
+            "to": "2026-12-07"
+          },
+          "read": [
+            "economicCalendar[0].event",
+            "economicCalendar[0].estimate"
+          ]
+        }
+      }
+    }
+  }
+}
