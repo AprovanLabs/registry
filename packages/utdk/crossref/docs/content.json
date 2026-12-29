@@ -1,0 +1,700 @@
+{
+  "schemaVersion": 1,
+  "provider": "crossref",
+  "units": {
+    "overview": {
+      "hash": "307a47bb03c3e06d77e91467",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Crossref REST API provides open access to metadata that publishers deposit for scholarly works registered with a Crossref DOI, along with the journals, members, and funders connected to them.",
+        "audience": "Research tools, reference managers, libraries, and analysts who look up citations or study scholarly output.",
+        "capabilities": [
+          "Look up full metadata for a DOI",
+          "Search works by keyword and filter by date, type, or publisher",
+          "Find a journal by name or ISSN and list its articles",
+          "Explore research that credits a funding organization",
+          "Inspect publisher members, their DOI prefixes, and metadata coverage",
+          "Check which registration agency holds a DOI",
+          "Count works across facets and browse licenses and work types"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "1bd98c4a44777a774a68fe06",
+      "refs": "1d7b008b835f6490eb2e1912",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Crossref needs no credential. For ongoing use, add your contact email in the `mailto` argument of list calls so requests go to the polite pool.",
+        "call": {
+          "operation": "works.get",
+          "args": {
+            "doi": "10.1371/journal.pone.0000001"
+          },
+          "description": "Fetches the metadata registered for one PLOS ONE article.",
+          "read": [
+            "message.title[0]",
+            "message.publisher"
+          ]
+        },
+        "result": "The payload sits under `message`. This prints the article's title and the publisher that deposited it."
+      }
+    },
+    "authentication": {
+      "hash": "5d37846b4feefc16023742b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Crossref REST API is public and requires no API key or account. Crossref asks regular users to identify themselves with an email address, which moves their requests to the polite pool.",
+        "setup": [
+          "Call the API directly; no credential setup is needed.",
+          "Pass a contact email address in `mailto` on list requests to be served from the polite pool.",
+          "Organizations that need higher limits can subscribe to Crossref's paid Metadata Plus service."
+        ],
+        "scopes": [],
+        "docsUrl": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/"
+      }
+    },
+    "guides": {
+      "hash": "9e1e2a0373a69d67950ec8f0",
+      "refs": "ac9607ffe5bc13559868a0da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "resolve-citation",
+            "title": "Resolve a citation to a DOI",
+            "summary": "Search for a work by its bibliographic details and fetch the full record of the best match.",
+            "steps": [
+              {
+                "title": "Search for the citation",
+                "body": "Combine the author and title in `query` and keep only the top match.",
+                "call": {
+                  "as": "matches",
+                  "operation": "works.list",
+                  "args": {
+                    "query": "Almeida Neural Substrate of Cold-Seeking Behavior in Endotoxin Shock",
+                    "filter": "from-pub-date:2006,until-pub-date:2006",
+                    "rows": 1,
+                    "select": "DOI,title,score"
+                  }
+                }
+              },
+              {
+                "title": "Fetch the full record",
+                "body": "`select` trimmed the search result, so load the complete metadata by DOI.",
+                "call": {
+                  "as": "work",
+                  "operation": "works.get",
+                  "bind": {
+                    "doi": "matches.message.items[0].DOI"
+                  },
+                  "args": {}
+                },
+                "show": [
+                  "work.message.title[0]",
+                  "work.message[\"is-referenced-by-count\"]"
+                ]
+              },
+              {
+                "title": "Open the journal",
+                "body": "Use the article's ISSN to see who publishes the journal and how much it has deposited.",
+                "call": {
+                  "as": "journal",
+                  "operation": "journals.get",
+                  "bind": {
+                    "issn": "work.message.ISSN"
+                  },
+                  "args": {}
+                },
+                "show": [
+                  "journal.message.title",
+                  "journal.message.counts"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "funded-research",
+            "title": "Find research backed by a funder",
+            "summary": "Look up a funder in the Funder Registry and list its most-cited recent work.",
+            "steps": [
+              {
+                "title": "Find the funder",
+                "body": "Search the registry by name and narrow it to one country.",
+                "call": {
+                  "as": "funders",
+                  "operation": "funders.list",
+                  "args": {
+                    "query": "wellcome trust",
+                    "filter": "location:United Kingdom",
+                    "rows": 1
+                  }
+                }
+              },
+              {
+                "title": "Inspect the funder",
+                "body": "The detail record shows how many works cite this funder and its suborganizations.",
+                "call": {
+                  "as": "funder",
+                  "operation": "funders.get",
+                  "bind": {
+                    "id": "funders.message.items[0].id"
+                  },
+                  "args": {}
+                },
+                "show": [
+                  "funder.message.name",
+                  "funder.message[\"work-count\"]"
+                ]
+              },
+              {
+                "title": "Rank funded works",
+                "body": "Sort works published since 2024 by the number of citations Crossref knows about.",
+                "call": {
+                  "as": "works",
+                  "operation": "funders.listWorks",
+                  "bind": {
+                    "id": "funder.message.id"
+                  },
+                  "args": {
+                    "filter": "from-pub-date:2024-01-01",
+                    "sort": "is-referenced-by-count",
+                    "order": "desc",
+                    "rows": 10,
+                    "select": "DOI,title,is-referenced-by-count"
+                  }
+                },
+                "show": [
+                  "works.message[\"total-results\"]",
+                  "works.message.items[0].title[0]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "publisher-output",
+            "title": "Survey a publisher's output",
+            "summary": "Find a Crossref member, check its DOI prefixes, and summarize what it deposited recently.",
+            "steps": [
+              {
+                "title": "Find the member",
+                "body": "Members are the organizations that register content with Crossref.",
+                "call": {
+                  "as": "members",
+                  "operation": "members.list",
+                  "args": {
+                    "query": "Public Library of Science",
+                    "rows": 1
+                  }
+                }
+              },
+              {
+                "title": "Load the member profile",
+                "body": "The profile lists the member's DOI prefixes and coverage statistics.",
+                "call": {
+                  "as": "member",
+                  "operation": "members.get",
+                  "bind": {
+                    "id": "members.message.items[0].id"
+                  },
+                  "args": {}
+                },
+                "show": [
+                  "member.message[\"primary-name\"]"
+                ]
+              },
+              {
+                "title": "Count new records by type",
+                "body": "`rows: 0` skips the records and returns only totals and approximate facet counts.",
+                "call": {
+                  "as": "output",
+                  "operation": "prefixes.listWorks",
+                  "bind": {
+                    "prefix": "member.message.prefixes[0]"
+                  },
+                  "args": {
+                    "filter": "from-created-date:2026-01-01",
+                    "rows": 0,
+                    "facet": "type-name:10"
+                  }
+                },
+                "show": [
+                  "output.message[\"total-results\"]",
+                  "output.message.facets"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "harvest-journal",
+            "title": "Harvest a journal's articles with a cursor",
+            "summary": "Identify a journal and page through its articles using cursor-based pagination.",
+            "steps": [
+              {
+                "title": "Find the journal",
+                "body": "Search journals by title. Each journal can list several ISSNs.",
+                "call": {
+                  "as": "journals",
+                  "operation": "journals.list",
+                  "args": {
+                    "query": "eLife",
+                    "rows": 1
+                  }
+                }
+              },
+              {
+                "title": "Start the cursor",
+                "body": "Send `cursor` set to `*` to open a cursor over the results.",
+                "call": {
+                  "as": "firstPage",
+                  "operation": "journals.listWorks",
+                  "bind": {
+                    "issn": "journals.message.items[0].ISSN"
+                  },
+                  "args": {
+                    "cursor": "*",
+                    "rows": 100,
+                    "filter": "from-index-date:2026-01-01",
+                    "select": "DOI,title,published"
+                  }
+                }
+              },
+              {
+                "title": "Fetch the next page",
+                "body": "Pass `next-cursor` with the same filters. Keep going until a page has fewer items than `rows`.",
+                "call": {
+                  "as": "nextPage",
+                  "operation": "journals.listWorks",
+                  "bind": {
+                    "issn": "journals.message.items[0].ISSN",
+                    "cursor": "firstPage.message[\"next-cursor\"]"
+                  },
+                  "args": {
+                    "rows": 100,
+                    "filter": "from-index-date:2026-01-01",
+                    "select": "DOI,title,published"
+                  }
+                },
+                "show": [
+                  "nextPage.message.items[0].DOI"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "7cf8b58397768d249712e76d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "`rows` sets the page size up to 1000. `offset` reaches only the first 10,000 results. For deeper walks start with `cursor` set to `*`, then pass the `next-cursor` value back as `cursor` until a page returns fewer items than you requested. An unused cursor expires after five minutes.",
+        "errors": "Successful responses have `status` set to `ok` and the payload in `message`. An unknown DOI or ID returns 404, and an invalid filter or parameter returns 400 with details about what was rejected. Transient 5xx errors are worth retrying with backoff.",
+        "rateLimits": "Crossref limits both request rate and concurrency. Limits are lowest for anonymous list queries and higher for the polite pool, which you join by sending your email in `mailto`. Responses report the current limits in `X-Rate-Limit-Limit`, `X-Rate-Limit-Interval`, and `X-Concurrency-Limit`. Back off when you receive a 429.",
+        "webhooks": "Crossref offers no webhooks. To track new or changed records, poll `works.list` with a `from-index-date` filter set to the time of your previous run."
+      }
+    },
+    "groups": {
+      "hash": "bf2d437045f70ad2c3400aac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "works",
+            "title": "Works",
+            "summary": "Search scholarly works and look up DOI records.",
+            "operations": [
+              "works.list",
+              "works.get",
+              "works.listAgency"
+            ]
+          },
+          {
+            "id": "journals",
+            "title": "Journals",
+            "summary": "Find journals and the works they publish.",
+            "operations": [
+              "journals.list",
+              "journals.get",
+              "journals.listWorks"
+            ]
+          },
+          {
+            "id": "funders",
+            "title": "Funders",
+            "summary": "Explore the Funder Registry and funded research.",
+            "operations": [
+              "funders.list",
+              "funders.get",
+              "funders.listWorks"
+            ]
+          },
+          {
+            "id": "members",
+            "title": "Members and prefixes",
+            "summary": "Inspect depositing organizations and their DOI prefixes.",
+            "operations": [
+              "members.list",
+              "members.get",
+              "members.listWorks",
+              "prefixes.get",
+              "prefixes.listWorks"
+            ]
+          },
+          {
+            "id": "reference",
+            "title": "Types and licenses",
+            "summary": "Browse work types and the licenses used by deposits.",
+            "operations": [
+              "types.list",
+              "types.get",
+              "types.listWorks",
+              "licenses.list"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/members.listWorks": {
+      "hash": "09f7f40358baf2e740c1621d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists or searches the works deposited by one Crossref member.",
+        "example": {
+          "args": {
+            "id": 340,
+            "filter": "from-pub-date:2026-01-01",
+            "rows": 20,
+            "select": "DOI,title"
+          },
+          "read": [
+            "message[\"total-results\"]",
+            "message.items[0].DOI"
+          ]
+        }
+      }
+    },
+    "operations/journals.list": {
+      "hash": "6f1578bccc8eedea2cffe671",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists journals registered with Crossref or searches them by name.",
+        "example": {
+          "args": {
+            "query": "neuroscience",
+            "rows": 10
+          },
+          "read": [
+            "message.items[0].title",
+            "message.items[0].ISSN"
+          ]
+        }
+      }
+    },
+    "operations/members.get": {
+      "hash": "8783cf7feac856323f0a3ac8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a member's profile, DOI prefixes, record counts, and metadata coverage.",
+        "example": {
+          "args": {
+            "id": 340
+          },
+          "read": [
+            "message[\"primary-name\"]",
+            "message.prefixes"
+          ]
+        }
+      }
+    },
+    "operations/prefixes.listWorks": {
+      "hash": "e5a436b5bba8ddfdbcda1cfd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists or searches the works registered under one DOI prefix.",
+        "example": {
+          "args": {
+            "prefix": "10.1371",
+            "query": "malaria vaccine",
+            "sort": "published",
+            "rows": 10
+          },
+          "read": [
+            "message[\"total-results\"]",
+            "message.items[0].title[0]"
+          ]
+        }
+      }
+    },
+    "operations/funders.listWorks": {
+      "hash": "86469463d93eb58ea18f7166",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the works whose metadata credits a given funder.",
+        "notes": "Funded works appear only when the publisher deposited funding metadata.",
+        "example": {
+          "args": {
+            "id": "100010269",
+            "filter": "has-license:true",
+            "rows": 25,
+            "select": "DOI,title,license"
+          },
+          "read": [
+            "message[\"total-results\"]",
+            "message.items[0].DOI"
+          ]
+        }
+      }
+    },
+    "operations/journals.get": {
+      "hash": "83c3e28873204dec8766e4a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a journal's publisher, ISSNs, and record statistics.",
+        "example": {
+          "args": {
+            "issn": [
+              "1932-6203"
+            ]
+          },
+          "read": [
+            "message.title",
+            "message.coverage"
+          ]
+        }
+      }
+    },
+    "operations/types.get": {
+      "hash": "1017703699567b873a7b426d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the ID and readable label of one work type.",
+        "example": {
+          "args": {
+            "id": "journal-article"
+          },
+          "read": [
+            "message.label"
+          ]
+        }
+      }
+    },
+    "operations/licenses.list": {
+      "hash": "1b3670e6f07fada6e44db5b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists license URLs found in Crossref metadata with the number of works using each.",
+        "example": {
+          "args": {
+            "query": "https://creativecommons.org/licenses/by/4.0/",
+            "rows": 10
+          },
+          "read": [
+            "message.items[0].URL",
+            "message.items[0][\"work-count\"]"
+          ]
+        }
+      }
+    },
+    "operations/types.list": {
+      "hash": "6fa904090976ba980e022db1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the work types Crossref recognizes, such as journal articles, books, and datasets.",
+        "example": {
+          "args": {
+            "rows": 50
+          },
+          "read": [
+            "message.items[0].id",
+            "message.items[0].label"
+          ]
+        }
+      }
+    },
+    "operations/works.get": {
+      "hash": "33440167b43095b483f79906",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns all the metadata Crossref holds for one DOI.",
+        "notes": "DOIs from other registration agencies return 404. Use `works.listAgency` to find out who holds one.",
+        "example": {
+          "args": {
+            "doi": "10.1371/journal.pone.0000001"
+          },
+          "read": [
+            "message.title[0]",
+            "message[\"is-referenced-by-count\"]"
+          ]
+        }
+      }
+    },
+    "operations/types.listWorks": {
+      "hash": "764c3e2fc1337c84dfac74be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists or searches every work of one type.",
+        "example": {
+          "args": {
+            "id": "dataset",
+            "query": "sea ice thickness",
+            "rows": 10
+          },
+          "read": [
+            "message[\"total-results\"]",
+            "message.items[0].DOI"
+          ]
+        }
+      }
+    },
+    "operations/works.list": {
+      "hash": "9161a34184416161687b8a98",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches, filters, and pages through all works registered with Crossref.",
+        "notes": "Combine comma-separated `name:value` filters and trim fields with `select`. Facet counts are approximate. `sample` returns up to 100 random works.",
+        "example": {
+          "args": {
+            "query": "coral reef bleaching",
+            "filter": "type:journal-article,from-pub-date:2025",
+            "rows": 20,
+            "select": "DOI,title,publisher"
+          },
+          "read": [
+            "message[\"total-results\"]",
+            "message.items[0].DOI"
+          ]
+        }
+      }
+    },
+    "operations/works.listAgency": {
+      "hash": "2c83c08e780b2413ad7fdcb6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Identifies the DOI registration agency responsible for a DOI.",
+        "notes": "This also works for DOIs registered outside Crossref, such as DataCite records.",
+        "example": {
+          "args": {
+            "doi": "10.1371/journal.pone.0000001"
+          },
+          "read": [
+            "message.DOI",
+            "message.agency"
+          ]
+        }
+      }
+    },
+    "operations/members.list": {
+      "hash": "e65af60ef545d7d39678dbbb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists or searches the organizations that register content with Crossref.",
+        "example": {
+          "args": {
+            "query": "Public Library of Science",
+            "rows": 5
+          },
+          "read": [
+            "message.items[0].id",
+            "message.items[0][\"primary-name\"]"
+          ]
+        }
+      }
+    },
+    "operations/journals.listWorks": {
+      "hash": "09837fce0492390fe7707129",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists or searches the works published in the journal with the given ISSN.",
+        "example": {
+          "args": {
+            "issn": [
+              "1932-6203"
+            ],
+            "sort": "is-referenced-by-count",
+            "order": "desc",
+            "rows": 10
+          },
+          "read": [
+            "message.items[0].DOI",
+            "message.items[0].title[0]"
+          ]
+        }
+      }
+    },
+    "operations/funders.get": {
+      "hash": "adb12f29ba3f3af6c8fcbcfe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a funder's record together with its place in the funder hierarchy and its work counts.",
+        "notes": "Check `replaced-by` for funder IDs that have been superseded.",
+        "example": {
+          "args": {
+            "id": "100010269"
+          },
+          "read": [
+            "message.name",
+            "message[\"work-count\"]"
+          ]
+        }
+      }
+    },
+    "operations/funders.list": {
+      "hash": "5c0377573cf7b813ba573720",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists funders in the Funder Registry, searchable by name and filterable by country.",
+        "example": {
+          "args": {
+            "filter": "location:United Kingdom",
+            "query": "wellcome",
+            "rows": 10
+          },
+          "read": [
+            "message.items[0].id",
+            "message.items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/prefixes.get": {
+      "hash": "9c129600399d5199b4549ecb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the name of the organization that owns a DOI prefix and a link to its member record.",
+        "example": {
+          "args": {
+            "prefix": "10.1371"
+          },
+          "read": [
+            "message.name",
+            "message.member"
+          ]
+        }
+      }
+    }
+  }
+}

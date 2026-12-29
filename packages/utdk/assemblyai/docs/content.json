@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "provider": "assemblyai",
+  "units": {
+    "overview": {
+      "hash": "8889bdfe17209e2dbf47c36a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The AssemblyAI API transcribes recorded audio and video into text with timestamps, speaker labels, and optional analysis such as sentiment and entity detection. Jobs run asynchronously: you submit a media URL, then collect the finished transcript.",
+        "audience": "Developers building call analytics, meeting notes, podcast and video captioning, compliance redaction, and other products that work with recorded speech.",
+        "capabilities": [
+          "Submit media from a public or signed URL, or upload a local file first",
+          "Label speakers, detect the spoken language, and boost recognition of domain terms",
+          "Get notified by webhook when a transcription finishes or fails",
+          "Export SRT or WebVTT subtitles for video players",
+          "Read a transcript split into sentences or paragraphs",
+          "Find every occurrence and timestamp of keywords in a recording",
+          "Redact personal information from the text and retrieve a censored copy of the audio",
+          "Delete transcripts and their uploaded media"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "951abf700f37307057adaf8b",
+      "refs": "579c4824e7e917e257e02fb5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Copy an API key from **API Keys** in the Manage area of the AssemblyAI dashboard, then connect it as this provider's credential.",
+        "call": {
+          "operation": "listTranscripts",
+          "args": {
+            "limit": 5
+          },
+          "description": "Fetches the five most recent transcription jobs.",
+          "read": [
+            "page_details.result_count",
+            "transcripts"
+          ]
+        },
+        "result": "This shows how many transcripts came back on the first page and lists each one's ID, status, and creation time, newest first. A count of zero on a new account still confirms that the key works."
+      }
+    },
+    "authentication": {
+      "hash": "48bdd2cf1f90467a43fbe8b0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "AssemblyAI authenticates every request with an API key sent as the plain value of the `Authorization` header. Each key belongs to one project and has no per-endpoint scopes. Keep the key on your server.",
+        "setup": [
+          "Sign in to the AssemblyAI dashboard and select the project you want to use.",
+          "In the sidebar, open **API Keys** under Manage.",
+          "Click **Create New API Key**, give it a descriptive name, and click **Create**.",
+          "Copy the key and store it as this provider's credential."
+        ],
+        "scopes": [],
+        "docsUrl": "https://www.assemblyai.com/docs/account-management"
+      }
+    },
+    "guides": {
+      "hash": "ab4673e18b2db6606ce284d8",
+      "refs": "8e5dd4153c58ff8fa657f0ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "diagnose-failed-jobs",
+            "title": "Investigate a failed transcription",
+            "summary": "Find the most recent job that failed and read why AssemblyAI could not transcribe it.",
+            "steps": [
+              {
+                "title": "Look up failed jobs",
+                "body": "Filtering on `error` returns failed submissions, newest first. The list holds only metadata for each job.",
+                "call": {
+                  "as": "failures",
+                  "operation": "listTranscripts",
+                  "args": {
+                    "status": "error",
+                    "limit": 5
+                  }
+                },
+                "show": [
+                  "failures.page_details.result_count"
+                ]
+              },
+              {
+                "title": "Read the failure reason",
+                "body": "The full job includes the `error` message and the `audio_url` that was submitted. If that URL was an expired link, generate a fresh one and resubmit with `createTranscript`.",
+                "call": {
+                  "as": "transcript",
+                  "operation": "getTranscript",
+                  "args": {},
+                  "bind": {
+                    "transcript_id": "failures.transcripts[0].id"
+                  }
+                },
+                "show": [
+                  "transcript.error",
+                  "transcript.audio_url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "collect-redacted-call",
+            "title": "Collect a redacted call recording",
+            "summary": "Review a call transcript with personal information masked and retrieve its censored audio.",
+            "steps": [
+              {
+                "title": "Review the masked text",
+                "body": "Submit the call with `createTranscript` beforehand, enabling `redact_pii` and `redact_pii_audio` and listing what to hide in `redact_pii_policies`. Once the job is `completed`, check that the masked `text` looks right.",
+                "call": {
+                  "as": "transcript",
+                  "operation": "getTranscript",
+                  "args": {
+                    "transcript_id": "6d2f9a41-83c7-4e1b-9a55-0c7e3b18d264"
+                  }
+                },
+                "show": [
+                  "transcript.status",
+                  "transcript.text"
+                ]
+              },
+              {
+                "title": "Download the redacted audio",
+                "body": "Save the file at `redacted_audio_url` to your own storage, because AssemblyAI keeps redacted audio for only 24 hours.",
+                "call": {
+                  "as": "audio",
+                  "operation": "getRedactedAudio",
+                  "args": {},
+                  "bind": {
+                    "transcript_id": "transcript.id"
+                  }
+                },
+                "show": [
+                  "audio.status",
+                  "audio.redacted_audio_url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "publish-show-notes",
+            "title": "Prepare an episode for publishing",
+            "summary": "Take the latest finished transcript and export readable paragraphs and WebVTT captions.",
+            "steps": [
+              {
+                "title": "Find the latest completed job",
+                "body": "Listing with `status` set to `completed` and a limit of one returns the newest finished transcript.",
+                "call": {
+                  "as": "recent",
+                  "operation": "listTranscripts",
+                  "args": {
+                    "status": "completed",
+                    "limit": 1
+                  }
+                },
+                "show": [
+                  "recent.transcripts[0].id"
+                ]
+              },
+              {
+                "title": "Load readable paragraphs",
+                "body": "Paragraphs group related sentences and carry start and end times in milliseconds, which works well for an episode page.",
+                "call": {
+                  "as": "sections",
+                  "operation": "getTranscriptParagraphs",
+                  "args": {},
+                  "bind": {
+                    "transcript_id": "recent.transcripts[0].id"
+                  }
+                },
+                "show": [
+                  "sections.audio_duration",
+                  "sections.paragraphs[0].text"
+                ]
+              },
+              {
+                "title": "Export captions",
+                "body": "Request the `vtt` format for a web player. Cap `chars_per_caption` so lines stay short on small screens. The result is the caption file as text.",
+                "call": {
+                  "as": "captions",
+                  "operation": "getSubtitles",
+                  "args": {
+                    "subtitle_format": "vtt",
+                    "chars_per_caption": 42
+                  },
+                  "bind": {
+                    "transcript_id": "sections.id"
+                  }
+                },
+                "show": [
+                  "captions"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "locate-mentions",
+            "title": "Locate keyword mentions in a call",
+            "summary": "Search a transcript for billing terms and inspect the surrounding sentences.",
+            "steps": [
+              {
+                "title": "Count keyword matches",
+                "body": "Each search term can be a single word or a phrase of up to five words. Matches include a count and the timestamps where the term was spoken.",
+                "call": {
+                  "as": "search",
+                  "operation": "wordSearch",
+                  "args": {
+                    "transcript_id": "6d2f9a41-83c7-4e1b-9a55-0c7e3b18d264",
+                    "words": [
+                      "refund",
+                      "cancel subscription"
+                    ]
+                  }
+                },
+                "show": [
+                  "search.total_count",
+                  "search.matches[0].count"
+                ]
+              },
+              {
+                "title": "Pull the sentences",
+                "body": "Both results give timestamps in milliseconds, so you can line them up against the match timestamps to find the context around each mention.",
+                "call": {
+                  "as": "context",
+                  "operation": "getTranscriptSentences",
+                  "args": {},
+                  "bind": {
+                    "transcript_id": "search.id"
+                  }
+                },
+                "show": [
+                  "context.sentences[0].text",
+                  "context.sentences[0].start"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "9685086736f805abdb36fec9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Only `listTranscripts` is paginated. It returns transcripts newest first, 10 per page by default. To move to older transcripts, pass the last ID on the page as `before_id`; `after_id` moves toward newer ones. The older page is linked from `page_details.prev_url` and the newer page from `page_details.next_url`.",
+        "errors": "Rejected requests return an HTTP error with a message: 400 or 422 for invalid parameters, 401 for a missing or bad API key, and 404 for an unknown transcript. Problems found after a job is accepted, such as media that cannot be downloaded, appear later on the transcript itself with `status` set to `error` and the reason in `error`.",
+        "rateLimits": "AssemblyAI caps how many transcriptions run in parallel, with a much lower cap on free accounts. Extra submissions wait in a queue, and you can find them with `throttled_only` on `listTranscripts`. Accounts are also limited to 20,000 HTTP requests per five minutes, answered with a 403 when exceeded. Polling one transcript with `getTranscript` is capped at 60 requests a minute per API key; on a 429, wait the number of seconds in `Retry-After`.",
+        "webhooks": "Set `webhook_url` on `createTranscript` to receive a callback when the job completes or fails. The payload holds only `transcript_id` and `status`, so fetch the text or error with `getTranscript`. Add `webhook_auth_header_name` and `webhook_auth_header_value` to have AssemblyAI send a secret header you can verify. Failed deliveries are retried up to 10 times, 10 seconds apart."
+      }
+    },
+    "groups": {
+      "hash": "bbdb11aa656f01344cfb4cbc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "transcripts",
+            "title": "Transcripts",
+            "summary": "Upload media and submit, track, and delete transcription jobs.",
+            "operations": [
+              "uploadFile",
+              "createTranscript",
+              "listTranscripts",
+              "getTranscript",
+              "deleteTranscript"
+            ]
+          },
+          {
+            "id": "transcript-exports",
+            "title": "Transcript exports and search",
+            "summary": "Reuse a finished transcript as captions, segmented text, keyword matches, or redacted audio.",
+            "operations": [
+              "getSubtitles",
+              "getTranscriptSentences",
+              "getTranscriptParagraphs",
+              "wordSearch",
+              "getRedactedAudio"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/uploadFile": {
+      "hash": "2c7d98b168ec0879ebede253",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stores a local media file on AssemblyAI and returns a private URL for it.",
+        "notes": "Send the raw file bytes as `body`, then pass `upload_url` as `audio_url` to `createTranscript` using an API key from the same project. A key from another project gets a 403.",
+        "example": {
+          "args": {
+            "body": "harbor-pilot-episode-audio-bytes"
+          },
+          "description": "Uploads a recorded episode. In real code, `body` carries the raw contents of the audio file.",
+          "read": [
+            "upload_url"
+          ]
+        }
+      }
+    },
+    "operations/listTranscripts": {
+      "hash": "719a99e30cd27964ecd4e39e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists transcription jobs from newest to oldest, optionally filtered by status or date.",
+        "notes": "Items carry only metadata, so call `getTranscript` for the text. Setting `throttled_only` overrides the `status` filter.",
+        "example": {
+          "args": {
+            "status": "completed",
+            "created_on": "2026-11-18"
+          },
+          "read": [
+            "transcripts[0].id",
+            "page_details.result_count"
+          ]
+        }
+      }
+    },
+    "operations/getTranscript": {
+      "hash": "dd9286b74050f426d6988a3b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a transcription job's status, settings, and, once finished, its text and word timings.",
+        "notes": "You can poll the same transcript up to 60 times a minute per API key. Beyond that the API returns 429 with a `Retry-After` header.",
+        "example": {
+          "args": {
+            "transcript_id": "6d2f9a41-83c7-4e1b-9a55-0c7e3b18d264"
+          },
+          "read": [
+            "status",
+            "text"
+          ]
+        }
+      }
+    },
+    "operations/deleteTranscript": {
+      "hash": "86efb4a4dee90103b6e86768",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Erases the contents of a transcript and marks it deleted.",
+        "notes": "Media sent through `uploadFile` for this transcript is deleted immediately along with it.",
+        "example": {
+          "args": {
+            "transcript_id": "6d2f9a41-83c7-4e1b-9a55-0c7e3b18d264"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getSubtitles": {
+      "hash": "59e79017dacd5655f3df0beb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exports a completed transcript as SRT or WebVTT caption text.",
+        "example": {
+          "args": {
+            "transcript_id": "6d2f9a41-83c7-4e1b-9a55-0c7e3b18d264",
+            "subtitle_format": "srt",
+            "chars_per_caption": 42
+          }
+        }
+      }
+    },
+    "operations/getTranscriptSentences": {
+      "hash": "3b3d64c4ad8e44025f5c2337",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a completed transcript divided into timed sentences.",
+        "notes": "The `start` and `end` times are in milliseconds, while `audio_duration` is in seconds.",
+        "example": {
+          "args": {
+            "transcript_id": "6d2f9a41-83c7-4e1b-9a55-0c7e3b18d264"
+          },
+          "read": [
+            "sentences[0].text",
+            "sentences[0].start"
+          ]
+        }
+      }
+    },
+    "operations/getTranscriptParagraphs": {
+      "hash": "7b723628e2980b8ce2e1e0e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a completed transcript grouped into timed paragraphs.",
+        "notes": "Paragraph `start` and `end` times are in milliseconds.",
+        "example": {
+          "args": {
+            "transcript_id": "6d2f9a41-83c7-4e1b-9a55-0c7e3b18d264"
+          },
+          "read": [
+            "paragraphs[0].text",
+            "audio_duration"
+          ]
+        }
+      }
+    },
+    "operations/wordSearch": {
+      "hash": "2bd4dd8691d7c605fc7fc5f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds how often and when given keywords occur in a transcript.",
+        "notes": "A search term can contain up to five words or numbers.",
+        "example": {
+          "args": {
+            "transcript_id": "6d2f9a41-83c7-4e1b-9a55-0c7e3b18d264",
+            "words": [
+              "refund",
+              "billing"
+            ]
+          },
+          "read": [
+            "total_count",
+            "matches[0].count"
+          ]
+        }
+      }
+    },
+    "operations/getRedactedAudio": {
+      "hash": "f12b13a4b7d81dd358d7783f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the download URL for a transcript's audio with personal information beeped out.",
+        "notes": "The job must have been created with both `redact_pii` and `redact_pii_audio` enabled. The file is available for 24 hours.",
+        "example": {
+          "args": {
+            "transcript_id": "6d2f9a41-83c7-4e1b-9a55-0c7e3b18d264"
+          },
+          "read": [
+            "status",
+            "redacted_audio_url"
+          ]
+        }
+      }
+    }
+  }
+}

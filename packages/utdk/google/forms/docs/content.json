@@ -1,0 +1,557 @@
+{
+  "schemaVersion": 1,
+  "provider": "google/forms",
+  "units": {
+    "overview": {
+      "hash": "a27c3b6f8ffee3683a1a2d4e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Google Forms API creates and edits Google Forms, reads the responses people submit, and sends notifications when a form changes or receives responses.",
+        "audience": "Developers and operations teams who generate surveys, sync form submissions into other systems, or automate quiz and feedback workflows.",
+        "capabilities": [
+          "Create a form and read its questions and settings",
+          "Add, move, update, and delete questions in one batch",
+          "Turn a form into a quiz",
+          "List form responses, optionally filtered by submission time",
+          "Read individual answers and quiz scores",
+          "Watch a form for new responses or schema changes through Cloud Pub/Sub"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "575c94db08f203afde2c87e2",
+      "refs": "5cb314555bca4514da778651",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Authorize a Google OAuth 2.0 client with the `forms.body.readonly` scope and connect the resulting access token as this provider's credential. Use the ID of a form the account can open, which is the long segment after `/d/` in the form's edit URL.",
+        "call": {
+          "operation": "formsFormsGet",
+          "args": {
+            "formId": "1FAIpQLSd8mT4kVq2XnR7wYbC9pLe3HsJ6gZa0uNfE5t"
+          },
+          "description": "Fetches one form's title, questions, and settings.",
+          "read": [
+            "info.title",
+            "responderUri"
+          ]
+        },
+        "result": "This prints the form's title and the link respondents use to fill it in."
+      }
+    },
+    "authentication": {
+      "hash": "1e36658591744b3d1e88a929",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Google Forms requires an OAuth 2.0 access token. Reading a form and reading its responses are separate permissions, so request every scope your integration uses.",
+        "setup": [
+          "Create or select a project in the Google Cloud console and enable the Google Forms API.",
+          "Configure the OAuth consent screen and add the Forms scopes you need.",
+          "Create an OAuth 2.0 client ID for your application.",
+          "Send the user through the consent flow and connect the resulting credential."
+        ],
+        "scopes": [
+          {
+            "name": "https://www.googleapis.com/auth/forms.body",
+            "description": "Create, read, and edit the user's forms."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/forms.body.readonly",
+            "description": "Read the user's forms without changing them."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/forms.responses.readonly",
+            "description": "Read responses submitted to the user's forms."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/drive.file",
+            "description": "Access only the Drive files, including forms, that the app created or the user opened with it."
+          }
+        ],
+        "docsUrl": "https://developers.google.com/workspace/forms/api/reference/rest"
+      }
+    },
+    "guides": {
+      "hash": "da93c2951eb098ac95bf4b44",
+      "refs": "f7a358454ba6e329b2ad334c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "build-survey",
+            "title": "Build a feedback survey",
+            "summary": "Create an empty form and add a description and a question to it.",
+            "steps": [
+              {
+                "title": "Create the form",
+                "body": "Send only the titles here. Google rejects items and descriptions at creation time.",
+                "call": {
+                  "as": "form",
+                  "operation": "formsFormsCreate",
+                  "args": {
+                    "info": {
+                      "title": "Workshop feedback",
+                      "documentTitle": "Workshop feedback 2026"
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Add a question",
+                "body": "Apply both changes in one batch and ask for the updated form in the reply.",
+                "call": {
+                  "as": "updated",
+                  "operation": "formsFormsBatchUpdate",
+                  "bind": {
+                    "formId": "form.formId"
+                  },
+                  "args": {
+                    "includeFormInResponse": true,
+                    "requests": [
+                      {
+                        "updateFormInfo": {
+                          "info": {
+                            "description": "Tell us how today's workshop went."
+                          },
+                          "updateMask": "description"
+                        }
+                      },
+                      {
+                        "createItem": {
+                          "location": {
+                            "index": 0
+                          },
+                          "item": {
+                            "title": "What was most useful today?",
+                            "questionItem": {
+                              "question": {
+                                "required": true,
+                                "textQuestion": {
+                                  "paragraph": true
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "title": "Share the link",
+                "body": "Give respondents the `responderUri` of the finished form.",
+                "show": [
+                  "updated.form.responderUri"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "read-responses",
+            "title": "Inspect a recent response",
+            "summary": "List responses submitted since a given time and open the first one.",
+            "inputs": {
+              "formId": "1FAIpQLSd8mT4kVq2XnR7wYbC9pLe3HsJ6gZa0uNfE5t"
+            },
+            "steps": [
+              {
+                "title": "Find recent responses",
+                "body": "The `timestamp` filter keeps only submissions after the given moment.",
+                "call": {
+                  "as": "recent",
+                  "operation": "formsFormsResponsesList",
+                  "bind": {
+                    "formId": "formId"
+                  },
+                  "args": {
+                    "filter": "timestamp >= 2026-11-01T00:00:00Z",
+                    "pageSize": 10
+                  }
+                }
+              },
+              {
+                "title": "Read the first response",
+                "body": "Answers are keyed by question ID, which you can match against the form's items.",
+                "call": {
+                  "as": "response",
+                  "operation": "formsFormsResponsesGet",
+                  "bind": {
+                    "formId": "recent.responses[0].formId",
+                    "responseId": "recent.responses[0].responseId"
+                  },
+                  "args": {}
+                },
+                "show": [
+                  "response.lastSubmittedTime",
+                  "response.answers"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "make-quiz",
+            "title": "Turn a form into a quiz",
+            "summary": "Read a form's current revision and enable quiz mode only if nobody else changed it.",
+            "steps": [
+              {
+                "title": "Read the current revision",
+                "body": "Each form carries a `revisionId` that changes whenever the form is edited.",
+                "call": {
+                  "as": "form",
+                  "operation": "formsFormsGet",
+                  "args": {
+                    "formId": "1FAIpQLSd8mT4kVq2XnR7wYbC9pLe3HsJ6gZa0uNfE5t"
+                  }
+                },
+                "show": [
+                  "form.info.title"
+                ]
+              },
+              {
+                "title": "Enable quiz mode",
+                "body": "`requiredRevisionId` makes the update fail if the form changed after you read it.",
+                "call": {
+                  "as": "quiz",
+                  "operation": "formsFormsBatchUpdate",
+                  "bind": {
+                    "formId": "form.formId",
+                    "writeControl.requiredRevisionId": "form.revisionId"
+                  },
+                  "args": {
+                    "includeFormInResponse": true,
+                    "requests": [
+                      {
+                        "updateSettings": {
+                          "settings": {
+                            "quizSettings": {
+                              "isQuiz": true
+                            }
+                          },
+                          "updateMask": "quizSettings.isQuiz"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "show": [
+                  "quiz.form.settings.quizSettings",
+                  "quiz.writeControl.requiredRevisionId"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "watch-responses",
+            "title": "Keep a response watch alive",
+            "summary": "Subscribe a Pub/Sub topic to new responses and renew the watch before it expires.",
+            "inputs": {
+              "formId": "1FAIpQLSd8mT4kVq2XnR7wYbC9pLe3HsJ6gZa0uNfE5t"
+            },
+            "steps": [
+              {
+                "title": "Create the watch",
+                "body": "Grant the Forms notifications service account `forms-notifications@system.gserviceaccount.com` permission to publish to your topic first.",
+                "call": {
+                  "as": "watch",
+                  "operation": "formsFormsWatchesCreate",
+                  "bind": {
+                    "formId": "formId"
+                  },
+                  "args": {
+                    "watchId": "new-responses",
+                    "watch": {
+                      "eventType": "RESPONSES",
+                      "target": {
+                        "topic": {
+                          "topicName": "projects/acme-surveys/topics/form-responses"
+                        }
+                      }
+                    }
+                  }
+                },
+                "show": [
+                  "watch.expireTime"
+                ]
+              },
+              {
+                "title": "Renew before expiry",
+                "body": "Run this step on a schedule within seven days. Renewal also reactivates a suspended watch once its problem is fixed.",
+                "call": {
+                  "as": "renewed",
+                  "operation": "formsFormsWatchesRenew",
+                  "bind": {
+                    "formId": "formId",
+                    "watchId": "watch.id"
+                  },
+                  "args": {
+                    "body": {}
+                  }
+                },
+                "show": [
+                  "renewed.state",
+                  "renewed.expireTime"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "82202d94d485b526e1f8ff11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "`formsFormsResponsesList` returns `nextPageToken` while more responses remain. Pass it back as `pageToken` and use `pageSize` to control each page. Watches are returned in a single response.",
+        "errors": "Errors use Google's standard format with an HTTP status code and a message. A 400 often means a creation request included more than titles or that an update mask is wrong, a 403 points to a missing scope or lack of access, and a 404 means the form, response, or watch does not exist.",
+        "rateLimits": "Google enforces per-minute quotas per project and per user. Listing responses has its own lower quota, and watches have separate creation limits. When you receive a 429, retry with exponential backoff.",
+        "webhooks": "Notifications go to a Cloud Pub/Sub topic through watches created with `formsFormsWatchesCreate`. A notification identifies the form and event type but omits the changed content, so read the form or its responses afterward. Each project can hold one watch per event type on a form, and watches expire after seven days unless renewed."
+      }
+    },
+    "groups": {
+      "hash": "f7598b733d2eae7543c5dbab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "forms",
+            "title": "Forms",
+            "summary": "Create, read, and edit forms.",
+            "operations": [
+              "formsFormsCreate",
+              "formsFormsGet",
+              "formsFormsBatchUpdate"
+            ]
+          },
+          {
+            "id": "responses",
+            "title": "Responses",
+            "summary": "Read submissions to a form.",
+            "operations": [
+              "formsFormsResponsesList",
+              "formsFormsResponsesGet"
+            ]
+          },
+          {
+            "id": "watches",
+            "title": "Watches",
+            "summary": "Manage notifications for form changes and new responses.",
+            "operations": [
+              "formsFormsWatchesList",
+              "formsFormsWatchesCreate",
+              "formsFormsWatchesRenew",
+              "formsFormsWatchesDelete"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/formsFormsCreate": {
+      "hash": "f6c55d8a6259e8bfca11c840",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty form with the given title.",
+        "notes": "Only `info.title` and `info.documentTitle` are accepted. Add items, a description, and settings afterward with `formsFormsBatchUpdate`.",
+        "example": {
+          "args": {
+            "info": {
+              "title": "Workshop feedback",
+              "documentTitle": "Workshop feedback 2026"
+            }
+          },
+          "read": [
+            "formId",
+            "responderUri"
+          ]
+        }
+      }
+    },
+    "operations/formsFormsGet": {
+      "hash": "47d433723f38af1edda1eae2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a form's information, items, settings, and current revision.",
+        "example": {
+          "args": {
+            "formId": "1FAIpQLSd8mT4kVq2XnR7wYbC9pLe3HsJ6gZa0uNfE5t"
+          },
+          "read": [
+            "info.title",
+            "revisionId"
+          ]
+        }
+      }
+    },
+    "operations/formsFormsResponsesList": {
+      "hash": "076b5a8e3ed0026d1f9b5f71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the responses submitted to a form.",
+        "notes": "The filter supports only `timestamp >` and `timestamp >=` comparisons with an RFC 3339 UTC time. This call uses a stricter quota than other reads.",
+        "example": {
+          "args": {
+            "formId": "1FAIpQLSd8mT4kVq2XnR7wYbC9pLe3HsJ6gZa0uNfE5t",
+            "filter": "timestamp >= 2026-11-01T00:00:00Z",
+            "pageSize": 50
+          },
+          "read": [
+            "responses[0].responseId",
+            "nextPageToken"
+          ]
+        }
+      }
+    },
+    "operations/formsFormsResponsesGet": {
+      "hash": "2828598f9bc21b3d7162cccc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one submission, including its answers keyed by question ID.",
+        "notes": "`totalScore` is set only for quizzes, and `respondentEmail` only when the form collects email addresses.",
+        "example": {
+          "args": {
+            "formId": "1FAIpQLSd8mT4kVq2XnR7wYbC9pLe3HsJ6gZa0uNfE5t",
+            "responseId": "ACYDBNhK7rT2mVq9xLp4WnZ8sBcE1dYfG6uJ3oRa5iQw"
+          },
+          "read": [
+            "lastSubmittedTime",
+            "answers"
+          ]
+        }
+      }
+    },
+    "operations/formsFormsWatchesList": {
+      "hash": "0b5de2fa7bc8c05b1d50a7eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the watches your Cloud project owns on a form.",
+        "example": {
+          "args": {
+            "formId": "1FAIpQLSd8mT4kVq2XnR7wYbC9pLe3HsJ6gZa0uNfE5t"
+          },
+          "read": [
+            "watches[0].id",
+            "watches[0].state"
+          ]
+        }
+      }
+    },
+    "operations/formsFormsWatchesCreate": {
+      "hash": "86642e33f46e13ec1e8cc6d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts publishing form change or response events to a Cloud Pub/Sub topic.",
+        "notes": "A project can own one watch per event type on each form. Watches expire after seven days. A custom `watchId` uses 4 to 63 lowercase letters or hyphens.",
+        "example": {
+          "args": {
+            "formId": "1FAIpQLSd8mT4kVq2XnR7wYbC9pLe3HsJ6gZa0uNfE5t",
+            "watchId": "new-responses",
+            "watch": {
+              "eventType": "RESPONSES",
+              "target": {
+                "topic": {
+                  "topicName": "projects/acme-surveys/topics/form-responses"
+                }
+              }
+            }
+          },
+          "read": [
+            "id",
+            "expireTime"
+          ]
+        }
+      }
+    },
+    "operations/formsFormsWatchesDelete": {
+      "hash": "a9bae09e1f5fdda0d8442d40",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops notifications for a watch and removes it.",
+        "example": {
+          "args": {
+            "formId": "1FAIpQLSd8mT4kVq2XnR7wYbC9pLe3HsJ6gZa0uNfE5t",
+            "watchId": "new-responses"
+          }
+        }
+      }
+    },
+    "operations/formsFormsWatchesRenew": {
+      "hash": "1860a4118d48645b3dd0f53c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Extends a watch's lifetime to seven days from now.",
+        "notes": "Renewing a suspended watch succeeds only after the underlying error is resolved. An expired watch returns `NOT_FOUND`.",
+        "example": {
+          "args": {
+            "formId": "1FAIpQLSd8mT4kVq2XnR7wYbC9pLe3HsJ6gZa0uNfE5t",
+            "watchId": "new-responses",
+            "body": {}
+          },
+          "read": [
+            "state",
+            "expireTime"
+          ]
+        }
+      }
+    },
+    "operations/formsFormsBatchUpdate": {
+      "hash": "6c5c473364df46cde850c938",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies a batch of edits to a form's items, information, or settings.",
+        "notes": "Set `writeControl.requiredRevisionId` to reject the batch if the form changed since you read it. The updated form is returned only with `includeFormInResponse`.",
+        "example": {
+          "args": {
+            "formId": "1FAIpQLSd8mT4kVq2XnR7wYbC9pLe3HsJ6gZa0uNfE5t",
+            "includeFormInResponse": true,
+            "requests": [
+              {
+                "createItem": {
+                  "location": {
+                    "index": 0
+                  },
+                  "item": {
+                    "title": "Would you recommend this workshop?",
+                    "questionItem": {
+                      "question": {
+                        "required": true,
+                        "choiceQuestion": {
+                          "type": "RADIO",
+                          "options": [
+                            {
+                              "value": "Yes"
+                            },
+                            {
+                              "value": "No"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "read": [
+            "replies[0].createItem.questionId[0]",
+            "form.revisionId"
+          ]
+        }
+      }
+    }
+  }
+}

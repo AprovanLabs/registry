@@ -1,0 +1,1864 @@
+{
+  "schemaVersion": 1,
+  "provider": "daily",
+  "units": {
+    "overview": {
+      "hash": "b03e1351d9df56c452cafd09",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Daily REST API lets your backend provision and control real-time video and audio calls, including rooms, access tokens, recordings, and telephony.",
+        "audience": "Backend developers building telehealth, tutoring, customer support, and voice agent products on Daily.",
+        "capabilities": [
+          "Create and configure rooms one at a time or in bulk",
+          "Issue meeting tokens with per-participant permissions",
+          "See who is in a call, send messages, and moderate participants",
+          "Start and control cloud recordings, live streams, and transcription",
+          "Download stored recordings and transcripts",
+          "Connect phone and SIP callers through dial-in, dial-out, and SIP trunks",
+          "Review meeting analytics, logs, and webhook deliveries"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "5315e4a85d86bf596211ff09",
+      "refs": "2635e92bba005359c9f85e04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "As an admin, open the **Developers** section of the Daily dashboard, copy your domain's API key, and connect it as this provider's bearer credential.",
+        "call": {
+          "operation": "listRooms",
+          "args": {
+            "limit": 5
+          },
+          "description": "Lists the five newest rooms on your domain.",
+          "read": [
+            "total_count",
+            "data[0].url"
+          ]
+        },
+        "result": "`total_count` is the number of rooms on your domain, and `data[0].url` is the join link for the most recently created one. If the domain has no rooms yet, create one in the dashboard or with `createRoom`."
+      }
+    },
+    "authentication": {
+      "hash": "cfe0729615aa40b94f24d534",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Daily authenticates REST requests with a domain API key sent as a bearer token in the `Authorization` header. The key has full access to one domain and has no scopes, so keep it on your server. Participants join calls with meeting tokens issued by `createMeetingToken`.",
+        "setup": [
+          "Sign in to the Daily dashboard as an admin. Members cannot see the API key.",
+          "Open the **Developers** section and copy the API key.",
+          "Connect that key as this provider's credential.",
+          "For a separate staging environment, create another Daily account, because each account has one domain."
+        ],
+        "scopes": [],
+        "docsUrl": "https://docs.daily.co/docs/rest-api/authentication"
+      }
+    },
+    "guides": {
+      "hash": "0f05895d984a62bd5bb74bf8",
+      "refs": "378aec4755c9cf3ed792e2a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "private-room-with-token",
+            "title": "Set up a private room and admit a host",
+            "summary": "Create a private room with recording enabled, then issue and verify a host token for it.",
+            "steps": [
+              {
+                "title": "Create the room",
+                "body": "Private rooms admit only participants who hold a meeting token.",
+                "call": {
+                  "operation": "createRoom",
+                  "as": "room",
+                  "args": {
+                    "name": "algebra-tutoring",
+                    "privacy": "private",
+                    "properties": {
+                      "enable_recording": "cloud",
+                      "max_participants": 6
+                    }
+                  }
+                },
+                "show": [
+                  "room.url"
+                ]
+              },
+              {
+                "title": "Issue a host token",
+                "body": "Limit the token to the new room and grant owner rights.",
+                "call": {
+                  "operation": "createMeetingToken",
+                  "as": "grant",
+                  "args": {
+                    "properties": {
+                      "is_owner": true,
+                      "user_name": "Priya Shah",
+                      "exp": 1800057600
+                    }
+                  },
+                  "bind": {
+                    "properties.room_name": "room.name"
+                  }
+                }
+              },
+              {
+                "title": "Verify the token",
+                "body": "Confirm the token opens the expected room with owner rights before handing it to the host.",
+                "call": {
+                  "operation": "validateMeetingToken",
+                  "as": "checked",
+                  "args": {},
+                  "bind": {
+                    "meeting_token": "grant.token"
+                  }
+                },
+                "show": [
+                  "checked.room_name",
+                  "checked.is_owner"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "download-latest-recording",
+            "title": "Download a room's latest recording",
+            "summary": "Find the newest recording for a room, confirm it finished, and get a download link.",
+            "steps": [
+              {
+                "title": "Find the latest recording",
+                "body": "Filter recordings by room name.",
+                "call": {
+                  "operation": "listRecordings",
+                  "as": "recordings",
+                  "args": {
+                    "room_name": "algebra-tutoring",
+                    "limit": 1
+                  }
+                }
+              },
+              {
+                "title": "Check its status",
+                "body": "Continue once `status` is `finished`.",
+                "call": {
+                  "operation": "getRecordingInfo",
+                  "as": "recording",
+                  "args": {},
+                  "bind": {
+                    "recording_id": "recordings.data[0].id"
+                  }
+                },
+                "show": [
+                  "recording.status"
+                ]
+              },
+              {
+                "title": "Request a download link",
+                "body": "The signed URL expires, so download the file promptly.",
+                "call": {
+                  "operation": "getRecordingLink",
+                  "as": "access",
+                  "args": {
+                    "valid_for_secs": 3600
+                  },
+                  "bind": {
+                    "recording_id": "recording.id"
+                  }
+                },
+                "show": [
+                  "access.download_link",
+                  "access.expires"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "review-meeting",
+            "title": "Review attendance and a transcript for a session",
+            "summary": "Locate a recent meeting session, list who attended, and fetch its stored transcript.",
+            "steps": [
+              {
+                "title": "Find a completed session",
+                "body": "Ask for the most recent finished meeting in the room.",
+                "call": {
+                  "operation": "getMeetingInfo",
+                  "as": "meetings",
+                  "args": {
+                    "room": [
+                      "algebra-tutoring"
+                    ],
+                    "ongoing": false,
+                    "limit": 1
+                  }
+                },
+                "show": [
+                  "meetings.data[0].duration"
+                ]
+              },
+              {
+                "title": "List attendees",
+                "body": "Each record includes when the participant joined and how long they stayed.",
+                "call": {
+                  "operation": "getMeetingParticipants",
+                  "as": "attendees",
+                  "args": {},
+                  "bind": {
+                    "meeting": "meetings.data[0].id"
+                  }
+                },
+                "show": [
+                  "attendees.data[0].join_time"
+                ]
+              },
+              {
+                "title": "Find the session transcript",
+                "body": "Transcripts are stored only if `enable_transcription_storage` was on.",
+                "call": {
+                  "operation": "listTranscript",
+                  "as": "transcripts",
+                  "args": {},
+                  "bind": {
+                    "mtgSessionId": "meetings.data[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Get the transcript file",
+                "body": "Generate a temporary link to the transcript.",
+                "call": {
+                  "operation": "getTranscriptLink",
+                  "as": "file",
+                  "args": {},
+                  "bind": {
+                    "transcriptId": "transcripts.data[0].transcriptId"
+                  }
+                },
+                "show": [
+                  "file.link"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "moderate-live-call",
+            "title": "Moderate a live call",
+            "summary": "Check that a participant is present in a room and then remove them.",
+            "inputs": {
+              "roomName": "algebra-tutoring",
+              "userId": "student-4821"
+            },
+            "steps": [
+              {
+                "title": "Look for the participant",
+                "body": "Filter the room's presence snapshot by the user ID you assigned in their meeting token.",
+                "call": {
+                  "operation": "getRoomPresence",
+                  "as": "presence",
+                  "args": {},
+                  "bind": {
+                    "room_name": "roomName",
+                    "userId": "userId"
+                  }
+                },
+                "show": [
+                  "presence.total_count"
+                ]
+              },
+              {
+                "title": "Eject and ban them",
+                "body": "Eject the participant and block their user ID from rejoining.",
+                "call": {
+                  "operation": "eject",
+                  "as": "removal",
+                  "args": {
+                    "ban": true
+                  },
+                  "bind": {
+                    "room_name": "roomName",
+                    "user_ids[0]": "presence.data[0].userId"
+                  }
+                },
+                "show": [
+                  "removal.ejectedIds[0]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "watch-webhook-deliveries",
+            "title": "Subscribe to recording events and inspect deliveries",
+            "summary": "Register a webhook for finished recordings and check how deliveries went.",
+            "steps": [
+              {
+                "title": "Register the webhook",
+                "body": "Have your endpoint running first, because Daily verifies it during creation.",
+                "call": {
+                  "operation": "createWebhook",
+                  "as": "hook",
+                  "args": {
+                    "url": "https://hooks.cedarleaf.example/daily",
+                    "eventTypes": [
+                      "recording.ready-to-download"
+                    ]
+                  }
+                },
+                "show": [
+                  "hook.state"
+                ]
+              },
+              {
+                "title": "Inspect deliveries",
+                "body": "After a recording finishes, read the delivery log for that endpoint.",
+                "call": {
+                  "operation": "listApiLogs",
+                  "as": "deliveries",
+                  "args": {
+                    "source": "webhook",
+                    "limit": 10
+                  },
+                  "bind": {
+                    "url": "hook.url"
+                  }
+                },
+                "show": [
+                  "deliveries[0].status"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "1b9cfa7d4c29aacb03c19993",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most lists return up to 100 items, newest first. Pass an item's ID as `starting_after` for the next page or `ending_before` for the previous one. `listLogs` and `listSipClients` page with `offset`, and `getMeetingParticipants` uses `joined_after` and `joined_before`.",
+        "errors": "Error bodies usually carry a stable `error` code and a human-readable `info` message. A missing or malformed authorization header gives 400, an invalid key gives 401 with `authentication-error`, and bad parameters typically give `invalid-request-error`.",
+        "rateLimits": "Daily counts requests per API key and endpoint. Most endpoints allow 99 requests per 5 seconds, analytics and data endpoints allow 49 per 30 seconds, and starting a recording, dial-out, or live stream is limited to 4 per 5 seconds. On a 429 `rate-limit-error`, retry with exponential backoff.",
+        "webhooks": "Register a domain-wide endpoint with `createWebhook` to receive meeting, participant, recording, streaming, and telephony events. Verify each delivery with the webhook's `hmac` secret and handle duplicates. Under the default `circuit-breaker` policy, three consecutive failures put the webhook in `FAILED` until `updateWebhookConfig` reactivates it."
+      }
+    },
+    "groups": {
+      "hash": "4dcfc04474b5429c26938676",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "domain",
+            "title": "Domain",
+            "summary": "Read and change settings for your whole domain.",
+            "operations": [
+              "getDomainConfig",
+              "setDomainConfig"
+            ]
+          },
+          {
+            "id": "rooms",
+            "title": "Rooms",
+            "summary": "Create, configure, and delete call rooms.",
+            "operations": [
+              "listRooms",
+              "createRoom",
+              "getRoomConfig",
+              "setRoomConfig",
+              "deleteRoom",
+              "batchRoomCreate",
+              "batchRoomDelete"
+            ]
+          },
+          {
+            "id": "meeting-tokens",
+            "title": "Meeting tokens",
+            "summary": "Issue and validate participant access tokens.",
+            "operations": [
+              "createMeetingToken",
+              "validateMeetingToken"
+            ]
+          },
+          {
+            "id": "live-sessions",
+            "title": "Live sessions",
+            "summary": "See presence, share data, and moderate participants in active calls.",
+            "operations": [
+              "getPresence",
+              "getRoomPresence",
+              "sendAppMessage",
+              "getSessionData",
+              "setSessionData",
+              "eject",
+              "updatePermissions"
+            ]
+          },
+          {
+            "id": "recordings",
+            "title": "Recordings",
+            "summary": "Control recording in a room and manage stored recordings.",
+            "operations": [
+              "roomRecordingsStart",
+              "roomRecordingsUpdate",
+              "roomRecordingsUpdateRawTracks",
+              "roomRecordingsStop",
+              "listRecordings",
+              "getRecordingInfo",
+              "getRecordingLink",
+              "deleteRecording",
+              "testOciBucket"
+            ]
+          },
+          {
+            "id": "live-streaming",
+            "title": "Live streaming",
+            "summary": "Broadcast calls and manage stream destinations.",
+            "operations": [
+              "roomLivestreamingStart",
+              "roomLivestreamingUpdate",
+              "roomLivestreamingAddEndpoints",
+              "roomLivestreamingRemoveEndpoints",
+              "roomLivestreamingStop"
+            ]
+          },
+          {
+            "id": "transcription",
+            "title": "Transcription",
+            "summary": "Transcribe live calls and manage stored transcripts.",
+            "operations": [
+              "roomTranscriptionStart",
+              "roomTranscriptionUpdate",
+              "roomTranscriptionStop",
+              "listTranscript",
+              "getTranscriptInfo",
+              "getTranscriptLink",
+              "deleteTranscript"
+            ]
+          },
+          {
+            "id": "call-control",
+            "title": "Call control",
+            "summary": "Place, end, and transfer phone and SIP calls in a room.",
+            "operations": [
+              "roomDialOutStart",
+              "roomDialOutSendDtmf",
+              "roomDialOutStop",
+              "roomDialInStop",
+              "pinlessCallUpdate",
+              "roomSipCallTransfer",
+              "roomSipRefer"
+            ]
+          },
+          {
+            "id": "dial-in-configs",
+            "title": "Dial-in configurations",
+            "summary": "Configure PIN and PIN-less dial-in for your domain.",
+            "operations": [
+              "listDomainDialinConfigs",
+              "createDomainDialConfigInfo",
+              "getDomainDialinConfigInfo",
+              "updateDomainDialConfigInfo",
+              "deleteDomainDialinConfig"
+            ]
+          },
+          {
+            "id": "phone-numbers",
+            "title": "Phone numbers",
+            "summary": "Find, buy, and release phone numbers.",
+            "operations": [
+              "listAvailableNumbers",
+              "buyPhoneNumber",
+              "purchasedPhoneNumbers",
+              "releasePhoneNumber"
+            ]
+          },
+          {
+            "id": "sip-trunks",
+            "title": "SIP trunks",
+            "summary": "Connect carrier SIP trunks to Daily.",
+            "operations": [
+              "listSipTrunks",
+              "createSipTrunk",
+              "getSipTrunk",
+              "updateSipTrunk",
+              "deleteSipTrunk"
+            ]
+          },
+          {
+            "id": "sip-clients",
+            "title": "SIP clients",
+            "summary": "Manage temporary logins for SIP softphones.",
+            "operations": [
+              "listSipClients",
+              "createSipClient",
+              "getSipClient",
+              "rotateSipClient",
+              "deleteSipClient"
+            ]
+          },
+          {
+            "id": "meetings",
+            "title": "Meeting analytics",
+            "summary": "Review past and ongoing meeting sessions.",
+            "operations": [
+              "getMeetingInfo",
+              "getIndividualMeetingInfo",
+              "getMeetingParticipants"
+            ]
+          },
+          {
+            "id": "logs",
+            "title": "Logs",
+            "summary": "Inspect session, API, and webhook logs.",
+            "operations": [
+              "listLogs",
+              "listApiLogs"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Subscribe to events from your domain.",
+            "operations": [
+              "getWebhooks",
+              "createWebhook",
+              "getWebhookConfig",
+              "updateWebhookConfig",
+              "deleteWebhook"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listSipTrunks": {
+      "hash": "325984f8957d829de7640f97",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the SIP trunks configured on your domain.",
+        "example": {
+          "args": {
+            "enabled": true,
+            "limit": 10
+          },
+          "read": [
+            "total_count",
+            "data[0].trunk_name"
+          ]
+        }
+      }
+    },
+    "operations/createSipTrunk": {
+      "hash": "6c87fdf53589d471fdd87159",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a SIP trunk that routes your carrier's inbound calls into Daily rooms.",
+        "notes": "Daily sends a signed `sip_trunk.test` probe to `notification.webhook_url`, and creation fails with a 400 unless that endpoint returns a 2xx. Restrict access with `allowed_ips` or `credential`, or set `is_open` to true. `trunk_name` accepts only lowercase letters and digits and cannot be changed later.",
+        "example": {
+          "args": {
+            "trunk_name": "cedarhelpdesk",
+            "room_template": {
+              "privacy": "public",
+              "properties": {
+                "max_participants": 4
+              }
+            },
+            "notification": {
+              "webhook_url": "https://hooks.cedarleaf.example/sip"
+            },
+            "trunk_config": {
+              "allowed_ips": [
+                "203.0.113.10"
+              ],
+              "exp_offset": 7200
+            }
+          },
+          "read": [
+            "id",
+            "sip_uri"
+          ]
+        }
+      }
+    },
+    "operations/getSipTrunk": {
+      "hash": "092d1fb2b51c3eab46d82ed2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one SIP trunk and its current configuration.",
+        "example": {
+          "args": {
+            "id": "7c1e9a42-5b3d-4f08-9a61-2d8e4c0b7f13"
+          },
+          "read": [
+            "sip_uri",
+            "enabled"
+          ]
+        }
+      }
+    },
+    "operations/updateSipTrunk": {
+      "hash": "49e9c9db8ba16736f3e82f9a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies partial changes to an existing SIP trunk.",
+        "notes": "Set `notification.hmac` to null to have Daily generate a new secret. Any change to `notification` repeats the test probe, so the endpoint must answer with a 2xx.",
+        "example": {
+          "args": {
+            "id": "7c1e9a42-5b3d-4f08-9a61-2d8e4c0b7f13",
+            "description": "Inbound line for the Cedarleaf help desk",
+            "enabled": true
+          },
+          "read": [
+            "enabled",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/deleteSipTrunk": {
+      "hash": "2a2ddbbd6718ebd11d3f608d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a SIP trunk together with any SIP credential attached to it.",
+        "example": {
+          "args": {
+            "id": "7c1e9a42-5b3d-4f08-9a61-2d8e4c0b7f13"
+          }
+        }
+      }
+    },
+    "operations/listSipClients": {
+      "hash": "c9651ea80ca330f02a3cc89c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the softphone SIP clients registered on your domain.",
+        "notes": "This list pages with `offset`. Responses never include client passwords.",
+        "example": {
+          "args": {
+            "limit": 25,
+            "offset": 0
+          },
+          "read": [
+            "total",
+            "sip_clients[0].username"
+          ]
+        }
+      }
+    },
+    "operations/createSipClient": {
+      "hash": "f32702b1647f4fba0f9b82fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a temporary SIP client that a softphone can use to connect to your domain.",
+        "notes": "The `password` appears only in this response. Daily deletes the client after 24 hours unless you choose another lifetime of up to 30 days.",
+        "example": {
+          "args": {
+            "username": "algebra-tutoring.0",
+            "expires_in_seconds": 7200
+          },
+          "read": [
+            "sip_uri",
+            "expires_at"
+          ]
+        }
+      }
+    },
+    "operations/getSipClient": {
+      "hash": "e8b1230d2cdc62cfc090d318",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a registered SIP client by its username.",
+        "example": {
+          "args": {
+            "username": "algebra-tutoring.0"
+          },
+          "read": [
+            "sip_uri",
+            "expires_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteSipClient": {
+      "hash": "7c98cc5322ad3e00cb645327",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a SIP client before it expires, so it can no longer register or call.",
+        "example": {
+          "args": {
+            "username": "algebra-tutoring.0"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/rotateSipClient": {
+      "hash": "700df1b8c5389c46f07bc94c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues a new password for an existing SIP client.",
+        "notes": "The SIP URI and expiry stay the same, and the new password is returned only once.",
+        "example": {
+          "args": {
+            "username": "algebra-tutoring.0"
+          },
+          "read": [
+            "username",
+            "expires_at"
+          ]
+        }
+      }
+    },
+    "operations/listRooms": {
+      "hash": "c27ddf663e0a470ed787835e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists rooms on your domain, newest first.",
+        "notes": "To page, pass the `id` of the last room as `starting_after`.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "total_count",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createRoom": {
+      "hash": "8f9fb0356ae02e5071472d77",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a video room and returns the URL participants use to join.",
+        "notes": "Daily generates a name if you omit one. A `private` room requires a meeting token, and `exp` is a Unix timestamp in seconds.",
+        "example": {
+          "args": {
+            "name": "algebra-tutoring",
+            "privacy": "private",
+            "properties": {
+              "max_participants": 6,
+              "enable_chat": true,
+              "exp": 1800057600
+            }
+          },
+          "read": [
+            "name",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/getRoomConfig": {
+      "hash": "2c7bb6ef2c553f2758857a68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a room's URL, privacy setting, and configuration.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring"
+          },
+          "read": [
+            "url",
+            "privacy"
+          ]
+        }
+      }
+    },
+    "operations/setRoomConfig": {
+      "hash": "e9a07c3f5649eea845979d27",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the privacy setting or configuration of an existing room.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "properties": {
+              "enable_recording": "cloud",
+              "max_participants": 10
+            }
+          }
+        }
+      }
+    },
+    "operations/deleteRoom": {
+      "hash": "37a369928a29a496d827b54c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes a room from your domain.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/getRoomPresence": {
+      "hash": "0db805ef8f7ada574dc04440",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows who is currently in a room.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "limit": 50
+          },
+          "read": [
+            "total_count",
+            "data[0].userName"
+          ]
+        }
+      }
+    },
+    "operations/sendAppMessage": {
+      "hash": "96cf221992a18e20f35abdd6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a custom JSON message from your server to people in a live call.",
+        "notes": "Keep `data` under 4 KB. Set `recipient` to a participant session ID to reach one person, or leave the default `*` to broadcast.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "data": {
+              "notice": "Class ends in five minutes"
+            },
+            "recipient": "*"
+          }
+        }
+      }
+    },
+    "operations/getSessionData": {
+      "hash": "c3f73eab8fee5d7a164ebded",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads the shared data object attached to a room's active meeting session.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring"
+          }
+        }
+      }
+    },
+    "operations/setSessionData": {
+      "hash": "b7dd3d2960c42f0571dd4347",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Writes shared data for everyone in a room's active meeting session.",
+        "notes": "The default `mergeStrategy` replaces the whole object. Use `shallow-merge` to keep existing keys, and list any to remove in `keysToDelete`.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "data": {
+              "topic": "Quadratic equations"
+            },
+            "mergeStrategy": "shallow-merge"
+          }
+        }
+      }
+    },
+    "operations/eject": {
+      "hash": "0e4864aaa322294128020566",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes participants from a live call.",
+        "notes": "Each list accepts up to 100 entries. With `ban` enabled, the given `user_ids` cannot rejoin.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "user_ids": [
+              "student-4821"
+            ],
+            "ban": true
+          },
+          "read": [
+            "ejectedIds"
+          ]
+        }
+      }
+    },
+    "operations/updatePermissions": {
+      "hash": "08fd121fcdda779a960e4992",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes what one or more participants may send, receive, or administer during a call.",
+        "notes": "Key each entry in `data` by the participant's session ID.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "data": {
+              "3f6b2c18-9d47-4e05-b1a3-6c8d0e2f4a97": {
+                "canSend": [
+                  "video"
+                ],
+                "canAdmin": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "operations/roomRecordingsStart": {
+      "hash": "56d94a58ee3173433d568201",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts recording the call happening in a room.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "type": "cloud",
+            "layout": {
+              "preset": "default",
+              "max_cam_streams": 6
+            }
+          }
+        }
+      }
+    },
+    "operations/roomRecordingsUpdate": {
+      "hash": "2fe3490c931891c892a3bdf4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adjusts the layout of a recording that is in progress.",
+        "notes": "For raw-tracks recordings, choose participants with `roomRecordingsUpdateRawTracks`.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "layout": {
+              "preset": "active-participant"
+            }
+          }
+        }
+      }
+    },
+    "operations/roomRecordingsUpdateRawTracks": {
+      "hash": "67ca1d31ddfba68ec9899031",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the set of participants saved by an active raw-tracks recording.",
+        "notes": "An omitted list records everyone and an empty list records nobody. Selectors accept participant session IDs, `owners`, or `*`. Deselecting a participant finalizes that participant's files.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "participants": {
+              "video": [
+                "owners"
+              ],
+              "audio": [
+                "*"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "operations/roomRecordingsStop": {
+      "hash": "ae32aadcd0e6a11e215eddb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Ends the recording in progress in a room.",
+        "notes": "The file becomes available after processing, which the `recording.ready-to-download` webhook announces.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring"
+          }
+        }
+      }
+    },
+    "operations/roomLivestreamingStart": {
+      "hash": "2a2cbf464a17592c7ec59038",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts broadcasting a room's call as a live stream.",
+        "notes": "Send to `rtmpUrl`, or to named destinations declared in the room's `streaming_endpoints`. Daily caps dial-out and live-stream starts with one shared, low rate limit.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "endpoints": [
+              {
+                "endpoint": "campus-tv"
+              }
+            ],
+            "width": 1280,
+            "height": 720
+          }
+        }
+      }
+    },
+    "operations/roomLivestreamingUpdate": {
+      "hash": "6811d12b759e6600081a46a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests a new layout for a running live stream.",
+        "notes": "Acceptance only means the request was forwarded. Watch for the `streaming.updated` or `streaming.warning` webhook to learn the outcome.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "layout": {
+              "preset": "single-participant",
+              "session_id": "3f6b2c18-9d47-4e05-b1a3-6c8d0e2f4a97"
+            }
+          }
+        }
+      }
+    },
+    "operations/roomLivestreamingAddEndpoints": {
+      "hash": "05e7a9fc3638b632c18e2816",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds RTMP destinations to a live stream already in progress.",
+        "notes": "Each name must match an `rtmp` entry in the room's `streaming_endpoints`. Include `instanceId` when more than one stream is running.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "endpoints": [
+              {
+                "endpoint": "parents-channel"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/roomLivestreamingRemoveEndpoints": {
+      "hash": "c36a1cc182d116b4e6abad68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Detaches RTMP destinations from a running live stream.",
+        "notes": "A stream must keep at least one destination. Use `roomLivestreamingStop` to end it entirely.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "endpoints": [
+              {
+                "endpoint": "parents-channel"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/roomLivestreamingStop": {
+      "hash": "792272dd52a607bee1db90c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Ends the live stream broadcasting from a room.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring"
+          }
+        }
+      }
+    },
+    "operations/roomTranscriptionStart": {
+      "hash": "2b3b81b5f424f137477f08ce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Begins live transcription of speech in a room.",
+        "notes": "Enable `enable_transcription_storage` on the room or domain if you want a stored transcript afterward.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "language": "en",
+            "punctuate": true
+          }
+        }
+      }
+    },
+    "operations/roomTranscriptionUpdate": {
+      "hash": "8260edda3954a54f90c4deec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Limits an active transcription to a chosen list of participants.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "participants": [
+              "3f6b2c18-9d47-4e05-b1a3-6c8d0e2f4a97"
+            ]
+          }
+        }
+      }
+    },
+    "operations/roomTranscriptionStop": {
+      "hash": "b3c40826bda27d0c17082956",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops live transcription in a room.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring"
+          }
+        }
+      }
+    },
+    "operations/roomDialOutStart": {
+      "hash": "f5a4300c65f10d944672bdd3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Calls an outside phone number or SIP address and brings that caller into the room.",
+        "notes": "Dial-out and live-stream starts share a low rate limit. `callerId` takes the ID of a purchased number.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "phoneNumber": "+14155550142",
+            "displayName": "Jordan (phone)"
+          }
+        }
+      }
+    },
+    "operations/roomDialOutSendDtmf": {
+      "hash": "ccfa55b14f293a6515f92000",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Plays keypad tones into an outbound call, for example to navigate a phone menu.",
+        "notes": "`tones` holds at most 20 characters.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "sessionId": "b84d0e63-1a9c-4c72-8f05-5e7a3d9b2c16",
+            "tones": "204#"
+          }
+        }
+      }
+    },
+    "operations/roomDialOutStop": {
+      "hash": "97329505c0887a8e83d2cf3c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Hangs up an outbound phone or SIP call from a room.",
+        "notes": "Passing a dial-in session returns a 400. End those with `roomDialInStop`.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "sessionId": "b84d0e63-1a9c-4c72-8f05-5e7a3d9b2c16"
+          }
+        }
+      }
+    },
+    "operations/roomDialInStop": {
+      "hash": "62458ebd9de7b6d063457109",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Disconnects an inbound caller or shuts down a dial-in session.",
+        "notes": "The default scope `call` keeps a SIP endpoint ready for the next caller, while `endpoint` stops the session. Take `sessionId` from the `dialin.ready` or `dialin.connected` webhook.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "sessionId": "d27a5f91-6c30-4b8e-a4d2-9f1b7e3c0a58",
+            "scope": "call"
+          }
+        }
+      }
+    },
+    "operations/roomSipCallTransfer": {
+      "hash": "d8f2156a5493258e28d0e9d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Transfers a SIP or phone participant to another destination.",
+        "notes": "Sessions on the Daily SIP provider do not support this. Use `roomSipRefer` for them.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "sessionId": "d27a5f91-6c30-4b8e-a4d2-9f1b7e3c0a58",
+            "toEndPoint": "+14155550187"
+          }
+        }
+      }
+    },
+    "operations/roomSipRefer": {
+      "hash": "e42bb541b353c998acf75eea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a SIP REFER that asks the far end to redirect a SIP call elsewhere.",
+        "notes": "This works with both SIP providers. An error response means the REFER was not sent, and the `calltransfer.completed` webhook reports the final result.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "sessionId": "d27a5f91-6c30-4b8e-a4d2-9f1b7e3c0a58",
+            "toEndPoint": "sip:frontdesk@sip.cedarleaf.example"
+          },
+          "read": [
+            "info"
+          ]
+        }
+      }
+    },
+    "operations/createMeetingToken": {
+      "hash": "c9dec3919c3f70222a2373b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues a meeting token that grants one participant access and permissions for a call.",
+        "notes": "`exp` is a Unix timestamp in seconds. `is_owner` gives the holder owner rights in the room.",
+        "example": {
+          "args": {
+            "properties": {
+              "room_name": "algebra-tutoring",
+              "user_name": "Priya Shah",
+              "user_id": "tutor-117",
+              "is_owner": true,
+              "exp": 1800057600
+            }
+          },
+          "read": [
+            "token"
+          ]
+        }
+      }
+    },
+    "operations/validateMeetingToken": {
+      "hash": "f01c41eed52657893e4fea00",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks a meeting token and returns the properties encoded in it.",
+        "example": {
+          "args": {
+            "meeting_token": "example-meeting-token-0000"
+          },
+          "read": [
+            "room_name",
+            "is_owner"
+          ]
+        }
+      }
+    },
+    "operations/listRecordings": {
+      "hash": "00f6c9929562d0a242ff88e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists saved recordings across your domain or for a single room.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "limit": 10
+          },
+          "read": [
+            "total_count",
+            "data[0].id"
+          ]
+        }
+      }
+    },
+    "operations/testOciBucket": {
+      "hash": "0940fe07d07cbb8cf7bd56e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a small file to an Oracle Cloud (OCI) bucket to confirm Daily can store media there.",
+        "notes": "Daily does not verify an OCI bucket when you configure it, so run this check before relying on it. AWS buckets are rejected with a 400. `download_link` is included only when `allow_api_access` is on.",
+        "example": {
+          "args": {
+            "property": "recordings_bucket"
+          },
+          "read": [
+            "success",
+            "test_file_key"
+          ]
+        }
+      }
+    },
+    "operations/getRecordingInfo": {
+      "hash": "0f88713b898e8326d61deb39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status, duration, and storage details of one recording.",
+        "example": {
+          "args": {
+            "recording_id": "5a9e3c71-2f84-4d16-9b07-e1c6a8d4f320"
+          },
+          "read": [
+            "status",
+            "duration"
+          ]
+        }
+      }
+    },
+    "operations/deleteRecording": {
+      "hash": "7efc870c5e65ff4098ea6b35",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a saved recording.",
+        "example": {
+          "args": {
+            "recording_id": "5a9e3c71-2f84-4d16-9b07-e1c6a8d4f320"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getRecordingLink": {
+      "hash": "d317838c9b6103f3bb69cbac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a temporary signed URL for downloading or playing a recording.",
+        "notes": "`valid_for_secs` ranges from 900 to 43200. Trust the returned `expires` timestamp, because the lifetime can be capped.",
+        "example": {
+          "args": {
+            "recording_id": "5a9e3c71-2f84-4d16-9b07-e1c6a8d4f320",
+            "valid_for_secs": 7200
+          },
+          "read": [
+            "download_link",
+            "expires"
+          ]
+        }
+      }
+    },
+    "operations/listTranscript": {
+      "hash": "b7d88f6dce4bc2060a6bf103",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists stored transcripts, optionally filtered by room or meeting session.",
+        "example": {
+          "args": {
+            "room_name": "algebra-tutoring",
+            "limit": 10
+          },
+          "read": [
+            "total_count",
+            "data[0].transcriptId"
+          ]
+        }
+      }
+    },
+    "operations/getTranscriptInfo": {
+      "hash": "c8d95a39e60d4f9d1c85deca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the status and storage location of one transcript.",
+        "example": {
+          "args": {
+            "transcriptId": "e63b8d24-0a57-4f91-8c3e-7b2d9a5f1c06"
+          },
+          "read": [
+            "status",
+            "isVttAvailable"
+          ]
+        }
+      }
+    },
+    "operations/deleteTranscript": {
+      "hash": "7635e5cfccda557ea5a0e3c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a stored transcript.",
+        "example": {
+          "args": {
+            "transcriptId": "e63b8d24-0a57-4f91-8c3e-7b2d9a5f1c06"
+          },
+          "read": [
+            "transcriptId",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getTranscriptLink": {
+      "hash": "01eec999a1e0bbbdcd8e19ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a short-lived signed URL for a transcript file.",
+        "example": {
+          "args": {
+            "transcriptId": "e63b8d24-0a57-4f91-8c3e-7b2d9a5f1c06"
+          },
+          "read": [
+            "link"
+          ]
+        }
+      }
+    },
+    "operations/listDomainDialinConfigs": {
+      "hash": "f9ecb20779636cb1ae79fc19",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the dial-in configurations set up for your domain.",
+        "example": {
+          "args": {
+            "type": "pinless_dialin",
+            "limit": 20
+          },
+          "read": [
+            "total_count",
+            "data[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createDomainDialConfigInfo": {
+      "hash": "fba6d9c8aa9f22099d07b7ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets up PIN or PIN-less dial-in on a phone number.",
+        "notes": "Each number can belong to only one configuration. For `pinless_dialin`, Daily calls your `room_creation_api` when someone dials in.",
+        "example": {
+          "args": {
+            "type": "pinless_dialin",
+            "phone_number": "+14155550119",
+            "name_prefix": "helpdesk",
+            "room_creation_api": "https://hooks.cedarleaf.example/dialin"
+          },
+          "read": [
+            "id",
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/getDomainDialinConfigInfo": {
+      "hash": "fc711801e291a232c276d10a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a single dial-in configuration.",
+        "example": {
+          "args": {
+            "id": "91c4f7a0-8e2b-4d63-b5a9-0f3e6d1c8b47"
+          },
+          "read": [
+            "type",
+            "config.room_creation_api"
+          ]
+        }
+      }
+    },
+    "operations/updateDomainDialConfigInfo": {
+      "hash": "681cb2807054eb5867428be0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Modifies an existing dial-in configuration.",
+        "notes": "Hold music must be a public MP3 under 10 MB and shorter than 60 seconds.",
+        "example": {
+          "args": {
+            "id": "91c4f7a0-8e2b-4d63-b5a9-0f3e6d1c8b47",
+            "hold_music_url": "https://media.cedarleaf.example/hold.mp3"
+          },
+          "read": [
+            "id",
+            "config.hold_music_url"
+          ]
+        }
+      }
+    },
+    "operations/deleteDomainDialinConfig": {
+      "hash": "dd35239c1fb20e0a50173142",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a dial-in configuration from your domain.",
+        "example": {
+          "args": {
+            "id": "91c4f7a0-8e2b-4d63-b5a9-0f3e6d1c8b47"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getWebhooks": {
+      "hash": "644d07d8c1e046278c5591c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every webhook registered on your domain.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].url",
+            "[0].state"
+          ]
+        }
+      }
+    },
+    "operations/createWebhook": {
+      "hash": "d89c6313fd50a8cee2a6f375",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes an endpoint to events from all rooms on your domain.",
+        "notes": "Your endpoint must answer Daily's verification POST with a 200 within 8 seconds. Daily generates an `hmac` secret unless you supply a base64-encoded one. Webhooks require a credit card on the account.",
+        "example": {
+          "args": {
+            "url": "https://hooks.cedarleaf.example/daily",
+            "eventTypes": [
+              "recording.ready-to-download",
+              "meeting.ended"
+            ]
+          },
+          "read": [
+            "uuid",
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/getWebhookConfig": {
+      "hash": "f7852ce9f6d44b3265f04ba9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Inspects the subscriptions and delivery health of one webhook.",
+        "example": {
+          "args": {
+            "id": "4e8a1d95-c7f2-4b30-a6d8-3c9b5e0f2a71"
+          },
+          "read": [
+            "[0].state",
+            "[0].failedCount"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhookConfig": {
+      "hash": "dc1cc7359d00db695a92d834",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a webhook's endpoint, events, or retry behavior, and can reactivate a failed one.",
+        "notes": "Daily reruns the verification check, so the endpoint must return a 200.",
+        "example": {
+          "args": {
+            "id": "4e8a1d95-c7f2-4b30-a6d8-3c9b5e0f2a71",
+            "retryType": "exponential"
+          },
+          "read": [
+            "state",
+            "retryType"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "c9918b019bce111e47558618",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a webhook so Daily stops delivering events to it.",
+        "example": {
+          "args": {
+            "id": "4e8a1d95-c7f2-4b30-a6d8-3c9b5e0f2a71"
+          }
+        }
+      }
+    },
+    "operations/getMeetingInfo": {
+      "hash": "72f0bef3eadb40bbbd1c3450",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists past or ongoing meeting sessions for analytics.",
+        "notes": "Timestamps have roughly 15-second granularity. Use the presence operations for the current state of a room.",
+        "example": {
+          "args": {
+            "room": [
+              "algebra-tutoring"
+            ],
+            "timeframe_start": 1799971200,
+            "limit": 20
+          },
+          "read": [
+            "data[0].id",
+            "data[0].duration"
+          ]
+        }
+      }
+    },
+    "operations/getIndividualMeetingInfo": {
+      "hash": "2966a8e3d4f03cf805969964",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns timing and attendance figures for one meeting session.",
+        "example": {
+          "args": {
+            "meeting": "c0f5b839-7a21-4e6d-93c4-8a2e1b6d5f09"
+          },
+          "read": [
+            "duration",
+            "max_participants"
+          ]
+        }
+      }
+    },
+    "operations/getMeetingParticipants": {
+      "hash": "1f1e69e21eb5fcd8f43aba2c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the participants who joined a meeting session.",
+        "notes": "Page with `joined_after` or `joined_before`, using a `participant_id` as the cursor.",
+        "example": {
+          "args": {
+            "meeting": "c0f5b839-7a21-4e6d-93c4-8a2e1b6d5f09",
+            "limit": 50
+          },
+          "read": [
+            "data[0].participant_id",
+            "data[0].duration"
+          ]
+        }
+      }
+    },
+    "operations/listLogs": {
+      "hash": "9aadbffb500cfcac8b40af77",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves diagnostic logs or metrics for a meeting session or a participant.",
+        "notes": "Supply either `mtgSessionId` or `userSessionId`. Turn on `includeMetrics` to get metrics, and page with `offset`.",
+        "example": {
+          "args": {
+            "mtgSessionId": "c0f5b839-7a21-4e6d-93c4-8a2e1b6d5f09",
+            "logLevel": "ERROR",
+            "limit": 50
+          },
+          "read": [
+            "logs"
+          ]
+        }
+      }
+    },
+    "operations/listApiLogs": {
+      "hash": "1a0b610b5ea7b857271e65b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent REST API requests or webhook deliveries for debugging.",
+        "example": {
+          "args": {
+            "source": "webhook",
+            "url": "https://hooks.cedarleaf.example/daily"
+          },
+          "read": [
+            "[0].status",
+            "[0].createdAt"
+          ]
+        }
+      }
+    },
+    "operations/getPresence": {
+      "hash": "e6da7a1d859217b0e341cef7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns all active participants on your domain, grouped by room name.",
+        "notes": "Data can lag by up to 15 seconds, so polling about once every 15 seconds is enough.",
+        "example": {
+          "args": {},
+          "read": [
+            "[\"algebra-tutoring\"][0].userName"
+          ]
+        }
+      }
+    },
+    "operations/batchRoomCreate": {
+      "hash": "f14c44a2fe61ad8d36d3639d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates many rooms in a single request.",
+        "notes": "One request can hold up to 1000 rooms, and each new room counts toward your account's room limit.",
+        "example": {
+          "args": {
+            "rooms": [
+              {
+                "name": "geometry-101",
+                "privacy": "private"
+              },
+              {
+                "name": "geometry-102",
+                "privacy": "private"
+              }
+            ]
+          },
+          "read": [
+            "[0].name",
+            "[0].url"
+          ]
+        }
+      }
+    },
+    "operations/batchRoomDelete": {
+      "hash": "a188abda5be2aaaa1eb8a022",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a batch of rooms in one request.",
+        "notes": "This descriptor declares no argument for choosing which rooms to delete. To remove a specific room, call `deleteRoom`.",
+        "example": {
+          "args": {},
+          "read": [
+            "deleted_count"
+          ]
+        }
+      }
+    },
+    "operations/listAvailableNumbers": {
+      "hash": "759add114a86733e9bf4ccf2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches for phone numbers available to buy.",
+        "notes": "`region` is a two-letter code such as `CA` and cannot be combined with `areacode`.",
+        "example": {
+          "args": {
+            "areacode": "415"
+          }
+        }
+      }
+    },
+    "operations/purchasedPhoneNumbers": {
+      "hash": "edc0cbf7df881f6726ff96c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the phone numbers your domain has purchased.",
+        "example": {
+          "args": {
+            "limit": 20
+          }
+        }
+      }
+    },
+    "operations/buyPhoneNumber": {
+      "hash": "6abdf293f3dbc30e8b9416af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Purchases a phone number for dial-in or dial-out.",
+        "notes": "Phone numbers are available on paid plans only. Without `number`, Daily buys a random number from California, and you cannot release a number for 14 days.",
+        "example": {
+          "args": {
+            "number": "+14155550119"
+          }
+        }
+      }
+    },
+    "operations/releasePhoneNumber": {
+      "hash": "9b0260bff37522cfb48a5d37",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Gives up a purchased phone number.",
+        "notes": "Identify the number by its ID. Daily rejects the request within 14 days of purchase.",
+        "example": {
+          "args": {
+            "id": "2b7d6e04-a3c9-4f58-8e1b-6d0a9c4f7e32"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/pinlessCallUpdate": {
+      "hash": "7eb8446d5e8339096c78927e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Routes a held PIN-less inbound call into a Daily room.",
+        "notes": "`callId` and `callDomain` come from the webhook payload your dial-in handler received.",
+        "example": {
+          "args": {
+            "callId": "f1a8c3e6-4d09-4b72-9e5a-0c7b2d8f6a14",
+            "callDomain": "68e2d0b7-9f13-4a5c-b8e6-1d4f7a0c3e95",
+            "sipUri": "sip:algebra-tutoring.0@cedarleaf.dialin.daily.co"
+          }
+        }
+      }
+    },
+    "operations/getDomainConfig": {
+      "hash": "fc2dd6837f3b78c074e6fb49",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads your domain's identity and its global settings.",
+        "example": {
+          "args": {},
+          "read": [
+            "domain_name",
+            "domain_id"
+          ]
+        }
+      }
+    },
+    "operations/setDomainConfig": {
+      "hash": "082d36811ab944a3f83abd9a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes settings that apply across your whole Daily domain.",
+        "example": {
+          "args": {
+            "properties": {
+              "enable_transcription_storage": true,
+              "enable_hand_raising": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

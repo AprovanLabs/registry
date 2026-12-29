@@ -1,0 +1,2623 @@
+{
+  "schemaVersion": 1,
+  "provider": "pipedrive",
+  "units": {
+    "operations/getActivityFields": {
+      "hash": "9bf609a6ba886661c314f878",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the field definitions available on activities.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].key",
+            "data[0].field_type"
+          ]
+        }
+      }
+    },
+    "operations/getActivityTypes": {
+      "hash": "2015fcb1c7bfc9ad25da5332",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the built-in and custom activity types in the account.",
+        "notes": "Use an entry's `key_string` when you assign a type to an activity.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].name",
+            "data[0].key_string"
+          ]
+        }
+      }
+    },
+    "operations/addActivityType": {
+      "hash": "1df4ce071e27ef046a49fd87",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a custom activity type with a chosen icon.",
+        "notes": "Pass `color` as six hex characters without a leading hash sign.",
+        "example": {
+          "args": {
+            "name": "Site visit",
+            "icon_key": "car",
+            "color": "2E86AB"
+          },
+          "read": [
+            "data.id",
+            "data.key_string"
+          ]
+        }
+      }
+    },
+    "operations/updateActivityType": {
+      "hash": "13302443e839565b9ce717cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the name, appearance, or display order of an activity type.",
+        "example": {
+          "args": {
+            "id": 12,
+            "name": "On-site walkthrough",
+            "order_nr": 4
+          },
+          "read": [
+            "data.name",
+            "data.order_nr"
+          ]
+        }
+      }
+    },
+    "operations/deleteActivityType": {
+      "hash": "6dfe3698a04bff52ae227149",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks an activity type as deleted so it is no longer offered.",
+        "example": {
+          "args": {
+            "id": 12
+          },
+          "read": [
+            "data.id",
+            "data.active_flag"
+          ]
+        }
+      }
+    },
+    "operations/getCompanyAddons": {
+      "hash": "e8e0276d01ef4bea7dbd76cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the paid add-ons on the company's Pipedrive subscription.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].code"
+          ]
+        }
+      }
+    },
+    "operations/getUserCallLogs": {
+      "hash": "135c27d4db305d96552a8619",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the call logs that belong to the authenticated user.",
+        "notes": "Each page holds at most 50 call logs.",
+        "example": {
+          "args": {
+            "limit": 25
+          },
+          "read": [
+            "data[0].id",
+            "data[0].outcome"
+          ]
+        }
+      }
+    },
+    "operations/addCallLog": {
+      "hash": "2505b8ed85fde37969d6a9c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a completed phone call and links it to a contact, deal, or lead.",
+        "notes": "Link the call to either `deal_id` or `lead_id`, never both. If you pass `activity_id`, that call activity is converted and its existing links win. Only users with account settings access can log calls for someone else.",
+        "example": {
+          "args": {
+            "outcome": "connected",
+            "to_phone_number": "+13125550148",
+            "start_time": "2026-11-12T15:30:00Z",
+            "end_time": "2026-11-12T15:42:00Z",
+            "deal_id": 1204,
+            "subject": "Renewal pricing call"
+          },
+          "read": [
+            "data.id",
+            "data.activity_id"
+          ]
+        }
+      }
+    },
+    "operations/getCallLog": {
+      "hash": "401c9f8fedfec1746de7d502",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the timing, outcome, and linked records of one call log.",
+        "example": {
+          "args": {
+            "id": "c7e21a94-0b6f-4d38-a1e5-9f3b2d6c8a17"
+          },
+          "read": [
+            "data.outcome",
+            "data.has_recording"
+          ]
+        }
+      }
+    },
+    "operations/deleteCallLog": {
+      "hash": "39e908456af32cfe14166a28",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a call log together with any attached recording.",
+        "notes": "The activity tied to the call stays in Pipedrive.",
+        "example": {
+          "args": {
+            "id": "c7e21a94-0b6f-4d38-a1e5-9f3b2d6c8a17"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/addCallLogAudioFile": {
+      "hash": "53eb9342f0ef7ba9a7ae60f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads an audio recording to an existing call log.",
+        "notes": "The file must use an audio format supported by HTML5. Anyone with access to the call log can play it.",
+        "example": {
+          "args": {
+            "id": "c7e21a94-0b6f-4d38-a1e5-9f3b2d6c8a17",
+            "file": "renewal-call.mp3"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/addChannel": {
+      "hash": "868c7836b1b85a9cd5ce795c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a messaging channel from an external messenger provider.",
+        "notes": "This operation is deprecated. Only admins can register channels, and the app needs the `messengers-integration` OAuth scope plus a messaging manifest.",
+        "example": {
+          "args": {
+            "name": "Northline Support",
+            "provider_channel_id": "nl-support-01",
+            "provider_type": "whatsapp"
+          },
+          "read": [
+            "data.id",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/deleteChannel": {
+      "hash": "6de1c5ffd2f33bdab7a4eb41",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a registered messaging channel and all of its conversations and messages.",
+        "notes": "Deprecated. `id` is the channel identifier from your integration, and the app needs the `messengers-integration` OAuth scope.",
+        "example": {
+          "args": {
+            "id": "nl-support-01"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/receiveMessage": {
+      "hash": "fd34979e0b8845e6b12ab5f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Delivers an incoming message from a messenger provider into a Pipedrive conversation.",
+        "notes": "Deprecated. The channel, sender, conversation, and message IDs all come from your provider, and the app needs the `messengers-integration` OAuth scope.",
+        "example": {
+          "args": {
+            "id": "msg-88412",
+            "channel_id": "nl-support-01",
+            "sender_id": "contact-2307",
+            "conversation_id": "conv-5190",
+            "message": "Can we move Thursday's installation to Friday?",
+            "status": "delivered",
+            "created_at": "2026-11-12T16:05:00Z"
+          },
+          "read": [
+            "data.id",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/deleteConversation": {
+      "hash": "f0ab8f268ccf7a0caa61227e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one conversation from a registered messaging channel.",
+        "notes": "Deprecated. Identify both the channel and the conversation by your provider's IDs; the app needs the `messengers-integration` OAuth scope.",
+        "example": {
+          "args": {
+            "channel-id": "nl-support-01",
+            "conversation-id": "conv-5190"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/getCurrencies": {
+      "hash": "321e8481bab612e04d1cc95e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the currencies the account accepts for monetary values.",
+        "example": {
+          "args": {
+            "term": "euro"
+          },
+          "read": [
+            "data[0].code",
+            "data[0].symbol"
+          ]
+        }
+      }
+    },
+    "operations/getArchivedDeals": {
+      "hash": "ec6734ccf0631fc29458094b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists deals that have been archived.",
+        "notes": "Deprecated. When `filter_id` is set, filters for a user, person, organization, product, pipeline, or stage are ignored.",
+        "example": {
+          "args": {
+            "status": "lost",
+            "limit": 50
+          },
+          "read": [
+            "data[0].title",
+            "data[0].lost_reason"
+          ]
+        }
+      }
+    },
+    "operations/getDealsSummary": {
+      "hash": "6c3268c977ceae262736babd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the count and total value of unarchived deals.",
+        "notes": "`filter_id` overrides `user_id`.",
+        "example": {
+          "args": {
+            "status": "open",
+            "pipeline_id": 3
+          },
+          "read": [
+            "data.total_count",
+            "data.total_currency_converted_value"
+          ]
+        }
+      }
+    },
+    "operations/getArchivedDealsSummary": {
+      "hash": "e5e097f47e0cbe557883570c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Totals the number and value of archived deals.",
+        "notes": "Deprecated. Supplying `filter_id` causes `user_id` to be ignored.",
+        "example": {
+          "args": {
+            "status": "won",
+            "user_id": 4821936
+          },
+          "read": [
+            "data.total_count",
+            "data.total_currency_converted_value_formatted"
+          ]
+        }
+      }
+    },
+    "operations/getDealsTimeline": {
+      "hash": "339a7df12faba3b9e195b673",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Groups open and won deals into time periods based on a date field.",
+        "notes": "Each period starts relative to `start_date`. Set `exclude_deals` to 1 to get only counts and values.",
+        "example": {
+          "args": {
+            "start_date": "2027-01-01",
+            "interval": "month",
+            "amount": 3,
+            "field_key": "expected_close_date",
+            "totals_convert_currency": "USD"
+          },
+          "read": [
+            "data.period_start",
+            "data.totals"
+          ]
+        }
+      }
+    },
+    "operations/getArchivedDealsTimeline": {
+      "hash": "737edb7c4bee52f116bff98d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Buckets archived open and won deals by a date field over successive periods.",
+        "notes": "Deprecated. With `exclude_deals` set to 1, only the summary for each period comes back.",
+        "example": {
+          "args": {
+            "start_date": "2026-01-01",
+            "interval": "quarter",
+            "amount": 4,
+            "field_key": "won_time",
+            "exclude_deals": 1
+          },
+          "read": [
+            "data.period_end",
+            "data.totals"
+          ]
+        }
+      }
+    },
+    "operations/getDealChangelog": {
+      "hash": "f286de44f1cbe45820e36130",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the history of field value changes on a deal.",
+        "example": {
+          "args": {
+            "id": 1204,
+            "limit": 20
+          },
+          "read": [
+            "data[0].field_key",
+            "data[0].new_value"
+          ]
+        }
+      }
+    },
+    "operations/duplicateDeal": {
+      "hash": "414f0699130a7ad7f087206e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a copy of an existing deal.",
+        "example": {
+          "args": {
+            "id": 1204
+          },
+          "read": [
+            "data.id",
+            "data.title"
+          ]
+        }
+      }
+    },
+    "operations/getDealFiles": {
+      "hash": "c9e68daf444e631729a2298f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files attached to a deal.",
+        "notes": "`limit` cannot exceed 100.",
+        "example": {
+          "args": {
+            "id": 1204,
+            "sort": "update_time DESC",
+            "limit": 20
+          },
+          "read": [
+            "data[0].id",
+            "data[0].file_name"
+          ]
+        }
+      }
+    },
+    "operations/getDealUpdates": {
+      "hash": "754b41e272ac3b9d83828ce9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the activity stream for a deal, such as notes, changes, and emails.",
+        "notes": "Custom field changes appear only when `all_changes` is set to 1.",
+        "example": {
+          "args": {
+            "id": 1204,
+            "items": "note,dealChange",
+            "all_changes": "1"
+          },
+          "read": [
+            "data[0].object",
+            "data[0].timestamp"
+          ]
+        }
+      }
+    },
+    "operations/getDealParticipantsChangelog": {
+      "hash": "5c4efb9b661864d27db51c8f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows when participants were added to or removed from a deal.",
+        "example": {
+          "args": {
+            "id": 1204,
+            "limit": 20
+          },
+          "read": [
+            "data[0].person_id",
+            "data[0].action"
+          ]
+        }
+      }
+    },
+    "operations/getDealFollowers": {
+      "hash": "494b1253b08cbadd2de6b857",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the users who follow a deal.",
+        "example": {
+          "args": {
+            "id": 1204
+          },
+          "read": [
+            "data[0].id",
+            "data[0].user_id"
+          ]
+        }
+      }
+    },
+    "operations/addDealFollower": {
+      "hash": "20c88aa2854f9bb9808c3b3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Makes a user a follower of a deal.",
+        "example": {
+          "args": {
+            "id": 1204,
+            "user_id": 4821940
+          },
+          "read": [
+            "data.id",
+            "data.add_time"
+          ]
+        }
+      }
+    },
+    "operations/deleteDealFollower": {
+      "hash": "f1877496712eeb9e5a3026a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a user from following a deal.",
+        "notes": "`follower_id` is the ID of the follow relationship returned by `getDealFollowers` as `id`.",
+        "example": {
+          "args": {
+            "id": 1204,
+            "follower_id": 731
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getDealMailMessages": {
+      "hash": "be4ab5ad58631b5c6a3fbc44",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the email messages linked to a deal.",
+        "example": {
+          "args": {
+            "id": 1204,
+            "limit": 10
+          },
+          "read": [
+            "data[0].timestamp",
+            "data[0].data"
+          ]
+        }
+      }
+    },
+    "operations/mergeDeals": {
+      "hash": "e11aed571bd417654a104912",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Merges one deal into another to combine duplicates.",
+        "notes": "The deal passed as `id` is absorbed by the deal passed as `merge_with_id`, which remains and takes priority on conflicting values.",
+        "example": {
+          "args": {
+            "id": 1211,
+            "merge_with_id": 1204
+          },
+          "read": [
+            "data.id",
+            "data.value"
+          ]
+        }
+      }
+    },
+    "operations/getDealParticipants": {
+      "hash": "db749362d45cafeaab79a455",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the people taking part in a deal.",
+        "notes": "Companies using Campaigns also receive each participant's `marketing_status`.",
+        "example": {
+          "args": {
+            "id": 1204,
+            "limit": 25
+          },
+          "read": [
+            "data[0].id",
+            "data[0].person_id"
+          ]
+        }
+      }
+    },
+    "operations/addDealParticipant": {
+      "hash": "8fd150cbac039d4d9ee483dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a person as a participant on a deal.",
+        "example": {
+          "args": {
+            "id": 1204,
+            "person_id": 318
+          },
+          "read": [
+            "data.id",
+            "data.added_by_user_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteDealParticipant": {
+      "hash": "978b53bfef0ce1bd3e215d66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a participant from a deal.",
+        "notes": "Use the participation ID from `getDealParticipants` for `deal_participant_id`.",
+        "example": {
+          "args": {
+            "id": 1204,
+            "deal_participant_id": 209
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getDealUsers": {
+      "hash": "b04b6137c8c2ac9ed1d41f3c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the users who are allowed to see a deal.",
+        "example": {
+          "args": {
+            "id": 1204
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/getDealFields": {
+      "hash": "655a230811786cb6b5c12fb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the standard and custom fields defined for deals.",
+        "notes": "The `key` of a custom field is the property name used on deal and lead records, and leads share these same fields.",
+        "example": {
+          "args": {
+            "limit": 100
+          },
+          "read": [
+            "data[0].key",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addDealField": {
+      "hash": "2a8f6e378c46ddd95fcb83f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a custom field for deals.",
+        "notes": "`enum` and `set` fields require an `options` list of objects with a `label`.",
+        "example": {
+          "args": {
+            "name": "Contract term",
+            "field_type": "enum",
+            "options": [
+              {
+                "label": "12 months"
+              },
+              {
+                "label": "24 months"
+              }
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.key"
+          ]
+        }
+      }
+    },
+    "operations/deleteDealFields": {
+      "hash": "57882a5247b1a61434eed065",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes several custom deal fields in one request.",
+        "example": {
+          "args": {
+            "ids": "12508,12509"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getDealField": {
+      "hash": "20928f3f5b9d882ac00a3746",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the definition of a single deal field.",
+        "example": {
+          "args": {
+            "id": 12508
+          },
+          "read": [
+            "data.field_type",
+            "data.options"
+          ]
+        }
+      }
+    },
+    "operations/updateDealField": {
+      "hash": "2d489fd419a1a50f4cb1ffe7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the name, options, or visibility of a custom deal field.",
+        "notes": "When changing `options`, send every option you want to keep. Existing options need their `id`, and new ones need only a `label`.",
+        "example": {
+          "args": {
+            "id": 12508,
+            "options": [
+              {
+                "id": 41,
+                "label": "12 months"
+              },
+              {
+                "id": 42,
+                "label": "24 months"
+              },
+              {
+                "label": "36 months"
+              }
+            ]
+          },
+          "read": [
+            "data.options",
+            "data.update_time"
+          ]
+        }
+      }
+    },
+    "operations/deleteDealField": {
+      "hash": "8090151ff2c9a24125899689",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks one custom deal field as deleted.",
+        "example": {
+          "args": {
+            "id": 12509
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getFiles": {
+      "hash": "0bdfcb3bc130b7770937afe4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists files stored in or linked from the Pipedrive account.",
+        "notes": "A page can contain up to 100 files.",
+        "example": {
+          "args": {
+            "sort": "update_time DESC",
+            "limit": 50
+          },
+          "read": [
+            "data[0].file_name",
+            "additional_data.pagination"
+          ]
+        }
+      }
+    },
+    "operations/addFile": {
+      "hash": "5d743b0b05470bff6188aaf8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads one file and attaches it to a CRM record.",
+        "notes": "The upload is sent as multipart form data. Supply the ID of the deal, person, organization, product, activity, lead, or project it belongs to.",
+        "example": {
+          "args": {
+            "file": "harbor-quote-2027.pdf",
+            "deal_id": 1204
+          },
+          "read": [
+            "data.id",
+            "data.url"
+          ]
+        }
+      }
+    },
+    "operations/addFileAndLinkIt": {
+      "hash": "4d943661e9d586f07f1b4a95",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a blank Google Drive document and attaches it to a deal, person, or organization.",
+        "notes": "Google Drive is the only supported remote location.",
+        "example": {
+          "args": {
+            "file_type": "gsheet",
+            "title": "Harbor Logistics rollout budget",
+            "item_type": "deal",
+            "item_id": 1204,
+            "remote_location": "googledrive"
+          },
+          "read": [
+            "data.id",
+            "data.remote_id"
+          ]
+        }
+      }
+    },
+    "operations/linkFileToItem": {
+      "hash": "7f329c4ced01739a11429267",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches an existing Google Drive file to a deal, person, or organization.",
+        "example": {
+          "args": {
+            "item_type": "organization",
+            "item_id": 87,
+            "remote_id": "1Qp7LmX2vR9tKc4WnB8yHd3sJf6ZaE0u",
+            "remote_location": "googledrive"
+          },
+          "read": [
+            "data.id",
+            "data.url"
+          ]
+        }
+      }
+    },
+    "operations/getFile": {
+      "hash": "ecc1b573e49a86f5fb0592f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the metadata and download link for one file.",
+        "example": {
+          "args": {
+            "id": 552
+          },
+          "read": [
+            "data.name",
+            "data.file_size"
+          ]
+        }
+      }
+    },
+    "operations/updateFile": {
+      "hash": "9c7a7f22d9468bc23065d4d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a file or edits its description.",
+        "example": {
+          "args": {
+            "id": 552,
+            "name": "Harbor Logistics signed quote",
+            "description": "Signed by Maya Chen in November 2026."
+          },
+          "read": [
+            "data.name",
+            "data.description"
+          ]
+        }
+      }
+    },
+    "operations/deleteFile": {
+      "hash": "30b54d7f2ee9487c50553686",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a file as deleted, with permanent removal after 30 days.",
+        "example": {
+          "args": {
+            "id": 552
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/downloadFile": {
+      "hash": "5231be9f887cc10026c969bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the contents of a stored file.",
+        "example": {
+          "args": {
+            "id": 552
+          }
+        }
+      }
+    },
+    "operations/getFilters": {
+      "hash": "9012d5bb7394a9daa4c5b39f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists saved filters, optionally limited to one record type.",
+        "notes": "Call `getFilter` to see a filter's conditions.",
+        "example": {
+          "args": {
+            "type": "deals"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addFilter": {
+      "hash": "fd99bbb99cd25a5eb10351f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a saved filter from a set of field conditions.",
+        "notes": "`conditions` must be one top-level `and` group holding an `and` group and an `or` group. A filter takes up to 16 conditions. Look up each `field_id` with the fields operation for that record type, such as `getDealFields`.",
+        "example": {
+          "args": {
+            "name": "Deals over $10,000",
+            "type": "deals",
+            "conditions": {
+              "glue": "and",
+              "conditions": [
+                {
+                  "glue": "and",
+                  "conditions": [
+                    {
+                      "object": "deal",
+                      "field_id": "12490",
+                      "operator": ">",
+                      "value": "10000",
+                      "extra_value": ""
+                    }
+                  ]
+                },
+                {
+                  "glue": "or",
+                  "conditions": []
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.id",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/deleteFilters": {
+      "hash": "44786aea604f25c10d8cfec7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes multiple saved filters at once.",
+        "example": {
+          "args": {
+            "ids": "62,63"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getFilterHelpers": {
+      "hash": "91c0ee4312585f26c758a517",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the operators and helper rules available for building filter conditions.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.operators"
+          ]
+        }
+      }
+    },
+    "operations/getFilter": {
+      "hash": "1c09c1d856229ba4045a74e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a saved filter along with its conditions.",
+        "example": {
+          "args": {
+            "id": 61,
+            "include_field_code": true
+          },
+          "read": [
+            "data.name",
+            "data.conditions"
+          ]
+        }
+      }
+    },
+    "operations/updateFilter": {
+      "hash": "c448b45b0beaedd8057740e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the conditions of a saved filter and can rename it.",
+        "notes": "`conditions` is required on every update, even if you only change the name.",
+        "example": {
+          "args": {
+            "id": 61,
+            "name": "Deals over $15,000",
+            "conditions": {
+              "glue": "and",
+              "conditions": [
+                {
+                  "glue": "and",
+                  "conditions": [
+                    {
+                      "object": "deal",
+                      "field_id": "12490",
+                      "operator": ">",
+                      "value": "15000",
+                      "extra_value": ""
+                    }
+                  ]
+                },
+                {
+                  "glue": "or",
+                  "conditions": []
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.name",
+            "data.update_time"
+          ]
+        }
+      }
+    },
+    "operations/deleteFilter": {
+      "hash": "1633ace734ef0a67e151b2ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a single saved filter.",
+        "example": {
+          "args": {
+            "id": 62
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/addGoal": {
+      "hash": "f61e95b5808ab6d759613941",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets a recurring sales goal for a user, team, or the whole company.",
+        "notes": "Pipedrive also creates a report that tracks progress. Include `currency_id` in `expected_outcome` only when tracking by `sum`, and set `duration.end` to null for an open-ended goal.",
+        "example": {
+          "args": {
+            "title": "Monthly won deals",
+            "assignee": {
+              "id": 4821936,
+              "type": "person"
+            },
+            "type": {
+              "name": "deals_won",
+              "params": {
+                "pipeline_id": [
+                  3
+                ]
+              }
+            },
+            "expected_outcome": {
+              "target": 8,
+              "tracking_metric": "quantity"
+            },
+            "duration": {
+              "start": "2027-01-01",
+              "end": "2027-12-31"
+            },
+            "interval": "monthly"
+          },
+          "read": [
+            "data.goal.id",
+            "data.goal.title"
+          ]
+        }
+      }
+    },
+    "operations/getGoals": {
+      "hash": "dc3dc5a6f926925a23c36e19",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds goals that match criteria such as assignee, type, or period.",
+        "notes": "Without search criteria only your own goals are returned. Several criteria, including `type.name`, widen the search to everyone's goals. Provide `period.start` and `period.end` together.",
+        "example": {
+          "args": {
+            "assignee.id": 4821936,
+            "type.name": "deals_won"
+          },
+          "read": [
+            "data.goals[0].id",
+            "data.goals[0].title"
+          ]
+        }
+      }
+    },
+    "operations/updateGoal": {
+      "hash": "59799b69703ff4dc72f9131a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Modifies the target, schedule, assignee, or other settings of a goal.",
+        "example": {
+          "args": {
+            "id": "8b3f61c2d94e4a07b5c18e2f6d0a9374",
+            "expected_outcome": {
+              "target": 10,
+              "tracking_metric": "quantity"
+            }
+          },
+          "read": [
+            "data.goal.expected_outcome",
+            "data.goal.is_active"
+          ]
+        }
+      }
+    },
+    "operations/deleteGoal": {
+      "hash": "7d383e37de35ffc37054a41c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a goal as deleted.",
+        "example": {
+          "args": {
+            "id": "8b3f61c2d94e4a07b5c18e2f6d0a9374"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/getGoalResult": {
+      "hash": "6eb7c53749860378e0f7d2dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports how far a goal has progressed within a given period.",
+        "notes": "The period must fall inside the goal's own duration.",
+        "example": {
+          "args": {
+            "id": "8b3f61c2d94e4a07b5c18e2f6d0a9374",
+            "period.start": "2027-02-01",
+            "period.end": "2027-02-28"
+          },
+          "read": [
+            "data.progress",
+            "data.goal.expected_outcome"
+          ]
+        }
+      }
+    },
+    "operations/getLeads": {
+      "hash": "12acf193430b20ccd0a1c1b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists active leads, oldest first by default.",
+        "notes": "`filter_id` takes precedence over `owner_id`, `person_id`, and `organization_id`. Unset custom fields are left out of each lead.",
+        "example": {
+          "args": {
+            "updated_since": "2026-11-01T00:00:00Z",
+            "limit": 50
+          },
+          "read": [
+            "data[0].id",
+            "data[0].title"
+          ]
+        }
+      }
+    },
+    "operations/addLead": {
+      "hash": "42098dfdef46da4c01d3ec9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a new lead to the Leads Inbox.",
+        "notes": "Link the lead to an existing `person_id`, `organization_id`, or both. Pipedrive sets the source and origin to API.",
+        "example": {
+          "args": {
+            "title": "Harbor Logistics warehouse expansion",
+            "person_id": 305,
+            "value": {
+              "amount": 18500,
+              "currency": "USD"
+            }
+          },
+          "read": [
+            "data.id",
+            "data.source_name"
+          ]
+        }
+      }
+    },
+    "operations/getArchivedLeads": {
+      "hash": "296ccaa57b36be1dfd6febdf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists leads that have been archived.",
+        "notes": "A supplied `filter_id` overrides the owner, person, and organization filters.",
+        "example": {
+          "args": {
+            "owner_id": 4821936,
+            "sort": "update_time"
+          },
+          "read": [
+            "data[0].title",
+            "data[0].update_time"
+          ]
+        }
+      }
+    },
+    "operations/getLead": {
+      "hash": "e2e84fddcabdc90a3ca64b04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of one lead.",
+        "notes": "Leads inherit custom fields from deals, and fields without a value are omitted.",
+        "example": {
+          "args": {
+            "id": "3f8a2c10-7b4d-11f1-9c2e-5d1a6b8e4f20"
+          },
+          "read": [
+            "data.title",
+            "data.owner_id"
+          ]
+        }
+      }
+    },
+    "operations/updateLead": {
+      "hash": "402e07f45ec49981fc9a4086",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected properties of a lead or archives it.",
+        "notes": "Only the properties you send are changed, and the lead must stay linked to a person or an organization. Set `is_archived` to move it in or out of the archive.",
+        "example": {
+          "args": {
+            "id": "3f8a2c10-7b4d-11f1-9c2e-5d1a6b8e4f20",
+            "was_seen": true,
+            "organization_id": 87
+          },
+          "read": [
+            "data.id",
+            "data.organization_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteLead": {
+      "hash": "6284cbfc17da13def58cbae1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a lead from the account.",
+        "notes": "To keep the lead for later, archive it with `updateLead`.",
+        "example": {
+          "args": {
+            "id": "3f8a2c10-7b4d-11f1-9c2e-5d1a6b8e4f20"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getLeadUsers": {
+      "hash": "a0c44f7233cb25418a82640a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the IDs of users who can access a lead.",
+        "example": {
+          "args": {
+            "id": "3f8a2c10-7b4d-11f1-9c2e-5d1a6b8e4f20"
+          },
+          "read": [
+            "data[0]"
+          ]
+        }
+      }
+    },
+    "operations/searchLeads": {
+      "hash": "5bfbd770b4adc7af432f4e59",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches leads by title, notes, or custom field values.",
+        "notes": "`term` needs at least two characters, or one with `exact_match`. Exact matching ignores case.",
+        "example": {
+          "args": {
+            "term": "Harbor",
+            "fields": "title",
+            "limit": 10
+          },
+          "read": [
+            "data.items[0].item.id",
+            "data.items[0].item.title"
+          ]
+        }
+      }
+    },
+    "operations/getLeadFields": {
+      "hash": "8759379cb133e45cbda98372",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the definitions of fields that can be set on leads.",
+        "example": {
+          "args": {
+            "limit": 100
+          },
+          "read": [
+            "data[0].key",
+            "data[0].mandatory_flag"
+          ]
+        }
+      }
+    },
+    "operations/getLeadLabels": {
+      "hash": "bfbe6354742ba0e67038655a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns every lead label in a single unpaginated list.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addLeadLabel": {
+      "hash": "8d553524ba90a6ab4c6e1580",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a colored label for categorizing leads.",
+        "notes": "Apply the returned ID to a lead through `label_ids` in `updateLead`.",
+        "example": {
+          "args": {
+            "name": "Trade show",
+            "color": "orange"
+          },
+          "read": [
+            "data.id",
+            "data.color"
+          ]
+        }
+      }
+    },
+    "operations/updateLeadLabel": {
+      "hash": "5c00537b67fe6388ade849f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the name or color of a lead label.",
+        "example": {
+          "args": {
+            "id": "b6d41e20-7b52-4f1a-8c3d-2e9f0a7b5c61",
+            "name": "Trade show 2027",
+            "color": "purple"
+          },
+          "read": [
+            "data.name",
+            "data.update_time"
+          ]
+        }
+      }
+    },
+    "operations/deleteLeadLabel": {
+      "hash": "eab478a1600943e8522b26a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a lead label from the account.",
+        "example": {
+          "args": {
+            "id": "b6d41e20-7b52-4f1a-8c3d-2e9f0a7b5c61"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getLeadSources": {
+      "hash": "e4fab7fbdaf2294fe52a4e5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the fixed set of sources that leads can come from.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getTeams": {
+      "hash": "62d4bedf7b8c57a78146a35b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the legacy teams configured in the company.",
+        "notes": "The legacy teams operations are deprecated. Set `skip_users` to 1 to leave out member IDs.",
+        "example": {
+          "args": {
+            "order_by": "name"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addTeam": {
+      "hash": "2ebf78d78f34889c84276777",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a legacy team under a designated manager.",
+        "notes": "Deprecated legacy teams operation.",
+        "example": {
+          "args": {
+            "name": "Midwest Sales",
+            "manager_id": 4821936,
+            "users": [
+              4821940
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.users"
+          ]
+        }
+      }
+    },
+    "operations/getTeam": {
+      "hash": "0001f64ae2e5a155cfba30d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a legacy team with its manager and members.",
+        "notes": "This operation is deprecated.",
+        "example": {
+          "args": {
+            "id": 9
+          },
+          "read": [
+            "data.name",
+            "data.manager_id"
+          ]
+        }
+      }
+    },
+    "operations/updateTeam": {
+      "hash": "6be29b516f1934899934e84f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a legacy team's details, membership, or status.",
+        "notes": "Deprecated. Use `active_flag` or `deleted_flag` to deactivate or delete the team.",
+        "example": {
+          "args": {
+            "id": 9,
+            "description": "Covers Illinois, Wisconsin, and Michigan."
+          },
+          "read": [
+            "data.description",
+            "data.active_flag"
+          ]
+        }
+      }
+    },
+    "operations/getTeamUsers": {
+      "hash": "86c0cf5e531d248b182f62da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the IDs of users who belong to a legacy team.",
+        "notes": "Part of the deprecated legacy teams API.",
+        "example": {
+          "args": {
+            "id": 9
+          },
+          "read": [
+            "data[0]"
+          ]
+        }
+      }
+    },
+    "operations/addTeamUser": {
+      "hash": "a36bc22857a78e95c9673594",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds one or more users to a legacy team.",
+        "notes": "This legacy operation is deprecated.",
+        "example": {
+          "args": {
+            "id": 9,
+            "users": [
+              4821940,
+              4821952
+            ]
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/deleteTeamUser": {
+      "hash": "2a55c06c30a8b6ff12fd3fe7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes users from the membership of a legacy team.",
+        "notes": "Deprecated along with the other legacy teams operations.",
+        "example": {
+          "args": {
+            "id": 9,
+            "users": [
+              4821952
+            ]
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getUserTeams": {
+      "hash": "4716d6ab1fb2e2f54dd2d416",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the legacy teams that include a given user.",
+        "notes": "This deprecated operation only covers legacy teams.",
+        "example": {
+          "args": {
+            "id": 4821940,
+            "skip_users": 1
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getMailMessage": {
+      "hash": "3620d8e5a8e51cf9790e9a1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one email message from the connected mailbox.",
+        "notes": "The full body is left out unless `include_body` is 1.",
+        "example": {
+          "args": {
+            "id": 8841,
+            "include_body": 1
+          },
+          "read": [
+            "data.subject",
+            "data.from"
+          ]
+        }
+      }
+    },
+    "operations/getMailThreads": {
+      "hash": "0622396259425d01212fd123",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the email threads in a mailbox folder, newest message first.",
+        "example": {
+          "args": {
+            "folder": "inbox",
+            "limit": 20
+          },
+          "read": [
+            "data[0].id",
+            "data[0].subject"
+          ]
+        }
+      }
+    },
+    "operations/getMailThread": {
+      "hash": "af8ef23f70c5c6c90b6ae943",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the subject, participants, and state of an email thread.",
+        "example": {
+          "args": {
+            "id": 3120
+          },
+          "read": [
+            "data.subject",
+            "data.message_count"
+          ]
+        }
+      }
+    },
+    "operations/updateMailThreadDetails": {
+      "hash": "c60f5e39572ed0f42efeba28",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Links an email thread to a deal or lead, or changes its read, shared, or archived state.",
+        "notes": "Only threads in the inbox can be archived.",
+        "example": {
+          "args": {
+            "id": 3120,
+            "deal_id": 1204,
+            "shared_flag": 1
+          },
+          "read": [
+            "data.id",
+            "data.shared_flag"
+          ]
+        }
+      }
+    },
+    "operations/deleteMailThread": {
+      "hash": "8837884f7dba8623fbf501b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks an email thread as deleted.",
+        "example": {
+          "args": {
+            "id": 3120
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getMailThreadMessages": {
+      "hash": "968561863dc934f8aaa11090",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every message in an email thread.",
+        "example": {
+          "args": {
+            "id": 3120
+          },
+          "read": [
+            "data[0].id",
+            "data[0].message_time"
+          ]
+        }
+      }
+    },
+    "operations/saveUserProviderLink": {
+      "hash": "6213b365d1746857dda0e87c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Connects a Pipedrive user to a newly installed video calling integration.",
+        "notes": "Video calling providers call this after a user installs their app. The provider generates `user_provider_id` and needs the `video-calls` OAuth scope.",
+        "example": {
+          "args": {
+            "user_provider_id": "e2a7c5d4-1f36-4b8e-9a60-7c3d5e8f1b24",
+            "user_id": 4821936,
+            "company_id": 7702315,
+            "marketplace_client_id": "example-client-id-0000"
+          },
+          "read": [
+            "data.message"
+          ]
+        }
+      }
+    },
+    "operations/deleteUserProviderLink": {
+      "hash": "240ef14d14513a86cc613f7c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unlinks a Pipedrive user from a video calling integration.",
+        "notes": "Pass the `user_provider_id` used when the link was created. The app needs the `video-calls` OAuth scope.",
+        "example": {
+          "args": {
+            "id": "e2a7c5d4-1f36-4b8e-9a60-7c3d5e8f1b24"
+          },
+          "read": [
+            "data.message"
+          ]
+        }
+      }
+    },
+    "operations/getNotes": {
+      "hash": "f17dcae30796d70140288f23",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists notes across the account or for a specific record or author.",
+        "example": {
+          "args": {
+            "deal_id": 1204,
+            "sort": "add_time DESC"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].content"
+          ]
+        }
+      }
+    },
+    "operations/addNote": {
+      "hash": "e231f8c9fa279bad38230856",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches a new note to a deal, lead, contact, project, or task.",
+        "notes": "Supply at least one record ID, such as `deal_id`. `content` accepts HTML, which Pipedrive sanitizes, and only admins can set another author with `user_id`.",
+        "example": {
+          "args": {
+            "content": "Maya approved the revised quote and wants installation in January.",
+            "deal_id": 1204
+          },
+          "read": [
+            "data.id",
+            "data.add_time"
+          ]
+        }
+      }
+    },
+    "operations/getNote": {
+      "hash": "995c14bf5fc92cea7c136f88",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the content and linked records of one note.",
+        "example": {
+          "args": {
+            "id": 2763
+          },
+          "read": [
+            "data.content",
+            "data.deal_id"
+          ]
+        }
+      }
+    },
+    "operations/updateNote": {
+      "hash": "4a42741147d07238ad18fca5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a note's content, links, or pinned state.",
+        "notes": "Pinning flags also require the matching record ID. Only an admin can reassign the author.",
+        "example": {
+          "args": {
+            "id": 2763,
+            "deal_id": 1204,
+            "pinned_to_deal_flag": 1
+          },
+          "read": [
+            "data.pinned_to_deal_flag",
+            "data.last_update_user_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteNote": {
+      "hash": "13427ac6d10e8806c1a3d52f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one note.",
+        "example": {
+          "args": {
+            "id": 2763
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getNoteComments": {
+      "hash": "89c024108fa0b94900269d33",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the comments posted on a note.",
+        "example": {
+          "args": {
+            "id": 2763,
+            "limit": 20
+          },
+          "read": [
+            "data[0].uuid",
+            "data[0].content"
+          ]
+        }
+      }
+    },
+    "operations/addNoteComment": {
+      "hash": "520bb455cfcc3f83ec8f07d4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a comment in reply to a note.",
+        "notes": "Pipedrive sanitizes any HTML in `content`.",
+        "example": {
+          "args": {
+            "id": 2763,
+            "content": "I will send the installation checklist tomorrow."
+          },
+          "read": [
+            "data.uuid",
+            "data.add_time"
+          ]
+        }
+      }
+    },
+    "operations/getComment": {
+      "hash": "e58d2ca9920e9827369bcb19",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a single comment from a note's discussion.",
+        "example": {
+          "args": {
+            "id": 2763,
+            "commentId": "5c9e1b7a-3d24-4e6f-a810-6b2d4f9c7e35"
+          },
+          "read": [
+            "data.content",
+            "data.user_id"
+          ]
+        }
+      }
+    },
+    "operations/updateCommentForNote": {
+      "hash": "566acd299a798f4ef32fd072",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the text of an existing note comment.",
+        "example": {
+          "args": {
+            "id": 2763,
+            "commentId": "5c9e1b7a-3d24-4e6f-a810-6b2d4f9c7e35",
+            "content": "The installation checklist went out this morning."
+          },
+          "read": [
+            "data.content",
+            "data.update_time"
+          ]
+        }
+      }
+    },
+    "operations/deleteComment": {
+      "hash": "f0ebd5fa7c54be92ee843adb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a comment from a note.",
+        "example": {
+          "args": {
+            "id": 2763,
+            "commentId": "5c9e1b7a-3d24-4e6f-a810-6b2d4f9c7e35"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getNoteFields": {
+      "hash": "9671d9df0f74fdaa56f7e7a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the fields that make up a note.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].key",
+            "data[0].edit_flag"
+          ]
+        }
+      }
+    },
+    "operations/authorize": {
+      "hash": "f600cac5c5ac02dbca6c9a10",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts the OAuth flow that asks a user to authorize a Marketplace app.",
+        "notes": "Redirect the user's browser to this endpoint; it matters only for installs that begin outside the Marketplace. `redirect_uri` must match the callback registered for the app, and Pipedrive returns either an authorization code or an error there.",
+        "example": {
+          "args": {
+            "client_id": "example-client-id-0000",
+            "redirect_uri": "https://app.northline.example/oauth/callback",
+            "state": "install-7d2f9a"
+          }
+        }
+      }
+    },
+    "operations/getTokens": {
+      "hash": "370823860ea70867c7305ce9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exchanges an OAuth authorization code for access and refresh tokens.",
+        "notes": "Pipedrive expects HTTP Basic authentication with the app's client ID and client secret. `api_domain` in the response is the company-specific base URL for later calls.",
+        "example": {
+          "args": {
+            "grant_type": "authorization_code",
+            "code": "example-auth-code-0000",
+            "redirect_uri": "https://app.northline.example/oauth/callback"
+          },
+          "read": [
+            "api_domain",
+            "expires_in"
+          ]
+        }
+      }
+    },
+    "operations/refreshTokens": {
+      "hash": "97e8e7983969efdf0ac48afb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Obtains a fresh OAuth access token using a refresh token.",
+        "notes": "Access tokens stop working after `expires_in` seconds. Authenticate this request with the app's client ID and client secret over HTTP Basic.",
+        "example": {
+          "args": {
+            "grant_type": "refresh_token",
+            "refresh_token": "example-refresh-token-0000"
+          },
+          "read": [
+            "expires_in",
+            "scope"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationChangelog": {
+      "hash": "4c854d0ed27feaceb31a6796",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists past edits to an organization's field values.",
+        "example": {
+          "args": {
+            "id": 87,
+            "limit": 20
+          },
+          "read": [
+            "data[0].field_key",
+            "data[0].actor_user_id"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationFiles": {
+      "hash": "4a778506f083f785bc3ac9a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files associated with an organization.",
+        "notes": "No more than 100 files are returned per page.",
+        "example": {
+          "args": {
+            "id": 87,
+            "limit": 20
+          },
+          "read": [
+            "data[0].file_name",
+            "data[0].file_size"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationUpdates": {
+      "hash": "a4f201a7643c6e24e8c1d0cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists timeline events for an organization, including activities, deals, and notes.",
+        "notes": "Edits to custom fields are included only when `all_changes` is 1.",
+        "example": {
+          "args": {
+            "id": 87,
+            "items": "deal,activity",
+            "limit": 20
+          },
+          "read": [
+            "data[0].object",
+            "data[0].data"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationFollowers": {
+      "hash": "a0aa0af292aea195de8d4e32",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists who follows an organization.",
+        "example": {
+          "args": {
+            "id": 87
+          },
+          "read": [
+            "data[0].user_id"
+          ]
+        }
+      }
+    },
+    "operations/addOrganizationFollower": {
+      "hash": "f46b993ca96d134e785181f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes a user to follow an organization.",
+        "example": {
+          "args": {
+            "id": 87,
+            "user_id": 4821940
+          },
+          "read": [
+            "data.id",
+            "data.org_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrganizationFollower": {
+      "hash": "d979b6df09bd91ed1295cea3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user's follow relationship with an organization.",
+        "notes": "Take `follower_id` from the `id` field of an entry returned by `getOrganizationFollowers`.",
+        "example": {
+          "args": {
+            "id": 87,
+            "follower_id": 418
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationMailMessages": {
+      "hash": "4f841656192ff0152104c172",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists email messages tied to an organization.",
+        "example": {
+          "args": {
+            "id": 87,
+            "limit": 10
+          },
+          "read": [
+            "data[0].timestamp",
+            "data[0].data"
+          ]
+        }
+      }
+    },
+    "operations/mergeOrganizations": {
+      "hash": "3d6151e2e0ce5204fe99dda5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Combines two organization records into one.",
+        "notes": "The organization in `id` is folded into `merge_with_id`, which is kept and wins when values conflict.",
+        "example": {
+          "args": {
+            "id": 92,
+            "merge_with_id": 87
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationUsers": {
+      "hash": "29d8c1ac177b5144a728c1a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the IDs of users permitted to view an organization.",
+        "example": {
+          "args": {
+            "id": 87
+          },
+          "read": [
+            "data[0]"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationFields": {
+      "hash": "e82a5a83c01a50a158497844",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all fields defined on organizations.",
+        "example": {
+          "args": {
+            "limit": 100
+          },
+          "read": [
+            "data[0].key",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addOrganizationField": {
+      "hash": "163e422e6c90920def83be30",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a custom field to the organization schema.",
+        "notes": "Fields of type `enum` or `set` need their choices in `options`.",
+        "example": {
+          "args": {
+            "name": "Warehouse count",
+            "field_type": "double",
+            "add_visible_flag": false
+          },
+          "read": [
+            "data.id",
+            "data.key"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrganizationFields": {
+      "hash": "643b8d2ec87b9bce1c3208cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a batch of custom organization fields.",
+        "example": {
+          "args": {
+            "ids": "9031,9032"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationField": {
+      "hash": "3be973ea3bc2f5ec63269623",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the settings of one organization field.",
+        "example": {
+          "args": {
+            "id": 9030
+          },
+          "read": [
+            "data.name",
+            "data.key"
+          ]
+        }
+      }
+    },
+    "operations/updateOrganizationField": {
+      "hash": "070edf591905814b5fc37607",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a custom organization field or changes its choices and visibility.",
+        "notes": "An update to `options` must list all active choices, with an `id` on each existing one.",
+        "example": {
+          "args": {
+            "id": 9030,
+            "name": "Active warehouses",
+            "add_visible_flag": true
+          },
+          "read": [
+            "data.name",
+            "data.add_visible_flag"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrganizationField": {
+      "hash": "945f525b03e6d74dac1ab593",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a custom organization field as deleted.",
+        "example": {
+          "args": {
+            "id": 9031
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationRelationships": {
+      "hash": "f07684853b8e62127aa2c1df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the parent, subsidiary, and peer relationships of an organization.",
+        "example": {
+          "args": {
+            "org_id": 87
+          },
+          "read": [
+            "data[0].related_organization_name",
+            "data[0].calculated_type"
+          ]
+        }
+      }
+    },
+    "operations/addOrganizationRelationship": {
+      "hash": "c27f2d7495851cf3a1ae5db3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Links two organizations as parent and subsidiary or as related companies.",
+        "notes": "For a `parent` relationship, `rel_owner_org_id` is the parent and `rel_linked_org_id` is the subsidiary.",
+        "example": {
+          "args": {
+            "type": "parent",
+            "rel_owner_org_id": 87,
+            "rel_linked_org_id": 104
+          },
+          "read": [
+            "data.id",
+            "data.type"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationRelationship": {
+      "hash": "8c327487b037444bc931ed11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one relationship between two organizations.",
+        "notes": "Pass `org_id` to choose which side the calculated relationship fields describe.",
+        "example": {
+          "args": {
+            "id": 15,
+            "org_id": 104
+          },
+          "read": [
+            "data.calculated_type",
+            "data.calculated_related_org_id"
+          ]
+        }
+      }
+    },
+    "operations/updateOrganizationRelationship": {
+      "hash": "31f9af5431b9fdd491234406",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the type or the organizations in an existing relationship.",
+        "example": {
+          "args": {
+            "id": 15,
+            "type": "related"
+          },
+          "read": [
+            "data.type",
+            "data.update_time"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrganizationRelationship": {
+      "hash": "0766b3909876f8c59cf6769c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the link between two organizations.",
+        "example": {
+          "args": {
+            "id": 15
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getPermissionSets": {
+      "hash": "5eff9f4292e47555aa751cb8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the permission sets available in the company.",
+        "example": {
+          "args": {
+            "app": "sales"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getPermissionSet": {
+      "hash": "c4c17bdf98f8ac8491c5effa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the individual permissions granted by a permission set.",
+        "example": {
+          "args": {
+            "id": "4d7a9e21-6c3b-4f85-b1d0-8e2c5a7f9b13"
+          },
+          "read": [
+            "name",
+            "contents"
+          ]
+        }
+      }
+    },
+    "operations/getPermissionSetAssignments": {
+      "hash": "31c5d8777d44162d5be364c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the users assigned to a permission set.",
+        "example": {
+          "args": {
+            "id": "4d7a9e21-6c3b-4f85-b1d0-8e2c5a7f9b13",
+            "limit": 50
+          },
+          "read": [
+            "data[0].user_id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getPersonChangelog": {
+      "hash": "c78aab168418247d9d2c5d2e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the record of field edits made to a person.",
+        "example": {
+          "args": {
+            "id": 305,
+            "limit": 20
+          },
+          "read": [
+            "data[0].field_key",
+            "data[0].old_value"
+          ]
+        }
+      }
+    },
+    "operations/getPersonFiles": {
+      "hash": "6f02ec210741e52f68327cbc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists files attached to a person.",
+        "notes": "The largest allowed `limit` is 100.",
+        "example": {
+          "args": {
+            "id": 305,
+            "sort": "id ASC"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].update_time"
+          ]
+        }
+      }
+    },
+    "operations/getPersonUpdates": {
+      "hash": "e3a8fc8eab7bf602ef51b32c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the history feed for a person.",
+        "notes": "Set `all_changes` to 1 to include custom field edits. Accounts with Campaigns also see `marketing_status` changes.",
+        "example": {
+          "args": {
+            "id": 305,
+            "items": "call,note"
+          },
+          "read": [
+            "data[0].object",
+            "data[0].timestamp"
+          ]
+        }
+      }
+    },
+    "operations/getPersonFollowers": {
+      "hash": "a76436d67cd942b7d5e2c27f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the followers of a person.",
+        "example": {
+          "args": {
+            "id": 305
+          },
+          "read": [
+            "data[0].id",
+            "data[0].user_id"
+          ]
+        }
+      }
+    },
+    "operations/addPersonFollower": {
+      "hash": "c842a4d2eb1b27d404f6fa29",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a user to the followers of a person.",
+        "example": {
+          "args": {
+            "id": 305,
+            "user_id": 4821940
+          },
+          "read": [
+            "data.id",
+            "data.person_id"
+          ]
+        }
+      }
+    },
+    "operations/deletePersonFollower": {
+      "hash": "3cce1edc8d13739daf134739",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Ends a user's following of a person.",
+        "notes": "`follower_id` identifies the follow relationship listed by `getPersonFollowers`.",
+        "example": {
+          "args": {
+            "id": 305,
+            "follower_id": 964
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getPersonMailMessages": {
+      "hash": "46891476939c31411c194e11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists email messages exchanged with a person.",
+        "example": {
+          "args": {
+            "id": 305,
+            "limit": 10
+          },
+          "read": [
+            "data[0].timestamp",
+            "data[0].data"
+          ]
+        }
+      }
+    },
+    "operations/mergePersons": {
+      "hash": "cd813ee55dcf5cd04017a85a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Merges a duplicate person into another person record.",
+        "notes": "The person in `merge_with_id` is kept, and their data takes priority when the two records conflict.",
+        "example": {
+          "args": {
+            "id": 331,
+            "merge_with_id": 305
+          },
+          "read": [
+            "data.id",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/getPersonUsers": {
+      "hash": "26317292a76040eebcd73595",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the IDs of users with access to a person's record.",
+        "example": {
+          "args": {
+            "id": 305
+          },
+          "read": [
+            "data[0]"
+          ]
+        }
+      }
+    },
+    "operations/addPersonPicture": {
+      "hash": "d095430081a10425c8adf336",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads or replaces the profile picture of a person.",
+        "notes": "Use a GIF, JPG, or PNG. The image or crop area should be square and at least 128 pixels, and Pipedrive stores 128 and 512 pixel versions.",
+        "example": {
+          "args": {
+            "id": 305,
+            "file": "maya-chen.jpg",
+            "crop_width": 512,
+            "crop_height": 512
+          },
+          "read": [
+            "data.id",
+            "data.pictures"
+          ]
+        }
+      }
+    },
+    "operations/deletePersonPicture": {
+      "hash": "740a3f372927c7463b8caec5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a person's profile picture.",
+        "example": {
+          "args": {
+            "id": 305
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getPersonProducts": {
+      "hash": "9c2b8b98a2f8853a0b006739",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the products on deals associated with a person, grouped by deal.",
+        "example": {
+          "args": {
+            "id": 305,
+            "limit": 20
+          },
+          "read": [
+            "data[0]"
+          ]
+        }
+      }
+    }
+  }
+}

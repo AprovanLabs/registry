@@ -1,0 +1,1392 @@
+{
+  "schemaVersion": 1,
+  "provider": "attio",
+  "units": {
+    "operations/listObjects": {
+      "hash": "55df55ab81e8ba4f6c18a4f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns every standard and custom object defined in the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].api_slug",
+            "data[0].plural_noun"
+          ]
+        }
+      }
+    },
+    "operations/createObject": {
+      "hash": "11978b67325c46566ca57025",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a new custom object that can hold its own records and attributes.",
+        "notes": "Use a stable `api_slug`, since later record and attribute calls refer to the object by it. Add fields afterwards with `createAttribute`.",
+        "example": {
+          "args": {
+            "data": {
+              "api_slug": "contracts",
+              "singular_noun": "Contract",
+              "plural_noun": "Contracts"
+            }
+          },
+          "read": [
+            "data.id.object_id",
+            "data.api_slug"
+          ]
+        }
+      }
+    },
+    "operations/getObject": {
+      "hash": "6a8bfc852447b1da26a37a45",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the ID and display names of one object by its slug or UUID.",
+        "example": {
+          "args": {
+            "object": "companies"
+          },
+          "read": [
+            "data.id.object_id",
+            "data.singular_noun"
+          ]
+        }
+      }
+    },
+    "operations/updateObject": {
+      "hash": "23526a6fa1265dcb99d1fa90",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes an object's slug or its singular and plural display names.",
+        "example": {
+          "args": {
+            "object": "contracts",
+            "data": {
+              "singular_noun": "Agreement",
+              "plural_noun": "Agreements"
+            }
+          },
+          "read": [
+            "data.plural_noun"
+          ]
+        }
+      }
+    },
+    "operations/deleteObject": {
+      "hash": "bf2a5e14ee31b23d4dc68431",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a custom object together with all of its records.",
+        "notes": "System objects such as people and companies cannot be deleted. The token needs both `object_configuration:read-write` and `record_permission:read-write`.",
+        "example": {
+          "args": {
+            "object": "contracts"
+          }
+        }
+      }
+    },
+    "operations/listViewsForObject": {
+      "hash": "c7d837d3614c6f83a8973571",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the saved views on an object in ascending order of view ID.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "limit": 50
+          },
+          "read": [
+            "data[0].title",
+            "data[0].id.view_id"
+          ]
+        }
+      }
+    },
+    "operations/createObjectView": {
+      "hash": "5c45ea9a95bbee178a0d2a2f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a new table or kanban view for an object's records.",
+        "notes": "This endpoint is in beta. You can refer to attributes by slug in the request, but the response identifies them by ID. A kanban view requires `kanban` settings.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "data": {
+              "title": "Newest companies",
+              "type": "table",
+              "sorts": [
+                {
+                  "attribute": "created_at",
+                  "direction": "desc"
+                }
+              ],
+              "attributes": [
+                {
+                  "attribute": "name"
+                },
+                {
+                  "attribute": "domains"
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.id.view_id",
+            "data.title"
+          ]
+        }
+      }
+    },
+    "operations/getObjectView": {
+      "hash": "ccfec186e923b4dc853d32bc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the full definition of an object view, including its filter, sorts, and columns.",
+        "notes": "In beta. Attributes, options, and statuses appear as IDs, and `metadata` maps those IDs to titles and slugs.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "view_id": "6f1c2a84-3b7d-4e59-9a10-c2d8e5f40b17"
+          },
+          "read": [
+            "data.title",
+            "data.type"
+          ]
+        }
+      }
+    },
+    "operations/updateObjectView": {
+      "hash": "a05723a6e41aac31245204e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the title, layout, filter, sorts, or columns of a saved object view.",
+        "notes": "Each field you send replaces that whole part of the view, so include every sort or column you want to keep. This endpoint is in beta.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "view_id": "6f1c2a84-3b7d-4e59-9a10-c2d8e5f40b17",
+            "data": {
+              "title": "Recently added accounts"
+            }
+          },
+          "read": [
+            "data.title"
+          ]
+        }
+      }
+    },
+    "operations/deleteObjectView": {
+      "hash": "6f7b66dc8b5b4a47df87b151",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a saved or archived view from an object and leaves its records untouched.",
+        "notes": "This endpoint is in beta and needs the `view:read-write` scope.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "view_id": "6f1c2a84-3b7d-4e59-9a10-c2d8e5f40b17"
+          }
+        }
+      }
+    },
+    "operations/listActivities": {
+      "hash": "5ff2dbc2ea7db02bc7134117",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the system and custom activity types available in the workspace.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "data[0].api_slug",
+            "data[0].is_system_activity"
+          ]
+        }
+      }
+    },
+    "operations/createActivity": {
+      "hash": "6d0f51f48b81b260b37300eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a custom activity type that inherits the fields of a built-in activity schema.",
+        "notes": "Requires the custom activities feature on your plan unless an app makes the request. The `extends` schema is permanent. This endpoint is in beta.",
+        "example": {
+          "args": {
+            "data": {
+              "api_slug": "product_demos",
+              "singular_noun": "Product demo",
+              "plural_noun": "Product demos",
+              "extends": "activities"
+            }
+          },
+          "read": [
+            "data.id.activity_id",
+            "data.extends[0].schema_slug"
+          ]
+        }
+      }
+    },
+    "operations/getActivity": {
+      "hash": "6f71a4711e4a06e84bd8c219",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up one activity type and the schema it extends.",
+        "example": {
+          "args": {
+            "activity": "product_demos"
+          },
+          "read": [
+            "data.plural_noun",
+            "data.is_system_activity"
+          ]
+        }
+      }
+    },
+    "operations/updateActivity": {
+      "hash": "de65658781e68a3a2fcf3e24",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a custom activity type or changes its API slug.",
+        "notes": "System activities and the inherited schema cannot be changed.",
+        "example": {
+          "args": {
+            "activity": "product_demos",
+            "data": {
+              "singular_noun": "Sales demo",
+              "plural_noun": "Sales demos"
+            }
+          },
+          "read": [
+            "data.singular_noun"
+          ]
+        }
+      }
+    },
+    "operations/deleteActivity": {
+      "hash": "a8e86857524dfae0dc7e9423",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a custom activity type and every record logged under it.",
+        "notes": "Archived activities can be deleted too. The token needs write access to both activity configuration and activity records.",
+        "example": {
+          "args": {
+            "activity": "product_demos"
+          }
+        }
+      }
+    },
+    "operations/listAttributes": {
+      "hash": "1464a9f5a972b295d14cda69",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the attributes on an object, list, or activity in the order shown in Attio.",
+        "notes": "The required configuration scope depends on `target`: `object_configuration:read`, `list_configuration:read`, or `activity_configuration:read`.",
+        "example": {
+          "args": {
+            "target": "objects",
+            "identifier": "companies",
+            "limit": 100
+          },
+          "read": [
+            "data[0].api_slug",
+            "data[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createAttribute": {
+      "hash": "4518b7970d6342b9ca6dc200",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a typed attribute to an object, list, or activity.",
+        "notes": "For a `record-reference` attribute, supply `relationship` to create a matching reverse attribute on the related object.",
+        "example": {
+          "args": {
+            "target": "objects",
+            "identifier": "companies",
+            "data": {
+              "title": "Account tier",
+              "description": "Service tier assigned during onboarding.",
+              "api_slug": "account_tier",
+              "type": "select",
+              "is_required": false,
+              "is_unique": false,
+              "is_multiselect": false,
+              "config": {}
+            }
+          },
+          "read": [
+            "data.id.attribute_id",
+            "data.api_slug"
+          ]
+        }
+      }
+    },
+    "operations/getAttribute": {
+      "hash": "81c4e7e0844cf34b17af6419",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the type, rules, and configuration of a single attribute.",
+        "example": {
+          "args": {
+            "target": "objects",
+            "identifier": "companies",
+            "attribute": "domains"
+          },
+          "read": [
+            "data.type",
+            "data.is_writable"
+          ]
+        }
+      }
+    },
+    "operations/updateAttribute": {
+      "hash": "0b9bb7c3940c058e1d2c1cad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Modifies an attribute's settings or archives it to hide it from use.",
+        "notes": "Set `is_archived` to retire an attribute. Attributes that an activity inherits from its schema cannot be updated.",
+        "example": {
+          "args": {
+            "target": "objects",
+            "identifier": "companies",
+            "attribute": "account_tier",
+            "data": {
+              "description": "Support tier from the signed contract."
+            }
+          },
+          "read": [
+            "data.description"
+          ]
+        }
+      }
+    },
+    "operations/listSelectOptions": {
+      "hash": "fdbed2cd8af6ab002426c0c3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the choices defined on a select attribute.",
+        "example": {
+          "args": {
+            "target": "objects",
+            "identifier": "companies",
+            "attribute": "account_tier",
+            "show_archived": true
+          },
+          "read": [
+            "data[0].title",
+            "data[0].id.option_id"
+          ]
+        }
+      }
+    },
+    "operations/createSelectOption": {
+      "hash": "599d8ad36f52aebca91c8daa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds another choice to an existing select attribute.",
+        "example": {
+          "args": {
+            "target": "objects",
+            "identifier": "companies",
+            "attribute": "account_tier",
+            "data": {
+              "title": "Enterprise"
+            }
+          },
+          "read": [
+            "data.id.option_id",
+            "data.title"
+          ]
+        }
+      }
+    },
+    "operations/updateSelectOption": {
+      "hash": "04410c0a51071745648e396d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames or archives a choice on a select attribute, found by its ID or title.",
+        "example": {
+          "args": {
+            "target": "objects",
+            "identifier": "companies",
+            "attribute": "account_tier",
+            "option": "Enterprise",
+            "data": {
+              "title": "Enterprise Plus"
+            }
+          },
+          "read": [
+            "data.title",
+            "data.is_archived"
+          ]
+        }
+      }
+    },
+    "operations/listStatuses": {
+      "hash": "a32c7a4bfad111e40297c59a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the stages available on a status attribute of an object or list.",
+        "example": {
+          "args": {
+            "target": "lists",
+            "identifier": "enterprise_pipeline",
+            "attribute": "stage"
+          },
+          "read": [
+            "data[0].title",
+            "data[0].target_time_in_status"
+          ]
+        }
+      }
+    },
+    "operations/createStatus": {
+      "hash": "845eecd645a3597fc990e7a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a stage to a status attribute on an object or list.",
+        "notes": "Express `target_time_in_status` as an ISO 8601 duration. `celebration_enabled` turns on a celebration effect in Attio when a record reaches the stage.",
+        "example": {
+          "args": {
+            "target": "lists",
+            "identifier": "enterprise_pipeline",
+            "attribute": "stage",
+            "data": {
+              "title": "Security review",
+              "target_time_in_status": "P14D"
+            }
+          },
+          "read": [
+            "data.id.status_id",
+            "data.title"
+          ]
+        }
+      }
+    },
+    "operations/updateStatus": {
+      "hash": "cac6d3475fd87332084fc101",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the title, target duration, celebration setting, or archived state of a status.",
+        "example": {
+          "args": {
+            "target": "lists",
+            "identifier": "enterprise_pipeline",
+            "attribute": "stage",
+            "status": "Security review",
+            "data": {
+              "target_time_in_status": "P21D"
+            }
+          },
+          "read": [
+            "data.target_time_in_status"
+          ]
+        }
+      }
+    },
+    "operations/listRecords": {
+      "hash": "4d2ec61a010d8005d9d5ee06",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queries the records of an object with optional filters and sorting.",
+        "notes": "Pass either `filter` or `filter_view_id`. A view supplies only its filter, so set sorts and limits yourself. Complex queries on large objects can hit Attio's score-based rate limit.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "filter": {
+              "name": "Northwind Robotics"
+            },
+            "limit": 10
+          },
+          "read": [
+            "data[0].id.record_id",
+            "data[0].values"
+          ]
+        }
+      }
+    },
+    "operations/createRecord": {
+      "hash": "655a0131796b8d8e3e15b183",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a new record to an object using the given attribute values.",
+        "notes": "Fails if a unique attribute already exists on another record. Use `upsertRecord` to update the match instead.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "data": {
+              "values": {
+                "name": [
+                  "Northwind Robotics"
+                ],
+                "domains": [
+                  "northwindrobotics.com"
+                ]
+              }
+            }
+          },
+          "read": [
+            "data.id.record_id",
+            "data.web_url"
+          ]
+        }
+      }
+    },
+    "operations/upsertRecord": {
+      "hash": "c2e472af472112f1bf8b9676",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the record that matches on a chosen attribute, or creates one if none matches.",
+        "notes": "The request is rejected if the matching value finds more than one record. Multiselect values are replaced by default; set `multiselect_values` to `add` to keep existing ones.",
+        "example": {
+          "args": {
+            "object": "people",
+            "matching_attribute": "email_addresses",
+            "data": {
+              "values": {
+                "email_addresses": [
+                  "maya.chen@northwindrobotics.com"
+                ],
+                "job_title": [
+                  "VP of Operations"
+                ]
+              }
+            }
+          },
+          "read": [
+            "data.id.record_id",
+            "data.upsert_result"
+          ]
+        }
+      }
+    },
+    "operations/getRecord": {
+      "hash": "0acf3f96ca957e4eebe688e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one record and its current attribute values.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d"
+          },
+          "read": [
+            "data.values.name[0].value",
+            "data.web_url"
+          ]
+        }
+      }
+    },
+    "operations/updateRecord": {
+      "hash": "7cd56b9686a252b8af52a0a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a record and replaces the full set of values on any multiselect attribute you send.",
+        "notes": "Existing multiselect values missing from the request are removed. `updateRecord2` keeps them.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d",
+            "data": {
+              "values": {
+                "domains": [
+                  "northwindrobotics.com",
+                  "northwind-robotics.io"
+                ]
+              }
+            }
+          },
+          "read": [
+            "data.values.domains"
+          ]
+        }
+      }
+    },
+    "operations/updateRecord2": {
+      "hash": "c8bc94e799331f5e4cdeb950",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a record and adds supplied multiselect values ahead of the existing ones.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d",
+            "data": {
+              "values": {
+                "domains": [
+                  "nwrobotics.eu"
+                ]
+              }
+            }
+          },
+          "read": [
+            "data.id.record_id",
+            "data.values"
+          ]
+        }
+      }
+    },
+    "operations/deleteRecord": {
+      "hash": "22fd502e17e0109155afcd3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a person, company, or other record from its object.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d"
+          }
+        }
+      }
+    },
+    "operations/mergeTwoRecords": {
+      "hash": "9163e82c9d961cb40acc005b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Combines two records of the same object into one new record, preferring the primary record's values.",
+        "notes": "Both original IDs stop working, so store `new_record_id`. Large merges finish asynchronously and the new record returns `merge_in_progress` until then. Retries are unsafe because a repeat call returns 404. This beta endpoint allows 5 requests per second.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "data": {
+              "primary_record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d",
+              "secondary_record_id": "c47a91e2-58bd-4f30-8e6a-1b9d0f73a2c5"
+            }
+          },
+          "read": [
+            "data.new_record_id"
+          ]
+        }
+      }
+    },
+    "operations/listRecordAttributeValues": {
+      "hash": "e50e7cfca73a06e5de459273",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the values of one attribute on a record, optionally including its history.",
+        "notes": "Historical values run from oldest to newest. Enriched and communication intelligence attributes reject `show_historic`, and plan-gated attributes can come back empty.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d",
+            "attribute": "account_tier",
+            "show_historic": true
+          },
+          "read": [
+            "data[0].active_from",
+            "data[0].attribute_type"
+          ]
+        }
+      }
+    },
+    "operations/writeRecordAttributeValues": {
+      "hash": "a946e398a028aa61472cb857",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Overwrites the complete value history of one record attribute, typically for a data migration.",
+        "notes": "All existing values are destroyed. Intervals on single-value attributes cannot overlap, and a `null` `active_until` marks the current value. These writes do not trigger webhooks or workflows. Relationship, formula, and enriched attributes are unsupported.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d",
+            "attribute": "seat_count",
+            "data": {
+              "replace_history": true,
+              "values": [
+                {
+                  "value": 40,
+                  "active_from": "2026-01-15T00:00:00Z",
+                  "active_until": "2026-07-01T00:00:00Z"
+                },
+                {
+                  "value": 65,
+                  "active_from": "2026-07-01T00:00:00Z",
+                  "active_until": null
+                }
+              ]
+            }
+          },
+          "read": [
+            "data[0].active_from"
+          ]
+        }
+      }
+    },
+    "operations/listRecordEntries": {
+      "hash": "68787127eec1a23589f14a8b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds every list entry that points to a given record.",
+        "notes": "Results contain IDs only. Call `getListEntry` to read an entry's values.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d",
+            "limit": 20
+          },
+          "read": [
+            "data[0].list_api_slug",
+            "data[0].entry_id"
+          ]
+        }
+      }
+    },
+    "operations/searchRecords": {
+      "hash": "e610f00c32b24e2fbf4fca6c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a fuzzy search for records across one or more objects.",
+        "notes": "Results are eventually consistent. Use `listRecords` when you must see recent writes. This endpoint is in beta.",
+        "example": {
+          "args": {
+            "query": "northwind",
+            "objects": [
+              "companies",
+              "people"
+            ],
+            "request_as": {
+              "type": "workspace"
+            },
+            "limit": 5
+          },
+          "read": [
+            "data[0].record_text",
+            "data[0].object_slug"
+          ]
+        }
+      }
+    },
+    "operations/listActivityRecords": {
+      "hash": "4196c5f0cc81ca8f5dbc6b0e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queries logged records of one activity type with filters and sorting.",
+        "example": {
+          "args": {
+            "activity": "product_demos",
+            "sorts": [
+              {
+                "attribute": "timestamp",
+                "direction": "desc"
+              }
+            ],
+            "limit": 25
+          },
+          "read": [
+            "data[0].id.record_id",
+            "data[0].values"
+          ]
+        }
+      }
+    },
+    "operations/createActivityRecord": {
+      "hash": "02344c6d77ba66499a0b6aef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Logs a single occurrence of an activity, such as a demo or a visit.",
+        "notes": "Every activity record needs a `timestamp`. Reference linked records by ID or by a matching value like a domain.",
+        "example": {
+          "args": {
+            "activity": "product_demos",
+            "data": {
+              "values": {
+                "timestamp": [
+                  "2026-11-12T16:00:00Z"
+                ],
+                "linked_records": [
+                  {
+                    "target_object": "companies",
+                    "target_record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d"
+                  }
+                ]
+              }
+            }
+          },
+          "read": [
+            "data.id.record_id",
+            "data.created_at"
+          ]
+        }
+      }
+    },
+    "operations/upsertActivityRecord": {
+      "hash": "955493e0bf866a6cfdd61563",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an activity record or updates the one that matches on a chosen attribute.",
+        "example": {
+          "args": {
+            "activity": "product_demos",
+            "matching_attribute": "external_event_id",
+            "data": {
+              "values": {
+                "external_event_id": [
+                  "demo-48213"
+                ],
+                "timestamp": [
+                  "2026-11-12T16:00:00Z"
+                ],
+                "duration_minutes": [
+                  45
+                ]
+              }
+            }
+          },
+          "read": [
+            "data.upsert_result",
+            "data.id.record_id"
+          ]
+        }
+      }
+    },
+    "operations/getActivityRecord": {
+      "hash": "97c9b618427b51012af663ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a logged activity record by its UUID.",
+        "example": {
+          "args": {
+            "activity": "product_demos",
+            "record_id": "3e8b5d71-0a4c-4c92-b6f3-7d21e9a08c46"
+          },
+          "read": [
+            "data.values.timestamp",
+            "data.created_at"
+          ]
+        }
+      }
+    },
+    "operations/updateActivityRecord": {
+      "hash": "ffcf6ca11fd52e35305af4b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes fields on an activity record, replacing any multiselect values it touches.",
+        "example": {
+          "args": {
+            "activity": "product_demos",
+            "record_id": "3e8b5d71-0a4c-4c92-b6f3-7d21e9a08c46",
+            "data": {
+              "values": {
+                "linked_records": [
+                  {
+                    "target_object": "companies",
+                    "target_record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d"
+                  }
+                ]
+              }
+            }
+          },
+          "read": [
+            "data.values.linked_records"
+          ]
+        }
+      }
+    },
+    "operations/updateActivityRecord2": {
+      "hash": "2eaefe8bba2f69f7baa0e924",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes fields on an activity record while keeping previously linked multiselect values.",
+        "example": {
+          "args": {
+            "activity": "product_demos",
+            "record_id": "3e8b5d71-0a4c-4c92-b6f3-7d21e9a08c46",
+            "data": {
+              "values": {
+                "linked_records": [
+                  {
+                    "target_object": "people",
+                    "email_addresses": [
+                      {
+                        "email_address": "maya.chen@northwindrobotics.com"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "read": [
+            "data.id.record_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteActivityRecord": {
+      "hash": "22d2c4c12bd751da50464466",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one logged occurrence of an activity.",
+        "example": {
+          "args": {
+            "activity": "product_demos",
+            "record_id": "3e8b5d71-0a4c-4c92-b6f3-7d21e9a08c46"
+          }
+        }
+      }
+    },
+    "operations/querySql": {
+      "hash": "212dc153b70fa64392f5aff8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a read-only SQL query over records, lists, activities, or workspace members.",
+        "notes": "This beta endpoint requires the Ultra plan and is limited to 2 requests per second. Each parameter needs an explicit `type`. Scopes depend on the tables queried.",
+        "example": {
+          "args": {
+            "sql": "SELECT name, value FROM deals WHERE value > $min_value ORDER BY value DESC LIMIT 20",
+            "parameters": {
+              "min_value": {
+                "type": "integer",
+                "value": 50000
+              }
+            }
+          },
+          "read": [
+            "data.rows"
+          ]
+        }
+      }
+    },
+    "operations/listAllLists": {
+      "hash": "28b714050e07b8650ec61a57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the lists your token can access, in sidebar order.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].name",
+            "data[0].api_slug"
+          ]
+        }
+      }
+    },
+    "operations/createList": {
+      "hash": "b890c448c0313bda5b5b9ed3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a pipeline or other list that accepts records from one object.",
+        "notes": "Either the workspace or at least one member must have `full-access`. Restricted access levels need a plan that supports them and otherwise return 403.",
+        "example": {
+          "args": {
+            "data": {
+              "name": "Enterprise pipeline",
+              "api_slug": "enterprise_pipeline",
+              "parent_object": "companies",
+              "workspace_access": "full-access",
+              "workspace_member_access": []
+            }
+          },
+          "read": [
+            "data.id.list_id",
+            "data.api_slug"
+          ]
+        }
+      }
+    },
+    "operations/getList": {
+      "hash": "ca84e26bef17b51bcb540487",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a list's name, parent object, and access settings.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline"
+          },
+          "read": [
+            "data.name",
+            "data.parent_object"
+          ]
+        }
+      }
+    },
+    "operations/updateList": {
+      "hash": "1c42fe65d6b18d6ec2f3ca03",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a list or changes who can access it.",
+        "notes": "The API cannot change a list's parent object, and someone must keep `full-access`.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "data": {
+              "name": "Enterprise pipeline 2027"
+            }
+          },
+          "read": [
+            "data.name",
+            "data.workspace_access"
+          ]
+        }
+      }
+    },
+    "operations/listViewsForList": {
+      "hash": "5b706bc1aa4137ad9bda4d2d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the titles and IDs of the saved views on a list.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "show_archived": true
+          },
+          "read": [
+            "data[0].id.view_id",
+            "data[0].title"
+          ]
+        }
+      }
+    },
+    "operations/createListView": {
+      "hash": "0d4516602fe26b9901b7a3d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a table or kanban board over the entries in a list.",
+        "notes": "This endpoint is in beta. Kanban boards need `kanban.status_attribute` to define their columns.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "data": {
+              "title": "Pipeline review",
+              "type": "table",
+              "attributes": [
+                {
+                  "attribute": "stage"
+                },
+                {
+                  "attribute": "expected_revenue",
+                  "aggregation": "sum"
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.id.view_id",
+            "data.type"
+          ]
+        }
+      }
+    },
+    "operations/getListView": {
+      "hash": "486a108c663afead672be8a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Loads the configuration of one saved list view.",
+        "notes": "The definition uses IDs for referenced attributes and statuses; look up their names in `metadata`. In beta.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "view_id": "a2d94f60-7c13-4b8e-85d2-f06b3e1c9a74"
+          },
+          "read": [
+            "data.title",
+            "data.attributes"
+          ]
+        }
+      }
+    },
+    "operations/updateListView": {
+      "hash": "55f336c0429243ad18e7e9f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces selected parts of a list view's definition.",
+        "notes": "Omitted fields stay unchanged. Each supplied field, such as `sorts`, is replaced in full.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "view_id": "a2d94f60-7c13-4b8e-85d2-f06b3e1c9a74",
+            "data": {
+              "title": "Q1 pipeline review"
+            }
+          },
+          "read": [
+            "data.title"
+          ]
+        }
+      }
+    },
+    "operations/deleteListView": {
+      "hash": "78a2ab956b96aee2c8f0bc6a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a saved or archived view from a list without affecting its entries.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "view_id": "a2d94f60-7c13-4b8e-85d2-f06b3e1c9a74"
+          }
+        }
+      }
+    },
+    "operations/listEntries": {
+      "hash": "91ddc8817b3dafbe77fc3c1a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queries the entries in a list, with filtering, sorting, and pagination.",
+        "notes": "`filter` and `filter_view_id` are mutually exclusive. Expensive queries are subject to score-based rate limits.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "filter": {
+              "stage": "Security review"
+            },
+            "limit": 50
+          },
+          "read": [
+            "data[0].id.entry_id",
+            "data[0].parent_record_id"
+          ]
+        }
+      }
+    },
+    "operations/createEntry": {
+      "hash": "818bb41feaa57faaad173438",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a record to a list as a new entry with its own attribute values.",
+        "notes": "The same record can appear more than once in a list. Use `upsertListEntryByParent` to keep a single entry per record.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "data": {
+              "parent_object": "companies",
+              "parent_record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d",
+              "entry_values": {
+                "stage": [
+                  "Security review"
+                ]
+              }
+            }
+          },
+          "read": [
+            "data.id.entry_id"
+          ]
+        }
+      }
+    },
+    "operations/upsertListEntryByParent": {
+      "hash": "f5a8daabddd053d05f8faa02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a record's entry in a list or adds the record if it is absent.",
+        "notes": "If the record already has several entries in the list, the call fails with `MULTIPLE_MATCH_RESULTS`.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "data": {
+              "parent_object": "companies",
+              "parent_record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d",
+              "entry_values": {
+                "stage": [
+                  "Negotiation"
+                ]
+              }
+            }
+          },
+          "read": [
+            "data.id.entry_id",
+            "data.upsert_result"
+          ]
+        }
+      }
+    },
+    "operations/getListEntry": {
+      "hash": "86617873560659869edd6045",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads a list entry's values and the record it belongs to.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "entry_id": "2e6e29ea-c4e0-4f44-842d-78a891f8c156"
+          },
+          "read": [
+            "data.parent_record_id",
+            "data.entry_values"
+          ]
+        }
+      }
+    },
+    "operations/updateListEntry": {
+      "hash": "3dc07d35f94bbdc14789c136",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates values on a list entry, overwriting multiselect attributes with the supplied set.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "entry_id": "2e6e29ea-c4e0-4f44-842d-78a891f8c156",
+            "data": {
+              "entry_values": {
+                "use_cases": [
+                  "Fleet tracking",
+                  "Inventory"
+                ]
+              }
+            }
+          },
+          "read": [
+            "data.entry_values.use_cases"
+          ]
+        }
+      }
+    },
+    "operations/updateListEntry2": {
+      "hash": "5d0ad0d83b48e6241dbf25a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a list entry and prepends new multiselect values to those already present.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "entry_id": "2e6e29ea-c4e0-4f44-842d-78a891f8c156",
+            "data": {
+              "entry_values": {
+                "stage": [
+                  "Closed won"
+                ],
+                "use_cases": [
+                  "Forecasting"
+                ]
+              }
+            }
+          },
+          "read": [
+            "data.entry_values"
+          ]
+        }
+      }
+    },
+    "operations/deleteListEntry": {
+      "hash": "cdcf2e02e01133c1939cb7e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes an entry out of a list.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "entry_id": "2e6e29ea-c4e0-4f44-842d-78a891f8c156"
+          }
+        }
+      }
+    },
+    "operations/listAttributeValuesForListEntry": {
+      "hash": "d70b1cf9aef004fd1adb447c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the current or historical values of one attribute on a list entry.",
+        "notes": "Use `show_historic` on a status attribute to see how an entry moved through a pipeline, oldest first.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "entry_id": "2e6e29ea-c4e0-4f44-842d-78a891f8c156",
+            "attribute": "stage",
+            "show_historic": true
+          },
+          "read": [
+            "data[0].active_from",
+            "data[0].active_until"
+          ]
+        }
+      }
+    },
+    "operations/writeListEntryAttributeValues": {
+      "hash": "78f3b5c1a0d860d95bf8e13c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rewrites the value history of one attribute on a list entry.",
+        "notes": "This discards every existing value for the attribute and fires no webhooks or workflows. Use a `null` `active_until` for the value that is still active.",
+        "example": {
+          "args": {
+            "list": "enterprise_pipeline",
+            "entry_id": "2e6e29ea-c4e0-4f44-842d-78a891f8c156",
+            "attribute": "stage",
+            "data": {
+              "replace_history": true,
+              "values": [
+                {
+                  "value": "Security review",
+                  "active_from": "2026-09-01T09:00:00Z",
+                  "active_until": "2026-10-05T14:00:00Z"
+                },
+                {
+                  "value": "Negotiation",
+                  "active_from": "2026-10-05T14:00:00Z",
+                  "active_until": null
+                }
+              ]
+            }
+          },
+          "read": [
+            "data[0].attribute_type"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1918 @@
+{
+  "schemaVersion": 1,
+  "provider": "elevenlabs",
+  "units": {
+    "operations/getSpeechHistory": {
+      "hash": "1e69c3e690739db003082376",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists previously generated speech clips along with their text, voice, and usage details.",
+        "notes": "While `has_more` is true, pass `last_history_item_id` as `start_after_history_item_id` to fetch the next page. A page holds up to 1000 items.",
+        "example": {
+          "args": {
+            "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5",
+            "page_size": 20
+          },
+          "read": [
+            "history[0].history_item_id",
+            "history[0].text"
+          ]
+        }
+      }
+    },
+    "operations/getSpeechHistoryItemById": {
+      "hash": "2684d69246e8892152e5862a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the text, voice, model, and character usage recorded for one generated clip.",
+        "example": {
+          "args": {
+            "history_item_id": "gT5nW2cR8xL4pM7dV1bQ"
+          },
+          "read": [
+            "text",
+            "voice_name"
+          ]
+        }
+      }
+    },
+    "operations/deleteSpeechHistoryItem": {
+      "hash": "f00152f75c5dd66e1a1296c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes a generated clip from your speech history.",
+        "example": {
+          "args": {
+            "history_item_id": "gT5nW2cR8xL4pM7dV1bQ"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getAudioFullFromSpeechHistoryItem": {
+      "hash": "350707c23dcdcb6d7a6e5e4b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the audio file of a clip saved in your speech history.",
+        "example": {
+          "args": {
+            "history_item_id": "gT5nW2cR8xL4pM7dV1bQ"
+          }
+        }
+      }
+    },
+    "operations/downloadSpeechHistoryItems": {
+      "hash": "b3e931702082890d60590224",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the audio of one or more saved clips in a single request.",
+        "notes": "One ID returns a single audio file, and several IDs return a ZIP archive. Set `output_format` to `wav` to transcode the audio.",
+        "example": {
+          "args": {
+            "history_item_ids": [
+              "gT5nW2cR8xL4pM7dV1bQ",
+              "w2Yc8Kp5Rz1Nf7Hq3XsD"
+            ],
+            "output_format": "wav"
+          }
+        }
+      }
+    },
+    "operations/soundGeneration": {
+      "hash": "6d36500f23e49d33b4b5ddae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a sound effect from a written description and returns the audio.",
+        "notes": "`duration_seconds` accepts 0.5 to 30 seconds. Leave it out to let the model pick a length from the prompt.",
+        "example": {
+          "args": {
+            "text": "Bicycle tires rolling over a packed gravel trail",
+            "duration_seconds": 8,
+            "loop": true
+          }
+        }
+      }
+    },
+    "operations/audioIsolation": {
+      "hash": "321fed5be89c063f5f48fdb2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Strips background noise from a recording and returns the isolated speech.",
+        "notes": "Leave `file_format` at `other` for normal encoded audio. `pcm_s16le_16` expects raw 16-bit mono PCM at 16 kHz.",
+        "example": {
+          "args": {
+            "audio": "riverside-stop-narration.mp3",
+            "file_format": "other"
+          }
+        }
+      }
+    },
+    "operations/getAudioIsolationHistory": {
+      "hash": "8087205bebd55707e04e3a7b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists past audio isolation jobs with their duration and download links.",
+        "notes": "The `page` argument applies only when you also pass `search`.",
+        "example": {
+          "args": {
+            "search": "riverside",
+            "page_size": 10
+          },
+          "read": [
+            "items[0].title",
+            "items[0].download_url"
+          ]
+        }
+      }
+    },
+    "operations/deleteAudioIsolationHistoryItem": {
+      "hash": "68dc9dcdfce3d75fca2dcff3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an audio isolation job record together with its media files.",
+        "example": {
+          "args": {
+            "history_item_id": "m8F2qZ6tB4nJ9wC3xL7h"
+          }
+        }
+      }
+    },
+    "operations/audioIsolationStream": {
+      "hash": "ae6a7657917ce8c3ff2b0984",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Isolates speech from a noisy recording and streams the cleaned audio back.",
+        "notes": "Supplying raw 16 kHz mono PCM with `file_format` set to `pcm_s16le_16` lowers latency.",
+        "example": {
+          "args": {
+            "audio": "rider-voicemail.pcm",
+            "file_format": "pcm_s16le_16"
+          }
+        }
+      }
+    },
+    "operations/deleteSample": {
+      "hash": "7f60c63fad1f26bc0c3a1bbc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one of the source recordings attached to a voice.",
+        "example": {
+          "args": {
+            "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5",
+            "sample_id": "k9D3fH7jS2wN6yA8cE4t"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getAudioFromSample": {
+      "hash": "09857f6f99d6e46dd6f94728",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the original recording for a sample attached to a voice.",
+        "notes": "Find sample IDs in the `samples` list returned by `getVoiceById`.",
+        "example": {
+          "args": {
+            "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5",
+            "sample_id": "k9D3fH7jS2wN6yA8cE4t"
+          }
+        }
+      }
+    },
+    "operations/textToSpeechFull": {
+      "hash": "01df5931215bd9ea658c8e2e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Speaks a passage of text in the chosen voice and returns the complete audio file.",
+        "notes": "`voice_settings` applies to this request only. Higher-quality output formats, such as 192 kbps MP3, require a paid subscription tier.",
+        "example": {
+          "args": {
+            "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5",
+            "text": "Welcome to the Brindle Bikes riverside loop. Keep the river on your left for the next two kilometers.",
+            "model_id": "eleven_multilingual_v2",
+            "voice_settings": {
+              "stability": 0.6,
+              "similarity_boost": 0.8
+            }
+          }
+        }
+      }
+    },
+    "operations/textToSpeechFullWithTimestamps": {
+      "hash": "0c6944c743b4d7383fe38df2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates speech and reports when each character is spoken.",
+        "notes": "The audio comes back base64-encoded in `audio_base64`, so decode it before you save or play it.",
+        "example": {
+          "args": {
+            "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5",
+            "text": "At the old mill, turn right onto the cobbled lane.",
+            "output_format": "mp3_44100_128"
+          },
+          "read": [
+            "audio_base64",
+            "alignment.character_start_times_seconds"
+          ]
+        }
+      }
+    },
+    "operations/textToSpeechStream": {
+      "hash": "889d878b991e619d12a805ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Converts text to speech and streams the audio as it is produced.",
+        "notes": "`eleven_flash_v2_5` is a good choice when response time matters. Setting `enable_logging` to false is reserved for Enterprise customers and drops the clip from history.",
+        "example": {
+          "args": {
+            "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5",
+            "text": "The bike is reserved until six this evening.",
+            "model_id": "eleven_flash_v2_5",
+            "output_format": "pcm_16000"
+          }
+        }
+      }
+    },
+    "operations/textToSpeechStreamWithTimestamps": {
+      "hash": "0bbbe389558c6b8dcfadd89e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Streams chunks of generated speech, each paired with character timing data.",
+        "notes": "The response is a sequence of JSON objects, and each one carries a base64-encoded slice of audio.",
+        "example": {
+          "args": {
+            "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5",
+            "text": "The next water stop is just past the boathouse.",
+            "previous_text": "Follow the green markers along the canal."
+          },
+          "read": [
+            "audio_base64",
+            "normalized_alignment.characters"
+          ]
+        }
+      }
+    },
+    "operations/textToDialogue": {
+      "hash": "1dc3750e5488a859afe0e932",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns an exchange between several speakers into one continuous audio track.",
+        "notes": "A request can use at most 10 distinct voices. Stay within about 2,000 characters in total for reliable results.",
+        "example": {
+          "args": {
+            "inputs": [
+              {
+                "text": "Is the hill route open today?",
+                "voice_id": "H3sP8fJ6yQ2mZ9aE4uK1"
+              },
+              {
+                "text": "It is, though the top stretch is windy.",
+                "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5"
+              }
+            ],
+            "seed": 4207
+          }
+        }
+      }
+    },
+    "operations/textToDialogueStream": {
+      "hash": "3ca069761f9e24decc74f191",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Streams a multi-speaker conversation built from alternating lines of text.",
+        "notes": "The default model is `eleven_v3`, and the request fails if the chosen model does not support `language_code`.",
+        "example": {
+          "args": {
+            "inputs": [
+              {
+                "text": "¿Cuánto falta para el mirador?",
+                "voice_id": "H3sP8fJ6yQ2mZ9aE4uK1"
+              },
+              {
+                "text": "Unos diez minutos cuesta arriba.",
+                "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5"
+              }
+            ],
+            "language_code": "es"
+          }
+        }
+      }
+    },
+    "operations/textToDialogueStreamWithTimestamps": {
+      "hash": "9b6ac393445f84c4db890ee0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Streams multi-speaker audio in JSON chunks that include timing for each line and character.",
+        "example": {
+          "args": {
+            "inputs": [
+              {
+                "text": "Can I return the bike at another station?",
+                "voice_id": "H3sP8fJ6yQ2mZ9aE4uK1"
+              },
+              {
+                "text": "Yes, any of our four stations will take it.",
+                "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5"
+              }
+            ],
+            "settings": {
+              "stability": 0.5
+            }
+          },
+          "read": [
+            "audio_base64",
+            "voice_segments[0].dialogue_input_index"
+          ]
+        }
+      }
+    },
+    "operations/textToDialogueFullWithTimestamps": {
+      "hash": "8ba6a358136c474a606ed14f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renders a dialogue and marks the time span of each speaker's line.",
+        "notes": "Use `voice_segments` to line up captions with individual speakers.",
+        "example": {
+          "args": {
+            "inputs": [
+              {
+                "text": "This bridge was built for the old railway.",
+                "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5"
+              },
+              {
+                "text": "That explains how flat the approach is.",
+                "voice_id": "H3sP8fJ6yQ2mZ9aE4uK1"
+              }
+            ],
+            "apply_text_normalization": "on"
+          },
+          "read": [
+            "voice_segments[0].start_time_seconds",
+            "voice_segments[0].end_time_seconds"
+          ]
+        }
+      }
+    },
+    "operations/speechToSpeechFull": {
+      "hash": "09a676c958353a76757388ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Re-voices a recording in another voice while keeping its emotion and pacing.",
+        "notes": "On this endpoint `voice_settings` is a JSON-encoded string.",
+        "example": {
+          "args": {
+            "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5",
+            "audio": "guide-scratch-take.wav",
+            "voice_settings": "{\"stability\":0.5,\"similarity_boost\":0.75}"
+          }
+        }
+      }
+    },
+    "operations/speechToSpeechStream": {
+      "hash": "2cd9466b4486bf2c92d5047a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Converts a recorded performance into a different voice and streams the result.",
+        "notes": "Changing to `eleven_multilingual_sts_v2` covers recordings in languages other than English.",
+        "example": {
+          "args": {
+            "voice_id": "H3sP8fJ6yQ2mZ9aE4uK1",
+            "audio": "prise-guide-fr.mp3",
+            "model_id": "eleven_multilingual_sts_v2",
+            "remove_background_noise": true
+          }
+        }
+      }
+    },
+    "operations/textToVoice": {
+      "hash": "9cdf0f3aad18a74c20101552",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Produces candidate voices from a description through the legacy preview endpoint.",
+        "notes": "Deprecated. Use `textToVoiceDesign` for new work.",
+        "example": {
+          "args": {
+            "voice_description": "A calm, friendly woman in her forties guiding a cycling tour",
+            "auto_generate_text": true
+          },
+          "read": [
+            "previews[0].generated_voice_id",
+            "text"
+          ]
+        }
+      }
+    },
+    "operations/createVoice": {
+      "hash": "038f3984fd2b1980685ba215",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a chosen voice preview as a permanent voice in your account.",
+        "notes": "Get `generated_voice_id` from `textToVoiceDesign` or `textToVoiceRemix`. The saved voice occupies one of your custom voice slots.",
+        "example": {
+          "args": {
+            "voice_name": "Maren, Riverside Guide",
+            "voice_description": "A calm, friendly woman in her forties guiding a cycling tour",
+            "generated_voice_id": "r4V8bX1mQ6zL3tG9hJ5s",
+            "labels": {
+              "accent": "irish"
+            }
+          },
+          "read": [
+            "voice_id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/textToVoiceDesign": {
+      "hash": "6f7c8bc159c261c709fcbc1b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imagines several candidate voices from a written description and returns a preview of each.",
+        "notes": "Preview `text` must be 100 to 1000 characters unless `auto_generate_text` is on. With `stream_previews` enabled, the response omits the audio and you fetch it through `textToVoicePreviewStream`.",
+        "example": {
+          "args": {
+            "voice_description": "A calm, friendly woman in her forties guiding a cycling tour",
+            "model_id": "eleven_ttv_v3",
+            "auto_generate_text": true
+          },
+          "read": [
+            "previews[0].generated_voice_id",
+            "previews[0].audio_base_64"
+          ]
+        }
+      }
+    },
+    "operations/textToVoiceRemix": {
+      "hash": "8cbfc21917f0733bc9a39e25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates variations of an existing voice based on the changes you describe.",
+        "notes": "The original voice stays as it is. Keep a variation by passing its preview ID to `createVoice`.",
+        "example": {
+          "args": {
+            "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5",
+            "voice_description": "Make the voice a little brighter and more energetic, like a weekend tour leader",
+            "text": "Good morning, riders! The sun is out, the tires are pumped, and the whole riverside route is waiting for us this morning.",
+            "guidance_scale": 3
+          },
+          "read": [
+            "previews[0].generated_voice_id",
+            "previews[0].duration_secs"
+          ]
+        }
+      }
+    },
+    "operations/textToVoicePreviewStream": {
+      "hash": "56dce067322791ab7bb1955b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Streams the sample audio for a designed or remixed voice preview.",
+        "notes": "This pairs with `stream_previews` on `textToVoiceDesign` and `textToVoiceRemix`.",
+        "example": {
+          "args": {
+            "generated_voice_id": "r4V8bX1mQ6zL3tG9hJ5s"
+          }
+        }
+      }
+    },
+    "operations/getUserInfo": {
+      "hash": "4981765a6ad85a9a69826a40",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the profile and basic subscription details of the authenticated user.",
+        "example": {
+          "args": {},
+          "read": [
+            "user_id",
+            "subscription.tier"
+          ]
+        }
+      }
+    },
+    "operations/getUserSubscriptionInfo": {
+      "hash": "3a9c553a90e325bc5f6991cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports your plan's credit usage, voice slot limits, and available cloning features.",
+        "example": {
+          "args": {},
+          "read": [
+            "character_count",
+            "character_limit"
+          ]
+        }
+      }
+    },
+    "operations/getVoiceSettingsDefault": {
+      "hash": "f522b1b6c6e9e6432a387730",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows the stability, similarity, style, and speed values that voices start with.",
+        "example": {
+          "args": {},
+          "read": [
+            "stability",
+            "similarity_boost"
+          ]
+        }
+      }
+    },
+    "operations/getVoiceSettings": {
+      "hash": "979fb7bfa658061f64252287",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads the stored tuning values applied whenever a given voice is used.",
+        "example": {
+          "args": {
+            "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5"
+          },
+          "read": [
+            "stability",
+            "speed"
+          ]
+        }
+      }
+    },
+    "operations/editVoiceSettings": {
+      "hash": "18c41d781c04ae7b764074eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the default tuning values stored for one voice.",
+        "notes": "Lower `stability` gives a wider emotional range. Any `style` above zero can add latency.",
+        "example": {
+          "args": {
+            "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5",
+            "stability": 0.65,
+            "speed": 0.95
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getVoices": {
+      "hash": "026adefa97ea9e71954f9d16",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns every voice available to the account in one unpaginated list.",
+        "notes": "This endpoint stops working once a workspace has more than 500 voices, so prefer `getUserVoicesV2`.",
+        "example": {
+          "args": {
+            "show_legacy": false
+          },
+          "read": [
+            "voices[0].voice_id",
+            "voices[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getUserVoicesV2": {
+      "hash": "be67dda812802c3d475cfbdf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches and pages through the voices available in your account.",
+        "notes": "`page_size` tops out at 100. Keep requesting pages with `next_page_token` for as long as `has_more` is true.",
+        "example": {
+          "args": {
+            "voice_type": "personal",
+            "page_size": 25
+          },
+          "read": [
+            "voices[0].voice_id",
+            "next_page_token"
+          ]
+        }
+      }
+    },
+    "operations/getVoiceById": {
+      "hash": "19e07171989a4231fdad3cf9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Loads the full metadata for a single voice, including its samples and labels.",
+        "example": {
+          "args": {
+            "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5"
+          },
+          "read": [
+            "name",
+            "category"
+          ]
+        }
+      }
+    },
+    "operations/deleteVoice": {
+      "hash": "568a7562a3980a0ec53f5ae8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a voice from your collection.",
+        "notes": "Integrations that still reference this voice ID will stop working.",
+        "example": {
+          "args": {
+            "voice_id": "H3sP8fJ6yQ2mZ9aE4uK1"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/addVoice": {
+      "hash": "ac9cad49c77e20424246e3bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an instant voice clone from uploaded speech recordings.",
+        "notes": "Enable `remove_background_noise` only for noisy samples, because it can degrade clean audio. Check that `can_use_instant_voice_cloning` is true on your subscription.",
+        "example": {
+          "args": {
+            "name": "Owen, Tour Host",
+            "files": [
+              "owen-intro.mp3",
+              "owen-route-notes.mp3"
+            ],
+            "description": "Host voice for Brindle Bikes audio tours",
+            "labels": {
+              "language": "en",
+              "gender": "male"
+            }
+          },
+          "read": [
+            "voice_id",
+            "requires_verification"
+          ]
+        }
+      }
+    },
+    "operations/editVoice": {
+      "hash": "0220b4cdacdfcd8afa6227ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the name, metadata, or recordings of a voice you created.",
+        "notes": "`name` is required on every edit, even when only other fields change.",
+        "example": {
+          "args": {
+            "voice_id": "H3sP8fJ6yQ2mZ9aE4uK1",
+            "name": "Owen, Tour Host",
+            "files": [
+              "owen-closing.mp3"
+            ],
+            "description": "Warm host voice for weekday and weekend tours"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/addSharingVoice": {
+      "hash": "30de44eeb5345ed98cb849e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a Voice Library voice to your collection under a name you choose.",
+        "notes": "Take both IDs from `getLibraryVoices`, where the owner's ID is the `public_owner_id` field.",
+        "example": {
+          "args": {
+            "public_user_id": "5c1e9a7d3b8f2e6a4c0d9b7f1e3a5c8d2b6f4a0e9c7d1b3f5a8e2c6d4b0f9a7e",
+            "voice_id": "Z6pN2tK8wR4yD1fG7jB3",
+            "new_name": "Spanish Route Narrator"
+          },
+          "read": [
+            "voice_id"
+          ]
+        }
+      }
+    },
+    "operations/createPodcast": {
+      "hash": "41a1abf9077f9b11a11e3d3f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Writes a podcast script from source material and starts converting it to audio as a Studio project.",
+        "notes": "Conversion begins automatically and the generated audio is billed. Choose `conversation` mode for two voices or `bulletin` mode for a single host.",
+        "example": {
+          "args": {
+            "model_id": "eleven_multilingual_v2",
+            "mode": {
+              "type": "conversation",
+              "conversation": {
+                "host_voice_id": "H3sP8fJ6yQ2mZ9aE4uK1",
+                "guest_voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5"
+              }
+            },
+            "source": {
+              "type": "url",
+              "url": "https://brindlebikes.example.com/blog/spring-trail-openings"
+            },
+            "duration_scale": "short"
+          },
+          "read": [
+            "project.project_id"
+          ]
+        }
+      }
+    },
+    "operations/videoToMusic": {
+      "hash": "9b080103008ece1ddd9c3d45",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Composes a background soundtrack that fits one or more uploaded video clips.",
+        "notes": "Clips are joined in the order given. You can send up to 10 videos totaling 200 MB and up to 10 style tags.",
+        "example": {
+          "args": {
+            "videos": [
+              "spring-ride-teaser.mp4",
+              "old-mill-drone.mp4"
+            ],
+            "description": "Light acoustic folk for a morning bike ride",
+            "tags": [
+              "upbeat",
+              "acoustic"
+            ]
+          }
+        }
+      }
+    },
+    "operations/updatePronunciationDictionaries": {
+      "hash": "02381d71e2fb05d98408fb02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the pronunciation dictionaries that apply across a Studio project.",
+        "notes": "By default, text affected by the change is flagged for reconversion. Turn that off with `invalidate_affected_text`.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3",
+            "pronunciation_dictionary_locators": [
+              {
+                "pronunciation_dictionary_id": "D7hK3sL9wF2qN5tY8cG4",
+                "version_id": "V2bN6jX4rM8pE1zA5dS7"
+              }
+            ]
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getProjects": {
+      "hash": "df6e52ff5a11af7b15d822a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Studio projects in your workspace with their basic metadata.",
+        "example": {
+          "args": {},
+          "read": [
+            "projects[0].project_id",
+            "projects[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addProject": {
+      "hash": "7e5d57f26644e6deb7b24d71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets up a new Studio project for long-form narration, either empty or seeded from a document, URL, or JSON.",
+        "notes": "Provide at most one content source. A `callback_url` receives the conversion outcome, which saves you from polling.",
+        "example": {
+          "args": {
+            "name": "Riverside Loop Audio Guide 2027",
+            "default_paragraph_voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5",
+            "from_document": "riverside-loop-guide.epub"
+          },
+          "read": [
+            "project.project_id",
+            "project.name"
+          ]
+        }
+      }
+    },
+    "operations/getProjectById": {
+      "hash": "e11d5c18dd7a746eb9d10bdd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a Studio project's full configuration, conversion state, and chapter list.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3"
+          },
+          "read": [
+            "state",
+            "can_be_downloaded"
+          ]
+        }
+      }
+    },
+    "operations/editProject": {
+      "hash": "046f59afbb970e5d540c6416",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a Studio project's name, default voices, and publication metadata.",
+        "notes": "Every update must include `name` and both default voice IDs.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3",
+            "name": "Riverside Loop Audio Guide 2027",
+            "default_title_voice_id": "H3sP8fJ6yQ2mZ9aE4uK1",
+            "default_paragraph_voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5",
+            "author": "Brindle Bikes",
+            "volume_normalization": true
+          },
+          "read": [
+            "project.default_title_voice_id",
+            "project.title"
+          ]
+        }
+      }
+    },
+    "operations/deleteProject": {
+      "hash": "ca59a7b850d73a9a6106150b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a Studio project and its contents.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/editProjectContent": {
+      "hash": "3a4f99d8defcb4d79ec73046",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Loads new source content into an existing Studio project.",
+        "notes": "Set `auto_convert` to start generating audio as soon as the content is in place.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3",
+            "from_url": "https://brindlebikes.example.com/guides/riverside-loop",
+            "auto_convert": true
+          },
+          "read": [
+            "project.project_id"
+          ]
+        }
+      }
+    },
+    "operations/convertProjectEndpoint": {
+      "hash": "869887b935f4432f7dcda4ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues audio generation for every chapter of a Studio project.",
+        "notes": "Conversion runs in the background. Poll `getProjectById` until the state leaves `in_queue` and `converting`.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getProjectSnapshots": {
+      "hash": "caac32a3828eea7bee876163",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the saved output snapshots produced by converting a Studio project.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3"
+          },
+          "read": [
+            "snapshots[0].project_snapshot_id",
+            "snapshots[0].created_at_unix"
+          ]
+        }
+      }
+    },
+    "operations/getProjectSnapshotEndpoint": {
+      "hash": "5e52d918d70e52ab5b0fa499",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the duration and character timings of one converted project snapshot.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3",
+            "project_snapshot_id": "S9cF3mV7qL2xH6tW1nJ8"
+          },
+          "read": [
+            "audio_duration_secs",
+            "character_alignments[0].characters"
+          ]
+        }
+      }
+    },
+    "operations/streamProjectSnapshotAudioEndpoint": {
+      "hash": "6d2886add940084b30df6577",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Streams the combined audio of a converted Studio project snapshot.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3",
+            "project_snapshot_id": "S9cF3mV7qL2xH6tW1nJ8",
+            "convert_to_mpeg": true
+          }
+        }
+      }
+    },
+    "operations/streamProjectSnapshotArchiveEndpoint": {
+      "hash": "3802e1ac879ef88e3577d031",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads a project snapshot's audio as a compressed archive.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3",
+            "project_snapshot_id": "S9cF3mV7qL2xH6tW1nJ8"
+          }
+        }
+      }
+    },
+    "operations/getChapters": {
+      "hash": "bce14a42bb8dc5253565f9a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the chapters of a Studio project and how far each conversion has progressed.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3"
+          },
+          "read": [
+            "chapters[0].chapter_id",
+            "chapters[0].conversion_progress"
+          ]
+        }
+      }
+    },
+    "operations/addChapter": {
+      "hash": "772606de181ee3d9f216cf19",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Appends a chapter to a Studio project, leaving it blank or filling it from a web page.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3",
+            "name": "Stop 4: The Old Mill",
+            "from_url": "https://brindlebikes.example.com/guides/riverside-loop/old-mill"
+          },
+          "read": [
+            "chapter.chapter_id",
+            "chapter.state"
+          ]
+        }
+      }
+    },
+    "operations/getChapterByIdEndpoint": {
+      "hash": "31f3d012121a82766fd05562",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one Studio chapter with its content blocks and conversion statistics.",
+        "notes": "`statistics.credits_needed_to_convert` estimates the cost before you start a conversion.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3",
+            "chapter_id": "C5rD1yG8kP3wZ7bN2fM6"
+          },
+          "read": [
+            "name",
+            "statistics.characters_unconverted"
+          ]
+        }
+      }
+    },
+    "operations/editChapter": {
+      "hash": "4195ccf2a1adee55720ae11c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a Studio chapter or rewrites its content blocks.",
+        "notes": "Each text node needs `type` set to `tts_node` and the voice that should read it.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3",
+            "chapter_id": "C5rD1yG8kP3wZ7bN2fM6",
+            "content": {
+              "blocks": [
+                {
+                  "sub_type": "p",
+                  "nodes": [
+                    {
+                      "type": "tts_node",
+                      "text": "The old mill ground flour for this valley for more than a century.",
+                      "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "read": [
+            "chapter.chapter_id",
+            "chapter.can_be_downloaded"
+          ]
+        }
+      }
+    },
+    "operations/deleteChapterEndpoint": {
+      "hash": "064990a93ef2e07a2b76861e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a chapter from its Studio project.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3",
+            "chapter_id": "C5rD1yG8kP3wZ7bN2fM6"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/convertChapterEndpoint": {
+      "hash": "fb73d3826167c6c4191bd639",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts generating audio for a single Studio chapter.",
+        "notes": "The call returns before the audio is ready. A finished conversion adds a new chapter snapshot.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3",
+            "chapter_id": "C5rD1yG8kP3wZ7bN2fM6"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getChapterSnapshots": {
+      "hash": "a13ec523fe4dd889cfecd9fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the converted audio snapshots available for a chapter.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3",
+            "chapter_id": "C5rD1yG8kP3wZ7bN2fM6"
+          },
+          "read": [
+            "snapshots[0].chapter_snapshot_id",
+            "snapshots[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getChapterSnapshotEndpoint": {
+      "hash": "607d64653733439ddcea4415",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads the metadata and character alignments of a chapter snapshot.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3",
+            "chapter_id": "C5rD1yG8kP3wZ7bN2fM6",
+            "chapter_snapshot_id": "T1xK7qB4nW9mD3sF6hR2"
+          },
+          "read": [
+            "name",
+            "character_alignments[0].character_end_times_seconds"
+          ]
+        }
+      }
+    },
+    "operations/streamChapterSnapshotAudio": {
+      "hash": "6b41925ddd2603e1843c050b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Streams the rendered audio of one chapter snapshot.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3",
+            "chapter_id": "C5rD1yG8kP3wZ7bN2fM6",
+            "chapter_snapshot_id": "T1xK7qB4nW9mD3sF6hR2"
+          }
+        }
+      }
+    },
+    "operations/getProjectMutedTracksEndpoint": {
+      "hash": "d850f8efd0f964fbd5307538",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Identifies which chapters in a Studio project contain muted tracks.",
+        "example": {
+          "args": {
+            "project_id": "P4wQ8nZ2xT6kR1mB9vC3"
+          },
+          "read": [
+            "chapter_ids"
+          ]
+        }
+      }
+    },
+    "operations/getDubbingResource": {
+      "hash": "87283235b1da4ac07bd73e9f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Loads the editable Dubbing Studio state of a dub, with its speakers, segments, and renders.",
+        "notes": "This operation is deprecated. It works only for dubs created with `dubbing_studio` enabled.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3"
+          },
+          "read": [
+            "target_languages",
+            "input.duration_secs"
+          ]
+        }
+      }
+    },
+    "operations/addLanguage": {
+      "hash": "6ea60c8ed5e65dcc568519e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers another target language on an editable dub.",
+        "notes": "Deprecated. Adding the language generates nothing by itself, so follow up with `translate` and `dub`.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "language": "fr"
+          },
+          "read": [
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/createClip": {
+      "hash": "e3ef69acaf1c450946cd5002",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a timed speech segment for one speaker across every language of a dub.",
+        "notes": "Deprecated. Transcripts, translations, and audio for the new segment must be generated separately.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "speaker_id": "spk_2f8a1c",
+            "start_time": 42.5,
+            "end_time": 46,
+            "text": "Please walk your bike through the market square."
+          },
+          "read": [
+            "new_segment",
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/updateSegmentLanguage": {
+      "hash": "c8a06d12ee9ebd329e426d5b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the wording or timing of a single dub segment in one language.",
+        "notes": "Deprecated. Call `dub` afterward to regenerate the audio for the edited segment.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "segment_id": "seg_7d3e9b",
+            "language": "es",
+            "text": "Por favor, camina con tu bicicleta por la plaza del mercado."
+          },
+          "read": [
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/migrateSegments": {
+      "hash": "ffbbd481cce5bfba653e2ba8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reassigns one or more segments of a dub to another speaker.",
+        "notes": "Deprecated, along with the other Dubbing Studio resource operations.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "segment_ids": [
+              "seg_7d3e9b",
+              "seg_4a6c2e"
+            ],
+            "speaker_id": "spk_9b5d7f"
+          },
+          "read": [
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/deleteSegment": {
+      "hash": "92713b3ca9c6b55796865269",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a speech segment from an editable dub.",
+        "notes": "Deprecated. The response carries the new version number of the dubbing resource.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "segment_id": "seg_4a6c2e"
+          },
+          "read": [
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/transcribe": {
+      "hash": "b8802b9086a3131d4053e312",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reruns transcription of the original audio for selected dub segments.",
+        "notes": "Deprecated. Existing translations and dubbed audio are left untouched.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "segments": [
+              "seg_7d3e9b"
+            ]
+          },
+          "read": [
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/translate": {
+      "hash": "aa10fa600da55338f2373a0e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Regenerates translated text for chosen segments and languages in a dub.",
+        "notes": "Deprecated. Segments without a transcription are transcribed first, but dubbed audio is not refreshed.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "segments": [
+              "seg_7d3e9b"
+            ],
+            "languages": [
+              "fr"
+            ]
+          },
+          "read": [
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/dub": {
+      "hash": "58b627feef05558cc16308d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates dubbed speech for selected segments and languages.",
+        "notes": "Deprecated. Any missing transcriptions or translations are filled in automatically.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "segments": [
+              "seg_7d3e9b"
+            ],
+            "languages": [
+              "es",
+              "fr"
+            ]
+          },
+          "read": [
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/updateSpeaker": {
+      "hash": "555db5d3ba35030c465bcfc6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the name, voice, or voice settings of a speaker in a dub.",
+        "notes": "Deprecated. `voice_id` accepts a library voice ID or the special values `track-clone` and `clip-clone`. Without `languages`, the change covers all languages.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "speaker_id": "spk_2f8a1c",
+            "voice_id": "Z6pN2tK8wR4yD1fG7jB3",
+            "languages": [
+              "es"
+            ]
+          },
+          "read": [
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/createSpeaker": {
+      "hash": "c9818d355e9ba7e402e62d17",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines an additional speaker track in an editable dub.",
+        "notes": "Deprecated. The speaker starts empty, and `createClip` adds segments to it.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "speaker_name": "Mechanic",
+            "voice_id": "H3sP8fJ6yQ2mZ9aE4uK1"
+          },
+          "read": [
+            "speaker_id"
+          ]
+        }
+      }
+    },
+    "operations/getSimilarVoicesForSpeaker": {
+      "hash": "3cd8afb06d31b5a3d878a16b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds the ten library voices that sound closest to a speaker in a dub.",
+        "notes": "Deprecated. A matching `voice_id` can be assigned with `updateSpeaker`.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "speaker_id": "spk_2f8a1c"
+          },
+          "read": [
+            "voices[0].voice_id",
+            "voices[0].preview_url"
+          ]
+        }
+      }
+    },
+    "operations/render": {
+      "hash": "43a066d3c413ec13853766e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts exporting the current edited state of a dub for one language.",
+        "notes": "Deprecated. Segments that have not been dubbed are skipped. Track progress in the `renders` field of `getDubbingResource`.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "language": "es",
+            "render_type": "mp4",
+            "normalize_volume": true
+          },
+          "read": [
+            "render_id"
+          ]
+        }
+      }
+    },
+    "operations/listDubs": {
+      "hash": "21158ef12b9180eec633e5d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the dubbing projects you can access.",
+        "example": {
+          "args": {
+            "dubbing_status": "dubbed",
+            "page_size": 20
+          },
+          "read": [
+            "dubs[0].name",
+            "next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/createDubbing": {
+      "hash": "ba8887073019b3212619d2ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a job that translates and re-voices an audio or video recording in another language.",
+        "notes": "Send either an uploaded `file` or a `source_url`. Check `getDubbedMetadata` until the status is `dubbed`, using `expected_duration_sec` as a rough wait time.",
+        "example": {
+          "args": {
+            "name": "Bike fit walkthrough (Spanish)",
+            "source_url": "https://media.brindlebikes.example.com/bike-fit-walkthrough.mp4",
+            "source_lang": "en",
+            "target_lang": "es"
+          },
+          "read": [
+            "dubbing_id",
+            "expected_duration_sec"
+          ]
+        }
+      }
+    },
+    "operations/getDubbedMetadata": {
+      "hash": "3023e9a2c48e69e48e8fdf4c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the progress, languages, and any failure message of a dubbing job.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3"
+          },
+          "read": [
+            "status",
+            "target_languages"
+          ]
+        }
+      }
+    },
+    "operations/deleteDubbing": {
+      "hash": "688ec4b343eb0e22d6f869df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a dubbing project and its output.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getDubbedFile": {
+      "hash": "770a473f27453e9bc5167338",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the finished dubbed audio or video for a target language.",
+        "notes": "Audio sources come back as MP3 and video sources as MP4. Edits made in Dubbing Studio are not reflected here.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "language_code": "es"
+          }
+        }
+      }
+    },
+    "operations/getDubbedTranscriptFile": {
+      "hash": "e62bc7002a5d609ad3f70d31",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches subtitles or a structured transcript for a dub through the older endpoint.",
+        "notes": "Deprecated. Switch to `getDubbingTranscripts`.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "language_code": "es",
+            "format_type": "json"
+          },
+          "read": [
+            "utterances[0].text",
+            "utterances[0].start_s"
+          ]
+        }
+      }
+    },
+    "operations/getDubbingTranscripts": {
+      "hash": "b00f6afefbe443ececc865e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a dub transcript in SRT, WebVTT, or JSON form.",
+        "notes": "Only the result field matching `format_type` is populated. Pass `source` as the language to get the original transcript.",
+        "example": {
+          "args": {
+            "dubbing_id": "B8nT4wX2qK6rM1cY9pL3",
+            "language_code": "es",
+            "format_type": "srt"
+          },
+          "read": [
+            "srt"
+          ]
+        }
+      }
+    },
+    "operations/getModels": {
+      "hash": "138376bd30ff82ae66f176be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the speech models available to you and the languages and features each supports.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].model_id",
+            "[0].maximum_text_length_per_request"
+          ]
+        }
+      }
+    },
+    "operations/createAudioNativeProject": {
+      "hash": "b1f3fe6e4553b1b79ae81b86",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an Audio Native project and returns the embed code for its web player.",
+        "notes": "Article content is supplied as a text or HTML file. Leave out `voice_id` to use the default voice from your player settings.",
+        "example": {
+          "args": {
+            "name": "Spring trail openings",
+            "file": "spring-trail-openings.html",
+            "voice_id": "q7Lm2Rx9Tk4Bv8Nc1Wd5"
+          },
+          "read": [
+            "project_id",
+            "html_snippet"
+          ]
+        }
+      }
+    },
+    "operations/getAudioNativeProjectSettingsEndpoint": {
+      "hash": "8eb7838e4677f225ca4e58ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads the player settings and audio readiness of an Audio Native project.",
+        "example": {
+          "args": {
+            "project_id": "A3jW7eQ1tN5yK9mR4gX6"
+          },
+          "read": [
+            "settings.status",
+            "settings.audio_url"
+          ]
+        }
+      }
+    },
+    "operations/audioNativeProjectUpdateContentEndpoint": {
+      "hash": "f8ea18773661e6f9bf7f78df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the article text behind an Audio Native player.",
+        "notes": "Set both `auto_convert` and `auto_publish` so listeners hear the update without a manual step.",
+        "example": {
+          "args": {
+            "project_id": "A3jW7eQ1tN5yK9mR4gX6",
+            "file": "spring-trail-openings-v2.html",
+            "auto_convert": true,
+            "auto_publish": true
+          },
+          "read": [
+            "converting",
+            "publishing"
+          ]
+        }
+      }
+    },
+    "operations/audioNativeUpdateContentFromUrl": {
+      "hash": "a7fc74a9d5c5487c2ce022d4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Refreshes an Audio Native project from the latest content of its web page.",
+        "notes": "The project is matched by URL, and the refreshed content is converted and published automatically.",
+        "example": {
+          "args": {
+            "url": "https://brindlebikes.example.com/blog/spring-trail-openings",
+            "author": "Brindle Bikes Team"
+          },
+          "read": [
+            "project_id",
+            "converting"
+          ]
+        }
+      }
+    },
+    "operations/getLibraryVoices": {
+      "hash": "6b54230a3014095e29457cd4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the public Voice Library for voices shared by the community.",
+        "notes": "Pages are selected by number with `page` and hold at most 100 voices.",
+        "example": {
+          "args": {
+            "language": "es",
+            "search": "narrator",
+            "page_size": 10
+          },
+          "read": [
+            "voices[0].name",
+            "voices[0].preview_url"
+          ]
+        }
+      }
+    },
+    "operations/getSimilarLibraryVoices": {
+      "hash": "f0df1a096efc7bd121dd5221",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds Voice Library voices that resemble a recording you upload.",
+        "notes": "A smaller `similarity_threshold`, on a scale from 0 to 2, returns closer matches.",
+        "example": {
+          "args": {
+            "audio_file": "reference-narration.mp3",
+            "top_k": 5
+          },
+          "read": [
+            "voices[0].voice_id",
+            "voices[0].public_owner_id"
+          ]
+        }
+      }
+    },
+    "operations/usageCharacters": {
+      "hash": "6b02b012de6a21ec4c13f602",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a time series of usage for your account or workspace.",
+        "notes": "Deprecated in favor of `usageByProductOverTime`. Both timestamps are in milliseconds.",
+        "example": {
+          "args": {
+            "start_unix": 1796083200000,
+            "end_unix": 1798502400000,
+            "breakdown_type": "voice",
+            "aggregation_interval": "day"
+          },
+          "read": [
+            "time[0]",
+            "usage"
+          ]
+        }
+      }
+    },
+    "operations/addFromFile": {
+      "hash": "2fae7abca89ec740bb7305d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports a pronunciation dictionary from a PLS lexicon file.",
+        "notes": "Other workspace members have no access unless you set `workspace_access`.",
+        "example": {
+          "args": {
+            "name": "Riverside place names",
+            "file": "riverside-places.pls",
+            "workspace_access": "viewer"
+          },
+          "read": [
+            "id",
+            "version_id"
+          ]
+        }
+      }
+    },
+    "operations/addFromRules": {
+      "hash": "a630fce8f1dc0bbd81d245a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Builds a new pronunciation dictionary from a list of alias or phoneme rules.",
+        "notes": "Pass the returned ID and version in `pronunciation_dictionary_locators` when generating speech. Phoneme rules work only with some models.",
+        "example": {
+          "args": {
+            "name": "Riverside place names",
+            "rules": [
+              {
+                "type": "alias",
+                "string_to_replace": "Lough",
+                "alias": "Lock"
+              },
+              {
+                "type": "alias",
+                "string_to_replace": "km",
+                "alias": "kilometers"
+              }
+            ],
+            "description": "Local names and units used in tour scripts"
+          },
+          "read": [
+            "id",
+            "version_id"
+          ]
+        }
+      }
+    },
+    "operations/getPronunciationDictionaryMetadata": {
+      "hash": "00b9287667aca5733df11df1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a pronunciation dictionary's details and current rules.",
+        "example": {
+          "args": {
+            "pronunciation_dictionary_id": "D7hK3sL9wF2qN5tY8cG4"
+          },
+          "read": [
+            "latest_version_id",
+            "rules[0].string_to_replace"
+          ]
+        }
+      }
+    },
+    "operations/patchPronunciationDictionary": {
+      "hash": "ce52e004126b2eb81a04e6b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames or archives a pronunciation dictionary.",
+        "notes": "This change keeps the current version number.",
+        "example": {
+          "args": {
+            "pronunciation_dictionary_id": "D7hK3sL9wF2qN5tY8cG4",
+            "name": "Riverside place names 2027"
+          },
+          "read": [
+            "name",
+            "latest_version_id"
+          ]
+        }
+      }
+    },
+    "operations/setRules": {
+      "hash": "2ae141544e2fcaf62f021466",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Overwrites every rule in a pronunciation dictionary with a new set.",
+        "notes": "Rules missing from the new list are dropped, and the returned `version_id` identifies the result.",
+        "example": {
+          "args": {
+            "pronunciation_dictionary_id": "D7hK3sL9wF2qN5tY8cG4",
+            "rules": [
+              {
+                "type": "alias",
+                "string_to_replace": "St.",
+                "alias": "Street"
+              }
+            ]
+          },
+          "read": [
+            "version_id",
+            "version_rules_num"
+          ]
+        }
+      }
+    },
+    "operations/addRules": {
+      "hash": "32f30b0d30ad36fc3a54da11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds rules to an existing pronunciation dictionary.",
+        "notes": "A rule for a word that is already covered replaces the earlier rule.",
+        "example": {
+          "args": {
+            "pronunciation_dictionary_id": "D7hK3sL9wF2qN5tY8cG4",
+            "rules": [
+              {
+                "type": "alias",
+                "string_to_replace": "Worcester",
+                "alias": "Wuster"
+              }
+            ]
+          },
+          "read": [
+            "version_id"
+          ]
+        }
+      }
+    },
+    "operations/removeRules": {
+      "hash": "c3935b833b5bba2927166bdb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Drops the rules for the given words from a pronunciation dictionary.",
+        "example": {
+          "args": {
+            "pronunciation_dictionary_id": "D7hK3sL9wF2qN5tY8cG4",
+            "rule_strings": [
+              "km"
+            ]
+          },
+          "read": [
+            "version_id",
+            "version_rules_num"
+          ]
+        }
+      }
+    },
+    "operations/getPronunciationDictionaryVersionPls": {
+      "hash": "c3d1f6dc9178da9c491d16a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exports one version of a pronunciation dictionary as a PLS file.",
+        "example": {
+          "args": {
+            "dictionary_id": "D7hK3sL9wF2qN5tY8cG4",
+            "version_id": "V2bN6jX4rM8pE1zA5dS7"
+          }
+        }
+      }
+    },
+    "operations/getPronunciationDictionariesMetadata": {
+      "hash": "598129a4b9e47d50d60f89df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your pronunciation dictionaries and the latest version of each.",
+        "example": {
+          "args": {
+            "sort": "name",
+            "page_size": 20
+          },
+          "read": [
+            "pronunciation_dictionaries[0].id",
+            "pronunciation_dictionaries[0].name"
+          ]
+        }
+      }
+    }
+  }
+}

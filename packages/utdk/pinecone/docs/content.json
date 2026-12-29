@@ -1,0 +1,990 @@
+{
+  "schemaVersion": 1,
+  "provider": "pinecone",
+  "units": {
+    "overview": {
+      "hash": "56ea8d4c5ed2b21fffdb14d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Pinecone control plane API provisions and manages the indexes of a Pinecone project. It covers index schemas and capacity, manual and scheduled backups, restores, and conversion of legacy vector indexes. Reading and writing documents happens on each index's own `host` through Pinecone's data plane.",
+        "audience": "Platform and search engineers who automate provisioning, protection, and migration of Pinecone indexes for semantic search and retrieval workloads.",
+        "capabilities": [
+          "Create document indexes with vector, full-text, and integrated embedding fields",
+          "Inspect index status and change tags, deletion protection, or read capacity",
+          "Back up an index on demand or on a recurring schedule with retention",
+          "Restore a backup into a new index and track the restore job",
+          "Convert a legacy vector index into a document index and monitor the job",
+          "Manage collections for existing pod-based indexes"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "797a1206f640944e252ee325",
+      "refs": "9d10d65b5dd2050db773dfa1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In the Pinecone console, open your project, go to **API keys**, and create a key. Connect that key as this provider's credential. Reading indexes requires at least the `ControlPlaneViewer` role.",
+        "call": {
+          "operation": "listIndexes",
+          "args": {},
+          "description": "Lists the indexes in the project that owns the API key.",
+          "read": [
+            "indexes[0].name",
+            "indexes[0].status.state"
+          ]
+        },
+        "result": "You see the name and current state, such as `Ready`, of the first index in the project. An empty `indexes` list also confirms that the key works, when the project has no indexes yet."
+      }
+    },
+    "authentication": {
+      "hash": "1baa902b65889d8f366f5475",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pinecone authenticates each request with an API key in the `Api-Key` header. A key belongs to one project and reaches only that project's resources. Its roles decide what it may do.",
+        "setup": [
+          "Open the Pinecone console and select the project you want to manage.",
+          "Go to **API keys**, click **+ API key**, and name the key.",
+          "Choose the key's permissions. Custom roles require a Standard or Enterprise plan; lower plans grant full access.",
+          "Click **Create key** and copy the value, because Pinecone shows it only once.",
+          "Store the key as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "ControlPlaneEditor",
+            "description": "List, describe, create, configure, and delete indexes, backups, and collections."
+          },
+          {
+            "name": "ControlPlaneViewer",
+            "description": "List and describe control plane resources without changing them."
+          },
+          {
+            "name": "ProjectEditor",
+            "description": "Read and write all resources and data in the project."
+          },
+          {
+            "name": "ProjectViewer",
+            "description": "Read all resources and data in the project."
+          },
+          {
+            "name": "DataPlaneEditor",
+            "description": "Read and write index data on the data plane. Add a control plane role for the operations here."
+          },
+          {
+            "name": "DataPlaneViewer",
+            "description": "Read index data on the data plane. Add a control plane role for the operations here."
+          }
+        ],
+        "docsUrl": "https://docs.pinecone.io/reference/api/authentication"
+      }
+    },
+    "guides": {
+      "hash": "b9a0fd06970fa4592c04bfcd",
+      "refs": "820d20e5b176783f11470cee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "provision-index",
+            "title": "Provision a protected search index",
+            "summary": "Create a document index for vector search, confirm it is ready, and guard it against deletion.",
+            "steps": [
+              {
+                "title": "Create the index",
+                "body": "Declare a `dense_vector` field that holds the embeddings you compute for each article. The schema is permanent once the index exists. Without `deployment`, Pinecone uses serverless hosting in AWS `us-east-1`.",
+                "call": {
+                  "as": "index",
+                  "operation": "createIndex",
+                  "args": {
+                    "name": "help-center",
+                    "schema": {
+                      "fields": {
+                        "embedding": {
+                          "type": "dense_vector",
+                          "dimension": 1024,
+                          "metric": "cosine"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Check that it is ready",
+                "body": "Repeat this lookup until `status.ready` is `true`. Note the `host`, which is where your data plane client sends documents.",
+                "call": {
+                  "as": "current",
+                  "operation": "describeIndex",
+                  "args": {},
+                  "bind": {
+                    "index_name": "index.name"
+                  }
+                },
+                "show": [
+                  "current.status.ready",
+                  "current.host"
+                ]
+              },
+              {
+                "title": "Turn on deletion protection",
+                "body": "Block accidental deletion and tag the index with its owning team.",
+                "call": {
+                  "as": "protectedIndex",
+                  "operation": "configureIndex",
+                  "args": {
+                    "deletion_protection": "enabled",
+                    "tags": {
+                      "team": "support"
+                    }
+                  },
+                  "bind": {
+                    "index_name": "current.name"
+                  }
+                },
+                "show": [
+                  "protectedIndex.deletion_protection",
+                  "protectedIndex.tags.team"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "copy-index-from-backup",
+            "title": "Copy an index through a backup",
+            "summary": "Snapshot a production index and restore the snapshot as a separate staging index.",
+            "steps": [
+              {
+                "title": "Start a backup",
+                "body": "Backups need a Standard or Enterprise plan. Very recent writes may be left out of the snapshot.",
+                "call": {
+                  "as": "backup",
+                  "operation": "createBackup",
+                  "args": {
+                    "index_name": "help-center",
+                    "name": "help-center-2027-01",
+                    "description": "Snapshot for the staging copy"
+                  }
+                }
+              },
+              {
+                "title": "Wait for the backup",
+                "body": "Poll the backup until its status is `Ready`, when the record count also becomes available.",
+                "call": {
+                  "as": "snapshot",
+                  "operation": "describeBackup",
+                  "args": {},
+                  "bind": {
+                    "backup_id": "backup.backup_id"
+                  }
+                },
+                "show": [
+                  "snapshot.status",
+                  "snapshot.record_count"
+                ]
+              },
+              {
+                "title": "Restore into a new index",
+                "body": "The new index inherits the snapshot's schema and lands in the same region. The call returns a job ID right away.",
+                "call": {
+                  "as": "restore",
+                  "operation": "createIndexFromBackupOperation",
+                  "args": {
+                    "name": "help-center-staging",
+                    "tags": {
+                      "environment": "staging"
+                    }
+                  },
+                  "bind": {
+                    "backup_id": "snapshot.backup_id"
+                  }
+                }
+              },
+              {
+                "title": "Follow the restore job",
+                "body": "Check the job's status and progress before pointing staging traffic at the copy.",
+                "call": {
+                  "as": "job",
+                  "operation": "describeRestoreJob",
+                  "args": {},
+                  "bind": {
+                    "job_id": "restore.restore_job_id"
+                  }
+                },
+                "show": [
+                  "job.status",
+                  "job.percent_complete"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "schedule-backups",
+            "title": "Set up recurring backups",
+            "summary": "Attach a daily backup schedule to an index and review the backups it produces.",
+            "steps": [
+              {
+                "title": "Find the index",
+                "body": "Confirm that the index exists and is ready before scheduling backups for it.",
+                "call": {
+                  "as": "index",
+                  "operation": "describeIndex",
+                  "args": {
+                    "index_name": "help-center"
+                  }
+                },
+                "show": [
+                  "index.status.state"
+                ]
+              },
+              {
+                "title": "Create a daily schedule",
+                "body": "Keep each backup for 14 days. An index can have only one enabled schedule, so a second one fails with 409.",
+                "call": {
+                  "as": "schedule",
+                  "operation": "createBackupSchedule",
+                  "args": {
+                    "name": "help-center-daily",
+                    "schedule": {
+                      "type": "time-based",
+                      "frequency": "daily"
+                    },
+                    "retention": {
+                      "expire_after_days": 14
+                    }
+                  },
+                  "bind": {
+                    "index_name": "index.name"
+                  }
+                },
+                "show": [
+                  "schedule.next_scheduled_run"
+                ]
+              },
+              {
+                "title": "Review scheduled backups",
+                "body": "List the backups created by this schedule. An entry with status `Scheduled` is queued for its planned run time.",
+                "call": {
+                  "as": "history",
+                  "operation": "listBackupScheduleHistory",
+                  "args": {
+                    "limit": 10
+                  },
+                  "bind": {
+                    "schedule_id": "schedule.schedule_id"
+                  }
+                }
+              },
+              {
+                "title": "Inspect one backup",
+                "body": "Read the details of the first entry in the history.",
+                "call": {
+                  "as": "backup",
+                  "operation": "describeBackup",
+                  "args": {},
+                  "bind": {
+                    "backup_id": "history.data[0].backup_id"
+                  }
+                },
+                "show": [
+                  "backup.name",
+                  "backup.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "convert-legacy-index",
+            "title": "Convert a legacy vector index",
+            "summary": "Build a document index from an existing vector index while the source keeps serving.",
+            "steps": [
+              {
+                "title": "Read the source index",
+                "body": "A legacy vector index reports its vectors under the reserved `_values` field. The source must be `Ready`.",
+                "call": {
+                  "as": "source",
+                  "operation": "describeIndex",
+                  "args": {
+                    "index_name": "help-center-legacy"
+                  }
+                },
+                "show": [
+                  "source.status.state",
+                  "source.schema.fields._values.dimension"
+                ]
+              },
+              {
+                "title": "Start the conversion",
+                "body": "Carry over the source's dimension and metric, which must match. Add a `string` field with `full_text_search`, named after an existing metadata key, to search that text by keyword. Setting `on_error` to `continue` skips records that do not fit.",
+                "call": {
+                  "as": "conversion",
+                  "operation": "convertIndex",
+                  "args": {
+                    "name": "help-center-docs",
+                    "schema": {
+                      "fields": {
+                        "embedding": {
+                          "type": "dense_vector"
+                        }
+                      }
+                    },
+                    "error_mode": {
+                      "on_error": "continue"
+                    }
+                  },
+                  "bind": {
+                    "index_name": "source.name",
+                    "schema.fields.embedding.dimension": "source.schema.fields._values.dimension",
+                    "schema.fields.embedding.metric": "source.schema.fields._values.metric"
+                  }
+                }
+              },
+              {
+                "title": "Track the conversion",
+                "body": "Poll until the job reaches `Completed`, then check how many records were converted or skipped.",
+                "call": {
+                  "as": "progress",
+                  "operation": "describeConversionJob",
+                  "args": {},
+                  "bind": {
+                    "job_id": "conversion.conversion_job_id"
+                  }
+                },
+                "show": [
+                  "progress.status",
+                  "progress.records_converted",
+                  "progress.records_skipped"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "77ae7513a060d1b51df808b5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Lists of backups, backup schedules, restore jobs, and conversion jobs are paginated. Set the page size with `limit`, which defaults to 100, and pass `pagination.next` from a response as `paginationToken` on the next call. Stop when `pagination` is null or absent. `listIndexes` and `listCollections` return everything at once.",
+        "errors": "Most errors carry the HTTP status and an `error` object with `code` and `message`, and some add `reason` and `details`. Some 400 and 422 validation errors are plain text. A 401 means the API key is missing or invalid, 403 signals an exhausted quota, a plan restriction, or deletion protection, 409 a conflict such as a taken name, and 412 an unmet precondition, including a resource that needs a newer API version. Retry 5xx errors with exponential backoff.",
+        "rateLimits": "Pinecone enforces quotas on the number of indexes, backups, and dedicated read nodes a project can hold, and those quotas depend on your plan. Exceeding an index or read node quota returns 403. Requests that exceed a throughput limit return 429; pace polling loops and retry with exponential backoff.",
+        "webhooks": "The control plane API has no webhooks. Poll for completion of long-running work: `describeIndex` until `status.ready` is true, `describeBackup` until the backup is `Ready`, and `describeRestoreJob` or `describeConversionJob` for job progress."
+      }
+    },
+    "groups": {
+      "hash": "5e0193840412a46cb43806e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "indexes",
+            "title": "Indexes",
+            "summary": "Create, inspect, configure, and delete indexes.",
+            "operations": [
+              "listIndexes",
+              "createIndex",
+              "createIndexForModel",
+              "describeIndex",
+              "configureIndex",
+              "deleteIndex"
+            ]
+          },
+          {
+            "id": "backups",
+            "title": "Backups",
+            "summary": "Take, find, and remove backups of indexes.",
+            "operations": [
+              "createBackup",
+              "listIndexBackups",
+              "listProjectBackups",
+              "describeBackup",
+              "deleteBackup"
+            ]
+          },
+          {
+            "id": "backup-schedules",
+            "title": "Backup schedules",
+            "summary": "Automate recurring backups and review their history.",
+            "operations": [
+              "createBackupSchedule",
+              "listBackupSchedules",
+              "describeBackupSchedule",
+              "updateBackupSchedule",
+              "deleteBackupSchedule",
+              "listBackupScheduleHistory"
+            ]
+          },
+          {
+            "id": "restores",
+            "title": "Restores",
+            "summary": "Create indexes from backups and monitor restore jobs.",
+            "operations": [
+              "createIndexFromBackupOperation",
+              "listRestoreJobs",
+              "describeRestoreJob"
+            ]
+          },
+          {
+            "id": "conversions",
+            "title": "Conversions",
+            "summary": "Convert legacy indexes into document indexes and manage the jobs.",
+            "operations": [
+              "convertIndex",
+              "listConversionJobs",
+              "describeConversionJob",
+              "cancelConversionJob"
+            ]
+          },
+          {
+            "id": "collections",
+            "title": "Collections",
+            "summary": "Manage static copies of pod-based indexes.",
+            "operations": [
+              "listCollections",
+              "createCollection",
+              "describeCollection",
+              "deleteCollection"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listIndexes": {
+      "hash": "e70c7a94934d7ac09139a489",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns every index in the project with its host, status, and configuration.",
+        "notes": "Indexes that use features this API version cannot represent appear separately in `incompatible_indexes`.",
+        "example": {
+          "args": {},
+          "read": [
+            "indexes[0].name",
+            "indexes[0].host"
+          ]
+        }
+      }
+    },
+    "operations/createIndex": {
+      "hash": "18941b6d40bde87c31d5e069",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Provisions a new document index with a schema of vector, text, or media search fields.",
+        "notes": "The schema is fixed after creation and holds at most one dense and one sparse field; for hybrid search, add a `string` field with `full_text_search`. Omit `deployment` for serverless hosting in AWS `us-east-1`. BYOC indexes cannot use integrated embedding or media fields.",
+        "example": {
+          "args": {
+            "name": "help-center",
+            "deployment": {
+              "deployment_type": "managed",
+              "cloud": "aws",
+              "region": "us-east-1"
+            },
+            "schema": {
+              "fields": {
+                "embedding": {
+                  "type": "dense_vector",
+                  "dimension": 1024,
+                  "metric": "cosine"
+                }
+              }
+            }
+          },
+          "read": [
+            "host",
+            "status.state"
+          ]
+        }
+      }
+    },
+    "operations/describeIndex": {
+      "hash": "77e1090510368e528c481aaf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the host, readiness, schema, and settings of one index.",
+        "notes": "Use `host` to reach the index on the data plane once `status.ready` is `true`.",
+        "example": {
+          "args": {
+            "index_name": "help-center"
+          },
+          "read": [
+            "host",
+            "status.ready"
+          ]
+        }
+      }
+    },
+    "operations/configureIndex": {
+      "hash": "0561d25b3c8ea27e5bfb6513",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an existing index's tags, deletion protection, or read capacity.",
+        "notes": "Set a tag's value to an empty string to remove it. An unsupported `read_capacity` change returns 400, and `deployment` changes apply only to pod-based indexes.",
+        "example": {
+          "args": {
+            "index_name": "help-center",
+            "deletion_protection": "enabled",
+            "tags": {
+              "team": "support"
+            }
+          },
+          "read": [
+            "deletion_protection",
+            "tags.team"
+          ]
+        }
+      }
+    },
+    "operations/deleteIndex": {
+      "hash": "8202172fbda5dc1ae58fb09d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes an index and its data.",
+        "notes": "Deletion is refused with 403 while deletion protection is on; turn it off with `configureIndex` first. Backup schedules attached to the index go with it.",
+        "example": {
+          "args": {
+            "index_name": "help-center-staging"
+          }
+        }
+      }
+    },
+    "operations/listIndexBackups": {
+      "hash": "578f9bd350666b3ee50aa75a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the backups taken from a single index.",
+        "notes": "A deleted index yields 404 unless `include_deleted` is `true`, which also includes backups from earlier indexes that used the same name.",
+        "example": {
+          "args": {
+            "index_name": "help-center",
+            "limit": 10
+          },
+          "read": [
+            "data[0].backup_id",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createBackup": {
+      "hash": "95540dacef54f076a6dd0b35",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a snapshot of an index's data and schema.",
+        "notes": "The snapshot builds in the background, so poll `describeBackup` until it is `Ready`. Records written in roughly the last 15 minutes may be missing. Requires a Standard or Enterprise plan.",
+        "example": {
+          "args": {
+            "index_name": "help-center",
+            "name": "help-center-2027-01",
+            "description": "Before the January reindex"
+          },
+          "read": [
+            "backup_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listBackupSchedules": {
+      "hash": "d437e3c40d3a771aac391ef9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the recurring backup schedules attached to an index.",
+        "example": {
+          "args": {
+            "index_name": "help-center"
+          },
+          "read": [
+            "data[0].schedule_id",
+            "data[0].next_scheduled_run"
+          ]
+        }
+      }
+    },
+    "operations/createBackupSchedule": {
+      "hash": "be8584e3f325a31d58afc213",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a recurring backup schedule with automatic expiry to an index.",
+        "notes": "`frequency` is `daily`, `weekly`, or `monthly`. Only one schedule per index can be enabled, and pod-based indexes are not supported.",
+        "example": {
+          "args": {
+            "index_name": "help-center",
+            "name": "help-center-daily",
+            "schedule": {
+              "type": "time-based",
+              "frequency": "daily"
+            },
+            "retention": {
+              "expire_after_days": 14
+            }
+          },
+          "read": [
+            "schedule_id",
+            "next_scheduled_run"
+          ]
+        }
+      }
+    },
+    "operations/convertIndex": {
+      "hash": "41bcc8bf2a89039d3dfb3837",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a job that copies a legacy vector or integrated index into a new document index.",
+        "notes": "The dense field must match the source's dimension and metric. The job copies a snapshot and leaves the source running. If it fails, delete the leftover target index before reusing its name.",
+        "example": {
+          "args": {
+            "index_name": "help-center-legacy",
+            "name": "help-center-docs",
+            "schema": {
+              "fields": {
+                "embedding": {
+                  "type": "dense_vector",
+                  "dimension": 1024,
+                  "metric": "cosine"
+                }
+              }
+            },
+            "error_mode": {
+              "on_error": "continue"
+            }
+          },
+          "read": [
+            "conversion_job_id"
+          ]
+        }
+      }
+    },
+    "operations/createIndexForModel": {
+      "hash": "1c25610ede483630dff864f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an older-style index that embeds one text field with a hosted model.",
+        "notes": "This index works only with the legacy Records API. For new work, use `createIndex` with an `embed` field. The model and field map cannot change later.",
+        "example": {
+          "args": {
+            "name": "help-center-embedded",
+            "cloud": "aws",
+            "region": "us-east-1",
+            "embed": {
+              "model": "llama-text-embed-v2",
+              "field_map": {
+                "text": "body"
+              }
+            }
+          },
+          "read": [
+            "host",
+            "status.state"
+          ]
+        }
+      }
+    },
+    "operations/listProjectBackups": {
+      "hash": "839f72980d6422768d3239cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns backups from across every index in the project.",
+        "example": {
+          "args": {
+            "limit": 25
+          },
+          "read": [
+            "data[0].source_index_name",
+            "data[0].created_at"
+          ]
+        }
+      }
+    },
+    "operations/describeBackup": {
+      "hash": "3a879fbc3ab68d5b43a8b527",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the status, origin, schema, and size of one backup.",
+        "example": {
+          "args": {
+            "backup_id": "3f6c2a1e-8b4d-4e7a-9c15-2d8e6f0a4b71"
+          },
+          "read": [
+            "status",
+            "record_count"
+          ]
+        }
+      }
+    },
+    "operations/deleteBackup": {
+      "hash": "bfd180add3d0c567e6c88553",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a stored backup from the project.",
+        "example": {
+          "args": {
+            "backup_id": "3f6c2a1e-8b4d-4e7a-9c15-2d8e6f0a4b71"
+          }
+        }
+      }
+    },
+    "operations/createIndexFromBackupOperation": {
+      "hash": "6c99b5e1b9c162178fff9520",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts restoring a backup into a new index.",
+        "notes": "The new index always inherits the backup's schema. You can restore to another region of the same cloud through `deployment`. Track progress with `describeRestoreJob`.",
+        "example": {
+          "args": {
+            "backup_id": "3f6c2a1e-8b4d-4e7a-9c15-2d8e6f0a4b71",
+            "name": "help-center-staging",
+            "deployment": {
+              "deployment_type": "managed",
+              "cloud": "aws",
+              "region": "us-west-2"
+            }
+          },
+          "read": [
+            "restore_job_id"
+          ]
+        }
+      }
+    },
+    "operations/describeBackupSchedule": {
+      "hash": "c6016fb7b3a2cd4b31d9deaf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the frequency, retention, and next run time of a backup schedule.",
+        "example": {
+          "args": {
+            "schedule_id": "a81d4c60-5e2b-4f93-b7d1-0c6a9e3f2584"
+          },
+          "read": [
+            "frequency",
+            "next_scheduled_run"
+          ]
+        }
+      }
+    },
+    "operations/updateBackupSchedule": {
+      "hash": "a5a8041111b76d1e07ec8b25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes how often a schedule runs, how long its backups live, or whether it is active.",
+        "notes": "Re-enabling a schedule queues a new backup and fails with 409 if the index already has another enabled schedule.",
+        "example": {
+          "args": {
+            "schedule_id": "a81d4c60-5e2b-4f93-b7d1-0c6a9e3f2584",
+            "frequency": "weekly",
+            "retention": {
+              "expire_after_days": 30
+            }
+          },
+          "read": [
+            "frequency",
+            "retention_expire_after_days"
+          ]
+        }
+      }
+    },
+    "operations/deleteBackupSchedule": {
+      "hash": "f54ffac21b8971e9b4221465",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a backup schedule so it stops running.",
+        "notes": "Backups the schedule already created are kept.",
+        "example": {
+          "args": {
+            "schedule_id": "a81d4c60-5e2b-4f93-b7d1-0c6a9e3f2584"
+          }
+        }
+      }
+    },
+    "operations/listBackupScheduleHistory": {
+      "hash": "2ec3d3af124368fc06da2797",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the backups generated by one schedule.",
+        "notes": "Entries in the `Scheduled` state carry `scheduled_execution_at`, and size and count fields stay null until a backup is `Ready`.",
+        "example": {
+          "args": {
+            "schedule_id": "a81d4c60-5e2b-4f93-b7d1-0c6a9e3f2584",
+            "limit": 7
+          },
+          "read": [
+            "data[0].name",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/listRestoreJobs": {
+      "hash": "9734501e8657928c311186ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the project's jobs that restore indexes from backups.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "data[0].target_index_name",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/describeRestoreJob": {
+      "hash": "feab024d34e178b5741f39f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports the status and completion percentage of a restore job.",
+        "example": {
+          "args": {
+            "job_id": "c47e9b12-6a3f-4d80-8e5b-1f2a7c9d0366"
+          },
+          "read": [
+            "status",
+            "percent_complete"
+          ]
+        }
+      }
+    },
+    "operations/listConversionJobs": {
+      "hash": "0e4f9cf9943c4595e1a33e07",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the index conversion jobs in the project, most recent first.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "data[0].conversion_job_id",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/describeConversionJob": {
+      "hash": "355839f163b14999f17f9bf7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports how far a conversion job has progressed and how many records it handled.",
+        "notes": "`percent_complete` is absent while the job is `Pending`. When a job fails, `error` explains why.",
+        "example": {
+          "args": {
+            "job_id": "e29b5f73-1c4a-4a6d-b0e8-7d3c5a1f9e20"
+          },
+          "read": [
+            "status",
+            "records_converted"
+          ]
+        }
+      }
+    },
+    "operations/cancelConversionJob": {
+      "hash": "e48dd23361ba90ce4983ab01",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a pending or running conversion job.",
+        "notes": "The target index is left in the `InitializationFailed` state, and its name stays taken until you delete it. Canceling a finished job does nothing.",
+        "example": {
+          "args": {
+            "job_id": "e29b5f73-1c4a-4a6d-b0e8-7d3c5a1f9e20"
+          },
+          "read": [
+            "status",
+            "target_index_name"
+          ]
+        }
+      }
+    },
+    "operations/listCollections": {
+      "hash": "5e17c53dae113e2a098da960",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns all collections stored for pod-based indexes in the project.",
+        "example": {
+          "args": {},
+          "read": [
+            "collections[0].name",
+            "collections[0].vector_count"
+          ]
+        }
+      }
+    },
+    "operations/createCollection": {
+      "hash": "4f273816794067c15214896c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a static copy of a pod-based index as a collection.",
+        "notes": "Works only for pod-based indexes made with an earlier API version. Use `createBackup` for serverless indexes.",
+        "example": {
+          "args": {
+            "name": "catalog-pods-snapshot",
+            "source": "catalog-pods"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/describeCollection": {
+      "hash": "bc62140e0ad003317929806f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the status, dimensions, and size of a collection.",
+        "example": {
+          "args": {
+            "collection_name": "catalog-pods-snapshot"
+          },
+          "read": [
+            "status",
+            "vector_count"
+          ]
+        }
+      }
+    },
+    "operations/deleteCollection": {
+      "hash": "172f77f6947bdb93c2bd7b7a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a stored collection of a pod-based index.",
+        "example": {
+          "args": {
+            "collection_name": "catalog-pods-snapshot"
+          }
+        }
+      }
+    }
+  }
+}
