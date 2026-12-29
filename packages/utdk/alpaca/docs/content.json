@@ -1,0 +1,1433 @@
+{
+  "schemaVersion": 1,
+  "provider": "alpaca",
+  "units": {
+    "overview": {
+      "hash": "6f6955f0c4fa88e956d23c37",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Alpaca Trading API supports algorithmic trading: place orders, manage positions, and monitor a brokerage account. This client connects to Alpaca's paper trading environment, where trades use simulated funds.",
+        "audience": "Developers and quantitative traders building trading bots, portfolio tools, and strategy testing systems.",
+        "capabilities": [
+          "Place, replace, and cancel market, limit, stop, and bracket orders",
+          "View and close open positions",
+          "Check buying power, account activity, and portfolio history",
+          "Look up tradable assets and option contracts",
+          "Find out when markets are open",
+          "Organize symbols into watchlists",
+          "Adjust account trading settings such as margin and shorting"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "631f60beef6b61dc8ddddbd6",
+      "refs": "209726aba8bada49111228e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Generate an API key for your paper trading account in the Alpaca dashboard, and store the key ID and secret as this provider's credential.",
+        "call": {
+          "operation": "getAccount",
+          "args": {},
+          "description": "Reads the account tied to your key.",
+          "read": [
+            "status",
+            "buying_power"
+          ]
+        },
+        "result": "`status` shows whether the account is active, and `buying_power` is the amount currently available to trade."
+      }
+    },
+    "authentication": {
+      "hash": "bc206b23dcc27b2b7108975c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Trading API authenticates with a key pair sent in the `APCA-API-KEY-ID` and `APCA-API-SECRET-KEY` headers. Each account has its own keys, so live keys don't work on the paper endpoint this client uses.",
+        "setup": [
+          "Sign in to the Alpaca dashboard and switch to your paper trading account.",
+          "Generate a new API key from the **API Keys** panel.",
+          "Copy the key ID and the secret key. The secret is shown only once.",
+          "Store both values as this provider's credential."
+        ],
+        "scopes": [],
+        "docsUrl": "https://docs.alpaca.markets/us/docs/authentication"
+      }
+    },
+    "guides": {
+      "hash": "4f3c743309032deef11fad27",
+      "refs": "96d704347cc2173566059737",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "place-and-reprice",
+            "title": "Place and reprice a limit order",
+            "summary": "Confirm an asset is tradable, submit a limit order, and adjust its price.",
+            "steps": [
+              {
+                "title": "Check the asset",
+                "body": "Make sure `tradable` is true before ordering.",
+                "call": {
+                  "operation": "getV2AssetsSymbolOrAssetId",
+                  "as": "asset",
+                  "args": {
+                    "symbol_or_asset_id": "MSFT"
+                  }
+                },
+                "show": [
+                  "asset.tradable"
+                ]
+              },
+              {
+                "title": "Submit the order",
+                "body": "Quantities and prices are strings. A `client_order_id` lets you find the order again after a timeout.",
+                "call": {
+                  "operation": "postOrder",
+                  "as": "order",
+                  "args": {
+                    "qty": "5",
+                    "side": "buy",
+                    "type": "limit",
+                    "limit_price": "400.00",
+                    "time_in_force": "day",
+                    "client_order_id": "rebalance-2027-01-11-msft"
+                  },
+                  "bind": {
+                    "symbol": "asset.symbol"
+                  }
+                }
+              },
+              {
+                "title": "Raise the limit price",
+                "body": "Replacing an order creates a new order with a new ID.",
+                "call": {
+                  "operation": "patchOrderByOrderId",
+                  "as": "repriced",
+                  "args": {
+                    "limit_price": "405.00"
+                  },
+                  "bind": {
+                    "order_id": "order.id"
+                  }
+                },
+                "show": [
+                  "repriced.id",
+                  "repriced.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "trim-position",
+            "title": "Take partial profit on a position",
+            "summary": "Inspect open positions and close half of one.",
+            "steps": [
+              {
+                "title": "List positions",
+                "body": "Get every position the account holds.",
+                "call": {
+                  "operation": "getAllOpenPositions",
+                  "as": "positions",
+                  "args": {}
+                },
+                "show": [
+                  "positions[0].symbol"
+                ]
+              },
+              {
+                "title": "Inspect one position",
+                "body": "Read the unrealized gain or loss.",
+                "call": {
+                  "operation": "getOpenPosition",
+                  "as": "position",
+                  "args": {},
+                  "bind": {
+                    "symbol_or_asset_id": "positions[0].symbol"
+                  }
+                },
+                "show": [
+                  "position.unrealized_plpc"
+                ]
+              },
+              {
+                "title": "Close half",
+                "body": "`percentage` runs from 0 to 100 and can't be combined with `qty`. The result is the closing order.",
+                "call": {
+                  "operation": "deleteOpenPosition",
+                  "as": "closing",
+                  "args": {
+                    "percentage": 50
+                  },
+                  "bind": {
+                    "symbol_or_asset_id": "position.symbol"
+                  }
+                },
+                "show": [
+                  "closing.id",
+                  "closing.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "review-option",
+            "title": "Find and review an option contract",
+            "summary": "Search for call options in an expiration window and inspect one contract.",
+            "steps": [
+              {
+                "title": "Search contracts",
+                "body": "Without an expiration filter, only contracts expiring before the coming weekend are returned.",
+                "call": {
+                  "operation": "getOptionsContracts",
+                  "as": "chain",
+                  "args": {
+                    "underlying_symbols": "AAPL",
+                    "type": "call",
+                    "expiration_date_gte": "2027-03-01",
+                    "expiration_date_lte": "2027-03-31",
+                    "strike_price_gte": 250,
+                    "limit": 10
+                  }
+                }
+              },
+              {
+                "title": "Inspect a contract",
+                "body": "Load the contract's details before trading it.",
+                "call": {
+                  "operation": "getOptionContractSymbolOrId",
+                  "as": "contract",
+                  "args": {},
+                  "bind": {
+                    "symbol_or_id": "chain.option_contracts[0].symbol"
+                  }
+                },
+                "show": [
+                  "contract.name",
+                  "contract.close_price",
+                  "contract.open_interest"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "build-watchlist",
+            "title": "Build a watchlist",
+            "summary": "Create a watchlist for a strategy and add another symbol to it.",
+            "steps": [
+              {
+                "title": "Create the watchlist",
+                "body": "Start the list with a few dividend stocks.",
+                "call": {
+                  "operation": "postWatchlist",
+                  "as": "watchlist",
+                  "args": {
+                    "name": "Dividend core",
+                    "symbols": [
+                      "KO",
+                      "PG",
+                      "JNJ"
+                    ]
+                  }
+                }
+              },
+              {
+                "title": "Add a symbol",
+                "body": "The new symbol goes to the end of the list.",
+                "call": {
+                  "operation": "addAssetToWatchlist",
+                  "as": "expanded",
+                  "args": {
+                    "symbol": "PEP"
+                  },
+                  "bind": {
+                    "watchlist_id": "watchlist.id"
+                  }
+                },
+                "show": [
+                  "expanded.name",
+                  "expanded.assets.length"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "audit-order",
+            "title": "Audit the fills on an order",
+            "summary": "Look up an order by your own ID and pull the activity it generated.",
+            "steps": [
+              {
+                "title": "Find the order",
+                "body": "Look the order up with the `client_order_id` you assigned.",
+                "call": {
+                  "operation": "getOrderByClientOrderId",
+                  "as": "order",
+                  "args": {
+                    "client_order_id": "rebalance-2027-01-11-msft"
+                  }
+                },
+                "show": [
+                  "order.status",
+                  "order.filled_qty"
+                ]
+              },
+              {
+                "title": "List its fills",
+                "body": "Filter account activity to that order.",
+                "call": {
+                  "operation": "getAccountActivities",
+                  "as": "fills",
+                  "args": {
+                    "activity_types": [
+                      "FILL"
+                    ],
+                    "direction": "asc"
+                  },
+                  "bind": {
+                    "order_id": "order.id"
+                  }
+                },
+                "show": [
+                  "fills[0].price",
+                  "fills[0].qty"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "7e3324e3a733664e93bf74ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Pagination varies by resource. Option contracts and locates return `next_page_token`, which you pass as `page_token`. For activities, pass the last item's `id` as `page_token`. For orders, page with `until`, `after`, or the order ID cursors. Asset and position lists come back whole.",
+        "errors": "Errors include a `code` and a `message`. A 403 usually means insufficient buying power or shares, 404 means the resource doesn't exist, and 422 means invalid parameters or an action the order's state doesn't allow.",
+        "rateLimits": "Alpaca limits the number of Trading API requests per account and returns 429 when you exceed it. Back off before retrying, and follow order updates over Alpaca's stream to reduce polling.",
+        "webhooks": "The Trading API has no webhooks. It pushes order updates over a WebSocket stream, and `subscribeToActivitiesSse` streams account activity as server-sent events. You can also poll `getOrderByOrderId`."
+      }
+    },
+    "groups": {
+      "hash": "1d4c0bf73e68278085418302",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "account",
+            "title": "Account",
+            "summary": "Balances, activity, configuration, and performance.",
+            "operations": [
+              "getAccount",
+              "getAccountConfig",
+              "patchAccountConfig",
+              "getAccountActivities",
+              "getAccountActivitiesByActivityType",
+              "getAccountPortfolioHistory",
+              "subscribeToActivitiesSse"
+            ]
+          },
+          {
+            "id": "orders",
+            "title": "Orders",
+            "summary": "Place and manage orders.",
+            "operations": [
+              "postOrder",
+              "getAllOrders",
+              "getOrderByOrderId",
+              "getOrderByClientOrderId",
+              "patchOrderByOrderId",
+              "deleteOrderByOrderId",
+              "deleteAllOrders"
+            ]
+          },
+          {
+            "id": "positions",
+            "title": "Positions",
+            "summary": "View and close open positions.",
+            "operations": [
+              "getAllOpenPositions",
+              "getOpenPosition",
+              "deleteOpenPosition",
+              "deleteAllOpenPositions"
+            ]
+          },
+          {
+            "id": "assets",
+            "title": "Assets and markets",
+            "summary": "Tradable assets, market clocks, and calendars.",
+            "operations": [
+              "getV2Assets",
+              "getV2AssetsSymbolOrAssetId",
+              "clock",
+              "calendar",
+              "legacyClock",
+              "legacyCalendar"
+            ]
+          },
+          {
+            "id": "options",
+            "title": "Options",
+            "summary": "Option contracts and exercise instructions.",
+            "operations": [
+              "getOptionsContracts",
+              "getOptionContractSymbolOrId",
+              "optionExercise",
+              "optionDoNotExercise"
+            ]
+          },
+          {
+            "id": "watchlists",
+            "title": "Watchlists",
+            "summary": "Saved lists of symbols.",
+            "operations": [
+              "getWatchlists",
+              "postWatchlist",
+              "getWatchlistById",
+              "updateWatchlistById",
+              "deleteWatchlistById",
+              "addAssetToWatchlist",
+              "removeAssetFromWatchlist",
+              "getWatchlistByName",
+              "updateWatchlistByName",
+              "addAssetToWatchlistByName",
+              "deleteWatchlistByName"
+            ]
+          },
+          {
+            "id": "locates",
+            "title": "Short locates",
+            "summary": "Borrow shares for short sales.",
+            "operations": [
+              "listLocateQuotes",
+              "createLocates",
+              "listLocates",
+              "getLocate"
+            ]
+          },
+          {
+            "id": "tokenization",
+            "title": "Tokenization",
+            "summary": "Mint and track tokenized assets.",
+            "operations": [
+              "postTokenizationMint",
+              "getTokenizationRequests",
+              "getTokenizationRequest",
+              "getTokenizationRequestByClientRequestId"
+            ]
+          },
+          {
+            "id": "crypto-wallets",
+            "title": "Crypto wallets",
+            "summary": "Crypto funding wallets, transfers, and approved withdrawal addresses.",
+            "operations": [
+              "listCryptoFundingWallets",
+              "listCryptoFundingTransfers",
+              "getCryptoFundingTransfer",
+              "getCryptoTransferEstimate",
+              "listWhitelistedAddress",
+              "createWhitelistedAddress",
+              "updateWhitelistedAddressTravelRuleInfo",
+              "deleteWhitelistedAddress",
+              "searchVasPs"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listLocates": {
+      "hash": "bb98823376614da2474685f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists locate requests, newest first.",
+        "notes": "Not available in paper trading, which is the environment this client targets.",
+        "example": {
+          "args": {
+            "status": "active",
+            "limit": 20
+          },
+          "read": [
+            "locates[0].symbol",
+            "next_page_token"
+          ]
+        }
+      }
+    },
+    "operations/createLocates": {
+      "hash": "5b371438d85a4a5637256a71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests a locate so shares can be sold short.",
+        "notes": "Not available in paper trading, which is the environment this client targets. `qty` must be in round lots of 100.",
+        "example": {
+          "args": {
+            "symbol": "GME",
+            "qty": 200,
+            "limit_price": "0.05"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getLocate": {
+      "hash": "80ac2aadbc4e1a102969a679",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one locate request.",
+        "notes": "Not available in paper trading, which is the environment this client targets.",
+        "example": {
+          "args": {
+            "locate_id": "9c4e2a71-3b8d-4f05-a6e1-7d2c9b0f4e83"
+          },
+          "read": [
+            "status",
+            "located_qty"
+          ]
+        }
+      }
+    },
+    "operations/listLocateQuotes": {
+      "hash": "727203cbd8ac01d53eadf320",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns locate availability and pricing for shorting the given symbols.",
+        "notes": "Not available in paper trading, which is the environment this client targets.",
+        "example": {
+          "args": {
+            "symbols": "GME,RIVN"
+          },
+          "read": [
+            "quotes[0].available_qty",
+            "quotes[0].price"
+          ]
+        }
+      }
+    },
+    "operations/subscribeToActivitiesSse": {
+      "hash": "86932ae6caaa514560b41f86",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Streams historical or live account activity as server-sent events.",
+        "notes": "Set `until` with `since` so the stream ends. Without an end bound it stays open.",
+        "example": {
+          "args": {
+            "since": "2026-12-01T00:00:00Z",
+            "until": "2026-12-02T00:00:00Z"
+          }
+        }
+      }
+    },
+    "operations/getAccount": {
+      "hash": "8f03763ee46bf5e849863079",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the account's status, balances, and buying power.",
+        "example": {
+          "args": {},
+          "read": [
+            "status",
+            "equity"
+          ]
+        }
+      }
+    },
+    "operations/getAccountActivities": {
+      "hash": "032c54051ac1f144a8c8a153",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists account activity such as fills, dividends, and fees.",
+        "notes": "For the next page, pass the `id` of the last item as `page_token`.",
+        "example": {
+          "args": {
+            "category": "non_trade_activity",
+            "after": "2026-12-01T00:00:00Z",
+            "page_size": 50
+          },
+          "read": [
+            "[0].activity_type",
+            "[0].id"
+          ]
+        }
+      }
+    },
+    "operations/getAccountActivitiesByActivityType": {
+      "hash": "352539ce118c55e1d279363b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists account activity of a single type.",
+        "example": {
+          "args": {
+            "activity_type": "DIV",
+            "page_size": 25
+          },
+          "read": [
+            "[0].symbol",
+            "[0].net_amount"
+          ]
+        }
+      }
+    },
+    "operations/getAccountConfig": {
+      "hash": "d346cbfbe12d526d50b52559",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the account's trading configuration.",
+        "example": {
+          "args": {},
+          "read": [
+            "max_margin_multiplier",
+            "no_shorting"
+          ]
+        }
+      }
+    },
+    "operations/patchAccountConfig": {
+      "hash": "065fd96da9b0b6553d59638a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the account's trading configuration.",
+        "notes": "Set `suspend_trade` to block new orders immediately.",
+        "example": {
+          "args": {
+            "no_shorting": true,
+            "max_margin_multiplier": "1"
+          },
+          "read": [
+            "no_shorting",
+            "max_margin_multiplier"
+          ]
+        }
+      }
+    },
+    "operations/getAccountPortfolioHistory": {
+      "hash": "ae03c0ec054584412b534437",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a time series of account equity and profit or loss.",
+        "notes": "`period` takes a number and unit, such as `2W` or `1A`.",
+        "example": {
+          "args": {
+            "period": "1M",
+            "timeframe": "1D"
+          },
+          "read": [
+            "equity",
+            "profit_loss"
+          ]
+        }
+      }
+    },
+    "operations/getV2Assets": {
+      "hash": "6acfd2f2f3d4eea8ec0fb907",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists assets available on Alpaca.",
+        "notes": "This list isn't paginated and can be very large without filters.",
+        "example": {
+          "args": {
+            "status": "active",
+            "asset_class": "us_equity",
+            "exchange": "NYSE"
+          },
+          "read": [
+            "[0].symbol",
+            "[0].tradable"
+          ]
+        }
+      }
+    },
+    "operations/getV2AssetsSymbolOrAssetId": {
+      "hash": "83c214bc19a7ead6a142b121",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one asset by symbol, asset ID, or CUSIP.",
+        "example": {
+          "args": {
+            "symbol_or_asset_id": "NVDA"
+          },
+          "read": [
+            "name",
+            "tradable"
+          ]
+        }
+      }
+    },
+    "operations/legacyCalendar": {
+      "hash": "5eba4095b20ee068b8bdd2b7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists US market days with their open and close times, using the v2 calendar.",
+        "notes": "`calendar` is the newer version and covers more markets.",
+        "example": {
+          "args": {
+            "start": "2027-01-04",
+            "end": "2027-01-15"
+          },
+          "read": [
+            "[0].date",
+            "[0].close"
+          ]
+        }
+      }
+    },
+    "operations/legacyClock": {
+      "hash": "df0f65d181d0615bdace7f54",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns whether the US stock market is open, using the v2 clock.",
+        "notes": "`clock` is the newer version and covers more markets.",
+        "example": {
+          "args": {},
+          "read": [
+            "is_open",
+            "next_open"
+          ]
+        }
+      }
+    },
+    "operations/getOptionsContracts": {
+      "hash": "fc1fe61c5e9dba714ce39129",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches option contracts by underlying, expiration, type, and strike.",
+        "notes": "By default only active contracts expiring before the upcoming weekend are returned.",
+        "example": {
+          "args": {
+            "underlying_symbols": "SPY",
+            "type": "put",
+            "expiration_date_lte": "2027-02-26",
+            "limit": 20
+          },
+          "read": [
+            "option_contracts[0].symbol",
+            "next_page_token"
+          ]
+        }
+      }
+    },
+    "operations/getOptionContractSymbolOrId": {
+      "hash": "28f60ee8a2244da6978ffaae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one option contract by symbol or ID.",
+        "example": {
+          "args": {
+            "symbol_or_id": "AAPL270319C00250000"
+          },
+          "read": [
+            "strike_price",
+            "expiration_date"
+          ]
+        }
+      }
+    },
+    "operations/getAllOrders": {
+      "hash": "c366e90cb5fdd467183e213a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists orders on the account, open ones by default.",
+        "example": {
+          "args": {
+            "status": "all",
+            "symbols": "AAPL,MSFT",
+            "limit": 20
+          },
+          "read": [
+            "[0].id",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/postOrder": {
+      "hash": "1f7a74f7c78352366f551920",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Submits a new order.",
+        "notes": "Give either `qty` or `notional`. Supported order types and `time_in_force` values depend on the asset class.",
+        "example": {
+          "args": {
+            "symbol": "AAPL",
+            "qty": "10",
+            "side": "buy",
+            "type": "limit",
+            "limit_price": "230.00",
+            "time_in_force": "day"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deleteAllOrders": {
+      "hash": "5bdbb215cd20a21ac6da5704",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attempts to cancel every open order on the account.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].id",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/getOrderByOrderId": {
+      "hash": "3d0e739adaca993a9501c497",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one order by its Alpaca ID.",
+        "notes": "`nested` groups multi-leg orders under their parent.",
+        "example": {
+          "args": {
+            "order_id": "61e69015-8549-4bfd-b9c3-01e75843f47d",
+            "nested": true
+          },
+          "read": [
+            "status",
+            "filled_avg_price"
+          ]
+        }
+      }
+    },
+    "operations/patchOrderByOrderId": {
+      "hash": "6077fca33996c22a3335d15d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces an open order with updated parameters.",
+        "notes": "The replacement gets a new ID. Success doesn't guarantee the swap if the original fills first.",
+        "example": {
+          "args": {
+            "order_id": "61e69015-8549-4bfd-b9c3-01e75843f47d",
+            "limit_price": "232.50"
+          },
+          "read": [
+            "id",
+            "replaces"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrderByOrderId": {
+      "hash": "354ce3335eba69c32f2befca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests cancellation of an open order.",
+        "notes": "Returns 422 if the order can no longer be canceled.",
+        "example": {
+          "args": {
+            "order_id": "61e69015-8549-4bfd-b9c3-01e75843f47d"
+          }
+        }
+      }
+    },
+    "operations/getOrderByClientOrderId": {
+      "hash": "fc2a6ab9a5ad0adae8cb9507",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one order by the client ID you assigned.",
+        "example": {
+          "args": {
+            "client_order_id": "rebalance-2027-01-11-msft"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getAllOpenPositions": {
+      "hash": "4a53fbf15351a7d137d39914",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all open positions with their current value and profit or loss.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].symbol",
+            "[0].market_value"
+          ]
+        }
+      }
+    },
+    "operations/deleteAllOpenPositions": {
+      "hash": "3799e8402f26984c1d6569f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Liquidates every open position on the account.",
+        "notes": "Check each entry's `status`, because some positions may fail to close.",
+        "example": {
+          "args": {
+            "cancel_orders": true
+          },
+          "read": [
+            "[0].symbol",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/getOpenPosition": {
+      "hash": "33f2cef78fdd7ac596c75810",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the open position in one asset.",
+        "example": {
+          "args": {
+            "symbol_or_asset_id": "AAPL"
+          },
+          "read": [
+            "qty",
+            "unrealized_pl"
+          ]
+        }
+      }
+    },
+    "operations/deleteOpenPosition": {
+      "hash": "03a8e8935ef899f7c97496e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Closes all or part of an open position.",
+        "notes": "Omit `qty` and `percentage` to close the whole position.",
+        "example": {
+          "args": {
+            "symbol_or_asset_id": "AAPL",
+            "percentage": 25
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/optionDoNotExercise": {
+      "hash": "d367c3cead3e28366002d128",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Prevents automatic exercise of a held option contract at expiry.",
+        "example": {
+          "args": {
+            "symbol_or_contract_id": "AAPL270319C00250000"
+          }
+        }
+      }
+    },
+    "operations/optionExercise": {
+      "hash": "3446aefb7461d8023fa6ee58",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exercises every held contract in an option position.",
+        "notes": "Requests submitted between market close and midnight are rejected.",
+        "example": {
+          "args": {
+            "symbol_or_contract_id": "AAPL270319C00250000"
+          }
+        }
+      }
+    },
+    "operations/postTokenizationMint": {
+      "hash": "44306981d874c73730e820e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests that an underlying asset be minted into a token.",
+        "notes": "Only Authorized Participants can use tokenization. Send `Idempotency-Key` to make retries safe.",
+        "example": {
+          "args": {
+            "issuer": "xstocks",
+            "network": "ethereum",
+            "underlying_symbol": "AAPL",
+            "qty": "10",
+            "wallet_address": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
+            "client_request_id": "mint-20270111-001"
+          },
+          "read": [
+            "tokenization_request_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getTokenizationRequests": {
+      "hash": "772687c92636f0c7df5bd1b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists tokenization mint and redeem requests, newest first.",
+        "example": {
+          "args": {
+            "type": "mint",
+            "status": "pending",
+            "limit": 20
+          },
+          "read": [
+            "[0].tokenization_request_id",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/getTokenizationRequest": {
+      "hash": "7cc86e0458378c691ccff6a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one tokenization request.",
+        "example": {
+          "args": {
+            "tokenization_request_id": "9c4e2a71-3b8d-4f05-a6e1-7d2c9b0f4e83"
+          },
+          "read": [
+            "status",
+            "tx_hash"
+          ]
+        }
+      }
+    },
+    "operations/getTokenizationRequestByClientRequestId": {
+      "hash": "4025b2e7ef86af5291acdf22",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a mint request by the client ID you supplied.",
+        "notes": "If the client ID was reused, the most recent request comes back.",
+        "example": {
+          "args": {
+            "client_request_id": "mint-20270111-001"
+          },
+          "read": [
+            "tokenization_request_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listCryptoFundingWallets": {
+      "hash": "4a82c465a17c51f8935bbbd3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the account's crypto funding wallet, creating one for an asset if needed.",
+        "notes": "With `asset`, the result is one wallet. Without it, Alpaca returns an array of existing wallets.",
+        "example": {
+          "args": {
+            "asset": "ETH"
+          },
+          "read": [
+            "address",
+            "chain"
+          ]
+        }
+      }
+    },
+    "operations/getCryptoTransferEstimate": {
+      "hash": "88df23f92b937e6f9d5a4c3f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Estimates the network fee for a crypto withdrawal.",
+        "example": {
+          "args": {
+            "asset": "ETH",
+            "from_address": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
+            "to_address": "0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359",
+            "amount": "0.5"
+          },
+          "read": [
+            "fee",
+            "network_fee"
+          ]
+        }
+      }
+    },
+    "operations/listCryptoFundingTransfers": {
+      "hash": "0001c91b040867322259b7a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists crypto transfers across the account's wallets.",
+        "example": {
+          "args": {},
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getCryptoFundingTransfer": {
+      "hash": "6b369a31d2c99756d2e9d994",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one crypto wallet transfer.",
+        "example": {
+          "args": {
+            "transfer_id": "9c4e2a71-3b8d-4f05-a6e1-7d2c9b0f4e83"
+          },
+          "read": [
+            "status",
+            "amount"
+          ]
+        }
+      }
+    },
+    "operations/searchVasPs": {
+      "hash": "4a1a340e746ad59115933869",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches for crypto exchanges on the Notabene network to find a VASP ID for travel rule reporting.",
+        "example": {
+          "args": {
+            "q": "Coinbase",
+            "per_page": 10
+          },
+          "read": [
+            "vasps[0].name",
+            "vasps[0].did"
+          ]
+        }
+      }
+    },
+    "operations/listWhitelistedAddress": {
+      "hash": "4b8550cefce89665deb9c19f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the approved withdrawal addresses for the account.",
+        "example": {
+          "args": {},
+          "read": [
+            "address",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/createWhitelistedAddress": {
+      "hash": "39bae3d8db31d4614eafaeb1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Submits a new withdrawal address for approval.",
+        "notes": "A new address can't receive withdrawals for at least 24 hours.",
+        "example": {
+          "args": {
+            "asset": "ETH",
+            "address": "0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359",
+            "travel_rule_info": {
+              "beneficiary_is_self_hosted": true
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deleteWhitelistedAddress": {
+      "hash": "501c3005b7d58f9e3320b23c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an approved withdrawal address.",
+        "notes": "Later withdrawals to that address are rejected.",
+        "example": {
+          "args": {
+            "whitelisted_address_id": "9c4e2a71-3b8d-4f05-a6e1-7d2c9b0f4e83"
+          }
+        }
+      }
+    },
+    "operations/updateWhitelistedAddressTravelRuleInfo": {
+      "hash": "6c42b23089c1e4c1353c9dcb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the travel rule details for an approved withdrawal address.",
+        "example": {
+          "args": {
+            "whitelisted_address_id": "9c4e2a71-3b8d-4f05-a6e1-7d2c9b0f4e83",
+            "travel_rule_info": {
+              "beneficiary_is_self_hosted": true,
+              "beneficiary_given_name": "Maya",
+              "beneficiary_family_name": "Chen"
+            }
+          }
+        }
+      }
+    },
+    "operations/getWatchlists": {
+      "hash": "bc4a00981f99256bae004833",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the account's watchlists.",
+        "notes": "Use `getWatchlistById` to see the assets inside a list.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/postWatchlist": {
+      "hash": "8355d49780293e8746285e4a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a watchlist with an initial set of symbols.",
+        "example": {
+          "args": {
+            "name": "Semiconductors",
+            "symbols": [
+              "NVDA",
+              "AMD",
+              "AVGO"
+            ]
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getWatchlistById": {
+      "hash": "1f5ef49f9c92e9afc97a4d5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a watchlist and its assets.",
+        "example": {
+          "args": {
+            "watchlist_id": "fb306e55-16ad-407a-ba8c-bcfe20ea840c"
+          },
+          "read": [
+            "name",
+            "assets[0].symbol"
+          ]
+        }
+      }
+    },
+    "operations/addAssetToWatchlist": {
+      "hash": "537c92ed5cdfb4a39e6583cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Appends one asset to a watchlist.",
+        "example": {
+          "args": {
+            "watchlist_id": "fb306e55-16ad-407a-ba8c-bcfe20ea840c",
+            "symbol": "MU"
+          },
+          "read": [
+            "assets.length"
+          ]
+        }
+      }
+    },
+    "operations/updateWatchlistById": {
+      "hash": "bb85211ea356fb79c97b9fb1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a watchlist or replaces its symbols.",
+        "example": {
+          "args": {
+            "watchlist_id": "fb306e55-16ad-407a-ba8c-bcfe20ea840c",
+            "body": {
+              "symbols": [
+                "NVDA",
+                "AMD",
+                "TSM"
+              ]
+            }
+          },
+          "read": [
+            "name",
+            "assets.length"
+          ]
+        }
+      }
+    },
+    "operations/deleteWatchlistById": {
+      "hash": "754ee62908f5fd042e6ac86c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a watchlist.",
+        "example": {
+          "args": {
+            "watchlist_id": "fb306e55-16ad-407a-ba8c-bcfe20ea840c"
+          }
+        }
+      }
+    },
+    "operations/removeAssetFromWatchlist": {
+      "hash": "1e545764916b889177ec56e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one symbol from a watchlist.",
+        "example": {
+          "args": {
+            "watchlist_id": "fb306e55-16ad-407a-ba8c-bcfe20ea840c",
+            "symbol": "AMD"
+          },
+          "read": [
+            "assets.length"
+          ]
+        }
+      }
+    },
+    "operations/getWatchlistByName": {
+      "hash": "cdf8aca03956ef5362d8b06f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a watchlist looked up by name.",
+        "example": {
+          "args": {
+            "name": "Semiconductors"
+          },
+          "read": [
+            "id",
+            "assets[0].symbol"
+          ]
+        }
+      }
+    },
+    "operations/addAssetToWatchlistByName": {
+      "hash": "273aa4b91e888c4ca07bbc92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Appends one asset to a watchlist located by name.",
+        "example": {
+          "args": {
+            "name": "Chipmakers",
+            "symbol": "ASML"
+          },
+          "read": [
+            "assets.length"
+          ]
+        }
+      }
+    },
+    "operations/updateWatchlistByName": {
+      "hash": "721939a31b425ac4f3fd0282",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a watchlist located by its current name.",
+        "example": {
+          "args": {
+            "name": "Semiconductors",
+            "body": {
+              "name": "Chipmakers"
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteWatchlistByName": {
+      "hash": "b458ae9b831081d887198d02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a watchlist located by name.",
+        "example": {
+          "args": {
+            "name": "Chipmakers"
+          }
+        }
+      }
+    },
+    "operations/calendar": {
+      "hash": "925b5a42db858227edec4cc0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the trading sessions for a market over a date range.",
+        "example": {
+          "args": {
+            "market": "NYSE",
+            "start": "2027-01-04",
+            "end": "2027-01-15"
+          },
+          "read": [
+            "calendar[0].date",
+            "calendar[0].core_start"
+          ]
+        }
+      }
+    },
+    "operations/clock": {
+      "hash": "72064a13cd8973f76998f756",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the current trading phase for one or more markets.",
+        "example": {
+          "args": {
+            "markets": "NYSE,NASDAQ"
+          },
+          "read": [
+            "clocks[0].phase",
+            "clocks[0].next_market_open"
+          ]
+        }
+      }
+    }
+  }
+}
