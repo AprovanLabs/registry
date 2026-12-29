@@ -24,6 +24,9 @@ export type FormField = {
   options: unknown[];
   itemKind?: "string" | "number" | "integer";
   children?: FormField[];
+  /** Other scalar types a text union accepts, and the fixed text choices, if any. */
+  scalars?: string[];
+  choices?: unknown[];
 };
 
 /** Leaf drafts are strings; object drafts nest. `extra` keeps keys the form cannot show. */
@@ -142,6 +145,15 @@ const FORMAT_HINTS: Record<string, string> = {
   uuid: "00000000-0000-0000-0000-000000000000",
 };
 
+function textUnion(field: FormField, kinds: string[], choices: unknown[]): FormField {
+  return {
+    ...field,
+    kind: "text-or-json",
+    scalars: kinds.filter((k) => k === "number" || k === "integer" || k === "boolean"),
+    choices,
+  };
+}
+
 function toField(name: string, raw: JsonSchema, required: boolean, depth: number): FormField {
   const { schema, nullable, variants } = normalize(raw);
   const base: FormField = {
@@ -168,17 +180,19 @@ function toField(name: string, raw: JsonSchema, required: boolean, depth: number
     ) {
       return { ...base, kind: kinds[0] };
     }
-    return { ...base, kind: kinds.includes("string") ? "text-or-json" : "json" };
+    if (!kinds.includes("string")) return { ...base, kind: "json" };
+    return textUnion(
+      base,
+      kinds,
+      variants.flatMap((v) => enumOf(v) ?? [])
+    );
   }
   const options = enumOf(schema);
   if (options?.length) return { ...base, kind: "enum", options };
   const types = [...new Set(typesOf(schema).filter((t) => t !== "null"))];
   if (types.length > 1) {
-    return {
-      ...base,
-      typeLabel: types.join(" | "),
-      kind: types.includes("string") ? "text-or-json" : "json",
-    };
+    const field = { ...base, typeLabel: types.join(" | ") };
+    return types.includes("string") ? textUnion(field, types, []) : { ...field, kind: "json" };
   }
   const type = types[0];
   if (type === "string") {
@@ -287,7 +301,7 @@ function toDraftValue(field: FormField, value: unknown): string | Draft | undefi
     case "text-or-json":
     case "any":
       if (typeof value === "string") {
-        const parsed = parseLoose(value, field.kind);
+        const parsed = parseLoose(value, field);
         return parsed.ok && parsed.value === value && value !== "" ? value : JSON.stringify(value);
       }
       return JSON.stringify(value);
@@ -309,7 +323,7 @@ function parseJson(text: string): Parsed {
   }
 }
 
-function parseLoose(text: string, kind: "any" | "text-or-json"): Parsed {
+function parseLoose(text: string, { kind, scalars, choices }: FormField): Parsed {
   const trimmed = text.trim();
   if (/^[[{"]/u.test(trimmed)) {
     const parsed = parseJson(trimmed);
@@ -317,6 +331,19 @@ function parseLoose(text: string, kind: "any" | "text-or-json"): Parsed {
     return parsed.ok || kind === "any" || trimmed.startsWith("{")
       ? parsed
       : { ok: true, value: text };
+  }
+  if (scalars?.length && !choices?.includes(text)) {
+    const parsed = parseJson(trimmed);
+    if (parsed.ok) {
+      const { value } = parsed;
+      if (typeof value === "boolean" && scalars.includes("boolean")) return parsed;
+      if (
+        typeof value === "number" &&
+        (scalars.includes("number") || (scalars.includes("integer") && Number.isInteger(value)))
+      ) {
+        return parsed;
+      }
+    }
   }
   if (kind === "any") {
     const parsed = parseJson(trimmed);
@@ -345,7 +372,7 @@ function parseLeaf(field: FormField, text: string): Parsed {
       return parseJson(text);
     case "any":
     case "text-or-json":
-      return parseLoose(text, field.kind);
+      return parseLoose(text, field);
     case "list": {
       if (text.trim().startsWith("[")) {
         const parsed = parseJson(text);

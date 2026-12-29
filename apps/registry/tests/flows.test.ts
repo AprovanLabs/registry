@@ -140,6 +140,17 @@ describe("schema form", () => {
     expect(parseArgs("[]").ok).toBe(false);
   });
 
+  it("keeps numbers and text apart in a mixed union", () => {
+    const union = schemaFields({
+      type: "object",
+      properties: { view: { oneOf: [{ type: "integer" }, { type: "string", enum: ["my"] }] } },
+    });
+    expect(fromDraft(union, { values: { view: "7" }, extra: {} }).args).toEqual({ view: 7 });
+    for (const view of [42, "42", "my"]) {
+      expect(fromDraft(union, toDraft(union, { view })).args).toEqual({ view });
+    }
+  });
+
   it("writes call code", () => {
     expect(callCode("github", "repos.get", { owner: "o" }, "work")).toBe(
       'await tools.github.client("work").repos.get({ owner: "o" });'
