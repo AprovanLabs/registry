@@ -75,6 +75,21 @@ function exportedSubpaths(): Set<string> {
   );
 }
 
+/** Adapters a contract loads by `moduleSpecifier`. They are reachable only through that contract. */
+function adapterModules(): Set<string> {
+  const root = resolveRepoPath("packages", "contracts");
+  const prefix = "@utdk/clients/";
+  return new Set(
+    readdirSync(root)
+      .map((dir) => path.join(root, dir, "compat.json"))
+      .filter((file) => existsSync(file))
+      .flatMap((file) => (JSON.parse(readFileSync(file, "utf8")).compat ?? []) as Array<{ moduleSpecifier?: string }>)
+      .map((entry) => entry.moduleSpecifier ?? "")
+      .filter((specifier) => specifier.startsWith(prefix))
+      .map((specifier) => specifier.slice(prefix.length)),
+  );
+}
+
 describe("provider catalogue", () => {
   it("advertises nothing that cannot be imported", () => {
     const onDisk = providersOnDisk();
@@ -85,7 +100,8 @@ describe("provider catalogue", () => {
 
   it("advertises every provider that exists", () => {
     const catalogued = catalogueNames();
-    const missing = [...providersOnDisk()].filter((name) => !catalogued.has(name));
+    const adapterOnly = adapterModules();
+    const missing = [...providersOnDisk()].filter((name) => !catalogued.has(name) && !adapterOnly.has(name));
     expect(missing).toEqual([]);
   });
 });

@@ -109,7 +109,8 @@ list of `tools`. Each tool's `namespace` matches the manifest's, and each
 
 `auth` describes what a credential must contain: a `kind` (`none`, `bearer`,
 `api_key`, `basic`, `fields`, `oauth2`), named `fields` placed in a header,
-query parameter or a base-URL path placeholder, optional `defaultHeaders`, and `hostParams` that fill
+query parameter or a base-URL path placeholder, or used by the client to
+sign requests (`signature`), optional `defaultHeaders`, and `hostParams` that fill
 placeholders in `baseUrl`. `basic` combines its two fields, username and
 password, into an `Authorization: Basic` header. `requiredHostParams` lists
 the host parameters a gateway must receive before it sends a credential.

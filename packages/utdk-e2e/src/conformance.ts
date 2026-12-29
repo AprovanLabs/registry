@@ -388,6 +388,30 @@ function checkRequest(
   return out;
 }
 
+/** An RPC operation must send one signed POST that names it and carries every argument. */
+function checkRpcRequest(
+  provider: GeneratedProvider,
+  tool: ToolDescriptor,
+  args: ToolArgs,
+  sent: Sent
+): string[] {
+  const out: string[] = [];
+  const bad = hostProblem(sent.url);
+  if (bad) out.push(bad);
+  const host = (provider.manifest.baseUrl ?? "").replace(/^https:\/\//u, "").split("{")[0]!;
+  if (!host || !sent.url.host.startsWith(host)) out.push(`host ${sent.url.host} is not ${host}…`);
+  if (sent.method !== "POST") out.push(`method ${sent.method}, expected POST`);
+  const target = (sent.headers.get("x-amz-target") ?? "").split(".").at(-1) ?? "";
+  if (target.charAt(0).toLowerCase() + target.slice(1) !== tool.operation)
+    out.push(`x-amz-target ${target || "(none)"} does not name the operation`);
+  if (!media(sent.headers.get("content-type") ?? undefined).includes("json"))
+    out.push("content-type is not JSON");
+  if (!/^AWS4-HMAC-SHA256 .*Signature=[0-9a-f]{64}$/u.test(sent.headers.get("authorization") ?? ""))
+    out.push("request is not signed");
+  if (sent.body !== JSON.stringify(args)) out.push("body differs from the arguments");
+  return out;
+}
+
 function errorText(result: { content: Array<{ text: string }> }): string {
   return (result.content[0]?.text ?? "unknown MCP error").slice(0, 300);
 }
@@ -410,7 +434,9 @@ async function checkGenerated(
   const config = existsSync(configFile)
     ? readJson<{ exclude?: string[]; pathPrefixes?: Record<string, string> }>(configFile)
     : {};
-  const spec = specOperations(readJson(provider.specPath), new Set(config.exclude ?? []));
+  const spec = provider.rpc
+    ? []
+    : specOperations(readJson(provider.specPath), new Set(config.exclude ?? []));
   for (const op of spec) {
     for (const [from, to] of Object.entries(config.pathPrefixes ?? {})) {
       if (op.path === from || op.path.startsWith(`${from}/`)) {
@@ -419,11 +445,11 @@ async function checkGenerated(
       }
     }
   }
-  if (spec.length !== provider.tools.length)
+  if (!provider.rpc && spec.length !== provider.tools.length)
     result.problems.push(
       `${provider.tools.length} operations compiled from ${spec.length} in the spec`
     );
-  if (provider.operations.size !== provider.tools.length)
+  if (!provider.rpc && provider.operations.size !== provider.tools.length)
     result.problems.push("manifest and runtime metadata disagree on operations");
 
   let httpChecked = false;
@@ -441,7 +467,7 @@ async function checkGenerated(
     const name = toolName(provider.id, tool.operation);
     if (!listed.has(name)) problems.push("not listed by GET /tools");
     if (!mcpNames.has(name)) problems.push("not listed by MCP list_tools");
-    if (!meta) {
+    if (!meta && !provider.rpc) {
       problems.push("no runtime metadata");
       fail();
       continue;
@@ -453,15 +479,25 @@ async function checkGenerated(
         if (!Object.hasOwn(props, key)) problems.push(`required ${key} is not an input`);
     }
 
-    const input = synthesizeArgs(meta, tool);
+    const input: Synthesized = meta
+      ? synthesizeArgs(meta, tool)
+      : {
+          args: Object.fromEntries(
+            requiredOf(tool.inputSchema).map((key) => [key, synthesize(props[key], "bx")])
+          ),
+          params: new Map(),
+          body: new Map(),
+        };
     transport.sent.length = 0;
     const outcome = await gateway.call(provider.id, tool.operation, input.args);
     const sent = transport.sent.shift();
     if (!outcome.ok)
       problems.push(`gateway: ${outcome.error.code}: ${outcome.error.message.slice(0, 300)}`);
     else if (!sent) problems.push("gateway call sent no request");
-    if (sent && spec[index])
+    if (sent && meta && spec[index])
       problems.push(...checkRequest(provider, meta, spec[index], tool, input, sent));
+    else if (sent && provider.rpc)
+      problems.push(...checkRpcRequest(provider, tool, input.args, sent));
 
     transport.sent.length = 0;
     const viaMcp = httpChecked

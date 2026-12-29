@@ -42,12 +42,12 @@ async function boot(): Promise<RegistryServer> {
   return server;
 }
 
-async function connect(registry: RegistryServer, provider: string, required: string[] = []): Promise<void> {
+async function connect(registry: RegistryServer, provider: string, required: string[] = [], token = "test"): Promise<void> {
   const hostParams = required.length ? { hostParams: Object.fromEntries(required.map((name) => [name, "acme"])) } : {};
   const res = await registry.router.request("/credentials", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ provider, payload: { type: "bearer_token", token: "test", ...hostParams } }),
+    body: JSON.stringify({ provider, payload: { type: "bearer_token", token, ...hostParams } }),
   });
   expect(res.status, provider).toBe(201);
 }
@@ -108,7 +108,9 @@ describe("catalog discovery", () => {
       const required = existsSync(`${sourceRoot}${provider}/manifest.json`)
         ? mod.default?.auth?.requiredHostParams
         : undefined;
-      await connect(registry, provider, required);
+      // Providers that sign requests need a key pair.
+      const signed = existsSync(`${sourceRoot}${provider}/manifest.json`) && mod.default?.auth?.fields.some((field) => field.in === "signature");
+      await connect(registry, provider, required, signed ? JSON.stringify({ accessKeyId: "test", secretAccessKey: "test" }) : undefined);
       if (existsSync(`${sourceRoot}${provider}/manifest.json`)) {
         generated.push({ provider, tools: (await mod.default!.manifest()).tools });
       } else if (mod.tools) {
@@ -136,7 +138,15 @@ describe("catalog discovery", () => {
     expect(missing.slice(0, 10)).toEqual([]);
 
     const failures: string[] = [];
-    for (const { provider } of generated) {
+    for (const { provider, tools } of generated) {
+      if (!existsSync(`${sourceRoot}${provider}/metadata.ts`)) {
+        for (const tool of tools) {
+          const before = requests;
+          const result = await mcp("call_tool", { tool_name: key(tool), arguments: {} });
+          if (result.isError || requests === before) failures.push(`${key(tool)}: ${result.content[0]!.text}`);
+        }
+        continue;
+      }
       const { toolMetadata } = (await import(
         /* @vite-ignore */ pathToFileURL(`${sourceRoot}${provider}/metadata.ts`).href
       )) as { toolMetadata: ToolRuntimeMetadataMap };

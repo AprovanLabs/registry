@@ -793,7 +793,7 @@ function applyCredentials(
     const value = credentials[field.id];
     if (value === undefined) continue;
     const rendered = `${field.prefix ?? ""}${value}`;
-    if (field.in === "path") continue;
+    if (field.in === "path" || field.in === "signature") continue;
     if (field.in === "query") query.push([field.name, rendered]);
     else setHeader(headers, field.name, rendered);
   }

@@ -19,11 +19,6 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./dynamodb": {
-      "types": "./dist/dynamodb.d.ts",
-      "import": "./dist/dynamodb.js",
-      "default": "./dist/dynamodb.js"
-    },
     "./conformance": {
       "types": "./dist/conformance.d.ts",
       "import": "./dist/conformance.js",
@@ -42,9 +37,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@utdk/protocol": "workspace:*",
-    "@aws-sdk/client-dynamodb": "^3.1077.0",
-    "@aws-sdk/lib-dynamodb": "^3.1077.0"
+    "@utdk/protocol": "workspace:*"
   },
   "devDependencies": {
     "vitest": "2.1.5"
