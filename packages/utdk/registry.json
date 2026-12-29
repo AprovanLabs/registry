@@ -4,14 +4,14 @@
     "airtable": {
       "packageName": "@utdk/airtable",
       "provenancePath": "./airtable/provenance.json",
-      "generatedAt": "2026-05-30T12:22:27.673Z",
-      "bundlerVersion": "0.1.1"
+      "generatedAt": "2026-12-29T00:37:13.813Z",
+      "bundlerVersion": "0.2.0"
     },
     "anthropic": {
       "packageName": "@utdk/anthropic",
       "provenancePath": "./anthropic/provenance.json",
-      "generatedAt": "2026-07-18T05:49:36.982Z",
-      "bundlerVersion": "0.1.1"
+      "generatedAt": "2026-12-29T00:37:14.930Z",
+      "bundlerVersion": "0.2.0"
     },
     "asana": {
       "packageName": "@utdk/asana",
@@ -76,8 +76,8 @@
     "gemini": {
       "packageName": "@utdk/gemini",
       "provenancePath": "./gemini/provenance.json",
-      "generatedAt": "2026-07-18T05:50:01.379Z",
-      "bundlerVersion": "0.1.1"
+      "generatedAt": "2026-12-29T00:37:16.035Z",
+      "bundlerVersion": "0.2.0"
     },
     "github": {
       "packageName": "@utdk/github",
@@ -166,8 +166,8 @@
     "hubspot": {
       "packageName": "@utdk/hubspot",
       "provenancePath": "./hubspot/provenance.json",
-      "generatedAt": "2026-05-30T22:05:43.102Z",
-      "bundlerVersion": "0.1.1"
+      "generatedAt": "2026-12-29T00:16:42.614Z",
+      "bundlerVersion": "0.2.0"
     },
     "intercom": {
       "packageName": "@utdk/intercom",
@@ -208,8 +208,8 @@
     "notion": {
       "packageName": "@utdk/notion",
       "provenancePath": "./notion/provenance.json",
-      "generatedAt": "2026-05-30T12:25:16.211Z",
-      "bundlerVersion": "0.1.1"
+      "generatedAt": "2026-12-29T00:37:19.081Z",
+      "bundlerVersion": "0.2.0"
     },
     "openai": {
       "packageName": "@utdk/openai"
@@ -248,12 +248,6 @@
       "packageName": "@utdk/posthog",
       "provenancePath": "./posthog/provenance.json",
       "generatedAt": "2026-07-12T21:24:25.211Z",
-      "bundlerVersion": "0.1.1"
-    },
-    "postman-explore": {
-      "packageName": "@utdk/postman-explore",
-      "provenancePath": "./postman-explore/provenance.json",
-      "generatedAt": "2026-05-30T18:16:23.230Z",
       "bundlerVersion": "0.1.1"
     },
     "salesforce": {
@@ -316,8 +310,302 @@
     "zendesk": {
       "packageName": "@utdk/zendesk",
       "provenancePath": "./zendesk/provenance.json",
-      "generatedAt": "2026-05-30T12:26:11.920Z",
-      "bundlerVersion": "0.1.1"
+      "generatedAt": "2026-12-29T00:37:20.237Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "alpaca": {
+      "packageName": "@utdk/alpaca",
+      "provenancePath": "./alpaca/provenance.json",
+      "generatedAt": "2026-12-29T00:17:04.322Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "apollo": {
+      "packageName": "@utdk/apollo",
+      "provenancePath": "./apollo/provenance.json",
+      "generatedAt": "2026-12-29T00:17:12.119Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "assemblyai": {
+      "packageName": "@utdk/assemblyai",
+      "provenancePath": "./assemblyai/provenance.json",
+      "generatedAt": "2026-12-29T00:28:25.328Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "attio": {
+      "packageName": "@utdk/attio",
+      "provenancePath": "./attio/provenance.json",
+      "generatedAt": "2026-12-29T00:17:27.576Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "bitbucket": {
+      "packageName": "@utdk/bitbucket",
+      "provenancePath": "./bitbucket/provenance.json",
+      "generatedAt": "2026-12-29T00:17:35.404Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "brevo": {
+      "packageName": "@utdk/brevo",
+      "provenancePath": "./brevo/provenance.json",
+      "generatedAt": "2026-12-29T00:17:43.333Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "calendly": {
+      "packageName": "@utdk/calendly",
+      "provenancePath": "./calendly/provenance.json",
+      "generatedAt": "2026-12-29T00:17:51.390Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "chatwoot": {
+      "packageName": "@utdk/chatwoot",
+      "provenancePath": "./chatwoot/provenance.json",
+      "generatedAt": "2026-12-29T00:17:59.703Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "circleci": {
+      "packageName": "@utdk/circleci",
+      "provenancePath": "./circleci/provenance.json",
+      "generatedAt": "2026-12-29T00:18:07.885Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "clerk": {
+      "packageName": "@utdk/clerk",
+      "provenancePath": "./clerk/provenance.json",
+      "generatedAt": "2026-12-29T00:18:16.119Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "clickup": {
+      "packageName": "@utdk/clickup",
+      "provenancePath": "./clickup/provenance.json",
+      "generatedAt": "2026-12-29T00:37:09.396Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "clinicaltrials": {
+      "packageName": "@utdk/clinicaltrials",
+      "provenancePath": "./clinicaltrials/provenance.json",
+      "generatedAt": "2026-12-29T00:28:26.927Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "coingecko": {
+      "packageName": "@utdk/coingecko",
+      "provenancePath": "./coingecko/provenance.json",
+      "generatedAt": "2026-12-29T00:18:41.084Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "crossref": {
+      "packageName": "@utdk/crossref",
+      "provenancePath": "./crossref/provenance.json",
+      "generatedAt": "2026-12-29T00:18:49.489Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "daily": {
+      "packageName": "@utdk/daily",
+      "provenancePath": "./daily/provenance.json",
+      "generatedAt": "2026-12-29T00:18:57.936Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "dub": {
+      "packageName": "@utdk/dub",
+      "provenancePath": "./dub/provenance.json",
+      "generatedAt": "2026-12-29T00:28:28.157Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "exa": {
+      "packageName": "@utdk/exa",
+      "provenancePath": "./exa/provenance.json",
+      "generatedAt": "2026-12-29T00:19:14.976Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "finnhub": {
+      "packageName": "@utdk/finnhub",
+      "provenancePath": "./finnhub/provenance.json",
+      "generatedAt": "2026-12-29T00:19:23.435Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "firecrawl": {
+      "packageName": "@utdk/firecrawl",
+      "provenancePath": "./firecrawl/provenance.json",
+      "generatedAt": "2026-12-29T00:19:32.157Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "folk": {
+      "packageName": "@utdk/folk",
+      "provenancePath": "./folk/provenance.json",
+      "generatedAt": "2026-12-29T00:19:41.303Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "frankfurter": {
+      "packageName": "@utdk/frankfurter",
+      "provenancePath": "./frankfurter/provenance.json",
+      "generatedAt": "2026-12-29T00:19:49.984Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "granola": {
+      "packageName": "@utdk/granola",
+      "provenancePath": "./granola/provenance.json",
+      "generatedAt": "2026-12-29T00:19:58.628Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "gtex": {
+      "packageName": "@utdk/gtex",
+      "provenancePath": "./gtex/provenance.json",
+      "generatedAt": "2026-12-29T00:20:07.338Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "knock": {
+      "packageName": "@utdk/knock",
+      "provenancePath": "./knock/provenance.json",
+      "generatedAt": "2026-12-29T00:20:15.924Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "lambda": {
+      "packageName": "@utdk/lambda",
+      "provenancePath": "./lambda/provenance.json",
+      "generatedAt": "2026-12-29T00:20:24.414Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "langfuse": {
+      "packageName": "@utdk/langfuse",
+      "provenancePath": "./langfuse/provenance.json",
+      "generatedAt": "2026-12-29T00:20:33.285Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "loops": {
+      "packageName": "@utdk/loops",
+      "provenancePath": "./loops/provenance.json",
+      "generatedAt": "2026-12-29T00:20:41.820Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "mistral": {
+      "packageName": "@utdk/mistral",
+      "provenancePath": "./mistral/provenance.json",
+      "generatedAt": "2026-12-29T00:20:50.472Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "modern-treasury": {
+      "packageName": "@utdk/modern-treasury",
+      "provenancePath": "./modern-treasury/provenance.json",
+      "generatedAt": "2026-12-29T00:20:59.167Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "netlify": {
+      "packageName": "@utdk/netlify",
+      "provenancePath": "./netlify/provenance.json",
+      "generatedAt": "2026-12-29T00:21:07.896Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "pinecone": {
+      "packageName": "@utdk/pinecone",
+      "provenancePath": "./pinecone/provenance.json",
+      "generatedAt": "2026-12-29T00:21:16.755Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "pokeapi": {
+      "packageName": "@utdk/pokeapi",
+      "provenancePath": "./pokeapi/provenance.json",
+      "generatedAt": "2026-12-29T00:21:25.585Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "polar": {
+      "packageName": "@utdk/polar",
+      "provenancePath": "./polar/provenance.json",
+      "generatedAt": "2026-12-29T00:30:33.041Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "render": {
+      "packageName": "@utdk/render",
+      "provenancePath": "./render/provenance.json",
+      "generatedAt": "2026-12-29T00:37:10.649Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "replicate": {
+      "packageName": "@utdk/replicate",
+      "provenancePath": "./replicate/provenance.json",
+      "generatedAt": "2026-12-29T00:21:53.862Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "resend": {
+      "packageName": "@utdk/resend",
+      "provenancePath": "./resend/provenance.json",
+      "generatedAt": "2026-12-29T00:22:02.927Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "retell": {
+      "packageName": "@utdk/retell",
+      "provenancePath": "./retell/provenance.json",
+      "generatedAt": "2026-12-29T00:22:12.036Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "shortcut": {
+      "packageName": "@utdk/shortcut",
+      "provenancePath": "./shortcut/provenance.json",
+      "generatedAt": "2026-12-29T00:22:21.237Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "square": {
+      "packageName": "@utdk/square",
+      "provenancePath": "./square/provenance.json",
+      "generatedAt": "2026-12-29T00:37:12.690Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "supabase": {
+      "packageName": "@utdk/supabase",
+      "provenancePath": "./supabase/provenance.json",
+      "generatedAt": "2026-12-29T00:22:39.801Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "tailscale": {
+      "packageName": "@utdk/tailscale",
+      "provenancePath": "./tailscale/provenance.json",
+      "generatedAt": "2026-12-29T00:30:35.162Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "todoist": {
+      "packageName": "@utdk/todoist",
+      "provenancePath": "./todoist/provenance.json",
+      "generatedAt": "2026-12-29T00:23:07.755Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "together": {
+      "packageName": "@utdk/together",
+      "provenancePath": "./together/provenance.json",
+      "generatedAt": "2026-12-29T00:23:17.119Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "trello": {
+      "packageName": "@utdk/trello",
+      "provenancePath": "./trello/provenance.json",
+      "generatedAt": "2026-12-29T00:23:26.522Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "turso": {
+      "packageName": "@utdk/turso",
+      "provenancePath": "./turso/provenance.json",
+      "generatedAt": "2026-12-29T00:23:36.013Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "vercel": {
+      "packageName": "@utdk/vercel",
+      "provenancePath": "./vercel/provenance.json",
+      "generatedAt": "2026-12-29T00:30:37.019Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "weather-gov": {
+      "packageName": "@utdk/weather-gov",
+      "provenancePath": "./weather-gov/provenance.json",
+      "generatedAt": "2026-12-29T00:40:39.842Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "xai": {
+      "packageName": "@utdk/xai",
+      "provenancePath": "./xai/provenance.json",
+      "generatedAt": "2026-12-29T00:24:05.255Z",
+      "bundlerVersion": "0.2.0"
+    },
+    "checkly": {
+      "packageName": "@utdk/checkly",
+      "provenancePath": "./checkly/provenance.json",
+      "generatedAt": "2026-12-29T00:25:11.228Z",
+      "bundlerVersion": "0.2.0"
     }
   }
 }

@@ -1,0 +1,44 @@
+{
+  "name": "@utdk/clickup",
+  "version": "2.0.0-20261229.2",
+  "type": "module",
+  "description": "Generated UTDK provider client for ClickUp API v2 Reference. The ClickUp API enables you to programmatically access and manage your ClickUp resources.\n\n## Authentication\nThe API supports two authentication methods:\n- **Personal API Token**: Use for testing and personal integrations. Add token to requests with header: `Authorization: pk_...`\n- **OAuth 2.0**: Required for building apps for other users. Uses authorization code flow.\n\n## Getting Started\nOur [Getting Started Guide](https://developer.clickup.com/docs/index) provides a comprehensive overview of how to use the ClickUp API.\n\n## Custom Fields by Task Type\nCustom Fields can be scoped to specific custom task types. Use the Custom Fields endpoints to read each field's `applied_objects` array (`object_type` `19` = custom task type). Task responses only include applicable Custom Fields, and write operations reject or ignore values for non-applicable fields.",
+  "homepage": "https://clickup.com",
+  "keywords": [
+    "clickup",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "clickup",
+    "generation": 2,
+    "generatedAt": "2026-12-29T00:37:08.212Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "Authorization_Token",
+          "type": "apiKey",
+          "description": "API token required for authentication. Two types of tokens are supported:\n**Personal API Key** Obtain from ClickUp's settings page under 'Apps' and add it to the header as `Authorization: pk_...`\n**OAuth2 Access Token** Generated through the OAuth2 flow and add it to the header as `Authorization: Bearer {access_token}`",
+          "name": "Authorization",
+          "in": "header"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "ClickUp API v2 Reference",
+      "url": "https://developer.clickup.com/openapi/clickup-api-v2-reference.json",
+      "version": "2.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "clickup.com",
+      "originSpecUrl": "https://developer.clickup.com/openapi/clickup-api-v2-reference.json"
+    },
+    "branding": {
+      "site": "https://clickup.com"
+    }
+  }
+}

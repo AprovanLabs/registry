@@ -1,88 +1,176 @@
-export type Record = {
-  /** The record ID (starts with 'rec') */
-  id?: string;
-  /** Field values keyed by field name */
-  fields?: { [key: string]: unknown };
-  /** Timestamp when the record was created */
-  createdTime?: string;
+export type ApplicationPermissionLevels = "read" | "comment" | "edit" | "create";
+
+export type BaseGroupCollaborator = GroupCollaborator & { baseId: string };
+
+export type BaseIndividualCollaborator = IndividualCollaborator & { baseId: string };
+
+export type BaseInviteLink = InviteLink & { baseId: string };
+
+export type CellValue = { isStale: boolean; state: "empty" | "loading" | "generated"; value: string | null } | { errorType: string; isStale: boolean; state: string; value: string | null } | number | { text: string; type?: string | null } | { label: string; url: string | null } | boolean | number | string | string | string | number | boolean | (string | number)[] | string | ({ filename: string; height: number; id: string; size: number; thumbnails: { full?: { height: number; url: string; width: number }; large?: { height: number; url: string; width: number }; small?: { height: number; url: string; width: number } }; type: string; url: string; width: number })[] | number | number | number | number | string | number | string | string | { email?: string; id: string; name?: string; permissionLevel?: "none" | "read" | "comment" | "edit" | "create"; profilePicUrl?: string } | { email?: string; id: string; name?: string; permissionLevel?: "none" | "read" | "comment" | "edit" | "create"; profilePicUrl?: string } | { email?: string; id: string; name?: string; permissionLevel?: "none" | "read" | "comment" | "edit" | "create"; profilePicUrl?: string } | string | (number | string | boolean | unknown)[] | ({ email?: string; id: string; name?: string; permissionLevel?: "none" | "read" | "comment" | "edit" | "create"; profilePicUrl?: string })[] | (string)[] | string | number | boolean | string | (string)[] | ({ dateDependencyMetadata?: DateDependencyMetadata; id: string })[];
+
+export type CellValueV2ByFieldId = { [key: string]: unknown };
+
+export type CellValueV2OrNullByFieldId = { [key: string]: unknown };
+
+/** Direct collaborations on the enterprise account's workspaces, bases and interfaces. */
+export type Collaborations = {
+  baseCollaborations: ({ baseId: string; createdTime: string; grantedByUserId: string; permissionLevel: ApplicationPermissionLevels })[];
+  interfaceCollaborations: ({ baseId: string; createdTime: string; grantedByUserId: string; interfaceId: string; permissionLevel: "read" | "comment" | "edit" })[];
+  workspaceCollaborations: ({ createdTime: string; grantedByUserId: string; permissionLevel: WorkspacePermissionLevels; workspaceId: string })[];
 };
 
-export type RecordList = {
-  records?: (Record)[];
-  /** Pagination cursor for the next page of results */
-  offset?: string;
+/** Dependency metadata for a linked record. */
+export type DateDependencyMetadata = {
+  /** Buffer time between dependent tasks, in whole days (integer). Positive values indicate lag, negative values indicate lead. */
+  buffer: number;
+  /** Type of dependency relationship between linked records. */
+  dependencyType: "startToStart" | "startToFinish" | "finishToStart" | "finishToFinish";
 };
 
-export type CreateRecordsRequest = {
-  /** Array of records to create (max 10) */
-  records?: ({ fields?: { [key: string]: unknown } })[];
-  /** Automatically convert string values to the appropriate field type */
-  typecast?: boolean;
-  /** Return field keys as field IDs instead of names */
-  returnFieldsByFieldId?: boolean;
+/** Configuration for a table's date dependency settings. */
+export type DateDependencySettings = {
+  /** Must be an editable number field with unit in days. */
+  durationFieldId: string;
+  /** Must be an editable Date field. */
+  endDateFieldId: string;
+  /** Set of holidays dates to skip when recalculating. Each date should be ISO-formatted. Has no effect if shouldSkipWeekendsAndHolidays is false. */
+  holidays: (string)[];
+  /** Whether the date dependency settings are enabled. */
+  isEnabled: boolean;
+  isForwardOnly?: boolean | null;
+  /** If present, must be an editable linked record field pointing to the same table. */
+  predecessorFieldId: string | null;
+  /** Determines how tasks are rescheduled relative to their predecessors. [See support article](https://support.airtable.com/docs/date-dependencies-in-airtable#supported-date-dependency-behavior-in-airtable) for more. */
+  reschedulingMode: "flexible" | "fixed" | "none";
+  /** Whether to skip weekends and holidays when recalculating. */
+  shouldSkipWeekendsAndHolidays: boolean;
+  /** Must be an editable Date field. */
+  startDateFieldId: string;
 };
 
-export type CreateRecordsResponse = {
-  records?: (Record)[];
+/** This identical to Field type and options, with an additional `name` and `description` property on all types */
+export type FieldConfig = { description?: string; name: string; type: string } | { description?: string; name: string; type: string } | { description?: string; name: string; type: string } | { description?: string; name: string; options: { color: "greenBright" | "tealBright" | "cyanBright" | "blueBright" | "purpleBright" | "pinkBright" | "redBright" | "orangeBright" | "yellowBright" | "grayBright"; icon: "check" | "xCheckbox" | "star" | "heart" | "thumbsUp" | "flag" | "dot" }; type: string } | { description?: string; name: string; type: string } | { description?: string; name: string; options: { result?: { options: { dateFormat: { format: "l" | "LL" | "M/D/YYYY" | "D/M/YYYY" | "YYYY-MM-DD"; name: "local" | "friendly" | "us" | "european" | "iso" } }; type: string } | { options: { dateFormat: { format: "l" | "LL" | "M/D/YYYY" | "D/M/YYYY" | "YYYY-MM-DD"; name: "local" | "friendly" | "us" | "european" | "iso" }; timeFormat: { format: "h:mma" | "HH:mm"; name: "12hour" | "24hour" }; timeZone: Timezone }; type: string } }; type: string } | { description?: string; name: string; options: { isValid: boolean; recordLinkFieldId?: string | null }; type: string } | { description?: string; name: string; options: { formula: string; isValid: boolean; referencedFieldIds: (string)[] | null; result: FieldTypeAndOptions | null }; type: string } | { description?: string; name: string; options: { isValid: boolean; referencedFieldIds: (string)[] | null; result: { options: { dateFormat: { format: "l" | "LL" | "M/D/YYYY" | "D/M/YYYY" | "YYYY-MM-DD"; name: "local" | "friendly" | "us" | "european" | "iso" } }; type: string } | { options: { dateFormat: { format: "l" | "LL" | "M/D/YYYY" | "D/M/YYYY" | "YYYY-MM-DD"; name: "local" | "friendly" | "us" | "european" | "iso" }; timeFormat: { format: "h:mma" | "HH:mm"; name: "12hour" | "24hour" }; timeZone: Timezone }; type: string } | null }; type: string } | { description?: string; name: string; type: string } | { description?: string; name: string; options: { fieldIdInLinkedTable: string | null; isValid: boolean; recordLinkFieldId: string | null; result: FieldTypeAndOptions | null }; type: string } | { description?: string; name: string; options: { precision: number }; type: string } | { description?: string; name: string; options: { precision: number }; type: string } | { description?: string; name: string; options: { precision: number; symbol: string }; type: string } | { description?: string; name: string; options: { durationFormat: "h:mm" | "h:mm:ss" | "h:mm:ss.S" | "h:mm:ss.SS" | "h:mm:ss.SSS" }; type: string } | { description?: string; name: string; type: string } | { description?: string; name: string; type: string } | { description?: string; name: string; options: { color: "yellowBright" | "orangeBright" | "redBright" | "pinkBright" | "purpleBright" | "blueBright" | "cyanBright" | "tealBright" | "greenBright" | "grayBright"; icon: "star" | "heart" | "thumbsUp" | "flag" | "dot"; max: number }; type: string } | { description?: string; name: string; type: string } | { description?: string; name: string; options: { fieldIdInLinkedTable?: string; isValid?: boolean; recordLinkFieldId?: string; referencedFieldIds?: (string)[]; result?: FieldTypeAndOptions | null }; type: string } | { description?: string; name: string; type: string } | { description?: string; name: string; type: string } | { description?: string; name: string; type: string } | { description?: string; name: string; options: { choices: ({ color?: string; id: string; name: string })[] }; type: string } | { description?: string; name: string; options: { prompt?: (string | { field: { fieldId: string } })[]; referencedFieldIds?: (string)[] }; type: string } | { description?: string; name: string; options: { linkedTableId: string; viewIdForRecordSelection?: string }; type: string } | { description?: string; name: string; options: { choices: ({ color?: string; id?: string; name: string })[] }; type: string } | { description?: string; name: string; options: { choices: ({ color?: string; id?: string; name: string })[] }; type: string } | { description?: string; name: string; options?: { [key: string]: unknown }; type: string } | { description?: string; name: string; options?: { [key: string]: unknown }; type: string } | { description?: string; name: string; options: { dateFormat: { format?: "l" | "LL" | "M/D/YYYY" | "D/M/YYYY" | "YYYY-MM-DD"; name: "local" | "friendly" | "us" | "european" | "iso" } }; type: string } | { description?: string; name: string; options: { dateFormat: { format?: "l" | "LL" | "M/D/YYYY" | "D/M/YYYY" | "YYYY-MM-DD"; name: "local" | "friendly" | "us" | "european" | "iso" }; timeFormat: { format?: "h:mma" | "HH:mm"; name: "12hour" | "24hour" }; timeZone: Timezone }; type: string } | { description?: string; name: string; type: string } | { description?: string; name: string; options: { formula: string }; type: string } | { description?: string; name: string; options: { recordLinkFieldId: string }; type: string } | { description?: string; name: string; options: { fieldIdInLinkedTable: string; recordLinkFieldId: string }; type: string } | { description?: string; name: string; options: { fieldIdInLinkedTable: string; formula: string; recordLinkFieldId: string }; type: string } | { description?: string; name: string; type: string } | { description?: string; name: string; options?: { referencedFieldIds?: (string)[] }; type: string } | { description?: string; name: string; type: string } | { description?: string; name: string; options?: { referencedFieldIds?: (string)[] }; type: string };
+
+/** These are all of the valid field types, see [here](/api/field-model) for more information. */
+export type FieldType = "singleLineText" | "email" | "url" | "multilineText" | "number" | "percent" | "currency" | "singleSelect" | "multipleSelects" | "singleCollaborator" | "multipleCollaborators" | "multipleRecordLinks" | "date" | "dateTime" | "phoneNumber" | "multipleAttachments" | "checkbox" | "formula" | "createdTime" | "rollup" | "count" | "lookup" | "multipleLookupValues" | "autoNumber" | "barcode" | "rating" | "richText" | "duration" | "lastModifiedTime" | "button" | "createdBy" | "lastModifiedBy" | "externalSyncSource" | "aiText";
+
+export type FieldTypeAndOptions = { type: string } | { type: string } | { type: string } | { options: { color: "greenBright" | "tealBright" | "cyanBright" | "blueBright" | "purpleBright" | "pinkBright" | "redBright" | "orangeBright" | "yellowBright" | "grayBright"; icon: "check" | "xCheckbox" | "star" | "heart" | "thumbsUp" | "flag" | "dot" }; type: string } | { type: string } | { options: { result?: { options: { dateFormat: { format: "l" | "LL" | "M/D/YYYY" | "D/M/YYYY" | "YYYY-MM-DD"; name: "local" | "friendly" | "us" | "european" | "iso" } }; type: string } | { options: { dateFormat: { format: "l" | "LL" | "M/D/YYYY" | "D/M/YYYY" | "YYYY-MM-DD"; name: "local" | "friendly" | "us" | "european" | "iso" }; timeFormat: { format: "h:mma" | "HH:mm"; name: "12hour" | "24hour" }; timeZone: Timezone }; type: string } }; type: string } | { options: { isValid: boolean; recordLinkFieldId?: string | null }; type: string } | Alias695363324695363324 | { options: { isValid: boolean; referencedFieldIds: (string)[] | null; result: { options: { dateFormat: { format: "l" | "LL" | "M/D/YYYY" | "D/M/YYYY" | "YYYY-MM-DD"; name: "local" | "friendly" | "us" | "european" | "iso" } }; type: string } | { options: { dateFormat: { format: "l" | "LL" | "M/D/YYYY" | "D/M/YYYY" | "YYYY-MM-DD"; name: "local" | "friendly" | "us" | "european" | "iso" }; timeFormat: { format: "h:mma" | "HH:mm"; name: "12hour" | "24hour" }; timeZone: Timezone }; type: string } | null }; type: string } | { type: string } | { options: { fieldIdInLinkedTable: string | null; isValid: boolean; recordLinkFieldId: string | null; result: FieldTypeAndOptions | null }; type: string } | { options: { precision: number }; type: string } | { options: { precision: number }; type: string } | { options: { precision: number; symbol: string }; type: string } | { options: { durationFormat: "h:mm" | "h:mm:ss" | "h:mm:ss.S" | "h:mm:ss.SS" | "h:mm:ss.SSS" }; type: string } | { type: string } | { type: string } | { options: { color: "yellowBright" | "orangeBright" | "redBright" | "pinkBright" | "purpleBright" | "blueBright" | "cyanBright" | "tealBright" | "greenBright" | "grayBright"; icon: "star" | "heart" | "thumbsUp" | "flag" | "dot"; max: number }; type: string } | { type: string } | { options: { fieldIdInLinkedTable?: string; isValid?: boolean; recordLinkFieldId?: string; referencedFieldIds?: (string)[]; result?: FieldTypeAndOptions | null }; type: string } | { type: string } | { type: string } | { type: string } | { options: { choices: ({ color?: string; id: string; name: string })[] }; type: string } | { options: { prompt?: (string | { field: { fieldId: string } })[]; referencedFieldIds?: (string)[] }; type: string } | { options: { linkedTableId: string; viewIdForRecordSelection?: string }; type: string } | { options: { choices: ({ color?: string; id?: string; name: string })[] }; type: string } | { options: { choices: ({ color?: string; id?: string; name: string })[] }; type: string } | { options?: { [key: string]: unknown }; type: string } | { options?: { [key: string]: unknown }; type: string } | { options: { dateFormat: { format?: "l" | "LL" | "M/D/YYYY" | "D/M/YYYY" | "YYYY-MM-DD"; name: "local" | "friendly" | "us" | "european" | "iso" } }; type: string } | { options: { dateFormat: { format?: "l" | "LL" | "M/D/YYYY" | "D/M/YYYY" | "YYYY-MM-DD"; name: "local" | "friendly" | "us" | "european" | "iso" }; timeFormat: { format?: "h:mma" | "HH:mm"; name: "12hour" | "24hour" }; timeZone: Timezone }; type: string } | { type: string } | { options: { formula: string }; type: string } | { options: { recordLinkFieldId: string }; type: string } | { options: { fieldIdInLinkedTable: string; recordLinkFieldId: string }; type: string } | { options: { fieldIdInLinkedTable: string; formula: string; recordLinkFieldId: string }; type: string } | { type: string } | { options?: { referencedFieldIds?: (string)[] }; type: string } | { type: string } | { options?: { referencedFieldIds?: (string)[] }; type: string };
+
+export type GroupCollaborator = {
+  /** A date timestamp in the ISO format, eg:"2018-01-01T00:00:00.000Z" */
+  createdTime: string;
+  /** A user ID */
+  grantedByUserId: string;
+  /** A user group ID */
+  groupId: string;
+  name: string;
+  permissionLevel: "none" | "read" | "comment" | "edit" | "create" | "owner";
 };
 
-export type UpdateRecordRequest = {
-  /** Fields to update */
-  fields?: { [key: string]: unknown };
+export type IndividualCollaborator = {
+  /** A date timestamp in the ISO format, eg:"2018-01-01T00:00:00.000Z" */
+  createdTime: string;
+  email: string;
+  /** A user ID */
+  grantedByUserId: string;
+  permissionLevel: "none" | "read" | "comment" | "edit" | "create" | "owner";
+  /** A user ID */
+  userId: string;
 };
 
-export type UpdateRecordsRequest = {
-  records?: ({ id: string; fields?: { [key: string]: unknown } })[];
+/** Represents a single or multiuse invite link. */
+export type InviteLink = {
+  /** A date timestamp in the ISO format, eg:"2018-01-01T00:00:00.000Z" */
+  createdTime: string;
+  id: string;
+  /** May be null for multiUse invites. */
+  invitedEmail: string | null;
+  permissionLevel: "none" | "read" | "comment" | "edit" | "create" | "owner";
+  /** A user ID */
+  referredByUserId: string;
+  /** If an empty list, no restrictions are present. Else, a receiver must have an email domain within the list to claim the invite. */
+  restrictedToEmailDomains: (string)[];
+  type: "singleUse" | "multiUse";
 };
 
-export type UpdateRecordsResponse = {
-  records?: (Record)[];
-};
+export type Scope = "data.records:read" | "data.records:write" | "data.records:manage" | "data.recordComments:read" | "data.recordComments:write" | "enterprise.usersAndGroups:manage" | "enterprise.scim.usersAndGroups:manage" | "schema.bases:read" | "schema.bases:write" | "enterprise.auditLogs:read" | "enterprise.changeEvents:read" | "enterprise.exports:manage" | "enterprise.account:read" | "enterprise.account:write" | "enterprise.user:read" | "enterprise.user:write" | "enterprise.groups:read" | "enterprise.groups:manage" | "hyperDB.records:read" | "hyperDB.records:write" | "automation.runs:read" | "automation.actionRuns:read" | "automations:read" | "workspacesAndBases:read" | "workspacesAndBases:write" | "workspacesAndBases:manage" | "workspacesAndBases.shares:manage" | "webhook:manage" | "block:manage" | "user.email:read" | "permissionSets:read" | "permissionSets:write" | "openid" | "email";
 
-export type DeleteRecordResponse = {
-  id?: string;
-  deleted?: boolean;
-};
-
-export type DeleteRecordsResponse = {
-  records?: (DeleteRecordResponse)[];
-};
-
-export type Base = {
-  /** Base ID */
-  id?: string;
-  /** Base name */
-  name?: string;
-  /** Permission level for the current user */
-  permissionLevel?: "none" | "read" | "comment" | "edit" | "create";
-};
-
-export type BaseList = {
-  bases?: (Base)[];
-  offset?: string;
-};
-
-export type Field = {
-  id?: string;
-  name?: string;
-  /** Field type (singleLineText, multilineText, number, date, etc.) */
-  type?: string;
+export type TableConfig = {
   description?: string;
-  options?: { [key: string]: unknown };
+  fields: (FieldConfig)[];
+  name: string;
 };
 
-export type Table = {
-  id?: string;
-  name?: string;
+export type TableModel = {
+  /** The date dependency settings for the table, if they exist. */
+  dateDependencySettings?: DateDependencySettings;
   description?: string;
-  fields?: (Field)[];
-  views?: ({ id?: string; name?: string; type?: string })[];
+  fields: ({ description?: string; id: string; name: string; options?: unknown; type?: FieldType })[];
+  id: string;
+  name: string;
+  /** The first column in the table and every view. */
+  primaryFieldId: string;
+  views: ({ id: string; name: string; type: "grid" | "form" | "calendar" | "gallery" | "kanban" | "timeline" | "block"; visibleFieldIds?: (string)[] })[];
 };
 
-export type TableList = {
-  tables?: (Table)[];
+export type Timezone = "utc" | "client" | "Africa/Abidjan" | "Africa/Accra" | "Africa/Addis_Ababa" | "Africa/Algiers" | "Africa/Asmara" | "Africa/Bamako" | "Africa/Bangui" | "Africa/Banjul" | "Africa/Bissau" | "Africa/Blantyre" | "Africa/Brazzaville" | "Africa/Bujumbura" | "Africa/Cairo" | "Africa/Casablanca" | "Africa/Ceuta" | "Africa/Conakry" | "Africa/Dakar" | "Africa/Dar_es_Salaam" | "Africa/Djibouti" | "Africa/Douala" | "Africa/El_Aaiun" | "Africa/Freetown" | "Africa/Gaborone" | "Africa/Harare" | "Africa/Johannesburg" | "Africa/Juba" | "Africa/Kampala" | "Africa/Khartoum" | "Africa/Kigali" | "Africa/Kinshasa" | "Africa/Lagos" | "Africa/Libreville" | "Africa/Lome" | "Africa/Luanda" | "Africa/Lubumbashi" | "Africa/Lusaka" | "Africa/Malabo" | "Africa/Maputo" | "Africa/Maseru" | "Africa/Mbabane" | "Africa/Mogadishu" | "Africa/Monrovia" | "Africa/Nairobi" | "Africa/Ndjamena" | "Africa/Niamey" | "Africa/Nouakchott" | "Africa/Ouagadougou" | "Africa/Porto-Novo" | "Africa/Sao_Tome" | "Africa/Tripoli" | "Africa/Tunis" | "Africa/Windhoek" | "America/Adak" | "America/Anchorage" | "America/Anguilla" | "America/Antigua" | "America/Araguaina" | "America/Argentina/Buenos_Aires" | "America/Argentina/Catamarca" | "America/Argentina/Cordoba" | "America/Argentina/Jujuy" | "America/Argentina/La_Rioja" | "America/Argentina/Mendoza" | "America/Argentina/Rio_Gallegos" | "America/Argentina/Salta" | "America/Argentina/San_Juan" | "America/Argentina/San_Luis" | "America/Argentina/Tucuman" | "America/Argentina/Ushuaia" | "America/Aruba" | "America/Asuncion" | "America/Atikokan" | "America/Bahia" | "America/Bahia_Banderas" | "America/Barbados" | "America/Belem" | "America/Belize" | "America/Blanc-Sablon" | "America/Boa_Vista" | "America/Bogota" | "America/Boise" | "America/Cambridge_Bay" | "America/Campo_Grande" | "America/Cancun" | "America/Caracas" | "America/Cayenne" | "America/Cayman" | "America/Chicago" | "America/Chihuahua" | "America/Costa_Rica" | "America/Creston" | "America/Cuiaba" | "America/Curacao" | "America/Danmarkshavn" | "America/Dawson" | "America/Dawson_Creek" | "America/Denver" | "America/Detroit" | "America/Dominica" | "America/Edmonton" | "America/Eirunepe" | "America/El_Salvador" | "America/Fort_Nelson" | "America/Fortaleza" | "America/Glace_Bay" | "America/Godthab" | "America/Goose_Bay" | "America/Grand_Turk" | "America/Grenada" | "America/Guadeloupe" | "America/Guatemala" | "America/Guayaquil" | "America/Guyana" | "America/Halifax" | "America/Havana" | "America/Hermosillo" | "America/Indiana/Indianapolis" | "America/Indiana/Knox" | "America/Indiana/Marengo" | "America/Indiana/Petersburg" | "America/Indiana/Tell_City" | "America/Indiana/Vevay" | "America/Indiana/Vincennes" | "America/Indiana/Winamac" | "America/Inuvik" | "America/Iqaluit" | "America/Jamaica" | "America/Juneau" | "America/Kentucky/Louisville" | "America/Kentucky/Monticello" | "America/Kralendijk" | "America/La_Paz" | "America/Lima" | "America/Los_Angeles" | "America/Lower_Princes" | "America/Maceio" | "America/Managua" | "America/Manaus" | "America/Marigot" | "America/Martinique" | "America/Matamoros" | "America/Mazatlan" | "America/Menominee" | "America/Merida" | "America/Metlakatla" | "America/Mexico_City" | "America/Miquelon" | "America/Moncton" | "America/Monterrey" | "America/Montevideo" | "America/Montserrat" | "America/Nassau" | "America/New_York" | "America/Nipigon" | "America/Nome" | "America/Noronha" | "America/North_Dakota/Beulah" | "America/North_Dakota/Center" | "America/North_Dakota/New_Salem" | "America/Nuuk" | "America/Ojinaga" | "America/Panama" | "America/Pangnirtung" | "America/Paramaribo" | "America/Phoenix" | "America/Port-au-Prince" | "America/Port_of_Spain" | "America/Porto_Velho" | "America/Puerto_Rico" | "America/Punta_Arenas" | "America/Rainy_River" | "America/Rankin_Inlet" | "America/Recife" | "America/Regina" | "America/Resolute" | "America/Rio_Branco" | "America/Santarem" | "America/Santiago" | "America/Santo_Domingo" | "America/Sao_Paulo" | "America/Scoresbysund" | "America/Sitka" | "America/St_Barthelemy" | "America/St_Johns" | "America/St_Kitts" | "America/St_Lucia" | "America/St_Thomas" | "America/St_Vincent" | "America/Swift_Current" | "America/Tegucigalpa" | "America/Thule" | "America/Thunder_Bay" | "America/Tijuana" | "America/Toronto" | "America/Tortola" | "America/Vancouver" | "America/Whitehorse" | "America/Winnipeg" | "America/Yakutat" | "America/Yellowknife" | "Antarctica/Casey" | "Antarctica/Davis" | "Antarctica/DumontDUrville" | "Antarctica/Macquarie" | "Antarctica/Mawson" | "Antarctica/McMurdo" | "Antarctica/Palmer" | "Antarctica/Rothera" | "Antarctica/Syowa" | "Antarctica/Troll" | "Antarctica/Vostok" | "Arctic/Longyearbyen" | "Asia/Aden" | "Asia/Almaty" | "Asia/Amman" | "Asia/Anadyr" | "Asia/Aqtau" | "Asia/Aqtobe" | "Asia/Ashgabat" | "Asia/Atyrau" | "Asia/Baghdad" | "Asia/Bahrain" | "Asia/Baku" | "Asia/Bangkok" | "Asia/Barnaul" | "Asia/Beirut" | "Asia/Bishkek" | "Asia/Brunei" | "Asia/Chita" | "Asia/Choibalsan" | "Asia/Colombo" | "Asia/Damascus" | "Asia/Dhaka" | "Asia/Dili" | "Asia/Dubai" | "Asia/Dushanbe" | "Asia/Famagusta" | "Asia/Gaza" | "Asia/Hebron" | "Asia/Ho_Chi_Minh" | "Asia/Hong_Kong" | "Asia/Hovd" | "Asia/Irkutsk" | "Asia/Istanbul" | "Asia/Jakarta" | "Asia/Jayapura" | "Asia/Jerusalem" | "Asia/Kabul" | "Asia/Kamchatka" | "Asia/Karachi" | "Asia/Kathmandu" | "Asia/Khandyga" | "Asia/Kolkata" | "Asia/Krasnoyarsk" | "Asia/Kuala_Lumpur" | "Asia/Kuching" | "Asia/Kuwait" | "Asia/Macau" | "Asia/Magadan" | "Asia/Makassar" | "Asia/Manila" | "Asia/Muscat" | "Asia/Nicosia" | "Asia/Novokuznetsk" | "Asia/Novosibirsk" | "Asia/Omsk" | "Asia/Oral" | "Asia/Phnom_Penh" | "Asia/Pontianak" | "Asia/Pyongyang" | "Asia/Qatar" | "Asia/Qostanay" | "Asia/Qyzylorda" | "Asia/Rangoon" | "Asia/Riyadh" | "Asia/Sakhalin" | "Asia/Samarkand" | "Asia/Seoul" | "Asia/Shanghai" | "Asia/Singapore" | "Asia/Srednekolymsk" | "Asia/Taipei" | "Asia/Tashkent" | "Asia/Tbilisi" | "Asia/Tehran" | "Asia/Thimphu" | "Asia/Tokyo" | "Asia/Tomsk" | "Asia/Ulaanbaatar" | "Asia/Urumqi" | "Asia/Ust-Nera" | "Asia/Vientiane" | "Asia/Vladivostok" | "Asia/Yakutsk" | "Asia/Yangon" | "Asia/Yekaterinburg" | "Asia/Yerevan" | "Atlantic/Azores" | "Atlantic/Bermuda" | "Atlantic/Canary" | "Atlantic/Cape_Verde" | "Atlantic/Faroe" | "Atlantic/Madeira" | "Atlantic/Reykjavik" | "Atlantic/South_Georgia" | "Atlantic/St_Helena" | "Atlantic/Stanley" | "Australia/Adelaide" | "Australia/Brisbane" | "Australia/Broken_Hill" | "Australia/Currie" | "Australia/Darwin" | "Australia/Eucla" | "Australia/Hobart" | "Australia/Lindeman" | "Australia/Lord_Howe" | "Australia/Melbourne" | "Australia/Perth" | "Australia/Sydney" | "Europe/Amsterdam" | "Europe/Andorra" | "Europe/Astrakhan" | "Europe/Athens" | "Europe/Belgrade" | "Europe/Berlin" | "Europe/Bratislava" | "Europe/Brussels" | "Europe/Bucharest" | "Europe/Budapest" | "Europe/Busingen" | "Europe/Chisinau" | "Europe/Copenhagen" | "Europe/Dublin" | "Europe/Gibraltar" | "Europe/Guernsey" | "Europe/Helsinki" | "Europe/Isle_of_Man" | "Europe/Istanbul" | "Europe/Jersey" | "Europe/Kaliningrad" | "Europe/Kiev" | "Europe/Kirov" | "Europe/Lisbon" | "Europe/Ljubljana" | "Europe/London" | "Europe/Luxembourg" | "Europe/Madrid" | "Europe/Malta" | "Europe/Mariehamn" | "Europe/Minsk" | "Europe/Monaco" | "Europe/Moscow" | "Europe/Nicosia" | "Europe/Oslo" | "Europe/Paris" | "Europe/Podgorica" | "Europe/Prague" | "Europe/Riga" | "Europe/Rome" | "Europe/Samara" | "Europe/San_Marino" | "Europe/Sarajevo" | "Europe/Saratov" | "Europe/Simferopol" | "Europe/Skopje" | "Europe/Sofia" | "Europe/Stockholm" | "Europe/Tallinn" | "Europe/Tirane" | "Europe/Ulyanovsk" | "Europe/Uzhgorod" | "Europe/Vaduz" | "Europe/Vatican" | "Europe/Vienna" | "Europe/Vilnius" | "Europe/Volgograd" | "Europe/Warsaw" | "Europe/Zagreb" | "Europe/Zaporozhye" | "Europe/Zurich" | "Indian/Antananarivo" | "Indian/Chagos" | "Indian/Christmas" | "Indian/Cocos" | "Indian/Comoro" | "Indian/Kerguelen" | "Indian/Mahe" | "Indian/Maldives" | "Indian/Mauritius" | "Indian/Mayotte" | "Indian/Reunion" | "Pacific/Apia" | "Pacific/Auckland" | "Pacific/Bougainville" | "Pacific/Chatham" | "Pacific/Chuuk" | "Pacific/Easter" | "Pacific/Efate" | "Pacific/Enderbury" | "Pacific/Fakaofo" | "Pacific/Fiji" | "Pacific/Funafuti" | "Pacific/Galapagos" | "Pacific/Gambier" | "Pacific/Guadalcanal" | "Pacific/Guam" | "Pacific/Honolulu" | "Pacific/Kanton" | "Pacific/Kiritimati" | "Pacific/Kosrae" | "Pacific/Kwajalein" | "Pacific/Majuro" | "Pacific/Marquesas" | "Pacific/Midway" | "Pacific/Nauru" | "Pacific/Niue" | "Pacific/Norfolk" | "Pacific/Noumea" | "Pacific/Pago_Pago" | "Pacific/Palau" | "Pacific/Pitcairn" | "Pacific/Pohnpei" | "Pacific/Port_Moresby" | "Pacific/Rarotonga" | "Pacific/Saipan" | "Pacific/Tahiti" | "Pacific/Tarawa" | "Pacific/Tongatapu" | "Pacific/Wake" | "Pacific/Wallis";
+
+/** The user, user group, or app agent mentioned and returned from the comments API */
+export type UserMentioned = { displayName: string; email: string; id: string; type: string } | { displayName: string; id: string; type: string } | { displayName: string; id: string; type: string };
+
+export type WebhooksAction = { source: string; sourceMetadata: { user: WebhooksUser } } | { source: string; sourceMetadata: { user: WebhooksUser } } | { source: string; sourceMetadata: { viewId: string } } | { source: string; sourceMetadata: { pageId: string } } | { source: string; sourceMetadata: { automationId: string } } | { source: string } | { source: string } | { source: string };
+
+/** One or multiple records being **changed** and reported upon via webhooks. */
+export type WebhooksChangedRecord = { [key: string]: { current: { cellValuesByFieldId: CellValueV2OrNullByFieldId }; previous?: { cellValuesByFieldId: CellValueV2OrNullByFieldId }; unchanged?: { cellValuesByFieldId: CellValueV2OrNullByFieldId } } | undefined };
+
+/** One or multiple records being **created** and reported upon via webhooks. */
+export type WebhooksCreatedRecord = { [key: string]: { cellValuesByFieldId: CellValueV2ByFieldId; createdTime: string } | undefined };
+
+/** An object containing metadata about the most recent ping and whether or not it was successful. */
+export type WebhooksNotification = { completionTimestamp: string; durationMs: number; error: { message: string }; retryNumber: number; success: boolean; willBeRetried: boolean } | { completionTimestamp: string; durationMs: number; retryNumber: number; success: boolean };
+
+/** The contents of a webhook payload depend on the webhook's specification and the action performed on the base. Each action can generate one or more payload  depending on the tables, fields and records affected.  For example, consider a webhook subscribed to all dataTypes and changeTypes. If a user renames a table, that will generate a single payload. If another user later adds a field, that will generate a second payload. If the new field affects multiple records, such as a Formula field, then the second payload will contain both the field change and the records affected.  Since many records may be affected, this action may be split across multiple payloads. The split payloads will have the same `timestamp`, `baseTransactionNumber`, and `actionMetadata`. Processing formula fields and updates from the API or sync are examples of a few other sources that can result in multiple payloads.    ``` {   "payloads": [     {       "timestamp": "2022-02-01T21:25:05.663Z",       "baseTransactionNumber": 4,       "actionMetadata": {         "source": "client",         "sourceMetadata": {           "user": {             "id": "usr00000000000000",             "email": "foo@bar.com",             "permissionLevel": "create"           }         }       },       "payloadFormat": "v0"     }   ],   "cursor": 5,   "mightHaveMore": false } ```  Clients must not assume that at least one of the following optional fields are present, since we may add new fields to the payload in the future and we will not consider it a breaking change. The shape of objects may change without notice, but existing keys won't be changed or removed without notice. */
+export type WebhooksPayload = { actionMetadata: WebhooksAction; baseTransactionNumber: number; changedTablesById?: { [key: string]: WebhooksTableChanged | undefined }; createdTablesById?: { [key: string]: WebhooksTableCreated | undefined }; destroyedTableIds?: (string)[]; payloadFormat: string; timestamp: string } | { actionMetadata: WebhooksAction; baseTransactionNumber: number; changedTablesById?: { [key: string]: WebhooksTableChanged | undefined }; code: "INVALID_FILTERS" | "INVALID_HOOK"; createdTablesById?: { [key: string]: WebhooksTableCreated | undefined }; destroyedTableIds?: (string)[]; error: boolean; payloadFormat: string; timestamp: string };
+
+/** A single webhook may watch changes in a table, view, or base. The specification defines the types of the changes that are included in the webhook's payloads.  Note that tables, fields, and views in the specification must be specified by ID rather than by name. You may find the IDs for each of these with the manage fields UI. */
+export type WebhooksSpecification = {
+  /** A webhook specification can contain a filters object. For example, the specification for a webhook watching the data in a table is as follows: ``` {   "options": {     "filters": {       "dataTypes": [         "tableData"       ],       "recordChangeScope": "tbl00000000000000"     }   } } ``` The table events can be filtered down even more to cover just record data changes for certain fields from specific sources. ``` {   "options": {     "filters": {       "fromSources": [         "client"       ],       "dataTypes": [         "tableData"       ],       "recordChangeScope": "tbl00000000000000",       "watchDataInFieldIds": [         "fld00000000000000",         "fld00000000000001",         "fld00000000000002"       ]     }   } } ```  Aside from dataTypes, the keys in a filters object are optional. By default, a webhook will generate payloads across an entire base according to the specified dataTypes. We strongly recommend that your integration specify a filters object with a subset of the filter keys to ensure that your integration is notified for only the most relevant events. */
+  filters: { changeTypes?: ("add" | "remove" | "update")[]; dataTypes: ("tableData" | "tableFields" | "tableMetadata")[]; fromSources?: ("client" | "publicApi" | "formSubmission" | "formPageSubmission" | "automation" | "system" | "sync" | "anonymousUser" | "unknown")[]; recordChangeScope?: string; sourceOptions?: { formPageSubmission?: { pageId?: string }; formSubmission?: { viewId?: string } }; watchDataInFieldIds?: (string)[]; watchSchemasOfFieldIds?: (string)[] };
+  /** By default, the payloads only contain the data that changed. In order to generate payloads with more contextual data, an includes object may be added to the specification: ``` {   "options": {     "filters": {       "fromSources": [         "client"       ],       "dataTypes": [         "tableData"       ],       "recordChangeScope": "tbl00000000000000",       "watchDataInFieldIds": [         "fld00000000000001",         "fld00000000000002"       ]     },     "includes": {       "includeCellValuesInFieldIds": [         "fld00000000000000"       ]     }   } } ``` */
+  includes?: { includeCellValuesInFieldIds?: (string)[] | string; includePreviousCellValues?: boolean; includePreviousFieldDefinitions?: boolean };
 };
 
-export type Error = {
-  error?: { type?: string; message?: string };
+/** The presence of each __created*__, __destroyed*__, __changed*__ field is determined by the specification filters and the actual change itself.  Previous and unchanged values are only a part of the payload if the [specification](/api/model/webhooks-specification) contains them in the includes object.  ``` {  "changedMetadata": {      "current": {          "name": "table name",          "description": "table description"      },      "previous": {          "name": "previous name",          "description": "previous name"      }  },  "createdFieldsById": {      "fld10000000000000": {          "name": "new name",          "type": "number"      }  },  "changedFieldsById": {      "fld10000000000001": {          "current": {              "name": "new name"          },          "previous": {              "name": "previous name"          }      },      "fld10000000000002": {          "current": {              "type": "number"          },          "previous": {              "type": "rating"          }      }  },  "destroyedFieldIds": [      "fld10000000000003"  ],  "createdRecordsById": {      "rec00000000000000": {          "cellValuesByFieldId": {              "fld0000000000000": 0          },          "createdTime": "2022-02-01T21:25:05.663Z"      }  },  "changedRecordsById": {      "rec00000000000001": {          "current": {              "cellValuesByFieldId": {                  "fld00000000000001": "hello world"              }          },          "previous": {              "cellValuesByFieldId": {                  "fld0000000000001": "hello"              }          },          "unchanged": {              "cellValuesByFieldId": {                  "fld0000000000000": 1              }          }      }  },  "destroyedRecordIds": [      "rec00000000000002"  ],  "changedViewsById": {      "viw00000000000000": {          "createdRecordsById": {              "rec00000000000000": {                  "cellValuesByFieldId": {                      "fld00000000000000": 0                  },                  "createdTime": "2022-02-01T21:25:05.663Z"              }          },          "changedRecordsById": {              "rec00000000000001": {                  "current": {                      "cellValuesByFieldId": {                          "fld00000000000001": "hello world"                      }                  },                  "previous": {                      "cellValuesByFieldId": {                          "fld0000000000001": "hello"                      }                  },                  "unchanged": {                      "cellValuesByFieldId": {                          "fld0000000000000": 1                      }                  }              }          },          "destroyedRecordIds": [              "rec00000000000002"          ]      }  } ``` */
+export type WebhooksTableChanged = {
+  changedFieldsById?: { [key: string]: { current: { name?: string; type?: FieldType }; previous?: { name?: string; type?: FieldType } } | undefined };
+  changedMetadata?: { current: { description?: string | null; name?: string }; previous: { description?: string | null; name?: string } };
+  changedRecordsById?: WebhooksChangedRecord;
+  /** This is only included when `recordChangeScope` is a view id. */
+  changedViewsById?: { [key: string]: { changedRecordsById?: WebhooksChangedRecord; createdRecordsById?: WebhooksCreatedRecord; destroyedRecordIds?: (string)[] } | undefined };
+  createdFieldsById?: { [key: string]: { name: string; type: FieldType } | undefined };
+  createdRecordsById?: WebhooksCreatedRecord;
+  destroyedFieldIds?: (string)[];
+  destroyedRecordIds?: (string)[];
+};
+
+/** ``` {  "metadata": {      "name": "new table",      "description": "new table description"  },  "fieldsById": {      "fld00000000000000": {          "name": "Name",          "type": "singleLineText"      },      "fld00000000000001": {          "name": "Description",          "type": "multilineText"      }  },  "recordsById": {      "rec00000000000000": {          "createdTime": "2022-02-01T21:25:05.663Z",          "cellValuesByFieldId": {              "fld00000000000000": "Hello",              "fld00000000000001": "World"          }      }  } ``` */
+export type WebhooksTableCreated = {
+  fieldsById?: { [key: string]: { name: string; type: FieldType } | undefined };
+  metadata?: { description: string | null; name: string };
+  recordsById?: { [key: string]: { cellValuesByFieldId: CellValueV2ByFieldId; createdTime: string } | undefined };
+};
+
+export type WebhooksUser = {
+  email: string;
+  id: string;
+  name?: string;
+  permissionLevel: "none" | "read" | "comment" | "edit" | "create";
+  profilePicUrl?: string;
+};
+
+export type WorkspacePermissionLevels = string | ApplicationPermissionLevels;
+
+export type Alias695363324695363324 = {
+  options: { formula: string; isValid: boolean; referencedFieldIds: (string)[] | null; result: FieldTypeAndOptions | null };
+  type: string;
 };

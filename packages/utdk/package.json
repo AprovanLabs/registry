@@ -1,6 +1,6 @@
 {
   "name": "@utdk/clients",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "description": "Generated UTDK provider clients",
   "files": [
@@ -47,15 +47,80 @@
       "import": "./dist/airtable/index.js",
       "default": "./dist/airtable/index.js"
     },
+    "./alpaca": {
+      "types": "./dist/alpaca/index.d.ts",
+      "import": "./dist/alpaca/index.js",
+      "default": "./dist/alpaca/index.js"
+    },
     "./anthropic": {
       "types": "./dist/anthropic/index.d.ts",
       "import": "./dist/anthropic/index.js",
       "default": "./dist/anthropic/index.js"
     },
+    "./apollo": {
+      "types": "./dist/apollo/index.d.ts",
+      "import": "./dist/apollo/index.js",
+      "default": "./dist/apollo/index.js"
+    },
     "./asana": {
       "types": "./dist/asana/index.d.ts",
       "import": "./dist/asana/index.js",
       "default": "./dist/asana/index.js"
+    },
+    "./assemblyai": {
+      "types": "./dist/assemblyai/index.d.ts",
+      "import": "./dist/assemblyai/index.js",
+      "default": "./dist/assemblyai/index.js"
+    },
+    "./attio": {
+      "types": "./dist/attio/index.d.ts",
+      "import": "./dist/attio/index.js",
+      "default": "./dist/attio/index.js"
+    },
+    "./bitbucket": {
+      "types": "./dist/bitbucket/index.d.ts",
+      "import": "./dist/bitbucket/index.js",
+      "default": "./dist/bitbucket/index.js"
+    },
+    "./brevo": {
+      "types": "./dist/brevo/index.d.ts",
+      "import": "./dist/brevo/index.js",
+      "default": "./dist/brevo/index.js"
+    },
+    "./calendly": {
+      "types": "./dist/calendly/index.d.ts",
+      "import": "./dist/calendly/index.js",
+      "default": "./dist/calendly/index.js"
+    },
+    "./chatwoot": {
+      "types": "./dist/chatwoot/index.d.ts",
+      "import": "./dist/chatwoot/index.js",
+      "default": "./dist/chatwoot/index.js"
+    },
+    "./checkly": {
+      "types": "./dist/checkly/index.d.ts",
+      "import": "./dist/checkly/index.js",
+      "default": "./dist/checkly/index.js"
+    },
+    "./circleci": {
+      "types": "./dist/circleci/index.d.ts",
+      "import": "./dist/circleci/index.js",
+      "default": "./dist/circleci/index.js"
+    },
+    "./clerk": {
+      "types": "./dist/clerk/index.d.ts",
+      "import": "./dist/clerk/index.js",
+      "default": "./dist/clerk/index.js"
+    },
+    "./clickup": {
+      "types": "./dist/clickup/index.d.ts",
+      "import": "./dist/clickup/index.js",
+      "default": "./dist/clickup/index.js"
+    },
+    "./clinicaltrials": {
+      "types": "./dist/clinicaltrials/index.d.ts",
+      "import": "./dist/clinicaltrials/index.js",
+      "default": "./dist/clinicaltrials/index.js"
     },
     "./cloudflare": {
       "types": "./dist/cloudflare/index.d.ts",
@@ -67,15 +132,25 @@
       "import": "./dist/cloudflare/sandbox/index.js",
       "default": "./dist/cloudflare/sandbox/index.js"
     },
+    "./coingecko": {
+      "types": "./dist/coingecko/index.d.ts",
+      "import": "./dist/coingecko/index.js",
+      "default": "./dist/coingecko/index.js"
+    },
+    "./crossref": {
+      "types": "./dist/crossref/index.d.ts",
+      "import": "./dist/crossref/index.js",
+      "default": "./dist/crossref/index.js"
+    },
+    "./daily": {
+      "types": "./dist/daily/index.d.ts",
+      "import": "./dist/daily/index.js",
+      "default": "./dist/daily/index.js"
+    },
     "./databricks": {
       "types": "./dist/databricks/index.d.ts",
       "import": "./dist/databricks/index.js",
       "default": "./dist/databricks/index.js"
-    },
-    "./dynamodb-kv": {
-      "types": "./dist/dynamodb-kv/index.d.ts",
-      "import": "./dist/dynamodb-kv/index.js",
-      "default": "./dist/dynamodb-kv/index.js"
     },
     "./datadog": {
       "types": "./dist/datadog/index.d.ts",
@@ -87,6 +162,11 @@
       "import": "./dist/datadog/telemetry/index.js",
       "default": "./dist/datadog/telemetry/index.js"
     },
+    "./deepgram": {
+      "types": "./dist/deepgram/index.d.ts",
+      "import": "./dist/deepgram/index.js",
+      "default": "./dist/deepgram/index.js"
+    },
     "./digitalocean": {
       "types": "./dist/digitalocean/index.d.ts",
       "import": "./dist/digitalocean/index.js",
@@ -97,20 +177,40 @@
       "import": "./dist/discord/index.js",
       "default": "./dist/discord/index.js"
     },
-    "./deepgram": {
-      "types": "./dist/deepgram/index.d.ts",
-      "import": "./dist/deepgram/index.js",
-      "default": "./dist/deepgram/index.js"
+    "./dub": {
+      "types": "./dist/dub/index.d.ts",
+      "import": "./dist/dub/index.js",
+      "default": "./dist/dub/index.js"
+    },
+    "./dynamodb-kv": {
+      "types": "./dist/dynamodb-kv/index.d.ts",
+      "import": "./dist/dynamodb-kv/index.js",
+      "default": "./dist/dynamodb-kv/index.js"
     },
     "./elevenlabs": {
       "types": "./dist/elevenlabs/index.d.ts",
       "import": "./dist/elevenlabs/index.js",
       "default": "./dist/elevenlabs/index.js"
     },
+    "./exa": {
+      "types": "./dist/exa/index.d.ts",
+      "import": "./dist/exa/index.js",
+      "default": "./dist/exa/index.js"
+    },
     "./figma": {
       "types": "./dist/figma/index.d.ts",
       "import": "./dist/figma/index.js",
       "default": "./dist/figma/index.js"
+    },
+    "./finnhub": {
+      "types": "./dist/finnhub/index.d.ts",
+      "import": "./dist/finnhub/index.js",
+      "default": "./dist/finnhub/index.js"
+    },
+    "./firecrawl": {
+      "types": "./dist/firecrawl/index.d.ts",
+      "import": "./dist/firecrawl/index.js",
+      "default": "./dist/firecrawl/index.js"
     },
     "./fly": {
       "types": "./dist/fly/index.d.ts",
@@ -121,6 +221,16 @@
       "types": "./dist/fly/sprites/index.d.ts",
       "import": "./dist/fly/sprites/index.js",
       "default": "./dist/fly/sprites/index.js"
+    },
+    "./folk": {
+      "types": "./dist/folk/index.d.ts",
+      "import": "./dist/folk/index.js",
+      "default": "./dist/folk/index.js"
+    },
+    "./frankfurter": {
+      "types": "./dist/frankfurter/index.d.ts",
+      "import": "./dist/frankfurter/index.js",
+      "default": "./dist/frankfurter/index.js"
     },
     "./front": {
       "types": "./dist/front/index.d.ts",
@@ -207,6 +317,16 @@
       "import": "./dist/google/youtube/index.js",
       "default": "./dist/google/youtube/index.js"
     },
+    "./granola": {
+      "types": "./dist/granola/index.d.ts",
+      "import": "./dist/granola/index.js",
+      "default": "./dist/granola/index.js"
+    },
+    "./gtex": {
+      "types": "./dist/gtex/index.d.ts",
+      "import": "./dist/gtex/index.js",
+      "default": "./dist/gtex/index.js"
+    },
     "./hubspot": {
       "types": "./dist/hubspot/index.d.ts",
       "import": "./dist/hubspot/index.js",
@@ -227,6 +347,21 @@
       "import": "./dist/jira/index.js",
       "default": "./dist/jira/index.js"
     },
+    "./knock": {
+      "types": "./dist/knock/index.d.ts",
+      "import": "./dist/knock/index.js",
+      "default": "./dist/knock/index.js"
+    },
+    "./lambda": {
+      "types": "./dist/lambda/index.d.ts",
+      "import": "./dist/lambda/index.js",
+      "default": "./dist/lambda/index.js"
+    },
+    "./langfuse": {
+      "types": "./dist/langfuse/index.d.ts",
+      "import": "./dist/langfuse/index.js",
+      "default": "./dist/langfuse/index.js"
+    },
     "./launchdarkly": {
       "types": "./dist/launchdarkly/index.d.ts",
       "import": "./dist/launchdarkly/index.js",
@@ -237,10 +372,30 @@
       "import": "./dist/linear/index.js",
       "default": "./dist/linear/index.js"
     },
+    "./loops": {
+      "types": "./dist/loops/index.d.ts",
+      "import": "./dist/loops/index.js",
+      "default": "./dist/loops/index.js"
+    },
     "./mercury": {
       "types": "./dist/mercury/index.d.ts",
       "import": "./dist/mercury/index.js",
       "default": "./dist/mercury/index.js"
+    },
+    "./mistral": {
+      "types": "./dist/mistral/index.d.ts",
+      "import": "./dist/mistral/index.js",
+      "default": "./dist/mistral/index.js"
+    },
+    "./modern-treasury": {
+      "types": "./dist/modern-treasury/index.d.ts",
+      "import": "./dist/modern-treasury/index.js",
+      "default": "./dist/modern-treasury/index.js"
+    },
+    "./netlify": {
+      "types": "./dist/netlify/index.d.ts",
+      "import": "./dist/netlify/index.js",
+      "default": "./dist/netlify/index.js"
     },
     "./notion": {
       "types": "./dist/notion/index.d.ts",
@@ -262,6 +417,11 @@
       "import": "./dist/petstore/index.js",
       "default": "./dist/petstore/index.js"
     },
+    "./pinecone": {
+      "types": "./dist/pinecone/index.d.ts",
+      "import": "./dist/pinecone/index.js",
+      "default": "./dist/pinecone/index.js"
+    },
     "./pipedrive": {
       "types": "./dist/pipedrive/index.d.ts",
       "import": "./dist/pipedrive/index.js",
@@ -272,30 +432,50 @@
       "import": "./dist/plaid/index.js",
       "default": "./dist/plaid/index.js"
     },
+    "./pokeapi": {
+      "types": "./dist/pokeapi/index.d.ts",
+      "import": "./dist/pokeapi/index.js",
+      "default": "./dist/pokeapi/index.js"
+    },
+    "./polar": {
+      "types": "./dist/polar/index.d.ts",
+      "import": "./dist/polar/index.js",
+      "default": "./dist/polar/index.js"
+    },
     "./postgres": {
       "types": "./dist/postgres/index.d.ts",
       "import": "./dist/postgres/index.js",
       "default": "./dist/postgres/index.js"
-    },
-    "./s3": {
-      "types": "./dist/s3/index.d.ts",
-      "import": "./dist/s3/index.js",
-      "default": "./dist/s3/index.js"
     },
     "./posthog": {
       "types": "./dist/posthog/index.d.ts",
       "import": "./dist/posthog/index.js",
       "default": "./dist/posthog/index.js"
     },
-    "./postman-explore": {
-      "types": "./dist/postman-explore/index.d.ts",
-      "import": "./dist/postman-explore/index.js",
-      "default": "./dist/postman-explore/index.js"
+    "./render": {
+      "types": "./dist/render/index.d.ts",
+      "import": "./dist/render/index.js",
+      "default": "./dist/render/index.js"
     },
-    "./producthunt": {
-      "types": "./dist/producthunt/index.d.ts",
-      "import": "./dist/producthunt/index.js",
-      "default": "./dist/producthunt/index.js"
+    "./replicate": {
+      "types": "./dist/replicate/index.d.ts",
+      "import": "./dist/replicate/index.js",
+      "default": "./dist/replicate/index.js"
+    },
+    "./resend": {
+      "types": "./dist/resend/index.d.ts",
+      "import": "./dist/resend/index.js",
+      "default": "./dist/resend/index.js"
+    },
+    "./retell": {
+      "types": "./dist/retell/index.d.ts",
+      "import": "./dist/retell/index.js",
+      "default": "./dist/retell/index.js"
+    },
+    "./s3": {
+      "types": "./dist/s3/index.d.ts",
+      "import": "./dist/s3/index.js",
+      "default": "./dist/s3/index.js"
     },
     "./salesforce": {
       "types": "./dist/salesforce/index.d.ts",
@@ -312,6 +492,11 @@
       "import": "./dist/sentry/index.js",
       "default": "./dist/sentry/index.js"
     },
+    "./shortcut": {
+      "types": "./dist/shortcut/index.d.ts",
+      "import": "./dist/shortcut/index.js",
+      "default": "./dist/shortcut/index.js"
+    },
     "./slack": {
       "types": "./dist/slack/index.d.ts",
       "import": "./dist/slack/index.js",
@@ -322,15 +507,20 @@
       "import": "./dist/snowflake/index.js",
       "default": "./dist/snowflake/index.js"
     },
+    "./spotify": {
+      "types": "./dist/spotify/index.d.ts",
+      "import": "./dist/spotify/index.js",
+      "default": "./dist/spotify/index.js"
+    },
     "./sqs": {
       "types": "./dist/sqs/index.d.ts",
       "import": "./dist/sqs/index.js",
       "default": "./dist/sqs/index.js"
     },
-    "./spotify": {
-      "types": "./dist/spotify/index.d.ts",
-      "import": "./dist/spotify/index.js",
-      "default": "./dist/spotify/index.js"
+    "./square": {
+      "types": "./dist/square/index.d.ts",
+      "import": "./dist/square/index.js",
+      "default": "./dist/square/index.js"
     },
     "./stripe": {
       "types": "./dist/stripe/index.d.ts",
@@ -342,15 +532,60 @@
       "import": "./dist/stytch/index.js",
       "default": "./dist/stytch/index.js"
     },
+    "./supabase": {
+      "types": "./dist/supabase/index.d.ts",
+      "import": "./dist/supabase/index.js",
+      "default": "./dist/supabase/index.js"
+    },
+    "./tailscale": {
+      "types": "./dist/tailscale/index.d.ts",
+      "import": "./dist/tailscale/index.js",
+      "default": "./dist/tailscale/index.js"
+    },
     "./telegram": {
       "types": "./dist/telegram/index.d.ts",
       "import": "./dist/telegram/index.js",
       "default": "./dist/telegram/index.js"
     },
+    "./todoist": {
+      "types": "./dist/todoist/index.d.ts",
+      "import": "./dist/todoist/index.js",
+      "default": "./dist/todoist/index.js"
+    },
+    "./together": {
+      "types": "./dist/together/index.d.ts",
+      "import": "./dist/together/index.js",
+      "default": "./dist/together/index.js"
+    },
+    "./trello": {
+      "types": "./dist/trello/index.d.ts",
+      "import": "./dist/trello/index.js",
+      "default": "./dist/trello/index.js"
+    },
+    "./turso": {
+      "types": "./dist/turso/index.d.ts",
+      "import": "./dist/turso/index.js",
+      "default": "./dist/turso/index.js"
+    },
     "./twilio": {
       "types": "./dist/twilio/index.d.ts",
       "import": "./dist/twilio/index.js",
       "default": "./dist/twilio/index.js"
+    },
+    "./vercel": {
+      "types": "./dist/vercel/index.d.ts",
+      "import": "./dist/vercel/index.js",
+      "default": "./dist/vercel/index.js"
+    },
+    "./weather-gov": {
+      "types": "./dist/weather-gov/index.d.ts",
+      "import": "./dist/weather-gov/index.js",
+      "default": "./dist/weather-gov/index.js"
+    },
+    "./xai": {
+      "types": "./dist/xai/index.d.ts",
+      "import": "./dist/xai/index.js",
+      "default": "./dist/xai/index.js"
     },
     "./zendesk": {
       "types": "./dist/zendesk/index.d.ts",

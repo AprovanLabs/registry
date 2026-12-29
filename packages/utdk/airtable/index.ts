@@ -8,7 +8,7 @@ import { toolMetadata } from "./metadata.js";
 export * from "./types/index.js";
 
 const transport: runtime.ProviderTransport = {
-  "baseUrl": "https://api.airtable.com/v0",
+  "baseUrl": "https://api.airtable.com",
   "auth": {
     "kind": "bearer",
     "fields": [

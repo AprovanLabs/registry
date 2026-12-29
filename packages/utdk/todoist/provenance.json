@@ -1,0 +1,23 @@
+{
+  "provider": "todoist",
+  "generatedAt": "2026-12-29T00:23:07.755Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://developer.todoist.com/openapi.json",
+    "hash": "sha256:a01b6146b4a1c789548e3a6d8ae365a0db1384e6ab12db6cc78b3c78a30c440d",
+    "fetchedAt": "2026-12-29T00:23:07.755Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

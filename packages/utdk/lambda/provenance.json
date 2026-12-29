@@ -1,0 +1,23 @@
+{
+  "provider": "lambda",
+  "generatedAt": "2026-12-29T00:20:24.414Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://cloud.lambda.com/api/v1/openapi.json",
+    "hash": "sha256:67961c69dd04203cc489037a6758230f01f6335317fa4a260df51fa30efcd706",
+    "fetchedAt": "2026-12-29T00:20:24.414Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

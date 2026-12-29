@@ -787,7 +787,7 @@ export function buildClientToolMap(
       const request = buildRequestDefinition(document, tool);
       const { hasInput, headerOnly, schema: inputSchema, rawSchema: rawInputSchema, runtimeMetadata } = buildInputSchema(document, request);
       const { schema: optionsSchema, hasOptions } = buildOptionsSchema(request, runtimeMetadata);
-      const renamed = config.operations?.[tool.operationId];
+      const renamed = config.operations?.[tool.operationId] ?? config.operations?.[`${tool.method} ${tool.path}`];
       const accessPath = renamed
         ? createUniqueAccessPath(renamed, usedPaths, /[./]/u)
         : config.grouping === "resource"

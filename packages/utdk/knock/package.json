@@ -1,0 +1,42 @@
+{
+  "name": "@utdk/knock",
+  "version": "1.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Knock API. Generated UTDK provider types and OpenAPI-backed client for https://api.knock.app/v1/openapi.",
+  "homepage": "https://knock.app",
+  "keywords": [
+    "knock",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "knock",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:20:07.384Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "BearerAuth",
+          "type": "http",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Knock API",
+      "url": "https://api.knock.app/v1/openapi",
+      "version": "1.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "knock.app",
+      "originSpecUrl": "https://api.knock.app/v1/openapi"
+    },
+    "branding": {
+      "site": "https://knock.app"
+    }
+  }
+}

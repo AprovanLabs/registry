@@ -1,0 +1,23 @@
+{
+  "provider": "vercel",
+  "generatedAt": "2026-12-29T00:30:37.019Z",
+  "generation": 2,
+  "source": {
+    "type": "openapi",
+    "url": "https://openapi.vercel.sh",
+    "hash": "sha256:def39128bba7354a99131ed5861480d74d4935ef1d75f6a31898b122bd41d12c",
+    "fetchedAt": "2026-12-29T00:30:37.019Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

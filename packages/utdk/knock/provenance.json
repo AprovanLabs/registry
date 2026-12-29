@@ -1,0 +1,23 @@
+{
+  "provider": "knock",
+  "generatedAt": "2026-12-29T00:20:15.924Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://api.knock.app/v1/openapi",
+    "hash": "sha256:007df9a226afda858a7f7133ec027ae0d7267a658d91e9ea5318c6173ab60292",
+    "fetchedAt": "2026-12-29T00:20:15.924Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

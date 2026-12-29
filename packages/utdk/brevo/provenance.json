@@ -1,0 +1,23 @@
+{
+  "provider": "brevo",
+  "generatedAt": "2026-12-29T00:17:43.333Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://api.brevo.com/v3/swagger_definition_v3.yml",
+    "hash": "sha256:c9e8d5cf92336aa26dcc26f0df53cac3aed45045be1cc7e2e0c0756fdceb08ca",
+    "fetchedAt": "2026-12-29T00:17:43.333Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

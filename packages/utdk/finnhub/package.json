@@ -1,0 +1,44 @@
+{
+  "name": "@utdk/finnhub",
+  "version": "1.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Finnhub API. Generated UTDK provider types and OpenAPI-backed client for https://finnhub.io/static/swagger.json.",
+  "homepage": "https://finnhub.io",
+  "keywords": [
+    "finnhub",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "license": "Apache-2.0",
+  "utdk": {
+    "provider": "finnhub",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:19:14.991Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "api_key",
+          "type": "apiKey",
+          "name": "token",
+          "in": "query"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Finnhub API",
+      "url": "https://finnhub.io/static/swagger.json",
+      "version": "1.0.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "finnhub.io",
+      "originSpecUrl": "https://finnhub.io/static/swagger.json"
+    },
+    "branding": {
+      "site": "https://finnhub.io"
+    }
+  }
+}

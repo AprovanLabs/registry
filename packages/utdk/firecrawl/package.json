@@ -1,0 +1,42 @@
+{
+  "name": "@utdk/firecrawl",
+  "version": "2.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Firecrawl API. API for interacting with Firecrawl services to perform web scraping and crawling tasks.",
+  "homepage": "https://www.firecrawl.dev",
+  "keywords": [
+    "firecrawl",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "firecrawl",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:19:23.464Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "bearerAuth",
+          "type": "http",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Firecrawl API",
+      "url": "https://docs.firecrawl.dev/api-reference/v2-openapi.json",
+      "version": "v2",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "firecrawl.dev",
+      "originSpecUrl": "https://docs.firecrawl.dev/api-reference/v2-openapi.json"
+    },
+    "branding": {
+      "site": "https://www.firecrawl.dev"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "@utdk/resend",
+  "version": "1.5.1-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Resend. Resend is the email platform for developers.",
+  "homepage": "https://resend.com",
+  "keywords": [
+    "resend",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "resend",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:21:53.889Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "bearerAuth",
+          "type": "http",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Resend",
+      "url": "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml",
+      "version": "1.5.1",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "resend.com",
+      "originSpecUrl": "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml"
+    },
+    "branding": {
+      "site": "https://resend.com"
+    }
+  }
+}

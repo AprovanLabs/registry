@@ -1,0 +1,23 @@
+{
+  "provider": "mistral",
+  "generatedAt": "2026-12-29T00:20:50.472Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://docs.mistral.ai/openapi.yaml",
+    "hash": "sha256:fce9cda9907e907c346ae21177e69cae59d117716c9ea2fcbb00e2f0a2744106",
+    "fetchedAt": "2026-12-29T00:20:50.472Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

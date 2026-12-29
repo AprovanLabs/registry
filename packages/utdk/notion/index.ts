@@ -21,7 +21,7 @@ const transport: runtime.ProviderTransport = {
       }
     ],
     "defaultHeaders": {
-      "Notion-Version": "2022-06-28"
+      "Notion-Version": "2026-12-01"
     }
   }
 };

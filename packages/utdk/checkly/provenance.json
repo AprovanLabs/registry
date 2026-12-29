@@ -1,0 +1,23 @@
+{
+  "provider": "checkly",
+  "generatedAt": "2026-12-29T00:25:11.228Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://api.checklyhq.com/swagger.json",
+    "hash": "sha256:d0834462e06ac3615cd4cf8d051908ed3a4f4cbb2934cc8b97133cdc4d8923da",
+    "fetchedAt": "2026-12-29T00:25:11.228Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

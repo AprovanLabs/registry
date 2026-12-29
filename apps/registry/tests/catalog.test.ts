@@ -58,12 +58,13 @@ describe("API browsing", () => {
     expect(apis.find((api) => api.id === "github")?.icon).toBe("/brand/github.svg");
     expect(brandIcon("google/drive")).toBe("/brand/google/drive.svg");
     expect(brandIcon("no-such-provider")).toBeNull();
+    expect(apis.filter((api) => !api.icon).map((api) => api.id)).toEqual([]);
   });
 
   it("covers the catalog categories", () => {
     const used = new Set(apis.map((api) => api.category));
     for (const category of CATEGORIES)
-      if (category.id !== "other") expect(used.has(category.id)).toBe(true);
+      expect(used.has(category.id), category.id).toBe(category.id !== "other");
   });
 
   it("filters by name, category, and guides", () => {

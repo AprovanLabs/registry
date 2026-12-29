@@ -1,0 +1,13 @@
+{
+  "auth": {
+    "kind": "api_key",
+    "fields": [
+      {
+        "id": "apiAccessToken",
+        "label": "api_access_token",
+        "in": "header",
+        "name": "api_access_token"
+      }
+    ]
+  }
+}

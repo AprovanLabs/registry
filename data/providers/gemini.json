@@ -1,0 +1,22 @@
+{
+  "auth": {
+    "kind": "api_key",
+    "fields": [
+      {
+        "id": "xGoogApiKey",
+        "label": "x-goog-api-key",
+        "in": "header",
+        "name": "x-goog-api-key"
+      }
+    ]
+  },
+  "operations": {
+    "ListOperationsBy": "listBatches",
+    "GetOperationByGenerateContentBatch": "getBatch",
+    "DeleteOperation": "deleteBatch",
+    "CancelOperation": "cancelBatch",
+    "ListOperationsByModel": "listModelOperations",
+    "GetOperationByModelAndOperation": "getModelOperation",
+    "GetOperationByFileSearchStoreAndOperation": "getFileSearchStoreOperation"
+  }
+}

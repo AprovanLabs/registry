@@ -1,8 +1,8 @@
 {
   "name": "@utdk/airtable",
-  "version": "0.1.0-20260812.1",
+  "version": "0.0.0-20261229.2",
   "type": "module",
-  "description": "Generated UTDK provider client for Airtable REST API. Airtable is a low-code platform for building collaborative apps. The REST API allows you to create, read, update, and delete records in Airtable bases, manage tables and fields, and automate workflows. Each Airtable base has a unique API that mirrors its structure.",
+  "description": "Generated UTDK provider client for Airtable API. The Airtable REST API. Please see https://airtable.com/developers/ for more details.",
   "homepage": "https://airtable.com",
   "keywords": [
     "airtable",
@@ -10,32 +10,68 @@
     "openapi",
     "utdk"
   ],
-  "license": "MIT",
   "utdk": {
     "provider": "airtable",
-    "generation": 1,
-    "generatedAt": "2026-08-12T13:38:24.234Z",
+    "generation": 2,
+    "generatedAt": "2026-12-29T00:37:12.727Z",
     "auth": {
       "schemes": [
         {
-          "id": "BearerAuth",
-          "type": "http",
-          "description": "Airtable personal access token or OAuth 2.0 access token",
-          "scheme": "bearer"
+          "id": "oauth",
+          "type": "oauth2",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://airtable.com/oauth2/v1/authorize",
+              "scopes": {
+                "automation.actionRuns:read": "View Automation action runs, including details of an action run and an automation's run history",
+                "automation.runs:read": "View Automation runs, including details of a run and an automation's run history",
+                "automations:read": "View Automations, including details of their name, how they are triggered, and additional metadata.",
+                "block:manage": "Create new releases and submissions for custom extensions via the Blocks CLI.",
+                "data.recordComments:read": "See comments in records",
+                "data.recordComments:write": "Create, edit, and delete record comments",
+                "data.records:manage": "Permanently delete records",
+                "data.records:read": "See the data in records",
+                "data.records:write": "Create, edit, and delete records",
+                "enterprise.account:read": "View data about the enterprise account, including workspaces ids, users, groups and email domains",
+                "enterprise.account:write": "Edit data about the enterprise account, including creating descendant enterprise accounts",
+                "enterprise.auditLogs:read": "View the organization's audit logs",
+                "enterprise.changeEvents:read": "View the organization's change events",
+                "enterprise.exports:manage": "Manage the organization's data exports, including eDiscovery exports",
+                "enterprise.groups:manage": "Manage user groups under the enterprise, including moving them",
+                "enterprise.groups:read": "View information about user groups under the enterprise, their access, and their members",
+                "enterprise.scim.usersAndGroups:manage": "Manage the organization's users and groups via SCIM APIs, including provisioning and deprovisioning them.",
+                "enterprise.user:read": "View account information of users under the enterprise, including user id, name, email and bases user has access to",
+                "enterprise.user:write": "Manage users under the enterprise account, including provisioning, deactivating and deleting users",
+                "hyperDB.records:read": "Read records in the user's HyperDB tables",
+                "hyperDB.records:write": "Write records to the user's HyperDB tables",
+                "permissionSets:read": "View the permission sets configured for a base",
+                "permissionSets:write": "Create and modify the permission sets configured for a base",
+                "schema.bases:read": "See the structure of a base, like table names or field types",
+                "schema.bases:write": "Edit the structure of a base, like adding new fields or tables",
+                "user.email:read": "See the user's email address in the Get user info endpoint",
+                "webhook:manage": "View, create, delete webhooks for a base, as well as fetch webhook payloads.",
+                "workspacesAndBases.shares:manage": "View, enable, disable and delete share links for bases. Note: Share links can be used to view the data in the base.",
+                "workspacesAndBases:manage": "Manage workspaces and bases under the enterprise, including moving them",
+                "workspacesAndBases:read": "View metadata about workspaces, bases, and views including collaborators",
+                "workspacesAndBases:write": "Edit metadata of workspaces and bases, including collaborators, invites, views, and extensions"
+              },
+              "tokenUrl": "https://airtable.com/oauth2/v1/token"
+            }
+          }
         }
       ],
       "operationOverrides": {}
     },
     "openapi": {
-      "title": "Airtable REST API",
-      "url": "repo://data/openapi/airtable.json",
-      "version": "0.1.0",
-      "termsOfService": null,
-      "icon": "https://airtable.com/favicon.ico"
+      "title": "Airtable API",
+      "url": "https://airtable.com/developers/web/api/introduction",
+      "version": "0",
+      "termsOfService": "https://airtable.com/tos"
     },
     "provenance": {
-      "source": "composio",
-      "originDomain": "airtable.com"
+      "source": "vendor",
+      "originDomain": "airtable.com",
+      "originSpecUrl": "https://airtable.com/developers/web/api/introduction"
     },
     "branding": {
       "site": "https://airtable.com"

@@ -1,5 +1,16 @@
 # @utdk/clients
 
+## 0.8.0
+
+- 49 new providers from current vendor specs: `alpaca`, `apollo`, `assemblyai`, `attio`, `bitbucket`, `brevo`, `calendly`, `chatwoot`, `checkly`, `circleci`, `clerk`, `clickup`, `clinicaltrials`, `coingecko`, `crossref`, `daily`, `dub`, `exa`, `finnhub`, `firecrawl`, `folk`, `frankfurter`, `granola`, `gtex`, `knock`, `lambda`, `langfuse`, `loops`, `mistral`, `modern-treasury`, `netlify`, `pinecone`, `pokeapi`, `polar`, `render`, `replicate`, `resend`, `retell`, `shortcut`, `square`, `supabase`, `tailscale`, `todoist`, `together`, `trello`, `turso`, `vercel`, `weather-gov`, `xai`.
+- Keyless public APIs: `clinicaltrials`, `crossref`, `frankfurter`, `gtex`, `pokeapi`, `weather-gov`.
+- Fuller vendor specs: `airtable` (9 to 63 operations), `anthropic` (4 to 23 operations), `gemini` (4 to 38 operations), `hubspot` (13 to 38 operations), `notion` (13 to 66 operations), `zendesk` (10 to 62 operations).
+- `airtable`, `anthropic`, `gemini`, and `zendesk` keep their previous operation names. Zendesk path parameters use snake case, such as `ticket_id`.
+- `hubspot` moves to the 2026-03 CRM API with grouped names such as `contacts.list`.
+- `notion` moves to API version 2026-12-01 and uses the vendor's names, such as `getUser` and `queryDataSource`.
+- Very large specs ship their core resources. `data/registry.json` records each selection.
+- Removed a retired Postman directory client and an empty Product Hunt module.
+
 ## 0.7.0
 
 - Multi-segment path parameters on `github`, `google-cloud-run`, and `google/people` keep their slashes.

@@ -1,0 +1,9 @@
+{
+  "auth": {
+    "kind": "none",
+    "fields": []
+  },
+  "defaultHeaders": {
+    "User-Agent": "utdk-registry/1.0 (API catalog client)"
+  }
+}

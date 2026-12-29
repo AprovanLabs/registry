@@ -1,24 +1,26 @@
 {
   "provider": "notion",
-  "generatedAt": "2026-05-30T12:25:16.211Z",
-  "generation": 1,
+  "generatedAt": "2026-12-29T00:37:19.081Z",
+  "generation": 2,
   "source": {
     "type": "openapi",
-    "url": "https://api.apis.guru/v2/specs/notion.com/1.0.0/openapi.json",
-    "hash": "sha256:ecf641bd8de1c39bfd88b64b1700c8f5ddf3c0ad081eaed578b65ac9bfce7fa3",
-    "fetchedAt": "2026-05-30T12:25:16.211Z"
+    "url": "https://developers.notion.com/openapi.json",
+    "hash": "sha256:2c8ca969d9dbb4c4148359f80a1a5fa7743959decf9c8f94ad6e2f690e6a3f07",
+    "fetchedAt": "2026-12-29T00:37:19.081Z"
   },
-  "ingestSource": "composio",
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
   "pipeline": {
     "research": {
       "noveltyScore": 6,
       "competingPackages": 14
     },
     "scorecard": {
-      "infrastructure": "fail",
-      "domain": 100
+      "infrastructure": "pass",
+      "domain": 65
     },
-    "agentReadiness": "pass"
+    "agentReadiness": "fail"
   },
-  "bundlerVersion": "0.1.1"
+  "bundlerVersion": "0.2.0"
 }

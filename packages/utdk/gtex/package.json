@@ -1,0 +1,36 @@
+{
+  "name": "@utdk/gtex",
+  "version": "2.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for GTEx Portal API. Generated UTDK provider types and OpenAPI-backed client for https://gtexportal.org/api/v2/openapi.json.",
+  "homepage": "https://gtexportal.org",
+  "keywords": [
+    "gtex",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "gtex",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:19:58.646Z",
+    "auth": {
+      "schemes": [],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "GTEx Portal API",
+      "url": "https://gtexportal.org/api/v2/openapi.json",
+      "version": "2.0.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "gtexportal.org",
+      "originSpecUrl": "https://gtexportal.org/api/v2/openapi.json"
+    },
+    "branding": {
+      "site": "https://gtexportal.org"
+    }
+  }
+}

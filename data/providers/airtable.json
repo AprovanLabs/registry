@@ -1,0 +1,22 @@
+{
+  "auth": {
+    "kind": "bearer",
+    "fields": [
+      {
+        "id": "token",
+        "label": "Token",
+        "in": "header",
+        "name": "Authorization",
+        "prefix": "Bearer "
+      }
+    ]
+  },
+  "operations": {
+    "create-records": "createRecord",
+    "update-multiple-records": "updateRecords",
+    "delete-multiple-records": "deleteRecords",
+    "update-record-put": "replaceRecord",
+    "get-base-schema": "listTables",
+    "get-user-id-scopes": "whoami"
+  }
+}

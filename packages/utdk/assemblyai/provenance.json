@@ -1,0 +1,23 @@
+{
+  "provider": "assemblyai",
+  "generatedAt": "2026-12-29T00:28:25.328Z",
+  "generation": 2,
+  "source": {
+    "type": "openapi",
+    "url": "https://www.assemblyai.com/docs/openapi.yaml",
+    "hash": "sha256:38e67050e17d68fc4f9ba9e05be582efe57d71847b257c9c39f16eb22d0e6b8e",
+    "fetchedAt": "2026-12-29T00:28:25.328Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

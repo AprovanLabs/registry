@@ -1,0 +1,23 @@
+{
+  "provider": "granola",
+  "generatedAt": "2026-12-29T00:19:58.628Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://docs.granola.ai/api-reference/openapi.json",
+    "hash": "sha256:08d7c64a45cab925457ce5f3613300fbb307e649f6c40d737f6b3d42d225c041",
+    "fetchedAt": "2026-12-29T00:19:58.628Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

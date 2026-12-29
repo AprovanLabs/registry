@@ -1,0 +1,50 @@
+{
+  "name": "@utdk/apollo",
+  "version": "1.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for apollo-rest-api. The Apollo API provides programmatic access to [Apollo](https://www.apollo.io/), the all-in-one sales intelligence and engagement platform. Use it to enrich people and company data (individually or in bulk), search Apollo's database of over 240 million contacts and 30 million companies, and manage accounts, contacts, deals, sequences, tasks, calls, and conversations in your go-to-market workflows.\n\n## Base URL\n\nAll API requests are made to `https://api.apollo.io/api/v1`.\n\n## Authentication\n\n- **Apollo users** authenticate with an API key passed in the `x-api-key` request header. See [Create API Keys](https://docs.apollo.io/docs/create-api-key).\n- **Apollo partners** building integrations on behalf of mutual users authenticate with the [OAuth 2.0 authorization flow](https://docs.apollo.io/docs/use-oauth-20-authorization-flow-to-access-apollo-user-information-partners).\n\n## Rate limits & credits\n\nRate limits and credit consumption depend on your [Apollo pricing plan](https://docs.apollo.io/docs/api-pricing). Check your current limits and usage with the [view API usage stats and rate limits](https://docs.apollo.io/reference/view-api-usage-stats) endpoint. For more details, see [Rate Limits](https://docs.apollo.io/reference/rate-limits) and the [API FAQs](https://docs.apollo.io/docs/apollo-api-faqs).\n\nNew to the API? Start with the [Apollo API overview](https://docs.apollo.io/reference/apollo-api).",
+  "homepage": "https://www.apollo.io",
+  "keywords": [
+    "apollo",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "apollo",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:17:04.370Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "apiKey",
+          "type": "apiKey",
+          "description": "[Recommended] API key, passed in the `x-api-key` request header.\nSee [Create API Keys](https://docs.apollo.io/docs/create-api-key).",
+          "name": "x-api-key",
+          "in": "header"
+        },
+        {
+          "id": "bearerAuth",
+          "type": "http",
+          "description": "OAuth 2.0 access token, used by Apollo partners building integrations.\nSee the [OAuth 2.0 authorization flow](https://docs.apollo.io/docs/use-oauth-20-authorization-flow-to-access-apollo-user-information-partners).",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "apollo-rest-api",
+      "url": "https://docs.apollo.io/openapi/apollo-rest-api.json",
+      "version": "1.0",
+      "termsOfService": "https://www.apollo.io/terms/api"
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "apollo.io",
+      "originSpecUrl": "https://docs.apollo.io/openapi/apollo-rest-api.json"
+    },
+    "branding": {
+      "site": "https://www.apollo.io"
+    }
+  }
+}

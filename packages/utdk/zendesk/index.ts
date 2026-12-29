@@ -8,9 +8,9 @@ import { toolMetadata } from "./metadata.js";
 export * from "./types/index.js";
 
 const transport: runtime.ProviderTransport = {
-  "baseUrl": "https://{subdomain}.zendesk.com/api/v2",
+  "baseUrl": "https://{subdomain}.zendesk.com",
   "hostDefaults": {
-    "subdomain": "example"
+    "subdomain": "d3v-example"
   },
   "auth": {
     "kind": "bearer",

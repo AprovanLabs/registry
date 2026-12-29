@@ -1,0 +1,51 @@
+{
+  "name": "@utdk/weather-gov",
+  "version": "3.15.0-20261229.3",
+  "type": "module",
+  "description": "Generated UTDK provider client for weather.gov API. weather.gov API",
+  "homepage": "https://www.weather.gov",
+  "keywords": [
+    "weather-gov",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "weather-gov",
+    "generation": 3,
+    "generatedAt": "2026-12-29T00:40:38.741Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "userAgent",
+          "type": "apiKey",
+          "description": "We require that all consumers of the API include a User-Agent header in requests. This is due to a high number of scripts exhibiting abusive behavior (intentional or unintentional). We recommend setting the value to something that identifies your application and includes a contact email. This will help us contact you if we notice unusual behavior and also aid in troubleshooting issues.\nThe API remains open and free to use and there are no limits imposed based on the User-Agent string.\nThis mechanism will be replaced with a more typical API key system at a later date.\n",
+          "name": "User-Agent",
+          "in": "header"
+        },
+        {
+          "id": "apiKeyAuth",
+          "type": "apiKey",
+          "description": "We are testing including a more traditional API Key system on certain endpoints.  This is due to a large change in the weather.gov site.\nThe API remains open and free to use and there are no limits imposed based on the X-Api-Key string.\n",
+          "name": "API-Key",
+          "in": "header"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "weather.gov API",
+      "url": "https://api.weather.gov/openapi.json",
+      "version": "3.15.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "weather.gov",
+      "originSpecUrl": "https://api.weather.gov/openapi.json"
+    },
+    "branding": {
+      "site": "https://www.weather.gov"
+    }
+  }
+}

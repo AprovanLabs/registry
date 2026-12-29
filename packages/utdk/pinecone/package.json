@@ -1,0 +1,45 @@
+{
+  "name": "@utdk/pinecone",
+  "version": "0.0.1-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Pinecone Control Plane API. Pinecone is a vector database that makes it easy to search and retrieve billions of high-dimensional vectors.",
+  "homepage": "https://www.pinecone.io",
+  "keywords": [
+    "pinecone",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "license": "Apache 2.0",
+  "utdk": {
+    "provider": "pinecone",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:21:07.910Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "ApiKeyAuth",
+          "type": "apiKey",
+          "description": "An API Key is required to call Pinecone APIs. Get yours from the [console](https://app.pinecone.io/).",
+          "name": "Api-Key",
+          "in": "header"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Pinecone Control Plane API",
+      "url": "https://raw.githubusercontent.com/pinecone-io/pinecone-api/main/2026-10/db_control_2026-10.oas.yaml",
+      "version": "2026-10",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "pinecone.io",
+      "originSpecUrl": "https://raw.githubusercontent.com/pinecone-io/pinecone-api/main/2026-10/db_control_2026-10.oas.yaml"
+    },
+    "branding": {
+      "site": "https://www.pinecone.io"
+    }
+  }
+}

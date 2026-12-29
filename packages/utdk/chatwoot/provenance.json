@@ -1,0 +1,23 @@
+{
+  "provider": "chatwoot",
+  "generatedAt": "2026-12-29T00:17:59.703Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://raw.githubusercontent.com/chatwoot/chatwoot/develop/swagger/tag_groups/application_swagger.json",
+    "hash": "sha256:15c75877819063a02fb46aaf40e0ca38e3562a26f98775eb89deff13ebf07656",
+    "fetchedAt": "2026-12-29T00:17:59.703Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

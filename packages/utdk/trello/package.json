@@ -1,0 +1,71 @@
+{
+  "name": "@utdk/trello",
+  "version": "0.0.1-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Trello REST API. Generated UTDK provider types and OpenAPI-backed client for https://dac-static.atlassian.com/cloud/trello/swagger.v3.json.",
+  "homepage": "https://trello.com",
+  "keywords": [
+    "trello",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "trello",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:23:17.137Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "APIKey",
+          "type": "apiKey",
+          "name": "key",
+          "in": "query"
+        },
+        {
+          "id": "APIToken",
+          "type": "apiKey",
+          "name": "token",
+          "in": "query"
+        },
+        {
+          "id": "OAuth2",
+          "type": "oauth2",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://auth.atlassian.com/authorize",
+              "tokenUrl": "https://auth.atlassian.com/authorize/oauth/token",
+              "scopes": {
+                "read:board:trello": "Read cards, lists, and comments in boards.",
+                "write:board:trello": "Create and update cards, lists, and comments in boards.",
+                "write:board:membership:trello": "Add, remove, or modify memberships on boards.",
+                "read:organization:trello": "Read workspaces.",
+                "write:organization:trello": "Update workspaces.",
+                "write:organization:membership:trello": "Add, remove, or modify memberships on workspaces.",
+                "read:member:trello": "Read email address, public name, public avatar, and memberships of boards, workspaces, and enterprises.",
+                "write:member:trello": "Upload custom emojis and stickers, star boards, and save searches.",
+                "read:enterprise:trello": "Read enterprises.",
+                "write:enterprise:trello": "Update and manage enterprises."
+              }
+            }
+          }
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Trello REST API",
+      "url": "https://dac-static.atlassian.com/cloud/trello/swagger.v3.json",
+      "version": "0.0.1",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "trello.com",
+      "originSpecUrl": "https://dac-static.atlassian.com/cloud/trello/swagger.v3.json"
+    },
+    "branding": {
+      "site": "https://trello.com"
+    }
+  }
+}

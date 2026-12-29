@@ -1,13 +1,15 @@
 {
   "provider": "anthropic",
-  "generatedAt": "2026-07-18T05:49:36.982Z",
+  "generatedAt": "2026-12-29T00:37:14.930Z",
   "generation": 2,
   "source": {
     "type": "openapi",
-    "url": "repo://data/openapi/anthropic.json",
-    "hash": "sha256:a6c864ee027018f8ea1e65fecd7ee7b73d2a4c0b8a285dd537dac842ed438a24",
-    "fetchedAt": "2026-07-18T05:49:36.982Z"
+    "url": "https://raw.githubusercontent.com/anthropics/anthropic-sdk-python/main/scripts/mock-spec.json.gz",
+    "hash": "sha256:adfeaa8e1348a0da306ef9989c9571693e84605df81f44422c70f9aa14ccbb63",
+    "fetchedAt": "2026-12-29T00:37:14.930Z"
   },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
   "ingestSource": "manual",
   "pipeline": {
     "research": {
@@ -15,10 +17,10 @@
       "competingPackages": 18
     },
     "scorecard": {
-      "infrastructure": "fail",
+      "infrastructure": "pass",
       "domain": 65
     },
     "agentReadiness": "fail"
   },
-  "bundlerVersion": "0.1.1"
+  "bundlerVersion": "0.2.0"
 }

@@ -1,0 +1,23 @@
+{
+  "provider": "replicate",
+  "generatedAt": "2026-12-29T00:21:53.862Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://api.replicate.com/openapi.json",
+    "hash": "sha256:2cd253be2c5cd96291455df62be07f6428b10addf9c1a552e10aada54572c1f1",
+    "fetchedAt": "2026-12-29T00:21:53.862Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

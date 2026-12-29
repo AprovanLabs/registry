@@ -16,7 +16,6 @@
  *   - 8 working providers (datadog, openai, figma, spotify, google, postgres,
  *     databricks, snowflake) were generated and exported but uncatalogued, so
  *     no workspace could discover them.
- *   - `producthunt` was catalogued but unimportable, so selecting it failed.
  *
  * These are the assertions that would have caught both.
  */
@@ -76,13 +75,6 @@ function exportedSubpaths(): Set<string> {
   );
 }
 
-/**
- * `producthunt` ships an `openapi.json` that is a synthetic "sniffed" API
- * spec rather than an OpenAPI document, so it converts to zero operations.
- * It stays on disk as a record of the ingest attempt but must not be offered.
- */
-const DELIBERATELY_UNCATALOGUED = new Set(["producthunt"]);
-
 describe("provider catalogue", () => {
   it("advertises nothing that cannot be imported", () => {
     const onDisk = providersOnDisk();
@@ -93,9 +85,7 @@ describe("provider catalogue", () => {
 
   it("advertises every provider that exists", () => {
     const catalogued = catalogueNames();
-    const missing = [...providersOnDisk()].filter(
-      (name) => !catalogued.has(name) && !DELIBERATELY_UNCATALOGUED.has(name),
-    );
+    const missing = [...providersOnDisk()].filter((name) => !catalogued.has(name));
     expect(missing).toEqual([]);
   });
 });

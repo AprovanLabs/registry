@@ -100,11 +100,14 @@ const repo = await github.repos.get({ owner: "octocat", repo: "hello-world" });
 
 ## Generating a provider
 
-Candidate APIs are listed in [`data/registry.json`](data/registry.json). See the
-[bundler README](packages/bundler/README.md) for the docs pipeline.
+Only APIs on the curated allowlist in [`data/registry.json`](data/registry.json)
+can be generated. See the [bundler README](packages/bundler/README.md) for the
+quality gate and the docs pipeline.
 
 ```sh
-pnpm -C packages/bundler generate github
+pnpm catalog:generate            # every allowlisted API not shipped yet
+pnpm catalog:refresh github      # refetch and rebuild when the source changed
+pnpm catalog:status              # counts by category
 ```
 
 Update provider documentation with a CLI agent:

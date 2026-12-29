@@ -569,13 +569,41 @@ importers:
 
   packages/utdk/airtable: {}
 
+  packages/utdk/alpaca: {}
+
   packages/utdk/anthropic: {}
 
+  packages/utdk/apollo: {}
+
   packages/utdk/asana: {}
+
+  packages/utdk/assemblyai: {}
+
+  packages/utdk/attio: {}
+
+  packages/utdk/bitbucket: {}
+
+  packages/utdk/brevo: {}
+
+  packages/utdk/calendly: {}
+
+  packages/utdk/chatwoot: {}
+
+  packages/utdk/checkly: {}
+
+  packages/utdk/circleci: {}
+
+  packages/utdk/clerk: {}
+
+  packages/utdk/clickup: {}
+
+  packages/utdk/clinicaltrials: {}
 
   packages/utdk/cloudflare: {}
 
   packages/utdk/cloudflare/sandbox: {}
+
+  packages/utdk/coingecko: {}
 
   packages/utdk/common:
     devDependencies:
@@ -585,6 +613,10 @@ importers:
       vitest:
         specifier: 2.1.5
         version: 2.1.5(@types/node@25.6.2)(lightningcss@1.32.0)(msw@2.14.5(@types/node@25.6.2)(typescript@5.9.3))(terser@5.49.0)
+
+  packages/utdk/crossref: {}
+
+  packages/utdk/daily: {}
 
   packages/utdk/databricks: {}
 
@@ -596,15 +628,27 @@ importers:
 
   packages/utdk/discord: {}
 
+  packages/utdk/dub: {}
+
   packages/utdk/dynamodb-kv: {}
 
   packages/utdk/elevenlabs: {}
 
+  packages/utdk/exa: {}
+
   packages/utdk/figma: {}
+
+  packages/utdk/finnhub: {}
+
+  packages/utdk/firecrawl: {}
 
   packages/utdk/fly: {}
 
   packages/utdk/fly/sprites: {}
+
+  packages/utdk/folk: {}
+
+  packages/utdk/frankfurter: {}
 
   packages/utdk/front: {}
 
@@ -638,6 +682,10 @@ importers:
 
   packages/utdk/google/youtube: {}
 
+  packages/utdk/granola: {}
+
+  packages/utdk/gtex: {}
+
   packages/utdk/hubspot: {}
 
   packages/utdk/intercom: {}
@@ -646,11 +694,25 @@ importers:
 
   packages/utdk/jira: {}
 
+  packages/utdk/knock: {}
+
+  packages/utdk/lambda: {}
+
+  packages/utdk/langfuse: {}
+
   packages/utdk/launchdarkly: {}
 
   packages/utdk/linear: {}
 
+  packages/utdk/loops: {}
+
   packages/utdk/mercury: {}
+
+  packages/utdk/mistral: {}
+
+  packages/utdk/modern-treasury: {}
+
+  packages/utdk/netlify: {}
 
   packages/utdk/notion: {}
 
@@ -660,17 +722,29 @@ importers:
 
   packages/utdk/petstore: {}
 
+  packages/utdk/pinecone: {}
+
   packages/utdk/pipedrive: {}
 
   packages/utdk/plaid: {}
+
+  packages/utdk/pokeapi: {}
+
+  packages/utdk/polar: {}
 
   packages/utdk/postgres: {}
 
   packages/utdk/posthog: {}
 
   packages/utdk/postman-explore: {}
+  packages/utdk/render: {}
+
+  packages/utdk/replicate: {}
 
   packages/utdk/producthunt: {}
+  packages/utdk/resend: {}
+
+  packages/utdk/retell: {}
 
   packages/utdk/s3: {}
 
@@ -680,6 +754,8 @@ importers:
 
   packages/utdk/sentry: {}
 
+  packages/utdk/shortcut: {}
+
   packages/utdk/slack: {}
 
   packages/utdk/snowflake: {}
@@ -688,13 +764,33 @@ importers:
 
   packages/utdk/sqs: {}
 
+  packages/utdk/square: {}
+
   packages/utdk/stripe: {}
 
   packages/utdk/stytch: {}
 
+  packages/utdk/supabase: {}
+
+  packages/utdk/tailscale: {}
+
   packages/utdk/telegram: {}
 
+  packages/utdk/todoist: {}
+
+  packages/utdk/together: {}
+
+  packages/utdk/trello: {}
+
+  packages/utdk/turso: {}
+
   packages/utdk/twilio: {}
+
+  packages/utdk/vercel: {}
+
+  packages/utdk/weather-gov: {}
+
+  packages/utdk/xai: {}
 
   packages/utdk/zendesk: {}
 

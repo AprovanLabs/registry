@@ -5,8 +5,9 @@ disable-model-invocation: true
 ---
 
 ```sh
-# Generate a new UTDK library version
-pnpm --filter @aprovan/utdk-bundler generate github
+# Add the API to data/registry.json, then generate or refresh it
+pnpm catalog:generate github
+pnpm catalog:refresh github
 
 # Generate or update provider documentation
 pnpm docs:update github

@@ -1,0 +1,66 @@
+{
+  "name": "@utdk/polar",
+  "version": "0.0.1-20261229.2",
+  "type": "module",
+  "description": "Generated UTDK provider client for Polar API. Read the docs at https://polar.sh/docs/api-reference. See https://polar.sh/docs/api-reference/versioning for the API versioning and deprecation policy.",
+  "homepage": "https://polar.sh",
+  "keywords": [
+    "polar",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "polar",
+    "generation": 2,
+    "generatedAt": "2026-12-29T00:30:31.853Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "oidc",
+          "type": "openIdConnect",
+          "openIdConnectUrl": "/.well-known/openid-configuration"
+        },
+        {
+          "id": "pat",
+          "type": "http",
+          "description": "You can generate a **Personal Access Token** from your [settings](https://polar.sh/settings).",
+          "scheme": "bearer"
+        },
+        {
+          "id": "oat",
+          "type": "http",
+          "description": "You can generate an **Organization Access Token** from your organization's settings.",
+          "scheme": "bearer"
+        },
+        {
+          "id": "customer_session",
+          "type": "http",
+          "description": "Customer session tokens are specific tokens that are used to authenticate customers on your organization. You can create those sessions programmatically using the [Create Customer Session endpoint](/api-reference/customer-sessions/create-customer-session).",
+          "scheme": "bearer"
+        },
+        {
+          "id": "member_session",
+          "type": "http",
+          "description": "Member session tokens are specific tokens that are used to authenticate members on your organization. You can create those sessions programmatically using the [Create Member Session endpoint](/api-reference/customer-sessions/create-customer-session).",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Polar API",
+      "url": "https://api.polar.sh/openapi.json",
+      "version": "2026-10",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "polar.sh",
+      "originSpecUrl": "https://api.polar.sh/openapi.json"
+    },
+    "branding": {
+      "site": "https://polar.sh"
+    }
+  }
+}

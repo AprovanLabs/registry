@@ -1,9 +1,9 @@
 {
   "name": "@utdk/notion",
-  "version": "1.0.0-20260812.1",
+  "version": "1.0.0-20261229.2",
   "type": "module",
-  "description": "Generated UTDK provider client for Notion API. Hello and welcome!\n\nTo make use of this API collection collection as it's written, please duplicate [this database template](https://www.notion.so/8e2c2b769e1d47d287b9ed3035d607ae?v=dc1b92875fb94f10834ba8d36549bd2a).\n\n[Create an integration](https://www.notion.so/my-integrations) to retrieve an API token, add your database and page ID's as variables in the collection, and start making your requests!\n\nFor our full documentation, including sample integrations and guides, visit [developers.notion.com](developers.notion.com)\n\nNeed more help? Join our [developer community on Slack](https://join.slack.com/t/notiondevs/shared_invite/zt-lkrnk74h-YmPRroySRFGiqgjI193AqA/)",
-  "homepage": "https://developers.notion.com",
+  "description": "Generated UTDK provider client for Notion API. Generated UTDK provider types and OpenAPI-backed client for https://developers.notion.com/openapi.json.",
+  "homepage": "https://www.notion.com",
   "keywords": [
     "notion",
     "generated",
@@ -12,26 +12,36 @@
   ],
   "utdk": {
     "provider": "notion",
-    "generation": 1,
-    "generatedAt": "2026-08-12T13:38:42.286Z",
+    "generation": 2,
+    "generatedAt": "2026-12-29T00:37:17.914Z",
     "auth": {
-      "schemes": [],
+      "schemes": [
+        {
+          "id": "bearerAuth",
+          "type": "http",
+          "scheme": "bearer"
+        },
+        {
+          "id": "basicAuth",
+          "type": "http",
+          "scheme": "basic"
+        }
+      ],
       "operationOverrides": {}
     },
     "openapi": {
       "title": "Notion API",
-      "url": "https://api.apis.guru/v2/specs/notion.com/1.0.0/openapi.json",
+      "url": "https://developers.notion.com/openapi.json",
       "version": "1.0.0",
-      "termsOfService": null,
-      "icon": "https://api.apis.guru/v2/cache/logo/https_notion.com_front-static_logo-ios.png"
+      "termsOfService": "https://notion.notion.site/Terms-and-Privacy-28ffdd083dc3473e9c2da6ec011b58ac"
     },
     "provenance": {
-      "source": "composio",
-      "originDomain": "developers.notion.com",
-      "originSpecUrl": "https://api.apis.guru/v2/specs/notion.com/1.0.0/openapi.json"
+      "source": "vendor",
+      "originDomain": "notion.com",
+      "originSpecUrl": "https://developers.notion.com/openapi.json"
     },
     "branding": {
-      "site": "https://developers.notion.com"
+      "site": "https://www.notion.com"
     }
   }
 }

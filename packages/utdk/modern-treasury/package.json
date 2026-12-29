@@ -1,0 +1,42 @@
+{
+  "name": "@utdk/modern-treasury",
+  "version": "1.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Modern Treasury. The Modern Treasury REST API. Please see https://docs.moderntreasury.com for more details.",
+  "homepage": "https://www.moderntreasury.com",
+  "keywords": [
+    "modern-treasury",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "modern-treasury",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:20:50.497Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "basic_auth",
+          "type": "http",
+          "scheme": "basic"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Modern Treasury",
+      "url": "https://raw.githubusercontent.com/Modern-Treasury/modern-treasury-openapi/HEAD/openapi/mt_openapi_spec_v1.yaml",
+      "version": "v1",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "moderntreasury.com",
+      "originSpecUrl": "https://raw.githubusercontent.com/Modern-Treasury/modern-treasury-openapi/HEAD/openapi/mt_openapi_spec_v1.yaml"
+    },
+    "branding": {
+      "site": "https://www.moderntreasury.com"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "@utdk/xai",
+  "version": "1.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for xAI's REST API. REST API for xAI compatible with other providers.",
+  "homepage": "https://x.ai",
+  "keywords": [
+    "xai",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "xai",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:23:55.640Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "bearerAuth",
+          "type": "http",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "xAI's REST API",
+      "url": "https://docs.x.ai/openapi.json",
+      "version": "1.0.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "x.ai",
+      "originSpecUrl": "https://docs.x.ai/openapi.json"
+    },
+    "branding": {
+      "site": "https://x.ai"
+    }
+  }
+}

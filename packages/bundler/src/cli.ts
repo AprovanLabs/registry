@@ -8,7 +8,8 @@ import { runReviewPhase } from "./phases/review.js";
 import { runShipPhase } from "./phases/ship.js";
 import { DEFAULT_OUTPUT_ROOT } from "./provider.js";
 import { runSmokeTest } from "./verification/smoke.js";
-import { regenerateProvider, runFullPipeline } from "./index.js";
+import { runBatch } from "./batch.js";
+import { regenerateProvider } from "./index.js";
 
 // Load the package-local .env (LLM provider config) regardless of runner —
 // tsx does not read .env files on its own. Existing env vars win.
@@ -210,12 +211,10 @@ async function main(): Promise<void> {
       return;
     }
 
-    // Full pipeline (no --phase)
-    const result = await runFullPipeline({
-      provider: parsed.provider,
-      outputRoot: parsed.outputRoot,
-    });
-    writeJson({ ok: true, command: "generate", provider: parsed.provider, result });
+    const [result] = await runBatch({ mode: "generate", providers: [parsed.provider], outputRoot: parsed.outputRoot });
+    const ok = result!.status !== "rejected";
+    writeJson({ ok, command: "generate", provider: parsed.provider, result });
+    if (!ok) process.exitCode = 1;
   }
 }
 

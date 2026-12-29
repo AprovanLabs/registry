@@ -47,10 +47,6 @@ export function readReport(file: string): VerificationReport | undefined {
   return existsSync(file) ? readJson<VerificationReport>(file) : undefined;
 }
 
-const UNREGISTERED: Record<string, string> = {
-  producthunt: "Product Hunt's API is GraphQL-only, so the spec yields no operations.",
-};
-
 function pendingLive(provider: CatalogProvider): ProviderReport["live"] {
   const plan = planFor(provider.id);
   if (!plan?.checks?.length) {
@@ -171,10 +167,7 @@ export function mergeReport(
     contractImplementations: impls.filter((i) => i.status === "passed").length,
   };
   const unregistered = Object.fromEntries(
-    unregisteredProviders().map((id) => [
-      id,
-      UNREGISTERED[id] ?? "Not registered in packages/utdk/registry.json.",
-    ])
+    unregisteredProviders().map((id) => [id, "Not registered in packages/utdk/registry.json."])
   );
   return { version: 1, generatedAt: run.at, summary, providers, contracts, unregistered };
 }

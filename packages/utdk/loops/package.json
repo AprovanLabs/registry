@@ -1,0 +1,42 @@
+{
+  "name": "@utdk/loops",
+  "version": "1.21.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Loops OpenAPI Spec. This is the OpenAPI Spec for the [Loops API](https://loops.so/docs/api).",
+  "homepage": "https://loops.so",
+  "keywords": [
+    "loops",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "loops",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:20:33.301Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "apiKey",
+          "type": "http",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Loops OpenAPI Spec",
+      "url": "https://loops.so/docs/openapi.json",
+      "version": "1.21.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "loops.so",
+      "originSpecUrl": "https://loops.so/docs/openapi.json"
+    },
+    "branding": {
+      "site": "https://loops.so"
+    }
+  }
+}

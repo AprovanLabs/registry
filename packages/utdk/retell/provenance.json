@@ -1,0 +1,23 @@
+{
+  "provider": "retell",
+  "generatedAt": "2026-12-29T00:22:12.036Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://docs.retellai.com/openapi-final.yaml",
+    "hash": "sha256:522210c2bf93458ebd65d775e2a5ce06eff505fb9ab857513f019d56ab65d7e7",
+    "fetchedAt": "2026-12-29T00:22:12.036Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 50
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}
