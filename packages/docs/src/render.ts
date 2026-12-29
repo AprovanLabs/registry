@@ -439,7 +439,11 @@ function authFacts(manifest: ProviderManifest, context: DocsContext = {}): strin
             ? `\`{${field.name}}\` in the base URL`
             : auth.kind === "basic"
               ? `Basic auth ${field.id} in the \`${field.name}\` header`
-              : `\`${field.name}\` ${field.in}${field.prefix ? ` with prefix \`${field.prefix.trim()}\`` : ""}`,
+              : `\`${field.name}\` ${field.in}${field.prefix ? ` with prefix \`${field.prefix.trim()}\`` : ""}${
+                  field.prefix && field.omitPrefixFor?.length
+                    ? `, except values starting with ${field.omitPrefixFor.map((start) => `\`${start}\``).join(" or ")}, which are sent as given`
+                    : ""
+                }`,
         ])
       )
     );

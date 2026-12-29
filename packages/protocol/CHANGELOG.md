@@ -1,5 +1,9 @@
 # @utdk/protocol
 
+## 0.5.0
+
+- Auth fields may list `omitPrefixFor`: values sent without the field's `prefix`.
+
 ## 0.4.0
 
 - `ToolDescriptor.claims` carries reviewed statements about an operation. `ToolListQuery` gains `property` and `lean`.

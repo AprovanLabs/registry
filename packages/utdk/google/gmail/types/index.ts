@@ -1,4 +1,4 @@
-import type { AutoForwarding, CseIdentity, CseKeyPair, CsePrivateKeyMetadata, Delegate, DisableCseKeyPairRequest, Draft, EnableCseKeyPairRequest, Filter, FilterAction, FilterCriteria, ForwardingAddress, ImapSettings, Label, LabelColor, LanguageSettings, ListCseIdentitiesResponse, ListCseKeyPairsResponse, ListDelegatesResponse, ListDraftsResponse, ListFiltersResponse, ListForwardingAddressesResponse, ListHistoryResponse, ListLabelsResponse, ListMessagesResponse, ListSendAsResponse, ListSmimeInfoResponse, ListThreadsResponse, Message, MessagePartBody, ObliterateCseKeyPairRequest, PopSettings, Profile, SendAs, SmimeInfo, SmtpMsa, Thread, VacationSettings, WatchResponse } from "./schemas.js";
+import type { AutoForwarding, CseIdentity, CseKeyPair, CsePrivateKeyMetadata, Delegate, DisableCseKeyPairRequest, Draft, EnableCseKeyPairRequest, Filter, FilterAction, FilterCriteria, ForwardingAddress, ImapSettings, Label, LabelColor, LanguageSettings, ListCseIdentitiesResponse, ListCseKeyPairsResponse, ListDelegatesResponse, ListDraftsResponse, ListFiltersResponse, ListForwardingAddressesResponse, ListHistoryResponse, ListLabelsResponse, ListMessagesResponse, ListSendAsResponse, ListSmimeInfoResponse, ListThreadsResponse, Message, MessagePart, MessagePartBody, ObliterateCseKeyPairRequest, PopSettings, Profile, SendAs, SmimeInfo, SmtpMsa, Thread, VacationSettings, WatchResponse } from "./schemas.js";
 
 export type GoogleGmailClient = {
   /**
@@ -43,7 +43,10 @@ export type GoogleGmailClient = {
    * Creates a new draft with the `DRAFT` label.
    */
   gmailUsersDraftsCreate: (input: {
-    body?: Draft;
+    /** The immutable ID of the draft. */
+    id?: string;
+    /** The message content of the draft. */
+    message?: Message;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     userId: string;
     /** V1 error format. */
@@ -74,7 +77,10 @@ export type GoogleGmailClient = {
    * Sends the specified, existing draft to the recipients in the `To`, `Cc`, and `Bcc` headers.
    */
   gmailUsersDraftsSend: (input: {
-    body?: Draft;
+    /** The immutable ID of the draft. */
+    id?: string;
+    /** The message content of the draft. */
+    message?: Message;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     userId: string;
     /** V1 error format. */
@@ -139,11 +145,14 @@ export type GoogleGmailClient = {
    * Replaces a draft's content.
    */
   gmailUsersDraftsUpdate: (input: {
-    body?: Draft;
+    /** The immutable ID of the draft. */
+    id?: string;
+    /** The message content of the draft. */
+    message?: Message;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     userId: string;
     /** The ID of the draft to update. */
-    id: string;
+    pathId: string;
     /** V1 error format. */
     "$.xgafv"?: "1" | "2";
     /** OAuth access token. */
@@ -166,7 +175,7 @@ export type GoogleGmailClient = {
     upload_protocol?: string;
     /** Legacy upload protocol for media (e.g. "media", "multipart"). */
     uploadType?: string;
-  }) => Promise<Draft>;
+  }, options?: { params: { id: string } }) => Promise<Draft>;
 
   /**
    * Immediately and permanently deletes the specified draft. Does not simply trash it.
@@ -532,7 +541,24 @@ export type GoogleGmailClient = {
    * Directly inserts a message into only this user's mailbox similar to `IMAP APPEND`, bypassing most scanning and classification. Does not send a message.
    */
   gmailUsersMessagesInsert: (input: {
-    body?: Message;
+    /** The ID of the last history record that modified this message. */
+    historyId?: string;
+    /** The immutable ID of the message. */
+    id?: string;
+    /** The internal message creation timestamp (epoch ms), which determines ordering in the inbox. For normal SMTP-received email, this represents the time the message was originally accepted by Google, which is more reliable than the `Date` header. However, for API-migrated mail, it can be configured by client to be based on the `Date` header. */
+    internalDate?: string;
+    /** List of IDs of labels applied to this message. */
+    labelIds?: (string)[];
+    /** The parsed email structure in the message parts. */
+    payload?: MessagePart;
+    /** The entire email message in an RFC 2822 formatted and base64url encoded string. Returned in `messages.get` and `drafts.get` responses when the `format=RAW` parameter is supplied. */
+    raw?: string;
+    /** Estimated size in bytes of the message. */
+    sizeEstimate?: number;
+    /** A short part of the message text. */
+    snippet?: string;
+    /** The ID of the thread the message belongs to. To add a message or draft to a thread, the following criteria must be met: 1. The requested `threadId` must be specified on the `Message` or `Draft.Message` you supply with your request. 2. The `References` and `In-Reply-To` headers must be set in compliance with the [RFC 2822](https://tools.ietf.org/html/rfc2822) standard. 3. The `Subject` headers must match.  */
+    threadId?: string;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     userId: string;
     /** V1 error format. */
@@ -635,7 +661,24 @@ export type GoogleGmailClient = {
    * Imports a message into only this user's mailbox, with standard email delivery scanning and classification similar to receiving via SMTP. This method doesn't perform SPF checks, so it might not work for some spam messages, such as those attempting to perform domain spoofing. This method does not send a message. Note: This function doesn't trigger forwarding rules or filters set up by the user.
    */
   gmailUsersMessagesImport: (input: {
-    body?: Message;
+    /** The ID of the last history record that modified this message. */
+    historyId?: string;
+    /** The immutable ID of the message. */
+    id?: string;
+    /** The internal message creation timestamp (epoch ms), which determines ordering in the inbox. For normal SMTP-received email, this represents the time the message was originally accepted by Google, which is more reliable than the `Date` header. However, for API-migrated mail, it can be configured by client to be based on the `Date` header. */
+    internalDate?: string;
+    /** List of IDs of labels applied to this message. */
+    labelIds?: (string)[];
+    /** The parsed email structure in the message parts. */
+    payload?: MessagePart;
+    /** The entire email message in an RFC 2822 formatted and base64url encoded string. Returned in `messages.get` and `drafts.get` responses when the `format=RAW` parameter is supplied. */
+    raw?: string;
+    /** Estimated size in bytes of the message. */
+    sizeEstimate?: number;
+    /** A short part of the message text. */
+    snippet?: string;
+    /** The ID of the thread the message belongs to. To add a message or draft to a thread, the following criteria must be met: 1. The requested `threadId` must be specified on the `Message` or `Draft.Message` you supply with your request. 2. The `References` and `In-Reply-To` headers must be set in compliance with the [RFC 2822](https://tools.ietf.org/html/rfc2822) standard. 3. The `Subject` headers must match.  */
+    threadId?: string;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     userId: string;
     /** V1 error format. */
@@ -674,7 +717,24 @@ export type GoogleGmailClient = {
    * Sends the specified message to the recipients in the `To`, `Cc`, and `Bcc` headers. For example usage, see [Sending email](https://developers.google.com/gmail/api/guides/sending).
    */
   gmailUsersMessagesSend: (input: {
-    body?: Message;
+    /** The ID of the last history record that modified this message. */
+    historyId?: string;
+    /** The immutable ID of the message. */
+    id?: string;
+    /** The internal message creation timestamp (epoch ms), which determines ordering in the inbox. For normal SMTP-received email, this represents the time the message was originally accepted by Google, which is more reliable than the `Date` header. However, for API-migrated mail, it can be configured by client to be based on the `Date` header. */
+    internalDate?: string;
+    /** List of IDs of labels applied to this message. */
+    labelIds?: (string)[];
+    /** The parsed email structure in the message parts. */
+    payload?: MessagePart;
+    /** The entire email message in an RFC 2822 formatted and base64url encoded string. Returned in `messages.get` and `drafts.get` responses when the `format=RAW` parameter is supplied. */
+    raw?: string;
+    /** Estimated size in bytes of the message. */
+    sizeEstimate?: number;
+    /** A short part of the message text. */
+    snippet?: string;
+    /** The ID of the thread the message belongs to. To add a message or draft to a thread, the following criteria must be met: 1. The requested `threadId` must be specified on the `Message` or `Draft.Message` you supply with your request. 2. The `References` and `In-Reply-To` headers must be set in compliance with the [RFC 2822](https://tools.ietf.org/html/rfc2822) standard. 3. The `Subject` headers must match.  */
+    threadId?: string;
     /** The user's email address. The special value `me` can be used to indicate the authenticated user. */
     userId: string;
     /** V1 error format. */

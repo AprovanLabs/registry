@@ -1,0 +1,10 @@
+{
+  "requestContentTypes": {
+    "gmail.users.drafts.create": "application/json",
+    "gmail.users.drafts.send": "application/json",
+    "gmail.users.drafts.update": "application/json",
+    "gmail.users.messages.insert": "application/json",
+    "gmail.users.messages.import": "application/json",
+    "gmail.users.messages.send": "application/json"
+  }
+}

@@ -1,69 +1,103 @@
 {
   "provider": "linear",
-  "generatedAt": "2026-07-20T00:08:43.090Z",
-  "sourceHash": "a5f6844ebd1cf5c37e3ff2d22da2ff13138979e48a7d93558f78f790ccfbdbc7",
-  "model": "zai-org/GLM-5.2",
+  "generatedAt": "2026-12-29T04:30:24.494Z",
+  "sourceHash": "1e828a6bb79bcbe83570653a127d568ca88d0812266fbcb975a63f7e56b68882",
+  "model": "grok-4.8-eap",
   "webhooks": {
     "supported": true,
-    "summary": "Linear exposes a REST webhook management API (separate from its GraphQL API) for creating, listing, retrieving, updating, and deleting webhooks. The OpenAPI content confirms webhook support but does not formally enumerate event names, webhook payload schemas, callback definitions, or signature header specifications.",
+    "summary": "Linear sends a signed HTTP POST to an HTTPS endpoint when data in one team or in all public teams is created, updated, or removed. Webhooks are managed in Linear's API settings or through GraphQL, which the createWebhook, listWebhooks, getWebhook, updateWebhook, and deleteWebhook operations wrap. Only workspace admins, or OAuth apps with the admin scope, can manage them.",
     "configMethods": [
+      "console",
       "api"
     ],
-    "events": [],
+    "events": [
+      {
+        "name": "Issue",
+        "description": "An issue was created, updated, or removed."
+      },
+      {
+        "name": "Comment",
+        "description": "A comment was created, updated, or removed."
+      },
+      {
+        "name": "Attachment",
+        "description": "An issue attachment was created, updated, or removed."
+      },
+      {
+        "name": "IssueLabel",
+        "description": "An issue label was created, updated, or removed."
+      },
+      {
+        "name": "Reaction",
+        "description": "A reaction was created, updated, or removed."
+      },
+      {
+        "name": "Project",
+        "description": "A project was created, updated, or removed."
+      },
+      {
+        "name": "ProjectUpdate",
+        "description": "A project update was created, updated, or removed."
+      },
+      {
+        "name": "Cycle",
+        "description": "A cycle was created, updated, or removed."
+      },
+      {
+        "name": "User",
+        "description": "A user was created, updated, or removed."
+      }
+    ],
     "managementEndpoints": [
       {
-        "method": "GET",
-        "path": "/webhooks",
-        "description": "List all webhooks for the authenticated workspace"
+        "method": "POST",
+        "path": "/graphql",
+        "description": "listWebhooks: runs the webhooks query."
       },
       {
         "method": "POST",
-        "path": "/webhooks",
-        "description": "Create a new webhook"
+        "path": "/graphql",
+        "description": "createWebhook: runs the webhookCreate mutation."
       },
       {
-        "method": "GET",
-        "path": "/webhooks/{webhookId}",
-        "description": "Retrieve a specific webhook by ID"
+        "method": "POST",
+        "path": "/graphql",
+        "description": "getWebhook: runs the webhook query."
       },
       {
-        "method": "PATCH",
-        "path": "/webhooks/{webhookId}",
-        "description": "Update webhook URL, secret, enabled status, or resource types"
+        "method": "POST",
+        "path": "/graphql",
+        "description": "updateWebhook: runs the webhookUpdate mutation."
       },
       {
-        "method": "DELETE",
-        "path": "/webhooks/{webhookId}",
-        "description": "Delete a webhook"
+        "method": "POST",
+        "path": "/graphql",
+        "description": "deleteWebhook: runs the webhookDelete mutation."
       }
     ],
     "signature": {
-      "header": null,
-      "scheme": null,
-      "detail": "The updateWebhook (PATCH /webhooks/{webhookId}) operation description references a 'secret' field that can be set, which strongly implies Linear supports HMAC-based payload signing with a shared secret. However, the specific signature header name and hashing algorithm are not documented in the provided OpenAPI content."
+      "header": "Linear-Signature",
+      "scheme": "HMAC-SHA256",
+      "detail": "Hex-encoded HMAC-SHA256 of the raw request body, keyed with the webhook's secret. Also check that the body's webhookTimestamp, in milliseconds, is within a minute of the current time."
     },
-    "payloadFormat": null,
-    "docsUrl": "https://developers.linear.app",
+    "payloadFormat": "application/json",
+    "docsUrl": "https://linear.app/developers/webhooks",
     "setupSteps": [
       {
-        "title": "Obtain your registry inbound hook URL",
-        "detail": "In the package registry, navigate to your workspace's webhooks settings area and copy the stable inbound hook URL provided for triggering workflows."
+        "title": "Connect an admin credential",
+        "detail": "Connect a Linear personal API key from a workspace admin, or an OAuth token with the admin scope."
       },
       {
-        "title": "Authenticate with the Linear API",
-        "detail": "Use a Linear API key or OAuth token to authenticate requests against the Linear REST API. Refer to https://developers.linear.app for authentication details."
+        "title": "Create the webhook",
+        "detail": "Call createWebhook with your public HTTPS URL, the resourceTypes to receive, and either a teamId or allPublicTeams set to true."
       },
       {
-        "title": "Create a webhook via the Linear REST API",
-        "detail": "Send a POST request to /webhooks with the registry's inbound hook URL as the callback URL. Include the desired resource types (e.g., issues, comments, projects, cycles) and, if supported by the full API schema, set a secret value for payload signature verification. Store the returned webhook ID for future management."
+        "title": "Store the signing secret",
+        "detail": "Save webhook.secret from the response and use it to verify the Linear-Signature header of each delivery."
       },
       {
-        "title": "Verify webhook delivery (if a secret was configured)",
-        "detail": "If Linear signs payloads using the configured secret, ensure your registry/workflow validates the incoming signature header on each webhook delivery. Note: the exact header name and verification algorithm are not specified in the provided OpenAPI content; consult Linear's full developer documentation at https://developers.linear.app for signature verification specifics."
-      },
-      {
-        "title": "Confirm the hook is registered",
-        "detail": "Send GET /webhooks (or GET /webhooks/{webhookId} with the ID from step 3) to confirm the webhook is active and points at your registry hook URL. The webhook should now appear in the registry webhooks area as a registered provider hook."
+        "title": "Answer deliveries promptly",
+        "detail": "Respond with HTTP 200 within five seconds. Linear retries failed deliveries and may disable an endpoint that keeps failing."
       }
     ]
   }

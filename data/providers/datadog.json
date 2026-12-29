@@ -23,5 +23,27 @@
         "optional": true
       }
     ]
+  },
+  "operationHostParams": {
+    "site": {
+      "navy.oncall.datadoghq.com": {
+        "datadoghq.com": "navy.oncall.datadoghq.com",
+        "us3.datadoghq.com": "teal.oncall.datadoghq.com",
+        "us5.datadoghq.com": "coral.oncall.datadoghq.com",
+        "ap1.datadoghq.com": "saffron.oncall.datadoghq.com",
+        "ap2.datadoghq.com": "lava.oncall.datadoghq.com",
+        "uk1.datadoghq.com": "scarlet.oncall.datadoghq.com",
+        "datadoghq.eu": "beige.oncall.datadoghq.eu"
+      },
+      "browser-intake-datadoghq.com": {
+        "datadoghq.com": "browser-intake-datadoghq.com",
+        "us3.datadoghq.com": "browser-intake-us3-datadoghq.com",
+        "us5.datadoghq.com": "browser-intake-us5-datadoghq.com",
+        "ap1.datadoghq.com": "browser-intake-ap1-datadoghq.com",
+        "ap2.datadoghq.com": "browser-intake-ap2-datadoghq.com",
+        "uk1.datadoghq.com": "browser-intake-uk1-datadoghq.com",
+        "datadoghq.eu": "browser-intake-datadoghq.eu"
+      }
+    }
   }
 }

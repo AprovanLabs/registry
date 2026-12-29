@@ -3,7 +3,7 @@
   "info": {
     "title": "Linear API",
     "version": "1.0.0",
-    "description": "Linear is a modern project management tool for high-performance software teams. This API provides REST endpoints for webhooks, OAuth, and attachment management alongside the primary GraphQL API.",
+    "description": "Linear is a project management tool for software teams. Its API is GraphQL: run any query or mutation, or use the ready-made webhook and attachment operations. OAuth token exchange and revocation are form-encoded REST endpoints.",
     "contact": {
       "name": "Linear Developer Support",
       "url": "https://developers.linear.app"
@@ -26,7 +26,9 @@
     }
   ],
   "security": [
-    { "BearerAuth": [] }
+    {
+      "BearerAuth": []
+    }
   ],
   "paths": {
     "/graphql": {
@@ -34,12 +36,16 @@
         "operationId": "executeGraphQL",
         "summary": "Execute a GraphQL query or mutation",
         "description": "Execute a GraphQL query or mutation against the Linear API. This is the primary interface for interacting with issues, projects, teams, cycles, and all Linear data.",
-        "tags": ["GraphQL"],
+        "tags": [
+          "GraphQL"
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/GraphQLRequest" }
+              "schema": {
+                "$ref": "#/components/schemas/GraphQLRequest"
+              }
             }
           }
         },
@@ -48,11 +54,15 @@
             "description": "GraphQL response",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/GraphQLResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/GraphQLResponse"
+                }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
@@ -61,13 +71,17 @@
         "operationId": "exchangeOAuthToken",
         "summary": "Exchange authorization code for access token",
         "description": "Exchange an OAuth 2.0 authorization code for an access token and refresh token. Used in the OAuth authorization code flow.",
-        "tags": ["OAuth"],
+        "tags": [
+          "OAuth"
+        ],
         "security": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/x-www-form-urlencoded": {
-              "schema": { "$ref": "#/components/schemas/TokenRequest" }
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequest"
+              }
             }
           }
         },
@@ -76,11 +90,15 @@
             "description": "OAuth token response",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/TokenResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
               }
             }
           },
-          "400": { "$ref": "#/components/responses/BadRequest" }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
         }
       }
     },
@@ -88,19 +106,31 @@
       "post": {
         "operationId": "revokeOAuthToken",
         "summary": "Revoke an OAuth access token",
-        "description": "Revoke an OAuth access token, invalidating it immediately. Use this when a user disconnects their Linear account.",
-        "tags": ["OAuth"],
+        "description": "Revokes an OAuth access or refresh token, for example when a user disconnects their Linear account.",
+        "tags": [
+          "OAuth"
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/x-www-form-urlencoded": {
               "schema": {
                 "type": "object",
-                "required": ["access_token"],
+                "required": [
+                  "token"
+                ],
                 "properties": {
-                  "access_token": {
+                  "token": {
                     "type": "string",
-                    "description": "The access token to revoke"
+                    "description": "The access or refresh token to revoke."
+                  },
+                  "token_type_hint": {
+                    "type": "string",
+                    "enum": [
+                      "access_token",
+                      "refresh_token"
+                    ],
+                    "description": "Which kind of token this is."
                   }
                 }
               }
@@ -112,191 +142,406 @@
             "description": "Token revoked successfully",
             "content": {
               "application/json": {
-                "schema": { "type": "object" }
+                "schema": {
+                  "type": "object"
+                }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
-    "/webhooks": {
-      "get": {
+    "/graphql#listWebhooks": {
+      "post": {
         "operationId": "listWebhooks",
         "summary": "List webhooks",
-        "description": "Returns a list of all webhooks configured for the authenticated workspace. Webhooks allow you to receive real-time notifications when issues, comments, cycles, or other resources change.",
-        "tags": ["Webhooks"],
-        "parameters": [
-          {
-            "name": "cursor",
-            "in": "query",
-            "description": "Pagination cursor for fetching the next page of results",
-            "schema": { "type": "string" }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "description": "Maximum number of webhooks to return (1-250)",
-            "schema": { "type": "integer", "minimum": 1, "maximum": 250, "default": 50 }
-          }
+        "description": "Lists the webhooks in the workspace. Requires a workspace admin or an OAuth app with the admin scope. For the next page, pass `pageInfo.endCursor` as `after`.",
+        "tags": [
+          "Webhooks"
         ],
-        "responses": {
-          "200": {
-            "description": "List of webhooks",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/WebhookList" }
-              }
-            }
-          },
-          "401": { "$ref": "#/components/responses/Unauthorized" }
-        }
-      },
-      "post": {
-        "operationId": "createWebhook",
-        "summary": "Create a webhook",
-        "description": "Create a new webhook to receive real-time notifications for issue updates, comment creation, project changes, and other events in your Linear workspace.",
-        "tags": ["Webhooks"],
+        "x-graphql": {
+          "query": "query ListWebhooks($after: String, $first: Int) { webhooks(after: $after, first: $first) { nodes { id url label enabled secret resourceTypes allPublicTeams team { id name } createdAt updatedAt } pageInfo { hasNextPage endCursor } } }"
+        },
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/CreateWebhookRequest" }
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "after": {
+                    "type": "string",
+                    "description": "Cursor to continue after: the `endCursor` of the previous page."
+                  },
+                  "first": {
+                    "type": "integer",
+                    "description": "Maximum number of webhooks to return. Linear returns 50 by default and at most 250."
+                  }
+                }
+              }
             }
           }
         },
         "responses": {
-          "201": {
-            "description": "Webhook created",
+          "200": {
+            "description": "A page of webhooks",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Webhook" }
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookList"
+                }
               }
             }
           },
-          "400": { "$ref": "#/components/responses/BadRequest" },
-          "401": { "$ref": "#/components/responses/Unauthorized" }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
-    "/webhooks/{webhookId}": {
-      "get": {
+    "/graphql#createWebhook": {
+      "post": {
+        "operationId": "createWebhook",
+        "summary": "Create a webhook",
+        "description": "Subscribes an HTTPS endpoint to Linear events for one team or for all public teams, and returns the webhook with its signing secret. Requires a workspace admin or an OAuth app with the admin scope.",
+        "tags": [
+          "Webhooks"
+        ],
+        "x-graphql": {
+          "query": "mutation CreateWebhook($url: String!, $resourceTypes: [String!]!, $teamId: String, $allPublicTeams: Boolean, $label: String, $secret: String, $enabled: Boolean) { webhookCreate(input: { url: $url, resourceTypes: $resourceTypes, teamId: $teamId, allPublicTeams: $allPublicTeams, label: $label, secret: $secret, enabled: $enabled }) { success lastSyncId webhook { id url label enabled secret resourceTypes allPublicTeams team { id name } createdAt updatedAt } } }"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "url",
+                  "resourceTypes"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Public HTTPS URL that receives webhook POST requests."
+                  },
+                  "resourceTypes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Event streams to subscribe to. Names are case-sensitive, such as Issue, Comment, IssueLabel, Reaction, Attachment, Project, ProjectUpdate, Cycle, Document, Initiative, Customer, or User."
+                  },
+                  "teamId": {
+                    "type": "string",
+                    "description": "UUID of the one team whose events to deliver. Required unless allPublicTeams is true."
+                  },
+                  "allPublicTeams": {
+                    "type": "boolean",
+                    "description": "Deliver events from every public team, including teams created later. Overrides teamId."
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "Display label of up to 64 characters."
+                  },
+                  "secret": {
+                    "type": "string",
+                    "description": "Secret used to sign payloads. Linear generates one when omitted."
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Whether matching events are delivered."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The created webhook",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookPayload"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/graphql#getWebhook": {
+      "post": {
         "operationId": "getWebhook",
         "summary": "Get a webhook",
-        "description": "Retrieve details of a specific webhook by its ID, including its URL, enabled status, and resource types it listens for.",
-        "tags": ["Webhooks"],
-        "parameters": [
-          {
-            "name": "webhookId",
-            "in": "path",
-            "required": true,
-            "description": "The unique identifier of the webhook",
-            "schema": { "type": "string", "format": "uuid" }
-          }
+        "description": "Returns the configuration of one webhook. Requires a workspace admin or an OAuth app with the admin scope.",
+        "tags": [
+          "Webhooks"
         ],
+        "x-graphql": {
+          "query": "query GetWebhook($id: String!) { webhook(id: $id) { id url label enabled secret resourceTypes allPublicTeams team { id name } createdAt updatedAt } }"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "ID of the webhook to read."
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Webhook details",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Webhook" }
-              }
-            }
-          },
-          "404": { "$ref": "#/components/responses/NotFound" }
-        }
-      },
-      "patch": {
-        "operationId": "updateWebhook",
-        "summary": "Update a webhook",
-        "description": "Update the configuration of an existing webhook. You can change the URL, secret, enabled status, or the resource types the webhook listens for.",
-        "tags": ["Webhooks"],
-        "parameters": [
-          {
-            "name": "webhookId",
-            "in": "path",
-            "required": true,
-            "description": "The unique identifier of the webhook",
-            "schema": { "type": "string", "format": "uuid" }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": { "$ref": "#/components/schemas/UpdateWebhookRequest" }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Webhook updated",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Webhook" }
-              }
-            }
-          },
-          "404": { "$ref": "#/components/responses/NotFound" }
-        }
-      },
-      "delete": {
-        "operationId": "deleteWebhook",
-        "summary": "Delete a webhook",
-        "description": "Permanently delete a webhook. Once deleted, the webhook will no longer receive event notifications.",
-        "tags": ["Webhooks"],
-        "parameters": [
-          {
-            "name": "webhookId",
-            "in": "path",
-            "required": true,
-            "description": "The unique identifier of the webhook to delete",
-            "schema": { "type": "string", "format": "uuid" }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Webhook deleted successfully",
-            "content": {
-              "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": { "type": "boolean" },
-                    "lastSyncId": { "type": "number" }
-                  }
+                  "$ref": "#/components/schemas/Webhook"
                 }
               }
             }
           },
-          "404": { "$ref": "#/components/responses/NotFound" }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
-    "/attachment": {
+    "/graphql#updateWebhook": {
       "post": {
-        "operationId": "createAttachment",
-        "summary": "Create an attachment on an issue",
-        "description": "Create an attachment on a Linear issue to link external resources such as Figma designs, GitHub PRs, Sentry issues, or custom URLs. Attachments are displayed in the issue sidebar.",
-        "tags": ["Attachments"],
+        "operationId": "updateWebhook",
+        "summary": "Update a webhook",
+        "description": "Changes a webhook's destination, events, signing secret, or delivery state. Omitted fields keep their values, and the team scope cannot change. Requires a workspace admin or an OAuth app with the admin scope.",
+        "tags": [
+          "Webhooks"
+        ],
+        "x-graphql": {
+          "query": "mutation UpdateWebhook($id: String!, $url: String, $resourceTypes: [String!], $label: String, $secret: String, $enabled: Boolean) { webhookUpdate(id: $id, input: { url: $url, resourceTypes: $resourceTypes, label: $label, secret: $secret, enabled: $enabled }) { success lastSyncId webhook { id url label enabled secret resourceTypes allPublicTeams team { id name } createdAt updatedAt } } }"
+        },
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/CreateAttachmentRequest" }
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "ID of the webhook to update."
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "New public HTTPS URL that receives webhook POST requests."
+                  },
+                  "resourceTypes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Replaces the full list of event streams. Names are case-sensitive, such as Issue, Comment, IssueLabel, Reaction, Attachment, Project, ProjectUpdate, Cycle, Document, Initiative, Customer, or User."
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "New display label of up to 64 characters."
+                  },
+                  "secret": {
+                    "type": "string",
+                    "description": "Replacement signing secret."
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "description": "Set false to pause delivery or true to resume it."
+                  }
+                }
+              }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Attachment created",
+            "description": "The updated webhook",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/AttachmentPayload" }
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookPayload"
+                }
               }
             }
           },
-          "400": { "$ref": "#/components/responses/BadRequest" }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/graphql#deleteWebhook": {
+      "post": {
+        "operationId": "deleteWebhook",
+        "summary": "Delete a webhook",
+        "description": "Permanently deletes a webhook and stops future deliveries. Requires a workspace admin or an OAuth app with the admin scope.",
+        "tags": [
+          "Webhooks"
+        ],
+        "x-graphql": {
+          "query": "mutation DeleteWebhook($id: String!) { webhookDelete(id: $id) { success lastSyncId entityId } }"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "ID of the webhook to delete."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletePayload"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/graphql#createAttachment": {
+      "post": {
+        "operationId": "createAttachment",
+        "summary": "Create an attachment on an issue",
+        "description": "Attaches a link to an external resource, such as a pull request, design, or support ticket, to an issue. If that URL is already attached to the issue, Linear updates the existing attachment.",
+        "tags": [
+          "Attachments"
+        ],
+        "x-graphql": {
+          "query": "mutation CreateAttachment($issueId: String!, $url: String!, $title: String!, $subtitle: String, $iconUrl: String, $metadata: JSONObject, $groupBySource: Boolean, $commentBody: String) { attachmentCreate(input: { issueId: $issueId, url: $url, title: $title, subtitle: $subtitle, iconUrl: $iconUrl, metadata: $metadata, groupBySource: $groupBySource, commentBody: $commentBody }) { success lastSyncId attachment { id url title subtitle groupBySource metadata issue { id identifier } createdAt updatedAt } } }"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "issueId",
+                  "url",
+                  "title"
+                ],
+                "properties": {
+                  "issueId": {
+                    "type": "string",
+                    "description": "UUID or identifier of the issue, such as LIN-123."
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "URL of the external resource. Unique per issue."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Title shown for the attachment."
+                  },
+                  "subtitle": {
+                    "type": "string",
+                    "description": "Subtitle shown below the title."
+                  },
+                  "iconUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "URL of a JPG or PNG icon shown with the attachment."
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "Custom data shown with the attachment. `attributes` holds name/value pairs and `messages` holds objects with subject, body, and timestamp."
+                  },
+                  "groupBySource": {
+                    "type": "boolean",
+                    "description": "Group attachments from the same source application on the issue."
+                  },
+                  "commentBody": {
+                    "type": "string",
+                    "description": "Markdown for a comment linked to a new attachment."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The created or updated attachment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentPayload"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     }
@@ -306,7 +551,7 @@
       "BearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Linear API personal access token or OAuth 2.0 access token"
+        "description": "Linear personal API key, sent without a prefix, or OAuth 2.0 access token, sent as a bearer token."
       }
     },
     "responses": {
@@ -314,7 +559,9 @@
         "description": "Authentication required",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" }
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
           }
         }
       },
@@ -322,15 +569,9 @@
         "description": "Invalid request parameters",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" }
-          }
-        }
-      },
-      "NotFound": {
-        "description": "Resource not found",
-        "content": {
-          "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" }
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
           }
         }
       }
@@ -338,7 +579,9 @@
     "schemas": {
       "GraphQLRequest": {
         "type": "object",
-        "required": ["query"],
+        "required": [
+          "query"
+        ],
         "properties": {
           "query": {
             "type": "string",
@@ -365,33 +608,49 @@
           },
           "errors": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/GraphQLError" }
+            "items": {
+              "$ref": "#/components/schemas/GraphQLError"
+            }
           }
         }
       },
       "GraphQLError": {
         "type": "object",
         "properties": {
-          "message": { "type": "string" },
+          "message": {
+            "type": "string"
+          },
           "locations": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "line": { "type": "integer" },
-                "column": { "type": "integer" }
+                "line": {
+                  "type": "integer"
+                },
+                "column": {
+                  "type": "integer"
+                }
               }
             }
           },
           "path": {
             "type": "array",
-            "items": { "type": "string" }
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
       "TokenRequest": {
         "type": "object",
-        "required": ["code", "redirect_uri", "client_id", "client_secret", "grant_type"],
+        "required": [
+          "code",
+          "redirect_uri",
+          "client_id",
+          "client_secret",
+          "grant_type"
+        ],
         "properties": {
           "code": {
             "type": "string",
@@ -411,7 +670,9 @@
           },
           "grant_type": {
             "type": "string",
-            "enum": ["authorization_code"],
+            "enum": [
+              "authorization_code"
+            ],
             "description": "OAuth grant type"
           }
         }
@@ -441,36 +702,59 @@
           }
         }
       },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "extensions": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
       "Webhook": {
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Unique webhook identifier"
+            "type": "string"
           },
           "url": {
             "type": "string",
-            "format": "uri",
-            "description": "The URL that receives webhook event payloads"
+            "nullable": true
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
           },
           "enabled": {
-            "type": "boolean",
-            "description": "Whether the webhook is active"
+            "type": "boolean"
           },
           "secret": {
             "type": "string",
-            "description": "HMAC secret for validating webhook signatures"
+            "nullable": true
           },
           "resourceTypes": {
             "type": "array",
-            "items": { "type": "string" },
-            "description": "Resource types this webhook listens to (e.g. Issue, Comment, Project)"
+            "items": {
+              "type": "string"
+            }
           },
-          "teamId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Team this webhook is scoped to (null for workspace-wide)"
+          "allPublicTeams": {
+            "type": "boolean"
+          },
+          "team": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "nullable": true
           },
           "createdAt": {
             "type": "string",
@@ -487,131 +771,104 @@
         "properties": {
           "nodes": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/Webhook" }
+            "items": {
+              "$ref": "#/components/schemas/Webhook"
+            }
           },
-          "pageInfo": { "$ref": "#/components/schemas/PageInfo" }
-        }
-      },
-      "PageInfo": {
-        "type": "object",
-        "properties": {
-          "hasNextPage": { "type": "boolean" },
-          "hasPreviousPage": { "type": "boolean" },
-          "startCursor": { "type": "string" },
-          "endCursor": { "type": "string" }
-        }
-      },
-      "CreateWebhookRequest": {
-        "type": "object",
-        "required": ["url"],
-        "properties": {
-          "url": {
-            "type": "string",
-            "format": "uri",
-            "description": "URL to receive webhook event payloads"
-          },
-          "secret": {
-            "type": "string",
-            "description": "HMAC secret for signing webhook payloads"
-          },
-          "enabled": {
-            "type": "boolean",
-            "default": true,
-            "description": "Whether to enable the webhook immediately"
-          },
-          "resourceTypes": {
-            "type": "array",
-            "items": { "type": "string" },
-            "description": "Resource types to subscribe to"
-          },
-          "teamId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Team to scope this webhook to (omit for workspace-wide)"
-          }
-        }
-      },
-      "UpdateWebhookRequest": {
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string",
-            "format": "uri",
-            "description": "New URL for the webhook"
-          },
-          "secret": {
-            "type": "string",
-            "description": "New HMAC secret"
-          },
-          "enabled": {
-            "type": "boolean",
-            "description": "Enable or disable the webhook"
-          },
-          "resourceTypes": {
-            "type": "array",
-            "items": { "type": "string" },
-            "description": "Updated list of resource types to subscribe to"
-          }
-        }
-      },
-      "CreateAttachmentRequest": {
-        "type": "object",
-        "required": ["issueId", "url", "title"],
-        "properties": {
-          "issueId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "ID of the issue to attach to"
-          },
-          "url": {
-            "type": "string",
-            "format": "uri",
-            "description": "URL of the external resource"
-          },
-          "title": {
-            "type": "string",
-            "description": "Display title for the attachment"
-          },
-          "subtitle": {
-            "type": "string",
-            "description": "Optional subtitle shown below the title"
-          },
-          "iconUrl": {
-            "type": "string",
-            "format": "uri",
-            "description": "URL of the attachment icon"
-          },
-          "metadata": {
+          "pageInfo": {
             "type": "object",
-            "additionalProperties": true,
-            "description": "Additional metadata for the attachment"
+            "properties": {
+              "hasNextPage": {
+                "type": "boolean"
+              },
+              "endCursor": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          }
+        }
+      },
+      "WebhookPayload": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "lastSyncId": {
+            "type": "number"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/Webhook"
+          }
+        }
+      },
+      "DeletePayload": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "lastSyncId": {
+            "type": "number"
+          },
+          "entityId": {
+            "type": "string"
           }
         }
       },
       "AttachmentPayload": {
         "type": "object",
         "properties": {
-          "success": { "type": "boolean" },
-          "lastSyncId": { "type": "number" },
+          "success": {
+            "type": "boolean"
+          },
+          "lastSyncId": {
+            "type": "number"
+          },
           "attachment": {
             "type": "object",
             "properties": {
-              "id": { "type": "string", "format": "uuid" },
-              "url": { "type": "string", "format": "uri" },
-              "title": { "type": "string" },
-              "subtitle": { "type": "string" },
-              "createdAt": { "type": "string", "format": "date-time" }
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "subtitle": {
+                "type": "string",
+                "nullable": true
+              },
+              "groupBySource": {
+                "type": "boolean"
+              },
+              "metadata": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "issue": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "identifier": {
+                    "type": "string"
+                  }
+                }
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
             }
-          }
-        }
-      },
-      "Error": {
-        "type": "object",
-        "properties": {
-          "message": { "type": "string" },
-          "extensions": {
-            "type": "object",
-            "additionalProperties": true
           }
         }
       }

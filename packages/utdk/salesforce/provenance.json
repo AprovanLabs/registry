@@ -1,12 +1,12 @@
 {
   "provider": "salesforce",
-  "generatedAt": "2026-05-30T12:25:01.103Z",
+  "generatedAt": "2026-12-29T04:29:52.288Z",
   "generation": 1,
   "source": {
     "type": "openapi",
     "url": "repo://data/openapi/salesforce.json",
-    "hash": "sha256:054859dfe1c316be80d825f3065c900ef8c3686a0fa445500c94f8dc21e153f3",
-    "fetchedAt": "2026-05-30T12:25:01.103Z"
+    "hash": "sha256:89ee4868ab96c86f8a1fa88c869a92191ba7738a59a2628986927886bb1187b6",
+    "fetchedAt": "2026-12-29T04:29:52.288Z"
   },
   "ingestSource": "composio",
   "pipeline": {

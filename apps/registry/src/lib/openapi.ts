@@ -281,7 +281,8 @@ export async function loadProviderOperations(providerPath: string): Promise<Oper
         summary: typeof op.summary === "string" ? op.summary : null,
         description: typeof op.description === "string" ? op.description : null,
         httpMethod: method.toUpperCase(),
-        httpPath,
+        // GraphQL-backed operations share an endpoint under `<endpoint>#<name>`.
+        httpPath: op["x-graphql"] ? httpPath.split("#")[0]! : httpPath,
         parameters,
         requestBodyFields,
         outputs,

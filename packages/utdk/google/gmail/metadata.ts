@@ -59,9 +59,12 @@ export const toolMetadata = {
       "gmailUsersDraftsCreate"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "message/cpim",
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "id",
+      "message"
+    ],
+    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -105,9 +108,12 @@ export const toolMetadata = {
       "gmailUsersDraftsSend"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "message/cpim",
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "id",
+      "message"
+    ],
+    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -200,14 +206,19 @@ export const toolMetadata = {
       "gmailUsersDraftsUpdate"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "message/cpim",
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "id",
+      "message"
+    ],
+    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "PUT",
     "routeTemplate": "/gmail/v1/users/{userId}/drafts/{id}",
-    "pathConflictKeys": [],
+    "pathConflictKeys": [
+      "id"
+    ],
     "pathParameterKeys": [
       "userId",
       "id"
@@ -226,6 +237,9 @@ export const toolMetadata = {
       "upload_protocol",
       "uploadType"
     ],
+    "argumentNames": {
+      "path:id": "pathId"
+    },
     "description": "Replaces a draft's content.",
     "parameterDescriptions": {
       "$.xgafv": "V1 error format.",
@@ -729,9 +743,19 @@ export const toolMetadata = {
       "gmailUsersMessagesInsert"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "message/cpim",
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "historyId",
+      "id",
+      "internalDate",
+      "labelIds",
+      "payload",
+      "raw",
+      "sizeEstimate",
+      "snippet",
+      "threadId"
+    ],
+    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -877,9 +901,19 @@ export const toolMetadata = {
       "gmailUsersMessagesImport"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "message/cpim",
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "historyId",
+      "id",
+      "internalDate",
+      "labelIds",
+      "payload",
+      "raw",
+      "sizeEstimate",
+      "snippet",
+      "threadId"
+    ],
+    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
@@ -931,9 +965,19 @@ export const toolMetadata = {
       "gmailUsersMessagesSend"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "raw",
-    "bodyPropertyKeys": [],
-    "contentType": "message/cpim",
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "historyId",
+      "id",
+      "internalDate",
+      "labelIds",
+      "payload",
+      "raw",
+      "sizeEstimate",
+      "snippet",
+      "threadId"
+    ],
+    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",

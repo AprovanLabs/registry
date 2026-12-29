@@ -1,8 +1,8 @@
 {
   "name": "@utdk/linear",
-  "version": "1.0.0-20260812.1",
+  "version": "1.0.0-20261229.1",
   "type": "module",
-  "description": "Generated UTDK provider client for Linear API. Linear is a modern project management tool for high-performance software teams. This API provides REST endpoints for webhooks, OAuth, and attachment management alongside the primary GraphQL API.",
+  "description": "Generated UTDK provider client for Linear API. Linear is a project management tool for software teams. Its API is GraphQL: run any query or mutation, or use the ready-made webhook and attachment operations. OAuth token exchange and revocation are form-encoded REST endpoints.",
   "homepage": "https://developers.linear.app",
   "keywords": [
     "linear",
@@ -14,13 +14,13 @@
   "utdk": {
     "provider": "linear",
     "generation": 1,
-    "generatedAt": "2026-08-12T13:38:42.068Z",
+    "generatedAt": "2026-12-29T04:29:52.694Z",
     "auth": {
       "schemes": [
         {
           "id": "BearerAuth",
           "type": "http",
-          "description": "Linear API personal access token or OAuth 2.0 access token",
+          "description": "Linear personal API key, sent without a prefix, or OAuth 2.0 access token, sent as a bearer token.",
           "scheme": "bearer"
         }
       ],
@@ -34,7 +34,7 @@
       "icon": "https://linear.app/static/favicon.svg"
     },
     "provenance": {
-      "source": "composio",
+      "source": "manual",
       "originDomain": "developers.linear.app"
     },
     "branding": {

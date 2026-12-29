@@ -90,6 +90,12 @@ describe("catalog discovery", () => {
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
       new Request(url, init);
       requests++;
+      if (String(url).endsWith("/graphql")) {
+        // GraphQL-backed operations read their root field.
+        const query = String(JSON.parse(String(init.body)).query);
+        const field = /\{\s*(\w+)/u.exec(query)?.[1] ?? "";
+        return Response.json({ data: { [field]: {} } });
+      }
       return Response.json({});
     });
 

@@ -14,10 +14,13 @@ const transport: runtime.ProviderTransport = {
     "fields": [
       {
         "id": "token",
-        "label": "Token",
+        "label": "Personal API key or OAuth access token",
         "in": "header",
         "name": "Authorization",
-        "prefix": "Bearer "
+        "prefix": "Bearer ",
+        "omitPrefixFor": [
+          "lin_api_"
+        ]
       }
     ]
   }

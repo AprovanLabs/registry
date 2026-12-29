@@ -475,7 +475,128 @@ export type GoogleDriveClient = {
    * Creates a file.
    */
   driveFilesCreate: (input: {
-    body?: File;
+    /** A collection of arbitrary key-value pairs that are private to the requesting app. Entries with null values are cleared in update and copy requests. These properties can only be retrieved using an authenticated request. An authenticated request uses an access token obtained with an OAuth 2 client ID. You cannot use an API key to retrieve private properties. */
+    appProperties?: { [key: string]: string | undefined };
+    /** Capabilities the current user has on this file. Each capability corresponds to a fine-grained action that a user can take. */
+    capabilities?: { canAcceptOwnership?: boolean; canAddChildren?: boolean; canAddFolderFromAnotherDrive?: boolean; canAddMyDriveParent?: boolean; canChangeCopyRequiresWriterPermission?: boolean; canChangeSecurityUpdateEnabled?: boolean; canChangeViewersCanCopyContent?: boolean; canComment?: boolean; canCopy?: boolean; canDelete?: boolean; canDeleteChildren?: boolean; canDownload?: boolean; canEdit?: boolean; canListChildren?: boolean; canModifyContent?: boolean; canModifyContentRestriction?: boolean; canModifyLabels?: boolean; canMoveChildrenOutOfDrive?: boolean; canMoveChildrenOutOfTeamDrive?: boolean; canMoveChildrenWithinDrive?: boolean; canMoveChildrenWithinTeamDrive?: boolean; canMoveItemIntoTeamDrive?: boolean; canMoveItemOutOfDrive?: boolean; canMoveItemOutOfTeamDrive?: boolean; canMoveItemWithinDrive?: boolean; canMoveItemWithinTeamDrive?: boolean; canMoveTeamDriveItem?: boolean; canReadDrive?: boolean; canReadLabels?: boolean; canReadRevisions?: boolean; canReadTeamDrive?: boolean; canRemoveChildren?: boolean; canRemoveMyDriveParent?: boolean; canRename?: boolean; canShare?: boolean; canTrash?: boolean; canTrashChildren?: boolean; canUntrash?: boolean };
+    /** Additional information about the content of the file. These fields are never populated in responses. */
+    contentHints?: { indexableText?: string; thumbnail?: { image?: string; mimeType?: string } };
+    /** Restrictions for accessing the content of the file. Only populated if such a restriction exists. */
+    contentRestrictions?: (ContentRestriction)[];
+    /** Whether the options to copy, print, or download this file, should be disabled for readers and commenters. */
+    copyRequiresWriterPermission?: boolean;
+    /** The time at which the file was created (RFC 3339 date-time). */
+    createdTime?: string;
+    /** A short description of the file. */
+    description?: string;
+    /** ID of the shared drive the file resides in. Only populated for items in shared drives. */
+    driveId?: string;
+    /** Whether the file has been explicitly trashed, as opposed to recursively trashed from a parent folder. */
+    explicitlyTrashed?: boolean;
+    /** The final component of fullFileExtension. This is only available for files with binary content in Google Drive. */
+    fileExtension?: string;
+    /** The color for a folder or shortcut to a folder as an RGB hex string. The supported colors are published in the folderColorPalette field of the About resource. If an unsupported color is specified, the closest color in the palette will be used instead. */
+    folderColorRgb?: string;
+    /** The full file extension extracted from the name field. Can contain multiple concatenated extensions, such as "tar.gz". This is only available for files with binary content in Google Drive. This is automatically updated when the name field changes, however it's not cleared if the new name does not contain a valid extension. */
+    fullFileExtension?: string;
+    /** Whether there are permissions directly on this file. This field is only populated for items in shared drives. */
+    hasAugmentedPermissions?: boolean;
+    /** Whether this file has a thumbnail. This does not indicate whether the requesting app has access to the thumbnail. To check access, look for the presence of the thumbnailLink field. */
+    hasThumbnail?: boolean;
+    /** The ID of the file's head revision. This is only available for files with binary content in Google Drive. */
+    headRevisionId?: string;
+    /** A static, unauthenticated link to the file's icon. */
+    iconLink?: string;
+    /** The ID of the file. */
+    id?: string;
+    /** Additional metadata about image media, if available. */
+    imageMediaMetadata?: { aperture?: number; cameraMake?: string; cameraModel?: string; colorSpace?: string; exposureBias?: number; exposureMode?: string; exposureTime?: number; flashUsed?: boolean; focalLength?: number; height?: number; isoSpeed?: number; lens?: string; location?: { altitude?: number; latitude?: number; longitude?: number }; maxApertureValue?: number; meteringMode?: string; rotation?: number; sensor?: string; subjectDistance?: number; time?: string; whiteBalance?: string; width?: number };
+    /** Whether the requesting app created or opened the file. */
+    isAppAuthorized?: boolean;
+    /** Identifies what kind of resource this is. Value: the fixed string "drive#file". */
+    kind?: string;
+    /** An overview of the labels on the file. */
+    labelInfo?: { labels?: (Label)[] };
+    /** The last user to modify the file. */
+    lastModifyingUser?: User;
+    /** Contains details about the link URLs that clients are using to refer to this item. */
+    linkShareMetadata?: { securityUpdateEligible?: boolean; securityUpdateEnabled?: boolean };
+    /** The MD5 checksum for the content of the file. This is only applicable to files with binary content in Google Drive. */
+    md5Checksum?: string;
+    /** The MIME type of the file. Google Drive will attempt to automatically detect an appropriate value from uploaded content if no value is provided. The value cannot be changed unless a new revision is uploaded. If a file is created with a Google Doc MIME type, the uploaded content will be imported if possible. The supported import formats are published in the About resource. */
+    mimeType?: string;
+    /** Whether this user has modified the file. */
+    modifiedByMe?: boolean;
+    /** The last time the user modified the file (RFC 3339 date-time). */
+    modifiedByMeTime?: string;
+    /** The last time anyone modified the file (RFC 3339 date-time). Note that setting modifiedTime will also update modifiedByMeTime for the user. */
+    modifiedTime?: string;
+    /** The name of the file. This isn't necessarily unique within a folder. Note that for immutable items such as the top-level folders of shared drives, My Drive root folder, and Application Data folder the name is constant. */
+    name?: string;
+    /** The original filename of the uploaded content if available, or else the original value of the name field. This is only available for files with binary content in Google Drive. */
+    originalFilename?: string;
+    /** Whether the user owns the file. Not populated for items in shared drives. */
+    ownedByMe?: boolean;
+    /** The owner of this file. Only certain legacy files might have more than one owner. This field isn't populated for items in shared drives. */
+    owners?: (User)[];
+    /** The IDs of the parent folders that contain the file. If not specified as part of a create request, the file will be placed directly in the user's My Drive folder. If not specified as part of a copy request, the file will inherit any discoverable parents of the source file. Update requests must use the addParents and removeParents parameters to modify the parents list. */
+    parents?: (string)[];
+    /** List of permission IDs for users with access to this file. */
+    permissionIds?: (string)[];
+    /** The full list of permissions for the file. This is only available if the requesting user can share the file. Not populated for items in shared drives. */
+    permissions?: (Permission)[];
+    /** A collection of arbitrary key-value pairs that are visible to all apps. Entries with null values are cleared in update and copy requests. */
+    properties?: { [key: string]: string | undefined };
+    /** The number of storage quota bytes used by the file. This includes the head revision as well as previous revisions with keepForever enabled. */
+    quotaBytesUsed?: string;
+    /** A key needed to access the item via a shared link. */
+    resourceKey?: string;
+    /** The SHA1 checksum associated with this file, if available. This field is only populated for files with content stored in Google Drive; it's not populated for Docs Editors or shortcut files. */
+    sha1Checksum?: string;
+    /** The SHA256 checksum associated with this file, if available. This field is only populated for files with content stored in Google Drive; it's not populated for Docs Editors or shortcut files. */
+    sha256Checksum?: string;
+    /** Whether the file has been shared. Not populated for items in shared drives. */
+    shared?: boolean;
+    /** The time at which the file was shared with the user, if applicable (RFC 3339 date-time). */
+    sharedWithMeTime?: string;
+    /** The user who shared the file with the requesting user, if applicable. */
+    sharingUser?: User;
+    /** Shortcut file details. Only populated for shortcut files, which have the mimeType field set to application/vnd.google-apps.shortcut. */
+    shortcutDetails?: { targetId?: string; targetMimeType?: string; targetResourceKey?: string };
+    /** The size of the file's content in bytes. This field is populated for files with binary content stored in Google Drive and for Docs Editors files; it's not populated for shortcuts or folders. */
+    size?: string;
+    /** The list of spaces that contain the file. The currently supported values are 'drive', 'appDataFolder' and 'photos'. */
+    spaces?: (string)[];
+    /** Whether the user has starred the file. */
+    starred?: boolean;
+    /** Deprecated - use driveId instead. */
+    teamDriveId?: string;
+    /** A short-lived link to the file's thumbnail, if available. Typically lasts on the order of hours. Only populated when the requesting app can access the file's content. If the file isn't shared publicly, the URL returned in Files.thumbnailLink must be fetched using a credentialed request. */
+    thumbnailLink?: string;
+    /** The thumbnail version for use in thumbnail cache invalidation. */
+    thumbnailVersion?: string;
+    /** Whether the file has been trashed, either explicitly or from a trashed parent folder. Only the owner can trash a file. The trashed item is excluded from all files.list responses returned for any user who does not own the file. However, all users with access to the file can see the trashed item metadata in an API response. All users with access can copy, download, export, and share the file. */
+    trashed?: boolean;
+    /** The time that the item was trashed (RFC 3339 date-time). Only populated for items in shared drives. */
+    trashedTime?: string;
+    /** If the file has been explicitly trashed, the user who trashed it. Only populated for items in shared drives. */
+    trashingUser?: User;
+    /** A monotonically increasing version number for the file. This reflects every change made to the file on the server, even those not visible to the user. */
+    version?: string;
+    /** Additional metadata about video media. This might not be available immediately upon upload. */
+    videoMediaMetadata?: { durationMillis?: string; height?: number; width?: number };
+    /** Whether this user has viewed the file. */
+    viewedByMe?: boolean;
+    /** The last time the user viewed the file (RFC 3339 date-time). */
+    viewedByMeTime?: string;
+    /** Deprecated - use copyRequiresWriterPermission instead. */
+    viewersCanCopyContent?: boolean;
+    /** A link for downloading the content of the file in a browser. This is only available for files with binary content in Google Drive. */
+    webContentLink?: string;
+    /** A link for opening the file in a relevant Google editor or viewer in a browser. */
+    webViewLink?: string;
+    /** Whether users with only writer permission can modify the file's permissions. Not populated for items in shared drives. */
+    writersCanShare?: boolean;
     /** Data format for the response. */
     alt?: "json";
     /** Selector specifying which fields to include in a partial response. */
@@ -596,7 +717,128 @@ export type GoogleDriveClient = {
    * Updates a file's metadata and/or content. When calling this method, only populate fields in the request that you want to modify. When updating fields, some fields might change automatically, such as modifiedDate. This method supports patch semantics.
    */
   driveFilesUpdate: (input: {
-    body?: File;
+    /** A collection of arbitrary key-value pairs that are private to the requesting app. Entries with null values are cleared in update and copy requests. These properties can only be retrieved using an authenticated request. An authenticated request uses an access token obtained with an OAuth 2 client ID. You cannot use an API key to retrieve private properties. */
+    appProperties?: { [key: string]: string | undefined };
+    /** Capabilities the current user has on this file. Each capability corresponds to a fine-grained action that a user can take. */
+    capabilities?: { canAcceptOwnership?: boolean; canAddChildren?: boolean; canAddFolderFromAnotherDrive?: boolean; canAddMyDriveParent?: boolean; canChangeCopyRequiresWriterPermission?: boolean; canChangeSecurityUpdateEnabled?: boolean; canChangeViewersCanCopyContent?: boolean; canComment?: boolean; canCopy?: boolean; canDelete?: boolean; canDeleteChildren?: boolean; canDownload?: boolean; canEdit?: boolean; canListChildren?: boolean; canModifyContent?: boolean; canModifyContentRestriction?: boolean; canModifyLabels?: boolean; canMoveChildrenOutOfDrive?: boolean; canMoveChildrenOutOfTeamDrive?: boolean; canMoveChildrenWithinDrive?: boolean; canMoveChildrenWithinTeamDrive?: boolean; canMoveItemIntoTeamDrive?: boolean; canMoveItemOutOfDrive?: boolean; canMoveItemOutOfTeamDrive?: boolean; canMoveItemWithinDrive?: boolean; canMoveItemWithinTeamDrive?: boolean; canMoveTeamDriveItem?: boolean; canReadDrive?: boolean; canReadLabels?: boolean; canReadRevisions?: boolean; canReadTeamDrive?: boolean; canRemoveChildren?: boolean; canRemoveMyDriveParent?: boolean; canRename?: boolean; canShare?: boolean; canTrash?: boolean; canTrashChildren?: boolean; canUntrash?: boolean };
+    /** Additional information about the content of the file. These fields are never populated in responses. */
+    contentHints?: { indexableText?: string; thumbnail?: { image?: string; mimeType?: string } };
+    /** Restrictions for accessing the content of the file. Only populated if such a restriction exists. */
+    contentRestrictions?: (ContentRestriction)[];
+    /** Whether the options to copy, print, or download this file, should be disabled for readers and commenters. */
+    copyRequiresWriterPermission?: boolean;
+    /** The time at which the file was created (RFC 3339 date-time). */
+    createdTime?: string;
+    /** A short description of the file. */
+    description?: string;
+    /** ID of the shared drive the file resides in. Only populated for items in shared drives. */
+    driveId?: string;
+    /** Whether the file has been explicitly trashed, as opposed to recursively trashed from a parent folder. */
+    explicitlyTrashed?: boolean;
+    /** The final component of fullFileExtension. This is only available for files with binary content in Google Drive. */
+    fileExtension?: string;
+    /** The color for a folder or shortcut to a folder as an RGB hex string. The supported colors are published in the folderColorPalette field of the About resource. If an unsupported color is specified, the closest color in the palette will be used instead. */
+    folderColorRgb?: string;
+    /** The full file extension extracted from the name field. Can contain multiple concatenated extensions, such as "tar.gz". This is only available for files with binary content in Google Drive. This is automatically updated when the name field changes, however it's not cleared if the new name does not contain a valid extension. */
+    fullFileExtension?: string;
+    /** Whether there are permissions directly on this file. This field is only populated for items in shared drives. */
+    hasAugmentedPermissions?: boolean;
+    /** Whether this file has a thumbnail. This does not indicate whether the requesting app has access to the thumbnail. To check access, look for the presence of the thumbnailLink field. */
+    hasThumbnail?: boolean;
+    /** The ID of the file's head revision. This is only available for files with binary content in Google Drive. */
+    headRevisionId?: string;
+    /** A static, unauthenticated link to the file's icon. */
+    iconLink?: string;
+    /** The ID of the file. */
+    id?: string;
+    /** Additional metadata about image media, if available. */
+    imageMediaMetadata?: { aperture?: number; cameraMake?: string; cameraModel?: string; colorSpace?: string; exposureBias?: number; exposureMode?: string; exposureTime?: number; flashUsed?: boolean; focalLength?: number; height?: number; isoSpeed?: number; lens?: string; location?: { altitude?: number; latitude?: number; longitude?: number }; maxApertureValue?: number; meteringMode?: string; rotation?: number; sensor?: string; subjectDistance?: number; time?: string; whiteBalance?: string; width?: number };
+    /** Whether the requesting app created or opened the file. */
+    isAppAuthorized?: boolean;
+    /** Identifies what kind of resource this is. Value: the fixed string "drive#file". */
+    kind?: string;
+    /** An overview of the labels on the file. */
+    labelInfo?: { labels?: (Label)[] };
+    /** The last user to modify the file. */
+    lastModifyingUser?: User;
+    /** Contains details about the link URLs that clients are using to refer to this item. */
+    linkShareMetadata?: { securityUpdateEligible?: boolean; securityUpdateEnabled?: boolean };
+    /** The MD5 checksum for the content of the file. This is only applicable to files with binary content in Google Drive. */
+    md5Checksum?: string;
+    /** The MIME type of the file. Google Drive will attempt to automatically detect an appropriate value from uploaded content if no value is provided. The value cannot be changed unless a new revision is uploaded. If a file is created with a Google Doc MIME type, the uploaded content will be imported if possible. The supported import formats are published in the About resource. */
+    mimeType?: string;
+    /** Whether this user has modified the file. */
+    modifiedByMe?: boolean;
+    /** The last time the user modified the file (RFC 3339 date-time). */
+    modifiedByMeTime?: string;
+    /** The last time anyone modified the file (RFC 3339 date-time). Note that setting modifiedTime will also update modifiedByMeTime for the user. */
+    modifiedTime?: string;
+    /** The name of the file. This isn't necessarily unique within a folder. Note that for immutable items such as the top-level folders of shared drives, My Drive root folder, and Application Data folder the name is constant. */
+    name?: string;
+    /** The original filename of the uploaded content if available, or else the original value of the name field. This is only available for files with binary content in Google Drive. */
+    originalFilename?: string;
+    /** Whether the user owns the file. Not populated for items in shared drives. */
+    ownedByMe?: boolean;
+    /** The owner of this file. Only certain legacy files might have more than one owner. This field isn't populated for items in shared drives. */
+    owners?: (User)[];
+    /** The IDs of the parent folders that contain the file. If not specified as part of a create request, the file will be placed directly in the user's My Drive folder. If not specified as part of a copy request, the file will inherit any discoverable parents of the source file. Update requests must use the addParents and removeParents parameters to modify the parents list. */
+    parents?: (string)[];
+    /** List of permission IDs for users with access to this file. */
+    permissionIds?: (string)[];
+    /** The full list of permissions for the file. This is only available if the requesting user can share the file. Not populated for items in shared drives. */
+    permissions?: (Permission)[];
+    /** A collection of arbitrary key-value pairs that are visible to all apps. Entries with null values are cleared in update and copy requests. */
+    properties?: { [key: string]: string | undefined };
+    /** The number of storage quota bytes used by the file. This includes the head revision as well as previous revisions with keepForever enabled. */
+    quotaBytesUsed?: string;
+    /** A key needed to access the item via a shared link. */
+    resourceKey?: string;
+    /** The SHA1 checksum associated with this file, if available. This field is only populated for files with content stored in Google Drive; it's not populated for Docs Editors or shortcut files. */
+    sha1Checksum?: string;
+    /** The SHA256 checksum associated with this file, if available. This field is only populated for files with content stored in Google Drive; it's not populated for Docs Editors or shortcut files. */
+    sha256Checksum?: string;
+    /** Whether the file has been shared. Not populated for items in shared drives. */
+    shared?: boolean;
+    /** The time at which the file was shared with the user, if applicable (RFC 3339 date-time). */
+    sharedWithMeTime?: string;
+    /** The user who shared the file with the requesting user, if applicable. */
+    sharingUser?: User;
+    /** Shortcut file details. Only populated for shortcut files, which have the mimeType field set to application/vnd.google-apps.shortcut. */
+    shortcutDetails?: { targetId?: string; targetMimeType?: string; targetResourceKey?: string };
+    /** The size of the file's content in bytes. This field is populated for files with binary content stored in Google Drive and for Docs Editors files; it's not populated for shortcuts or folders. */
+    size?: string;
+    /** The list of spaces that contain the file. The currently supported values are 'drive', 'appDataFolder' and 'photos'. */
+    spaces?: (string)[];
+    /** Whether the user has starred the file. */
+    starred?: boolean;
+    /** Deprecated - use driveId instead. */
+    teamDriveId?: string;
+    /** A short-lived link to the file's thumbnail, if available. Typically lasts on the order of hours. Only populated when the requesting app can access the file's content. If the file isn't shared publicly, the URL returned in Files.thumbnailLink must be fetched using a credentialed request. */
+    thumbnailLink?: string;
+    /** The thumbnail version for use in thumbnail cache invalidation. */
+    thumbnailVersion?: string;
+    /** Whether the file has been trashed, either explicitly or from a trashed parent folder. Only the owner can trash a file. The trashed item is excluded from all files.list responses returned for any user who does not own the file. However, all users with access to the file can see the trashed item metadata in an API response. All users with access can copy, download, export, and share the file. */
+    trashed?: boolean;
+    /** The time that the item was trashed (RFC 3339 date-time). Only populated for items in shared drives. */
+    trashedTime?: string;
+    /** If the file has been explicitly trashed, the user who trashed it. Only populated for items in shared drives. */
+    trashingUser?: User;
+    /** A monotonically increasing version number for the file. This reflects every change made to the file on the server, even those not visible to the user. */
+    version?: string;
+    /** Additional metadata about video media. This might not be available immediately upon upload. */
+    videoMediaMetadata?: { durationMillis?: string; height?: number; width?: number };
+    /** Whether this user has viewed the file. */
+    viewedByMe?: boolean;
+    /** The last time the user viewed the file (RFC 3339 date-time). */
+    viewedByMeTime?: string;
+    /** Deprecated - use copyRequiresWriterPermission instead. */
+    viewersCanCopyContent?: boolean;
+    /** A link for downloading the content of the file in a browser. This is only available for files with binary content in Google Drive. */
+    webContentLink?: string;
+    /** A link for opening the file in a relevant Google editor or viewer in a browser. */
+    webViewLink?: string;
+    /** Whether users with only writer permission can modify the file's permissions. Not populated for items in shared drives. */
+    writersCanShare?: boolean;
     /** The ID of the file. */
     fileId: string;
     /** Data format for the response. */

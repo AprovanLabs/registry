@@ -93,8 +93,25 @@ and writes, beside each provider:
 Providers can carry reviewed corrections in `data/providers/<provider>.json`.
 See [`src/provider-config.ts`](src/provider-config.ts) for the fields: base URL,
 host parameter defaults, default headers, auth, grouping, renames, exclusions,
-and pagination. Operation names follow the spec's operation IDs unless
+and pagination, plus `requestContentTypes` for mislabeled request bodies and
+`operationHostParams`. Operation names follow the spec's operation IDs unless
 `grouping` is set to `resource`.
+
+An operation's own server is compared with the provider's after both are
+filled in. A host parameter that keeps the provider's default stays
+configurable on it. When an operation server gives that parameter values of
+its own, `operationHostParams` maps each provider value to one of them.
+
+### GraphQL-backed operations
+
+A spec from a provider with a `graphqlSchemaUrl` can expose a fixed GraphQL
+document as an ordinary operation. Declare it as a `post` under
+`<endpoint>#<name>` with `"x-graphql": { "query": "…" }`. The request body
+properties are the document's variables and the `200` response is the value
+of its one root field, which the client returns unwrapped. Queries are
+observations, mutations are actions, and GraphQL errors fail the call.
+Generation checks every document against the provider's schema. See
+[`data/openapi/linear.json`](../../data/openapi/linear.json).
 
 To recompile existing clients from the specs they already ship:
 

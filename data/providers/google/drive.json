@@ -1,0 +1,6 @@
+{
+  "requestContentTypes": {
+    "drive.files.create": "application/json",
+    "drive.files.update": "application/json"
+  }
+}

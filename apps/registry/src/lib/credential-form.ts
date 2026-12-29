@@ -225,5 +225,7 @@ export function fieldHint(field: AuthField, method: string | undefined): string 
   if (field.in === "query") return `Sent as the ${field.name} query parameter.`;
   if (field.in === "path") return "Sent in the request path.";
   const prefix = field.prefix?.trim();
+  if (prefix && field.omitPrefixFor?.length)
+    return `Sent in the ${field.name} header. Values starting with ${field.omitPrefixFor.join(" or ")} go as entered, and others as ${prefix} ….`;
   return `Sent in the ${field.name} header${prefix ? ` as ${prefix} …` : ""}.`;
 }

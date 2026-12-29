@@ -565,19 +565,17 @@
       }
     },
     "operations/gmailUsersDraftsCreate": {
-      "hash": "4d8830a86ecd591d2e4c67a1",
+      "hash": "6908f8182742cca574bcfa49",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Saves a new draft.",
-        "notes": "`body.message.raw` holds a base64url-encoded RFC 2822 message.",
+        "notes": "`message.raw` holds a base64url-encoded RFC 2822 message.",
         "example": {
           "args": {
             "userId": "me",
-            "body": {
-              "message": {
-                "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo"
-              }
+            "message": {
+              "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo"
             }
           },
           "read": [
@@ -588,7 +586,7 @@
       }
     },
     "operations/gmailUsersDraftsSend": {
-      "hash": "a88b8121f17bedb108b23eaa",
+      "hash": "5f4dcbfa2314045ee6cc4b1b",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -596,9 +594,7 @@
         "example": {
           "args": {
             "userId": "me",
-            "body": {
-              "id": "r-4821736605129847013"
-            }
+            "id": "r-4821736605129847013"
           },
           "read": [
             "id",
@@ -627,7 +623,7 @@
       }
     },
     "operations/gmailUsersDraftsUpdate": {
-      "hash": "0b35dfe0beeba15a09fba046",
+      "hash": "2ee7392581db2503c7f2755b",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -636,11 +632,9 @@
         "example": {
           "args": {
             "userId": "me",
-            "id": "r-4821736605129847013",
-            "body": {
-              "message": {
-                "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo"
-              }
+            "pathId": "r-4821736605129847013",
+            "message": {
+              "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo"
             }
           },
           "read": [
@@ -818,7 +812,7 @@
       }
     },
     "operations/gmailUsersMessagesInsert": {
-      "hash": "434d483b103bd8dde3833f50",
+      "hash": "27c96e37568a6efa6f25db0c",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -827,12 +821,10 @@
         "example": {
           "args": {
             "userId": "me",
-            "body": {
-              "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo",
-              "labelIds": [
-                "INBOX"
-              ]
-            }
+            "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo",
+            "labelIds": [
+              "INBOX"
+            ]
           },
           "read": [
             "id",
@@ -882,7 +874,7 @@
       }
     },
     "operations/gmailUsersMessagesImport": {
-      "hash": "634cb558464a610639e9198c",
+      "hash": "5df523b43cd3ac3c3e4423aa",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -893,9 +885,7 @@
             "userId": "me",
             "internalDateSource": "dateHeader",
             "neverMarkSpam": true,
-            "body": {
-              "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo"
-            }
+            "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo"
           },
           "read": [
             "id",
@@ -905,18 +895,16 @@
       }
     },
     "operations/gmailUsersMessagesSend": {
-      "hash": "1fa427691ff648a8cac41f62",
+      "hash": "829d781ab2e9ea0b8ea73ff9",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Sends an email from the user's mailbox.",
-        "notes": "`body.raw` holds a base64url-encoded RFC 2822 message. To reply in a thread, include `threadId` in `body` and the matching reply headers.",
+        "notes": "`raw` holds a base64url-encoded RFC 2822 message. To reply in a thread, include `threadId` and the matching reply headers.",
         "example": {
           "args": {
             "userId": "me",
-            "body": {
-              "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo"
-            }
+            "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo"
           },
           "read": [
             "id",

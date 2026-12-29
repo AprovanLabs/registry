@@ -1,5 +1,13 @@
 # @utdk/clients
 
+## 0.9.0
+
+- `google/gmail` send, insert, import, and draft operations and `google/drive` `driveFilesCreate` and `driveFilesUpdate` send JSON and take their fields directly as arguments. `gmailUsersDraftsUpdate` takes the draft ID in the path as `pathId`.
+- `datadog` `submitLog` and `createEvent` go to their intake hosts. Intake, On-Call paging, and Product Analytics operations follow the configured `site`. On-Call paging and Product Analytics fail for a site that has no host for them.
+- `linear` webhook operations and `createAttachment` run over GraphQL and return the GraphQL result. `id` replaces `webhookId`, `after` and `first` replace `cursor` and `limit`, and `revokeOAuthToken` takes `token`.
+- `linear` sends personal API keys (`lin_api_…`) without the `Bearer` prefix.
+- `salesforce` `describeSObject` calls `/sobjects/{sObjectName}/describe`.
+
 ## 0.8.0
 
 - `aws/dynamodb`, its key-value adapter, and `postgres` carry operation claims with Lean laws and recorded test results.

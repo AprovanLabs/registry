@@ -30,6 +30,14 @@ export type ProviderConfig = {
   pathPrefixes?: Record<string, string>;
   /** Path parameter names whose values span several segments, such as Google resource names. */
   multiSegmentParams?: string[];
+  /** operationId or `METHOD /path` → the media type the API reads that request body as. */
+  requestContentTypes?: Record<string, string>;
+  /**
+   * Translates a provider host parameter into the value an operation-level
+   * server expects under the same name, keyed by that server's default value.
+   * `{ site: { "navy.example.com": { "example.eu": "beige.example.eu" } } }`.
+   */
+  operationHostParams?: Record<string, Record<string, Record<string, string>>>;
   /** Top-level response fields the API returns as null even where the spec types them otherwise. */
   nullableOutputs?: string[];
   /** operationId or `*` → pagination hint. */
