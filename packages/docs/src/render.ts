@@ -4,6 +4,7 @@ import {
   toolCallPath,
   TOOL_ERROR_CODES,
   type JsonSchema,
+  type OperationClaim,
   type ProviderManifest,
   type ToolArgs,
   type ToolDescriptor,
@@ -36,6 +37,8 @@ export type ContractBinding = {
 /** Information about a provider that its manifest does not carry. */
 export type DocsContext = {
   contracts?: ContractBinding[];
+  /** Claims of contract adapters nested in this provider. */
+  adapterClaims?: Array<{ contract: string; operations: Record<string, OperationClaim[]> }>;
   /** Set for hand-written adapters, which receive their secret as one bearer value. */
   adapter?: {
     provider: string;
@@ -329,6 +332,27 @@ function responseBlock(tool: ToolDescriptor): string[] {
   ];
 }
 
+/** The id the renderer gives a claim, unique within a provider's pages. */
+export const claimAnchor = (operation: string, id: string) => `${operation}#${id}`;
+
+/** The stated behavior, without the citation that `source` carries. */
+export function claimText(claim: OperationClaim): string {
+  if (!claim.source) return claim.text;
+  const link = `(${claim.source})`;
+  const at = claim.text.indexOf(link);
+  const open = claim.text.lastIndexOf("[", at);
+  if (at < 0 || open < 0) return claim.text;
+  const before = claim.text.slice(0, open);
+  const after = claim.text.slice(at + link.length);
+  if (/\s+See $/.test(before) && /^\.?$/.test(after)) return before.replace(/\s+See $/, "");
+  return claim.text;
+}
+
+/** Claim paragraphs. A comment before each one lets a site attach its detail. */
+function claimParagraphs(operation: string, claims: readonly OperationClaim[] = []): string[] {
+  return claims.map((claim) => `<!-- claim: ${claimAnchor(operation, claim.id)} -->\n${claimText(claim)}`);
+}
+
 function operationSection(
   alias: string,
   tool: ToolDescriptor,
@@ -371,6 +395,8 @@ function operationSection(
     facts,
     description && description !== summary ? description : "",
     code(signature),
+    tool.claims?.length ? "**How it behaves**" : "",
+    ...claimParagraphs(tool.operation, tool.claims),
     params ? "**Parameters**" : "No parameters.",
     params,
     ...responseBlock(tool),
@@ -601,6 +627,19 @@ export function renderDocs(
       ),
     ])
   );
+
+  for (const { contract, operations } of context.adapterClaims ?? []) {
+    const label = context.contracts?.find((one) => one.id === contract)?.label ?? titleize(contract);
+    referencePages.push(
+      page(`reference/${contract}-adapter.md`, label, [
+        `How the \`${contract}\` contract behaves when ${manifest.title} backs it. Call it through \`tools.${deriveToolsPath(contract)}\`.`,
+        ...Object.entries(operations).flatMap(([operation, claims]) => [
+          `## ${operation}`,
+          ...claimParagraphs(`${contract}.${operation}`, claims),
+        ]),
+      ])
+    );
+  }
 
   const intro =
     overview?.summary ??

@@ -8,6 +8,7 @@ through an in-memory registry-server and its `Dispatcher`.
 | --- | --- | --- |
 | Conformance | Each descriptor is valid, a synthesized request builds, the path is complete, the host is real, parameters and body encoding match the spec, and the operation dispatches through the gateway and MCP | `pnpm check` |
 | Contracts | Each available contract implementation passes its conformance suite | `pnpm check` (through registry-server tests) and nightly |
+| Claims | Re-checks [operation claims](../../docs/claims.md) with their Lean laws on a local PostgreSQL and DynamoDB Local | `pnpm check` |
 | Reachability | An unauthenticated read reaches each provider's real host and gets 2xx, 400, 401, 403, or 429 | Nightly |
 | Live | Read-only operations succeed and their responses match the output schema | Nightly |
 
@@ -17,6 +18,7 @@ Build the workspace first, then:
 
 ```bash
 pnpm --filter @utdk/e2e verify [provider...]
+pnpm --filter @utdk/e2e claims [--write]
 pnpm --filter @utdk/e2e test:reachability [provider...]
 pnpm --filter @utdk/e2e run doctor
 pnpm --filter @utdk/e2e test:live [provider...]

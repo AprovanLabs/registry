@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "module": "aws/dynamodb/keyvalue",
+  "operations": {
+    "get": [
+      {
+        "id": "latest-value",
+        "summary": "Reads the latest value",
+        "text": "`get` returns the value from the last `set` of that key that succeeded before the read began, as long as no other client is writing to the key. The adapter always asks DynamoDB for a consistent read.",
+        "implementation": "aws/dynamodb",
+        "property": "sees-latest-write",
+        "law": "Aws.Dynamodb.Keyvalue.latestValue",
+        "tests": [
+          {
+            "environment": "DynamoDB Local 3.3.2",
+            "kind": "emulator",
+            "procedure": "Each case wrote a new value, waited for success, then read it back.",
+            "cases": 50,
+            "violations": 0,
+            "caveat": "This emulator keeps one copy of the data, so it can't show stale reads."
+          }
+        ],
+        "consequences": [
+          {
+            "theorem": "Aws.Dynamodb.Keyvalue.latest_value_follows",
+            "summary": "If DynamoDB keeps its consistent-read promise, a read through this adapter sees the latest value."
+          }
+        ],
+        "lean": "/-- The DynamoDB request the adapter sends for one key. -/\ndef getRequest (_input : Get.Input) : GetItem.Input :=\n  { consistentRead := some true }\n\n/-- A read through the adapter returns the latest value written. -/\ndef latestValue (input : Get.Input) (seen : ReadAfterWrite) : Bool :=\n  seesLatestWrite seen\n\n/-- One write, acknowledged, followed by a read of the same key with no other writers. -/\nstructure ReadAfterWrite where\n  written : String\n  read : Option String\n\ndef seesLatestWrite (o : ReadAfterWrite) : Bool := o.read == some o.written"
+      }
+    ],
+    "set": [
+      {
+        "id": "expiring-value",
+        "summary": "Values disappear after their lifetime",
+        "text": "With `ttl_seconds`, the value can be read until that time has passed and reads as missing afterward. The adapter counts in whole seconds.",
+        "implementation": "aws/dynamodb",
+        "property": "expires",
+        "requires": [
+          "ttl_seconds"
+        ],
+        "law": "Aws.Dynamodb.Keyvalue.expiringValue",
+        "tests": [
+          {
+            "environment": "DynamoDB Local 3.3.2",
+            "kind": "emulator",
+            "procedure": "Each case stored a value with a short lifetime and read it before and after expiry.",
+            "cases": 10,
+            "violations": 0
+          }
+        ],
+        "lean": "/-- A value with a lifetime is present before it runs out and absent after. -/\ndef expiringValue (input : Set.Input) (seen : Expiry) : Bool :=\n  input.ttl_seconds.isNone || expires seen\n\n/-- A value stored with a lifetime, read before and after it ran out. -/\nstructure Expiry where\n  presentBefore : Bool\n  presentAfter : Bool\n\ndef expires (o : Expiry) : Bool := o.presentBefore && !o.presentAfter"
+      }
+    ]
+  },
+  "approved": {
+    "get#latest-value": "1f1f0b556d5ad0c4",
+    "set#expiring-value": "e261a9266e7a3b71"
+  }
+}

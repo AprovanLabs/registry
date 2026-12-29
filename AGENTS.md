@@ -2,7 +2,7 @@
 
 ## Check and publish
 
-- `pnpm check` verifies a commit: build, typecheck, test, verify, package. Run
+- `pnpm check` verifies a commit: build, typecheck, test, verify, claims, package. Run
   it on the commit you push. It strips cloud and publish credentials and never
   spends money. `.github/workflows/ci.yml` runs the same script.
 - `pnpm check build test` runs only the named phases.
@@ -47,6 +47,8 @@ behind `hostImplementations` or another injection point of
 - Every tool call goes through the one `Dispatcher`, which applies profile
   grants, resource grants (`assertResourceAccess`), limits, and credentials.
   Never add a bypass or a second gate.
+- Describe operation behavior only as far as its tests and documentation go.
+  See `docs/claims.md`.
 - Delete replaced code in the same change.
 - `docs/protocol.md` defines the wire protocol. Change it with the code.
 - Record lasting decisions in `docs/decisions/`. Design notes marked archived in `docs/` are history.

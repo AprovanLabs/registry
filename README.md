@@ -23,7 +23,7 @@ server over HTTP or MCP.
 | [`packages/mcp-core`](packages/mcp-core) | Search and meta-tools behind the server's MCP endpoint |
 | [`packages/bundler`](packages/bundler) | Generates provider clients and docs from API specs |
 | [`packages/docs`](packages/docs) | Validates and renders provider documentation from descriptor manifests |
-| [`packages/utdk-e2e`](packages/utdk-e2e) | Offline conformance, reachability, and live API checks |
+| [`packages/utdk-e2e`](packages/utdk-e2e) | Offline conformance, reachability, and live API checks, and claim checks |
 
 The published packages are `@utdk/protocol`, `@utdk/clients`, `@utdk/common`, the `@utdk/<contract>`
 packages, `@utdk/remote`, `@utdk/mcp-core`, and registry-server.
@@ -121,7 +121,7 @@ pnpm docs:check
 ## Development
 
 ```sh
-pnpm check               # build, typecheck, test, verify, package
+pnpm check               # build, typecheck, test, verify, claims, package
 pnpm check build test    # selected phases only
 pnpm test                # all package tests
 pnpm typecheck           # type-check every package
@@ -131,6 +131,9 @@ pnpm typecheck           # type-check every package
 or touches production. It ends with the commit it checked and any skipped
 phases, which every pull request should report. CI runs the same script on
 pull requests and pushes to `main`.
+
+The claims phase needs Java and Lean. It is skipped without them; set
+`INSTALL_LEAN=1` to install Lean.
 
 `pnpm --filter @utdk/clients build:types` also emits declarations for every
 provider client. See [`AGENTS.md`](AGENTS.md) for ownership and working rules.
@@ -168,6 +171,7 @@ credential encryption before exposing a server to other people.
 
 - [UTDK protocol](docs/protocol.md)
 - [Interfaces and profiles](docs/interfaces.md)
+- [Operation claims](docs/claims.md)
 - [Releases and deployment](docs/deployment.md)
 - [Tool response envelope decision](docs/adr/0001-tool-response-envelope.md)
 - [Repository conventions decision](docs/decisions/0002-repository-conventions.md)

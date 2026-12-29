@@ -2,6 +2,7 @@
 
 import { readFile } from "node:fs/promises";
 import { defineProvider, ToolCallError, toolError, type ProviderManifest } from "@utdk/protocol";
+import { claimed } from "../../claims.js";
 import { AWS_AUTH, awsJsonRpc, type AwsClientOptions } from "../json-rpc.js";
 import { OPERATIONS } from "./operations.js";
 import type { AwsDynamodbClient } from "./types.js";
@@ -22,7 +23,10 @@ export async function createAwsDynamodbClient(options: AwsClientOptions = {}): P
 export default defineProvider({
   namespace: "aws/dynamodb",
   auth: AWS_AUTH,
-  manifest: async () => JSON.parse(await readFile(new URL("./manifest.json", import.meta.url), "utf8")) as ProviderManifest,
+  manifest: async () => {
+    const manifest = JSON.parse(await readFile(new URL("./manifest.json", import.meta.url), "utf8")) as ProviderManifest;
+    return { ...manifest, tools: claimed(import.meta.url, manifest.tools) };
+  },
   createClient: async (options = {}) => {
     const call = awsJsonRpc("dynamodb", "DynamoDB_20120810", options);
     return {

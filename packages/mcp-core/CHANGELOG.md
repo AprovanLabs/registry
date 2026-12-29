@@ -2,6 +2,7 @@
 
 ## 0.2.1
 
+- `search_tools` accepts `property` and returns matching claims. `tool_info` includes Lean source with `include_lean`.
 - A failed `ExecuteResult` may include a `detail` `ToolError`, which
   `handleCallTool` appends as a `{ error }` content block.
 

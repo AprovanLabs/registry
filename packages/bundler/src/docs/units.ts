@@ -106,7 +106,7 @@ function sampleOperations(manifest: ProviderManifest, max: number): unknown[] {
       if (next && picked.length < max) picked.push(next);
     }
   }
-  return picked.map(({ outputSchema, namespace: _ns, ...tool }) => ({
+  return picked.map(({ outputSchema, namespace: _ns, claims: _claims, ...tool }) => ({
     ...tool,
     inputSchema: trimSchema(tool.inputSchema),
     ...(outputSchema ? { result: resultShape(outputSchema) } : {}),
@@ -183,14 +183,24 @@ export function buildUnits(manifest: ProviderManifest, key: UnitKey): Unit[] {
   });
   const operations: Unit[] = manifest.tools.map((tool) => {
     const id = operationUnitId(tool.operation);
-    const { namespace: _ns, outputSchema, ...rest } = tool;
+    const { namespace: _ns, outputSchema, claims, ...rest } = tool;
+    // Reviewed claims are printed verbatim by the renderer. The writer sees them as fixed facts.
+    const fixed = claims
+      ? {
+          fixedClaims: {
+            note: "These statements already appear beside this operation. Do not repeat or contradict them.",
+            statements: claims.map((claim) => claim.text),
+          },
+        }
+      : {};
     return {
       id,
       kind: "operation",
-      hash: keyed(id, tool),
+      hash: claims ? keyed(id, { ...rest, outputSchema, fixed }) : keyed(id, tool),
       inputs: tool,
       context: {
         ...rest,
+        ...fixed,
         inputSchema: trimSchema(tool.inputSchema),
         ...(outputSchema ? { result: resultShape(outputSchema) } : {}),
       },

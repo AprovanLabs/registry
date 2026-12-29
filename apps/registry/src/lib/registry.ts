@@ -8,8 +8,9 @@ import {
   type DocsSummary,
   type DocPage,
 } from "@utdk/docs";
-import { contractContext, loadAdapterDocs, loadContractIndex, type ContractIndex } from "@utdk/docs/node";
-import { deriveToolsPath } from "@utdk/protocol";
+import { contractContext, loadAdapterDocs, loadClaims, loadContractIndex, type ContractIndex } from "@utdk/docs/node";
+import { deriveToolsPath, withClaims } from "@utdk/protocol";
+import { attachClaims, claimsByAnchor, type PageClaim } from "@/lib/claims";
 import type { CatalogOperationOutput, CatalogSchemaType } from "@/lib/catalog";
 import type { WebhookIntelResult } from "@utdk/common/webhooks";
 import type { ProviderManifest } from "@utdk/protocol";
@@ -162,6 +163,8 @@ export type RegistryDocPage = {
   label: string;
   html: string;
   headings: Heading[];
+  /** Claims with details on this page. */
+  claims?: PageClaim[];
 };
 
 export type ReferenceGroupLink = {
@@ -752,7 +755,7 @@ async function loadDocs(
   contractIndexPromise ??= loadContractIndex(path.join(workspaceRoot, "packages", "contracts"));
   const contracts = await contractIndexPromise;
   let manifest = await readJson<ProviderManifest>(path.join(providerDir, "manifest.json"));
-  let context = manifest ? contractContext(contracts, manifest.namespace) : {};
+  let context = manifest ? { ...contractContext(contracts, manifest.namespace), ...loadClaims(packagesRoot, relativePath, true) } : {};
   const display = displayFor(fallback.id, manifest?.title ?? fallback.title, fallback.description);
   if (!manifest) {
     const pkg = await readJson<Parameters<typeof loadAdapterDocs>[2]>(path.join(providerDir, "package.json"));
@@ -783,6 +786,9 @@ async function loadDocs(
   const overrides = await readJson<DocsOverridesFile>(
     path.join(providerDir, "docs", "overrides.json")
   );
+  manifest = { ...manifest, tools: withClaims(manifest.tools, loadClaims(packagesRoot, relativePath)) };
+  const claims = claimsByAnchor(manifest.tools, context);
+  const withDetails = (doc: { html: string; headings: Heading[] }) => ({ ...doc, ...attachClaims(doc.html, claims) });
   const rendered = renderProviderDocs(manifest, content ?? undefined, overrides ?? undefined, context);
   const sectionOf = new Map(
     rendered.navigation.sections.flatMap((section) =>
@@ -811,7 +817,7 @@ async function loadDocs(
         });
         // The outline replaces the operation index the renderer prints up top.
         const body = chunk.markdown.replace(/^- \[`[^`]+`\]\(#[\w-]*\)\n?/gmu, "").trim();
-        return { slug: chunk.slug, section, title: chunk.title, label: chunk.label, ...renderDoc(body, operationAnchor, docPrefix) };
+        return { slug: chunk.slug, section, title: chunk.title, label: chunk.label, ...withDetails(renderDoc(body, operationAnchor, docPrefix)) };
       });
     }
     return [
@@ -819,8 +825,8 @@ async function loadDocs(
         slug: page.path.replace(/\.md$/u, ""),
         section,
         title: page.title,
-        label: section === "Guides" ? page.title : section,
-        ...renderDoc(markdown, undefined, docPrefix),
+        label: section === "Guides" || section === "Reference" ? page.title : section,
+        ...withDetails(renderDoc(markdown, section === "Reference" ? operationAnchor : undefined, docPrefix)),
       },
     ];
   });

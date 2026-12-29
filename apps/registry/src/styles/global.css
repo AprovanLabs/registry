@@ -271,4 +271,12 @@ pre {
   .site-doc td { @apply border-b px-3 py-2 align-top; }
   .site-doc tr:last-child td { @apply border-b-0; }
   .site-doc td code { @apply wrap-anywhere; }
+  .site-doc .claim { @apply -mx-3 scroll-mt-28 rounded-lg border-l-2 border-transparent px-2.5 py-1.5 transition-colors; }
+  .site-doc .claim:has([aria-expanded="true"]) { @apply border-syntax-fn bg-syntax-fn/8; }
+  .claim-toggle { @apply inline-flex size-7 cursor-pointer items-center justify-center rounded-md align-middle text-muted-foreground/70 transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-syntax-fn; }
+  .claim-toggle[aria-expanded="true"] { @apply text-syntax-fn; }
+  .claim-panel { @apply overflow-y-auto border bg-background p-5; }
+  .claim-panel { @apply max-xl:fixed max-xl:inset-x-0 max-xl:bottom-0 max-xl:z-50 max-xl:max-h-[75vh] max-xl:rounded-t-2xl max-xl:shadow-2xl sm:max-xl:inset-x-auto sm:max-xl:top-20 sm:max-xl:bottom-auto sm:max-xl:right-4 sm:max-xl:max-h-[calc(100vh-6rem)] sm:max-xl:w-[380px] sm:max-xl:rounded-xl xl:max-h-[calc(100vh-8rem)] xl:rounded-xl xl:shadow-sm; }
 }
+
+[data-claim-open] [data-doc-outline] { display: none; }

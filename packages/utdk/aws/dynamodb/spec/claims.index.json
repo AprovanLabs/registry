@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "module": "aws/dynamodb",
+  "operations": {
+    "getItem": [
+      {
+        "id": "eventual-default",
+        "summary": "Default reads may be stale",
+        "text": "By default a read is eventually consistent. Just after a write, it may still return the item's previous value."
+      },
+      {
+        "id": "strong-read",
+        "summary": "Reads the latest write",
+        "text": "Set `ConsistentRead: true` to get the latest state of the item. The result includes every write to that item that succeeded before the read began. This covers one item on the base table in one Region. See [AWS read consistency](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html).",
+        "property": "sees-latest-write",
+        "when": {
+          "ConsistentRead": true
+        },
+        "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html",
+        "law": "Aws.Dynamodb.strongRead",
+        "tests": [
+          {
+            "environment": "DynamoDB Local 3.3.2",
+            "kind": "emulator",
+            "procedure": "Each case wrote a new value, waited for success, then read it back.",
+            "cases": 100,
+            "violations": 0,
+            "caveat": "This emulator keeps one copy of the data, so it can't show stale reads."
+          }
+        ],
+        "lean": "/-- A consistent read returns the latest write that succeeded. -/\ndef strongRead (input : GetItem.Input) (seen : ReadAfterWrite) : Bool :=\n  input.consistentRead != some true || seesLatestWrite seen\n\n/-- One write, acknowledged, followed by a read of the same key with no other writers. -/\nstructure ReadAfterWrite where\n  written : String\n  read : Option String\n\ndef seesLatestWrite (o : ReadAfterWrite) : Bool := o.read == some o.written"
+      },
+      {
+        "id": "strong-read-cost",
+        "summary": "Consistent reads cost twice as much",
+        "text": "A strongly consistent read uses twice the read capacity of a default read. Global secondary indexes support only eventually consistent reads."
+      }
+    ],
+    "putItem": [
+      {
+        "id": "conditional-put",
+        "summary": "Writes only if the condition holds",
+        "text": "With `ConditionExpression`, the item is written only when the condition is true. Otherwise the call fails and the stored item stays as it was. See [AWS PutItem](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_PutItem.html).",
+        "property": "conditional-write",
+        "requires": [
+          "ConditionExpression"
+        ],
+        "source": "https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_PutItem.html",
+        "law": "Aws.Dynamodb.conditionalPut",
+        "tests": [
+          {
+            "environment": "DynamoDB Local 3.3.2",
+            "kind": "emulator",
+            "procedure": "Each case tried a write whose condition was known to be true or false.",
+            "cases": 20,
+            "violations": 0
+          }
+        ],
+        "lean": "/-- A guarded put is applied exactly when its condition holds. -/\ndef conditionalPut (input : PutItem.Input) (seen : GuardedWrite) : Bool :=\n  input.conditionExpression.isNone || conditionalWrite seen\n\n/-- A write guarded by a condition the caller knows to be true or false. -/\nstructure GuardedWrite where\n  conditionHolds : Bool\n  accepted : Bool\n  changed : Bool\n\ndef conditionalWrite (o : GuardedWrite) : Bool :=\n  o.accepted == o.conditionHolds && o.changed == o.conditionHolds"
+      },
+      {
+        "id": "repeat-put",
+        "summary": "Repeating a put changes nothing",
+        "text": "`putItem` replaces the whole item, so sending the same unconditional request again leaves the same stored item. See [AWS PutItem](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_PutItem.html).",
+        "property": "idempotent-retry",
+        "source": "https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_PutItem.html",
+        "law": "Aws.Dynamodb.repeatPut",
+        "tests": [
+          {
+            "environment": "DynamoDB Local 3.3.2",
+            "kind": "emulator",
+            "procedure": "Each case sent the same request twice and compared the stored state.",
+            "cases": 20,
+            "violations": 0
+          }
+        ],
+        "lean": "/-- Repeating a put leaves the stored item unchanged. -/\ndef repeatPut (input : PutItem.Input) (seen : RepeatedWrite) : Bool :=\n  idempotentRetry seen\n\n/-- The state left by one call, and the state left after repeating it. -/\nstructure RepeatedWrite where\n  once : String\n  twice : String\n\ndef idempotentRetry (o : RepeatedWrite) : Bool := o.once == o.twice"
+      }
+    ],
+    "transactWriteItems": [
+      {
+        "id": "atomic-transaction",
+        "summary": "All writes apply, or none do",
+        "text": "Either every write in the transaction is applied or none is. This holds for a definite success or cancellation in one Region. After a timeout the outcome is unknown. See [AWS transactions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html).",
+        "property": "all-or-nothing",
+        "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html",
+        "law": "Aws.Dynamodb.atomicTransaction",
+        "tests": [
+          {
+            "environment": "DynamoDB Local 3.3.2",
+            "kind": "emulator",
+            "procedure": "Each case sent a group of writes, some built to fail partway, then checked every item.",
+            "cases": 20,
+            "violations": 0
+          }
+        ],
+        "lean": "/-- A transaction applies all of its writes or none of them. -/\ndef atomicTransaction (input : TransactWriteItems.Input) (seen : AtomicBatch) : Bool :=\n  allOrNothing seen\n\n/-- A batch of writes that definitely succeeded or was definitely refused.\n    `applied[i]` says whether write `i` took effect. -/\nstructure AtomicBatch where\n  succeeded : Bool\n  applied : List Bool\n\ndef allOrNothing (o : AtomicBatch) : Bool := !o.applied.isEmpty && o.applied.all (· == o.succeeded)"
+      },
+      {
+        "id": "retry-token",
+        "summary": "Safe retries with a token",
+        "text": "Set `ClientRequestToken` to make retries safe. Resending the same transaction with the same token within 10 minutes does not apply it again. See [AWS TransactWriteItems](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TransactWriteItems.html).",
+        "property": "idempotent-retry",
+        "requires": [
+          "ClientRequestToken"
+        ],
+        "source": "https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TransactWriteItems.html",
+        "law": "Aws.Dynamodb.retryToken",
+        "tests": [
+          {
+            "environment": "DynamoDB Local 3.3.2",
+            "kind": "emulator",
+            "procedure": "Each case sent an incrementing transaction twice with the same token and compared the counter.",
+            "cases": 20,
+            "violations": 0
+          }
+        ],
+        "lean": "/-- Repeating a transaction with the same token leaves the stored state unchanged. -/\ndef retryToken (input : TransactWriteItems.Input) (seen : RepeatedWrite) : Bool :=\n  input.clientRequestToken.isNone || idempotentRetry seen\n\n/-- The state left by one call, and the state left after repeating it. -/\nstructure RepeatedWrite where\n  once : String\n  twice : String\n\ndef idempotentRetry (o : RepeatedWrite) : Bool := o.once == o.twice"
+      }
+    ],
+    "updateItem": [
+      {
+        "id": "conditional-update",
+        "summary": "Updates only if the condition holds",
+        "text": "With `ConditionExpression`, the update is applied only when the condition is true. Otherwise the call fails and the item stays as it was. See [AWS UpdateItem](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_UpdateItem.html).",
+        "property": "conditional-write",
+        "requires": [
+          "ConditionExpression"
+        ],
+        "source": "https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_UpdateItem.html",
+        "law": "Aws.Dynamodb.conditionalUpdate",
+        "tests": [
+          {
+            "environment": "DynamoDB Local 3.3.2",
+            "kind": "emulator",
+            "procedure": "Each case tried a write whose condition was known to be true or false.",
+            "cases": 20,
+            "violations": 0
+          }
+        ],
+        "lean": "/-- A guarded update is applied exactly when its condition holds. -/\ndef conditionalUpdate (input : UpdateItem.Input) (seen : GuardedWrite) : Bool :=\n  input.conditionExpression.isNone || conditionalWrite seen\n\n/-- A write guarded by a condition the caller knows to be true or false. -/\nstructure GuardedWrite where\n  conditionHolds : Bool\n  accepted : Bool\n  changed : Bool\n\ndef conditionalWrite (o : GuardedWrite) : Bool :=\n  o.accepted == o.conditionHolds && o.changed == o.conditionHolds"
+      },
+      {
+        "id": "counters-repeat",
+        "summary": "Retried increments apply twice",
+        "text": "An update that increments a counter with `ADD` or `+` is applied again each time it is retried."
+      }
+    ]
+  },
+  "approved": {
+    "getItem#eventual-default": "262adec7573b4fe4",
+    "getItem#strong-read": "664d320708f83aee",
+    "getItem#strong-read-cost": "0f55d193b51e5d95",
+    "putItem#conditional-put": "33281e801592a774",
+    "putItem#repeat-put": "373234df20c7574a",
+    "transactWriteItems#atomic-transaction": "3c18d75a19ac9397",
+    "transactWriteItems#retry-token": "51c36b0865f19205",
+    "updateItem#conditional-update": "32057a81d5d184ad",
+    "updateItem#counters-repeat": "05dd24f6cd5aa82b"
+  }
+}

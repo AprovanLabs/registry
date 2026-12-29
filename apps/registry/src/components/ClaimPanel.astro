@@ -1,0 +1,144 @@
+---
+import { citation, conditions, highlightLean, type PageClaim } from "@/lib/claims";
+import { renderInline } from "@/lib/markdown";
+
+interface Props { claims: PageClaim[] }
+const { claims } = Astro.props;
+const heading = "mb-2 text-xs font-semibold text-muted-foreground";
+const tick = "mt-0.5 w-3 shrink-0 text-emerald-700 dark:text-emerald-400";
+const dot = "mt-0.5 w-3 shrink-0 text-muted-foreground";
+---
+
+{
+  claims.map((claim) => {
+    const cited = citation(claim);
+    const when = conditions(claim);
+    const tests = claim.tests ?? [];
+    return (
+      <aside
+        aria-labelledby={`${claim.anchor}-title`}
+        class="claim-panel text-sm leading-6"
+        data-claim-panel
+        hidden
+        id={claim.anchor}
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-mono text-xs text-muted-foreground">{claim.operation}</p>
+            <h2 class="mt-1 text-lg leading-snug font-semibold tracking-tight outline-none" id={`${claim.anchor}-title`} tabindex="-1">{claim.summary}</h2>
+          </div>
+          <button aria-label="Close details" class="-mt-1 -mr-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-lg text-muted-foreground hover:bg-muted hover:text-foreground" data-claim-close type="button">×</button>
+        </div>
+
+        <dl class="mt-4 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-2">
+          <dt class="text-muted-foreground">{when.length ? "Applies when" : "Applies to"}</dt>
+          <dd class="flex flex-wrap items-center gap-1">
+            {when.length ? when.map((c) => <code class="rounded bg-muted px-1.5 text-xs leading-6 wrap-anywhere">{c}</code>) : "Every call"}
+          </dd>
+          {claim.property && (
+            <>
+              <dt class="text-muted-foreground">Property</dt>
+              <dd><code class="text-xs wrap-anywhere">{claim.property}</code></dd>
+            </>
+          )}
+        </dl>
+
+        {claim.stale && <p class="mt-4 rounded-md bg-muted px-3 py-2">This statement changed after it was last reviewed.</p>}
+
+        <section class="mt-5 border-t pt-4">
+          <h3 class={heading}>Why trust this</h3>
+          <ul class="flex flex-col gap-3">
+            {cited && (
+              <li class="flex gap-2.5">
+                <span aria-hidden="true" class={tick}>✓</span>
+                <div class="min-w-0">
+                  <p class="font-medium">Documented by {cited.vendor}</p>
+                  <a class="text-syntax-fn underline-offset-4 hover:underline" href={cited.href}>{cited.title} ↗</a>
+                </div>
+              </li>
+            )}
+            {tests.map((test) => (
+              <li class="flex gap-2.5">
+                <span aria-hidden="true" class={tick}>✓</span>
+                <div class="min-w-0">
+                  <p class="font-medium">Observed on {test.environment}</p>
+                  <p class="text-muted-foreground">{test.cases - test.violations} of {test.cases} test cases held. {test.procedure}</p>
+                </div>
+              </li>
+            ))}
+            {tests.length === 0 && (
+              <li class="flex gap-2.5"><span aria-hidden="true" class={dot}>○</span><p>Not tested yet</p></li>
+            )}
+            {tests[0] && !tests.some((test) => test.kind === "live") && (
+              <li class="flex gap-2.5">
+                <span aria-hidden="true" class={dot}>○</span>
+                <div class="min-w-0">
+                  <p class="font-medium">{tests[0].kind === "local" ? "Not tested on a hosted deployment" : "Not tested on the hosted service"}</p>
+                  {tests[0].caveat && <p class="text-muted-foreground">{tests[0].caveat}</p>}
+                </div>
+              </li>
+            )}
+          </ul>
+        </section>
+
+        {claim.consequences?.map((one) => (
+          <section class="mt-5 border-t pt-4">
+            <h3 class={heading}>Follows from the model</h3>
+            <p set:html={renderInline(one.summary)} />
+          </section>
+        ))}
+
+        {claim.lean && (
+          <details class="group mt-5 border-t pt-4">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+              Formal statement
+              <span aria-hidden="true" class="transition-transform group-open:rotate-90">›</span>
+            </summary>
+            <p class="mt-2 text-muted-foreground">
+              Tests run this Lean function on each recorded call. It returns true when the outcome matches the statement.
+            </p>
+            <pre class="mt-3 overflow-x-auto rounded-lg bg-zinc-950 p-3 font-mono text-xs leading-5 whitespace-pre-wrap text-zinc-100" tabindex="0"><code set:html={highlightLean(claim.lean)} /></pre>
+          </details>
+        )}
+      </aside>
+    );
+  })
+}
+
+<script>
+  const toggles = [...document.querySelectorAll<HTMLButtonElement>(".claim-toggle")];
+  const layout = document.querySelector<HTMLElement>("[data-doc-layout]");
+  let open: HTMLButtonElement | undefined;
+  const panelOf = (toggle: HTMLButtonElement) => document.getElementById(toggle.getAttribute("aria-controls")!)!;
+
+  function show(toggle: HTMLButtonElement | undefined) {
+    if (open) {
+      open.setAttribute("aria-expanded", "false");
+      panelOf(open).hidden = true;
+    }
+    open = toggle;
+    layout?.toggleAttribute("data-claim-open", Boolean(toggle));
+    if (!toggle) return;
+    toggle.setAttribute("aria-expanded", "true");
+    const panel = panelOf(toggle);
+    panel.hidden = false;
+    panel.scrollTop = 0;
+    panel.querySelector("h2")?.focus({ preventScroll: true });
+  }
+  function close() {
+    const previous = open;
+    show(undefined);
+    previous?.focus({ preventScroll: true });
+  }
+
+  for (const toggle of toggles) toggle.addEventListener("click", () => (open === toggle ? close() : show(toggle)));
+  for (const button of document.querySelectorAll("[data-claim-close]")) button.addEventListener("click", close);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && open && !event.defaultPrevented) close();
+  });
+  const linked = toggles.find((toggle) => `#${toggle.getAttribute("aria-controls")}` === location.hash);
+  if (linked) {
+    show(linked);
+    linked.scrollIntoView({ block: "center" });
+  }
+</script>

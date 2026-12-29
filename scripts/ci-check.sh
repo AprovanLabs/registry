@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Verification for cloud agents, local machines, and CI.
-# Usage: bash scripts/ci-check.sh [all|build|typecheck|test|verify|package]...
+# Usage: bash scripts/ci-check.sh [all|build|typecheck|test|verify|claims|package]...
 #
 # SKIP_CI_INSTALL=1   skip `pnpm install --frozen-lockfile`
+# INSTALL_LEAN=1     install Lean instead of skipping the claims phase
 # CHECK_OUT=<dir>     where reports go (default .check/)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-PHASES=(build typecheck test verify package)
+PHASES=(build typecheck test verify claims package)
 OUT="${CHECK_OUT:-$ROOT/.check}"
 
 export CI="${CI:-true}"
@@ -42,6 +43,23 @@ run_test() { pnpm test; }
 # Contract conformance already runs in registry-server's tests.
 run_verify() {
   pnpm --filter @utdk/e2e verify --no-contracts --out "$OUT/verification.json"
+}
+
+# Lean laws judged against a local PostgreSQL and DynamoDB Local.
+run_claims() {
+  export PATH="$PATH:${ELAN_HOME:-$HOME/.elan}/bin"
+  if ! java -version >/dev/null 2>&1; then
+    skip claims "java not found"
+    return 0
+  fi
+  if ! lean --version >/dev/null 2>&1; then
+    if [[ "${INSTALL_LEAN:-}" != 1 ]]; then
+      skip claims "lean not found; set INSTALL_LEAN=1"
+      return 0
+    fi
+    bash scripts/install-lean.sh
+  fi
+  pnpm --filter @utdk/e2e claims
 }
 
 # build:types type-checks the client catalogue and emits its declarations.
