@@ -1,0 +1,1503 @@
+{
+  "schemaVersion": 1,
+  "provider": "firecrawl",
+  "units": {
+    "overview": {
+      "hash": "0b56d9ad454338917f7e4c39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Firecrawl API turns websites into clean data for AI applications. It scrapes, crawls, searches, and monitors the web and returns Markdown, HTML, screenshots, or structured JSON.",
+        "audience": "Developers building AI agents, retrieval-augmented generation pipelines, and web data or monitoring tools.",
+        "capabilities": [
+          "Scrape one page or a batch of URLs into Markdown or structured JSON",
+          "Map a site's URLs and crawl entire sections of it",
+          "Search the web, developer documentation, government records, and academic papers",
+          "Delegate open-ended data gathering to an autonomous agent",
+          "Drive a hosted browser with code to interact with dynamic pages",
+          "Monitor pages on a schedule and get notified when they change",
+          "Convert uploaded PDFs and office documents into Markdown"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "e75611d808059be91473f652",
+      "refs": "c60e19b5ee95ab88a97672c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Copy an API key from the **API Keys** page of your Firecrawl dashboard and connect it as this provider's credential.",
+        "call": {
+          "operation": "getCreditUsage",
+          "args": {},
+          "description": "Reads your team's credit balance.",
+          "read": [
+            "data.remainingCredits",
+            "data.billingPeriodEnd"
+          ]
+        },
+        "result": "This shows how many credits your team has left and when the current billing period ends."
+      }
+    },
+    "authentication": {
+      "hash": "e3f4ba39fa4b544ebf8ec9e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Firecrawl authenticates requests with an API key sent as a bearer token in the `Authorization` header. Keys start with `fc-` and belong to a team, so every key on that team draws from the same credits and limits. Some team settings, such as custom Web Bot Auth, require a key with the `Account` permission.",
+        "setup": [
+          "Sign in to the Firecrawl dashboard.",
+          "Open the **API Keys** page and create a new key.",
+          "Copy the key and store it as this provider's credential.",
+          "Call `getCreditUsage` to confirm the key works."
+        ],
+        "scopes": [],
+        "docsUrl": "https://docs.firecrawl.dev/api-reference/introduction"
+      }
+    },
+    "guides": {
+      "hash": "bd0db1b436af343854d27054",
+      "refs": "568ae9d1c8d136d645b51f47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "crawl-docs-site",
+            "title": "Crawl a documentation site",
+            "summary": "Start a bounded crawl of a site, check its progress, and review pages that failed.",
+            "steps": [
+              {
+                "title": "Start the crawl",
+                "body": "Cap the crawl at 25 pages and keep only the main content of each page.",
+                "call": {
+                  "operation": "crawlUrls",
+                  "as": "crawl",
+                  "args": {
+                    "url": "https://docs.firecrawl.dev",
+                    "limit": 25,
+                    "scrapeOptions": {
+                      "onlyMainContent": true
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Check progress",
+                "body": "The crawl runs in the background. Poll this call until `status` is `completed`, or attach a webhook when you start the crawl.",
+                "call": {
+                  "operation": "getCrawlStatus",
+                  "as": "progress",
+                  "args": {},
+                  "bind": {
+                    "id": "crawl.id"
+                  }
+                },
+                "show": [
+                  "progress.status",
+                  "progress.data[0].markdown"
+                ]
+              },
+              {
+                "title": "Review failures",
+                "body": "Look up URLs that could not be scraped and those excluded by robots.txt.",
+                "call": {
+                  "operation": "getCrawlErrors",
+                  "as": "failures",
+                  "args": {},
+                  "bind": {
+                    "id": "crawl.id"
+                  }
+                },
+                "show": [
+                  "failures.errors",
+                  "failures.robotsBlocked"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "search-and-map",
+            "title": "Find a site and map its pages",
+            "summary": "Search for a topic, then list the related pages on the top result's site.",
+            "steps": [
+              {
+                "title": "Search the web",
+                "body": "Run a web search for the topic you want to explore.",
+                "call": {
+                  "operation": "searchAndScrape",
+                  "as": "search",
+                  "args": {
+                    "query": "Model Context Protocol specification",
+                    "limit": 3
+                  }
+                }
+              },
+              {
+                "title": "Map the top result",
+                "body": "Use the first result's URL as the starting point and prefer links about tools.",
+                "call": {
+                  "operation": "mapUrls",
+                  "as": "siteMap",
+                  "args": {
+                    "search": "tools",
+                    "limit": 20
+                  },
+                  "bind": {
+                    "url": "search.data.web[0].url"
+                  }
+                },
+                "show": [
+                  "siteMap.links"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "batch-scrape-mapped-urls",
+            "title": "Batch scrape discovered URLs",
+            "summary": "Discover URLs on a site, scrape a selection in one batch, and collect the output.",
+            "steps": [
+              {
+                "title": "Discover URLs",
+                "body": "Find blog URLs on the site without spending credits to scrape them yet.",
+                "call": {
+                  "operation": "mapUrls",
+                  "as": "sitemap",
+                  "args": {
+                    "url": "https://www.firecrawl.dev",
+                    "search": "blog",
+                    "limit": 10
+                  }
+                }
+              },
+              {
+                "title": "Scrape a selection",
+                "body": "Send the chosen URLs to a single asynchronous batch job.",
+                "call": {
+                  "operation": "scrapeAndExtractFromUrls",
+                  "as": "batch",
+                  "args": {
+                    "urls": [],
+                    "onlyMainContent": true
+                  },
+                  "bind": {
+                    "urls[0]": "sitemap.links[0].url",
+                    "urls[1]": "sitemap.links[1].url"
+                  }
+                }
+              },
+              {
+                "title": "Collect the pages",
+                "body": "Fetch the batch status and read the Markdown of the first finished page once it is ready.",
+                "call": {
+                  "operation": "getBatchScrapeStatus",
+                  "as": "pages",
+                  "args": {},
+                  "bind": {
+                    "id": "batch.id"
+                  }
+                },
+                "show": [
+                  "pages.status",
+                  "pages.data[0].markdown"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "monitor-pricing-page",
+            "title": "Monitor a page for changes",
+            "summary": "Create a daily monitor, run its first check now, and inspect the result.",
+            "steps": [
+              {
+                "title": "Create the monitor",
+                "body": "Describe what matters in `goal` so Firecrawl can judge whether a change is meaningful.",
+                "call": {
+                  "operation": "createMonitor",
+                  "as": "monitor",
+                  "args": {
+                    "name": "Competitor pricing",
+                    "schedule": {
+                      "cron": "0 9 * * *",
+                      "timezone": "UTC"
+                    },
+                    "targets": [
+                      {
+                        "type": "scrape",
+                        "urls": [
+                          "https://www.firecrawl.dev/pricing"
+                        ]
+                      }
+                    ],
+                    "goal": "Tell me when plan prices or limits change"
+                  }
+                }
+              },
+              {
+                "title": "Run the first check",
+                "body": "Trigger a check right away to record a baseline for later comparisons.",
+                "call": {
+                  "operation": "runMonitor",
+                  "as": "run",
+                  "args": {},
+                  "bind": {
+                    "monitorId": "monitor.data.id"
+                  }
+                }
+              },
+              {
+                "title": "Inspect the check",
+                "body": "Read how many pages were new, changed, or unchanged.",
+                "call": {
+                  "operation": "getMonitorCheck",
+                  "as": "check",
+                  "args": {},
+                  "bind": {
+                    "monitorId": "monitor.data.id",
+                    "checkId": "run.id"
+                  }
+                },
+                "show": [
+                  "check.data.status",
+                  "check.data.summary"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "6720f15767551552166feb44",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Pagination depends on the resource. `listMonitors` and `listMonitorChecks` use `limit` and `offset`. `getActivity` returns a `cursor` and `has_more`, and you pass the cursor back for the next page. `listAgents` pages through older runs with `before`. Large crawl and batch results include a `next` URL for the following chunk of data.",
+        "errors": "Firecrawl signals failures with an HTTP status and usually a body where `success` is `false` and `error` explains the problem. A 401 means the API key is missing or invalid, a 402 means the team is out of credits, and a 429 means a limit was exceeded. Per-page failures inside a crawl or batch appear in `getCrawlErrors` and `getBatchScrapeErrors`.",
+        "rateLimits": "Your plan sets both a per-minute request limit and a number of concurrent browsers. All keys on a team share these limits. Jobs beyond the concurrency limit wait in a queue, and Firecrawl returns 429 when you exceed the request limit or the queue is full. Check current load with `getQueueStatus` and retry 429 responses with backoff.",
+        "webhooks": "Pass a `webhook` object when you start a crawl, batch scrape, or agent run, or when you create a monitor. Firecrawl posts events such as `crawl.page`, `crawl.completed`, and `monitor.page` to your URL and includes any `metadata` you supplied. Verify the `X-Firecrawl-Signature` header with your webhook secret before trusting a delivery."
+      }
+    },
+    "groups": {
+      "hash": "3b6d01db0410cd22ae26ad14",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "scraping",
+            "title": "Scraping and parsing",
+            "summary": "Turn single pages, URL batches, and uploaded files into clean content.",
+            "operations": [
+              "getBatchScrapeStatus",
+              "cancelBatchScrape",
+              "getBatchScrapeErrors",
+              "parseFile",
+              "getParseFormats",
+              "scrapeAndExtractFromUrl",
+              "getScrapeStatus",
+              "scrapeAndExtractFromUrls"
+            ]
+          },
+          {
+            "id": "crawling",
+            "title": "Crawling and mapping",
+            "summary": "Discover a site's URLs and crawl whole sections of it.",
+            "operations": [
+              "getCrawlStatus",
+              "cancelCrawl",
+              "getCrawlErrors",
+              "crawlUrls",
+              "getActiveCrawls",
+              "mapUrls"
+            ]
+          },
+          {
+            "id": "search",
+            "title": "Search",
+            "summary": "Search the web and Firecrawl's developer and government indexes.",
+            "operations": [
+              "developerSearch",
+              "developerSearchPost",
+              "govSearch",
+              "govSearchPost",
+              "searchAndScrape"
+            ]
+          },
+          {
+            "id": "research",
+            "title": "Research",
+            "summary": "Search and read academic papers and look up proteins.",
+            "operations": [
+              "researchSearchPapers",
+              "researchGetPaper",
+              "researchRelatedPapers",
+              "researchLookupProtein"
+            ]
+          },
+          {
+            "id": "agents",
+            "title": "Agents",
+            "summary": "Run autonomous agents that gather data from the web.",
+            "operations": [
+              "listAgents",
+              "startAgent",
+              "getAgentStatus",
+              "cancelAgent",
+              "getAgentTrace",
+              "getAgentSnapshot"
+            ]
+          },
+          {
+            "id": "browser-sessions",
+            "title": "Browser sessions",
+            "summary": "Drive hosted browser sessions and reuse saved profiles.",
+            "operations": [
+              "listBrowserSessions",
+              "createBrowserSession",
+              "executeBrowserCode",
+              "deleteBrowserSession",
+              "listBrowserProfiles",
+              "interactWithScrapeBrowserSession",
+              "stopInteractiveScrapeBrowserSession"
+            ]
+          },
+          {
+            "id": "monitors",
+            "title": "Monitors",
+            "summary": "Watch pages for changes on a schedule and review each check.",
+            "operations": [
+              "listMonitors",
+              "createMonitor",
+              "getMonitor",
+              "updateMonitor",
+              "deleteMonitor",
+              "runMonitor",
+              "listMonitorChecks",
+              "getMonitorCheck"
+            ]
+          },
+          {
+            "id": "usage",
+            "title": "Usage and activity",
+            "summary": "Track credits, tokens, queue load, and recent jobs.",
+            "operations": [
+              "getHistoricalCreditUsage",
+              "getHistoricalTokenUsage",
+              "getActivity",
+              "getCreditUsage",
+              "getQueueStatus",
+              "getTokenUsage"
+            ]
+          },
+          {
+            "id": "security",
+            "title": "Team security",
+            "summary": "Configure threat protection and custom Web Bot Auth signing.",
+            "operations": [
+              "getTeamWebBotAuth",
+              "updateTeamWebBotAuth",
+              "deleteTeamWebBotAuth",
+              "verifyTeamWebBotAuth",
+              "getThreatProtection",
+              "updateThreatProtection"
+            ]
+          },
+          {
+            "id": "support",
+            "title": "Feedback and support",
+            "summary": "Rate job results and ask the support agent for help.",
+            "operations": [
+              "askSupportAgent",
+              "submitEndpointFeedback",
+              "submitSearchFeedback"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listMonitors": {
+      "hash": "839c06f0e500061455d58963",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the monitors your team has set up.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createMonitor": {
+      "hash": "3d02fd5f8391601699800647",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a monitor that rechecks pages on a schedule and reports what changed.",
+        "notes": "Set either `schedule.cron` or `schedule.text`. Checks can run at most once every 5 minutes.",
+        "example": {
+          "args": {
+            "name": "Pricing page watch",
+            "schedule": {
+              "text": "daily at 9am",
+              "timezone": "America/Chicago"
+            },
+            "targets": [
+              {
+                "type": "scrape",
+                "urls": [
+                  "https://www.firecrawl.dev/pricing"
+                ]
+              }
+            ],
+            "goal": "Alert me when plan prices change"
+          },
+          "read": [
+            "data.id",
+            "data.nextRunAt"
+          ]
+        }
+      }
+    },
+    "operations/getMonitor": {
+      "hash": "358a391ce5cd68882cbe929e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a monitor's configuration and its next scheduled run.",
+        "example": {
+          "args": {
+            "monitorId": "7c2e9a41-5b8d-4f36-a1c0-9e4d2b7f6a18"
+          },
+          "read": [
+            "data.status",
+            "data.nextRunAt"
+          ]
+        }
+      }
+    },
+    "operations/updateMonitor": {
+      "hash": "306ded789bb4e37d506c0ca7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a monitor's name, schedule, targets, notifications, or active state.",
+        "example": {
+          "args": {
+            "monitorId": "7c2e9a41-5b8d-4f36-a1c0-9e4d2b7f6a18",
+            "status": "paused"
+          },
+          "read": [
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/deleteMonitor": {
+      "hash": "2c55cee538586ca461f15619",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a monitor and stops its scheduled checks.",
+        "example": {
+          "args": {
+            "monitorId": "7c2e9a41-5b8d-4f36-a1c0-9e4d2b7f6a18"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/runMonitor": {
+      "hash": "94d65aba79221ec261ab3d71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a monitor check immediately, outside its schedule.",
+        "example": {
+          "args": {
+            "monitorId": "7c2e9a41-5b8d-4f36-a1c0-9e4d2b7f6a18"
+          },
+          "read": [
+            "id",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/listMonitorChecks": {
+      "hash": "70584ec6817dd5c63d286885",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists past and running checks for one monitor.",
+        "example": {
+          "args": {
+            "monitorId": "7c2e9a41-5b8d-4f36-a1c0-9e4d2b7f6a18",
+            "status": "completed",
+            "limit": 10
+          },
+          "read": [
+            "data[0].id",
+            "data[0].summary"
+          ]
+        }
+      }
+    },
+    "operations/getMonitorCheck": {
+      "hash": "c78f9f473f140b303e902937",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one monitor check with the outcome for each page it inspected.",
+        "notes": "Filter by `status` to return only pages with that outcome, such as `changed`.",
+        "example": {
+          "args": {
+            "monitorId": "7c2e9a41-5b8d-4f36-a1c0-9e4d2b7f6a18",
+            "checkId": "b41d08e6-2f7a-4c95-8e13-6a9c0d5f2e74",
+            "status": "changed"
+          },
+          "read": [
+            "data.summary",
+            "data.pages[0].url"
+          ]
+        }
+      }
+    },
+    "operations/scrapeAndExtractFromUrl": {
+      "hash": "8d5821bc0bd179cc7381c663",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one web page and returns it as Markdown, HTML, structured JSON, or another requested format.",
+        "example": {
+          "args": {
+            "url": "https://docs.firecrawl.dev/introduction",
+            "formats": [
+              {
+                "type": "markdown"
+              }
+            ],
+            "onlyMainContent": true
+          },
+          "read": [
+            "data.markdown",
+            "data.metadata.title"
+          ]
+        }
+      }
+    },
+    "operations/interactWithScrapeBrowserSession": {
+      "hash": "c926932fb8a698f9e475774e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs code in a live browser session tied to an earlier scrape.",
+        "example": {
+          "args": {
+            "jobId": "3f9b6d2a-8c41-4e75-b0a2-1d7e5c9f4b63",
+            "language": "node",
+            "code": "const title = await page.title(); console.log(title);"
+          },
+          "read": [
+            "stdout",
+            "exitCode"
+          ]
+        }
+      }
+    },
+    "operations/stopInteractiveScrapeBrowserSession": {
+      "hash": "fc2787592c3e0f41080a6671",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Closes the interactive browser session attached to a scrape.",
+        "example": {
+          "args": {
+            "jobId": "3f9b6d2a-8c41-4e75-b0a2-1d7e5c9f4b63"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/parseFile": {
+      "hash": "89bc622bb716998b1fa1b2d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a document and converts its contents to Markdown or another scrape format.",
+        "notes": "Use `getParseFormats` to see which file types are accepted.",
+        "example": {
+          "args": {
+            "file": "<h1>Quarterly report</h1><p>Revenue grew 12% over the previous quarter.</p>",
+            "options": {
+              "formats": [
+                "markdown"
+              ]
+            }
+          },
+          "read": [
+            "data.markdown"
+          ]
+        }
+      }
+    },
+    "operations/getParseFormats": {
+      "hash": "b0714b0c5e18197166458602",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the document and image formats that file parsing accepts.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.formats[0].format",
+            "data.formats[0].available"
+          ]
+        }
+      }
+    },
+    "operations/scrapeAndExtractFromUrls": {
+      "hash": "b5deda8bc7ef049b3923f4df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues an asynchronous job that scrapes a fixed list of URLs.",
+        "example": {
+          "args": {
+            "urls": [
+              "https://www.firecrawl.dev/pricing",
+              "https://www.firecrawl.dev/blog"
+            ],
+            "formats": [
+              {
+                "type": "markdown"
+              }
+            ],
+            "ignoreInvalidURLs": true
+          },
+          "read": [
+            "id",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/getBatchScrapeStatus": {
+      "hash": "47940ea1fe76d6027d905339",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the progress of a batch scrape and the pages scraped so far.",
+        "example": {
+          "args": {
+            "id": "e85a1c73-0d2b-4f69-9a4e-7b3c8d1f0e52"
+          },
+          "read": [
+            "status",
+            "data[0].markdown"
+          ]
+        }
+      }
+    },
+    "operations/cancelBatchScrape": {
+      "hash": "500c46848990c91288dfee13",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a running batch scrape job.",
+        "example": {
+          "args": {
+            "id": "e85a1c73-0d2b-4f69-9a4e-7b3c8d1f0e52"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getBatchScrapeErrors": {
+      "hash": "4fee48b56690ef426b6e61ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the URLs in a batch scrape that failed or were blocked by robots.txt.",
+        "example": {
+          "args": {
+            "id": "e85a1c73-0d2b-4f69-9a4e-7b3c8d1f0e52"
+          },
+          "read": [
+            "errors[0].error",
+            "robotsBlocked"
+          ]
+        }
+      }
+    },
+    "operations/getCrawlStatus": {
+      "hash": "d6c378d00e63cac745c1f69e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the progress of a crawl and the pages collected so far.",
+        "notes": "Crawl results expire at `expiresAt`. When the response includes `next`, more results follow.",
+        "example": {
+          "args": {
+            "id": "0a6d4f92-7e1b-4c38-85d0-2b9e6a3c7f14"
+          },
+          "read": [
+            "status",
+            "completed"
+          ]
+        }
+      }
+    },
+    "operations/cancelCrawl": {
+      "hash": "fb440d180dc4f07e5e238dbf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a crawl before it finishes.",
+        "example": {
+          "args": {
+            "id": "0a6d4f92-7e1b-4c38-85d0-2b9e6a3c7f14"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getCrawlErrors": {
+      "hash": "3367a4a426dfbada638fd981",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the pages a crawl failed to scrape and those blocked by robots.txt.",
+        "example": {
+          "args": {
+            "id": "0a6d4f92-7e1b-4c38-85d0-2b9e6a3c7f14"
+          },
+          "read": [
+            "errors[0].url",
+            "robotsBlocked"
+          ]
+        }
+      }
+    },
+    "operations/crawlUrls": {
+      "hash": "4d0a7681d2aa17ca0c9330e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an asynchronous crawl that follows links from a starting URL and scrapes each page.",
+        "notes": "Always set `limit` to bound the number of pages, and therefore credits, a crawl uses.",
+        "example": {
+          "args": {
+            "url": "https://docs.firecrawl.dev",
+            "limit": 50,
+            "maxDiscoveryDepth": 2
+          },
+          "read": [
+            "id",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/mapUrls": {
+      "hash": "83d2d5c356acb2c317f63c8c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Discovers the URLs on a website without scraping their content.",
+        "example": {
+          "args": {
+            "url": "https://docs.firecrawl.dev",
+            "search": "webhook",
+            "limit": 100
+          },
+          "read": [
+            "links[0].url",
+            "links[0].title"
+          ]
+        }
+      }
+    },
+    "operations/listAgents": {
+      "hash": "8af22f935e36d1672fba53d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your team's agent runs.",
+        "notes": "Pages hold 20 runs. Pass the `before` timestamp from the `next` URL to load older runs.",
+        "example": {
+          "args": {},
+          "read": [
+            "agents[0].id",
+            "agents[0].status"
+          ]
+        }
+      }
+    },
+    "operations/startAgent": {
+      "hash": "d1d77f73ddcd89dd0f37e815",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an agent run that researches the web and gathers the data your prompt describes.",
+        "example": {
+          "args": {
+            "prompt": "Find the founders of Firecrawl and their roles",
+            "maxCredits": 500,
+            "effort": "medium"
+          },
+          "read": [
+            "id",
+            "threadId"
+          ]
+        }
+      }
+    },
+    "operations/getAgentStatus": {
+      "hash": "98d33b64154655e4e0dc1083",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the state of an agent run and the data it gathered.",
+        "example": {
+          "args": {
+            "jobId": "5d2c8e17-9a3f-4b60-a7e1-4c0f8b6d2a95"
+          },
+          "read": [
+            "status",
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/cancelAgent": {
+      "hash": "f71afdbe75dcae33245b61d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels an agent run that is still in progress.",
+        "example": {
+          "args": {
+            "jobId": "5d2c8e17-9a3f-4b60-a7e1-4c0f8b6d2a95"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/getAgentTrace": {
+      "hash": "c5881d3e11f0496a3c094bb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the sequence of events an agent produced during a run.",
+        "example": {
+          "args": {
+            "jobId": "5d2c8e17-9a3f-4b60-a7e1-4c0f8b6d2a95"
+          },
+          "read": [
+            "events[0].type",
+            "creditsUsed"
+          ]
+        }
+      }
+    },
+    "operations/getAgentSnapshot": {
+      "hash": "f672ef72b86779b0b0ae1275",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an intermediate output snapshot recorded during an agent run.",
+        "notes": "Take `snapshotId` from an `artifact.updated` event in the trace returned by `getAgentTrace`.",
+        "example": {
+          "args": {
+            "jobId": "5d2c8e17-9a3f-4b60-a7e1-4c0f8b6d2a95",
+            "snapshotId": "c93f5a20-1e6b-4d87-b2c4-8a0e7d3f1b69"
+          },
+          "read": [
+            "snapshot"
+          ]
+        }
+      }
+    },
+    "operations/getActiveCrawls": {
+      "hash": "55e93f41d9c23e89b720417d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the crawls currently running for your team.",
+        "example": {
+          "args": {},
+          "read": [
+            "crawls[0].id",
+            "crawls[0].url"
+          ]
+        }
+      }
+    },
+    "operations/getCreditUsage": {
+      "hash": "4110bf487cd155452ccaa7c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns your team's remaining credits for the current billing period.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.remainingCredits",
+            "data.planCredits"
+          ]
+        }
+      }
+    },
+    "operations/getHistoricalCreditUsage": {
+      "hash": "a9569b615fafa0c6839f622a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the credits your team used in each past period.",
+        "example": {
+          "args": {
+            "byApiKey": false
+          },
+          "read": [
+            "periods[0].startDate",
+            "periods[0].totalCredits"
+          ]
+        }
+      }
+    },
+    "operations/getTokenUsage": {
+      "hash": "a23985028923c67b8ddbbfca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the Extract tokens your team has left in the current billing period.",
+        "notes": "Tokens apply only to Extract. Other endpoints spend credits, which `getCreditUsage` reports.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.remainingTokens",
+            "data.planTokens"
+          ]
+        }
+      }
+    },
+    "operations/getHistoricalTokenUsage": {
+      "hash": "74838e639d58bf2538b9bcc9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the Extract tokens your team used in each past period.",
+        "example": {
+          "args": {
+            "byApiKey": true
+          },
+          "read": [
+            "periods[0].startDate",
+            "periods[0].totalTokens"
+          ]
+        }
+      }
+    },
+    "operations/getQueueStatus": {
+      "hash": "8c376507b5aa347d8e29a2fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports how many jobs are active or waiting in your team's queue.",
+        "example": {
+          "args": {},
+          "read": [
+            "activeJobsInQueue",
+            "waitingJobsInQueue"
+          ]
+        }
+      }
+    },
+    "operations/getActivity": {
+      "hash": "dc678b1cc87dcb138ae0a8b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists jobs your team ran through the API in the last 24 hours.",
+        "example": {
+          "args": {
+            "endpoint": "crawl",
+            "limit": 25
+          },
+          "read": [
+            "data[0].id",
+            "data[0].target"
+          ]
+        }
+      }
+    },
+    "operations/searchAndScrape": {
+      "hash": "f3160a5be0dc5a042ccf4ea7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the web and can scrape each result in the same request.",
+        "example": {
+          "args": {
+            "query": "best open source vector databases",
+            "limit": 5,
+            "scrapeOptions": {
+              "onlyMainContent": true
+            }
+          },
+          "read": [
+            "data.web[0].url",
+            "creditsUsed"
+          ]
+        }
+      }
+    },
+    "operations/listBrowserSessions": {
+      "hash": "7dcb0912e1435741d948874e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your browser interaction sessions.",
+        "example": {
+          "args": {
+            "status": "active"
+          },
+          "read": [
+            "sessions[0].id",
+            "sessions[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createBrowserSession": {
+      "hash": "46e68dee2fe3106823573e68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a hosted browser session that you can drive with code.",
+        "notes": "`ttl` and `activityTtl` are in seconds.",
+        "example": {
+          "args": {
+            "ttl": 600,
+            "activityTtl": 120,
+            "blockAds": true
+          },
+          "read": [
+            "id",
+            "liveViewUrl"
+          ]
+        }
+      }
+    },
+    "operations/executeBrowserCode": {
+      "hash": "e0439822faf3f6f5a2dd04e4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs Python, Node, or Bash code inside an open browser session.",
+        "example": {
+          "args": {
+            "sessionId": "a17e3b58-6c90-4d2f-8b45-0e9d1c7a3f26",
+            "language": "node",
+            "code": "await page.goto('https://news.ycombinator.com'); console.log(await page.title());"
+          },
+          "read": [
+            "stdout",
+            "exitCode"
+          ]
+        }
+      }
+    },
+    "operations/deleteBrowserSession": {
+      "hash": "7d0b017f6bb26c7a2fdbe8cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Closes a browser session and reports the credits it used.",
+        "notes": "Close sessions when you finish so they stop consuming browser time.",
+        "example": {
+          "args": {
+            "sessionId": "a17e3b58-6c90-4d2f-8b45-0e9d1c7a3f26"
+          },
+          "read": [
+            "sessionDurationMs",
+            "creditsBilled"
+          ]
+        }
+      }
+    },
+    "operations/listBrowserProfiles": {
+      "hash": "2b0dbbcd4d6ddd7e8eb241d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your team's saved persistent browser profiles.",
+        "example": {
+          "args": {},
+          "read": [
+            "profiles[0].name",
+            "profiles[0].savedAt"
+          ]
+        }
+      }
+    },
+    "operations/getScrapeStatus": {
+      "hash": "7e83fb9cef2f5302ae93c419",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the stored result of a single scrape job.",
+        "example": {
+          "args": {
+            "jobId": "3f9b6d2a-8c41-4e75-b0a2-1d7e5c9f4b63"
+          },
+          "read": [
+            "data.markdown"
+          ]
+        }
+      }
+    },
+    "operations/submitSearchFeedback": {
+      "hash": "7064d53960fe32aa2c8ebd29",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rates the quality of a search and notes missing or valuable sources.",
+        "example": {
+          "args": {
+            "jobId": "2b8f4c61-d3a9-4e07-95c2-6f1a8e0b7d34",
+            "rating": "partial",
+            "missingContent": [
+              {
+                "topic": "Benchmark results",
+                "description": "No results compared query latency."
+              }
+            ]
+          },
+          "read": [
+            "feedbackId",
+            "creditsRefunded"
+          ]
+        }
+      }
+    },
+    "operations/askSupportAgent": {
+      "hash": "aa0dc0278a7875960bca4c6a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Asks Firecrawl's AI support agent to diagnose a job, account, or API problem.",
+        "example": {
+          "args": {
+            "question": "Why does my scrape of https://www.firecrawl.dev return an empty markdown field?"
+          },
+          "read": [
+            "answer",
+            "confidence"
+          ]
+        }
+      }
+    },
+    "operations/researchSearchPapers": {
+      "hash": "b1de1d84ab872f95f6c64f0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches academic papers with a natural-language query.",
+        "example": {
+          "args": {
+            "query": "retrieval augmented generation for question answering",
+            "k": 10,
+            "from": "2023-01-01"
+          },
+          "read": [
+            "results[0].title",
+            "results[0].primaryId"
+          ]
+        }
+      }
+    },
+    "operations/researchGetPaper": {
+      "hash": "6c8d4debcda4bc40a74d11b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a paper's metadata and, when given a question, its most relevant passages.",
+        "notes": "`id` accepts a canonical `paperId` or a prefixed source ID such as `arxiv:1706.03762`.",
+        "example": {
+          "args": {
+            "id": "arxiv:1706.03762",
+            "query": "How is scaled dot-product attention computed?",
+            "k": 4
+          },
+          "read": [
+            "paper.title",
+            "passages[0].text"
+          ]
+        }
+      }
+    },
+    "operations/researchRelatedPapers": {
+      "hash": "c19fc071996714e4dce42e67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds papers similar to a seed paper, papers that cite it, or papers it cites.",
+        "example": {
+          "args": {
+            "id": "arxiv:1706.03762",
+            "intent": "efficient attention for long sequences",
+            "mode": "citers",
+            "k": 10
+          },
+          "read": [
+            "results[0].title",
+            "poolSize"
+          ]
+        }
+      }
+    },
+    "operations/researchLookupProtein": {
+      "hash": "54fe6ed68e8f9c82ea74547d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up one protein by accession or identifier.",
+        "example": {
+          "args": {
+            "protein": "P04637"
+          },
+          "read": [
+            "match",
+            "release"
+          ]
+        }
+      }
+    },
+    "operations/developerSearch": {
+      "hash": "0167b8418b725ec0f5b867f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches an index of developer documentation, issues, pull requests, and READMEs.",
+        "example": {
+          "args": {
+            "query": "configure output standalone in Next.js",
+            "types": [
+              "doc",
+              "issue"
+            ],
+            "k": 5
+          },
+          "read": [
+            "results[0].url",
+            "results[0].passages[0].text"
+          ]
+        }
+      }
+    },
+    "operations/developerSearchPost": {
+      "hash": "b5df7bc2c33f5bb8218fc515",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the developer index with the query and filters in a request body.",
+        "example": {
+          "args": {
+            "query": "rust async runtime with work stealing",
+            "types": [
+              "readme"
+            ],
+            "language": "Rust",
+            "min_stars": 500
+          },
+          "read": [
+            "results[0].title",
+            "results[0].url"
+          ]
+        }
+      }
+    },
+    "operations/govSearch": {
+      "hash": "776b5ebbea90cdbddb85ba9a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches government publications and court records.",
+        "example": {
+          "args": {
+            "query": "overtime exemption salary threshold",
+            "jurisdiction": "us-ca",
+            "sources": [
+              "gov"
+            ]
+          },
+          "read": [
+            "data.gov[0].title",
+            "data.gov[0].url"
+          ]
+        }
+      }
+    },
+    "operations/govSearchPost": {
+      "hash": "a4c22950906139eaa3a9ff5a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the government index with parameters sent in a request body.",
+        "example": {
+          "args": {
+            "query": "fair use of software interfaces",
+            "sources": "gov",
+            "courtType": "federal-supreme",
+            "k": 5
+          },
+          "read": [
+            "data.gov[0].title",
+            "data.gov[0].court"
+          ]
+        }
+      }
+    },
+    "operations/submitEndpointFeedback": {
+      "hash": "7cd27e9405f65556d35d33a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rates the outcome of a scrape, search, parse, map, or jobs request.",
+        "example": {
+          "args": {
+            "endpoint": "scrape",
+            "jobId": "3f9b6d2a-8c41-4e75-b0a2-1d7e5c9f4b63",
+            "rating": "bad",
+            "note": "The pricing table was missing from the markdown."
+          },
+          "read": [
+            "feedbackId",
+            "creditsRefunded"
+          ]
+        }
+      }
+    },
+    "operations/getThreatProtection": {
+      "hash": "48b6ad03da27f197c011c6b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the policy your team uses to block risky URLs.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.mode",
+            "data.riskScoreThreshold"
+          ]
+        }
+      }
+    },
+    "operations/updateThreatProtection": {
+      "hash": "08e26bdd396a5b74eeec4ae1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces your team's policy for blocking risky URLs.",
+        "notes": "This replaces the whole policy, so omitted fields go back to their defaults. It is an Enterprise feature limited to team admins.",
+        "example": {
+          "args": {
+            "mode": "normal",
+            "riskScoreThreshold": 60,
+            "failurePolicy": "closed",
+            "blockedTlds": [
+              "zip"
+            ]
+          },
+          "read": [
+            "data.mode",
+            "data.blockedTlds"
+          ]
+        }
+      }
+    },
+    "operations/getTeamWebBotAuth": {
+      "hash": "084970741ea71e2fcbcd4e48",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns your organization's custom Web Bot Auth signing setup and public key.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.configured",
+            "data.signatureAgent"
+          ]
+        }
+      }
+    },
+    "operations/updateTeamWebBotAuth": {
+      "hash": "94f26380f52d00816b6c5946",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves the custom signing key and crawler identity used for signed requests.",
+        "notes": "`privateKey` is required on first setup and can be omitted on later updates. `robotsUserAgent` must appear inside `userAgent`.",
+        "example": {
+          "args": {
+            "enabled": true,
+            "signatureAgent": "https://crawler.example.org",
+            "userAgent": "ExampleCrawler/1.0 (+https://crawler.example.org)",
+            "robotsUserAgent": "ExampleCrawler"
+          },
+          "read": [
+            "data.enabled",
+            "data.keyId"
+          ]
+        }
+      }
+    },
+    "operations/deleteTeamWebBotAuth": {
+      "hash": "b600590dd0d7fb4b24a0b4ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes your custom Web Bot Auth key so signed requests use Firecrawl's default signing.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.configured"
+          ]
+        }
+      }
+    },
+    "operations/verifyTeamWebBotAuth": {
+      "hash": "2eb013a68950a779aa7e25ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks that your published key directory contains the configured signing key and is validly signed.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.ok",
+            "data.keyFound"
+          ]
+        }
+      }
+    }
+  }
+}

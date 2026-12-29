@@ -1,0 +1,1237 @@
+{
+  "schemaVersion": 1,
+  "provider": "xai",
+  "units": {
+    "overview": {
+      "hash": "abef4fb5c3e762c30542b084",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The xAI API gives applications access to Grok models for text generation, reasoning, and image understanding, along with image and video generation and editing.",
+        "audience": "Developers building assistants, agents, search over private documents, and creative media features.",
+        "capabilities": [
+          "Generate text and carry context across turns with stored responses",
+          "Equip responses with function calls and server-side tools such as web search",
+          "Generate and edit images from text prompts",
+          "Generate, edit, and extend videos in asynchronous jobs",
+          "Upload files for use in prompts or share them through public URLs",
+          "Search indexed document collections for relevant passages",
+          "Look up available models, their capabilities, and their prices"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "16ab15225dda4e81456c537b",
+      "refs": "a724ccb9038538adbdfbbb60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Sign in at console.x.ai, open the **API Keys** page for your team, and create a key. Add credits to the account before making paid requests, then connect the key as this provider's credential.",
+        "call": {
+          "operation": "models.list",
+          "args": {},
+          "description": "Lists the models your API key can call.",
+          "read": [
+            "data[0].id",
+            "data[0].owned_by"
+          ]
+        },
+        "result": "This prints the ID and owner of the first model available to your key. Use an ID from this list as the `model` in later generation requests."
+      }
+    },
+    "authentication": {
+      "hash": "b75226960b7966499ee56f43",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests are authenticated with an API key sent as a bearer token in the `Authorization` header. Keys belong to a team, and each key's access control list decides which endpoints and models it can use.",
+        "setup": [
+          "Sign in to the developer console at console.x.ai and select your team.",
+          "Add credits to the account so that paid inference requests can run.",
+          "Open the **API Keys** page and create a key, limiting its endpoints and models if needed.",
+          "Copy the key and store it as this provider's credential.",
+          "Call `apiKey.list` to confirm the key works and to inspect its access rules."
+        ],
+        "scopes": [
+          {
+            "name": "api-key:endpoint:*",
+            "description": "Allows the key to call every API endpoint. A narrower rule names a single endpoint."
+          },
+          {
+            "name": "api-key:model:*",
+            "description": "Allows the key to use every model. A narrower rule names a single model."
+          }
+        ],
+        "docsUrl": "https://docs.x.ai/docs/api-reference"
+      }
+    },
+    "guides": {
+      "hash": "a69f41f814860c124e77eb80",
+      "refs": "384ecda24b0050db4897f666",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "multi-turn-conversation",
+            "title": "Hold a multi-turn conversation",
+            "summary": "Start a conversation, ask a follow-up that reuses stored context, and read the result back.",
+            "inputs": {
+              "model": "grok-4.7"
+            },
+            "steps": [
+              {
+                "title": "Ask the opening question",
+                "body": "Set the assistant's role with `instructions`. The response is stored by default.",
+                "call": {
+                  "operation": "responses.create",
+                  "as": "opening",
+                  "args": {
+                    "instructions": "You are a concise travel planner.",
+                    "input": "Suggest three day trips from Kyoto by train."
+                  },
+                  "bind": {
+                    "model": "model"
+                  }
+                }
+              },
+              {
+                "title": "Ask a follow-up",
+                "body": "Pass the first response's ID as `previous_response_id`. The original instructions carry over, so leave them out here.",
+                "call": {
+                  "operation": "responses.create",
+                  "as": "followUp",
+                  "args": {
+                    "input": "Which of those works best on a rainy day?"
+                  },
+                  "bind": {
+                    "model": "model",
+                    "previous_response_id": "opening.id"
+                  }
+                }
+              },
+              {
+                "title": "Read the stored reply",
+                "body": "Fetch the follow-up later to recover its output items. Reasoning items can appear before the final message.",
+                "call": {
+                  "operation": "responses.get",
+                  "as": "saved",
+                  "args": {},
+                  "bind": {
+                    "response_id": "followUp.id"
+                  }
+                },
+                "show": [
+                  "saved.status",
+                  "saved.output"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ask-about-a-file",
+            "title": "Ask questions about an uploaded file",
+            "summary": "Upload a document and let the model ground its answer in that file.",
+            "steps": [
+              {
+                "title": "Upload the document",
+                "body": "Store the file for one day. Without `expires_after`, it stays until you delete it.",
+                "call": {
+                  "operation": "files.create",
+                  "as": "upload",
+                  "args": {
+                    "file": "Office move plan: the team relocates to the fourth floor on March 14. Desks are assigned by seniority.",
+                    "expires_after": 86400
+                  }
+                },
+                "show": [
+                  "upload.id"
+                ]
+              },
+              {
+                "title": "Attach it to a prompt",
+                "body": "Reference the upload with an `input_file` content part next to your question.",
+                "call": {
+                  "operation": "responses.create",
+                  "as": "answer",
+                  "args": {
+                    "model": "grok-4.7",
+                    "input": [
+                      {
+                        "role": "user",
+                        "content": [
+                          {
+                            "type": "input_text",
+                            "text": "When does the move happen and how are desks assigned?"
+                          },
+                          {
+                            "type": "input_file"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "input[0].content[1].file_id": "upload.id"
+                  }
+                },
+                "show": [
+                  "answer.output"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "generate-and-store-video",
+            "title": "Generate a video and keep it on file",
+            "summary": "Start a video generation job, wait for it to finish, and confirm the saved file.",
+            "steps": [
+              {
+                "title": "Start the video job",
+                "body": "Ask for a six-second clip and include `storage_options` so the finished video is saved to your team's files. The call returns a job ID right away.",
+                "call": {
+                  "operation": "videos.createGenerations",
+                  "as": "job",
+                  "args": {
+                    "model": "grok-imagine-video-1.5",
+                    "prompt": "A red sailboat glides across an alpine lake as mist lifts off the water",
+                    "duration": 6,
+                    "aspect_ratio": "16:9",
+                    "storage_options": {
+                      "filename": "sailboat.mp4"
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Wait for the video",
+                "body": "Repeat this call every few seconds until `status` is `done`. If it is `failed`, the `error` field explains why.",
+                "call": {
+                  "operation": "videos.get",
+                  "as": "clip",
+                  "args": {},
+                  "bind": {
+                    "request_id": "job.request_id"
+                  }
+                },
+                "show": [
+                  "clip.status",
+                  "clip.progress"
+                ]
+              },
+              {
+                "title": "Inspect the saved file",
+                "body": "Once the job is done, look up the stored file. Unlike the temporary URL in `video.url`, this file persists.",
+                "call": {
+                  "operation": "files.get",
+                  "as": "saved",
+                  "args": {},
+                  "bind": {
+                    "file_id": "clip.video.file_output.file_id"
+                  }
+                },
+                "show": [
+                  "saved.filename",
+                  "saved.bytes"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "answer-from-collection",
+            "title": "Answer a question from a collection",
+            "summary": "Find the most relevant passage in a document collection and pass it to the model.",
+            "inputs": {
+              "question": "How long do customers have to request a refund on an annual plan?"
+            },
+            "steps": [
+              {
+                "title": "Search the collection",
+                "body": "Run a hybrid search over a collection you created in the console or through the Collections API.",
+                "call": {
+                  "operation": "documents.search",
+                  "as": "search",
+                  "args": {
+                    "source": {
+                      "collection_ids": [
+                        "collection_dbc087b1-6c99-493d-86c6-b401fee34a9d"
+                      ]
+                    },
+                    "retrieval_mode": {
+                      "type": "hybrid"
+                    },
+                    "limit": 3
+                  },
+                  "bind": {
+                    "query": "question"
+                  }
+                },
+                "show": [
+                  "search.matches[0].score"
+                ]
+              },
+              {
+                "title": "Answer from the passage",
+                "body": "Give the model the question and the top passage as separate content parts.",
+                "call": {
+                  "operation": "responses.create",
+                  "as": "answer",
+                  "args": {
+                    "model": "grok-4.7",
+                    "instructions": "The first part of the message is a question and the second is source material. Answer only from the source material.",
+                    "input": [
+                      {
+                        "role": "user",
+                        "content": [
+                          {
+                            "type": "input_text"
+                          },
+                          {
+                            "type": "input_text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "input[0].content[0].text": "question",
+                    "input[0].content[1].text": "search.matches[0].chunk_content"
+                  }
+                },
+                "show": [
+                  "answer.output"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "fd1e859cc0ca6ec60e583f71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "`skills.list` and `responses.listInputItems` use cursor pagination. While `has_more` is true, pass the previous page's `last_id` as `after`. `files.list` uses its own `pagination_token` instead: send back the token from each page and stop when `data` holds fewer files than `limit`. Model lists are not paginated.",
+        "errors": "Errors come back as an HTTP status with a message. A 400 covers invalid arguments and also an incorrect API key. A 403 means the key or team lacks permission or is blocked, a 404 means the model or resource was not found, and a 422 points to missing fields. Deferred image and video jobs report failures inside a 200 response, so inspect `status` and `error`.",
+        "rateLimits": "Each team has per-model limits on requests per second and tokens per minute. Text model limits rise with the team's tier, which is based on cumulative spend, and the console shows your current limits. Exceeding a limit, or ramping traffic up sharply, returns 429. Retry with exponential backoff and honor `retry-after` when it is present.",
+        "webhooks": "This API does not offer webhooks for inference jobs. Poll for asynchronous results instead: `videos.get` for video, `images.get` for deferred images, and `chat.getDeferredCompletion` for deferred chat completions. A 202 status means the job is still running."
+      }
+    },
+    "groups": {
+      "hash": "4896a21d2e303b959c243d98",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "responses",
+            "title": "Responses",
+            "summary": "Generate, store, compact, and retrieve model responses.",
+            "operations": [
+              "responses.create",
+              "responses.createCompact",
+              "responses.get",
+              "responses.delete",
+              "responses.listInputItems"
+            ]
+          },
+          {
+            "id": "legacy-completions",
+            "title": "Legacy completions",
+            "summary": "Call the older Chat Completions and Anthropic-compatible text endpoints.",
+            "operations": [
+              "chat.createCompletions",
+              "chat.getDeferredCompletion",
+              "complete.create",
+              "completions.create",
+              "messages.create"
+            ]
+          },
+          {
+            "id": "images",
+            "title": "Images",
+            "summary": "Generate and edit images, and check deferred image jobs.",
+            "operations": [
+              "images.createEdits",
+              "images.createGenerations",
+              "images.get"
+            ]
+          },
+          {
+            "id": "videos",
+            "title": "Videos",
+            "summary": "Start and monitor jobs that generate, edit, or extend video.",
+            "operations": [
+              "videos.createEdits",
+              "videos.createExtensions",
+              "videos.createGenerations",
+              "videos.get"
+            ]
+          },
+          {
+            "id": "files",
+            "title": "Files",
+            "summary": "Upload, download, share, and delete stored files.",
+            "operations": [
+              "files.list",
+              "files.create",
+              "files.get",
+              "files.delete",
+              "files.listContent",
+              "files.publicUrl",
+              "files.revokePublicUrl"
+            ]
+          },
+          {
+            "id": "retrieval",
+            "title": "Search and embeddings",
+            "summary": "Search document collections and create embedding vectors.",
+            "operations": [
+              "documents.search",
+              "embeddings.create"
+            ]
+          },
+          {
+            "id": "skills",
+            "title": "Skills",
+            "summary": "Manage hosted skill bundles built around a SKILL.md file.",
+            "operations": [
+              "skills.list",
+              "skills.create",
+              "skills.get",
+              "skills.delete",
+              "skills.listContent"
+            ]
+          },
+          {
+            "id": "models",
+            "title": "Models",
+            "summary": "Discover available models and inspect their details, pricing, and tokenization.",
+            "operations": [
+              "models.list",
+              "models.get",
+              "languageModels.list",
+              "languageModels.get",
+              "embeddingModels.list",
+              "embeddingModels.get",
+              "imageGenerationModels.list",
+              "imageGenerationModels.get",
+              "videoGenerationModels.list",
+              "videoGenerationModels.get",
+              "tokenizeText.create"
+            ]
+          },
+          {
+            "id": "account",
+            "title": "Account",
+            "summary": "Inspect the current API key and caller identity.",
+            "operations": [
+              "apiKey.list",
+              "me.list"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/apiKey.list": {
+      "hash": "32e4efaaa57335182dcd0d7e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the name, status, and access rules of the current API key.",
+        "example": {
+          "args": {},
+          "read": [
+            "name",
+            "acls"
+          ]
+        }
+      }
+    },
+    "operations/chat.createCompletions": {
+      "hash": "f28d1d6a4290c3c64af10ce4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a model reply to a list of chat messages in the Chat Completions format.",
+        "notes": "This is a legacy interface. Use `responses.create` for new work.",
+        "example": {
+          "args": {
+            "model": "grok-4.3",
+            "messages": [
+              {
+                "role": "system",
+                "content": "You write concise release notes."
+              },
+              {
+                "role": "user",
+                "content": "Summarize this fix in one line: uploads over 10 MB no longer stall on slow connections."
+              }
+            ],
+            "max_completion_tokens": 200
+          },
+          "read": [
+            "choices[0].message.content",
+            "usage.total_tokens"
+          ]
+        }
+      }
+    },
+    "operations/chat.getDeferredCompletion": {
+      "hash": "53e55bce13af9f2367764a11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the result of a chat completion that was started with `deferred` enabled.",
+        "notes": "While the completion is still running, the API answers with 202 and an empty body.",
+        "example": {
+          "args": {
+            "request_id": "3ab545cf-14aa-4f57-a30c-d71016bd32e8"
+          },
+          "read": [
+            "choices[0].message.content"
+          ]
+        }
+      }
+    },
+    "operations/complete.create": {
+      "hash": "944dc31546dc1ee3a848a329",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Continues a plain text prompt through the legacy Anthropic-compatible completions endpoint.",
+        "notes": "Reasoning models do not support this legacy endpoint.",
+        "example": {
+          "args": {
+            "model": "grok-4.20-0309-non-reasoning",
+            "prompt": "\n\nHuman: Give me one tip for writing clear commit messages.\n\nAssistant:",
+            "max_tokens_to_sample": 150
+          },
+          "read": [
+            "completion",
+            "stop_reason"
+          ]
+        }
+      }
+    },
+    "operations/completions.create": {
+      "hash": "e9f3053d58ecbc3ab03cda0a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a continuation of a plain text prompt through the legacy completions endpoint.",
+        "notes": "Reasoning models do not support this legacy endpoint.",
+        "example": {
+          "args": {
+            "model": "grok-4.20-0309-non-reasoning",
+            "prompt": "The three safest ways to store a backup encryption key are",
+            "max_tokens": 120
+          },
+          "read": [
+            "choices[0].text"
+          ]
+        }
+      }
+    },
+    "operations/documents.search": {
+      "hash": "0c41edd43869f6ef5ce04308",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds document chunks in one or more collections that match a query.",
+        "example": {
+          "args": {
+            "query": "What is the refund window for annual plans?",
+            "source": {
+              "collection_ids": [
+                "collection_dbc087b1-6c99-493d-86c6-b401fee34a9d"
+              ]
+            },
+            "limit": 5,
+            "retrieval_mode": {
+              "type": "hybrid"
+            }
+          },
+          "read": [
+            "matches[0].chunk_content",
+            "matches[0].score"
+          ]
+        }
+      }
+    },
+    "operations/embeddingModels.list": {
+      "hash": "aa15a99f8bf2058d0e7514c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the embedding models available to the current API key.",
+        "example": {
+          "args": {},
+          "read": [
+            "models[0].id"
+          ]
+        }
+      }
+    },
+    "operations/embeddingModels.get": {
+      "hash": "89371d708e866f8c58535b93",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details and pricing for one embedding model.",
+        "example": {
+          "args": {
+            "model_id": "v1"
+          },
+          "read": [
+            "version",
+            "prompt_text_token_price"
+          ]
+        }
+      }
+    },
+    "operations/embeddings.create": {
+      "hash": "692b12c67ad4a1026b7e333f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns input text into embedding vectors.",
+        "notes": "Check `embeddingModels.list` first to confirm that an embedding model is available to your key. Prefix search queries with `query: ` and documents with `passage: ` for better results.",
+        "example": {
+          "args": {
+            "model": "v1",
+            "encoding_format": "float"
+          },
+          "read": [
+            "data[0].embedding"
+          ]
+        }
+      }
+    },
+    "operations/files.list": {
+      "hash": "4b38db3731ee4865a8d11635",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files stored by your team, one page at a time.",
+        "example": {
+          "args": {
+            "limit": 20,
+            "sort_by": "created_at",
+            "order": "desc"
+          },
+          "read": [
+            "data[0].filename",
+            "pagination_token"
+          ]
+        }
+      }
+    },
+    "operations/files.create": {
+      "hash": "c666030bb38bc4581aac8c0a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a file of up to 50 MB so that other requests can reference it by ID.",
+        "notes": "Files are kept until deleted unless you set `expires_after` to a lifetime between one hour and 30 days, in seconds.",
+        "example": {
+          "args": {
+            "file": "Q3 support review: median first response time fell from 4 hours to 95 minutes.",
+            "expires_after": 86400
+          },
+          "read": [
+            "id",
+            "bytes"
+          ]
+        }
+      }
+    },
+    "operations/files.get": {
+      "hash": "77f32c3de47a8911194c602a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the metadata of a stored file.",
+        "example": {
+          "args": {
+            "file_id": "file_7de029f4-eb66-42ee-87f8-b2a9d9e7466a"
+          },
+          "read": [
+            "filename",
+            "bytes"
+          ]
+        }
+      }
+    },
+    "operations/files.delete": {
+      "hash": "c56358b461c9da3c232587f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a stored file.",
+        "example": {
+          "args": {
+            "file_id": "file_7de029f4-eb66-42ee-87f8-b2a9d9e7466a"
+          },
+          "read": [
+            "id",
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/files.listContent": {
+      "hash": "2ed71a7e665f6d3c76aeada6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the contents of a stored file.",
+        "example": {
+          "args": {
+            "file_id": "file_7de029f4-eb66-42ee-87f8-b2a9d9e7466a",
+            "format": "original"
+          }
+        }
+      }
+    },
+    "operations/files.publicUrl": {
+      "hash": "865ba9b667169fc85d61fe5e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a shareable URL that lets anyone download a stored file without an API key.",
+        "notes": "Without `expires_after`, the URL lasts as long as the file. Only supported image, video, and PDF types can be shared.",
+        "example": {
+          "args": {
+            "file_id": "file_7de029f4-eb66-42ee-87f8-b2a9d9e7466a",
+            "expires_after": 86400
+          },
+          "read": [
+            "public_url",
+            "expires_at"
+          ]
+        }
+      }
+    },
+    "operations/files.revokePublicUrl": {
+      "hash": "76872b66aba2343952375c36",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Disables a file's public URL and keeps the file itself.",
+        "notes": "If the file has no active public URL, the call succeeds with `revoked` set to false.",
+        "example": {
+          "args": {
+            "file_id": "file_7de029f4-eb66-42ee-87f8-b2a9d9e7466a"
+          },
+          "read": [
+            "revoked"
+          ]
+        }
+      }
+    },
+    "operations/imageGenerationModels.list": {
+      "hash": "d0ba985327c648c2237dc67f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the image generation models available to the current API key.",
+        "example": {
+          "args": {},
+          "read": [
+            "models[0].id"
+          ]
+        }
+      }
+    },
+    "operations/imageGenerationModels.get": {
+      "hash": "470731e82d9bde235ceb07a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details and pricing for one image generation model.",
+        "example": {
+          "args": {
+            "model_id": "grok-imagine-image-2.0"
+          },
+          "read": [
+            "image_price",
+            "max_prompt_length"
+          ]
+        }
+      }
+    },
+    "operations/images.createEdits": {
+      "hash": "917d388e9a35b4a0e1e7e9a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Modifies an existing image according to a text prompt.",
+        "notes": "Provide either `image` for one source or `images` for several references.",
+        "example": {
+          "args": {
+            "model": "grok-imagine-image-2.0",
+            "prompt": "Turn this scene into a soft watercolor illustration.",
+            "image": {
+              "url": "https://media.x.ai/v1/docs/example-cat-in-tree-8e9ac3e0.png"
+            }
+          },
+          "read": [
+            "data[0].url"
+          ]
+        }
+      }
+    },
+    "operations/images.createGenerations": {
+      "hash": "f41fe4d8e48f48f53b36c711",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates one or more images from a text prompt.",
+        "example": {
+          "args": {
+            "model": "grok-imagine-image-2.0",
+            "prompt": "A ceramic coffee mug on a walnut desk in morning light, product photo",
+            "aspect_ratio": "16:9",
+            "n": 2
+          },
+          "read": [
+            "data[0].url"
+          ]
+        }
+      }
+    },
+    "operations/images.get": {
+      "hash": "6fe4e50a7ea4d64bf9ea2be2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the status of a deferred image request and returns its images when ready.",
+        "notes": "A failed generation still returns 200, with the reason in `error`.",
+        "example": {
+          "args": {
+            "request_id": "d9741b84-26cd-92c4-b1e7-4f80cd8e1c3a"
+          },
+          "read": [
+            "status",
+            "data[0].url"
+          ]
+        }
+      }
+    },
+    "operations/languageModels.list": {
+      "hash": "a0be8915b8a87bb4711cb04b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the language models available to the current API key, with their modalities and aliases.",
+        "example": {
+          "args": {},
+          "read": [
+            "models[0].id"
+          ]
+        }
+      }
+    },
+    "operations/languageModels.get": {
+      "hash": "ee3c5b972a762eee6df5936b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns capabilities, aliases, and token prices for one language model.",
+        "example": {
+          "args": {
+            "model_id": "grok-4.7"
+          },
+          "read": [
+            "input_modalities",
+            "completion_text_token_price"
+          ]
+        }
+      }
+    },
+    "operations/me.list": {
+      "hash": "c23a2fa460d210037d89226a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the user, team, and data retention status behind the current credential.",
+        "example": {
+          "args": {},
+          "read": [
+            "team_id",
+            "zdr_status"
+          ]
+        }
+      }
+    },
+    "operations/messages.create": {
+      "hash": "d5ff3cab0ddb4cd01b2a6f20",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a reply through the deprecated Anthropic-compatible messages endpoint.",
+        "notes": "The API expects each entry in `messages` to carry a `role` and `content` as text or a list of content parts.",
+        "example": {
+          "args": {
+            "model": "grok-4.3",
+            "system": "Answer in two sentences.",
+            "max_tokens": 200
+          },
+          "read": [
+            "content",
+            "usage.output_tokens"
+          ]
+        }
+      }
+    },
+    "operations/models.list": {
+      "hash": "8f789dd7b641e9da661e1fde",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every model the current API key can use.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id"
+          ]
+        }
+      }
+    },
+    "operations/models.get": {
+      "hash": "d692506a457973ef4096b838",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns basic details and pricing for any model.",
+        "example": {
+          "args": {
+            "model_id": "grok-4.7"
+          },
+          "read": [
+            "context_length",
+            "aliases"
+          ]
+        }
+      }
+    },
+    "operations/responses.create": {
+      "hash": "1f66da0ae1554f403fd44f18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a model response and stores it so later turns can build on it.",
+        "notes": "Stored responses expire after 30 days. Pass an earlier response's ID in `previous_response_id` to continue that conversation.",
+        "example": {
+          "args": {
+            "model": "grok-4.7",
+            "instructions": "You are a patient database tutor.",
+            "input": "Explain why a composite index on (team_id, created_at) helps queries filtered by team_id."
+          },
+          "read": [
+            "id",
+            "output"
+          ]
+        }
+      }
+    },
+    "operations/responses.createCompact": {
+      "hash": "f46122e11b1ed892583f616c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Condenses a long conversation into a shorter input window.",
+        "notes": "Reuse `output` unchanged in the next `responses.create` call and append only the new user turn.",
+        "example": {
+          "args": {
+            "model": "grok-4.7",
+            "input": [
+              {
+                "role": "user",
+                "content": "We are migrating billing to Postgres next quarter."
+              },
+              {
+                "role": "assistant",
+                "content": "I suggest running both databases in parallel for two weeks."
+              },
+              {
+                "role": "user",
+                "content": "Agreed. Who should own the cutover checklist?"
+              }
+            ]
+          },
+          "read": [
+            "output",
+            "usage.total_tokens"
+          ]
+        }
+      }
+    },
+    "operations/responses.get": {
+      "hash": "358e4248f3c928a3c004506f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a stored response.",
+        "example": {
+          "args": {
+            "response_id": "ad5663da-63e6-86c6-e0be-ff15effa8357"
+          },
+          "read": [
+            "status",
+            "output"
+          ]
+        }
+      }
+    },
+    "operations/responses.delete": {
+      "hash": "6044f8b30565217a3dc0934c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a stored response.",
+        "example": {
+          "args": {
+            "response_id": "ad5663da-63e6-86c6-e0be-ff15effa8357"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/responses.listInputItems": {
+      "hash": "d51f98e27768757b9aa60db1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the input items that formed the context of a stored response.",
+        "example": {
+          "args": {
+            "response_id": "ad5663da-63e6-86c6-e0be-ff15effa8357",
+            "order": "asc",
+            "limit": 20
+          },
+          "read": [
+            "data[0].id",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/skills.list": {
+      "hash": "adc7814b9fd001521833f69f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your hosted skills.",
+        "example": {
+          "args": {
+            "limit": 10,
+            "order": "desc"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/skills.create": {
+      "hash": "b120f5e103f6a3ae21382169",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a skill bundle as a zip archive or a set of files.",
+        "notes": "The skill's name and description come from the frontmatter in `SKILL.md`.",
+        "example": {
+          "args": {
+            "files": [
+              "---\nname: release-notes\ndescription: Drafts customer-facing release notes from merged changes.\n---\nGroup changes by feature and lead with user impact."
+            ]
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/skills.get": {
+      "hash": "f09c47c175c498f1b9426a85",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the metadata of a hosted skill.",
+        "example": {
+          "args": {
+            "skill_id": "skill_5c2e8a71-9d04-4b6f-a3e1-7f90c4d2b815"
+          },
+          "read": [
+            "name",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/skills.delete": {
+      "hash": "1be591038bcc58876ece0e6b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a hosted skill.",
+        "example": {
+          "args": {
+            "skill_id": "skill_5c2e8a71-9d04-4b6f-a3e1-7f90c4d2b815"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/skills.listContent": {
+      "hash": "7fa531a9305bd34588b69b31",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads a hosted skill as a zip archive.",
+        "example": {
+          "args": {
+            "skill_id": "skill_5c2e8a71-9d04-4b6f-a3e1-7f90c4d2b815"
+          }
+        }
+      }
+    },
+    "operations/tokenizeText.create": {
+      "hash": "a462b80ec0facb0b0d2b1fb0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Splits text into the tokens a given model uses.",
+        "example": {
+          "args": {
+            "model": "grok-4.7",
+            "text": "Invoices are due within 30 days."
+          },
+          "read": [
+            "token_ids[0].string_token",
+            "token_ids[0].token_id"
+          ]
+        }
+      }
+    },
+    "operations/videoGenerationModels.list": {
+      "hash": "5c2ff532d1b05fced6d3a387",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the video generation models available to the current API key.",
+        "example": {
+          "args": {},
+          "read": [
+            "models[0].id"
+          ]
+        }
+      }
+    },
+    "operations/videoGenerationModels.get": {
+      "hash": "55d62b77ebcc53429eb9c23e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the modalities and version of one video generation model.",
+        "example": {
+          "args": {
+            "model_id": "grok-imagine-video-1.5"
+          },
+          "read": [
+            "input_modalities",
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/videos.createEdits": {
+      "hash": "007cf497e156428fccee7c62",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a job that alters an existing video according to a prompt.",
+        "example": {
+          "args": {
+            "model": "grok-imagine-video",
+            "prompt": "Add gently falling snow while keeping the person and framing unchanged.",
+            "video": {
+              "url": "https://media.x.ai/v1/docs/i2v-portrait-wave-4cb4c17c.mp4"
+            }
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/videos.createExtensions": {
+      "hash": "3eb6372243db9752fa859e30",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a job that continues a video past its final frame.",
+        "notes": "`duration` sets the length of the new segment only, between 2 and 10 seconds.",
+        "example": {
+          "args": {
+            "model": "grok-imagine-video",
+            "prompt": "The camera slowly pulls back to reveal the garden.",
+            "video": {
+              "url": "https://media.x.ai/v1/docs/i2v-portrait-wave-4cb4c17c.mp4"
+            },
+            "duration": 4
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/videos.createGenerations": {
+      "hash": "a6da49a8aa6e90f27e721c53",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a job that generates a video from a prompt and an optional starting image.",
+        "notes": "Generation runs in the background. Poll `videos.get` with the returned `request_id`.",
+        "example": {
+          "args": {
+            "model": "grok-imagine-video-1.5",
+            "prompt": "Paper lanterns drifting over a lake at dusk, slow dolly forward",
+            "duration": 6,
+            "aspect_ratio": "16:9"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/videos.get": {
+      "hash": "5b49d2d3146bdb4d63df11b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the progress of a video job and the video URL once it finishes.",
+        "notes": "Finished and failed jobs both return 200, so check whether `status` is `done` or `failed`.",
+        "example": {
+          "args": {
+            "request_id": "41eb9a5f-cbd4-9f21-8d59-79005f1f61b7"
+          },
+          "read": [
+            "status",
+            "video.url"
+          ]
+        }
+      }
+    }
+  }
+}
