@@ -2,6 +2,480 @@
   "schemaVersion": 1,
   "provider": "checkly",
   "units": {
+    "overview": {
+      "hash": "c9a69cdffdfb3ca23aedf0b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Checkly API manages synthetic monitoring for APIs, websites, and infrastructure. You can create scheduled checks, group them, route alerts, read their results, and publish status dashboards.",
+        "audience": "Developers, SREs, and platform teams who automate monitoring as part of provisioning, incident response, or reporting.",
+        "capabilities": [
+          "Schedule API, browser, and multi-step checks",
+          "Monitor uptime over HTTP, TCP, DNS, and ICMP",
+          "Watch scheduled jobs with heartbeat monitors",
+          "Share locations, variables, and alert settings through check groups",
+          "Send failure and recovery alerts to email, chat, and webhook channels",
+          "Read current check status and the details of individual runs",
+          "Publish status dashboards filtered by tag"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "7dbf96e82097948b6b6b76c5",
+      "refs": "bcd5dc17a8685d659ae49f4c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create an API key under **User settings** in Checkly, or a service API key in account settings, and connect it as this provider's credential.",
+        "call": {
+          "operation": "accounts.list",
+          "args": {},
+          "description": "Lists the accounts available to the key.",
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        },
+        "result": "You see the ID and name of the first account the key can reach. Keep that ID, because most other calls expect it in `x-checkly-account`."
+      }
+    },
+    "authentication": {
+      "hash": "83f4f0075081941eb37efb7d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checkly accepts an API key as a bearer token. It also expects the target account's ID in the `X-Checkly-Account` header, which this client exposes as the `x-checkly-account` argument. A user key inherits its owner's role, and a service key is tied to one account and uses the role chosen for it, listed below.",
+        "setup": [
+          "For a user key, open **API keys** in your Checkly user settings and click **Create API key**.",
+          "For automation on a paid plan, open **Service API keys** in account settings, click **Create service API key**, and pick a role.",
+          "Copy the key immediately, since Checkly shows it only once, and connect it as this provider's credential.",
+          "Find your account ID in the general account settings or with `accounts.list`, then pass it as `x-checkly-account` on calls that accept it."
+        ],
+        "scopes": [
+          {
+            "name": "Admin",
+            "description": "Full access to create, update, and delete resources."
+          },
+          {
+            "name": "Read & Write",
+            "description": "Can create, update, and delete checks, alert settings, and maintenance windows."
+          },
+          {
+            "name": "Read & Run",
+            "description": "Can view all resources and trigger checks."
+          },
+          {
+            "name": "Read Only",
+            "description": "View-only access to all resources."
+          }
+        ],
+        "docsUrl": "https://www.checklyhq.com/docs/admin/creating-api-key/"
+      }
+    },
+    "guides": {
+      "hash": "f13ac6fdbe03f6d72e45c003",
+      "refs": "1dbd9968dd6c02b72ffad0f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "route-alerts",
+            "title": "Route alerts for a new check",
+            "summary": "Create an alert channel and an API check, then connect the two.",
+            "inputs": {
+              "accountId": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+            },
+            "steps": [
+              {
+                "title": "Create an email channel",
+                "body": "The channel sends both failures and recoveries.",
+                "call": {
+                  "as": "channel",
+                  "operation": "alertChannels.create",
+                  "args": {
+                    "type": "EMAIL",
+                    "config": {
+                      "address": "oncall@fernhill.dev"
+                    },
+                    "sendFailure": true,
+                    "sendRecovery": true
+                  },
+                  "bind": {
+                    "[\"x-checkly-account\"]": "accountId"
+                  }
+                }
+              },
+              {
+                "title": "Create the check",
+                "body": "Turn off automatic assignment so only the chosen channel is attached.",
+                "call": {
+                  "as": "check",
+                  "operation": "checks.create",
+                  "args": {
+                    "name": "Orders API health",
+                    "request": {
+                      "method": "GET",
+                      "url": "https://api.fernhill.dev/orders/health"
+                    },
+                    "locations": [
+                      "us-east-1"
+                    ],
+                    "frequency": 5,
+                    "autoAssignAlerts": false
+                  },
+                  "bind": {
+                    "[\"x-checkly-account\"]": "accountId"
+                  }
+                }
+              },
+              {
+                "title": "Subscribe the check",
+                "body": "From now on the channel receives this check's alerts.",
+                "call": {
+                  "as": "subscription",
+                  "operation": "alertChannels.setSubscriptions",
+                  "args": {
+                    "activated": true
+                  },
+                  "bind": {
+                    "id": "channel.id",
+                    "checkId": "check.id",
+                    "[\"x-checkly-account\"]": "accountId"
+                  }
+                },
+                "show": [
+                  "subscription.checkId",
+                  "subscription.activated"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inspect-failure",
+            "title": "Investigate a failing check",
+            "summary": "Find a failing API check and open the details of a failed run.",
+            "steps": [
+              {
+                "title": "Pick an account",
+                "body": "Discover the account ID that later calls need.",
+                "call": {
+                  "as": "accounts",
+                  "operation": "accounts.list",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Find a failing check",
+                "body": "Filter the account's API checks to those currently failing.",
+                "call": {
+                  "as": "failing",
+                  "operation": "checks.list",
+                  "args": {
+                    "status": "failing",
+                    "checkType": "API",
+                    "limit": 1
+                  },
+                  "bind": {
+                    "[\"x-checkly-account\"]": "accounts[0].id"
+                  }
+                }
+              },
+              {
+                "title": "List failed runs",
+                "body": "Request one run that recorded a failure.",
+                "call": {
+                  "as": "runs",
+                  "operation": "checkResults.get2",
+                  "args": {
+                    "hasFailures": true,
+                    "limit": 1
+                  },
+                  "bind": {
+                    "checkId": "failing[0].id",
+                    "[\"x-checkly-account\"]": "accounts[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Open the run",
+                "body": "Inspect where it ran and what the endpoint returned.",
+                "call": {
+                  "as": "run",
+                  "operation": "checkResults.get",
+                  "args": {},
+                  "bind": {
+                    "checkId": "failing[0].id",
+                    "checkResultId": "runs.entries[0].id",
+                    "[\"x-checkly-account\"]": "accounts[0].id"
+                  }
+                },
+                "show": [
+                  "run.runLocation",
+                  "run.apiCheckResult.response"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "mute-during-maintenance",
+            "title": "Silence a check and verify the change",
+            "summary": "Mute alerts on an API check during planned work while it keeps running.",
+            "inputs": {
+              "accountId": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+            },
+            "steps": [
+              {
+                "title": "Look up the check",
+                "body": "Search by name among the API checks.",
+                "call": {
+                  "as": "matches",
+                  "operation": "checks.list",
+                  "args": {
+                    "search": "Orders API health",
+                    "checkType": "API",
+                    "limit": 1
+                  },
+                  "bind": {
+                    "[\"x-checkly-account\"]": "accountId"
+                  }
+                }
+              },
+              {
+                "title": "Mute notifications",
+                "body": "Set `muted` back to false with the same call when maintenance ends.",
+                "call": {
+                  "as": "muted",
+                  "operation": "checks.replace",
+                  "args": {
+                    "muted": true
+                  },
+                  "bind": {
+                    "id": "matches[0].id",
+                    "[\"x-checkly-account\"]": "accountId"
+                  }
+                }
+              },
+              {
+                "title": "Confirm it still runs",
+                "body": "Muting only suppresses notifications, so status updates continue.",
+                "call": {
+                  "as": "status",
+                  "operation": "checkStatuses.get",
+                  "args": {},
+                  "bind": {
+                    "checkId": "muted.id",
+                    "[\"x-checkly-account\"]": "accountId"
+                  }
+                },
+                "show": [
+                  "muted.muted",
+                  "status.updated_at"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "publish-dashboard",
+            "title": "Publish a dashboard for a tag",
+            "summary": "Tag an API check and show every check with that tag on a public dashboard.",
+            "inputs": {
+              "accountId": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13",
+              "checkId": "3b9e7d21-5c84-4a6f-b0d2-7e1f9a4c8d56"
+            },
+            "steps": [
+              {
+                "title": "Tag the check",
+                "body": "Include every tag the check should keep in this list.",
+                "call": {
+                  "as": "tagged",
+                  "operation": "checks.replace",
+                  "args": {
+                    "tags": [
+                      "customer-facing"
+                    ]
+                  },
+                  "bind": {
+                    "id": "checkId",
+                    "[\"x-checkly-account\"]": "accountId"
+                  }
+                }
+              },
+              {
+                "title": "Create the dashboard",
+                "body": "Reuse the check's tags. The subdomain in `customUrl` must be available.",
+                "call": {
+                  "as": "dashboard",
+                  "operation": "dashboards.create",
+                  "args": {
+                    "header": "Fernhill status",
+                    "customUrl": "fernhill-status",
+                    "isPrivate": false
+                  },
+                  "bind": {
+                    "tags": "tagged.tags",
+                    "[\"x-checkly-account\"]": "accountId"
+                  }
+                }
+              },
+              {
+                "title": "Put failing checks first",
+                "body": "Adjust the new dashboard using the `dashboardId` it returned.",
+                "call": {
+                  "as": "updated",
+                  "operation": "dashboards.replace",
+                  "args": {
+                    "sortByStatus": true
+                  },
+                  "bind": {
+                    "dashboardId": "dashboard.dashboardId",
+                    "[\"x-checkly-account\"]": "accountId"
+                  }
+                },
+                "show": [
+                  "updated.customUrl",
+                  "updated.sortByStatus"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "4c786123dfaa011b335c705e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Lists of checks, groups, alert channels, and dashboards use `page`, starting at 1, and `limit`, which defaults to 10 and goes up to 100. Stop when a page comes back shorter than `limit`. `checkResults.get2` uses a cursor: pass the returned `nextId` on the following call until it is `null`. `checkStatuses.list` returns everything at once.",
+        "errors": "Errors carry `statusCode` and a short `error`, usually with a `message`. A 401 points to a bad key. A 403 can mean the key's role lacks permission or the key can't access the account named in `x-checkly-account`. Creating a check beyond your plan's allowance returns 402, and reusing a taken dashboard URL or domain returns 409.",
+        "rateLimits": "Most endpoints allow 600 requests every 60 seconds. A few, such as `checkResults.get2` and `dashboards.get`, have tighter limits of their own. Back off and retry after a 429.",
+        "webhooks": "Checkly pushes alerts through webhook alert channels. Create one with `alertChannels.create` using the `WEBHOOK` type, choose whether it sends failures, recoveries, or degradations, and subscribe checks with `alertChannels.setSubscriptions`. The payload can follow a custom template. If you set a webhook secret, verify the `x-checkly-signature` header, an HMAC-SHA256 of the raw body."
+      }
+    },
+    "groups": {
+      "hash": "c5f741785184a4b8a6be93ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "checks",
+            "title": "Checks",
+            "summary": "Find, inspect, and delete checks of any type.",
+            "operations": [
+              "checks.list",
+              "checks.get",
+              "checks.delete"
+            ]
+          },
+          {
+            "id": "synthetic-checks",
+            "title": "Synthetic checks",
+            "summary": "Create and update API, browser, and multi-step checks.",
+            "operations": [
+              "checks.create",
+              "checks.replace",
+              "checks.createBrowser",
+              "checks.replaceBrowser",
+              "checks.createMultistep",
+              "checks.replaceMultistep"
+            ]
+          },
+          {
+            "id": "uptime-monitors",
+            "title": "Uptime monitors",
+            "summary": "Monitor URLs, TCP ports, DNS records, and ICMP reachability.",
+            "operations": [
+              "checks.createUrl",
+              "checks.replaceUrl",
+              "checks.createTcp",
+              "checks.replaceTcp",
+              "checks.createDns",
+              "checks.replaceDns",
+              "checks.createIcmp",
+              "checks.replaceIcmp"
+            ]
+          },
+          {
+            "id": "heartbeats",
+            "title": "Heartbeats",
+            "summary": "Track scheduled jobs and review their ping history.",
+            "operations": [
+              "checks.createHeartbeat",
+              "checks.replaceHeartbeat",
+              "checks.listHeartbeatsAvailability",
+              "checks.listHeartbeatsEvents",
+              "checks.getHeartbeatsEvents"
+            ]
+          },
+          {
+            "id": "check-groups",
+            "title": "Check groups",
+            "summary": "Organize checks and apply shared settings.",
+            "operations": [
+              "checkGroups.list",
+              "checkGroups.create",
+              "checkGroups.get",
+              "checkGroups.replace",
+              "checkGroups.delete",
+              "checkGroups.listChecks",
+              "checkGroups.getChecks"
+            ]
+          },
+          {
+            "id": "status-and-results",
+            "title": "Status and results",
+            "summary": "Read current status and past run results.",
+            "operations": [
+              "checkStatuses.list",
+              "checkStatuses.get",
+              "checkResults.get2",
+              "checkResults.get"
+            ]
+          },
+          {
+            "id": "alert-channels",
+            "title": "Alert channels",
+            "summary": "Configure where alerts go and which checks use them.",
+            "operations": [
+              "alertChannels.list",
+              "alertChannels.create",
+              "alertChannels.get",
+              "alertChannels.replace",
+              "alertChannels.delete",
+              "alertChannels.setSubscriptions"
+            ]
+          },
+          {
+            "id": "dashboards",
+            "title": "Dashboards",
+            "summary": "Publish and manage status dashboards.",
+            "operations": [
+              "dashboards.list",
+              "dashboards.create",
+              "dashboards.get",
+              "dashboards.replace",
+              "dashboards.delete"
+            ]
+          },
+          {
+            "id": "accounts",
+            "title": "Accounts",
+            "summary": "Read account details, plan entitlements, and members.",
+            "operations": [
+              "accounts.list",
+              "accounts.listMe",
+              "accounts.listMeEntitlements",
+              "accounts.listMeMembers",
+              "accounts.get",
+              "accounts.listEntitlements",
+              "accounts.listMembers"
+            ]
+          }
+        ]
+      }
+    },
     "operations/accounts.list": {
       "hash": "2265709bd283e3f0ea856949",
       "model": "grok-4.8-eap",

@@ -2,6 +2,579 @@
   "schemaVersion": 1,
   "provider": "notion",
   "units": {
+    "overview": {
+      "hash": "f216e6f9d1ea8f08459d97c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Notion API gives applications programmatic access to a Notion workspace, including its pages, content blocks, databases, comments, files, and AI agents.",
+        "audience": "Developers building workspace automations, content syncs, internal tools, and products that integrate with their users' Notion workspaces.",
+        "capabilities": [
+          "Create, update, search, and move pages",
+          "Read and edit page content as structured blocks or Markdown",
+          "Build databases and query their data sources with filters and sorting",
+          "Configure database views and run their saved queries",
+          "Read and post comments and attach uploaded files to content",
+          "Manage Custom Agents and hold conversations with them in sessions",
+          "Download and upload agent skills stored in Notion"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "fa4c0e6333382ac06baaa3c5",
+      "refs": "3841e4d11336c425e4173133",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create an internal connection in the Notion Developer portal, allow it to read user information, and copy its API token from the **Configuration** tab. Connect that token as this provider's credential. This first call needs a connection token, because personal access tokens cannot list users.",
+        "call": {
+          "operation": "getUsers",
+          "args": {
+            "page_size": 5
+          },
+          "description": "Lists the first few users in the connected workspace.",
+          "read": [
+            "results[0].id",
+            "has_more"
+          ]
+        },
+        "result": "You see the ID of the first user in the workspace and whether more users remain on later pages."
+      }
+    },
+    "authentication": {
+      "hash": "fd7d2db3d765b812586a6c43",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Notion authenticates requests with a bearer token. Personal access tokens act with your own permissions, internal connections act as a separate bot that sees only content shared with it, and OAuth integrations act for each user who authorizes them. Notion controls what a token may do through capabilities. The client sends API version `2026-12-01` by default.",
+        "setup": [
+          "As a workspace owner, open the Notion Developer portal and select **New connection** on the **Developer connections** tab.",
+          "Name the connection, choose **API token** as the authentication method, and create it.",
+          "On the **Configuration** tab, select the capabilities you need and copy the API token.",
+          "On the **Content access** tab, grant the connection access to the pages and databases it should use. For agents, select them on the **Agent access** tab.",
+          "Store the token as this provider's credential. For scripts that should run as you, you can instead create a personal access token with the **Notion API** capability in the same portal."
+        ],
+        "scopes": [
+          {
+            "name": "Read content",
+            "description": "Read pages, blocks, and databases."
+          },
+          {
+            "name": "Update content",
+            "description": "Change existing pages, blocks, and databases."
+          },
+          {
+            "name": "Insert content",
+            "description": "Create new pages, blocks, and databases."
+          },
+          {
+            "name": "Read comments",
+            "description": "Read comments on pages and blocks."
+          },
+          {
+            "name": "Insert comments",
+            "description": "Add comments and reply in discussions."
+          },
+          {
+            "name": "User information without email addresses",
+            "description": "Read user names and profile images."
+          },
+          {
+            "name": "User information with email addresses",
+            "description": "Read user profiles including email addresses."
+          },
+          {
+            "name": "View sessions and interact with agents",
+            "description": "Read selected Custom Agents and chat with them."
+          },
+          {
+            "name": "Edit selected agents",
+            "description": "Change settings and status of selected Custom Agents."
+          }
+        ],
+        "docsUrl": "https://developers.notion.com/guides/connections-and-tokens/overview"
+      }
+    },
+    "guides": {
+      "hash": "7112af6bf3739a1296c49f7a",
+      "refs": "96f963977eae16567231eef1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "ship-roadmap-project",
+            "title": "Look up a roadmap database and close out a project",
+            "summary": "Open a database, inspect its schema, find an active project, and mark it as shipped.",
+            "steps": [
+              {
+                "title": "Open the database",
+                "body": "The database is a container. Its rows live in the data sources listed in `data_sources`.",
+                "call": {
+                  "as": "database",
+                  "operation": "retrieveDatabase",
+                  "args": {
+                    "database_id": "d9824bdc-8445-4327-be8b-5b47500af6ce"
+                  }
+                },
+                "show": [
+                  "database.data_sources[0].name"
+                ]
+              },
+              {
+                "title": "Check the schema",
+                "body": "Confirm the column names and options before you filter or write.",
+                "call": {
+                  "as": "schema",
+                  "operation": "retrieveADataSource",
+                  "args": {},
+                  "bind": {
+                    "data_source_id": "database.data_sources[0].id"
+                  }
+                },
+                "show": [
+                  "schema.properties"
+                ]
+              },
+              {
+                "title": "Find active projects",
+                "body": "List projects in progress. `filter_properties` brings back the status column along with the title.",
+                "call": {
+                  "as": "active",
+                  "operation": "queryDataSource",
+                  "args": {
+                    "filter": {
+                      "property": "Status",
+                      "select": {
+                        "equals": "In progress"
+                      }
+                    },
+                    "filter_properties": [
+                      "Name",
+                      "Status"
+                    ]
+                  },
+                  "bind": {
+                    "data_source_id": "schema.id"
+                  }
+                }
+              },
+              {
+                "title": "Mark the first project shipped",
+                "body": "Update the status on that row and leave its other properties alone.",
+                "call": {
+                  "as": "project",
+                  "operation": "updatePage",
+                  "args": {
+                    "properties": {
+                      "Status": {
+                        "select": {
+                          "name": "Shipped"
+                        }
+                      }
+                    }
+                  },
+                  "bind": {
+                    "page_id": "active.results[0].id"
+                  }
+                },
+                "show": [
+                  "project.properties.Status",
+                  "project.url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "update-page-content",
+            "title": "Find a page and add to its content",
+            "summary": "Locate a page by title, add a status note to the top, and read back the updated content.",
+            "steps": [
+              {
+                "title": "Find the page",
+                "body": "Search pages by title and use the most recently edited match.",
+                "call": {
+                  "as": "matches",
+                  "operation": "search",
+                  "args": {
+                    "query": "onboarding",
+                    "filter": {
+                      "property": "object",
+                      "value": "page"
+                    },
+                    "sort": {
+                      "timestamp": "last_edited_time",
+                      "direction": "descending"
+                    }
+                  }
+                },
+                "show": [
+                  "matches.results[0].url"
+                ]
+              },
+              {
+                "title": "Add a note at the top",
+                "body": "Pass the page ID as `block_id` and insert the new paragraph before the existing content.",
+                "call": {
+                  "as": "added",
+                  "operation": "appendBlockChildren",
+                  "args": {
+                    "position": {
+                      "type": "start"
+                    },
+                    "children": [
+                      {
+                        "type": "paragraph",
+                        "paragraph": {
+                          "rich_text": [
+                            {
+                              "text": {
+                                "content": "Status: design review moved to Thursday."
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "block_id": "matches.results[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Read the updated content",
+                "body": "Export the page body as Markdown to confirm the change.",
+                "call": {
+                  "as": "content",
+                  "operation": "retrievePageMarkdown",
+                  "args": {},
+                  "bind": {
+                    "page_id": "matches.results[0].id"
+                  }
+                },
+                "show": [
+                  "content.markdown"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "attach-file",
+            "title": "Upload a file and attach it to a page",
+            "summary": "Start a file upload, send its contents, and add it to the end of a page.",
+            "inputs": {
+              "filename": "launch-checklist.txt",
+              "contentType": "text/plain"
+            },
+            "steps": [
+              {
+                "title": "Start the upload",
+                "body": "Register the file name and type to get an upload ID.",
+                "call": {
+                  "as": "upload",
+                  "operation": "createFileUpload",
+                  "args": {},
+                  "bind": {
+                    "filename": "filename",
+                    "content_type": "contentType"
+                  }
+                }
+              },
+              {
+                "title": "Send the contents",
+                "body": "Transfer the file. A single-part upload is ready as soon as this call succeeds.",
+                "call": {
+                  "as": "sent",
+                  "operation": "uploadFile",
+                  "args": {
+                    "file": {
+                      "content": "1. Final QA pass\n2. Publish release notes\n"
+                    }
+                  },
+                  "bind": {
+                    "file_upload_id": "upload.id",
+                    "file.filename": "filename",
+                    "file.contentType": "contentType"
+                  }
+                },
+                "show": [
+                  "sent.status"
+                ]
+              },
+              {
+                "title": "Attach it to the page",
+                "body": "Append a file block that points at the upload. Do this before the upload expires.",
+                "call": {
+                  "as": "blocks",
+                  "operation": "appendBlockChildren",
+                  "args": {
+                    "block_id": "b55c9c91-384d-452b-81db-d1ef79372b75",
+                    "children": [
+                      {
+                        "type": "file",
+                        "file": {
+                          "type": "file_upload"
+                        }
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "children[0].file.file_upload.id": "sent.id"
+                  }
+                },
+                "show": [
+                  "blocks.results[0].id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "chat-with-agent",
+            "title": "Ask a Custom Agent a question",
+            "summary": "Find a Custom Agent, open a session with a question, and read the agent's messages.",
+            "steps": [
+              {
+                "title": "Find an agent",
+                "body": "List the Custom Agents your token can access.",
+                "call": {
+                  "as": "agents",
+                  "operation": "queryAgents",
+                  "args": {
+                    "filter": {
+                      "property": "agent_type",
+                      "string": {
+                        "equals": "custom_agent"
+                      }
+                    },
+                    "page_size": 5
+                  }
+                },
+                "show": [
+                  "agents.results[0].name"
+                ]
+              },
+              {
+                "title": "Start a session",
+                "body": "Leaving out `session_id` opens a new conversation with the agent.",
+                "call": {
+                  "as": "session",
+                  "operation": "updateSession",
+                  "args": {
+                    "body": {
+                      "message": "Which roadmap projects are behind schedule this quarter?"
+                    }
+                  },
+                  "bind": {
+                    "body.agent_id": "agents.results[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Check progress",
+                "body": "The agent works in the background. Repeat this call until the status leaves `queued` and `in_progress`.",
+                "call": {
+                  "as": "current",
+                  "operation": "retrieveSession",
+                  "args": {},
+                  "bind": {
+                    "session_id": "session.id"
+                  }
+                },
+                "show": [
+                  "current.status"
+                ]
+              },
+              {
+                "title": "Read the reply",
+                "body": "Fetch the messages the agent wrote in this session.",
+                "call": {
+                  "as": "events",
+                  "operation": "querySessionEvents",
+                  "args": {
+                    "filter": {
+                      "property": "type",
+                      "event_type": {
+                        "equals": "agent.message"
+                      }
+                    }
+                  },
+                  "bind": {
+                    "session_id": "current.id"
+                  }
+                },
+                "show": [
+                  "events.results[0]"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "244f6e5a945cc3e1b4e3edc3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List results include `has_more` and `next_cursor`. While `has_more` is `true`, send `next_cursor` back as `start_cursor` with the same filters. Most lists accept a `page_size` up to 100, and a short page does not mean the list is finished. `queryDataSource` stops at 10,000 results and marks the result incomplete in `request_status`, so split large reads into smaller filtered queries.",
+        "errors": "Errors carry a machine-readable `code`, a `message`, and usually a `request_id`. `validation_error` (400) means the arguments are invalid, `unauthorized` (401) means a bad token, and `restricted_resource` (403) usually means a missing capability or permission. `object_not_found` (404) often means the content was never shared with the connection. A write that ends in 503 may already have been saved, so check before repeating it.",
+        "rateLimits": "Each connection gets 180 requests per minute, or 600 on Business and Enterprise plans. Connections in the same workspace also share a workspace limit, and `queryDataSource` is held to about 3 requests per second. On 429 or 529, wait the number of seconds given in `Retry-After`.",
+        "webhooks": "Notion sends webhook events for changes to pages, databases, data sources, views, comments, and file uploads. Create the subscription in the **Webhooks** tab of a connection in the Developer portal; there is no API for it, and webhooks are tied to connections. Confirm the one-time `verification_token`, then use it to check the HMAC-SHA256 `X-Notion-Signature` header. Events mostly identify what changed, so fetch the latest state with a call such as `retrieveAPage`. Frequent updates are batched over about a minute."
+      }
+    },
+    "groups": {
+      "hash": "f0425a3fb07df478c7e2c9bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "pages",
+            "title": "Pages",
+            "summary": "Find, create, edit, and move pages, and work with their content as Markdown.",
+            "operations": [
+              "search",
+              "createPage",
+              "retrieveAPage",
+              "updatePage",
+              "movePage",
+              "retrieveAPageProperty",
+              "retrievePageMarkdown",
+              "updatePageMarkdown",
+              "retrieveAsyncTask"
+            ]
+          },
+          {
+            "id": "blocks",
+            "title": "Blocks",
+            "summary": "Read and change the content blocks that make up a page.",
+            "operations": [
+              "retrieveABlock",
+              "listBlockChildren",
+              "appendBlockChildren",
+              "updateABlock",
+              "deleteABlock",
+              "getCustomBlockDefinition",
+              "updateCustomBlockDefinition"
+            ]
+          },
+          {
+            "id": "databases",
+            "title": "Databases and data sources",
+            "summary": "Manage databases, their column schemas, and queries over their rows.",
+            "operations": [
+              "createDatabase",
+              "retrieveDatabase",
+              "updateDatabase",
+              "createDataSource",
+              "retrieveADataSource",
+              "updateADataSource",
+              "queryDataSource",
+              "listDataSourceTemplates"
+            ]
+          },
+          {
+            "id": "views",
+            "title": "Views",
+            "summary": "Configure database views and query the rows they show.",
+            "operations": [
+              "listViews",
+              "createView",
+              "retrieveAView",
+              "updateAView",
+              "deleteView",
+              "createViewQuery",
+              "getViewQueryResults",
+              "deleteViewQuery"
+            ]
+          },
+          {
+            "id": "comments",
+            "title": "Comments",
+            "summary": "Read, write, edit, and delete comments.",
+            "operations": [
+              "listComments",
+              "createAComment",
+              "retrieveComment",
+              "updateAComment",
+              "deleteAComment"
+            ]
+          },
+          {
+            "id": "file-uploads",
+            "title": "File uploads",
+            "summary": "Upload files to Notion so they can be attached to content.",
+            "operations": [
+              "createFileUpload",
+              "uploadFile",
+              "completeFileUpload",
+              "retrieveFileUpload",
+              "listFileUploads"
+            ]
+          },
+          {
+            "id": "meeting-notes",
+            "title": "Meeting notes",
+            "summary": "Create, find, and link AI meeting notes.",
+            "operations": [
+              "createMeetingNote",
+              "queryMeetingNotes",
+              "createMeetingNotePage",
+              "updateMeetingNotePage"
+            ]
+          },
+          {
+            "id": "agents",
+            "title": "Agents",
+            "summary": "Find and administer Notion AI agents.",
+            "operations": [
+              "queryAgents",
+              "getAgent",
+              "updateAgent",
+              "deleteAgent",
+              "getAgentInsights",
+              "updateAgentCreditLimit",
+              "agentBatch"
+            ]
+          },
+          {
+            "id": "sessions",
+            "title": "Agent sessions",
+            "summary": "Converse with agents and review their session history.",
+            "operations": [
+              "updateSession",
+              "retrieveSession",
+              "querySessions",
+              "querySessionEvents",
+              "cancelSession"
+            ]
+          },
+          {
+            "id": "skills",
+            "title": "Agent skills",
+            "summary": "Download skill plugins and import skills into Notion.",
+            "operations": [
+              "listSkillsPlugins",
+              "getPluginDirectory",
+              "getSkillDirectory",
+              "uploadSkill"
+            ]
+          },
+          {
+            "id": "workspace",
+            "title": "Users and emoji",
+            "summary": "Look up workspace users and custom emoji.",
+            "operations": [
+              "getSelf",
+              "getUser",
+              "getUsers",
+              "listCustomEmojis"
+            ]
+          }
+        ]
+      }
+    },
     "operations/getSelf": {
       "hash": "4097e0c07f82b1c2a4480371",
       "model": "grok-4.8-eap",
@@ -42,7 +615,7 @@
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Lists the people and bots in the connected workspace.",
-        "notes": "Guests and Custom Agents are left out. Find agents with `queryAgents`.",
+        "notes": "Unavailable to personal access tokens. Guests and Custom Agents are left out; find agents with `queryAgents`.",
         "example": {
           "args": {
             "page_size": 25
@@ -743,6 +1316,679 @@
           "read": [
             "status",
             "expiry_time"
+          ]
+        }
+      }
+    },
+    "operations/completeFileUpload": {
+      "hash": "2017affa13b67f66bcad7a08",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finalizes a multipart file upload once every part has been sent.",
+        "notes": "Single-part uploads do not need this step.",
+        "example": {
+          "args": {
+            "file_upload_id": "43833259-72ae-438e-b2b4-0f3a0143d46e"
+          },
+          "read": [
+            "status",
+            "content_length"
+          ]
+        }
+      }
+    },
+    "operations/retrieveFileUpload": {
+      "hash": "e3ce3104325a4bac08a6f85c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the status and details of a file upload.",
+        "notes": "Poll this to learn when an `external_url` import has finished.",
+        "example": {
+          "args": {
+            "file_upload_id": "43833259-72ae-438e-b2b4-0f3a0143d46e"
+          },
+          "read": [
+            "status",
+            "expiry_time"
+          ]
+        }
+      }
+    },
+    "operations/listCustomEmojis": {
+      "hash": "63329202bf98d0da628227b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the custom emoji uploaded to the workspace.",
+        "notes": "The `name` filter requires an exact match.",
+        "example": {
+          "args": {
+            "name": "ship-it"
+          },
+          "read": [
+            "results[0].id",
+            "results[0].url"
+          ]
+        }
+      }
+    },
+    "operations/getCustomBlockDefinition": {
+      "hash": "6479b7b4f28bd6c834978d59",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads a custom block definition's default bindings, active deployment, and manifest.",
+        "notes": "Take the ID from `definition_id` on a custom block. The caller needs full access to the Worker that owns the definition.",
+        "example": {
+          "args": {
+            "id": "5e6c9a3b-8d2f-4b1e-a7c4-6f3d8b1e5c92"
+          },
+          "read": [
+            "bindings",
+            "is_public"
+          ]
+        }
+      }
+    },
+    "operations/updateCustomBlockDefinition": {
+      "hash": "5a52d3f785f2007a7b31dc85",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the default bindings or public visibility of a custom block definition.",
+        "notes": "Each of `data_sources` and `pages` replaces that field's saved bindings, and every `key` must be one the block declares. At least one field is required.",
+        "example": {
+          "args": {
+            "id": "5e6c9a3b-8d2f-4b1e-a7c4-6f3d8b1e5c92",
+            "data_sources": [
+              {
+                "key": "roadmap",
+                "data_source_id": "1a44be12-0952-4fa3-afb6-0e5a3c12bb8f"
+              }
+            ]
+          },
+          "read": [
+            "bindings"
+          ]
+        }
+      }
+    },
+    "operations/listViews": {
+      "hash": "22f6bd9d14c6749b169dd844",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists references to the views in a database or the views built on a data source.",
+        "notes": "Provide `database_id` or `data_source_id`. Filtering by data source also includes linked views elsewhere in the workspace.",
+        "example": {
+          "args": {
+            "database_id": "d9824bdc-8445-4327-be8b-5b47500af6ce"
+          },
+          "read": [
+            "results[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createView": {
+      "hash": "b3627b0f11047191a399ce2d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a view to a database, a dashboard, or a newly created linked database.",
+        "notes": "Choose one location with `database_id`, `view_id`, or `create_database`. Requires both insert and update content capabilities.",
+        "example": {
+          "args": {
+            "database_id": "d9824bdc-8445-4327-be8b-5b47500af6ce",
+            "data_source_id": "1a44be12-0952-4fa3-afb6-0e5a3c12bb8f",
+            "name": "Active projects",
+            "type": "table",
+            "filter": {
+              "property": "Status",
+              "select": {
+                "equals": "In progress"
+              }
+            }
+          },
+          "read": [
+            "id",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAView": {
+      "hash": "fe147ec0d4009bce0b92817f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a view's layout, filters, and sort settings.",
+        "example": {
+          "args": {
+            "view_id": "6f1d3a8c-2b7e-4d90-a5c3-8e2f1b6d9a47"
+          },
+          "read": [
+            "name",
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/updateAView": {
+      "hash": "9ebecca302b123bf5b79ec0f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a view or changes its filters, sorting, and layout configuration.",
+        "notes": "Pass `null` to clear `filter` or `sorts`.",
+        "example": {
+          "args": {
+            "view_id": "6f1d3a8c-2b7e-4d90-a5c3-8e2f1b6d9a47",
+            "name": "Projects underway",
+            "sorts": [
+              {
+                "property": "Name",
+                "direction": "ascending"
+              }
+            ]
+          },
+          "read": [
+            "name",
+            "sorts"
+          ]
+        }
+      }
+    },
+    "operations/deleteView": {
+      "hash": "6b4f69d7d5d833b1961e5ef3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a view from its database.",
+        "notes": "The last view in a database cannot be deleted. Deleting a dashboard also archives its widget views.",
+        "example": {
+          "args": {
+            "view_id": "6f1d3a8c-2b7e-4d90-a5c3-8e2f1b6d9a47"
+          },
+          "read": [
+            "id",
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/createViewQuery": {
+      "hash": "1a5e590f63374838c313cc62",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a view's saved filters and sorting and caches the matching pages.",
+        "notes": "Results are page references. The cache holds up to 10,000 results and expires after 15 minutes.",
+        "example": {
+          "args": {
+            "view_id": "6f1d3a8c-2b7e-4d90-a5c3-8e2f1b6d9a47",
+            "page_size": 25
+          },
+          "read": [
+            "id",
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/getViewQueryResults": {
+      "hash": "89f35b68cb33a54a8a2e4f13",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pages through the cached results of an earlier view query.",
+        "notes": "Returns 404 after the cache expires, at which point you need to call `createViewQuery` again.",
+        "example": {
+          "args": {
+            "view_id": "6f1d3a8c-2b7e-4d90-a5c3-8e2f1b6d9a47",
+            "query_id": "2e8b5f1a-9c4d-4a7e-b3f6-1d5c8a2e7b90",
+            "page_size": 50
+          },
+          "read": [
+            "results[0].id",
+            "next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/deleteViewQuery": {
+      "hash": "b241f946d5e4125b52014370",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Discards the cached results of a view query.",
+        "notes": "Succeeds even when the query has already expired.",
+        "example": {
+          "args": {
+            "view_id": "6f1d3a8c-2b7e-4d90-a5c3-8e2f1b6d9a47",
+            "query_id": "2e8b5f1a-9c4d-4a7e-b3f6-1d5c8a2e7b90"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/createMeetingNote": {
+      "hash": "c482de518db3e45a6a885648",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates an AI meeting notes block from an audio or video recording.",
+        "notes": "Processing continues in the background. Follow `meeting_notes.status` with `retrieveABlock`. A file upload source must already have `uploaded` status.",
+        "example": {
+          "args": {
+            "body": {
+              "source": {
+                "type": "block",
+                "block_id": "4b8e2c7d-1a5f-4e9b-8c3d-6f2a9e1b7c40"
+              }
+            }
+          },
+          "read": [
+            "id",
+            "meeting_notes.status"
+          ]
+        }
+      }
+    },
+    "operations/queryMeetingNotes": {
+      "hash": "28ea260eaa123aeb3f164628",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds meeting notes in which the connected user is an attendee.",
+        "notes": "Returns at most 50 results and has no cursor, so narrow the filter if `has_more` is `true`. The workspace must include AI meeting notes.",
+        "example": {
+          "args": {
+            "sort": [
+              {
+                "property": "created_time",
+                "direction": "descending"
+              }
+            ],
+            "limit": 10
+          },
+          "read": [
+            "results[0].id",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/createMeetingNotePage": {
+      "hash": "7c654d5fafa9fb982282250d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a standalone meeting note page, or gets the existing note for a calendar event.",
+        "notes": "Accepts only personal access tokens and Workers. `calendar_event` cannot be combined with `parent`, `title`, or `markdown`.",
+        "example": {
+          "args": {
+            "title": "Q1 roadmap planning",
+            "markdown": "- Review onboarding metrics\n- Pick launch dates"
+          },
+          "read": [
+            "meeting_note.id",
+            "created"
+          ]
+        }
+      }
+    },
+    "operations/updateMeetingNotePage": {
+      "hash": "6ea6d468fb8e4df56d608a95",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches a full-page meeting note to a calendar event, replacing any earlier link.",
+        "notes": "Get the calendar and event IDs from Notion MCP's calendar tools. If other notes are already linked to the event, the call returns 409 unless `allow_other_meeting_notes` is set.",
+        "example": {
+          "args": {
+            "meeting_note_id": "d1f7b4c8-6e3a-4d5b-9c2e-7a8f3b6d1e24",
+            "calendar_event": {
+              "calendar": {
+                "account_id": "0c7d3e8a-4b2f-4a6c-9d1e-8f5b2a7c3e61",
+                "calendar_id": "product@harborlabs.example"
+              },
+              "event_id": "7a1c9e4b2d6f3a80"
+            }
+          },
+          "read": [
+            "meeting_note.id",
+            "other_meeting_note_ids"
+          ]
+        }
+      }
+    },
+    "operations/queryAgents": {
+      "hash": "6b39433d4b49ab911e979f2c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the Notion agents the token can access.",
+        "notes": "Personal access tokens also see the user's personal agent. Connections see only Custom Agents shared with them.",
+        "example": {
+          "args": {
+            "query": "roadmap",
+            "verbose": true
+          },
+          "read": [
+            "results[0].id",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getAgent": {
+      "hash": "35ea3ff6ebdaee6a1e45c0dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration and status of one agent.",
+        "notes": "With a personal access token, `notion_ai` addresses your personal agent.",
+        "example": {
+          "args": {
+            "agent_id": "8c3e7a2d-5f1b-4c9e-a6d2-4b8f1e3c7a59"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateAgent": {
+      "hash": "0a4f43a6d3bcae7f136878ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an agent's name, description, model, status, or favorite flag.",
+        "notes": "You can re-enable only agents that an editor disabled. The personal agent accepts just `name` and `model`.",
+        "example": {
+          "args": {
+            "agent_id": "8c3e7a2d-5f1b-4c9e-a6d2-4b8f1e3c7a59",
+            "status": "disabled"
+          },
+          "read": [
+            "status",
+            "pause_reason"
+          ]
+        }
+      }
+    },
+    "operations/deleteAgent": {
+      "hash": "215d8069dc190c8b271ff9e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Soft-deletes a Custom Agent.",
+        "notes": "Requires a personal access token from a user with edit access to the agent.",
+        "example": {
+          "args": {
+            "agent_id": "8c3e7a2d-5f1b-4c9e-a6d2-4b8f1e3c7a59"
+          },
+          "read": [
+            "status",
+            "deleted_at"
+          ]
+        }
+      }
+    },
+    "operations/getAgentInsights": {
+      "hash": "110807e81c6010623a2ffdf7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports an agent's credit usage and completed runs over a time window.",
+        "notes": "`start_time` and `end_time` are Unix seconds and must be given together. Without them, the window is the current billing period.",
+        "example": {
+          "args": {
+            "agent_id": "8c3e7a2d-5f1b-4c9e-a6d2-4b8f1e3c7a59",
+            "start_time": 1796083200,
+            "end_time": 1798761600
+          },
+          "read": [
+            "total_credits_used",
+            "runs_completed"
+          ]
+        }
+      }
+    },
+    "operations/updateAgentCreditLimit": {
+      "hash": "17f8539494822040cb661308",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets or clears the credit limit for a Custom Agent.",
+        "notes": "Send `null` to remove the limit. Only a personal access token from a user with full access to the agent can do this.",
+        "example": {
+          "args": {
+            "agent_id": "8c3e7a2d-5f1b-4c9e-a6d2-4b8f1e3c7a59",
+            "credit_limit": 500
+          },
+          "read": [
+            "credit_limit"
+          ]
+        }
+      }
+    },
+    "operations/agentBatch": {
+      "hash": "cab1616550354a29deda536d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a batch of up to 100 status, credit limit, and delete operations on agents.",
+        "notes": "Operations run in order and fail independently. Track the batch with `retrieveAsyncTask` and inspect each outcome in its result.",
+        "example": {
+          "args": {
+            "operations": [
+              {
+                "action": "update_credit_limit",
+                "agent_id": "8c3e7a2d-5f1b-4c9e-a6d2-4b8f1e3c7a59",
+                "fields": {
+                  "credit_limit": 500
+                }
+              },
+              {
+                "action": "update_status",
+                "agent_id": "8c3e7a2d-5f1b-4c9e-a6d2-4b8f1e3c7a59",
+                "fields": {
+                  "status": "active"
+                }
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "status_url"
+          ]
+        }
+      }
+    },
+    "operations/listSkillsPlugins": {
+      "hash": "7804dd190d9cf9f2d5434730",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the skill plugins available from the skills databases shared with the caller.",
+        "notes": "Each tag in a skills database forms one plugin, and each untagged skill is its own plugin. An unchanged `version_id` means the contents are unchanged.",
+        "example": {
+          "args": {
+            "page_size": 20
+          },
+          "read": [
+            "results[0].name",
+            "results[0].version_id"
+          ]
+        }
+      }
+    },
+    "operations/getPluginDirectory": {
+      "hash": "604fe309d3ce454d9a4641f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Provides a signed download URL for a plugin's bundle of skills.",
+        "notes": "The URL points to a gzipped tar archive containing up to 100 of the most recently updated skills.",
+        "example": {
+          "args": {
+            "id": "a7b2d5e9-1f6c-4a3d-b8e1-9c4f2d7a6b15"
+          },
+          "read": [
+            "url",
+            "version_id"
+          ]
+        }
+      }
+    },
+    "operations/getSkillDirectory": {
+      "hash": "4ed6c2d16abd9fad4f26bd5a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Provides a signed download URL for one skill's instructions and supporting files.",
+        "notes": "`id` is the Notion page ID of the skill. The download is a gzipped tar archive holding `SKILL.md`.",
+        "example": {
+          "args": {
+            "id": "3d9e6b2f-7a1c-4f8b-9e4d-2c7a5f1b8e63"
+          },
+          "read": [
+            "url",
+            "version_id"
+          ]
+        }
+      }
+    },
+    "operations/updateSession": {
+      "hash": "3567f11bde8cb49907db792b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an agent session, sends a follow-up message, or answers a pending action.",
+        "notes": "To start a session, send `agent_id` and omit `session_id`. Only the creator of a session can continue it.",
+        "example": {
+          "args": {
+            "body": {
+              "agent_id": "8c3e7a2d-5f1b-4c9e-a6d2-4b8f1e3c7a59",
+              "message": "Which roadmap projects are behind schedule this quarter?"
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/retrieveSession": {
+      "hash": "0aa9af1612739fd41eabd19a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the current state of an agent session and any actions waiting on the caller.",
+        "notes": "The conversation itself is available through `querySessionEvents`.",
+        "example": {
+          "args": {
+            "session_id": "f4a1c8e6-3b9d-4e2a-8f7c-5d1b6a9e2c38"
+          },
+          "read": [
+            "status",
+            "title"
+          ]
+        }
+      }
+    },
+    "operations/querySessions": {
+      "hash": "27f6db64b862c0779e5f697b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds agent sessions the token is allowed to read.",
+        "notes": "Keep paging while `has_more` is `true`, even if a page comes back empty.",
+        "example": {
+          "args": {
+            "filter": {
+              "property": "agent_id",
+              "string": {
+                "equals": "8c3e7a2d-5f1b-4c9e-a6d2-4b8f1e3c7a59"
+              }
+            },
+            "page_size": 10
+          },
+          "read": [
+            "results[0].id",
+            "results[0].title"
+          ]
+        }
+      }
+    },
+    "operations/querySessionEvents": {
+      "hash": "93735202101def2e5b6fcaca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads the messages and other events recorded in an agent session.",
+        "notes": "Events arrive oldest first by default. Tool call events show the tool and its status without inputs or outputs.",
+        "example": {
+          "args": {
+            "session_id": "f4a1c8e6-3b9d-4e2a-8f7c-5d1b6a9e2c38",
+            "filter": {
+              "property": "type",
+              "event_type": {
+                "equals": "agent.message"
+              }
+            }
+          },
+          "read": [
+            "results[0]",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/cancelSession": {
+      "hash": "0d1894df6aa94c453bd1e9f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops the turn currently running in an agent session.",
+        "notes": "Pass `event_id` to target a specific turn.",
+        "example": {
+          "args": {
+            "session_id": "f4a1c8e6-3b9d-4e2a-8f7c-5d1b6a9e2c38"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/uploadSkill": {
+      "hash": "465f34449b6f84bbcee34ff7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports a skill directory archive into an existing page in a skills database.",
+        "notes": "The archive is a gzipped tarball of up to 20 MiB containing a `SKILL.md` with `name` and `description` frontmatter. Importing overwrites the page's title, description, content, and files.",
+        "example": {
+          "args": {
+            "id": "3d9e6b2f-7a1c-4f8b-9e4d-2c7a5f1b8e63",
+            "file": {
+              "filename": "release-notes.tar.gz",
+              "contentType": "application/gzip"
+            }
+          },
+          "description": "Add the archive bytes as `file.data` when you run this call.",
+          "read": [
+            "page_id",
+            "version_id"
           ]
         }
       }

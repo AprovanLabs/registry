@@ -108,6 +108,537 @@
         "docsUrl": "https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api"
       }
     },
+    "guides": {
+      "hash": "dd8415332646cd2b9581af0e",
+      "refs": "fc3423b914205469acb563c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "file-and-triage-issue",
+            "title": "File and triage an issue",
+            "summary": "Report a bug in an organization's most active repository, take ownership of it, and leave a triage comment.",
+            "steps": [
+              {
+                "title": "Pick the repository",
+                "body": "List the organization's repositories with the most recently pushed one first. Its `name` and owner identify the repository in every later call.",
+                "call": {
+                  "as": "repos",
+                  "operation": "repos.listForOrg",
+                  "args": {
+                    "org": "acme-labs",
+                    "sort": "pushed",
+                    "per_page": 1
+                  }
+                },
+                "show": [
+                  "repos[0].full_name"
+                ]
+              },
+              {
+                "title": "Open the issue",
+                "body": "Create the issue with a label. GitHub silently drops `labels` when the caller lacks push access. Keep `number`, which is the identifier other issue operations expect.",
+                "call": {
+                  "as": "issue",
+                  "operation": "issues.create",
+                  "args": {
+                    "title": "Webhook retries hammer the gateway after a timeout",
+                    "body": "Failed deliveries are retried without backoff, which overloads the gateway during incidents.",
+                    "labels": [
+                      "bug"
+                    ]
+                  },
+                  "bind": {
+                    "owner": "repos[0].owner.login",
+                    "repo": "repos[0].name"
+                  }
+                },
+                "show": [
+                  "issue.html_url"
+                ]
+              },
+              {
+                "title": "Assign the issue",
+                "body": "Add the person who opened the issue as an assignee. Existing assignees are kept.",
+                "call": {
+                  "as": "assigned",
+                  "operation": "issues.addAssignees",
+                  "args": {},
+                  "bind": {
+                    "owner": "repos[0].owner.login",
+                    "repo": "repos[0].name",
+                    "issue_number": "issue.number",
+                    "assignees[0]": "issue.user.login"
+                  }
+                }
+              },
+              {
+                "title": "Leave a triage comment",
+                "body": "Post a Markdown comment so watchers know the plan. Comments notify subscribers.",
+                "call": {
+                  "as": "comment",
+                  "operation": "issues.createComment",
+                  "args": {
+                    "body": "Taking this one. I'll add exponential backoff with jitter to the retry loop."
+                  },
+                  "bind": {
+                    "owner": "repos[0].owner.login",
+                    "repo": "repos[0].name",
+                    "issue_number": "assigned.number"
+                  }
+                },
+                "show": [
+                  "comment.html_url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "review-and-merge-pull-request",
+            "title": "Review and merge a pull request",
+            "summary": "Find the open pull request for a branch, check its CI status, approve it, and squash merge the reviewed commit.",
+            "inputs": {
+              "owner": "acme-labs",
+              "repo": "payments-api"
+            },
+            "steps": [
+              {
+                "title": "Find the pull request",
+                "body": "Filter open pull requests by their head branch, written as `owner:branch`.",
+                "call": {
+                  "as": "matches",
+                  "operation": "pulls.list",
+                  "args": {
+                    "state": "open",
+                    "head": "acme-labs:fix-retry-backoff"
+                  },
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo"
+                  }
+                },
+                "show": [
+                  "matches[0].title"
+                ]
+              },
+              {
+                "title": "Load the full pull request",
+                "body": "Only the single pull request response includes `mergeable`. The value can be `null` while GitHub computes it.",
+                "call": {
+                  "as": "pr",
+                  "operation": "pulls.get",
+                  "args": {},
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo",
+                    "pull_number": "matches[0].number"
+                  }
+                },
+                "show": [
+                  "pr.mergeable"
+                ]
+              },
+              {
+                "title": "Check CI on the head commit",
+                "body": "Look at the check runs attached to the latest commit before approving.",
+                "call": {
+                  "as": "checks",
+                  "operation": "checks.listForRef",
+                  "args": {},
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo",
+                    "ref": "pr.head.sha"
+                  }
+                },
+                "show": [
+                  "checks.check_runs[0].name",
+                  "checks.check_runs[0].conclusion"
+                ]
+              },
+              {
+                "title": "Approve the change",
+                "body": "Submit an approval tied to that commit. GitHub does not let authors approve their own pull requests.",
+                "call": {
+                  "as": "review",
+                  "operation": "pulls.createReview",
+                  "args": {
+                    "event": "APPROVE",
+                    "body": "Looks good. Jittered backoff should stop the retry storms."
+                  },
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo",
+                    "pull_number": "pr.number",
+                    "commit_id": "pr.head.sha"
+                  }
+                }
+              },
+              {
+                "title": "Squash and merge",
+                "body": "Pass the approved commit as `sha` so the merge fails if someone pushed new commits in the meantime.",
+                "call": {
+                  "as": "merge",
+                  "operation": "pulls.merge",
+                  "args": {
+                    "merge_method": "squash"
+                  },
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo",
+                    "pull_number": "pr.number",
+                    "commit_title": "pr.title",
+                    "sha": "review.commit_id"
+                  }
+                },
+                "show": [
+                  "merge.merged",
+                  "merge.sha"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "investigate-failed-workflow",
+            "title": "Investigate and retry a failed workflow",
+            "summary": "Find the latest failed Actions run, inspect its jobs, rerun the failures with debug logging, and check the new attempt.",
+            "inputs": {
+              "owner": "acme-labs",
+              "repo": "payments-api"
+            },
+            "steps": [
+              {
+                "title": "Find the latest failure",
+                "body": "`workflow_id` accepts the workflow's file name. Runs come back newest first.",
+                "call": {
+                  "as": "failures",
+                  "operation": "actions.listWorkflowRuns",
+                  "args": {
+                    "workflow_id": "ci.yml",
+                    "branch": "main",
+                    "status": "failure",
+                    "per_page": 1
+                  },
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo"
+                  }
+                },
+                "show": [
+                  "failures.workflow_runs[0].html_url"
+                ]
+              },
+              {
+                "title": "Inspect the jobs",
+                "body": "Each job reports its conclusion and the outcome of every step. Download logs with `actions.downloadJobLogsForWorkflowRun` if you need more detail.",
+                "call": {
+                  "as": "jobs",
+                  "operation": "actions.listJobsForWorkflowRun",
+                  "args": {
+                    "filter": "latest"
+                  },
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo",
+                    "run_id": "failures.workflow_runs[0].id"
+                  }
+                },
+                "show": [
+                  "jobs.jobs[0].name",
+                  "jobs.jobs[0].conclusion"
+                ]
+              },
+              {
+                "title": "Rerun the failed jobs",
+                "body": "Rerun only the failures and the jobs that depend on them. Debug logging helps with failures that keep coming back.",
+                "call": {
+                  "as": "rerun",
+                  "operation": "actions.reRunWorkflowFailedJobs",
+                  "args": {
+                    "enable_debug_logging": true
+                  },
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo",
+                    "run_id": "jobs.jobs[0].run_id"
+                  }
+                }
+              },
+              {
+                "title": "Check the retry",
+                "body": "The run keeps its ID and `run_attempt` goes up. Repeat this call until `status` is `completed` and then read `conclusion`.",
+                "call": {
+                  "as": "run",
+                  "operation": "actions.getWorkflowRun",
+                  "args": {},
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo",
+                    "run_id": "jobs.jobs[0].run_id"
+                  }
+                },
+                "show": [
+                  "run.run_attempt",
+                  "run.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "publish-release",
+            "title": "Publish a release with generated notes",
+            "summary": "Generate release notes covering the changes since the last release, stage them as a draft, and publish.",
+            "inputs": {
+              "owner": "acme-labs",
+              "repo": "payments-api",
+              "tag": "v2.8.0",
+              "target": "main"
+            },
+            "steps": [
+              {
+                "title": "Find the previous release",
+                "body": "This returns the latest full release and skips drafts and prereleases.",
+                "call": {
+                  "as": "previous",
+                  "operation": "repos.getLatestRelease",
+                  "args": {},
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo"
+                  }
+                },
+                "show": [
+                  "previous.tag_name"
+                ]
+              },
+              {
+                "title": "Generate release notes",
+                "body": "GitHub summarizes merged pull requests and contributors since the previous tag. The notes are not saved yet.",
+                "call": {
+                  "as": "notes",
+                  "operation": "repos.generateReleaseNotes",
+                  "args": {},
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo",
+                    "tag_name": "tag",
+                    "target_commitish": "target",
+                    "previous_tag_name": "previous.tag_name"
+                  }
+                },
+                "show": [
+                  "notes.body"
+                ]
+              },
+              {
+                "title": "Create a draft",
+                "body": "Store the release as a draft. This is the point to upload binaries with `repos.uploadReleaseAsset`, especially if the repository enforces immutable releases.",
+                "call": {
+                  "as": "draft",
+                  "operation": "repos.createRelease",
+                  "args": {
+                    "draft": true
+                  },
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo",
+                    "tag_name": "tag",
+                    "target_commitish": "target",
+                    "name": "notes.name",
+                    "body": "notes.body"
+                  }
+                }
+              },
+              {
+                "title": "Publish it",
+                "body": "Setting `draft` to false publishes the release and creates the tag if it does not exist.",
+                "call": {
+                  "as": "release",
+                  "operation": "repos.updateRelease",
+                  "args": {
+                    "draft": false,
+                    "make_latest": "true"
+                  },
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo",
+                    "release_id": "draft.id",
+                    "tag_name": "tag"
+                  }
+                },
+                "show": [
+                  "release.html_url",
+                  "release.published_at"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "update-file-contents",
+            "title": "Update a file in a repository",
+            "summary": "Read the current version of a configuration file, replace it in a new commit, and review that commit.",
+            "inputs": {
+              "owner": "acme-labs",
+              "repo": "payments-api",
+              "path": "config/retry.yaml"
+            },
+            "steps": [
+              {
+                "title": "Find the default branch",
+                "body": "Look up the repository so the following steps target its default branch.",
+                "call": {
+                  "as": "repository",
+                  "operation": "repos.get",
+                  "args": {},
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo"
+                  }
+                }
+              },
+              {
+                "title": "Read the current file",
+                "body": "For a single file the result is an object. `content` is Base64 encoded, and `sha` identifies this exact version.",
+                "call": {
+                  "as": "file",
+                  "operation": "repos.getContent",
+                  "args": {},
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo",
+                    "path": "path",
+                    "ref": "repository.default_branch"
+                  }
+                },
+                "show": [
+                  "file.sha",
+                  "file.size"
+                ]
+              },
+              {
+                "title": "Commit the new contents",
+                "body": "Send the full replacement as Base64 together with the `sha` you read. If the file changed in between, GitHub rejects the write with a 409. Run file writes one at a time to avoid conflicts.",
+                "call": {
+                  "as": "write",
+                  "operation": "repos.createOrUpdateFileContents",
+                  "args": {
+                    "message": "Raise webhook retry limit to 5",
+                    "content": "bWF4X3JldHJpZXM6IDUKYmFzZV9kZWxheV9tczogMjUwCg=="
+                  },
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo",
+                    "path": "file.path",
+                    "sha": "file.sha",
+                    "branch": "repository.default_branch"
+                  }
+                },
+                "show": [
+                  "write.commit.html_url"
+                ]
+              },
+              {
+                "title": "Review the commit",
+                "body": "Fetch the new commit to confirm what changed. If the default branch is protected, make edits on a feature branch created with `git.createRef` and propose them with `pulls.create`.",
+                "call": {
+                  "as": "commit",
+                  "operation": "repos.getCommit",
+                  "args": {},
+                  "bind": {
+                    "owner": "owner",
+                    "repo": "repo",
+                    "ref": "write.commit.sha"
+                  }
+                },
+                "show": [
+                  "commit.files[0].filename",
+                  "commit.files[0].patch"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "find-code-across-org",
+            "title": "Find code across an organization",
+            "summary": "Search an organization's code for a function, load the matching file, and trace its latest change back to a pull request.",
+            "steps": [
+              {
+                "title": "Search for the code",
+                "body": "Combine at least one search term with qualifiers such as `org:` and `language:`. Code search covers only default branches and allows 10 requests per minute.",
+                "call": {
+                  "as": "results",
+                  "operation": "search.code",
+                  "args": {
+                    "q": "retryWithBackoff org:acme-labs language:go",
+                    "per_page": 5
+                  }
+                },
+                "show": [
+                  "results.total_count",
+                  "results.items[0].path"
+                ]
+              },
+              {
+                "title": "Read the matching file",
+                "body": "Search results omit file contents. The result's `sha` identifies the blob, whose `content` comes back Base64 encoded.",
+                "call": {
+                  "as": "blob",
+                  "operation": "git.getBlob",
+                  "args": {},
+                  "bind": {
+                    "owner": "results.items[0].repository.owner.login",
+                    "repo": "results.items[0].repository.name",
+                    "file_sha": "results.items[0].sha"
+                  }
+                },
+                "show": [
+                  "blob.size",
+                  "blob.encoding"
+                ]
+              },
+              {
+                "title": "Find the last change",
+                "body": "Ask for the most recent commit that touched the same path.",
+                "call": {
+                  "as": "history",
+                  "operation": "repos.listCommits",
+                  "args": {
+                    "per_page": 1
+                  },
+                  "bind": {
+                    "owner": "results.items[0].repository.owner.login",
+                    "repo": "results.items[0].repository.name",
+                    "path": "results.items[0].path"
+                  }
+                },
+                "show": [
+                  "history[0].commit.message"
+                ]
+              },
+              {
+                "title": "Find the pull request behind it",
+                "body": "Look up the pull request that introduced that commit to see why the code changed.",
+                "call": {
+                  "as": "origin",
+                  "operation": "repos.listPullRequestsAssociatedWithCommit",
+                  "args": {},
+                  "bind": {
+                    "owner": "results.items[0].repository.owner.login",
+                    "repo": "results.items[0].repository.name",
+                    "commit_sha": "history[0].sha"
+                  }
+                },
+                "show": [
+                  "origin[0].title",
+                  "origin[0].html_url"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
     "concepts": {
       "hash": "7f51cbbb321650c95347c32a",
       "model": "grok-4.8-eap",
@@ -19697,7 +20228,7 @@
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Attaches a file to a release as a downloadable asset.",
-        "notes": "GitHub expects the raw file contents as the request body and serves uploads from the host named in the release's `upload_url`.",
+        "notes": "GitHub expects the raw file contents as the request body and serves uploads from the host named in the release's `upload_url`. Uploading a duplicate filename fails, so delete the old asset first.",
         "example": {
           "args": {
             "owner": "acme-labs",
@@ -19996,8 +20527,7 @@
             "owner": "acme-labs",
             "repo": "payments-api",
             "state": "open",
-            "hide_secret": true,
-            "per_page": 20
+            "hide_secret": true
           },
           "read": [
             "[0].number",
@@ -21222,7 +21752,7 @@
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Grants or changes a team's access to a repository through the legacy team ID route.",
-        "notes": "Use `teams.addOrUpdateRepoPermissionsInOrg` instead. The caller needs admin access to the repository.",
+        "notes": "Move to `teams.addOrUpdateRepoPermissionsInOrg`. The caller needs admin access to the repository.",
         "example": {
           "args": {
             "team_id": 9126544,
@@ -23476,6 +24006,628 @@
           "read": [
             "[0].key"
           ]
+        }
+      }
+    },
+    "operations/orgs.listForUser": {
+      "hash": "01f2834a6bb31c7998018e05",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organizations in which a user has made their membership public.",
+        "notes": "Private memberships are never included here. Use `orgs.listForAuthenticatedUser` to see all of your own.",
+        "example": {
+          "args": {
+            "username": "asmith",
+            "per_page": 20
+          },
+          "read": [
+            "[0].login",
+            "[0].description"
+          ]
+        }
+      }
+    },
+    "operations/packages.listPackagesForUser": {
+      "hash": "7d5d56c259986829e65c4d6e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the packages of a given type in another account's namespace that the caller may access.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "package_type": "container",
+            "per_page": 20
+          },
+          "read": [
+            "[0].name",
+            "[0].visibility"
+          ]
+        }
+      }
+    },
+    "operations/packages.getPackageForUser": {
+      "hash": "486f9875386792c8cf7bb086",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns metadata about a package published under a specified user's namespace.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "package_type": "npm",
+            "package_name": "backoff-utils"
+          },
+          "read": [
+            "name",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/packages.deletePackageForUser": {
+      "hash": "f5a24cb9ad24b5d8c56f206d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an entire package owned by a user.",
+        "notes": "In registries with granular permissions the caller must be a package admin. Public packages where a version has over 5,000 downloads require GitHub support to delete.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "package_type": "npm",
+            "package_name": "backoff-utils"
+          }
+        }
+      }
+    },
+    "operations/packages.restorePackageForUser": {
+      "hash": "0a403560bd88d5d8d035d6fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Recovers a whole package deleted from a user's namespace.",
+        "notes": "You have 30 days after deletion. If a new package took the same name, delete that one first.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "package_type": "npm",
+            "package_name": "backoff-utils"
+          }
+        }
+      }
+    },
+    "operations/packages.getAllPackageVersionsForPackageOwnedByUser": {
+      "hash": "56a1c88c0db2ae992e56b6a6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enumerates the published versions of a package belonging to a user.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "package_type": "npm",
+            "package_name": "backoff-utils"
+          },
+          "read": [
+            "[0].name",
+            "[0].created_at"
+          ]
+        }
+      }
+    },
+    "operations/packages.getPackageVersionForUser": {
+      "hash": "6f44208ffbd657a146953bc6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up one version of a user-owned package by its version ID.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "package_type": "npm",
+            "package_name": "backoff-utils",
+            "package_version_id": 362719084
+          },
+          "read": [
+            "name",
+            "html_url"
+          ]
+        }
+      }
+    },
+    "operations/packages.deletePackageVersionForUser": {
+      "hash": "b5b2bdb6d03e01e8796f1ed5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one version from a package in a user's namespace.",
+        "notes": "The API refuses to delete a public version that has been downloaded more than 5,000 times.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "package_type": "npm",
+            "package_name": "backoff-utils",
+            "package_version_id": 362719084
+          }
+        }
+      }
+    },
+    "operations/packages.restorePackageVersionForUser": {
+      "hash": "7d4c3e994dfecd9095d4ad73",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Undoes the deletion of a single version in a user-owned package.",
+        "notes": "Allowed for up to 30 days after deletion if that version has not been republished.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "package_type": "npm",
+            "package_name": "backoff-utils",
+            "package_version_id": 362719084
+          }
+        }
+      }
+    },
+    "operations/projects.listForUser": {
+      "hash": "4575a194b738f41b498a474a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the projects owned by a user that the caller can see.",
+        "notes": "Project lists use cursor pagination; pass cursors from the `Link` header in `after` or `before`.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "per_page": 20
+          },
+          "read": [
+            "[0].number",
+            "[0].title"
+          ]
+        }
+      }
+    },
+    "operations/projects.getForUser": {
+      "hash": "4de6820bf64b3914feadc0d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the title, state, and details of one project owned by a user.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "project_number": 3
+          },
+          "read": [
+            "title",
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/projects.listFieldsForUser": {
+      "hash": "2ef14ed846d58f8d0e821d84",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the fields defined in a user-owned project.",
+        "notes": "Use the returned field IDs when reading or updating item values.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "project_number": 3,
+            "per_page": 20
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/projects.addFieldForUser": {
+      "hash": "c877a25ce452db1262bd1a47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a custom field to a project owned by a user.",
+        "notes": "Single-select fields also need `single_select_options`, and iteration fields need `iteration_configuration`.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "project_number": 3,
+            "body": {
+              "name": "Estimate (hours)",
+              "data_type": "number"
+            }
+          },
+          "read": [
+            "id",
+            "data_type"
+          ]
+        }
+      }
+    },
+    "operations/projects.getFieldForUser": {
+      "hash": "290f7d26d075b454b01a20cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the definition of a single field in a user's project.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "project_number": 3,
+            "field_id": 148203376
+          },
+          "read": [
+            "name",
+            "data_type"
+          ]
+        }
+      }
+    },
+    "operations/projects.listItemsForUser": {
+      "hash": "baa6624f15fc3e0f7575370f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the issues, pull requests, and drafts tracked in a user-owned project.",
+        "notes": "Only the title field is included unless you list field IDs in `fields`.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "project_number": 3,
+            "q": "is:open",
+            "fields": "148203376"
+          },
+          "read": [
+            "[0].id",
+            "[0].content_type"
+          ]
+        }
+      }
+    },
+    "operations/projects.addItemForUser": {
+      "hash": "68a933a853b6b3eb70c03b1a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an existing issue or pull request to a user's project.",
+        "notes": "Identify the content with its global `id` or with `owner`, `repo`, and `number`. For a draft, call `projects.createDraftItemForAuthenticatedUser`.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "project_number": 3,
+            "body": {
+              "type": "Issue",
+              "owner": "acme-labs",
+              "repo": "payments-api",
+              "number": 128
+            }
+          },
+          "read": [
+            "id",
+            "content_type"
+          ]
+        }
+      }
+    },
+    "operations/projects.getUserItem": {
+      "hash": "92ea113a81c215f416bd6084",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one item from a user-owned project with the field values you request.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "project_number": 3,
+            "item_id": 104729538,
+            "fields": "148203376"
+          },
+          "read": [
+            "content.title",
+            "fields[0].value"
+          ]
+        }
+      }
+    },
+    "operations/projects.updateItemForUser": {
+      "hash": "9930b83d58845786456b5805",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets or clears field values on an item in a user's project.",
+        "notes": "Text, number, date, single-select, and iteration fields are supported. For the last two, send the option or iteration ID; `null` clears a value.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "project_number": 3,
+            "item_id": 104729538,
+            "fields": [
+              {
+                "id": 148203376,
+                "value": 6
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/projects.deleteItemForUser": {
+      "hash": "0343d6b58d0fbf81939f656e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an item from a project owned by a user.",
+        "notes": "A linked issue or pull request stays in its repository.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "project_number": 3,
+            "item_id": 104729538
+          }
+        }
+      }
+    },
+    "operations/projects.listViewItemsForUser": {
+      "hash": "108cfc89c4a1d936fe24b65d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the items in a user's project that match a saved view's filter.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "project_number": 3,
+            "view_number": 1,
+            "per_page": 20
+          },
+          "read": [
+            "[0].id",
+            "[0].content.title"
+          ]
+        }
+      }
+    },
+    "operations/activity.listReceivedEventsForUser": {
+      "hash": "eb0a7429e2eb441de45a3a22",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists activity a user receives from watched repositories and followed users.",
+        "notes": "Private events are included only for the authenticated user whose feed it is.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "per_page": 20
+          },
+          "read": [
+            "[0].actor.login",
+            "[0].repo.name"
+          ]
+        }
+      }
+    },
+    "operations/activity.listReceivedPublicEventsForUser": {
+      "hash": "10f22ab9eaeedeb0ac469a44",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the public portion of the activity feed a user receives.",
+        "notes": "Delivery to this feed can be delayed by up to six hours.",
+        "example": {
+          "args": {
+            "username": "asmith",
+            "per_page": 20
+          },
+          "read": [
+            "[0].id",
+            "[0].type"
+          ]
+        }
+      }
+    },
+    "operations/repos.listForUser": {
+      "hash": "32ac4153b66b62825804b908",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the public repositories associated with a given user.",
+        "notes": "Only repositories owned by the user are returned unless you change `type`.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "sort": "updated",
+            "per_page": 20
+          },
+          "read": [
+            "[0].full_name",
+            "[0].language"
+          ]
+        }
+      }
+    },
+    "operations/billing.getGithubBillingAiCreditUsageReportUser": {
+      "hash": "d4508cdb6cddff772cfa222b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports a user's consumption and cost of AI credits, broken down by model.",
+        "notes": "Billing history through this operation covers the past 24 months.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "year": 2026,
+            "month": 11
+          },
+          "read": [
+            "usageItems[0].model",
+            "usageItems[0].netAmount"
+          ]
+        }
+      }
+    },
+    "operations/billing.getGithubBillingPremiumRequestUsageReportUser": {
+      "hash": "5a66e64591401b05fb3cd562",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports how many premium requests a user consumed and what they cost.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "year": 2026,
+            "product": "Copilot"
+          },
+          "read": [
+            "usageItems[0].grossQuantity",
+            "usageItems[0].netAmount"
+          ]
+        }
+      }
+    },
+    "operations/billing.getGithubBillingUsageReportUser": {
+      "hash": "c3a06483d4975f00b5df5ea7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns itemized metered billing usage for a user's account.",
+        "notes": "Available only to accounts on GitHub's enhanced billing platform.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "year": 2026,
+            "month": 11
+          },
+          "read": [
+            "usageItems[0].sku",
+            "usageItems[0].netAmount"
+          ]
+        }
+      }
+    },
+    "operations/billing.getGithubBillingUsageSummaryReportUser": {
+      "hash": "3736af8b2dcc95c654d0e6ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes a user's billing usage by product and SKU over a chosen period.",
+        "notes": "This operation is in public preview and may change. You can narrow it to one repository given as `owner/name`.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "year": 2026,
+            "product": "Actions"
+          },
+          "read": [
+            "usageItems[0].sku",
+            "usageItems[0].grossAmount"
+          ]
+        }
+      }
+    },
+    "operations/users.listSocialAccountsForUser": {
+      "hash": "b3df8ee448fcdbe05b7b6c6c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the social media links published on a user's profile.",
+        "example": {
+          "args": {
+            "username": "jdoe"
+          },
+          "read": [
+            "[0].url"
+          ]
+        }
+      }
+    },
+    "operations/users.listSshSigningKeysForUser": {
+      "hash": "6ee2be096721bb2fb35959d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the public SSH keys a user relies on to sign commits.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "per_page": 20
+          },
+          "read": [
+            "[0].title",
+            "[0].key"
+          ]
+        }
+      }
+    },
+    "operations/activity.listReposStarredByUser": {
+      "hash": "596e8049efbcd3b322040f6d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the repositories starred by a specified user.",
+        "example": {
+          "args": {
+            "username": "asmith",
+            "sort": "updated",
+            "per_page": 20
+          },
+          "read": [
+            "[0].full_name",
+            "[0].stargazers_count"
+          ]
+        }
+      }
+    },
+    "operations/activity.listReposWatchedByUser": {
+      "hash": "2fef9f195301b78a9221ee6a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the repositories that a given user watches.",
+        "example": {
+          "args": {
+            "username": "jdoe",
+            "per_page": 20
+          },
+          "read": [
+            "[0].full_name"
+          ]
+        }
+      }
+    },
+    "operations/meta.getAllVersions": {
+      "hash": "eca1a7537e37ceff4d557d01",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the supported versions of the GitHub REST API as dates.",
+        "notes": "Select a version with the `X-GitHub-Api-Version` request header.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/meta.getZen": {
+      "hash": "c89db4e43feed0b00f452529",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a randomly chosen line from the Zen of GitHub.",
+        "example": {
+          "args": {}
         }
       }
     }

@@ -2,6 +2,774 @@
   "schemaVersion": 1,
   "provider": "bitbucket",
   "units": {
+    "overview": {
+      "hash": "5714acd5bbedd023ca15f3a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Bitbucket Cloud REST API manages Git repositories and the work around them, from branches and commits to pull request reviews and CI/CD pipelines.",
+        "audience": "Platform and DevOps engineers automating delivery, and developers who connect Bitbucket to their own tools and dashboards.",
+        "capabilities": [
+          "Create repositories and organize them into projects within a workspace",
+          "Browse commits, branches, tags, and source files",
+          "Open, review, approve, and merge pull requests",
+          "Track review feedback with comments and tasks",
+          "Start and inspect Bitbucket Pipelines runs and read their logs",
+          "Report build results from external CI systems on commits",
+          "Inspect and remove webhooks that push repository events"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "4712f0523e59b02f2fc8bb6d",
+      "refs": "5411b133f0c86a3a6be783cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In your repository's settings in Bitbucket, open **Access tokens** under **Security** and create a token with read access to pull requests. Connect the token as this provider's credential and replace the example workspace and repository with your own.",
+        "call": {
+          "operation": "listPullRequests",
+          "args": {
+            "workspace": "harborline",
+            "repo_slug": "checkout-service",
+            "state": "OPEN"
+          },
+          "description": "Lists open pull requests in one repository.",
+          "read": [
+            "size",
+            "values[0].title"
+          ]
+        },
+        "result": "This shows how many pull requests are open and the title of the first one, which confirms that the token can read that repository."
+      }
+    },
+    "authentication": {
+      "hash": "58e41dd0cdd252fd14702e04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "This client sends a bearer token in the `Authorization` header. Use an access token tied to a repository, project, or workspace for automation, or an OAuth 2.0 access token to act for a user. Workspace access tokens require a Premium plan, and OAuth access tokens expire after one hour. Personal Atlassian API tokens rely on Basic authentication with your email address, which this client does not send.",
+        "setup": [
+          "As an admin, open the settings of the repository, project, or workspace the integration should reach.",
+          "Under **Security**, select **Access tokens**, then **Create access token**.",
+          "Give the token a recognizable name, since Bitbucket shows that name as the author of anything it does.",
+          "Pick an expiry date and select only the permissions the integration needs.",
+          "Copy the token, which is shown only once, and store it as this provider's credential.",
+          "For a multi-user app, add an OAuth client in your workspace settings, complete the authorization code flow, and use the resulting access token."
+        ],
+        "scopes": [
+          {
+            "name": "repository",
+            "description": "Read repositories, commits, branches, and files."
+          },
+          {
+            "name": "repository:write",
+            "description": "Write to repository contents, including creating tags."
+          },
+          {
+            "name": "repository:admin",
+            "description": "Create repositories and change their settings."
+          },
+          {
+            "name": "repository:delete",
+            "description": "Delete repositories."
+          },
+          {
+            "name": "pullrequest",
+            "description": "Read pull requests and their comments."
+          },
+          {
+            "name": "pullrequest:write",
+            "description": "Create, update, approve, and merge pull requests."
+          },
+          {
+            "name": "pipeline",
+            "description": "Read pipeline runs, steps, and logs."
+          },
+          {
+            "name": "pipeline:write",
+            "description": "Start, resume, and stop pipeline runs."
+          },
+          {
+            "name": "webhook",
+            "description": "Read and manage webhooks."
+          },
+          {
+            "name": "project",
+            "description": "Read projects and the repositories in them."
+          },
+          {
+            "name": "project:admin",
+            "description": "Create, update, and delete projects."
+          },
+          {
+            "name": "account",
+            "description": "Read account details and workspace membership, available with workspace access tokens and OAuth."
+          }
+        ],
+        "docsUrl": "https://developer.atlassian.com/cloud/bitbucket/rest/intro/authentication/"
+      }
+    },
+    "guides": {
+      "hash": "45e21c52e5af81d87f55fc69",
+      "refs": "c6d9b8f64fe8791ea0abb0f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "open-reviewed-pull-request",
+            "title": "Open a pull request with a reviewer",
+            "summary": "Open a pull request into the repository's main branch, assign a default reviewer, and add a release checklist task.",
+            "inputs": {
+              "workspace": "harborline",
+              "repo": "checkout-service"
+            },
+            "steps": [
+              {
+                "title": "Find the main branch",
+                "body": "Read the repository settings to learn where changes should land.",
+                "call": {
+                  "as": "repository",
+                  "operation": "getRepository",
+                  "args": {},
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repo"
+                  }
+                },
+                "show": [
+                  "repository.mainbranch.name"
+                ]
+              },
+              {
+                "title": "Look up default reviewers",
+                "body": "Fetch the reviewers the team has configured so you can include one explicitly.",
+                "call": {
+                  "as": "reviewers",
+                  "operation": "listDefaultReviewers",
+                  "args": {},
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repo"
+                  }
+                },
+                "show": [
+                  "reviewers.values[0].display_name"
+                ]
+              },
+              {
+                "title": "Open the pull request",
+                "body": "Target the main branch and assign the first default reviewer.",
+                "call": {
+                  "as": "pullRequest",
+                  "operation": "createPullRequest",
+                  "args": {
+                    "body": {
+                      "type": "pullrequest",
+                      "title": "Retry payment capture on gateway timeouts",
+                      "source": {
+                        "branch": {
+                          "name": "feature/payment-retries"
+                        }
+                      },
+                      "reviewers": [
+                        {}
+                      ]
+                    }
+                  },
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repo",
+                    "body.destination.branch.name": "repository.mainbranch.name",
+                    "body.reviewers[0].uuid": "reviewers.values[0].uuid"
+                  }
+                },
+                "show": [
+                  "pullRequest.id"
+                ]
+              },
+              {
+                "title": "Add a checklist task",
+                "body": "Record work that must happen before the change ships.",
+                "call": {
+                  "as": "task",
+                  "operation": "createTaskOnPullRequest",
+                  "args": {
+                    "content": {
+                      "raw": "Update the payments runbook with the new retry limits."
+                    }
+                  },
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repo",
+                    "pull_request_id": "pullRequest.id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm the new pull request",
+                "body": "Read back the pull request to confirm its reviewer and task count.",
+                "call": {
+                  "as": "created",
+                  "operation": "getPullRequest",
+                  "args": {},
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repo",
+                    "pull_request_id": "pullRequest.id"
+                  }
+                },
+                "show": [
+                  "created.reviewers",
+                  "created.task_count"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "investigate-failed-pipeline",
+            "title": "Investigate a failed pipeline",
+            "summary": "Find a failed pipeline run on a branch and inspect the steps inside it.",
+            "inputs": {
+              "workspace": "harborline",
+              "repo": "checkout-service"
+            },
+            "steps": [
+              {
+                "title": "Find failed runs",
+                "body": "Narrow the search to failures on the branch you care about.",
+                "call": {
+                  "as": "failures",
+                  "operation": "listPipelines",
+                  "args": {
+                    "status": "FAILED",
+                    "target.branch": "main",
+                    "pagelen": 5
+                  },
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repo"
+                  }
+                },
+                "show": [
+                  "failures.values[0].build_number"
+                ]
+              },
+              {
+                "title": "List the run's steps",
+                "body": "Check the state of each step to see where the run broke.",
+                "call": {
+                  "as": "steps",
+                  "operation": "listStepsForPipeline",
+                  "args": {},
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repo",
+                    "pipeline_uuid": "failures.values[0].uuid"
+                  }
+                },
+                "show": [
+                  "steps.values[0].state.name"
+                ]
+              },
+              {
+                "title": "Inspect a step",
+                "body": "This reads the first step. In a real script, pick the step that failed and pass the same IDs to `getLogFileForStep` for its output.",
+                "call": {
+                  "as": "step",
+                  "operation": "getStepOfPipeline",
+                  "args": {},
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repo",
+                    "pipeline_uuid": "failures.values[0].uuid",
+                    "step_uuid": "steps.values[0].uuid"
+                  }
+                },
+                "show": [
+                  "step.state.name",
+                  "step.started_on"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "report-build-status",
+            "title": "Report an external build on a pull request",
+            "summary": "Take an open pull request, attach the result of an external CI job to its head commit, and confirm the status.",
+            "inputs": {
+              "workspace": "harborline",
+              "repo": "checkout-service"
+            },
+            "steps": [
+              {
+                "title": "Find open pull requests",
+                "body": "Each pull request includes the commit at the head of its source branch.",
+                "call": {
+                  "as": "openRequests",
+                  "operation": "listPullRequests",
+                  "args": {
+                    "state": "OPEN"
+                  },
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repo"
+                  }
+                },
+                "show": [
+                  "openRequests.values[0].title"
+                ]
+              },
+              {
+                "title": "Post the build result",
+                "body": "Setting `refname` to the source branch links the status to this pull request. Reuse the same `key` for later updates.",
+                "call": {
+                  "as": "build",
+                  "operation": "createBuildStatusForCommit",
+                  "args": {
+                    "body": {
+                      "type": "build",
+                      "key": "integration-tests",
+                      "state": "SUCCESSFUL",
+                      "url": "https://ci.harborline.dev/builds/2187"
+                    }
+                  },
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repo",
+                    "commit": "openRequests.values[0].source.commit.hash",
+                    "body.refname": "openRequests.values[0].source.branch.name"
+                  }
+                }
+              },
+              {
+                "title": "Read the status back",
+                "body": "Confirm what reviewers now see on the commit.",
+                "call": {
+                  "as": "status",
+                  "operation": "getBuildStatusForCommit",
+                  "args": {},
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repo",
+                    "commit": "openRequests.values[0].source.commit.hash",
+                    "key": "build.key"
+                  }
+                },
+                "show": [
+                  "status.state",
+                  "status.updated_on"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tag-and-deploy",
+            "title": "Tag a release and start its deployment",
+            "summary": "Tag the latest commit on the main branch and run a custom deployment pipeline for that same commit.",
+            "inputs": {
+              "workspace": "harborline",
+              "repo": "checkout-service"
+            },
+            "steps": [
+              {
+                "title": "Get the latest commit",
+                "body": "Commits come back newest first.",
+                "call": {
+                  "as": "history",
+                  "operation": "listCommitsForRevision",
+                  "args": {
+                    "revision": "main"
+                  },
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repo"
+                  }
+                },
+                "show": [
+                  "history.values[0].message"
+                ]
+              },
+              {
+                "title": "Create the release tag",
+                "body": "Pin the release to that exact commit.",
+                "call": {
+                  "as": "release",
+                  "operation": "createTag",
+                  "args": {
+                    "body": {
+                      "type": "tag",
+                      "name": "v2.5.0"
+                    }
+                  },
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repo",
+                    "body.target.hash": "history.values[0].hash"
+                  }
+                },
+                "show": [
+                  "release.name"
+                ]
+              },
+              {
+                "title": "Start the deployment",
+                "body": "Run the `deploy-production` custom pipeline defined in `bitbucket-pipelines.yml`.",
+                "call": {
+                  "as": "pipeline",
+                  "operation": "runPipeline",
+                  "args": {
+                    "body": {
+                      "type": "pipeline",
+                      "target": {
+                        "type": "pipeline_ref_target",
+                        "ref_type": "branch",
+                        "selector": {
+                          "type": "custom",
+                          "pattern": "deploy-production"
+                        },
+                        "ref_name": "main",
+                        "commit": {
+                          "type": "commit"
+                        }
+                      }
+                    }
+                  },
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repo",
+                    "body.target.commit.hash": "release.target.hash"
+                  }
+                },
+                "show": [
+                  "pipeline.build_number",
+                  "pipeline.state.name"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bootstrap-project",
+            "title": "Set up a project with its first repository",
+            "summary": "Create a project for a new team, add a repository to it, and assign a default reviewer from the workspace.",
+            "inputs": {
+              "workspace": "harborline"
+            },
+            "steps": [
+              {
+                "title": "Create the project",
+                "body": "This guide needs a workspace-level token with project and repository admin permissions.",
+                "call": {
+                  "as": "project",
+                  "operation": "createProjectInWorkspace",
+                  "args": {
+                    "body": {
+                      "type": "project",
+                      "key": "PAY",
+                      "name": "Payments",
+                      "is_private": true
+                    }
+                  },
+                  "bind": {
+                    "workspace": "workspace"
+                  }
+                },
+                "show": [
+                  "project.uuid"
+                ]
+              },
+              {
+                "title": "Add a repository",
+                "body": "Place the new repository in that project.",
+                "call": {
+                  "as": "repository",
+                  "operation": "createRepository",
+                  "args": {
+                    "repo_slug": "checkout-service",
+                    "body": {
+                      "type": "repository",
+                      "scm": "git",
+                      "is_private": true
+                    }
+                  },
+                  "bind": {
+                    "workspace": "workspace",
+                    "body.project.key": "project.key"
+                  }
+                },
+                "show": [
+                  "repository.full_name"
+                ]
+              },
+              {
+                "title": "Choose a reviewer",
+                "body": "Browse workspace members and note the UUID of the person who will review changes.",
+                "call": {
+                  "as": "members",
+                  "operation": "listUsersInWorkspace",
+                  "args": {},
+                  "bind": {
+                    "workspace": "workspace"
+                  }
+                },
+                "show": [
+                  "members.values[0].user.display_name"
+                ]
+              },
+              {
+                "title": "Assign the default reviewer",
+                "body": "Repository UUIDs work anywhere a slug does.",
+                "call": {
+                  "as": "reviewer",
+                  "operation": "addUserToDefaultReviewers",
+                  "args": {},
+                  "bind": {
+                    "workspace": "workspace",
+                    "repo_slug": "repository.uuid",
+                    "target_username": "members.values[0].user.uuid"
+                  }
+                },
+                "show": [
+                  "reviewer.display_name"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "6baf1741d6f4b02416e86d13",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List responses hold their items in `values` and include a `next` URL while more remain. Bitbucket treats that URL as opaque, and commit listings in particular do not use plain page numbers. Only a few operations in this client, such as `listPipelines`, accept `page` or `pagelen`, so narrow large listings with filters like `q` and `sort` where available. `size` and `page` are missing from some responses.",
+        "errors": "Errors carry an `error` object with a `message` and sometimes `detail`, per-field problems in `fields`, or an `id` for support. A 401 means the token is missing or expired, and a 403 usually means a missing scope or insufficient permission. Private resources you cannot see often return 404. A 555 on a merge or decline is a timeout that can be retried.",
+        "rateLimits": "Bitbucket counts authenticated requests over a rolling hour, with 1,000 requests per hour as the default for repository and webhook calls. Unauthenticated requests get 60 per hour. On paid plans with 100 or more users, access tokens receive a higher repository limit of up to 10,000 per hour and response headers such as `X-RateLimit-NearLimit`. Slow down and retry later when Bitbucket answers with 429.",
+        "webhooks": "Webhooks post JSON events such as `repo:push` or `pullrequest:created` to a public URL for one repository or a whole workspace. `listSubscribableWebhookTypes` shows the available events. When a webhook has a secret, verify the HMAC in its `X-Hub-Signature` header. Create or edit webhooks in Bitbucket's settings, because this client's create and update operations take no request body, then audit them with `listWebhooksForRepository` and remove stale ones with `deleteWebhookForRepository`."
+      }
+    },
+    "groups": {
+      "hash": "899387a74d68ba06d04ce122",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "repositories",
+            "title": "Repositories",
+            "summary": "Create and configure repositories and manage forks and watchers.",
+            "operations": [
+              "listRepositoriesInWorkspace",
+              "getRepository",
+              "createRepository",
+              "updateRepository",
+              "deleteRepository",
+              "listRepositoryForks",
+              "forkRepository",
+              "listRepositoriesWatchers"
+            ]
+          },
+          {
+            "id": "workspaces",
+            "title": "Workspaces",
+            "summary": "Find workspaces and their members.",
+            "operations": [
+              "listWorkspacesForCurrentUser",
+              "getWorkspace",
+              "listUsersInWorkspace",
+              "getUserMembershipForWorkspace"
+            ]
+          },
+          {
+            "id": "users",
+            "title": "Users",
+            "summary": "Read user profiles and the current user's email addresses.",
+            "operations": [
+              "getCurrentUser",
+              "listEmailAddressesForCurrentUser",
+              "getUser"
+            ]
+          },
+          {
+            "id": "projects",
+            "title": "Projects",
+            "summary": "Group repositories into projects.",
+            "operations": [
+              "listProjectsInWorkspace",
+              "createProjectInWorkspace",
+              "getProjectForWorkspace",
+              "updateProjectForWorkspace",
+              "deleteProjectForWorkspace"
+            ]
+          },
+          {
+            "id": "commits",
+            "title": "Commits",
+            "summary": "Browse commit history, approvals, and commit comments.",
+            "operations": [
+              "getCommit",
+              "approveCommit",
+              "unapproveCommit",
+              "listCommitsComments",
+              "createCommentForCommit",
+              "getCommitComment",
+              "updateCommitComment",
+              "deleteCommitComment",
+              "listCommits",
+              "listCommitsWithIncludeExclude",
+              "listCommitsForRevision",
+              "listCommitsForRevisionUsingIncludeExclude",
+              "listCommitsThatModifiedFile",
+              "createCommitByUploadingFile"
+            ]
+          },
+          {
+            "id": "build-statuses",
+            "title": "Build statuses",
+            "summary": "Report and read CI results on commits and pull requests.",
+            "operations": [
+              "listCommitStatusesForCommit",
+              "createBuildStatusForCommit",
+              "getBuildStatusForCommit",
+              "updateBuildStatusForCommit",
+              "listCommitStatusesForPullRequest"
+            ]
+          },
+          {
+            "id": "refs",
+            "title": "Branches and tags",
+            "summary": "Look up, create, and delete branches and tags.",
+            "operations": [
+              "listBranchesAndTags",
+              "listOpenBranches",
+              "createBranch",
+              "getBranch",
+              "deleteBranch",
+              "listTags",
+              "createTag",
+              "getTag",
+              "deleteTag"
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Source files",
+            "summary": "Read files and directory listings from a repository.",
+            "operations": [
+              "getRootDirectoryOfMainBranch",
+              "getFileOrDirectoryContents"
+            ]
+          },
+          {
+            "id": "pull-requests",
+            "title": "Pull requests",
+            "summary": "Open, review, inspect, and merge pull requests.",
+            "operations": [
+              "listPullRequestsThatContainCommit",
+              "listPullRequests",
+              "createPullRequest",
+              "listPullRequestActivityLog",
+              "getPullRequest",
+              "updatePullRequest",
+              "listPullRequestActivityLog2",
+              "approvePullRequest",
+              "unapprovePullRequest",
+              "listCommitsOnPullRequest",
+              "getFileConflictsForPullRequest",
+              "declinePullRequest",
+              "listChangesInPullRequest",
+              "getDiffStatForPullRequest",
+              "mergePullRequest",
+              "getMergeTaskStatusForPullRequest",
+              "listPullRequestMergeabilityChecks",
+              "getPatchForPullRequest",
+              "requestChangesForPullRequest",
+              "removeChangeRequestForPullRequest"
+            ]
+          },
+          {
+            "id": "review-comments",
+            "title": "Review comments and tasks",
+            "summary": "Discuss pull requests and track follow-up tasks.",
+            "operations": [
+              "listCommentsOnPullRequest",
+              "createCommentOnPullRequest",
+              "getCommentOnPullRequest",
+              "updateCommentOnPullRequest",
+              "deleteCommentOnPullRequest",
+              "resolveCommentThread",
+              "reopenCommentThread",
+              "listTasksOnPullRequest",
+              "createTaskOnPullRequest",
+              "getTaskOnPullRequest",
+              "updateTaskOnPullRequest",
+              "deleteTaskOnPullRequest"
+            ]
+          },
+          {
+            "id": "default-reviewers",
+            "title": "Default reviewers",
+            "summary": "Manage who is assigned to review new pull requests.",
+            "operations": [
+              "listDefaultReviewers",
+              "getDefaultReviewer",
+              "addUserToDefaultReviewers",
+              "removeUserFromDefaultReviewers"
+            ]
+          },
+          {
+            "id": "pipelines",
+            "title": "Pipelines",
+            "summary": "Run pipelines and inspect their steps, logs, and test results.",
+            "operations": [
+              "listPipelines",
+              "runPipeline",
+              "getPipeline",
+              "listStepsForPipeline",
+              "getStepOfPipeline",
+              "getLogFileForStep",
+              "getLogsForBuildContainerOrService",
+              "resumePipelineStep",
+              "getSummaryOfTestReportsForGiven",
+              "getTestCasesForGivenStepOf",
+              "getTestCaseReasonsForGivenTest",
+              "stopPipeline"
+            ]
+          },
+          {
+            "id": "downloads",
+            "title": "Downloads",
+            "summary": "Browse and manage files published with a repository.",
+            "operations": [
+              "listDownloadArtifacts",
+              "uploadDownloadArtifact",
+              "getDownloadArtifactLink",
+              "deleteDownloadArtifact"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Manage event subscriptions for repositories and workspaces.",
+            "operations": [
+              "listSubscribableWebhookTypes",
+              "listWebhooksForRepository",
+              "createWebhookForRepository",
+              "getWebhookForRepository",
+              "updateWebhookForRepository",
+              "deleteWebhookForRepository",
+              "listWebhooksForWorkspace",
+              "createWebhookForWorkspace",
+              "getWebhookForWorkspace",
+              "updateWebhookForWorkspace",
+              "deleteWebhookForWorkspace"
+            ]
+          }
+        ]
+      }
+    },
     "operations/listSubscribableWebhookTypes": {
       "hash": "20d5f74bd62134c86f9f528f",
       "model": "grok-4.8-eap",
@@ -1629,6 +2397,562 @@
             "repo_slug": "checkout-service",
             "pull_request_id": 342,
             "task_id": 91827364
+          }
+        }
+      }
+    },
+    "operations/listBranchesAndTags": {
+      "hash": "2d4ec6bac9375542ab760fe3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a repository's branches and tags together in one collection.",
+        "notes": "The default order is plain lexical sorting. Sorting explicitly by `name` orders embedded numbers naturally, so `v9` comes before `v10`.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "repo_slug": "checkout-service",
+            "sort": "name"
+          },
+          "read": [
+            "values[0].type",
+            "values[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listOpenBranches": {
+      "hash": "7378d41d597b93c41f8f6dcc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists or searches the branches that exist in a repository.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "repo_slug": "checkout-service",
+            "q": "name ~ \"feature/\"",
+            "sort": "-target.date"
+          },
+          "read": [
+            "values[0].name",
+            "values[0].target.hash"
+          ]
+        }
+      }
+    },
+    "operations/createBranch": {
+      "hash": "731d5f20321461b3f04dd68d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Calls the endpoint that creates a branch pointing at an existing commit.",
+        "notes": "Bitbucket expects `name` and `target.hash` in the request body, but this client exposes no argument for that body.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "repo_slug": "checkout-service"
+          },
+          "read": [
+            "name",
+            "target.hash"
+          ]
+        }
+      }
+    },
+    "operations/getBranch": {
+      "hash": "e6336ecd8f4c1944cc6313ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a branch with its head commit and the merge strategies it allows.",
+        "notes": "Leave off the `refs/heads/` prefix.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "repo_slug": "checkout-service",
+            "name": "main"
+          },
+          "read": [
+            "target.hash",
+            "default_merge_strategy"
+          ]
+        }
+      }
+    },
+    "operations/deleteBranch": {
+      "hash": "032f8289a74aecd41b520ca1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a branch from a repository.",
+        "notes": "The repository's main branch cannot be deleted.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "repo_slug": "checkout-service",
+            "name": "feature/payment-retries"
+          }
+        }
+      }
+    },
+    "operations/listTags": {
+      "hash": "f9f641f8ec75d9a434dccbf4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tags in a repository.",
+        "notes": "Sort by `-name` to put the highest version number first.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "repo_slug": "checkout-service",
+            "sort": "-name"
+          },
+          "read": [
+            "values[0].name",
+            "values[0].target.hash"
+          ]
+        }
+      }
+    },
+    "operations/createTag": {
+      "hash": "4eaaf9249d8f8afd4b01ce95",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an annotated tag on a commit.",
+        "notes": "Prefer a full commit hash, because an ambiguous prefix can fail with 400.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "repo_slug": "checkout-service",
+            "body": {
+              "type": "tag",
+              "name": "v2.5.0",
+              "target": {
+                "hash": "8e3f1c2a9b7d4e60a5c1f2d3b4a5968778695a4b"
+              },
+              "message": "Automatic retries for payment capture"
+            }
+          },
+          "read": [
+            "name",
+            "date"
+          ]
+        }
+      }
+    },
+    "operations/getTag": {
+      "hash": "f5825730756cd6b57c3acb93",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a tag and the commit it points to.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "repo_slug": "checkout-service",
+            "name": "v2.5.0"
+          },
+          "read": [
+            "target.hash",
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/deleteTag": {
+      "hash": "b0e4e24b887528c0fe71f300",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a tag from the repository while leaving its commit alone.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "repo_slug": "checkout-service",
+            "name": "v2.5.0-rc1"
+          }
+        }
+      }
+    },
+    "operations/getRootDirectoryOfMainBranch": {
+      "hash": "f9fdd19532d2d0889690487e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files and folders at the root of the repository's main branch.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "repo_slug": "checkout-service"
+          },
+          "read": [
+            "values[0].path",
+            "values[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createCommitByUploadingFile": {
+      "hash": "0d277b34df0301dcd482f22f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a commit on a branch from form fields sent over HTTP.",
+        "notes": "A path in `files` with no uploaded content deletes that file. This client has no argument for uploading file contents. Without `branch`, the commit goes on the main branch.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "repo_slug": "checkout-service",
+            "branch": "main",
+            "files": "config/legacy-gateway.yml",
+            "message": "Remove unused gateway configuration"
+          }
+        }
+      }
+    },
+    "operations/getFileOrDirectoryContents": {
+      "hash": "e7f683dd21877ebe72a3f2d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a file's raw contents or a directory listing at a given commit.",
+        "notes": "The paginated `values` shape applies to directories, where `max_depth` includes subfolders. For a file, `format` set to `meta` returns the file's properties as a single object.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "repo_slug": "checkout-service",
+            "commit": "8e3f1c2a9b7d4e60a5c1f2d3b4a5968778695a4b",
+            "path": "src",
+            "max_depth": 2
+          },
+          "read": [
+            "values[0].path",
+            "values[0].type"
+          ]
+        }
+      }
+    },
+    "operations/listRepositoriesWatchers": {
+      "hash": "89d52da670d51248972530b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the users who watch a repository for notifications.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "repo_slug": "checkout-service"
+          },
+          "read": [
+            "values[0].display_name",
+            "size"
+          ]
+        }
+      }
+    },
+    "operations/getCurrentUser": {
+      "hash": "4815a7b112d6068dc8db2b43",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the account profile of the authenticated caller.",
+        "notes": "Requires the `account` scope, which repository and project access tokens cannot have.",
+        "example": {
+          "args": {},
+          "read": [
+            "display_name",
+            "uuid"
+          ]
+        }
+      }
+    },
+    "operations/listEmailAddressesForCurrentUser": {
+      "hash": "b15ee019571b201d518e8c1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the confirmed and unconfirmed email addresses on the caller's account.",
+        "notes": "Requires an OAuth token with the `email` scope. Repository, project, and workspace access tokens do not offer that scope.",
+        "example": {
+          "args": {},
+          "read": [
+            "values[0].email",
+            "values[0].is_primary"
+          ]
+        }
+      }
+    },
+    "operations/listWorkspacesForCurrentUser": {
+      "hash": "70ad36d880b76ab19eda51c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the workspaces the caller can access and whether they administer each one.",
+        "example": {
+          "args": {
+            "administrator": true,
+            "sort": "slug"
+          },
+          "read": [
+            "values[0].workspace.slug",
+            "values[0].administrator"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "4242d2441ba954d1c3bf5432",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the public profile of a Bitbucket user.",
+        "notes": "Accepts an Atlassian account ID or a UUID in curly braces. Private profiles omit some details, such as `created_on`.",
+        "example": {
+          "args": {
+            "selected_user": "{5c2d8e14-7a3b-4f90-b6c1-2e8d9f0a1b37}"
+          },
+          "read": [
+            "display_name"
+          ]
+        }
+      }
+    },
+    "operations/getWorkspace": {
+      "hash": "8d62d63732a141a74eb742cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a workspace's name, visibility, and forking settings.",
+        "example": {
+          "args": {
+            "workspace": "harborline"
+          },
+          "read": [
+            "name",
+            "is_private"
+          ]
+        }
+      }
+    },
+    "operations/listWebhooksForWorkspace": {
+      "hash": "f24b929b3658bfbc61050ee2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the webhooks that apply across an entire workspace.",
+        "example": {
+          "args": {
+            "workspace": "harborline"
+          },
+          "read": [
+            "values[0].description",
+            "values[0].active"
+          ]
+        }
+      }
+    },
+    "operations/createWebhookForWorkspace": {
+      "hash": "75e1a4a591fbe3aa8391de2e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Calls the endpoint that registers a webhook for events from every repository in a workspace.",
+        "notes": "Bitbucket requires `url` and `events` in the request body, and this client exposes no argument for that body. Creation also needs the `webhook` scope and the scopes behind the chosen events.",
+        "example": {
+          "args": {
+            "workspace": "harborline"
+          },
+          "read": [
+            "uuid",
+            "active"
+          ]
+        }
+      }
+    },
+    "operations/getWebhookForWorkspace": {
+      "hash": "49674d5cfb10b66c81221e99",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the settings of one workspace-level webhook.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "uid": "{3e8b1d6f-4a27-4c90-8d5e-b2f7a0c9e164}"
+          },
+          "read": [
+            "events",
+            "secret_set"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhookForWorkspace": {
+      "hash": "8e02c1e1c7f6184155d8d741",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Calls the endpoint that modifies a workspace webhook.",
+        "notes": "Changes to `url`, `events`, `active`, `description`, or `secret` belong in the request body, for which this client exposes no argument.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "uid": "{3e8b1d6f-4a27-4c90-8d5e-b2f7a0c9e164}"
+          },
+          "read": [
+            "url",
+            "active"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhookForWorkspace": {
+      "hash": "096675f05639e789bfd85b72",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a workspace webhook so that no repository sends events to it anymore.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "uid": "{3e8b1d6f-4a27-4c90-8d5e-b2f7a0c9e164}"
+          }
+        }
+      }
+    },
+    "operations/listUsersInWorkspace": {
+      "hash": "068172fb0ff88e60c265698e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists everyone who belongs to a workspace.",
+        "notes": "Requires the `account` scope.",
+        "example": {
+          "args": {
+            "workspace": "harborline"
+          },
+          "read": [
+            "values[0].user.display_name",
+            "values[0].user.uuid"
+          ]
+        }
+      }
+    },
+    "operations/getUserMembershipForWorkspace": {
+      "hash": "199ce06e22469cdfd20a35c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks one user's membership in a workspace.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "member": "{5c2d8e14-7a3b-4f90-b6c1-2e8d9f0a1b37}"
+          },
+          "read": [
+            "user.display_name",
+            "workspace.slug"
+          ]
+        }
+      }
+    },
+    "operations/listProjectsInWorkspace": {
+      "hash": "8b2ebc4cb619138f73bd673a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the projects used to group repositories in a workspace.",
+        "example": {
+          "args": {
+            "workspace": "harborline"
+          },
+          "read": [
+            "values[0].key",
+            "values[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createProjectInWorkspace": {
+      "hash": "566118ce3dc7990237812ec4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a project for organizing related repositories.",
+        "notes": "Requires the `project:admin` scope. Requiring signed commits with `enforced_signed_commits` is a Premium feature.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "body": {
+              "type": "project",
+              "key": "PAY",
+              "name": "Payments",
+              "is_private": true
+            }
+          },
+          "read": [
+            "key",
+            "uuid"
+          ]
+        }
+      }
+    },
+    "operations/getProjectForWorkspace": {
+      "hash": "118e492e3ff624597609437f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a project in a workspace by its key.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "project_key": "PAY"
+          },
+          "read": [
+            "name",
+            "is_private"
+          ]
+        }
+      }
+    },
+    "operations/updateProjectForWorkspace": {
+      "hash": "275d954687becf7bd22feda2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a project's details, or creates the project when its key does not exist.",
+        "notes": "Include `key` in the body only to change the key itself.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "project_key": "PAY",
+            "body": {
+              "type": "project",
+              "name": "Payments Platform",
+              "description": "Checkout, billing, and payout services."
+            }
+          },
+          "read": [
+            "name",
+            "updated_on"
+          ]
+        }
+      }
+    },
+    "operations/deleteProjectForWorkspace": {
+      "hash": "e8476f9c6c5aab72d2cafebc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes an empty project from a workspace.",
+        "notes": "Move or delete every repository in the project first.",
+        "example": {
+          "args": {
+            "workspace": "harborline",
+            "project_key": "LEGACY"
           }
         }
       }

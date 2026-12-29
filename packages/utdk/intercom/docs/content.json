@@ -2,6 +2,826 @@
   "schemaVersion": 1,
   "provider": "intercom",
   "units": {
+    "overview": {
+      "hash": "3765fdada1ccc0f6924f076e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Intercom API gives programmatic access to Intercom's customer service platform: contacts and companies, Inbox conversations, tickets, outbound messages, Help Center content, and the Fin AI agent.",
+        "audience": "Support engineers, product and growth developers, and integration builders who sync customer data into Intercom or automate support workflows.",
+        "capabilities": [
+          "Create, search, and update users, leads, and the companies they belong to",
+          "Track product events and store custom attributes and custom objects",
+          "Open, reply to, assign, and close conversations, and send outbound messages",
+          "Define ticket types and manage tickets through their lifecycle",
+          "Publish Help Center articles, collections, internal articles, and news",
+          "Import outside content for Fin and connect Fin to custom chat and phone systems",
+          "Organize records with tags and inspect segments and subscription preferences",
+          "Export reporting datasets and message engagement statistics"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "63209715fb8e70f31f78a12c",
+      "refs": "a25dc1573f346d9f6c94c8fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In the Intercom Developer Hub, open your app and copy the access token from **Configure** and then **Authentication**. Connect that token as this provider's credential. The app needs permission to read users and companies for this call.",
+        "call": {
+          "operation": "listContacts",
+          "args": {},
+          "description": "Fetches the first page of contacts in the workspace.",
+          "read": [
+            "total_count",
+            "data[0].email"
+          ]
+        },
+        "result": "This shows the total number of contacts in the workspace and the email address on the first contact returned. To check the teammate and workspace behind the token even when there are no contacts, call `identifyAdmin`."
+      }
+    },
+    "authentication": {
+      "hash": "d0b54784b2320e2213c5f01a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Intercom authenticates requests with a bearer token in the `Authorization` header. Use an access token for your own workspace and OAuth for an app that other companies install. The token is limited by the app's permissions and by the conversation access of the teammate who installed or authorized it.",
+        "setup": [
+          "Open the Developer Hub in Intercom and create a new app for your workspace, or select an existing one.",
+          "Go to **Configure** and open **Authentication**.",
+          "Review the app's permissions and enable the ones your integration needs.",
+          "Copy the access token and store it as this provider's credential.",
+          "Call `identifyAdmin` to confirm which teammate and workspace the token acts for."
+        ],
+        "scopes": [
+          {
+            "name": "Read and list users and companies",
+            "description": "List and view contacts, companies, segments, and tags."
+          },
+          {
+            "name": "Write users and companies",
+            "description": "Create, update, and delete contacts, companies, and tags."
+          },
+          {
+            "name": "Read conversations",
+            "description": "View the conversations the installing teammate can access."
+          },
+          {
+            "name": "Write conversations",
+            "description": "Reply to conversations, mark them read, and close them."
+          },
+          {
+            "name": "Read tickets",
+            "description": "View tickets."
+          },
+          {
+            "name": "Write tickets",
+            "description": "Create and manage tickets."
+          },
+          {
+            "name": "Write events",
+            "description": "Submit events about user activity."
+          },
+          {
+            "name": "Write tags",
+            "description": "Create, apply, rename, and delete tags."
+          },
+          {
+            "name": "Read admins",
+            "description": "List and view teammates."
+          },
+          {
+            "name": "Read and Write Articles",
+            "description": "Manage Help Center articles, collections, and internal articles."
+          },
+          {
+            "name": "Read and write AI content",
+            "description": "Manage external content supplied to Fin."
+          },
+          {
+            "name": "Read and write custom object instances",
+            "description": "Create, read, update, and delete custom object instances."
+          }
+        ],
+        "docsUrl": "https://developers.intercom.com/docs/build-an-integration/learn-more/authentication"
+      }
+    },
+    "guides": {
+      "hash": "db9d0d81a8c487ee2646c566",
+      "refs": "e93773289b3c62a816582b4b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "sync-customer-account",
+            "title": "Sync a customer's company and tag",
+            "summary": "Find a user by your own ID, upsert their company, link the two, and tag the user.",
+            "steps": [
+              {
+                "title": "Look up the user",
+                "body": "Use the `external_id` you assigned when the user was created. This lookup works for users only.",
+                "call": {
+                  "as": "contact",
+                  "operation": "showContactByExternalId",
+                  "args": {
+                    "external_id": "usr_20417"
+                  }
+                },
+                "show": [
+                  "contact.email"
+                ]
+              },
+              {
+                "title": "Upsert the company",
+                "body": "Intercom matches on your `company_id`, so this call is safe to repeat whenever billing data changes.",
+                "call": {
+                  "as": "company",
+                  "operation": "createOrUpdateCompany",
+                  "args": {
+                    "company_id": "acct_7731",
+                    "name": "Northwind Bikes",
+                    "plan": "Team",
+                    "monthly_spend": 480
+                  }
+                }
+              },
+              {
+                "title": "Link the user to the company",
+                "body": "The company becomes visible in Intercom once it has at least one user.",
+                "call": {
+                  "as": "membership",
+                  "operation": "attachContactToACompany",
+                  "args": {},
+                  "bind": {
+                    "contact_id": "contact.id",
+                    "id": "company.id"
+                  }
+                }
+              },
+              {
+                "title": "Create the tag",
+                "body": "If a tag with this name already exists, Intercom returns the existing tag.",
+                "call": {
+                  "as": "tag",
+                  "operation": "createTag",
+                  "args": {
+                    "body": {
+                      "name": "Beta program"
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Apply the tag",
+                "body": "Attach the tag to the same user so support and marketing can find beta participants.",
+                "call": {
+                  "as": "applied",
+                  "operation": "attachTagToContact",
+                  "args": {},
+                  "bind": {
+                    "contact_id": "contact.id",
+                    "id": "tag.id"
+                  }
+                },
+                "show": [
+                  "applied.name",
+                  "applied.applied_at"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "route-support-request",
+            "title": "Route an in-product support request",
+            "summary": "Open a conversation for a user, assign it to a teammate, and leave private context.",
+            "inputs": {
+              "externalId": "usr_20417"
+            },
+            "steps": [
+              {
+                "title": "Identify the acting teammate",
+                "body": "The internal note in the last step is written as the teammate who owns the token.",
+                "call": {
+                  "as": "me",
+                  "operation": "identifyAdmin",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Find the customer",
+                "body": "Resolve the customer's Intercom contact from your user ID.",
+                "call": {
+                  "as": "contact",
+                  "operation": "showContactByExternalId",
+                  "args": {},
+                  "bind": {
+                    "external_id": "externalId"
+                  }
+                }
+              },
+              {
+                "title": "Open a conversation",
+                "body": "The conversation starts from the customer's side. Keep `conversation_id` for the following steps.",
+                "call": {
+                  "as": "opening",
+                  "operation": "createConversation",
+                  "args": {
+                    "from": {
+                      "type": "user"
+                    },
+                    "body": "My shared calendar stopped syncing this morning."
+                  },
+                  "bind": {
+                    "from.id": "contact.id"
+                  }
+                },
+                "show": [
+                  "opening.conversation_id"
+                ]
+              },
+              {
+                "title": "Assign the conversation",
+                "body": "`admin_id` is the teammate making the change and `assignee_id` is the specialist who takes it.",
+                "call": {
+                  "as": "assigned",
+                  "operation": "manageConversation",
+                  "args": {
+                    "body": {
+                      "message_type": "assignment",
+                      "type": "admin",
+                      "admin_id": "7142893",
+                      "assignee_id": "7143120"
+                    }
+                  },
+                  "bind": {
+                    "conversation_id": "opening.conversation_id"
+                  }
+                }
+              },
+              {
+                "title": "Add an internal note",
+                "body": "A `note` is visible only to teammates. Use `comment` when the customer should see the reply.",
+                "call": {
+                  "as": "conversation",
+                  "operation": "replyConversation",
+                  "args": {
+                    "body": {
+                      "message_type": "note",
+                      "type": "admin",
+                      "body": "The sync worker reported two failed refreshes for this account today."
+                    }
+                  },
+                  "bind": {
+                    "conversation_id": "assigned.id",
+                    "body.admin_id": "me.id"
+                  }
+                },
+                "show": [
+                  "conversation.state",
+                  "conversation.admin_assignee_id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "track-refund-requests",
+            "title": "Track refund requests as tickets",
+            "summary": "Define a ticket type for refunds, add a field to it, and file the first request.",
+            "steps": [
+              {
+                "title": "Create the ticket type",
+                "body": "Do this once during setup. Every type starts with default title and description fields.",
+                "call": {
+                  "as": "ticketType",
+                  "operation": "createTicketType",
+                  "args": {
+                    "name": "Refund request",
+                    "description": "Customer requests for money back",
+                    "category": "Customer"
+                  }
+                },
+                "show": [
+                  "ticketType.id"
+                ]
+              },
+              {
+                "title": "Add a required field",
+                "body": "Make the invoice number mandatory so the billing team never receives an incomplete request.",
+                "call": {
+                  "as": "field",
+                  "operation": "createTicketTypeAttribute",
+                  "args": {
+                    "name": "invoice_number",
+                    "description": "Invoice the customer wants refunded",
+                    "data_type": "string",
+                    "required_to_create": true
+                  },
+                  "bind": {
+                    "ticket_type_id": "ticketType.id"
+                  }
+                }
+              },
+              {
+                "title": "Find the requester",
+                "body": "Each ticket belongs to one contact.",
+                "call": {
+                  "as": "contact",
+                  "operation": "showContactByExternalId",
+                  "args": {
+                    "external_id": "usr_20417"
+                  }
+                }
+              },
+              {
+                "title": "File the ticket",
+                "body": "Fill in the default fields and the new invoice field. Use the returned `id` in later API calls.",
+                "call": {
+                  "as": "ticket",
+                  "operation": "createTicket",
+                  "args": {
+                    "contacts": [
+                      {}
+                    ],
+                    "ticket_attributes": {
+                      "_default_title_": "Refund for duplicate charge",
+                      "_default_description_": "The customer was billed twice for November.",
+                      "invoice_number": "INV-2026-11482"
+                    }
+                  },
+                  "bind": {
+                    "ticket_type_id": "ticketType.id",
+                    "contacts[0].id": "contact.id"
+                  }
+                },
+                "show": [
+                  "ticket.id",
+                  "ticket.ticket_state.category"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "announce-product-update",
+            "title": "Announce a product update",
+            "summary": "Find a newsfeed, publish an announcement to it, and confirm that customers can see it.",
+            "steps": [
+              {
+                "title": "Find a newsfeed",
+                "body": "Newsfeeds are created in Intercom. List them to get the ID to publish into.",
+                "call": {
+                  "as": "feeds",
+                  "operation": "listNewsfeeds",
+                  "args": {}
+                },
+                "show": [
+                  "feeds.data[0].name"
+                ]
+              },
+              {
+                "title": "Publish the announcement",
+                "body": "`sender_id` is the teammate credited with the post. Setting `state` to `live` makes it visible on the assigned newsfeed.",
+                "call": {
+                  "as": "news",
+                  "operation": "createNewsItem",
+                  "args": {
+                    "title": "Two-way Outlook sync is here",
+                    "sender_id": 7142893,
+                    "body": "<p>Bookings and Outlook events now stay in step automatically.</p>",
+                    "labels": [
+                      "Product update"
+                    ],
+                    "state": "live",
+                    "newsfeed_assignments": [
+                      {
+                        "published_at": 1795014252
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "newsfeed_assignments[0].newsfeed_id": "feeds.data[0].id"
+                  }
+                },
+                "show": [
+                  "news.id"
+                ]
+              },
+              {
+                "title": "Check the live feed",
+                "body": "Only items that are live appear in this list.",
+                "call": {
+                  "as": "live",
+                  "operation": "listLiveNewsfeedItems",
+                  "args": {},
+                  "bind": {
+                    "newsfeed_id": "feeds.data[0].id"
+                  }
+                },
+                "show": [
+                  "live.total_count",
+                  "live.data[0].title"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "feed-fin-content",
+            "title": "Give Fin access to private docs",
+            "summary": "Register a content source and push a page from your own knowledge base so Fin can answer from it.",
+            "steps": [
+              {
+                "title": "Register the source",
+                "body": "With `sync_behavior` set to `api`, your code is responsible for sending pages. Create one source per knowledge base.",
+                "call": {
+                  "as": "source",
+                  "operation": "createContentImportSource",
+                  "args": {
+                    "sync_behavior": "api",
+                    "url": "https://kb.fernway.app"
+                  }
+                }
+              },
+              {
+                "title": "Push a page",
+                "body": "Reuse a stable `external_id` from your system. Sending the same ID again updates the page.",
+                "call": {
+                  "as": "page",
+                  "operation": "createExternalPage",
+                  "args": {
+                    "external_id": "kb-billing-refunds",
+                    "title": "Getting a refund",
+                    "html": "<p>Annual plans can be refunded within 30 days of purchase.</p>",
+                    "url": "https://kb.fernway.app/billing/refunds",
+                    "locale": "en",
+                    "ai_agent_availability": true
+                  },
+                  "bind": {
+                    "source_id": "source.id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm ingestion",
+                "body": "Read the page back to check when Intercom last ingested it.",
+                "call": {
+                  "as": "stored",
+                  "operation": "getExternalPage",
+                  "args": {},
+                  "bind": {
+                    "page_id": "page.id"
+                  }
+                },
+                "show": [
+                  "stored.title",
+                  "stored.last_ingested_at"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "f3b79bd55d003f84bcfb9196",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most list and search calls use cursors with up to 150 results per page. Read `pages.next.starting_after` and pass it back as `starting_after`, which sits inside `pagination` for search calls, until `pages.next` is absent. Some operations in this client, including `listContacts`, do not expose cursor arguments; `searchContacts` does. `listAllCompanies` and `listCalls` take a `page` number instead, and `scrollOverAllCompanies` walks large company sets with `scroll_param`.",
+        "errors": "Failures come back as an `error.list` with a `request_id` and an `errors` array whose entries have a `code` and `message`. A 401 points to an invalid token, 402 to a feature outside your plan, and 403 to a missing permission or a conversation the token's teammate cannot see. A 409 usually signals a conflict such as a duplicate or ambiguous contact. Include `request_id` when you contact Intercom support.",
+        "rateLimits": "By default each app can make 10,000 requests per minute, within a workspace limit of 25,000. Intercom spreads that allowance over 10-second windows. Responses carry `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`. After a 429, wait until the reset time or retry with randomized backoff.",
+        "webhooks": "Webhooks are configured on the **Webhooks** page under **Configure** in your Developer Hub app. Add an HTTPS endpoint that answers HEAD and POST requests, then subscribe to topics such as `conversation.user.created`. Verify the `X-Hub-Signature` header, an HMAC-SHA1 of the body keyed with your app's client secret. Reply 200 within five seconds and expect duplicates and out-of-order delivery."
+      }
+    },
+    "groups": {
+      "hash": "748a9c7580a3c8ab404b5b5d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "contacts",
+            "title": "Contacts",
+            "summary": "Create, find, merge, archive, and delete users and leads.",
+            "operations": [
+              "showContact",
+              "updateContact",
+              "deleteContact",
+              "mergeContact",
+              "searchContacts",
+              "listContacts",
+              "createContact",
+              "showContactByExternalId",
+              "archiveContact",
+              "unarchiveContact",
+              "blockContact"
+            ]
+          },
+          {
+            "id": "companies",
+            "title": "Companies",
+            "summary": "Manage the organizations your contacts belong to.",
+            "operations": [
+              "retrieveCompany",
+              "createOrUpdateCompany",
+              "retrieveACompanyById",
+              "updateCompany",
+              "deleteCompany",
+              "listAttachedContacts",
+              "listAllCompanies",
+              "scrollOverAllCompanies",
+              "listCompaniesForAContact",
+              "attachContactToACompany",
+              "detachContactFromACompany"
+            ]
+          },
+          {
+            "id": "visitors",
+            "title": "Visitors",
+            "summary": "Read and update anonymous visitors and convert them to contacts.",
+            "operations": [
+              "retrieveVisitorWithUserId",
+              "updateVisitor",
+              "convertVisitor"
+            ]
+          },
+          {
+            "id": "conversations",
+            "title": "Conversations and messages",
+            "summary": "Handle Inbox conversations and send outbound messages.",
+            "operations": [
+              "listConversations",
+              "createConversation",
+              "retrieveConversation",
+              "updateConversation",
+              "deleteConversation",
+              "searchConversations",
+              "replyConversation",
+              "manageConversation",
+              "attachContactToConversation",
+              "detachContactFromConversation",
+              "redactConversation",
+              "convertConversationToTicket",
+              "createMessage"
+            ]
+          },
+          {
+            "id": "tickets",
+            "title": "Tickets",
+            "summary": "Open, search, update, and reply to tickets, and track background jobs.",
+            "operations": [
+              "replyTicket",
+              "createTicket",
+              "enqueueCreateTicket",
+              "getTicket",
+              "updateTicket",
+              "deleteTicket",
+              "searchTickets",
+              "jobsStatus"
+            ]
+          },
+          {
+            "id": "ticket-types",
+            "title": "Ticket types and states",
+            "summary": "Define ticket types, their fields, and the states they move through.",
+            "operations": [
+              "listTicketStates",
+              "createTicketTypeAttribute",
+              "updateTicketTypeAttribute",
+              "listTicketTypes",
+              "createTicketType",
+              "getTicketType",
+              "updateTicketType"
+            ]
+          },
+          {
+            "id": "tags",
+            "title": "Tags",
+            "summary": "Manage tags and apply them to contacts, conversations, and tickets.",
+            "operations": [
+              "listTags",
+              "createTag",
+              "findTag",
+              "deleteTag",
+              "listTagsForAContact",
+              "attachTagToContact",
+              "detachTagFromContact",
+              "attachTagToConversation",
+              "detachTagFromConversation",
+              "attachTagToTicket",
+              "detachTagFromTicket"
+            ]
+          },
+          {
+            "id": "notes",
+            "title": "Notes",
+            "summary": "Keep internal notes on contact and company profiles.",
+            "operations": [
+              "listNotes",
+              "createNote",
+              "retrieveNote",
+              "listCompanyNotes"
+            ]
+          },
+          {
+            "id": "segments",
+            "title": "Segments",
+            "summary": "Look up saved segments and the ones a contact or company matches.",
+            "operations": [
+              "listSegments",
+              "retrieveSegment",
+              "listSegmentsForAContact",
+              "listAttachedSegmentsForCompanies"
+            ]
+          },
+          {
+            "id": "subscriptions",
+            "title": "Subscription types",
+            "summary": "Manage messaging consent for contacts.",
+            "operations": [
+              "listSubscriptionTypes",
+              "listSubscriptionsForAContact",
+              "attachSubscriptionTypeToContact",
+              "detachSubscriptionTypeToContact"
+            ]
+          },
+          {
+            "id": "data-attributes",
+            "title": "Data attributes",
+            "summary": "Inspect and define the attributes stored on records.",
+            "operations": [
+              "lisDataAttributes",
+              "createDataAttribute",
+              "updateDataAttribute"
+            ]
+          },
+          {
+            "id": "events",
+            "title": "Events",
+            "summary": "Record and review what customers do in your product.",
+            "operations": [
+              "lisDataEvents",
+              "createDataEvent",
+              "dataEventSummaries"
+            ]
+          },
+          {
+            "id": "custom-objects",
+            "title": "Custom objects",
+            "summary": "Store instances of your own object types in Intercom.",
+            "operations": [
+              "getCustomObjectInstancesByExternalId",
+              "createCustomObjectInstances",
+              "deleteCustomObjectInstancesById",
+              "getCustomObjectInstancesById",
+              "deleteCustomObjectInstancesByExternalId"
+            ]
+          },
+          {
+            "id": "articles",
+            "title": "Articles",
+            "summary": "Write, publish, and search Help Center articles.",
+            "operations": [
+              "listArticles",
+              "createArticle",
+              "retrieveArticle",
+              "updateArticle",
+              "deleteArticle",
+              "searchArticles"
+            ]
+          },
+          {
+            "id": "help-centers",
+            "title": "Help Centers and collections",
+            "summary": "Browse Help Centers and organize articles into collections.",
+            "operations": [
+              "listAllCollections",
+              "createCollection",
+              "retrieveCollection",
+              "updateCollection",
+              "deleteCollection",
+              "retrieveHelpCenter",
+              "listHelpCenters"
+            ]
+          },
+          {
+            "id": "internal-articles",
+            "title": "Internal articles",
+            "summary": "Maintain knowledge articles for teammates.",
+            "operations": [
+              "listInternalArticles",
+              "createInternalArticle",
+              "retrieveInternalArticle",
+              "updateInternalArticle",
+              "deleteInternalArticle",
+              "searchInternalArticles"
+            ]
+          },
+          {
+            "id": "ai-content",
+            "title": "AI content",
+            "summary": "Import external pages and their sources for Fin.",
+            "operations": [
+              "listContentImportSources",
+              "createContentImportSource",
+              "getContentImportSource",
+              "updateContentImportSource",
+              "deleteContentImportSource",
+              "listExternalPages",
+              "createExternalPage",
+              "getExternalPage",
+              "updateExternalPage",
+              "deleteExternalPage"
+            ]
+          },
+          {
+            "id": "fin",
+            "title": "Fin",
+            "summary": "Run Fin conversations from a custom interface and work with Fin Voice calls.",
+            "operations": [
+              "startFinConversation",
+              "replyToFin",
+              "registerFinVoiceCall",
+              "collectFinVoiceCallById",
+              "collectFinVoiceCallByExternalId",
+              "collectFinVoiceCallByPhoneNumber",
+              "collectFinVoiceCallsByConversationId"
+            ]
+          },
+          {
+            "id": "news",
+            "title": "News",
+            "summary": "Publish announcements to Messenger newsfeeds.",
+            "operations": [
+              "listNewsItems",
+              "createNewsItem",
+              "retrieveNewsItem",
+              "updateNewsItem",
+              "deleteNewsItem",
+              "listLiveNewsfeedItems",
+              "listNewsfeeds",
+              "retrieveNewsfeed"
+            ]
+          },
+          {
+            "id": "calls",
+            "title": "Calls",
+            "summary": "Review phone calls, recordings, and transcripts, or move callers to the Messenger.",
+            "operations": [
+              "createPhoneSwitch",
+              "listCalls",
+              "showCall",
+              "showCallRecording",
+              "showCallTranscript",
+              "listCallsWithTranscripts"
+            ]
+          },
+          {
+            "id": "teammates",
+            "title": "Teammates and teams",
+            "summary": "Look up teammates and teams, set away status, and audit activity.",
+            "operations": [
+              "identifyAdmin",
+              "setAwayAdmin",
+              "listActivityLogs",
+              "listAdmins",
+              "retrieveAdmin",
+              "listAwayStatusReasons",
+              "listTeams",
+              "retrieveTeam"
+            ]
+          },
+          {
+            "id": "workspace",
+            "title": "Workspace settings",
+            "summary": "Read brands and email addresses and manage the IP allowlist.",
+            "operations": [
+              "listBrands",
+              "retrieveBrand",
+              "listEmails",
+              "retrieveEmail",
+              "getIpAllowlist",
+              "updateIpAllowlist"
+            ]
+          },
+          {
+            "id": "exports",
+            "title": "Exports",
+            "summary": "Export reporting data, message engagement statistics, and workflows.",
+            "operations": [
+              "postExportReportingDataEnqueue",
+              "getExportReportingDataJobIdentifier",
+              "getExportReportingDataGetDatasets",
+              "getDownloadReportingDataJobIdentifier",
+              "createDataExport",
+              "getDataExport",
+              "cancelDataExport",
+              "downloadDataExport",
+              "exportWorkflow"
+            ]
+          }
+        ]
+      }
+    },
     "operations/identifyAdmin": {
       "hash": "83164f3f11361199cccda8c3",
       "model": "grok-4.8-eap",
@@ -2972,11 +3792,7 @@
         "example": {
           "args": {
             "phone_number": "+13125550148"
-          },
-          "read": [
-            "status",
-            "call_summary"
-          ]
+          }
         }
       }
     },
