@@ -5962,7 +5962,8 @@ export const toolMetadata = {
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Post an event"
+    "description": "Post an event",
+    "baseUrl": "https://event-management-intake.{site}"
   },
   "SearchEvents": {
     "accessPath": [
@@ -10562,7 +10563,8 @@ export const toolMetadata = {
     "parameterDescriptions": {
       "Content-Encoding": "HTTP header used to compress the media-type.",
       "ddtags": "Log tags can be passed as query parameters with `text/plain` content type."
-    }
+    },
+    "baseUrl": "https://http-intake.logs.{site}"
   },
   "AggregateLogs": {
     "accessPath": [
@@ -12562,7 +12564,18 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Create On-Call Page",
-    "baseUrl": "https://navy.oncall.datadoghq.com"
+    "baseUrl": "https://{site}",
+    "hostParamValues": {
+      "site": {
+        "datadoghq.com": "navy.oncall.datadoghq.com",
+        "us3.datadoghq.com": "teal.oncall.datadoghq.com",
+        "us5.datadoghq.com": "coral.oncall.datadoghq.com",
+        "ap1.datadoghq.com": "saffron.oncall.datadoghq.com",
+        "ap2.datadoghq.com": "lava.oncall.datadoghq.com",
+        "uk1.datadoghq.com": "scarlet.oncall.datadoghq.com",
+        "datadoghq.eu": "beige.oncall.datadoghq.eu"
+      }
+    }
   },
   "AcknowledgeOnCallPage": {
     "accessPath": [
@@ -12585,7 +12598,18 @@ export const toolMetadata = {
     "parameterDescriptions": {
       "page_id": "The page ID."
     },
-    "baseUrl": "https://navy.oncall.datadoghq.com"
+    "baseUrl": "https://{site}",
+    "hostParamValues": {
+      "site": {
+        "datadoghq.com": "navy.oncall.datadoghq.com",
+        "us3.datadoghq.com": "teal.oncall.datadoghq.com",
+        "us5.datadoghq.com": "coral.oncall.datadoghq.com",
+        "ap1.datadoghq.com": "saffron.oncall.datadoghq.com",
+        "ap2.datadoghq.com": "lava.oncall.datadoghq.com",
+        "uk1.datadoghq.com": "scarlet.oncall.datadoghq.com",
+        "datadoghq.eu": "beige.oncall.datadoghq.eu"
+      }
+    }
   },
   "EscalateOnCallPage": {
     "accessPath": [
@@ -12608,7 +12632,18 @@ export const toolMetadata = {
     "parameterDescriptions": {
       "page_id": "The page ID."
     },
-    "baseUrl": "https://navy.oncall.datadoghq.com"
+    "baseUrl": "https://{site}",
+    "hostParamValues": {
+      "site": {
+        "datadoghq.com": "navy.oncall.datadoghq.com",
+        "us3.datadoghq.com": "teal.oncall.datadoghq.com",
+        "us5.datadoghq.com": "coral.oncall.datadoghq.com",
+        "ap1.datadoghq.com": "saffron.oncall.datadoghq.com",
+        "ap2.datadoghq.com": "lava.oncall.datadoghq.com",
+        "uk1.datadoghq.com": "scarlet.oncall.datadoghq.com",
+        "datadoghq.eu": "beige.oncall.datadoghq.eu"
+      }
+    }
   },
   "ResolveOnCallPage": {
     "accessPath": [
@@ -12631,7 +12666,18 @@ export const toolMetadata = {
     "parameterDescriptions": {
       "page_id": "The page ID."
     },
-    "baseUrl": "https://navy.oncall.datadoghq.com"
+    "baseUrl": "https://{site}",
+    "hostParamValues": {
+      "site": {
+        "datadoghq.com": "navy.oncall.datadoghq.com",
+        "us3.datadoghq.com": "teal.oncall.datadoghq.com",
+        "us5.datadoghq.com": "coral.oncall.datadoghq.com",
+        "ap1.datadoghq.com": "saffron.oncall.datadoghq.com",
+        "ap2.datadoghq.com": "lava.oncall.datadoghq.com",
+        "uk1.datadoghq.com": "scarlet.oncall.datadoghq.com",
+        "datadoghq.eu": "beige.oncall.datadoghq.eu"
+      }
+    }
   },
   "CreateOnCallSchedule": {
     "accessPath": [
@@ -13504,7 +13550,18 @@ export const toolMetadata = {
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Send server-side events",
-    "baseUrl": "https://browser-intake-datadoghq.com"
+    "baseUrl": "https://{site}",
+    "hostParamValues": {
+      "site": {
+        "datadoghq.com": "browser-intake-datadoghq.com",
+        "us3.datadoghq.com": "browser-intake-us3-datadoghq.com",
+        "us5.datadoghq.com": "browser-intake-us5-datadoghq.com",
+        "ap1.datadoghq.com": "browser-intake-ap1-datadoghq.com",
+        "ap2.datadoghq.com": "browser-intake-ap2-datadoghq.com",
+        "uk1.datadoghq.com": "browser-intake-uk1-datadoghq.com",
+        "datadoghq.eu": "browser-intake-datadoghq.eu"
+      }
+    }
   },
   "GetAccountFacetInfo": {
     "accessPath": [

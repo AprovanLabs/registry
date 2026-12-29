@@ -54,7 +54,7 @@
         }
       }
     },
-    "/sobjects/{sObjectName}": {
+    "/sobjects/{sObjectName}/describe": {
       "get": {
         "operationId": "describeSObject",
         "summary": "Describe a sObject",
@@ -80,7 +80,9 @@
           },
           "404": { "$ref": "#/components/responses/NotFound" }
         }
-      },
+      }
+    },
+    "/sobjects/{sObjectName}": {
       "post": {
         "operationId": "createRecord",
         "summary": "Create a record",
@@ -424,7 +426,7 @@
               "properties": {
                 "childSObject": { "type": "string" },
                 "field": { "type": "string" },
-                "relationshipName": { "type": "string" }
+                "relationshipName": { "type": "string", "nullable": true }
               }
             }
           }

@@ -175,6 +175,7 @@ credential encryption before exposing a server to other people.
 - [Releases and deployment](docs/deployment.md)
 - [Tool response envelope decision](docs/adr/0001-tool-response-envelope.md)
 - [Repository conventions decision](docs/decisions/0002-repository-conventions.md)
+- [GraphQL-backed operations decision](docs/decisions/0003-graphql-backed-operations.md)
 - [Test credentials](docs/test-credentials.md)
 - [Platform OAuth runbook](packages/registry-server/docs/platform-oauth-runbook.md)
 

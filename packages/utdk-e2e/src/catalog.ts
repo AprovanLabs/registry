@@ -51,7 +51,9 @@ export interface OperationMetadata {
   argumentNames?: Record<string, string>;
   encodings?: Record<string, ParameterEncoding>;
   bodyEncodings?: Record<string, ParameterEncoding>;
+  graphql?: { query: string; field: string };
   baseUrl?: string;
+  hostParamValues?: Record<string, Record<string, string>>;
   headerDefaults?: Record<string, string>;
 }
 

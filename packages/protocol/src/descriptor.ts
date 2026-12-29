@@ -156,6 +156,11 @@ export interface AuthField {
   name: string;
   /** Prefixed to the value, e.g. `Bearer `. */
   prefix?: string;
+  /**
+   * Values that start with one of these are sent without `prefix`, including
+   * when a gateway already added it. Linear's `lin_api_` keys work this way.
+   */
+  omitPrefixFor?: string[];
   optional?: boolean;
 }
 

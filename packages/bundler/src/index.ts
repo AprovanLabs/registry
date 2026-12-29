@@ -2,10 +2,11 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { compileProvider } from "./compile.js";
+import { assertGraphqlOperations, hasGraphqlBinding } from "./graphql-operation.js";
 import { allowlistProblems, assertGate, compiledProblems, documentProblems } from "./gate.js";
 import { serializeCompact } from "./ingest.js";
 import { loadProviderConfig, type ProviderConfig } from "./provider-config.js";
-import { normalizeOpenApiDocument } from "./spec.js";
+import { listSpecOperations, normalizeOpenApiDocument } from "./spec.js";
 import { hasGeneratedDocs, updateDocs, type UpdateDocsReport } from "./docs/pipeline.js";
 import { applyProviderOpenApiOptions, buildPublicTypeMap, loadOpenApiDocument } from "./openapi.js";
 import {
@@ -169,6 +170,7 @@ export async function generateRegistryTypes(
   const graphqlTypeIndex = graphqlSchemaSdl !== undefined ? buildGraphqlTypeIndex(provider.name, graphqlSchemaSdl) : undefined;
   const config = options.config ?? (await loadProviderConfig(provider.name));
   const compiled = compileProvider(openApiDocument, provider, config);
+  assertGraphqlOperations(provider.name, openApiDocument, graphqlSchemaSdl);
   assertGate(provider.name, compiledProblems(provider, compiled));
   const { tools, clientToolMap, transport, manifest } = compiled;
   // Built up front so the public type map shares the renderer's named component
@@ -314,6 +316,9 @@ export async function regenerateProvider(options: {
   const { tools, clientToolMap, transport, manifest } = compileProvider(openApiDocument, provider, config);
   const schemaTypes = createProviderSchemaTypes(openApiDocument);
   const publicTypeMap = buildPublicTypeMap(openApiDocument, tools, createSchemaRenderContext(schemaTypes));
+  if (listSpecOperations(openApiDocument, name).some(hasGraphqlBinding)) {
+    assertGraphqlOperations(name, openApiDocument, await readOptionalTextFile(path.join(providerDir, "schema.graphql")));
+  }
   const clientImportPath = getProviderClientImportPath(name);
   const typesDir = path.join(providerDir, "types");
   const groupTypeFiles = renderProviderGroupTypes(provider, tools, publicTypeMap, clientToolMap, schemaTypes);

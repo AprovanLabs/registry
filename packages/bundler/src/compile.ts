@@ -1,13 +1,12 @@
 import {
   assertProviderManifest,
-  effectFromHttpMethod,
   type AuthField,
   type JsonSchema,
   type ProviderAuth,
   type ProviderManifest,
   type ToolDescriptor,
 } from "@utdk/protocol";
-import { buildClientToolMap, type ClientToolDefinition } from "./client-api.js";
+import { buildClientToolMap, type ClientToolDefinition, type ToolRuntimeMetadata } from "./client-api.js";
 import { extractResponse } from "./openapi.js";
 import { detectOperationPaginationHint } from "./pagination.js";
 import {
@@ -438,7 +437,7 @@ function buildDescriptor(
     ...(description && oneLine(description) !== summary
       ? { description: description.slice(0, 1000) }
       : {}),
-    effect: effectFromHttpMethod(tool.method),
+    effect: definition.runtimeMetadata.effect,
     inputSchema: definition.rawInputSchema
       ? compactSchema(document, definition.rawInputSchema, 3, 200, true, true)
       : { type: "object", properties: {} },
@@ -503,16 +502,49 @@ export function compileProvider(
   const basePath = template ? pathOf(template) : "";
   const resolvedBase = template ? fillHostParams(template, hostDefaults) : undefined;
 
-  const operationBaseUrl = (tool: SpecOperation): string | undefined => {
+  const specDefaults = serverDefaults(server);
+  const operationBaseUrl = (
+    tool: SpecOperation
+  ): Pick<ToolRuntimeMetadata, "baseUrl" | "hostParamValues"> | undefined => {
     const own = (tool.operation.servers ?? tool.pathItem.servers)?.[0];
     if (!own?.url) return undefined;
     const candidate = resolveServerTemplate(own, provider)?.replace(/\/+$/u, "");
     if (!candidate) return undefined;
     const ownDefaults = serverDefaults(own);
-    const merged = candidate === template ? hostDefaults : ownDefaults;
-    const filled = fillHostParams(candidate, merged);
+    // The same template can name another host through different defaults, so
+    // compare filled-in URLs. A variable the operation leaves at the
+    // provider's default stays configurable.
+    const fixed: Record<string, string> = {};
+    const values: Record<string, string> = {};
+    const hostParamValues: Record<string, Record<string, string>> = {};
+    for (const param of placeholders(candidate)) {
+      const shared = hosts.includes(param) && hostDefaults[param] !== undefined;
+      const mine = ownDefaults[param];
+      if (shared && (mine === undefined || mine === hostDefaults[param] || mine === specDefaults[param])) {
+        values[param] = hostDefaults[param]!;
+        continue;
+      }
+      if (mine === undefined) continue;
+      const mapped = shared ? config.operationHostParams?.[param]?.[mine] : undefined;
+      if (mapped) {
+        if (mapped[hostDefaults[param]!] === undefined) {
+          throw new Error(
+            `${provider.name}: operationHostParams.${param}["${mine}"] has no value for the default "${hostDefaults[param]}"`
+          );
+        }
+        hostParamValues[param] = mapped;
+        values[param] = mapped[hostDefaults[param]!]!;
+        continue;
+      }
+      fixed[param] = mine;
+      values[param] = mine;
+    }
+    const filled = fillHostParams(candidate, values);
     if (!absolute(filled) || filled === resolvedBase) return undefined;
-    return filled;
+    return {
+      baseUrl: fillHostParams(candidate, fixed),
+      ...(Object.keys(hostParamValues).length ? { hostParamValues } : {}),
+    };
   };
 
   const clientToolMap = buildClientToolMap(document, tools, provider, {

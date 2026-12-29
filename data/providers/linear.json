@@ -1,0 +1,26 @@
+{
+  "auth": {
+    "kind": "bearer",
+    "fields": [
+      {
+        "id": "token",
+        "label": "Personal API key or OAuth access token",
+        "in": "header",
+        "name": "Authorization",
+        "prefix": "Bearer ",
+        "omitPrefixFor": [
+          "lin_api_"
+        ]
+      }
+    ]
+  },
+  "pagination": {
+    "listWebhooks": {
+      "type": "cursor",
+      "cursorParam": "after",
+      "limitParam": "first",
+      "resultsKey": "nodes",
+      "nextCursorKey": "pageInfo.endCursor"
+    }
+  }
+}

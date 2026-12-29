@@ -45,81 +45,43 @@ export type TokenResponse = {
   scope?: string;
 };
 
+export type Error = {
+  message?: string;
+  extensions?: { [key: string]: unknown };
+};
+
 export type Webhook = {
-  /** Unique webhook identifier */
   id?: string;
-  /** The URL that receives webhook event payloads */
-  url?: string;
-  /** Whether the webhook is active */
+  url?: string | null;
+  label?: string | null;
   enabled?: boolean;
-  /** HMAC secret for validating webhook signatures */
-  secret?: string;
-  /** Resource types this webhook listens to (e.g. Issue, Comment, Project) */
+  secret?: string | null;
   resourceTypes?: (string)[];
-  /** Team this webhook is scoped to (null for workspace-wide) */
-  teamId?: string;
+  allPublicTeams?: boolean;
+  team?: { id?: string; name?: string } | null;
   createdAt?: string;
   updatedAt?: string;
 };
 
 export type WebhookList = {
   nodes?: (Webhook)[];
-  pageInfo?: PageInfo;
+  pageInfo?: { hasNextPage?: boolean; endCursor?: string | null };
 };
 
-export type PageInfo = {
-  hasNextPage?: boolean;
-  hasPreviousPage?: boolean;
-  startCursor?: string;
-  endCursor?: string;
+export type WebhookPayload = {
+  success?: boolean;
+  lastSyncId?: number;
+  webhook?: Webhook;
 };
 
-export type CreateWebhookRequest = {
-  /** URL to receive webhook event payloads */
-  url: string;
-  /** HMAC secret for signing webhook payloads */
-  secret?: string;
-  /** Whether to enable the webhook immediately */
-  enabled?: boolean;
-  /** Resource types to subscribe to */
-  resourceTypes?: (string)[];
-  /** Team to scope this webhook to (omit for workspace-wide) */
-  teamId?: string;
-};
-
-export type UpdateWebhookRequest = {
-  /** New URL for the webhook */
-  url?: string;
-  /** New HMAC secret */
-  secret?: string;
-  /** Enable or disable the webhook */
-  enabled?: boolean;
-  /** Updated list of resource types to subscribe to */
-  resourceTypes?: (string)[];
-};
-
-export type CreateAttachmentRequest = {
-  /** ID of the issue to attach to */
-  issueId: string;
-  /** URL of the external resource */
-  url: string;
-  /** Display title for the attachment */
-  title: string;
-  /** Optional subtitle shown below the title */
-  subtitle?: string;
-  /** URL of the attachment icon */
-  iconUrl?: string;
-  /** Additional metadata for the attachment */
-  metadata?: { [key: string]: unknown };
+export type DeletePayload = {
+  success?: boolean;
+  lastSyncId?: number;
+  entityId?: string;
 };
 
 export type AttachmentPayload = {
   success?: boolean;
   lastSyncId?: number;
-  attachment?: { id?: string; url?: string; title?: string; subtitle?: string; createdAt?: string };
-};
-
-export type Error = {
-  message?: string;
-  extensions?: { [key: string]: unknown };
+  attachment?: { id?: string; url?: string; title?: string; subtitle?: string | null; groupBySource?: boolean; metadata?: { [key: string]: unknown }; issue?: { id?: string; identifier?: string }; createdAt?: string; updatedAt?: string };
 };

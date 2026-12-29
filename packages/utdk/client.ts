@@ -16,6 +16,7 @@ import type {
   ProviderDefinition,
   ProviderManifest,
   ToolEffect,
+  ToolErrorCode,
 } from "@utdk/protocol";
 
 type OpenApiDocument = object;
@@ -65,6 +66,13 @@ export type ParameterEncoding = {
   multiSegment?: boolean;
 };
 
+export type GraphqlBinding = {
+  /** Document whose variables are the operation's body properties. */
+  query: string;
+  /** Root field under `data` whose value is the result. */
+  field: string;
+};
+
 export type ToolRuntimeMetadata = {
   accessPath: string[];
   bodyAllowsAdditionalProperties?: boolean;
@@ -86,8 +94,12 @@ export type ToolRuntimeMetadata = {
   argumentNames?: Record<string, string>;
   encodings?: Record<string, ParameterEncoding>;
   bodyEncodings?: Record<string, ParameterEncoding>;
-  /** Operation-level server, when it differs from the provider's. */
+  /** A fixed GraphQL document this operation sends to `routeTemplate`. */
+  graphql?: GraphqlBinding;
+  /** Operation-level server, when it differs from the provider's. May keep `{hostParam}` placeholders. */
   baseUrl?: string;
+  /** Host parameter → the value its placeholder in `baseUrl` takes for each configured value. */
+  hostParamValues?: Record<string, Record<string, string>>;
   headerDefaults?: Record<string, string>;
 };
 
@@ -302,6 +314,65 @@ export function assembleRequest(
     queryParams,
     ...(Object.keys(cookies).length > 0 ? { cookies } : {}),
   };
+}
+
+/** Wraps assembled arguments as the variables of a fixed GraphQL document. */
+function graphqlRequest(
+  binding: GraphqlBinding,
+  metadata: ToolRuntimeMetadata,
+  request: AssembledRequest
+): AssembledRequest {
+  const unknown = Object.keys(request.queryParams);
+  if (unknown.length > 0) {
+    throw new ToolCallError(
+      toolError(
+        "invalid_argument",
+        `Unknown argument ${unknown.join(", ")}. Accepted: ${metadata.bodyPropertyKeys.join(", ")}`
+      )
+    );
+  }
+  const variables = isRecord(request.body) ? request.body : {};
+  return { ...request, body: { query: binding.query, variables } };
+}
+
+const GRAPHQL_ERRORS: Array<[RegExp, ToolErrorCode]> = [
+  [/RATE_?LIMIT|THROTTL/u, "rate_limited"],
+  [/UNAUTHENTICATED|AUTHENTICATION|UNAUTHORI[SZ]ED/u, "unauthenticated"],
+  [/FORBIDDEN|PERMISSION/u, "permission_denied"],
+  [/NOT_FOUND/u, "not_found"],
+  [/CONFLICT/u, "conflict"],
+  [/INVALID|BAD_USER_INPUT|BAD_REQUEST|VALIDATION|PARSE_FAILED/u, "invalid_argument"],
+];
+
+/** Unwraps the result of a fixed GraphQL document, or throws its errors. */
+function graphqlResult(binding: GraphqlBinding, status: number, result: unknown): unknown {
+  const envelope = isRecord(result) ? result : {};
+  const upstream = { status, body: upstreamBody(JSON.stringify(result ?? null)) };
+  const errors = Array.isArray(envelope.errors) ? envelope.errors.filter(isRecord) : [];
+  if (errors.length > 0) {
+    const extensions = isRecord(errors[0]!.extensions) ? errors[0]!.extensions : {};
+    const kind = `${String(extensions.code ?? "")} ${String(extensions.type ?? "")}`
+      .toUpperCase()
+      .replace(/\s+/gu, "_");
+    const code = GRAPHQL_ERRORS.find(([pattern]) => pattern.test(kind))?.[1] ?? "upstream_error";
+    const text = (error: Record<string, unknown>) => {
+      const ext = isRecord(error.extensions) ? error.extensions : {};
+      const message = String(error.message ?? "GraphQL error");
+      const detail = ext.userPresentableMessage;
+      return typeof detail === "string" && detail !== message ? `${message}: ${detail}` : message;
+    };
+    throw new ToolCallError(
+      toolError(code, `GraphQL request failed: ${[...new Set(errors.map(text))].join("; ")}`, {
+        upstream,
+      })
+    );
+  }
+  if (!isRecord(envelope.data) || !hasOwn(envelope.data, binding.field)) {
+    throw new ToolCallError(
+      toolError("upstream_error", `GraphQL response has no ${binding.field} result`, { upstream })
+    );
+  }
+  return envelope.data[binding.field];
 }
 
 type LooseDocument = {
@@ -799,6 +870,39 @@ function applyCredentials(
   }
 }
 
+/** Drops a field's prefix from values the API expects bare. */
+function omitPrefix(auth: ProviderAuth | undefined, headers: Record<string, string>): void {
+  for (const field of auth?.fields ?? []) {
+    const prefix = field.prefix;
+    if (field.in !== "header" || !prefix || !field.omitPrefixFor?.length) continue;
+    for (const [key, sent] of Object.entries(headers)) {
+      if (key.toLowerCase() !== field.name.toLowerCase()) continue;
+      if (sent.slice(0, prefix.length).toLowerCase() !== prefix.toLowerCase()) continue;
+      const value = sent.slice(prefix.length);
+      if (field.omitPrefixFor.some((start) => value.startsWith(start))) headers[key] = value;
+    }
+  }
+}
+
+function operationBaseUrl(metadata: ToolRuntimeMetadata, hostValues: Record<string, string>) {
+  if (!metadata.baseUrl) return undefined;
+  const values = { ...hostValues };
+  for (const [param, table] of Object.entries(metadata.hostParamValues ?? {})) {
+    const value = hostValues[param] ?? "";
+    // Falling back to the default host would send credentials to another region.
+    if (!hasOwn(table, value)) {
+      throw new ToolCallError(
+        toolError(
+          "invalid_argument",
+          `${metadata.accessPath.join(".")} is not available for ${param} "${value}". Supported: ${Object.keys(table).join(", ")}`
+        )
+      );
+    }
+    values[param] = table[value]!;
+  }
+  return fillPlaceholders(metadata.baseUrl, values, encodeHostParam);
+}
+
 /** The request URL without the credential values it carries in the query or path. */
 function redactUrl(
   url: string,
@@ -828,7 +932,10 @@ async function executeRequest(
   const operation = metadata.accessPath.join(".");
 
   return withSpan({ provider, operation, spanName: "utdk.request" }, async (span) => {
-    const request = assembleRequest(metadata, input, overrides);
+    const assembled = assembleRequest(metadata, input, overrides);
+    const request = metadata.graphql
+      ? graphqlRequest(metadata.graphql, metadata, assembled)
+      : assembled;
     const auth = options.transport?.auth;
     const requestHeaders: Record<string, string> = {};
     for (const source of [auth?.defaultHeaders, metadata.headerDefaults, options.headers]) {
@@ -862,6 +969,7 @@ async function executeRequest(
     if (options.auth) {
       await options.auth.authenticate(requestHeaders);
     }
+    omitPrefix(auth, requestHeaders);
 
     const body = toBodyInit(request.body, metadata);
 
@@ -869,6 +977,8 @@ async function executeRequest(
       // fetch adds the multipart boundary.
       for (const key of Object.keys(requestHeaders))
         if (key.toLowerCase() === "content-type") delete requestHeaders[key];
+    } else if (metadata.graphql && !hasHeader(requestHeaders, "content-type")) {
+      requestHeaders["Content-Type"] = "application/json";
     } else if (
       body !== undefined &&
       metadata.contentType &&
@@ -886,7 +996,7 @@ async function executeRequest(
       : metadata.routeTemplate;
 
     const operationBase =
-      metadata.baseUrl && !resolved.baseUrlOverridden ? metadata.baseUrl : undefined;
+      resolved.baseUrlOverridden ? undefined : operationBaseUrl(metadata, resolved.hostValues);
     const url = buildUrl(
       operationBase ?? resolved.baseUrl,
       routeTemplate,
@@ -935,7 +1045,14 @@ async function executeRequest(
       if (pagination) context.onPagination(pagination);
     }
 
-    return parseResponse(response);
+    const result = await parseResponse(response);
+    if (!metadata.graphql) return result;
+    try {
+      return graphqlResult(metadata.graphql, response.status, result);
+    } catch (error) {
+      span.setAttribute("error.message", (error as Error).message);
+      throw error;
+    }
   });
 }
 

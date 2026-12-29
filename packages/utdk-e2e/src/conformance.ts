@@ -39,6 +39,8 @@ export interface ConformanceResult {
 
 export interface Recorder {
   sent: Sent[];
+  /** JSON body of every recorded response. */
+  reply?: unknown;
   restore(): void;
 }
 
@@ -53,6 +55,7 @@ export interface Sent {
 export function recordTransport(): Recorder {
   const original = globalThis.fetch;
   const sent: Sent[] = [];
+  const recorder: Recorder = { sent, restore: () => void (globalThis.fetch = original) };
   globalThis.fetch = (async (input: string | URL | Request, init: RequestInit = {}) => {
     const request = new Request(input, init);
     const raw = input instanceof Request ? input.url : String(input);
@@ -62,9 +65,9 @@ export function recordTransport(): Recorder {
       headers: request.headers,
       body: init.body,
     });
-    return Response.json({});
+    return Response.json(recorder.reply ?? {});
   }) as typeof fetch;
-  return { sent, restore: () => void (globalThis.fetch = original) };
+  return recorder;
 }
 
 const PLACEHOLDER_HOST = /(^|\.)(example\.(com|org|net)|localhost|invalid|test|local)$/u;
@@ -124,6 +127,9 @@ function deref(doc: any, value: any): any {
 }
 
 interface SpecOp {
+  operationId?: string;
+  /** Fixed GraphQL document, for an `x-graphql` operation. */
+  graphql?: string;
   method: string;
   path: string;
   params: Map<string, any>;
@@ -140,7 +146,9 @@ function specOperations(doc: any, exclude: Set<string>): SpecOp[] {
       const op = deref(doc, item[method]);
       if (!isRecord(op)) continue;
       const upper = method.toUpperCase();
-      if (exclude.has(`${upper} ${path}`) || exclude.has(op["operationId"])) continue;
+      const graphql = isRecord(op["x-graphql"]) ? String(op["x-graphql"].query) : undefined;
+      const route = graphql === undefined ? path : path.split("#")[0]!;
+      if (exclude.has(`${upper} ${route}`) || exclude.has(op["operationId"])) continue;
       const params = new Map<string, any>();
       for (const raw of [...(item["parameters"] ?? []), ...(op["parameters"] ?? [])]) {
         const param = deref(doc, raw);
@@ -150,7 +158,14 @@ function specOperations(doc: any, exclude: Set<string>): SpecOp[] {
       const mediaTypes = isRecord(body?.content)
         ? Object.keys(body.content).filter((t) => t.includes("/"))
         : [];
-      ops.push({ method: upper, path, params, mediaTypes });
+      ops.push({
+        operationId: op["operationId"],
+        ...(graphql === undefined ? {} : { graphql }),
+        method: upper,
+        path: route,
+        params,
+        mediaTypes,
+      });
     }
   }
   return ops;
@@ -245,8 +260,14 @@ function checkRequest(
 
   if (sent.method !== spec.method.toUpperCase())
     out.push(`method ${sent.method}, spec says ${spec.method}`);
-  if (tool.effect !== effectFromHttpMethod(spec.method))
-    out.push(`effect ${tool.effect} does not match ${spec.method}`);
+  const effect =
+    spec.graphql === undefined
+      ? effectFromHttpMethod(spec.method)
+      : /^\s*(query\b|\{)/u.test(spec.graphql)
+        ? "observation"
+        : "action";
+  if (tool.effect !== effect)
+    out.push(`effect ${tool.effect} does not match ${spec.graphql === undefined ? spec.method : effect}`);
 
   // Declared parameters survive compilation and reach the input schema.
   const slots = new Set(parameterSlots(meta).map(([l, k]) => `${l}:${k}`));
@@ -276,8 +297,18 @@ function checkRequest(
   if (bad) out.push(bad);
   const expectedBase = meta.baseUrl ?? provider.manifest.baseUrl;
   if (!expectedBase) out.push("no base URL");
-  else if (!expectedBase.includes("{") && new URL(expectedBase).host !== sent.url.host) {
-    out.push(`host ${sent.url.host} is not ${new URL(expectedBase).host}`);
+  else if (!expectedBase.includes("{")) {
+    if (new URL(expectedBase).host !== sent.url.host)
+      out.push(`host ${sent.url.host} is not ${new URL(expectedBase).host}`);
+  } else if (meta.baseUrl) {
+    const pattern = meta.baseUrl
+      .replace(/^[a-z]+:\/\//iu, "")
+      .split("/")[0]!
+      .split(/\{[^}]+\}/u)
+      .map((part) => part.replace(/[.*+?^$()|[\]\\]/gu, "\\$&"))
+      .join(".+");
+    if (!new RegExp(`^${pattern}$`, "iu").test(sent.url.host))
+      out.push(`host ${sent.url.host} does not match ${meta.baseUrl}`);
   }
 
   // Path.
@@ -374,7 +405,11 @@ function checkRequest(
       if (sentType !== type) out.push(`content-type ${sentType || "(none)"}, expected ${type}`);
       if (type.includes("json")) {
         try {
-          const parsed = JSON.parse(String(body));
+          let parsed = JSON.parse(String(body));
+          if (spec.graphql !== undefined) {
+            if (parsed.query !== spec.graphql) out.push("GraphQL document was not sent");
+            parsed = isRecord(parsed.variables) ? parsed.variables : {};
+          }
           if (meta.bodyKind === "properties") {
             for (const key of input.body.keys())
               if (!Object.hasOwn(parsed, key)) out.push(`body field ${key} was not sent`);
@@ -432,12 +467,20 @@ async function checkGenerated(
     result.problems.push(`manifest namespace is ${provider.manifest.namespace}`);
   const configFile = join(REPO_ROOT, "data", "providers", `${provider.id}.json`);
   const config = existsSync(configFile)
-    ? readJson<{ exclude?: string[]; pathPrefixes?: Record<string, string> }>(configFile)
+    ? readJson<{
+        exclude?: string[];
+        pathPrefixes?: Record<string, string>;
+        requestContentTypes?: Record<string, string>;
+      }>(configFile)
     : {};
   const spec = provider.rpc
     ? []
     : specOperations(readJson(provider.specPath), new Set(config.exclude ?? []));
   for (const op of spec) {
+    const corrected =
+      config.requestContentTypes?.[op.operationId ?? ""] ??
+      config.requestContentTypes?.[`${op.method} ${op.path}`];
+    if (corrected && op.mediaTypes.length) op.mediaTypes = [corrected];
     for (const [from, to] of Object.entries(config.pathPrefixes ?? {})) {
       if (op.path === from || op.path.startsWith(`${from}/`)) {
         op.path = to + op.path.slice(from.length);
@@ -489,6 +532,7 @@ async function checkGenerated(
           body: new Map(),
         };
     transport.sent.length = 0;
+    transport.reply = meta?.graphql ? { data: { [meta.graphql.field]: {} } } : undefined;
     const outcome = await gateway.call(provider.id, tool.operation, input.args);
     const sent = transport.sent.shift();
     if (!outcome.ok)

@@ -661,18 +661,16 @@
       }
     },
     "operations/driveFilesCreate": {
-      "hash": "3cff3e4970f04fb20fb40f7e",
+      "hash": "ef45095ebaf860ff69b488ce",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Creates a file, folder, or Google Workspace document.",
-        "notes": "Put the file metadata in `body`. Use `driveFilesGenerateIds` beforehand to make retries safe.",
+        "notes": "This call creates the file from metadata only. Use `driveFilesGenerateIds` beforehand to make retries safe.",
         "example": {
           "args": {
-            "body": {
-              "name": "Client contracts",
-              "mimeType": "application/vnd.google-apps.folder"
-            }
+            "name": "Client contracts",
+            "mimeType": "application/vnd.google-apps.folder"
           },
           "read": [
             "id",
@@ -730,19 +728,17 @@
       }
     },
     "operations/driveFilesUpdate": {
-      "hash": "e82b2b84dfe4c3db16a9ae1a",
+      "hash": "f0647143e5b3c3177c954343",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Changes selected metadata of a file or moves it to another folder.",
-        "notes": "Move a file with `addParents` and `removeParents`. Set `trashed` in `body` to send it to the trash.",
+        "notes": "Move a file with `addParents` and `removeParents`. Set `trashed` to send it to the trash.",
         "example": {
           "args": {
             "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
-            "body": {
-              "name": "Signed MSA 2027.pdf",
-              "starred": true
-            }
+            "name": "Signed MSA 2027.pdf",
+            "starred": true
           },
           "read": [
             "id",

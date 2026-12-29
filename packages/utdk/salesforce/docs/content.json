@@ -301,15 +301,15 @@
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Returns basic information about one object type.",
-        "notes": "This operation calls `/sobjects/{sObjectName}`, which in Salesforce returns basic object info under `objectDescribe` and a `recentItems` list. Full field definitions live at the `/describe` subresource.",
+        "summary": "Returns the metadata of one object type, including its fields and child relationships.",
+        "notes": "Check which fields are `createable` and whether they are `nillable` before creating records. `relationshipName` is null when a child relationship has no name for SOQL subqueries.",
         "example": {
           "args": {
             "sObjectName": "Opportunity"
           },
           "read": [
-            "name",
-            "label"
+            "fields[0].name",
+            "fields[0].type"
           ]
         }
       }

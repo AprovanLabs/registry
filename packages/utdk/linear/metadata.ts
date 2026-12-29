@@ -54,7 +54,8 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "properties",
     "bodyPropertyKeys": [
-      "access_token"
+      "token",
+      "token_type_hint"
     ],
     "contentType": "application/x-www-form-urlencoded",
     "effect": "action",
@@ -72,23 +73,24 @@ export const toolMetadata = {
       "listWebhooks"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "after",
+      "first"
+    ],
+    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
-    "method": "GET",
-    "routeTemplate": "/webhooks",
+    "method": "POST",
+    "routeTemplate": "/graphql",
     "pathConflictKeys": [],
     "pathParameterKeys": [],
     "queryConflictKeys": [],
-    "queryParameterKeys": [
-      "cursor",
-      "limit"
-    ],
+    "queryParameterKeys": [],
     "description": "List webhooks",
-    "parameterDescriptions": {
-      "cursor": "Pagination cursor for fetching the next page of results",
-      "limit": "Maximum number of webhooks to return (1-250)"
+    "graphql": {
+      "query": "query ListWebhooks($after: String, $first: Int) { webhooks(after: $after, first: $first) { nodes { id url label enabled secret resourceTypes allPublicTeams team { id name } createdAt updatedAt } pageInfo { hasNextPage endCursor } } }",
+      "field": "webhooks"
     }
   },
   "createWebhook": {
@@ -99,42 +101,50 @@ export const toolMetadata = {
     "bodyKind": "properties",
     "bodyPropertyKeys": [
       "url",
-      "secret",
-      "enabled",
       "resourceTypes",
-      "teamId"
+      "teamId",
+      "allPublicTeams",
+      "label",
+      "secret",
+      "enabled"
     ],
     "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
-    "routeTemplate": "/webhooks",
+    "routeTemplate": "/graphql",
     "pathConflictKeys": [],
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Create a webhook"
+    "description": "Create a webhook",
+    "graphql": {
+      "query": "mutation CreateWebhook($url: String!, $resourceTypes: [String!]!, $teamId: String, $allPublicTeams: Boolean, $label: String, $secret: String, $enabled: Boolean) { webhookCreate(input: { url: $url, resourceTypes: $resourceTypes, teamId: $teamId, allPublicTeams: $allPublicTeams, label: $label, secret: $secret, enabled: $enabled }) { success lastSyncId webhook { id url label enabled secret resourceTypes allPublicTeams team { id name } createdAt updatedAt } } }",
+      "field": "webhookCreate"
+    }
   },
   "getWebhook": {
     "accessPath": [
       "getWebhook"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "id"
+    ],
+    "contentType": "application/json",
     "effect": "observation",
     "headerParameterKeys": [],
-    "method": "GET",
-    "routeTemplate": "/webhooks/{webhookId}",
+    "method": "POST",
+    "routeTemplate": "/graphql",
     "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "webhookId"
-    ],
+    "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Get a webhook",
-    "parameterDescriptions": {
-      "webhookId": "The unique identifier of the webhook"
+    "graphql": {
+      "query": "query GetWebhook($id: String!) { webhook(id: $id) { id url label enabled secret resourceTypes allPublicTeams team { id name } createdAt updatedAt } }",
+      "field": "webhook"
     }
   },
   "updateWebhook": {
@@ -144,25 +154,26 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "properties",
     "bodyPropertyKeys": [
+      "id",
       "url",
+      "resourceTypes",
+      "label",
       "secret",
-      "enabled",
-      "resourceTypes"
+      "enabled"
     ],
     "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
-    "method": "PATCH",
-    "routeTemplate": "/webhooks/{webhookId}",
+    "method": "POST",
+    "routeTemplate": "/graphql",
     "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "webhookId"
-    ],
+    "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Update a webhook",
-    "parameterDescriptions": {
-      "webhookId": "The unique identifier of the webhook"
+    "graphql": {
+      "query": "mutation UpdateWebhook($id: String!, $url: String, $resourceTypes: [String!], $label: String, $secret: String, $enabled: Boolean) { webhookUpdate(id: $id, input: { url: $url, resourceTypes: $resourceTypes, label: $label, secret: $secret, enabled: $enabled }) { success lastSyncId webhook { id url label enabled secret resourceTypes allPublicTeams team { id name } createdAt updatedAt } } }",
+      "field": "webhookUpdate"
     }
   },
   "deleteWebhook": {
@@ -170,21 +181,23 @@ export const toolMetadata = {
       "deleteWebhook"
     ],
     "bodyAllowsAdditionalProperties": false,
-    "bodyKind": "none",
-    "bodyPropertyKeys": [],
+    "bodyKind": "properties",
+    "bodyPropertyKeys": [
+      "id"
+    ],
+    "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
-    "method": "DELETE",
-    "routeTemplate": "/webhooks/{webhookId}",
+    "method": "POST",
+    "routeTemplate": "/graphql",
     "pathConflictKeys": [],
-    "pathParameterKeys": [
-      "webhookId"
-    ],
+    "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
     "description": "Delete a webhook",
-    "parameterDescriptions": {
-      "webhookId": "The unique identifier of the webhook to delete"
+    "graphql": {
+      "query": "mutation DeleteWebhook($id: String!) { webhookDelete(id: $id) { success lastSyncId entityId } }",
+      "field": "webhookDelete"
     }
   },
   "createAttachment": {
@@ -199,17 +212,23 @@ export const toolMetadata = {
       "title",
       "subtitle",
       "iconUrl",
-      "metadata"
+      "metadata",
+      "groupBySource",
+      "commentBody"
     ],
     "contentType": "application/json",
     "effect": "action",
     "headerParameterKeys": [],
     "method": "POST",
-    "routeTemplate": "/attachment",
+    "routeTemplate": "/graphql",
     "pathConflictKeys": [],
     "pathParameterKeys": [],
     "queryConflictKeys": [],
     "queryParameterKeys": [],
-    "description": "Create an attachment on an issue"
+    "description": "Create an attachment on an issue",
+    "graphql": {
+      "query": "mutation CreateAttachment($issueId: String!, $url: String!, $title: String!, $subtitle: String, $iconUrl: String, $metadata: JSONObject, $groupBySource: Boolean, $commentBody: String) { attachmentCreate(input: { issueId: $issueId, url: $url, title: $title, subtitle: $subtitle, iconUrl: $iconUrl, metadata: $metadata, groupBySource: $groupBySource, commentBody: $commentBody }) { success lastSyncId attachment { id url title subtitle groupBySource metadata issue { id identifier } createdAt updatedAt } } }",
+      "field": "attachmentCreate"
+    }
   }
 } satisfies ToolRuntimeMetadataMap;

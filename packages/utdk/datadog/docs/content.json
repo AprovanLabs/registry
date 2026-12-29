@@ -7372,7 +7372,7 @@
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Publishes a change or alert event to Datadog.",
-        "notes": "Only the `change` and `alert` categories are generally available. Datadog documents this endpoint on the `event-management-intake` host and marks the same path on the `api` host as deprecated.",
+        "notes": "Only the `change` and `alert` categories are generally available.",
         "example": {
           "args": {
             "data": {
@@ -11579,7 +11579,7 @@
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Sends a batch of log events to Datadog over HTTP.",
-        "notes": "Datadog receives logs on the `http-intake.logs` subdomain and needs only an API key. A request holds up to 1000 entries and 5 MB uncompressed, and any single log over 1 MB is truncated. Timestamps may be at most 18 hours in the past.",
+        "notes": "A request holds up to 1000 entries and 5 MB uncompressed, and any single log over 1 MB is truncated. Timestamps may be at most 18 hours in the past.",
         "example": {
           "args": {
             "body": [
@@ -13522,7 +13522,7 @@
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Triggers an On-Call page for a team or a specific user.",
-        "notes": "The paging endpoints are served from a dedicated On-Call host, which defaults to `navy.oncall.datadoghq.com`. Target a responder with `team_id`, `team_handle`, or `user_id`.",
+        "notes": "Target a responder with `team_id`, `team_handle`, or `user_id`.",
         "example": {
           "args": {
             "data": {

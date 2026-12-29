@@ -61,7 +61,7 @@ A `ToolDescriptor` describes one callable operation.
 | `claims` | Optional reviewed statements about behavior. See [Claims](claims.md). |
 
 For HTTP operations, `GET` and `HEAD` are observations and every other method
-is an action. An unknown effect is treated as an action.
+is an action. An operation backed by a fixed GraphQL query is an observation. An unknown effect is treated as an action.
 
 `outputSchema` describes the value inside `data`, as
 [ADR 0001](adr/0001-tool-response-envelope.md) requires. Streaming operations
@@ -272,6 +272,9 @@ provider's transport options from it and the provider's `auth`:
 When a provider's only secret sits in the path of its base URL, as Telegram's
 bot token does, that secret is a `path` auth field rather than a host
 parameter. A `bearer_token` or unnamed `api_key` fills it too.
+
+An auth field's `prefix` goes before its value. A value that starts with an
+entry of `omitPrefixFor` is sent bare, whichever credential type carried it.
 
 For a host parameter, the credential's `hostParams` value wins, followed by
 the profile's `options.hostParams` value and then the provider default. Values are plain hostname or

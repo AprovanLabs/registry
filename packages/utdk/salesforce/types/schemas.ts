@@ -25,7 +25,7 @@ export type SObjectDescribe = {
   name?: string;
   label?: string;
   fields?: (FieldDescribe)[];
-  childRelationships?: ({ childSObject?: string; field?: string; relationshipName?: string })[];
+  childRelationships?: ({ childSObject?: string; field?: string; relationshipName?: string | null })[];
 };
 
 export type FieldDescribe = {

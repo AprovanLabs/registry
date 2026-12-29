@@ -1,4 +1,4 @@
-import type { AttachmentPayload, GraphQlResponse, TokenResponse, Webhook, WebhookList } from "./schemas.js";
+import type { AttachmentPayload, DeletePayload, GraphQlResponse, TokenResponse, Webhook, WebhookList, WebhookPayload } from "./schemas.js";
 
 export type LinearClient = {
   /**
@@ -30,87 +30,99 @@ export type LinearClient = {
   }) => Promise<TokenResponse>;
 
   /**
-   * Revoke an OAuth access token, invalidating it immediately. Use this when a user disconnects their Linear account.
+   * Revokes an OAuth access or refresh token, for example when a user disconnects their Linear account.
    */
   revokeOAuthToken: (input: {
-    /** The access token to revoke */
-    access_token: string;
+    /** The access or refresh token to revoke. */
+    token: string;
+    /** Which kind of token this is. */
+    token_type_hint?: "access_token" | "refresh_token";
   }) => Promise<{ [key: string]: unknown }>;
 
   /**
-   * Returns a list of all webhooks configured for the authenticated workspace. Webhooks allow you to receive real-time notifications when issues, comments, cycles, or other resources change.
+   * Lists the webhooks in the workspace. Requires a workspace admin or an OAuth app with the admin scope. For the next page, pass `pageInfo.endCursor` as `after`.
    */
   listWebhooks: (input: {
-    /** Pagination cursor for fetching the next page of results */
-    cursor?: string;
-    /** Maximum number of webhooks to return (1-250) */
-    limit?: number;
+    /** Cursor to continue after: the `endCursor` of the previous page. */
+    after?: string;
+    /** Maximum number of webhooks to return. Linear returns 50 by default and at most 250. */
+    first?: number;
   }) => Promise<WebhookList>;
 
   /**
-   * Create a new webhook to receive real-time notifications for issue updates, comment creation, project changes, and other events in your Linear workspace.
+   * Subscribes an HTTPS endpoint to Linear events for one team or for all public teams, and returns the webhook with its signing secret. Requires a workspace admin or an OAuth app with the admin scope.
    */
   createWebhook: (input: {
-    /** URL to receive webhook event payloads */
+    /** Public HTTPS URL that receives webhook POST requests. */
     url: string;
-    /** HMAC secret for signing webhook payloads */
-    secret?: string;
-    /** Whether to enable the webhook immediately */
-    enabled?: boolean;
-    /** Resource types to subscribe to */
-    resourceTypes?: (string)[];
-    /** Team to scope this webhook to (omit for workspace-wide) */
+    /** Event streams to subscribe to. Names are case-sensitive, such as Issue, Comment, IssueLabel, Reaction, Attachment, Project, ProjectUpdate, Cycle, Document, Initiative, Customer, or User. */
+    resourceTypes: (string)[];
+    /** UUID of the one team whose events to deliver. Required unless allPublicTeams is true. */
     teamId?: string;
-  }) => Promise<Webhook>;
+    /** Deliver events from every public team, including teams created later. Overrides teamId. */
+    allPublicTeams?: boolean;
+    /** Display label of up to 64 characters. */
+    label?: string;
+    /** Secret used to sign payloads. Linear generates one when omitted. */
+    secret?: string;
+    /** Whether matching events are delivered. */
+    enabled?: boolean;
+  }) => Promise<WebhookPayload>;
 
   /**
-   * Retrieve details of a specific webhook by its ID, including its URL, enabled status, and resource types it listens for.
+   * Returns the configuration of one webhook. Requires a workspace admin or an OAuth app with the admin scope.
    */
   getWebhook: (input: {
-    /** The unique identifier of the webhook */
-    webhookId: string;
+    /** ID of the webhook to read. */
+    id: string;
   }) => Promise<Webhook>;
 
   /**
-   * Update the configuration of an existing webhook. You can change the URL, secret, enabled status, or the resource types the webhook listens for.
+   * Changes a webhook's destination, events, signing secret, or delivery state. Omitted fields keep their values, and the team scope cannot change. Requires a workspace admin or an OAuth app with the admin scope.
    */
   updateWebhook: (input: {
-    /** New URL for the webhook */
+    /** ID of the webhook to update. */
+    id: string;
+    /** New public HTTPS URL that receives webhook POST requests. */
     url?: string;
-    /** New HMAC secret */
-    secret?: string;
-    /** Enable or disable the webhook */
-    enabled?: boolean;
-    /** Updated list of resource types to subscribe to */
+    /** Replaces the full list of event streams. Names are case-sensitive, such as Issue, Comment, IssueLabel, Reaction, Attachment, Project, ProjectUpdate, Cycle, Document, Initiative, Customer, or User. */
     resourceTypes?: (string)[];
-    /** The unique identifier of the webhook */
-    webhookId: string;
-  }) => Promise<Webhook>;
+    /** New display label of up to 64 characters. */
+    label?: string;
+    /** Replacement signing secret. */
+    secret?: string;
+    /** Set false to pause delivery or true to resume it. */
+    enabled?: boolean;
+  }) => Promise<WebhookPayload>;
 
   /**
-   * Permanently delete a webhook. Once deleted, the webhook will no longer receive event notifications.
+   * Permanently deletes a webhook and stops future deliveries. Requires a workspace admin or an OAuth app with the admin scope.
    */
   deleteWebhook: (input: {
-    /** The unique identifier of the webhook to delete */
-    webhookId: string;
-  }) => Promise<{ success?: boolean; lastSyncId?: number }>;
+    /** ID of the webhook to delete. */
+    id: string;
+  }) => Promise<DeletePayload>;
 
   /**
-   * Create an attachment on a Linear issue to link external resources such as Figma designs, GitHub PRs, Sentry issues, or custom URLs. Attachments are displayed in the issue sidebar.
+   * Attaches a link to an external resource, such as a pull request, design, or support ticket, to an issue. If that URL is already attached to the issue, Linear updates the existing attachment.
    */
   createAttachment: (input: {
-    /** ID of the issue to attach to */
+    /** UUID or identifier of the issue, such as LIN-123. */
     issueId: string;
-    /** URL of the external resource */
+    /** URL of the external resource. Unique per issue. */
     url: string;
-    /** Display title for the attachment */
+    /** Title shown for the attachment. */
     title: string;
-    /** Optional subtitle shown below the title */
+    /** Subtitle shown below the title. */
     subtitle?: string;
-    /** URL of the attachment icon */
+    /** URL of a JPG or PNG icon shown with the attachment. */
     iconUrl?: string;
-    /** Additional metadata for the attachment */
+    /** Custom data shown with the attachment. `attributes` holds name/value pairs and `messages` holds objects with subject, body, and timestamp. */
     metadata?: { [key: string]: unknown };
+    /** Group attachments from the same source application on the issue. */
+    groupBySource?: boolean;
+    /** Markdown for a comment linked to a new attachment. */
+    commentBody?: string;
   }) => Promise<AttachmentPayload>;
 };
 

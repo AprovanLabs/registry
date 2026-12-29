@@ -42,6 +42,7 @@ type OpenApiDocument = {
 
 type OpenApiOperationRaw = {
   operationId?: string;
+  "x-graphql"?: unknown;
   summary?: string;
   description?: string;
   parameters?: OpenApiParameterRaw[];
@@ -663,7 +664,8 @@ function extractOperations(openApiDocument: OpenApiDocument | null): RegistryOpe
         sdkPath: operationIdToSdkPath(operationId),
         operationId,
         httpMethod: method.toUpperCase(),
-        httpPath: apiPath,
+        // GraphQL-backed operations share an endpoint under `<endpoint>#<name>`.
+        httpPath: raw["x-graphql"] ? apiPath.split("#")[0]! : apiPath,
         summary: collapseWhitespace(raw.summary ?? null),
         description: collapseWhitespace(raw.description ?? null),
         parameters,

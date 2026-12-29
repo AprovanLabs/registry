@@ -28,10 +28,11 @@ afterEach(() => vi.unstubAllGlobals());
 
 it("builds a request for every generated operation and ships a matching manifest", async () => {
   const sent: URL[] = [];
+  let reply: unknown = {};
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
     new Request(url, init);
     sent.push(new URL(url));
-    return Response.json({});
+    return Response.json(reply);
   });
   const failures: string[] = [];
 
@@ -57,6 +58,7 @@ it("builds a request for every generated operation and ships a matching manifest
 
     const client = await definition.createClient();
     for (const meta of Object.values(toolMetadata)) {
+      reply = meta.graphql ? { data: { [meta.graphql.field]: {} } } : {};
       const operation = meta.accessPath.join(".");
       const args: Record<string, unknown> = {};
       for (const key of meta.pathParameterKeys)

@@ -80,7 +80,19 @@ export function compiledProblems(
     clientToolMap,
   }: Pick<CompiledProvider, "transport" | "manifest" | "clientToolMap">
 ): string[] {
-  const hosts = [...clientToolMap.values()].flatMap((tool) => tool.runtimeMetadata.baseUrl ?? []);
+  const defaults = transport.hostDefaults ?? {};
+  const hosts = [...clientToolMap.values()].flatMap(({ runtimeMetadata: meta }) => {
+    if (!meta.baseUrl) return [];
+    const tables = Object.entries(meta.hostParamValues ?? {});
+    const values = { ...defaults };
+    for (const [param, table] of tables) values[param] = table[defaults[param] ?? ""] ?? "";
+    return [
+      fillHostParams(meta.baseUrl, values),
+      ...tables.flatMap(([param, table]) =>
+        Object.values(table).map((value) => fillHostParams(meta.baseUrl!, { ...values, [param]: value }))
+      ),
+    ];
+  });
   return gateProblems(provider, transport, manifest.tools.length, hosts);
 }
 

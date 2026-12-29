@@ -28,7 +28,7 @@ export const toolMetadata = {
     "effect": "observation",
     "headerParameterKeys": [],
     "method": "GET",
-    "routeTemplate": "/services/data/v58.0/sobjects/{sObjectName}",
+    "routeTemplate": "/services/data/v58.0/sobjects/{sObjectName}/describe",
     "pathConflictKeys": [],
     "pathParameterKeys": [
       "sObjectName"

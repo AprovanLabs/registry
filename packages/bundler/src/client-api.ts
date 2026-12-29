@@ -1,4 +1,5 @@
 import { effectFromHttpMethod, type ToolEffect } from "@utdk/protocol";
+import { compileGraphqlOperation } from "./graphql-operation.js";
 import { stripProviderToolName, type RegistryProvider } from "./provider.js";
 import { schemaToTypeScriptType } from "./schema.js";
 import { deref, getRefTarget as resolveRefTarget, isObject, type SpecOperation } from "./spec.js";
@@ -12,6 +13,13 @@ export type ParameterEncoding = {
   contentType?: string;
   /** A path value that spans several segments keeps its slashes. */
   multiSegment?: boolean;
+};
+
+export type GraphqlBinding = {
+  /** Document whose variables are the operation's body properties. */
+  query: string;
+  /** Root field under `data` whose value is the result. */
+  field: string;
 };
 
 export type ToolRuntimeMetadata = {
@@ -36,8 +44,12 @@ export type ToolRuntimeMetadata = {
   /** `location:name` → non-default serialization. */
   encodings?: Record<string, ParameterEncoding>;
   bodyEncodings?: Record<string, ParameterEncoding>;
-  /** Operation-level server, when it differs from the provider's. */
+  /** A fixed GraphQL document this operation sends to `routeTemplate`. */
+  graphql?: GraphqlBinding;
+  /** Operation-level server, when it differs from the provider's. May keep `{hostParam}` placeholders. */
   baseUrl?: string;
+  /** Host parameter → the value its placeholder in `baseUrl` takes for each configured value. */
+  hostParamValues?: Record<string, Record<string, string>>;
   /** Header values filled when the caller omits them. */
   headerDefaults?: Record<string, string>;
 };
@@ -404,11 +416,16 @@ function readParameters(document: OpenAPIV3.Document, tool: SpecOperation): Para
   return [...parameterMap.values()];
 }
 
-function buildRequestDefinition(document: OpenAPIV3.Document, tool: SpecOperation): RequestDefinition {
+function buildRequestDefinition(
+  document: OpenAPIV3.Document,
+  tool: SpecOperation,
+  correctedContentType?: string,
+): RequestDefinition {
   const parameters = readParameters(document, tool);
   const requestBody = deref<OpenAPIV3.RequestBodyObject>(document, tool.operation.requestBody);
-  const contentType = isObject(requestBody?.content) ? selectMediaType(Object.keys(requestBody.content)) : undefined;
-  const media = contentType ? requestBody?.content[contentType] : undefined;
+  const declared = isObject(requestBody?.content) ? selectMediaType(Object.keys(requestBody.content)) : undefined;
+  const media = declared ? (requestBody?.content[correctedContentType ?? ""] ?? requestBody?.content[declared]) : undefined;
+  const contentType = declared ? (correctedContentType ?? declared) : undefined;
   if (!requestBody || !contentType || !isObject(media)) {
     return { bodyRequired: false, parameters };
   }
@@ -768,8 +785,8 @@ export type CompileOptions = {
   config?: ProviderConfig;
   /** Path prefix of the provider's base URL, prepended to every route. */
   basePath?: string;
-  /** Resolves an operation-level server to an absolute base URL. */
-  operationBaseUrl?: (tool: SpecOperation) => string | undefined;
+  /** Resolves an operation-level server to the base URL that operation uses. */
+  operationBaseUrl?: (tool: SpecOperation) => Pick<ToolRuntimeMetadata, "baseUrl" | "hostParamValues"> | undefined;
 };
 
 export function buildClientToolMap(
@@ -784,10 +801,16 @@ export function buildClientToolMap(
   return new Map(
     tools.map((tool) => {
       const rawToolName = stripProviderToolName(tool.name, provider);
-      const request = buildRequestDefinition(document, tool);
+      const key = `${tool.method} ${tool.path}`;
+      const request = buildRequestDefinition(
+        document,
+        tool,
+        config.requestContentTypes?.[tool.operationId] ?? config.requestContentTypes?.[key],
+      );
       const { hasInput, headerOnly, schema: inputSchema, rawSchema: rawInputSchema, runtimeMetadata } = buildInputSchema(document, request);
       const { schema: optionsSchema, hasOptions } = buildOptionsSchema(request, runtimeMetadata);
-      const renamed = config.operations?.[tool.operationId] ?? config.operations?.[`${tool.method} ${tool.path}`];
+      const renamed = config.operations?.[tool.operationId] ?? config.operations?.[key];
+      const graphql = compileGraphqlOperation(tool, runtimeMetadata);
       const accessPath = renamed
         ? createUniqueAccessPath(renamed, usedPaths, /[./]/u)
         : config.grouping === "resource"
@@ -822,11 +845,12 @@ export function buildClientToolMap(
             ...runtimeMetadata,
             accessPath,
             description: operationDescription || undefined,
-            effect: effectFromHttpMethod(tool.method),
+            effect: graphql?.effect ?? effectFromHttpMethod(tool.method),
             method: tool.method,
             parameterDescriptions: Object.keys(parameterDescriptions).length > 0 ? parameterDescriptions : undefined,
             routeTemplate: routeTemplateFor(options.basePath ?? "", rewritePrefix(tool.path, config.pathPrefixes), runtimeMetadata.pathParameterKeys),
-            ...(operationBaseUrl ? { baseUrl: operationBaseUrl } : {}),
+            ...(graphql ? { graphql: graphql.binding } : {}),
+            ...operationBaseUrl,
           },
         },
       ];

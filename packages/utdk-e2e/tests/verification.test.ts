@@ -190,6 +190,42 @@ describe("conformance", () => {
   });
 });
 
+describe("credential placement through the gateway", () => {
+  it.each([
+    [{ type: "bearer_token" as const, token: "lin_api_fixture" }, "lin_api_fixture"],
+    [{ type: "api_key" as const, value: "lin_api_fixture" }, "lin_api_fixture"],
+    [{ type: "bearer_token" as const, token: "lin_oauth_fixture" }, "Bearer lin_oauth_fixture"],
+  ])("sends Linear credentials as Linear documents them (%#)", async (credential, expected) => {
+    const transport = recordTransport();
+    const gateway = await Gateway.start();
+    try {
+      await gateway.connect("linear", credential);
+      await gateway.call("linear", "executeGraphQl", { query: "query { viewer { id } }" });
+      expect(transport.sent[0]!.headers.get("authorization")).toBe(expected);
+    } finally {
+      await gateway.close();
+      transport.restore();
+    }
+  });
+
+  it("applies a credential's Datadog site to operation hosts", async () => {
+    const transport = recordTransport();
+    const gateway = await Gateway.start();
+    try {
+      await gateway.connect("datadog", {
+        type: "fields",
+        fields: { ddApiKey: "fixture", ddApplicationKey: "fixture" },
+        hostParams: { site: "datadoghq.eu" },
+      });
+      await gateway.call("datadog", "submitLog", { body: [{ message: "hi" }] });
+      expect(transport.sent[0]!.url.host).toBe("http-intake.logs.datadoghq.eu");
+    } finally {
+      await gateway.close();
+      transport.restore();
+    }
+  });
+});
+
 describe("verification.json", () => {
   const report = readReport(REPORT_PATH);
 

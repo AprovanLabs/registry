@@ -396,7 +396,10 @@ export function listSpecOperations(
         name: `${providerName}.${operationId}`,
         operationId,
         method: method.toUpperCase(),
-        path: route,
+        // GraphQL-backed operations share an endpoint under `<endpoint>#<name>`.
+        path: (operation as { "x-graphql"?: unknown })["x-graphql"] !== undefined
+          ? route.split("#")[0]!
+          : route,
         description: operation.description || operation.summary || undefined,
         tags: Array.isArray(operation.tags) ? operation.tags : [],
         operation,
