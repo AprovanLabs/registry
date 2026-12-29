@@ -151,6 +151,26 @@ describe("schema form", () => {
     }
   });
 
+  it("keeps the prefilled type when a choice could be a boolean or text", () => {
+    const flag = {
+      oneOf: [{ type: "boolean" }, { type: "string", enum: ["true", "false"] }],
+    };
+    const form = schemaFields({
+      type: "object",
+      properties: { public: flag, inner: { type: "object", properties: { public: flag } } },
+    });
+    for (const value of [false, true, "false", "true"]) {
+      const args = { public: value, inner: { public: value } };
+      expect(fromDraft(form, toDraft(form, args))).toEqual({ args, errors: {} });
+    }
+    const edit = (start: unknown) => {
+      const draft = toDraft(form, { public: start });
+      return fromDraft(form, { ...draft, values: { public: "true" } }).args.public;
+    };
+    expect(edit(false)).toBe(true);
+    expect(edit("false")).toBe("true");
+  });
+
   it("writes call code", () => {
     expect(callCode("github", "repos.get", { owner: "o" }, "work")).toBe(
       'await tools.github.client("work").repos.get({ owner: "o" });'

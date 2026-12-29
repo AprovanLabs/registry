@@ -169,7 +169,7 @@ function Fields({
   const set = (name: string, value: string | Draft) => {
     const extra = { ...draft.extra };
     delete extra[name];
-    onChange({ values: { ...draft.values, [name]: value }, extra });
+    onChange({ ...draft, values: { ...draft.values, [name]: value }, extra });
   };
   const toggled = [...optional].some((f) => !pinned.has(f.name));
   return (

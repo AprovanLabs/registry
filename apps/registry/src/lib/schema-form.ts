@@ -30,7 +30,12 @@ export type FormField = {
 };
 
 /** Leaf drafts are strings; object drafts nest. `extra` keeps keys the form cannot show. */
-export type Draft = { values: Record<string, string | Draft>; extra: Record<string, unknown> };
+export type Draft = {
+  values: Record<string, string | Draft>;
+  extra: Record<string, unknown>;
+  /** Numbers and booleans a text union was filled with, so the same text keeps that type. */
+  prefilled?: Record<string, number | boolean>;
+};
 
 export type FieldErrors = Record<string, string>;
 
@@ -259,9 +264,16 @@ export function toDraft(fields: FormField[], args: ToolArgs): Draft {
   const draft: Draft = { values: {}, extra: { ...args } };
   for (const field of fields) {
     if (!Object.hasOwn(args, field.name)) continue;
-    const value = toDraftValue(field, args[field.name]);
+    const original = args[field.name];
+    const value = toDraftValue(field, original);
     if (value === undefined) continue;
     draft.values[field.name] = value;
+    if (
+      field.kind === "text-or-json" &&
+      (typeof original === "number" || typeof original === "boolean")
+    ) {
+      draft.prefilled = { ...draft.prefilled, [field.name]: original };
+    }
     delete draft.extra[field.name];
   }
   return draft;
@@ -323,7 +335,11 @@ function parseJson(text: string): Parsed {
   }
 }
 
-function parseLoose(text: string, { kind, scalars, choices }: FormField): Parsed {
+function parseLoose(
+  text: string,
+  { kind, scalars, choices }: FormField,
+  prefilled?: number | boolean
+): Parsed {
   const trimmed = text.trim();
   if (/^[[{"]/u.test(trimmed)) {
     const parsed = parseJson(trimmed);
@@ -332,9 +348,13 @@ function parseLoose(text: string, { kind, scalars, choices }: FormField): Parsed
       ? parsed
       : { ok: true, value: text };
   }
-  if (scalars?.length && !choices?.includes(text)) {
+  if (prefilled !== undefined && trimmed === String(prefilled)) {
+    return { ok: true, value: prefilled };
+  }
+  if (scalars?.length) {
     const parsed = parseJson(trimmed);
-    if (parsed.ok) {
+    // Text such as `false` can be both a boolean and a fixed text choice.
+    if (parsed.ok && (!choices?.includes(text) || typeof prefilled === typeof parsed.value)) {
       const { value } = parsed;
       if (typeof value === "boolean" && scalars.includes("boolean")) return parsed;
       if (
@@ -359,7 +379,7 @@ function parseNumber(text: string, integer: boolean): Parsed {
   return { ok: true, value };
 }
 
-function parseLeaf(field: FormField, text: string): Parsed {
+function parseLeaf(field: FormField, text: string, prefilled?: number | boolean): Parsed {
   switch (field.kind) {
     case "number":
       return parseNumber(text, false);
@@ -372,7 +392,7 @@ function parseLeaf(field: FormField, text: string): Parsed {
       return parseJson(text);
     case "any":
     case "text-or-json":
-      return parseLoose(text, field);
+      return parseLoose(text, field, prefilled);
     case "list": {
       if (text.trim().startsWith("[")) {
         const parsed = parseJson(text);
@@ -426,7 +446,13 @@ export function fromDraft(
         continue;
       }
     } else if (typeof value === "string" && value !== "") {
-      const parsed = parseLeaf(field, value);
+      const parsed = parseLeaf(
+        field,
+        value,
+        draft.prefilled && Object.hasOwn(draft.prefilled, field.name)
+          ? draft.prefilled[field.name]
+          : undefined
+      );
       if (parsed.ok) args[field.name] = parsed.value;
       else errors[path] = parsed.error;
       continue;
