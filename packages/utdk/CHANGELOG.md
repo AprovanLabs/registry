@@ -2,6 +2,7 @@
 
 ## 0.8.0
 
+- `aws/dynamodb`, its key-value adapter, and `postgres` carry operation claims with Lean laws and recorded test results.
 - `aws/dynamodb` is a native DynamoDB client generated from the AWS service model.
 - `aws/dynamodb/keyvalue` replaces `dynamodb-kv` and runs on the native client.
 - 49 new providers from current vendor specs: `alpaca`, `apollo`, `assemblyai`, `attio`, `bitbucket`, `brevo`, `calendly`, `chatwoot`, `checkly`, `circleci`, `clerk`, `clickup`, `clinicaltrials`, `coingecko`, `crossref`, `daily`, `dub`, `exa`, `finnhub`, `firecrawl`, `folk`, `frankfurter`, `granola`, `gtex`, `knock`, `lambda`, `langfuse`, `loops`, `mistral`, `modern-treasury`, `netlify`, `pinecone`, `pokeapi`, `polar`, `render`, `replicate`, `resend`, `retell`, `shortcut`, `square`, `supabase`, `tailscale`, `todoist`, `together`, `trello`, `turso`, `vercel`, `weather-gov`, `xai`.

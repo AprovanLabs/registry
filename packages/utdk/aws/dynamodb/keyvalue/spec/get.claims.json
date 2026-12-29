@@ -1,0 +1,10 @@
+{
+  "module": "spec/lean/AwsDynamodbKeyvalueGet.lean",
+  "claims": [
+    {
+      "id": "latest-value",
+      "text": "Reads the latest value",
+      "checked": "check:sees-latest-write"
+    }
+  ]
+}

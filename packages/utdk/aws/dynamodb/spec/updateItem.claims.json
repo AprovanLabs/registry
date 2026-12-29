@@ -1,0 +1,14 @@
+{
+  "module": "spec/lean/AwsDynamodbUpdateItem.lean",
+  "claims": [
+    {
+      "id": "conditional-update",
+      "text": "Updates only if the condition holds",
+      "checked": "check:conditional-write"
+    },
+    {
+      "id": "counters-repeat",
+      "text": "Retried increments apply twice"
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 ## 0.4.0
 
+- `ToolDescriptor.claims` carries reviewed statements about an operation. `ToolListQuery` gains `property` and `lean`.
 - Auth fields may be placed `in: "signature"`.
 - `deriveToolsPath` and `nestedToolsPaths` give nested namespaces a nested `tools` path (`aws/dynamodb` → `aws.dynamodb`).
 - `@utdk/protocol/conformance` is the shared base for contract conformance suites.

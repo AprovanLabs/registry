@@ -1,3 +1,4 @@
+export * from "./claims.js";
 export * from "./descriptor.js";
 export * from "./errors.js";
 export * from "./naming.js";

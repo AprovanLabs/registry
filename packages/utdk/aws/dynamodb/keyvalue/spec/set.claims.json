@@ -1,0 +1,10 @@
+{
+  "module": "spec/lean/AwsDynamodbKeyvalueSet.lean",
+  "claims": [
+    {
+      "id": "expiring-value",
+      "text": "Values disappear after their lifetime",
+      "checked": "check:expires"
+    }
+  ]
+}

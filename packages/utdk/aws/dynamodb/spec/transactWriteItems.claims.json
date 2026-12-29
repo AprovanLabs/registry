@@ -1,0 +1,15 @@
+{
+  "module": "spec/lean/AwsDynamodbTransactWriteItems.lean",
+  "claims": [
+    {
+      "id": "atomic-transaction",
+      "text": "All writes apply, or none do",
+      "checked": "check:all-or-nothing"
+    },
+    {
+      "id": "retry-token",
+      "text": "Safe retries with a token",
+      "checked": "check:idempotent-retry"
+    }
+  ]
+}

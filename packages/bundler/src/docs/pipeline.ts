@@ -17,8 +17,8 @@ import {
   type WorkBatch,
   type WorkList,
 } from "@utdk/docs";
-import { contractContext, loadContractIndex } from "@utdk/docs/node";
-import { assertProviderManifest, type ProviderManifest } from "@utdk/protocol";
+import { contractContext, loadClaims, loadContractIndex } from "@utdk/docs/node";
+import { assertProviderManifest, withClaims, type ProviderManifest } from "@utdk/protocol";
 import {
   DEFAULT_OUTPUT_ROOT,
   resolveProviderDocsOutputDir,
@@ -87,6 +87,7 @@ async function loadState(provider: string, outputRoot: string): Promise<Provider
   const manifest = await readJson<ProviderManifest>(path.join(providerDir, "manifest.json"));
   if (!manifest) throw new Error(`No manifest.json for provider "${provider}" in ${providerDir}`);
   assertProviderManifest(manifest);
+  manifest.tools = withClaims(manifest.tools, loadClaims(outputRoot, provider));
   return {
     providerDir,
     docsDir,
@@ -126,7 +127,10 @@ export async function writeRenderedDocs(
 ): Promise<RenderedDocs> {
   const { manifest, content, overrides } = await loadState(provider, outputRoot);
   const contracts = await loadContractIndex(resolveRepoPath("packages", "contracts"));
-  const docs = renderProviderDocs(manifest, content, overrides, contractContext(contracts, manifest.namespace));
+  const docs = renderProviderDocs(manifest, content, overrides, {
+    ...contractContext(contracts, manifest.namespace),
+    ...loadClaims(outputRoot, provider, true),
+  });
   await rm(outDir, { recursive: true, force: true });
   for (const page of docs.pages) await write(path.join(outDir, page.path), page.markdown);
   await write(path.join(outDir, "navigation.json"), json(docs.navigation));

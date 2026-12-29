@@ -1,3 +1,4 @@
+import type { OperationClaim } from "./claims.js";
 import { fail, isRecord } from "./validate.js";
 
 /** A JSON Schema document. */
@@ -46,6 +47,8 @@ export interface ToolDescriptor {
   pagination?: PaginationHint;
   streaming?: StreamingMode;
   deprecated?: boolean;
+  /** Reviewed statements about behavior. See `docs/claims.md` in the repository. */
+  claims?: OperationClaim[];
 }
 
 /** The first sentence of `text` on one line, for use as a descriptor `summary`. */
@@ -254,6 +257,13 @@ export function assertToolDescriptor(value: unknown): asserts value is ToolDescr
   }
   if (streaming && value.outputSchema !== undefined) {
     fail("outputSchema", "streaming operations carry no output schema");
+  }
+  if (value.claims !== undefined) {
+    if (!Array.isArray(value.claims)) fail("claims", "must be an array");
+    for (const claim of value.claims) {
+      if (!isRecord(claim) || !["id", "summary", "text"].every((key) => typeof claim[key] === "string" && claim[key]))
+        fail("claims", "each claim needs id, summary, and text");
+    }
   }
   if (value.pagination !== undefined) {
     const pagination = value.pagination;
