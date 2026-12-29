@@ -20,6 +20,27 @@ const decode = (text: string) =>
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
 
+const longestToken = (html: string) =>
+  Math.max(0, ...decode(html).split(/\s+|(?<=[-/])/).map((token) => token.length));
+
+/** Marks the field tables of reference docs so narrow layouts, and tables too wide to fit, stack. */
+function markTable(table: string): string {
+  const head = /^<table>\s*<thead>\s*<tr>\s*((?:<th>[^<]*<\/th>\s*)+)/.exec(table)?.[1];
+  const names = head?.replace(/<\/th>\s*/g, ",").replaceAll("<th>", "");
+  const params = names === "Name,Type,Required,Description,";
+  if (!params && names !== "Field,Type,") return table;
+  const widths: number[] = [];
+  for (const [row] of table.matchAll(/<tr>[\s\S]*?<\/tr>/g)) {
+    [...row.matchAll(/<td>([\s\S]*?)<\/td>/g)].forEach(([, cell], i) => {
+      widths[i] = Math.max(widths[i] ?? 0, longestToken(cell!));
+    });
+  }
+  const wide = widths.reduce((sum, w, i) => sum + (params && i === 2 ? 0 : w), 0) > (params ? 52 : 30);
+  const kind = params ? "params" : "pairs";
+  return (params ? table.replace(/(<tr>\s*<td>.*?<\/td>\s*<td>.*?<\/td>\s*)<td>Yes<\/td>/g, '$1<td class="req">Yes</td>') : table)
+    .replace("<table>", `<table class="${kind}${wide ? " stacked" : ""}">`);
+}
+
 /** Renders documentation markdown with heading anchors, an outline, and scrollable tables. */
 export function renderDoc(
   markdown: string,
@@ -38,12 +59,17 @@ export function renderDoc(
       if (level === "2") headings.push({ id, text });
       return `<h${level} id="${id}">${inner}</h${level}>`;
     })
-    .replace(/<table>/g, '<div class="table-wrap" tabindex="0"><table>')
+    .replace(/<table>[\s\S]*?<\/table>/g, (table) => `<div class="table-wrap" tabindex="0">${markTable(table)}`)
     .replace(/<\/table>/g, "</table></div>")
     .replace(/<pre>/g, '<pre tabindex="0">');
-  if (!internalPrefix) return { html, headings };
+  // One page uses one layout, so neighboring operations don't differ.
+  const uniform = ["params", "pairs"].reduce(
+    (out, kind) => (out.includes(`<table class="${kind} stacked">`) ? out.replaceAll(`<table class="${kind}">`, `<table class="${kind} stacked">`) : out),
+    html
+  );
+  if (!internalPrefix) return { html: uniform, headings };
   // Spec text sometimes links relative to the vendor's own site.
-  const linked = html.replace(
+  const linked = uniform.replace(
     /<a href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g,
     (link, href: string, text: string) =>
       /^(https?:\/\/|mailto:|#)/u.test(href) || href.startsWith(internalPrefix) ? link : text

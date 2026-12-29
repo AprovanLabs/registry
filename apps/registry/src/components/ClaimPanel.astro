@@ -1,5 +1,5 @@
 ---
-import { citation, conditions, highlightLean, type PageClaim } from "@/lib/claims";
+import { citation, conditions, highlightLean, layoutLean, type PageClaim } from "@/lib/claims";
 import { renderInline } from "@/lib/markdown";
 
 interface Props { claims: PageClaim[] }
@@ -33,12 +33,12 @@ const dot = "mt-0.5 w-3 shrink-0 text-muted-foreground";
         <dl class="mt-4 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-2">
           <dt class="text-muted-foreground">{when.length ? "Applies when" : "Applies to"}</dt>
           <dd class="flex flex-wrap items-center gap-1">
-            {when.length ? when.map((c) => <code class="rounded bg-muted px-1.5 text-xs leading-6 wrap-anywhere">{c}</code>) : "Every call"}
+            {when.length ? when.map((c) => <code class="rounded bg-muted px-1.5 text-xs leading-6 wrap-break-word">{c}</code>) : "Every call"}
           </dd>
           {claim.property && (
             <>
               <dt class="text-muted-foreground">Property</dt>
-              <dd><code class="text-xs wrap-anywhere">{claim.property}</code></dd>
+              <dd><code class="text-xs wrap-break-word">{claim.property}</code></dd>
             </>
           )}
         </dl>
@@ -97,7 +97,7 @@ const dot = "mt-0.5 w-3 shrink-0 text-muted-foreground";
             <p class="mt-2 text-muted-foreground">
               Tests run this Lean function on each recorded call. It returns true when the outcome matches the statement.
             </p>
-            <pre class="mt-3 overflow-x-auto rounded-lg bg-zinc-950 p-3 font-mono text-xs leading-5 whitespace-pre-wrap text-zinc-100" tabindex="0"><code set:html={highlightLean(claim.lean)} /></pre>
+            <pre class="mt-3 overflow-x-auto rounded-lg bg-zinc-950 p-3 font-mono text-xs leading-5 wrap-normal whitespace-pre text-zinc-100" tabindex="0"><code set:html={highlightLean(layoutLean(claim.lean))} /></pre>
           </details>
         )}
       </aside>

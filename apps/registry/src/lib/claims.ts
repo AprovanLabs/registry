@@ -60,6 +60,39 @@ export function conditions(claim: OperationClaim): string[] {
   ];
 }
 
+/** Breaks long Lean lines where a reader would: between parameters and before `||` or `&&`. */
+export function layoutLean(source: string, width = 40): string {
+  const wrap = (text: string) => {
+    const lines: string[] = [];
+    for (const word of text.split(/\s+/)) {
+      const last = lines.at(-1);
+      if (last !== undefined && last.length + word.length < width) lines[lines.length - 1] = `${last} ${word}`;
+      else lines.push(word);
+    }
+    return lines.join("\n");
+  };
+  return source.replace(/\/--[\s\S]*?-\//g, (comment) => wrap(comment)).split("\n").flatMap((line) => {
+    if (line.length <= width) return [line];
+    const def = /^(def \S+)((?: \([^)]*\))+)( : .* :=)( .*)?$/.exec(line);
+    if (def) {
+      const [, name, params, result, body = ""] = def;
+      const head = `${name}${params}${result}`;
+      const out = head.length <= width ? [head] : [name!, ...params!.trim().split(/ (?=\()/).map((p) => `    ${p}`)];
+      if (head.length > width) {
+        if (out.at(-1)!.length + result!.length <= width) out[out.length - 1] += result;
+        else out.push(`   ${result}`);
+      }
+      return body ? [...out, ...split(` ${body}`)] : out;
+    }
+    return line.startsWith("  ") ? split(line) : [line];
+  }).join("\n");
+}
+
+function split(line: string): string[] {
+  const indent = /^\s*/.exec(line)![0];
+  return line.trim().split(/ (?=(?:\|\||&&) )/).map((part) => indent + part);
+}
+
 /** Light highlighting for a short Lean excerpt. */
 export function highlightLean(source: string): string {
   return source

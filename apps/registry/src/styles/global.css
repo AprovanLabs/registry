@@ -264,19 +264,61 @@ pre {
   .site-doc strong { @apply font-semibold text-foreground; }
   .site-doc code { @apply rounded bg-muted px-1.5 py-0.5 text-[0.86em] text-foreground; }
   .site-doc pre { @apply relative overflow-x-auto rounded-xl bg-zinc-950 p-4 font-mono text-[13px] leading-6 text-zinc-100; }
-  .site-doc pre code { @apply bg-transparent p-0 text-[1em] text-inherit whitespace-pre; }
+  .site-doc pre code { @apply bg-transparent p-0 text-[1em] whitespace-pre text-inherit; overflow-wrap: normal; }
   .site-doc .table-wrap { @apply max-w-full overflow-x-auto rounded-lg border; }
   .site-doc table { @apply w-full border-collapse text-left text-sm; }
   .site-doc th { @apply border-b bg-muted/60 px-3 py-2 font-medium text-foreground; }
   .site-doc td { @apply border-b px-3 py-2 align-top; }
   .site-doc tr:last-child td { @apply border-b-0; }
-  .site-doc td code { @apply wrap-anywhere; }
+  .site-doc code { overflow-wrap: break-word; }
+  .site-doc td:first-child code { white-space: nowrap; }
+  .site-doc .table-wrap:has(.params, .pairs) { position: relative; container-type: inline-size; }
   .site-doc .claim { @apply -mx-3 scroll-mt-28 rounded-lg border-l-2 border-transparent px-2.5 py-1.5 transition-colors; }
   .site-doc .claim:has([aria-expanded="true"]) { @apply border-syntax-fn bg-syntax-fn/8; }
   .claim-toggle { @apply inline-flex size-7 cursor-pointer items-center justify-center rounded-md align-middle text-muted-foreground/70 transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-syntax-fn; }
   .claim-toggle[aria-expanded="true"] { @apply text-syntax-fn; }
   .claim-panel { @apply overflow-y-auto border bg-background p-5; }
-  .claim-panel { @apply max-xl:fixed max-xl:inset-x-0 max-xl:bottom-0 max-xl:z-50 max-xl:max-h-[75vh] max-xl:rounded-t-2xl max-xl:shadow-2xl sm:max-xl:inset-x-auto sm:max-xl:top-20 sm:max-xl:bottom-auto sm:max-xl:right-4 sm:max-xl:max-h-[calc(100vh-6rem)] sm:max-xl:w-[380px] sm:max-xl:rounded-xl xl:max-h-[calc(100vh-8rem)] xl:rounded-xl xl:shadow-sm; }
+  .claim-panel { @apply max-xl:fixed max-xl:inset-x-0 max-xl:bottom-0 max-xl:z-50 max-xl:max-h-[75vh] max-xl:rounded-t-2xl max-xl:shadow-2xl sm:max-xl:inset-x-auto sm:max-xl:top-20 sm:max-xl:bottom-auto sm:max-xl:right-4 sm:max-xl:max-h-[calc(100vh-6rem)] sm:max-xl:w-[400px] sm:max-xl:rounded-xl xl:max-h-[calc(100vh-8rem)] xl:rounded-xl xl:shadow-sm; }
 }
 
 [data-claim-open] [data-doc-outline] { display: none; }
+
+/* Reference field tables become a stacked list when they don't fit as columns. */
+  .site-doc .stacked, .site-doc .stacked tbody { display: block; }
+  .site-doc .stacked thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .site-doc .stacked tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--color-border); }
+  .site-doc .stacked tr:last-child { border-bottom: 0; }
+  .site-doc .stacked td { display: block; min-width: 0; max-width: 100%; padding: 0; border: 0; }
+  .site-doc .stacked td:first-child code { font-weight: 600; }
+  .site-doc .stacked td code { white-space: normal; box-decoration-break: clone; }
+  .site-doc .stacked td:nth-child(2) code { padding: 0; background: none; color: var(--color-muted-foreground); }
+  .site-doc .params.stacked td:nth-child(3) { display: none; }
+  .site-doc .params.stacked td.req { display: block; font-size: 0; color: var(--color-muted-foreground); }
+  .site-doc .params.stacked td.req::after { content: "required"; font-size: 0.75rem; }
+  .site-doc .params.stacked td:nth-child(4) { flex-basis: 100%; }
+  .site-doc .params.stacked td:nth-child(4):empty { display: none; }
+@container (max-width: 42rem) {
+  .site-doc .params, .site-doc .params tbody { display: block; }
+  .site-doc .params thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .site-doc .params tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--color-border); }
+  .site-doc .params tr:last-child { border-bottom: 0; }
+  .site-doc .params td { display: block; min-width: 0; max-width: 100%; padding: 0; border: 0; }
+  .site-doc .params td:first-child code { font-weight: 600; }
+  .site-doc .params td code { white-space: normal; box-decoration-break: clone; }
+  .site-doc .params td:nth-child(2) code { padding: 0; background: none; color: var(--color-muted-foreground); }
+  .site-doc .params td:nth-child(3) { display: none; }
+  .site-doc .params td.req { display: block; font-size: 0; color: var(--color-muted-foreground); }
+  .site-doc .params td.req::after { content: "required"; font-size: 0.75rem; }
+  .site-doc .params td:nth-child(4) { flex-basis: 100%; }
+  .site-doc .params td:nth-child(4):empty { display: none; }
+}
+@container (max-width: 24rem) {
+  .site-doc .pairs, .site-doc .pairs tbody { display: block; }
+  .site-doc .pairs thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .site-doc .pairs tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--color-border); }
+  .site-doc .pairs tr:last-child { border-bottom: 0; }
+  .site-doc .pairs td { display: block; min-width: 0; max-width: 100%; padding: 0; border: 0; }
+  .site-doc .pairs td:first-child code { font-weight: 600; }
+  .site-doc .pairs td code { white-space: normal; box-decoration-break: clone; }
+  .site-doc .pairs td:nth-child(2) code { padding: 0; background: none; color: var(--color-muted-foreground); }
+}
