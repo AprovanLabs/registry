@@ -2,6 +2,474 @@
   "schemaVersion": 1,
   "provider": "langfuse",
   "units": {
+    "overview": {
+      "hash": "c7897146217222fc10ee4131",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Langfuse API gives programmatic access to the traces, evaluations, prompts, and datasets of LLM applications observed in Langfuse.",
+        "audience": "Engineers building LLM applications, evaluation and quality teams, and platform administrators who automate Langfuse for several teams.",
+        "capabilities": [
+          "Search recorded spans and model generations with their inputs, outputs, and costs",
+          "Aggregate token usage, spend, latency, and score trends over time",
+          "Publish prompt versions and promote them with deployment labels",
+          "Build evaluation datasets from handwritten examples or production traces",
+          "Define scoring schemes and record evaluation results",
+          "Set custom model prices for cost tracking",
+          "Provision projects, API keys, and member roles across an organization"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "62310589e1091e46b7ba00d8",
+      "refs": "751d005bd617881ff509270d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In Langfuse, open **Project Settings**, go to **API Keys**, and create a key. Connect it as this provider's credential, using your project ID as the username and the secret key as the password.",
+        "call": {
+          "operation": "projectsGet",
+          "args": {},
+          "description": "Looks up the project tied to your API key.",
+          "read": [
+            "data[0].name",
+            "data[0].organization.name"
+          ]
+        },
+        "result": "This shows the name of the project and of the organization that owns it, confirming that the key works and that you are talking to the right Langfuse region."
+      }
+    },
+    "authentication": {
+      "hash": "95fc31a04ffdac27bce50a25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "This client authenticates with HTTP Basic authentication. The username is your Langfuse project ID and the password is the secret key of an API key. Most operations work inside one project. Creating and administering projects, keys, and memberships requires an organization-scoped key, which is available on Enterprise plans. Keys only work against the Langfuse region or self-hosted instance that issued them.",
+        "setup": [
+          "Open the project in Langfuse and go to **Project Settings**, then **API Keys**. You need the Owner or Admin role to create keys.",
+          "Create a key, choose the narrowest set of permissions that covers your use, and optionally set an expiry date.",
+          "Copy the secret key right away. Langfuse shows it only once and cannot recover it.",
+          "Find the project ID in the project settings or in the project's URL.",
+          "Store the project ID as the username and the secret key as the password for this provider. Older self-hosted versions expect the public key as the username.",
+          "For administration across projects, create a key under **Organization Settings** and **API Keys**, and connect its public key as the username with its secret key as the password."
+        ],
+        "scopes": [
+          {
+            "name": "ADMIN",
+            "description": "Full read and write access within the project."
+          },
+          {
+            "name": "MEMBER",
+            "description": "Developer access for debugging traces, building datasets, and running experiments."
+          },
+          {
+            "name": "VIEWER",
+            "description": "Read-only access to project data, suited to reporting and exports."
+          },
+          {
+            "name": "APPLICATION",
+            "description": "Access for deployed applications that send traces and fetch prompts."
+          },
+          {
+            "name": "SCORES_INGEST",
+            "description": "Permission to submit scores and nothing else, suited to collecting user feedback."
+          }
+        ],
+        "docsUrl": "https://langfuse.com/docs/api-and-data-platform/features/public-api#authentication"
+      }
+    },
+    "guides": {
+      "hash": "6674f03f762e13d62b07d8e0",
+      "refs": "66a40f27bddf05b08c6b13b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "promote-prompt",
+            "title": "Publish and promote a prompt",
+            "summary": "Save a new prompt version, label it for production, and read back what applications will receive.",
+            "steps": [
+              {
+                "title": "Save a draft version",
+                "body": "Langfuse assigns the next version number. Without a label, the new version does not affect production traffic.",
+                "call": {
+                  "as": "draft",
+                  "operation": "promptsCreate",
+                  "args": {
+                    "body": {
+                      "name": "support-reply",
+                      "type": "text",
+                      "prompt": "Answer this customer question in two friendly sentences, citing our 30-day return policy: {{question}}",
+                      "commitMessage": "Mention the 30-day return window"
+                    }
+                  }
+                },
+                "show": [
+                  "draft.version"
+                ]
+              },
+              {
+                "title": "Promote it to production",
+                "body": "Adding the `production` label moves that label from whichever version held it before.",
+                "call": {
+                  "as": "promoted",
+                  "operation": "promptVersionUpdate",
+                  "args": {
+                    "newLabels": [
+                      "production"
+                    ]
+                  },
+                  "bind": {
+                    "name": "draft.name",
+                    "version": "draft.version"
+                  }
+                }
+              },
+              {
+                "title": "Confirm the live version",
+                "body": "`promptsGet` returns the production version by default, so this matches what your application loads.",
+                "call": {
+                  "as": "live",
+                  "operation": "promptsGet",
+                  "args": {},
+                  "bind": {
+                    "promptName": "promoted.name"
+                  }
+                },
+                "show": [
+                  "live.version",
+                  "live.prompt"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "trace-to-dataset",
+            "title": "Turn a production trace into an evaluation example",
+            "summary": "Find a failed request in recent traffic and save its input to a new regression dataset.",
+            "steps": [
+              {
+                "title": "Find a failed request",
+                "body": "Look for root observations logged at error level. The `io` field group is needed to get the request input.",
+                "call": {
+                  "as": "failures",
+                  "operation": "observationsGetMany",
+                  "args": {
+                    "isRootObservation": true,
+                    "level": "ERROR",
+                    "fields": "core,basic,io",
+                    "fromStartTime": "2026-12-14T00:00:00Z",
+                    "toStartTime": "2026-12-15T00:00:00Z",
+                    "limit": 5
+                  }
+                },
+                "show": [
+                  "failures.data[0].statusMessage"
+                ]
+              },
+              {
+                "title": "Create a regression dataset",
+                "body": "Group the collected failures so later releases can be checked against them.",
+                "call": {
+                  "as": "dataset",
+                  "operation": "datasetsCreate",
+                  "args": {
+                    "name": "support-regressions",
+                    "description": "Production requests that failed in the support assistant."
+                  }
+                }
+              },
+              {
+                "title": "Add the failed input",
+                "body": "Keep the link to the source trace so reviewers can inspect the original failure. Observations return `input` as a raw string.",
+                "call": {
+                  "as": "item",
+                  "operation": "datasetItemsCreate",
+                  "args": {},
+                  "bind": {
+                    "datasetName": "dataset.name",
+                    "input": "failures.data[0].input",
+                    "sourceTraceId": "failures.data[0].traceId",
+                    "sourceObservationId": "failures.data[0].id"
+                  }
+                },
+                "show": [
+                  "item.id",
+                  "item.datasetName"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "review-low-scores",
+            "title": "Review a poorly scored trace",
+            "summary": "Look up a scoring scheme, find a trace that scored low, and leave a comment for the team.",
+            "steps": [
+              {
+                "title": "List score definitions",
+                "body": "Start from the scoring schemes defined in the project.",
+                "call": {
+                  "as": "configs",
+                  "operation": "scoreConfigsGet",
+                  "args": {
+                    "limit": 10
+                  }
+                },
+                "show": [
+                  "configs.data[0].name"
+                ]
+              },
+              {
+                "title": "Find a low score",
+                "body": "The `subject` field group reveals which trace each score rates. Range filters work only on numeric scores.",
+                "call": {
+                  "as": "lowScores",
+                  "operation": "scoresGetMany",
+                  "args": {
+                    "dataType": "NUMERIC",
+                    "valueMax": 0.5,
+                    "fields": "subject",
+                    "limit": 10
+                  },
+                  "bind": {
+                    "configId": "configs.data[0].id"
+                  }
+                },
+                "show": [
+                  "lowScores.data[0].value"
+                ]
+              },
+              {
+                "title": "Flag the trace for review",
+                "body": "When the subject is a trace, its `id` is the trace ID. Adjust `objectType` if your scores rate observations or sessions.",
+                "call": {
+                  "as": "comment",
+                  "operation": "commentsCreate",
+                  "args": {
+                    "objectType": "TRACE",
+                    "content": "Low score on this trace. Please review it before the next release."
+                  },
+                  "bind": {
+                    "projectId": "lowScores.data[0].projectId",
+                    "objectId": "lowScores.data[0].subject.id"
+                  }
+                }
+              },
+              {
+                "title": "Check the comment",
+                "body": "Read the stored comment to confirm it landed on the right trace.",
+                "call": {
+                  "as": "saved",
+                  "operation": "commentsGetById",
+                  "args": {},
+                  "bind": {
+                    "commentId": "comment.id"
+                  }
+                },
+                "show": [
+                  "saved.objectId",
+                  "saved.createdAt"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "onboard-team-project",
+            "title": "Onboard a team with its own project",
+            "summary": "Create a project for a team, give its lead access, and issue an API key. This needs an organization-scoped key.",
+            "steps": [
+              {
+                "title": "Create the project",
+                "body": "A `retention` of 0 keeps the team's data without automatic expiry.",
+                "call": {
+                  "as": "project",
+                  "operation": "projectsCreate",
+                  "args": {
+                    "name": "Support Assistant",
+                    "retention": 0
+                  }
+                },
+                "show": [
+                  "project.id"
+                ]
+              },
+              {
+                "title": "Add the team lead",
+                "body": "The user must already be a member of the organization.",
+                "call": {
+                  "as": "membership",
+                  "operation": "organizationsUpdateProjectMembership",
+                  "args": {
+                    "userId": "cmg8q3f7w0002lb08n5e6uksp",
+                    "role": "ADMIN"
+                  },
+                  "bind": {
+                    "projectId": "project.id"
+                  }
+                },
+                "show": [
+                  "membership.email"
+                ]
+              },
+              {
+                "title": "Issue an API key",
+                "body": "Save `secretKey` from this response in your secret manager, because Langfuse returns it only once.",
+                "call": {
+                  "as": "apiKey",
+                  "operation": "projectsCreateApiKey",
+                  "args": {
+                    "name": "support-service",
+                    "expiresAt": "2027-06-30T00:00:00Z"
+                  },
+                  "bind": {
+                    "projectId": "project.id"
+                  }
+                },
+                "show": [
+                  "apiKey.id",
+                  "apiKey.expiresAt"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "6342c7346f52438f2f6058c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "`observationsGetMany`, `scoresGetMany`, and `promptsListV3` use cursors. Pass `meta.cursor` back as `cursor` and stop when no cursor comes back. An observations page may hold fewer items than `limit`, or none, and still have a cursor. Other lists, such as datasets, models, and comments, take a `page` number starting at 1 and report `meta.totalPages`.",
+        "errors": "Langfuse reports failures with an HTTP status and usually a `message`. A 400 points to invalid input or conflicting filters, a 401 to bad credentials or the wrong regional host, and a 403 to a key that lacks permission or is scoped to a project where an organization key is needed. A 524 on Langfuse Cloud means the query timed out, so narrow its time range. Data written through most endpoints can take about 10 minutes to show up, while `observationsGetMany` and `metricsMetrics` read in near real time.",
+        "rateLimits": "Langfuse Cloud enforces plan-based limits per organization and resource type, shared by all projects and keys. The general limit ranges from 30 requests per minute on Hobby to 1,000 on Pro and Enterprise. Metrics queries and deletions of trace data have tighter hourly or daily quotas. After a 429, wait the number of seconds in `Retry-After`. Self-hosted instances enforce no fixed limits.",
+        "webhooks": "Webhooks are configured as automations in the Langfuse UI. They can fire when a prompt version is created, updated, or deleted, and when a metric alert triggers. Verify each delivery with the HMAC signature in the `x-langfuse-signature` header. For new traces or scores, poll `observationsGetMany` or `scoresGetMany` over a time window."
+      }
+    },
+    "groups": {
+      "hash": "a31cecb8ca2ba15b73bfe88d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "tracing",
+            "title": "Traces and metrics",
+            "summary": "Read observations, aggregate metrics, and delete traces.",
+            "operations": [
+              "observationsGetMany",
+              "metricsMetrics",
+              "traceDelete",
+              "traceDeleteMultiple"
+            ]
+          },
+          {
+            "id": "prompts",
+            "title": "Prompts",
+            "summary": "Version, deploy, and fetch prompts.",
+            "operations": [
+              "promptsListV3",
+              "promptsGet",
+              "promptsCreate",
+              "promptVersionUpdate",
+              "promptsDelete"
+            ]
+          },
+          {
+            "id": "datasets",
+            "title": "Datasets",
+            "summary": "Create evaluation datasets and manage their items.",
+            "operations": [
+              "datasetsList",
+              "datasetsCreate",
+              "datasetsGet",
+              "datasetItemsList",
+              "datasetItemsCreate",
+              "datasetItemsGet",
+              "datasetItemsDelete"
+            ]
+          },
+          {
+            "id": "scores",
+            "title": "Scores",
+            "summary": "Define scoring schemes and record or query scores.",
+            "operations": [
+              "scoresGetMany",
+              "scoresCreate",
+              "scoresDelete",
+              "scoreConfigsGet",
+              "scoreConfigsCreate",
+              "scoreConfigsGetById",
+              "scoreConfigsUpdate"
+            ]
+          },
+          {
+            "id": "comments",
+            "title": "Comments",
+            "summary": "Leave and read review comments.",
+            "operations": [
+              "commentsGet",
+              "commentsCreate",
+              "commentsGetById"
+            ]
+          },
+          {
+            "id": "models",
+            "title": "Models",
+            "summary": "Manage the model pricing used to calculate costs.",
+            "operations": [
+              "modelsList",
+              "modelsGet",
+              "modelsCreate",
+              "modelsUpsert",
+              "modelsDelete"
+            ]
+          },
+          {
+            "id": "media",
+            "title": "Media",
+            "summary": "Upload and retrieve files attached to traces and dataset items.",
+            "operations": [
+              "mediaGetUploadUrl",
+              "mediaPatch",
+              "mediaGet"
+            ]
+          },
+          {
+            "id": "projects",
+            "title": "Projects",
+            "summary": "Inspect, create, and administer projects.",
+            "operations": [
+              "projectsGet",
+              "projectsCreate",
+              "projectsUpdate",
+              "projectsDelete"
+            ]
+          },
+          {
+            "id": "api-keys",
+            "title": "API keys",
+            "summary": "List, issue, and revoke project API keys.",
+            "operations": [
+              "projectsGetApiKeys",
+              "projectsCreateApiKey",
+              "projectsDeleteApiKey"
+            ]
+          },
+          {
+            "id": "memberships",
+            "title": "Project memberships",
+            "summary": "Control which organization members can access a project.",
+            "operations": [
+              "organizationsGetProjectMemberships",
+              "organizationsUpdateProjectMembership",
+              "organizationsDeleteProjectMembership"
+            ]
+          }
+        ]
+      }
+    },
     "operations/commentsGet": {
       "hash": "df1e5922961ad932d8c17f4b",
       "model": "grok-4.8-eap",

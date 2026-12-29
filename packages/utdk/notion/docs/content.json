@@ -1,0 +1,751 @@
+{
+  "schemaVersion": 1,
+  "provider": "notion",
+  "units": {
+    "operations/getSelf": {
+      "hash": "4097e0c07f82b1c2a4480371",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the bot user associated with the current access token.",
+        "notes": "For a personal access token, `bot.owner.user` identifies the person who created the token.",
+        "example": {
+          "args": {},
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "86cb5f52a033ca0c94505d4a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a member, guest, or bot in the connected workspace by ID.",
+        "notes": "`name` is `null` for people who have not set one.",
+        "example": {
+          "args": {
+            "user_id": "e79a0b74-3bae-41c0-a9d0-e746dac3dd9b"
+          },
+          "read": [
+            "name",
+            "avatar_url"
+          ]
+        }
+      }
+    },
+    "operations/getUsers": {
+      "hash": "1091b8739d6061b71bb44cf2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the people and bots in the connected workspace.",
+        "notes": "Guests and Custom Agents are left out. Find agents with `queryAgents`.",
+        "example": {
+          "args": {
+            "page_size": 25
+          },
+          "read": [
+            "results[0].id",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createPage": {
+      "hash": "0f65a02cbc372dc5aacd99ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a page beneath another page or as a new row in a data source.",
+        "notes": "Supply content as either `markdown` or blocks, since the two cannot be combined. With `markdown` and `allow_async`, the call can return an async task to poll with `retrieveAsyncTask`.",
+        "example": {
+          "args": {
+            "parent": {
+              "data_source_id": "1a44be12-0952-4fa3-afb6-0e5a3c12bb8f"
+            },
+            "properties": {
+              "Name": {
+                "title": [
+                  {
+                    "text": {
+                      "content": "Mobile onboarding redesign"
+                    }
+                  }
+                ]
+              },
+              "Status": {
+                "select": {
+                  "name": "In progress"
+                }
+              }
+            },
+            "markdown": "Goals and milestones for the Q1 redesign."
+          },
+          "read": [
+            "id",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAPage": {
+      "hash": "fd36c874dbd3de5e6d2375d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a page's properties and metadata.",
+        "notes": "Read the page body with `listBlockChildren` or `retrievePageMarkdown`. Relation and people values are capped at 25 entries here; use `retrieveAPageProperty` for the rest.",
+        "example": {
+          "args": {
+            "page_id": "b55c9c91-384d-452b-81db-d1ef79372b75"
+          },
+          "read": [
+            "properties",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/updatePage": {
+      "hash": "b830a4a6f0a8e199ac2f22cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a page's properties, icon, cover, lock state, or trash status.",
+        "notes": "Outside a data source, `title` is the only editable property. `erase_content` clears the whole page body.",
+        "example": {
+          "args": {
+            "page_id": "b55c9c91-384d-452b-81db-d1ef79372b75",
+            "properties": {
+              "Status": {
+                "select": {
+                  "name": "Shipped"
+                }
+              }
+            }
+          },
+          "read": [
+            "last_edited_time",
+            "properties.Status"
+          ]
+        }
+      }
+    },
+    "operations/movePage": {
+      "hash": "e6ce7d656ce2019cf66f601a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Relocates a page under a different parent page or into a data source.",
+        "notes": "When moving into a data source, `missing_properties` controls whether missing properties are added to the destination schema. Only regular pages can be moved.",
+        "example": {
+          "args": {
+            "page_id": "b55c9c91-384d-452b-81db-d1ef79372b75",
+            "parent": {
+              "data_source_id": "1a44be12-0952-4fa3-afb6-0e5a3c12bb8f"
+            },
+            "missing_properties": "omit"
+          },
+          "read": [
+            "parent"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAPageProperty": {
+      "hash": "0a29aca6b4da9a9cce06e09f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads the value of a single page property.",
+        "notes": "Title, rich text, people, and relation properties come back as a paginated list, which is how you read values too long for `retrieveAPage`.",
+        "example": {
+          "args": {
+            "page_id": "b55c9c91-384d-452b-81db-d1ef79372b75",
+            "property_id": "title"
+          },
+          "read": [
+            "type",
+            "results[0].title.plain_text"
+          ]
+        }
+      }
+    },
+    "operations/retrievePageMarkdown": {
+      "hash": "c7f6fc17d750e98edccfa0e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exports the body of a page as Notion-flavored Markdown.",
+        "notes": "If `truncated` is `true`, call this again with the IDs in `unknown_block_ids` to fetch the remaining subtrees.",
+        "example": {
+          "args": {
+            "page_id": "b55c9c91-384d-452b-81db-d1ef79372b75",
+            "include_transcript": true
+          },
+          "read": [
+            "markdown",
+            "truncated"
+          ]
+        }
+      }
+    },
+    "operations/updatePageMarkdown": {
+      "hash": "21952c9f8a3aed1cf0c994c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a page body by inserting or replacing Markdown content.",
+        "notes": "Use `update_content` for targeted search and replace, `insert_content` to add content, or `replace_content` to rewrite the page. The older `replace_content_range` command is rejected.",
+        "example": {
+          "args": {
+            "page_id": "b55c9c91-384d-452b-81db-d1ef79372b75",
+            "body": {
+              "type": "update_content",
+              "update_content": {
+                "content_updates": [
+                  {
+                    "old_str": "Target launch: March",
+                    "new_str": "Target launch: April"
+                  }
+                ]
+              }
+            }
+          },
+          "read": [
+            "markdown"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAsyncTask": {
+      "hash": "c277ed227c00ce144a456529",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the progress and outcome of a background task.",
+        "notes": "While the task is pending, wait `poll_after_seconds` before checking again.",
+        "example": {
+          "args": {
+            "task_id": "task_7f3k9q"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/retrieveABlock": {
+      "hash": "697e7d99fb5a1ed19494f8db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one content block by its ID.",
+        "example": {
+          "args": {
+            "block_id": "c02fc1d3-db8b-45c5-a222-27595b15aea7"
+          },
+          "read": [
+            "type",
+            "has_children"
+          ]
+        }
+      }
+    },
+    "operations/updateABlock": {
+      "hash": "73cb20f28d6411c3b6fb2052",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Modifies the contents of an existing block or restores it from the trash.",
+        "notes": "Each field you send is replaced in full. Edit `child_page` and `child_database` blocks through `updatePage` and `updateDatabase`.",
+        "example": {
+          "args": {
+            "block_id": "c02fc1d3-db8b-45c5-a222-27595b15aea7",
+            "body": {
+              "to_do": {
+                "checked": true
+              }
+            }
+          },
+          "read": [
+            "id",
+            "last_edited_time"
+          ]
+        }
+      }
+    },
+    "operations/deleteABlock": {
+      "hash": "e0bc30bdc9a9042ef602a520",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a block to the trash.",
+        "notes": "Restore a trashed block by setting `in_trash` to `false` with `updateABlock`.",
+        "example": {
+          "args": {
+            "block_id": "c02fc1d3-db8b-45c5-a222-27595b15aea7"
+          },
+          "read": [
+            "id",
+            "in_trash"
+          ]
+        }
+      }
+    },
+    "operations/listBlockChildren": {
+      "hash": "4180edc809fd308320ff8726",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the immediate child blocks inside a page or block.",
+        "notes": "Only one level is returned. Call again on any child whose `has_children` is `true`.",
+        "example": {
+          "args": {
+            "block_id": "b55c9c91-384d-452b-81db-d1ef79372b75",
+            "page_size": 50
+          },
+          "read": [
+            "results[0].type",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/appendBlockChildren": {
+      "hash": "b1595fe7c908fbcf49f566d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Inserts new child blocks into a page or block.",
+        "notes": "Blocks go at the end unless `position` says otherwise. One request can add up to 100 children with at most two levels of nesting.",
+        "example": {
+          "args": {
+            "block_id": "b55c9c91-384d-452b-81db-d1ef79372b75",
+            "children": [
+              {
+                "type": "paragraph",
+                "paragraph": {
+                  "rich_text": [
+                    {
+                      "text": {
+                        "content": "Design review moved to Thursday."
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "read": [
+            "results[0].id"
+          ]
+        }
+      }
+    },
+    "operations/retrieveADataSource": {
+      "hash": "4b47dcb0987204cac235d596",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Describes a data source and the schema of its properties.",
+        "notes": "Find data source IDs in the `data_sources` list from `retrieveDatabase`. Use `queryDataSource` to read rows.",
+        "example": {
+          "args": {
+            "data_source_id": "1a44be12-0952-4fa3-afb6-0e5a3c12bb8f"
+          },
+          "read": [
+            "title[0].plain_text",
+            "properties"
+          ]
+        }
+      }
+    },
+    "operations/updateADataSource": {
+      "hash": "1f2fa841831973c0d5ac3c0f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a data source's schema, title, icon, parent database, or trash status.",
+        "notes": "Existing values may not carry over when you change a property type. Moving a data source to another database turns views in the old one into linked views.",
+        "example": {
+          "args": {
+            "data_source_id": "1a44be12-0952-4fa3-afb6-0e5a3c12bb8f",
+            "properties": {
+              "Launch date": {
+                "date": {}
+              }
+            }
+          },
+          "read": [
+            "properties"
+          ]
+        }
+      }
+    },
+    "operations/queryDataSource": {
+      "hash": "3bd011cd4435dd0e8d3f0870",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the rows of a data source that match optional filters and sorting.",
+        "notes": "Rows include only the title property unless you name others in `filter_properties`. Match a whole status group with `group_equals`.",
+        "example": {
+          "args": {
+            "data_source_id": "1a44be12-0952-4fa3-afb6-0e5a3c12bb8f",
+            "filter": {
+              "property": "Status",
+              "select": {
+                "equals": "In progress"
+              }
+            },
+            "sorts": [
+              {
+                "timestamp": "last_edited_time",
+                "direction": "descending"
+              }
+            ],
+            "filter_properties": [
+              "Name",
+              "Status"
+            ]
+          },
+          "read": [
+            "results[0].id",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/createDataSource": {
+      "hash": "239fb2e20cc861d160dc4ba3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds another data source, with its own schema, to an existing database.",
+        "notes": "To start a new database with its first data source, call `createDatabase`.",
+        "example": {
+          "args": {
+            "parent": {
+              "database_id": "d9824bdc-8445-4327-be8b-5b47500af6ce"
+            },
+            "title": [
+              {
+                "text": {
+                  "content": "Milestones"
+                }
+              }
+            ],
+            "properties": {
+              "Name": {
+                "title": {}
+              },
+              "Due": {
+                "date": {}
+              }
+            }
+          },
+          "read": [
+            "id",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/listDataSourceTemplates": {
+      "hash": "ab57f6cfc172450f4750b9f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the page templates available in a data source.",
+        "notes": "Pass a template ID in the `template` argument of `createPage`.",
+        "example": {
+          "args": {
+            "data_source_id": "1a44be12-0952-4fa3-afb6-0e5a3c12bb8f",
+            "name": "spec"
+          },
+          "read": [
+            "templates[0].id",
+            "templates[0].name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveDatabase": {
+      "hash": "8d36cb851e94f76f7c661346",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a database container and the data sources it holds.",
+        "example": {
+          "args": {
+            "database_id": "d9824bdc-8445-4327-be8b-5b47500af6ce"
+          },
+          "read": [
+            "title[0].plain_text",
+            "data_sources[0].id"
+          ]
+        }
+      }
+    },
+    "operations/updateDatabase": {
+      "hash": "3ca781686e269dd2d62b70d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a database's title, appearance, location, or lock and trash state.",
+        "notes": "Column schemas belong to data sources; change them with `updateADataSource`.",
+        "example": {
+          "args": {
+            "database_id": "d9824bdc-8445-4327-be8b-5b47500af6ce",
+            "title": [
+              {
+                "text": {
+                  "content": "2027 Product roadmap"
+                }
+              }
+            ],
+            "is_inline": true
+          },
+          "read": [
+            "title[0].plain_text",
+            "is_inline"
+          ]
+        }
+      }
+    },
+    "operations/createDatabase": {
+      "hash": "0a4a01343fd38e3f236f0bfe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a database together with its first data source and table view.",
+        "notes": "Define columns in `initial_data_source.properties`, or pick a built-in schema with `database_type`. The two are mutually exclusive.",
+        "example": {
+          "args": {
+            "parent": {
+              "type": "page_id",
+              "page_id": "59833787-2cf9-4fdf-8782-e53db20768a5"
+            },
+            "title": [
+              {
+                "text": {
+                  "content": "Product roadmap"
+                }
+              }
+            ],
+            "initial_data_source": {
+              "properties": {
+                "Name": {
+                  "title": {}
+                },
+                "Status": {
+                  "select": {
+                    "options": [
+                      {
+                        "name": "Planned"
+                      },
+                      {
+                        "name": "In progress"
+                      },
+                      {
+                        "name": "Shipped"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "read": [
+            "id",
+            "data_sources[0].id"
+          ]
+        }
+      }
+    },
+    "operations/search": {
+      "hash": "48925491e9a82bb784765d4e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds accessible pages and data sources whose titles match a query.",
+        "notes": "Search covers titles only and new content may take a moment to appear. Pages come back with just their title property unless `filter_properties` lists more.",
+        "example": {
+          "args": {
+            "query": "onboarding",
+            "filter": {
+              "property": "object",
+              "value": "page"
+            },
+            "sort": {
+              "timestamp": "last_edited_time",
+              "direction": "descending"
+            }
+          },
+          "read": [
+            "results[0].id",
+            "results[0].url"
+          ]
+        }
+      }
+    },
+    "operations/listComments": {
+      "hash": "23c08268ba99588df0dc3daf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the unresolved comments on a page or block.",
+        "example": {
+          "args": {
+            "block_id": "b55c9c91-384d-452b-81db-d1ef79372b75"
+          },
+          "read": [
+            "results[0].rich_text[0].plain_text",
+            "results[0].discussion_id"
+          ]
+        }
+      }
+    },
+    "operations/createAComment": {
+      "hash": "e3201b09739428ba7212ae35",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a comment on a page or block, or replies in an existing discussion.",
+        "notes": "Target exactly one of a page, a block, or a `discussion_id`, and provide either `rich_text` or `markdown`.",
+        "example": {
+          "args": {
+            "body": {
+              "parent": {
+                "page_id": "b55c9c91-384d-452b-81db-d1ef79372b75"
+              },
+              "markdown": "The latest mockups are ready for review."
+            }
+          },
+          "read": [
+            "id",
+            "discussion_id"
+          ]
+        }
+      }
+    },
+    "operations/retrieveComment": {
+      "hash": "62da506ac27ebec80a6ab746",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a single comment by its ID.",
+        "example": {
+          "args": {
+            "comment_id": "ce18f8c6-ef2a-427f-b416-43531fc7c117"
+          },
+          "read": [
+            "rich_text[0].plain_text",
+            "created_time"
+          ]
+        }
+      }
+    },
+    "operations/updateAComment": {
+      "hash": "232691b13c0231299ba91086",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the text of an existing comment.",
+        "notes": "A connection can edit only comments it created.",
+        "example": {
+          "args": {
+            "comment_id": "ce18f8c6-ef2a-427f-b416-43531fc7c117",
+            "body": {
+              "markdown": "The revised mockups are ready for review."
+            }
+          },
+          "read": [
+            "last_edited_time"
+          ]
+        }
+      }
+    },
+    "operations/deleteAComment": {
+      "hash": "93b8ebb187f47ddcf27ab4e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a comment from its discussion.",
+        "notes": "Deleting a comment written by anyone other than the calling connection returns 404.",
+        "example": {
+          "args": {
+            "comment_id": "ce18f8c6-ef2a-427f-b416-43531fc7c117"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listFileUploads": {
+      "hash": "9d57e7fd231565062c4be50b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists files this connection has uploaded, most recent first.",
+        "example": {
+          "args": {
+            "status": "uploaded",
+            "page_size": 10
+          },
+          "read": [
+            "results[0].filename",
+            "results[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createFileUpload": {
+      "hash": "a77d0ad22edcc38804f2fc8e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a file upload or an import from a public URL.",
+        "notes": "Send the bytes next with `uploadFile`. Use `multi_part` for files over 20 MiB. `multi_part` and `external_url` uploads require a `filename`.",
+        "example": {
+          "args": {
+            "filename": "launch-checklist.txt",
+            "content_type": "text/plain"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/uploadFile": {
+      "hash": "fa9f606a86de4890bdb3b2bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Transfers the contents of a file, or one part of it, for a pending upload.",
+        "notes": "For `multi_part` uploads, include `part_number` and finish with `completeFileUpload`. Then attach the upload to a block or property before `expiry_time`.",
+        "example": {
+          "args": {
+            "file_upload_id": "43833259-72ae-438e-b2b4-0f3a0143d46e",
+            "file": {
+              "filename": "launch-checklist.txt",
+              "contentType": "text/plain",
+              "content": "1. Final QA pass\n2. Publish release notes\n"
+            }
+          },
+          "read": [
+            "status",
+            "expiry_time"
+          ]
+        }
+      }
+    }
+  }
+}

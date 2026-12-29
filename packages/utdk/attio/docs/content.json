@@ -2,6 +2,636 @@
   "schemaVersion": 1,
   "provider": "attio",
   "units": {
+    "overview": {
+      "hash": "6ccdc41cdfcf09679381be55",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Attio REST API works with the data and schema of an Attio CRM workspace, covering records such as people and companies, the lists that organize them, and the notes, tasks, and activities around them.",
+        "audience": "Revenue operations engineers, internal tooling teams, and integration developers who sync customer data with Attio or automate sales and success workflows.",
+        "capabilities": [
+          "Query, search, upsert, and merge records for people, companies, and custom objects",
+          "Define custom objects, attributes, select options, and pipeline statuses",
+          "Move records through lists and update list entry values",
+          "Create notes, tasks, and comments on records",
+          "Log meetings, call recordings, and custom activities",
+          "Attach files and saved views to workspace data",
+          "Receive record and list changes through webhooks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "efe5d82e418cb07d92bc366a",
+      "refs": "4813cdd8f3ddc48e79c12b11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "As a workspace admin, open **Workspace settings**, go to **Developers**, and click **New access token**. Grant the `object_configuration:read` scope and connect the token as this provider's credential.",
+        "call": {
+          "operation": "listObjects",
+          "args": {},
+          "description": "Lists the objects in the connected workspace.",
+          "read": [
+            "data[0].api_slug",
+            "data[0].plural_noun"
+          ]
+        },
+        "result": "You see the API slug and plural display name of the first object in your workspace. Pass that slug as `object` when you query or create records."
+      }
+    },
+    "authentication": {
+      "hash": "b704fb20f3e47a63d6fa4fff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attio expects an access token in the `Authorization` bearer header. Use a workspace access token for a single workspace or the OAuth 2.0 authorization code flow for an app that serves many. Both carry scopes, and each read-write scope includes read access.",
+        "setup": [
+          "Sign in to Attio as a workspace admin and open **Workspace settings** from the menu beside your workspace name.",
+          "Select the **Developers** tab and click **New access token**.",
+          "Name the token and choose the scopes it needs. Many record calls also need `object_configuration:read`.",
+          "Copy the token and store it as this provider's credential. Workspace tokens do not expire.",
+          "For a multi-workspace app, configure scopes in the Attio developer console and obtain a token through OAuth."
+        ],
+        "scopes": [
+          {
+            "name": "object_configuration:read",
+            "description": "Read objects and their attributes. Also required by most record operations."
+          },
+          {
+            "name": "object_configuration:read-write",
+            "description": "Create and change objects and their attributes."
+          },
+          {
+            "name": "record_permission:read",
+            "description": "Query and read records."
+          },
+          {
+            "name": "record_permission:read-write",
+            "description": "Create, update, merge, and delete records."
+          },
+          {
+            "name": "list_configuration:read",
+            "description": "Read lists and their attributes."
+          },
+          {
+            "name": "list_entry:read-write",
+            "description": "Add, read, update, and remove entries in lists."
+          },
+          {
+            "name": "note:read-write",
+            "description": "Read and manage notes."
+          },
+          {
+            "name": "task:read-write",
+            "description": "Read and manage tasks."
+          },
+          {
+            "name": "comment:read-write",
+            "description": "Read threads and post or delete comments."
+          },
+          {
+            "name": "user_management:read",
+            "description": "View workspace members, which task operations also require."
+          },
+          {
+            "name": "meeting:read",
+            "description": "Read meetings."
+          },
+          {
+            "name": "webhook:read-write",
+            "description": "Create and manage event webhooks."
+          }
+        ],
+        "docsUrl": "https://docs.attio.com/rest-api/guides/authentication"
+      }
+    },
+    "guides": {
+      "hash": "cdef60c585ec8372b514802f",
+      "refs": "9067bd55854f0870465f4131",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "follow-up-on-account",
+            "title": "Assign a follow-up on an account",
+            "summary": "Find a company, log a note on it, and give a teammate a follow-up task.",
+            "inputs": {
+              "object": "companies"
+            },
+            "steps": [
+              {
+                "title": "Find the company",
+                "body": "Filter companies by name. Record queries need read access to both records and object configuration.",
+                "call": {
+                  "operation": "listRecords",
+                  "as": "matches",
+                  "args": {
+                    "filter": {
+                      "name": "Northwind Robotics"
+                    },
+                    "limit": 1
+                  },
+                  "bind": {
+                    "object": "object"
+                  }
+                },
+                "show": [
+                  "matches.data[0].web_url"
+                ]
+              },
+              {
+                "title": "Add a note",
+                "body": "Attach the note to the matching record's ID.",
+                "call": {
+                  "operation": "createNote",
+                  "as": "note",
+                  "args": {
+                    "data": {
+                      "title": "Renewal check-in",
+                      "format": "plaintext",
+                      "content": "Champion confirmed expansion to a second warehouse in February."
+                    }
+                  },
+                  "bind": {
+                    "data.parent_object": "object",
+                    "data.parent_record_id": "matches.data[0].id.record_id"
+                  }
+                }
+              },
+              {
+                "title": "Pick an assignee",
+                "body": "Tasks can only be assigned to workspace members. This example takes the first one.",
+                "call": {
+                  "operation": "listWorkspaceMembers",
+                  "as": "team",
+                  "args": {}
+                },
+                "show": [
+                  "team.data[0].email_address"
+                ]
+              },
+              {
+                "title": "Create the task",
+                "body": "Link the task to the same company through the note's parent record.",
+                "call": {
+                  "operation": "createTask",
+                  "as": "task",
+                  "args": {
+                    "data": {
+                      "content": "Prepare expansion quote for Northwind",
+                      "format": "plaintext",
+                      "deadline_at": "2027-01-15T17:00:00Z",
+                      "is_completed": false,
+                      "assignees": [
+                        {
+                          "referenced_actor_type": "workspace-member"
+                        }
+                      ]
+                    }
+                  },
+                  "bind": {
+                    "data.linked_records[0].target_object": "object",
+                    "data.linked_records[0].target_record_id": "note.data.parent_record_id",
+                    "data.assignees[0].referenced_actor_id": "team.data[0].id.workspace_member_id"
+                  }
+                },
+                "show": [
+                  "task.data.id.task_id",
+                  "task.data.deadline_at"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "review-pipeline-entry",
+            "title": "Inspect a pipeline entry",
+            "summary": "Load the entries matched by a saved list view, then open the record behind the first one.",
+            "inputs": {
+              "pipeline": "enterprise_pipeline"
+            },
+            "steps": [
+              {
+                "title": "Find a saved view",
+                "body": "Views come back ordered by ID, so choose the one you track in production code.",
+                "call": {
+                  "operation": "listViewsForList",
+                  "as": "views",
+                  "args": {
+                    "limit": 10
+                  },
+                  "bind": {
+                    "list": "pipeline"
+                  }
+                },
+                "show": [
+                  "views.data[0].title"
+                ]
+              },
+              {
+                "title": "Query its entries",
+                "body": "The view contributes only its filter. Do not combine `filter_view_id` with `filter`.",
+                "call": {
+                  "operation": "listEntries",
+                  "as": "entries",
+                  "args": {
+                    "limit": 20
+                  },
+                  "bind": {
+                    "list": "pipeline",
+                    "filter_view_id": "views.data[0].id.view_id"
+                  }
+                },
+                "show": [
+                  "entries.data[0].entry_values"
+                ]
+              },
+              {
+                "title": "Open the parent record",
+                "body": "Entries hold list-specific values, so fetch the underlying person or company separately.",
+                "call": {
+                  "operation": "getRecord",
+                  "as": "account",
+                  "args": {},
+                  "bind": {
+                    "object": "entries.data[0].parent_object",
+                    "record_id": "entries.data[0].parent_record_id"
+                  }
+                },
+                "show": [
+                  "account.data.web_url",
+                  "account.data.values"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "add-segment-field",
+            "title": "Add a dropdown field to a custom object",
+            "summary": "Create a custom object, give it a select attribute, and add a choice to that attribute.",
+            "steps": [
+              {
+                "title": "Create the object",
+                "body": "This flow needs `object_configuration:read-write`.",
+                "call": {
+                  "operation": "createObject",
+                  "as": "schema",
+                  "args": {
+                    "data": {
+                      "api_slug": "partners",
+                      "singular_noun": "Partner",
+                      "plural_noun": "Partners"
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Add a select attribute",
+                "body": "A new select attribute starts with no choices.",
+                "call": {
+                  "operation": "createAttribute",
+                  "as": "field",
+                  "args": {
+                    "target": "objects",
+                    "data": {
+                      "title": "Partner type",
+                      "description": "How this partner works with us.",
+                      "api_slug": "partner_type",
+                      "type": "select",
+                      "is_required": false,
+                      "is_unique": false,
+                      "is_multiselect": false,
+                      "config": {}
+                    }
+                  },
+                  "bind": {
+                    "identifier": "schema.data.api_slug"
+                  }
+                }
+              },
+              {
+                "title": "Add a choice",
+                "body": "Repeat this call for each remaining choice.",
+                "call": {
+                  "operation": "createSelectOption",
+                  "as": "option",
+                  "args": {
+                    "target": "objects",
+                    "data": {
+                      "title": "Reseller"
+                    }
+                  },
+                  "bind": {
+                    "identifier": "field.data.id.object_id",
+                    "attribute": "field.data.id.attribute_id"
+                  }
+                },
+                "show": [
+                  "option.data.title"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "watch-list-changes",
+            "title": "Watch a pipeline for updates",
+            "summary": "Subscribe to updates on one list's entries and check that the webhook is active.",
+            "steps": [
+              {
+                "title": "Find the list",
+                "body": "Webhook filters match on IDs, so start by loading the lists in the workspace.",
+                "call": {
+                  "operation": "listAllLists",
+                  "as": "lists",
+                  "args": {}
+                },
+                "show": [
+                  "lists.data[0].name"
+                ]
+              },
+              {
+                "title": "Subscribe to entry updates",
+                "body": "Limit deliveries to that list. Store the signing secret from this response so your server can verify the `Attio-Signature` header.",
+                "call": {
+                  "operation": "createWebhook",
+                  "as": "hook",
+                  "args": {
+                    "data": {
+                      "target_url": "https://hooks.brightpath.io/attio/pipeline",
+                      "subscriptions": [
+                        {
+                          "event_type": "list-entry.updated",
+                          "filter": {
+                            "$and": [
+                              {
+                                "field": "id.list_id",
+                                "operator": "equals"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "bind": {
+                    "data.subscriptions[0].filter[\"$and\"][0].value": "lists.data[0].id.list_id"
+                  }
+                }
+              },
+              {
+                "title": "Check the subscription",
+                "body": "Confirm the target and status of the new webhook.",
+                "call": {
+                  "operation": "getWebhook",
+                  "as": "checked",
+                  "args": {},
+                  "bind": {
+                    "webhook_id": "hook.data.id.webhook_id"
+                  }
+                },
+                "show": [
+                  "checked.data.target_url",
+                  "checked.data.status"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "eb0270f18a926b47813ff526",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Records, list entries, notes, and tasks use `limit` and `offset`. Increase `offset` by `limit` until a page comes back shorter than `limit`. Meetings, files, emails, and views use cursors: send `pagination.next_cursor` as `cursor` with the same filters until no cursor remains.",
+        "errors": "Attio reports failures with an HTTP status and a JSON body containing `type`, `code`, and `message`. A 400 points to invalid input, 403 to missing scopes, permissions, or plan features, 404 to an unknown resource, and 409 to a conflict such as a duplicate unique value or webhook subscription.",
+        "rateLimits": "Attio allows 100 read and 25 write requests per second, with stricter limits on some endpoints such as uploads and merges. A 429 means the request was not processed; retry after the time in `Retry-After`. Record and entry queries also have complexity-based limits shared across all tokens.",
+        "webhooks": "Create subscriptions with `createWebhook`, optionally filtered by event fields. Verify the hex HMAC-SHA256 in `Attio-Signature` against the raw body using the webhook secret. Delivery is at least once, so deduplicate on the `Idempotency-Key` header and respond with a 2xx within 5 seconds. Failed deliveries are retried up to 10 times."
+      }
+    },
+    "groups": {
+      "hash": "526d8630c5d28543407c516c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "objects",
+            "title": "Objects",
+            "summary": "Manage the objects that define your data model.",
+            "operations": [
+              "listObjects",
+              "createObject",
+              "getObject",
+              "updateObject",
+              "deleteObject"
+            ]
+          },
+          {
+            "id": "records",
+            "title": "Records",
+            "summary": "Query, write, merge, and inspect record data.",
+            "operations": [
+              "listRecords",
+              "searchRecords",
+              "createRecord",
+              "upsertRecord",
+              "getRecord",
+              "updateRecord",
+              "updateRecord2",
+              "deleteRecord",
+              "mergeTwoRecords",
+              "listRecordAttributeValues",
+              "writeRecordAttributeValues",
+              "listRecordEntries",
+              "querySql"
+            ]
+          },
+          {
+            "id": "attributes",
+            "title": "Attributes",
+            "summary": "Configure attributes and their select options and statuses.",
+            "operations": [
+              "listAttributes",
+              "createAttribute",
+              "getAttribute",
+              "updateAttribute",
+              "listSelectOptions",
+              "createSelectOption",
+              "updateSelectOption",
+              "listStatuses",
+              "createStatus",
+              "updateStatus"
+            ]
+          },
+          {
+            "id": "lists",
+            "title": "Lists",
+            "summary": "Create lists and control access to them.",
+            "operations": [
+              "listAllLists",
+              "createList",
+              "getList",
+              "updateList"
+            ]
+          },
+          {
+            "id": "entries",
+            "title": "List entries",
+            "summary": "Work with the records placed in lists and their values.",
+            "operations": [
+              "listEntries",
+              "createEntry",
+              "upsertListEntryByParent",
+              "getListEntry",
+              "updateListEntry",
+              "updateListEntry2",
+              "deleteListEntry",
+              "listAttributeValuesForListEntry",
+              "writeListEntryAttributeValues"
+            ]
+          },
+          {
+            "id": "views",
+            "title": "Views",
+            "summary": "Manage saved table and kanban views on objects and lists.",
+            "operations": [
+              "listViewsForObject",
+              "createObjectView",
+              "getObjectView",
+              "updateObjectView",
+              "deleteObjectView",
+              "listViewsForList",
+              "createListView",
+              "getListView",
+              "updateListView",
+              "deleteListView"
+            ]
+          },
+          {
+            "id": "activities",
+            "title": "Activities",
+            "summary": "Define activity types and log activity records.",
+            "operations": [
+              "listActivities",
+              "createActivity",
+              "getActivity",
+              "updateActivity",
+              "deleteActivity",
+              "listActivityRecords",
+              "createActivityRecord",
+              "upsertActivityRecord",
+              "getActivityRecord",
+              "updateActivityRecord",
+              "updateActivityRecord2",
+              "deleteActivityRecord"
+            ]
+          },
+          {
+            "id": "notes",
+            "title": "Notes",
+            "summary": "Read and write notes on records.",
+            "operations": [
+              "listNotes",
+              "createNote",
+              "getNote",
+              "updateNote",
+              "deleteNote"
+            ]
+          },
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "summary": "Assign and track tasks.",
+            "operations": [
+              "listTasks",
+              "createTask",
+              "getTask",
+              "updateTask",
+              "deleteTask"
+            ]
+          },
+          {
+            "id": "comments",
+            "title": "Comments",
+            "summary": "Read threads and post comments on records and entries.",
+            "operations": [
+              "listThreads",
+              "getThreadAndItsComments",
+              "createComment",
+              "getComment",
+              "deleteComment"
+            ]
+          },
+          {
+            "id": "meetings",
+            "title": "Meetings and recordings",
+            "summary": "Manage meetings, call recordings, and transcripts.",
+            "operations": [
+              "listMeetings",
+              "createMeeting",
+              "getMeeting",
+              "updateMeeting",
+              "updateMeeting2",
+              "deleteMeeting",
+              "listCallRecordings",
+              "createCallRecording",
+              "getCallRecording",
+              "deleteCallRecording",
+              "deprecatedGetCallTranscript"
+            ]
+          },
+          {
+            "id": "email",
+            "title": "Email and privacy",
+            "summary": "Read email metadata and manage unsubscribes and the blocklist.",
+            "operations": [
+              "listEmails",
+              "addEmailsToUnsubscribeList",
+              "listWorkspaceBlocklistAddresses",
+              "addOrUpdateWorkspaceBlocklistAddresses",
+              "deleteWorkspaceBlocklistAddress"
+            ]
+          },
+          {
+            "id": "files",
+            "title": "Files",
+            "summary": "Store and organize files on records.",
+            "operations": [
+              "listFiles",
+              "uploadFile",
+              "createFolder",
+              "getFile",
+              "downloadFile",
+              "deleteFile"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Subscribe to changes in the workspace.",
+            "operations": [
+              "listWebhooks",
+              "createWebhook",
+              "getWebhook",
+              "updateWebhook",
+              "deleteWebhook"
+            ]
+          },
+          {
+            "id": "workspace",
+            "title": "Workspace",
+            "summary": "Inspect the current token and workspace members.",
+            "operations": [
+              "identify",
+              "listWorkspaceMembers",
+              "getWorkspaceMember"
+            ]
+          }
+        ]
+      }
+    },
     "operations/listObjects": {
       "hash": "55df55ab81e8ba4f6c18a4f9",
       "model": "grok-4.8-eap",
@@ -1384,6 +2014,904 @@
           },
           "read": [
             "data[0].attribute_type"
+          ]
+        }
+      }
+    },
+    "operations/listWorkspaceMembers": {
+      "hash": "0691087e2580072e1d24e825",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the members of the workspace with their email addresses and access levels.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id.workspace_member_id",
+            "data[0].email_address"
+          ]
+        }
+      }
+    },
+    "operations/getWorkspaceMember": {
+      "hash": "fa8a037afb18f718e92079cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up the profile and access level of one workspace member.",
+        "example": {
+          "args": {
+            "workspace_member_id": "50cf242c-7fa3-4cad-87d0-75b1af71c57b"
+          },
+          "read": [
+            "data.first_name",
+            "data.access_level"
+          ]
+        }
+      }
+    },
+    "operations/listNotes": {
+      "hash": "84a9aac810916da49b547af0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists notes across the workspace or only those attached to one record.",
+        "notes": "Returns 10 notes per page by default. This endpoint has a lower rate limit of 10 requests per second.",
+        "example": {
+          "args": {
+            "parent_object": "companies",
+            "parent_record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d",
+            "limit": 20
+          },
+          "read": [
+            "data[0].title",
+            "data[0].content_plaintext"
+          ]
+        }
+      }
+    },
+    "operations/createNote": {
+      "hash": "6431f613a26534ee4e6daa34",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches a new plain-text or Markdown note to a record.",
+        "notes": "Set `created_at` to backdate migrated notes, or `meeting_id` to associate the note with a meeting. Markdown support covers a subset of the syntax.",
+        "example": {
+          "args": {
+            "data": {
+              "parent_object": "companies",
+              "parent_record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d",
+              "title": "Discovery call",
+              "format": "markdown",
+              "content": "Maya needs **SSO** before rollout to 65 seats in Q1."
+            }
+          },
+          "read": [
+            "data.id.note_id",
+            "data.title"
+          ]
+        }
+      }
+    },
+    "operations/getNote": {
+      "hash": "b69ec3cedd16842f0d868408",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a note's title, content, and parent record.",
+        "example": {
+          "args": {
+            "note_id": "ff3f3bd4-40f4-4f80-8187-cd02385af424"
+          },
+          "read": [
+            "data.title",
+            "data.content_markdown"
+          ]
+        }
+      }
+    },
+    "operations/updateNote": {
+      "hash": "74029bd98a5f155c30c713b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the title or body of an existing note.",
+        "notes": "Supplying `content` replaces the entire body. A note cannot be moved to another record.",
+        "example": {
+          "args": {
+            "note_id": "ff3f3bd4-40f4-4f80-8187-cd02385af424",
+            "data": {
+              "format": "markdown",
+              "content": "Maya approved **SSO** for a 65-seat rollout in Q1."
+            }
+          },
+          "read": [
+            "data.content_markdown"
+          ]
+        }
+      }
+    },
+    "operations/deleteNote": {
+      "hash": "b3c064f735c661d620707c62",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a note from the record it is attached to.",
+        "example": {
+          "args": {
+            "note_id": "ff3f3bd4-40f4-4f80-8187-cd02385af424"
+          }
+        }
+      }
+    },
+    "operations/listTasks": {
+      "hash": "7f10267d6f048a704c630c68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists tasks, optionally narrowed by assignee, completion state, or linked record.",
+        "notes": "Oldest tasks come first by default. Pass `linked_object` and `linked_record_id` together, and set `assignee` to `null` to find unassigned tasks.",
+        "example": {
+          "args": {
+            "assignee": "jordan@brightpath.io",
+            "is_completed": false,
+            "sort": "created_at:desc"
+          },
+          "read": [
+            "data[0].content_plaintext",
+            "data[0].deadline_at"
+          ]
+        }
+      }
+    },
+    "operations/createTask": {
+      "hash": "a58fb58d42d88925662a5de2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a task with a deadline, assignees, and linked records.",
+        "notes": "Content is plain text up to 2,000 characters. You can link companies by domain and people by email, and pass `null` for `deadline_at` when there is no due date.",
+        "example": {
+          "args": {
+            "data": {
+              "content": "Send the SSO security questionnaire to Maya",
+              "format": "plaintext",
+              "deadline_at": "2027-01-08T17:00:00Z",
+              "is_completed": false,
+              "linked_records": [
+                {
+                  "target_object": "companies",
+                  "target_record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d"
+                }
+              ],
+              "assignees": [
+                {
+                  "referenced_actor_type": "workspace-member",
+                  "referenced_actor_id": "50cf242c-7fa3-4cad-87d0-75b1af71c57b"
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.id.task_id",
+            "data.deadline_at"
+          ]
+        }
+      }
+    },
+    "operations/getTask": {
+      "hash": "1370d0b0f9498b5c75f0f15d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the details and completion state of one task.",
+        "example": {
+          "args": {
+            "task_id": "d3f1b6a9-2c84-4e07-9b5d-8a1f60c3e925"
+          },
+          "read": [
+            "data.content_plaintext",
+            "data.is_completed"
+          ]
+        }
+      }
+    },
+    "operations/updateTask": {
+      "hash": "061c8bee371af01bcec1eea8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reschedules, reassigns, relinks, or completes an existing task.",
+        "notes": "The task's content cannot be edited through the API.",
+        "example": {
+          "args": {
+            "task_id": "d3f1b6a9-2c84-4e07-9b5d-8a1f60c3e925",
+            "data": {
+              "is_completed": true
+            }
+          },
+          "read": [
+            "data.is_completed",
+            "data.completed_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteTask": {
+      "hash": "a3f4c4f4c166da403a185a3f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a task from the workspace.",
+        "example": {
+          "args": {
+            "task_id": "d3f1b6a9-2c84-4e07-9b5d-8a1f60c3e925"
+          }
+        }
+      }
+    },
+    "operations/listThreads": {
+      "hash": "252d14c9c39d1da3c2911fa2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the comment threads on a record or list entry.",
+        "notes": "Pair `object` with `record_id`, or `list` with `entry_id`. Each thread includes at most 80 replies; fetch the rest with `getThreadAndItsComments`.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d"
+          },
+          "read": [
+            "data[0].id.thread_id",
+            "data[0].comments[0].content_plaintext"
+          ]
+        }
+      }
+    },
+    "operations/getThreadAndItsComments": {
+      "hash": "1eb12e3d3d0bb289ea96f632",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a thread and a page of its comments in chronological order.",
+        "notes": "`created_after` helps when polling for new replies. A page holds up to 250 comments.",
+        "example": {
+          "args": {
+            "thread_id": "b81e4c27-93f0-4d6a-a5c1-0e7d2b9f6a38",
+            "created_after": "2026-12-01T00:00:00Z"
+          },
+          "read": [
+            "data.comments[0].content_plaintext",
+            "pagination.next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/createComment": {
+      "hash": "c7bf1b64697fdc4139a8da44",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a comment on behalf of a workspace member on a record, a list entry, or an existing thread.",
+        "notes": "Choose exactly one of `record`, `entry`, or `thread_id`. A workspace member's email address in the content becomes a mention.",
+        "example": {
+          "args": {
+            "data": {
+              "format": "plaintext",
+              "content": "Legal signed off on the DPA this morning.",
+              "author": {
+                "type": "workspace-member",
+                "id": "50cf242c-7fa3-4cad-87d0-75b1af71c57b"
+              },
+              "record": {
+                "object": "companies",
+                "record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d"
+              }
+            }
+          },
+          "read": [
+            "data.id.comment_id",
+            "data.thread_id"
+          ]
+        }
+      }
+    },
+    "operations/getComment": {
+      "hash": "f7e585f66cae1db9b7d8b7f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one comment along with its author and resolution state.",
+        "example": {
+          "args": {
+            "comment_id": "7a05c3d8-e619-4b2f-8c74-5d90a1b3f6e2"
+          },
+          "read": [
+            "data.content_plaintext",
+            "data.resolved_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteComment": {
+      "hash": "694b9ee95cd4c05bff138dc4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a comment, and the whole thread if that comment started it.",
+        "notes": "User-level tokens can delete only comments written by the member they act for.",
+        "example": {
+          "args": {
+            "comment_id": "7a05c3d8-e619-4b2f-8c74-5d90a1b3f6e2"
+          }
+        }
+      }
+    },
+    "operations/listEmails": {
+      "hash": "ce2cb12ae873e7773ae2fa63",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists metadata for emails exchanged with specific records, addresses, or a domain.",
+        "notes": "Message bodies are never included. At least one filter is required, and multiple filters are combined with OR. This alpha endpoint needs to be enabled by Attio.",
+        "example": {
+          "args": {
+            "domain": "northwindrobotics.com",
+            "exclude_automated_participants": true
+          },
+          "read": [
+            "data[0].subject_line",
+            "data[0].sent_at"
+          ]
+        }
+      }
+    },
+    "operations/addEmailsToUnsubscribeList": {
+      "hash": "8b1f416a80d364fd102c21b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Blocks the given email addresses from enrolling in sequences.",
+        "notes": "Active sequence runs for these addresses end immediately. Addresses already listed are ignored, so retries are safe. This endpoint is in beta.",
+        "example": {
+          "args": {
+            "data": {
+              "email_addresses": [
+                "maya.chen@northwindrobotics.com"
+              ]
+            }
+          },
+          "read": [
+            "data[0].email_address",
+            "data[0].created_at"
+          ]
+        }
+      }
+    },
+    "operations/listWorkspaceBlocklistAddresses": {
+      "hash": "76291fe489b2f9a9bc9fa4dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the email addresses and domains whose emails and calendar events are hidden in Attio.",
+        "notes": "User-level tokens must act for a workspace admin. This endpoint is in alpha and may change.",
+        "example": {
+          "args": {
+            "limit": 100
+          },
+          "read": [
+            "data[0].address",
+            "data[0].enforcement_level"
+          ]
+        }
+      }
+    },
+    "operations/addOrUpdateWorkspaceBlocklistAddresses": {
+      "hash": "8c7de88d5d6dcc202994fa5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds or updates addresses on the workspace email and calendar blocklist.",
+        "notes": "`protected` hides an email or event only when every participant is listed, while `blocked` hides it regardless. Addresses you leave out are untouched. In alpha.",
+        "example": {
+          "args": {
+            "data": {
+              "addresses": [
+                {
+                  "address": "harlowlegal.com",
+                  "enforcement_level": "blocked"
+                }
+              ]
+            }
+          },
+          "read": [
+            "data[0].address",
+            "data[0].enforcement_level"
+          ]
+        }
+      }
+    },
+    "operations/deleteWorkspaceBlocklistAddress": {
+      "hash": "b942ea4a234299b7310e0f68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes an email address or domain off the workspace blocklist.",
+        "notes": "Communications from a formerly blocked address reappear after connected mailboxes resync, which can take a few minutes. An unlisted address returns 404.",
+        "example": {
+          "args": {
+            "address": "harlowlegal.com"
+          }
+        }
+      }
+    },
+    "operations/listMeetings": {
+      "hash": "71ae8ec7588d8a33cb4139ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists meetings in the workspace, filtered by time range, participants, or linked record.",
+        "notes": "Only workspace-level tokens are supported. If you pass both `participants` and `linked_record_id`, meetings matching either one are returned. In beta.",
+        "example": {
+          "args": {
+            "linked_object": "companies",
+            "linked_record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d",
+            "sort": "start_desc"
+          },
+          "read": [
+            "data[0].title",
+            "data[0].start"
+          ]
+        }
+      }
+    },
+    "operations/createMeeting": {
+      "hash": "f5c01fff83f70482f790c6d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a meeting with its schedule and participants.",
+        "notes": "Attio can create new people and companies from participant email addresses and links those companies asynchronously. The `end` value is exclusive, so a one-day all-day meeting ends on the following date.",
+        "example": {
+          "args": {
+            "data": {
+              "title": "Northwind rollout review",
+              "description": "Review SSO setup and onboarding plan.",
+              "is_all_day": false,
+              "start": {
+                "datetime": "2026-12-10T10:00:00-06:00",
+                "timezone": "America/Chicago"
+              },
+              "end": {
+                "datetime": "2026-12-10T10:45:00-06:00",
+                "timezone": "America/Chicago"
+              },
+              "participants": [
+                {
+                  "email_address": "jordan@brightpath.io",
+                  "is_organizer": true,
+                  "status": "accepted"
+                },
+                {
+                  "email_address": "maya.chen@northwindrobotics.com",
+                  "is_organizer": false,
+                  "status": "accepted"
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.id.meeting_id",
+            "data.title"
+          ]
+        }
+      }
+    },
+    "operations/getMeeting": {
+      "hash": "ef224e34756a43f560197613",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a meeting's timing, participants, and linked records.",
+        "example": {
+          "args": {
+            "meeting_id": "4c9f0b62-d18a-4e35-b207-96e3a5c8d1f4"
+          },
+          "read": [
+            "data.title",
+            "data.participants"
+          ]
+        }
+      }
+    },
+    "operations/updateMeeting": {
+      "hash": "3845de9fab964fe829e9d689",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the set of records linked to a meeting.",
+        "notes": "Other meeting fields cannot change. Omitted records are unlinked, but a company that Attio links automatically after this call remains.",
+        "example": {
+          "args": {
+            "meeting_id": "4c9f0b62-d18a-4e35-b207-96e3a5c8d1f4",
+            "data": {
+              "linked_records": [
+                {
+                  "object": "companies",
+                  "record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d"
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.linked_records"
+          ]
+        }
+      }
+    },
+    "operations/updateMeeting2": {
+      "hash": "4f95021a679d97a34d94c06f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Links additional records to a meeting and ignores any that are already linked.",
+        "example": {
+          "args": {
+            "meeting_id": "4c9f0b62-d18a-4e35-b207-96e3a5c8d1f4",
+            "data": {
+              "linked_records": [
+                {
+                  "object": "deals",
+                  "record_id": "e60b7d14-5a92-4f8c-a3e1-2c7b9d40f865"
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.linked_records[0].record_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteMeeting": {
+      "hash": "48ffddf15e067431214c522b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a meeting that was not imported through calendar sync.",
+        "notes": "To remove a synced meeting, delete the calendar event or disconnect the calendar.",
+        "example": {
+          "args": {
+            "meeting_id": "4c9f0b62-d18a-4e35-b207-96e3a5c8d1f4"
+          }
+        }
+      }
+    },
+    "operations/listCallRecordings": {
+      "hash": "14faa5b620d7dfa066f9bdfd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the call recordings attached to a meeting and their processing status.",
+        "example": {
+          "args": {
+            "meeting_id": "4c9f0b62-d18a-4e35-b207-96e3a5c8d1f4",
+            "limit": 10
+          },
+          "read": [
+            "data[0].id.call_recording_id",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createCallRecording": {
+      "hash": "fed0fed6d6c3c63273873407",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a call recording to a meeting from a transcript and an optional video.",
+        "notes": "Segment times are in seconds. Attio downloads the video in the background from a publicly reachable URL. Limited to 1 request per second while in beta.",
+        "example": {
+          "args": {
+            "meeting_id": "4c9f0b62-d18a-4e35-b207-96e3a5c8d1f4",
+            "data": {
+              "transcript": [
+                {
+                  "speech": "Can we have SSO live before the January rollout?",
+                  "start_time": 2.5,
+                  "end_time": 6,
+                  "speaker": {
+                    "name": "Maya Chen",
+                    "email_address": "maya.chen@northwindrobotics.com"
+                  }
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.id.call_recording_id",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/getCallRecording": {
+      "hash": "0a38aebc50e33ca121d43af9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a call recording with its transcript and video link.",
+        "example": {
+          "args": {
+            "meeting_id": "4c9f0b62-d18a-4e35-b207-96e3a5c8d1f4",
+            "call_recording_id": "9d27e5a1-6b40-4c8f-91d3-f4a08c6b2e79"
+          },
+          "read": [
+            "data.status",
+            "data.transcript.raw_transcript"
+          ]
+        }
+      }
+    },
+    "operations/deleteCallRecording": {
+      "hash": "0746d5bff1b621aca835b037",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a call recording and all data associated with it.",
+        "example": {
+          "args": {
+            "meeting_id": "4c9f0b62-d18a-4e35-b207-96e3a5c8d1f4",
+            "call_recording_id": "9d27e5a1-6b40-4c8f-91d3-f4a08c6b2e79"
+          }
+        }
+      }
+    },
+    "operations/deprecatedGetCallTranscript": {
+      "hash": "60f93d3ed6be72c65d7fa5ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pages through transcript segments using the legacy transcript endpoint.",
+        "notes": "Deprecated. Read the transcript from `getCallRecording` in new code.",
+        "example": {
+          "args": {
+            "meeting_id": "4c9f0b62-d18a-4e35-b207-96e3a5c8d1f4",
+            "call_recording_id": "9d27e5a1-6b40-4c8f-91d3-f4a08c6b2e79"
+          },
+          "read": [
+            "data.transcript[0].speech"
+          ]
+        }
+      }
+    },
+    "operations/listFiles": {
+      "hash": "64cf9d3aff431f7c32bb3415",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files and folders on a record, including those connected from external storage.",
+        "example": {
+          "args": {
+            "object": "companies",
+            "record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d",
+            "storage_provider": "attio"
+          },
+          "read": [
+            "data[0].name",
+            "data[0].id.file_id"
+          ]
+        }
+      }
+    },
+    "operations/createFolder": {
+      "hash": "8bca84141637afa287a18490",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a folder on a record or connects a file or folder from an external storage provider.",
+        "example": {
+          "args": {
+            "body": {
+              "object": "companies",
+              "record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d",
+              "file_type": "folder",
+              "name": "Security documents"
+            }
+          },
+          "read": [
+            "data.id.file_id",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/uploadFile": {
+      "hash": "46cbd24ede53d6f48759306d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stores a file in Attio and attaches it to a record.",
+        "notes": "Files can be up to 50 MB, and uploads are limited to 1 per second. Omit `parent_folder_id` to place the file at the root.",
+        "example": {
+          "args": {
+            "file": "Northwind Robotics rollout checklist: SSO, user import, training.",
+            "object": "companies",
+            "record_id": "891dcbfc-9141-415d-9b2a-2238a6cc012d",
+            "parent_folder_id": "1b6d8e30-f47c-4a25-9e9b-63c0d5a7f182"
+          },
+          "read": [
+            "data.id.file_id",
+            "data.content_size"
+          ]
+        }
+      }
+    },
+    "operations/getFile": {
+      "hash": "7292774b2c359d54087328da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns metadata for one file or folder on a record.",
+        "example": {
+          "args": {
+            "file_id": "58e3a9c4-0d71-4b6e-8f2a-c91b4e07d356"
+          },
+          "read": [
+            "data.name",
+            "data.content_type"
+          ]
+        }
+      }
+    },
+    "operations/deleteFile": {
+      "hash": "ece9b94d66ecd35c0c679eba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a file or folder entry.",
+        "notes": "Deleting a folder also deletes everything inside it.",
+        "example": {
+          "args": {
+            "file_id": "58e3a9c4-0d71-4b6e-8f2a-c91b4e07d356"
+          }
+        }
+      }
+    },
+    "operations/downloadFile": {
+      "hash": "9f190c12dcdf78df79db63da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a file's contents through a redirect to a signed download URL.",
+        "example": {
+          "args": {
+            "file_id": "58e3a9c4-0d71-4b6e-8f2a-c91b4e07d356"
+          }
+        }
+      }
+    },
+    "operations/listWebhooks": {
+      "hash": "1bf99bc252d0eb2398722094",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the webhooks configured in the workspace with their subscriptions and status.",
+        "example": {
+          "args": {
+            "limit": 25
+          },
+          "read": [
+            "data[0].target_url",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createWebhook": {
+      "hash": "5d9d7feb8ae582ad955db2fe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers an HTTPS endpoint to receive Attio events.",
+        "notes": "Save the returned `secret` now, because later reads omit it. A duplicate combination of URL, event type, and filter returns 409. Webhook endpoints require a workspace-level token.",
+        "example": {
+          "args": {
+            "data": {
+              "target_url": "https://hooks.brightpath.io/attio",
+              "subscriptions": [
+                {
+                  "event_type": "record.created",
+                  "filter": null
+                },
+                {
+                  "event_type": "record.updated",
+                  "filter": null
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.id.webhook_id",
+            "data.secret"
+          ]
+        }
+      }
+    },
+    "operations/getWebhook": {
+      "hash": "005c9ede43799d9ea64e1695",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows a webhook's target URL, subscriptions, and delivery status.",
+        "example": {
+          "args": {
+            "webhook_id": "0f94c6b2-a85d-4e17-b3c9-d21e7f5a8b60"
+          },
+          "read": [
+            "data.status",
+            "data.subscriptions"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhook": {
+      "hash": "da674c558e4ceeff586d5c1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes where a webhook delivers events or which events it subscribes to.",
+        "notes": "Attio checks uniqueness again, including when only the target URL changes.",
+        "example": {
+          "args": {
+            "webhook_id": "0f94c6b2-a85d-4e17-b3c9-d21e7f5a8b60",
+            "data": {
+              "subscriptions": [
+                {
+                  "event_type": "record.created",
+                  "filter": null
+                },
+                {
+                  "event_type": "record.merged",
+                  "filter": null
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.subscriptions"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "0e17df2ff8eb20f54f00cab1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a webhook so Attio stops sending its events.",
+        "example": {
+          "args": {
+            "webhook_id": "0f94c6b2-a85d-4e17-b3c9-d21e7f5a8b60"
+          }
+        }
+      }
+    },
+    "operations/identify": {
+      "hash": "0929c56272b12b0700b2f321",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Describes the current access token, its workspace, and its granted scopes.",
+        "notes": "Invalid or revoked tokens still get a 200 response, with `active` set to `false`. Check that field before reading the others.",
+        "example": {
+          "args": {},
+          "read": [
+            "active",
+            "workspace_slug"
           ]
         }
       }

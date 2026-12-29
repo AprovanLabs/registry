@@ -2,6 +2,664 @@
   "schemaVersion": 1,
   "provider": "render",
   "units": {
+    "overview": {
+      "hash": "24327b25e918e6e8412bf3ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Render API controls cloud infrastructure hosted on Render. It covers services and deploys, managed Postgres and Key Value databases, configuration, networking, logs, and workspace administration.",
+        "audience": "Backend and platform engineers who automate deployments, provision infrastructure from internal tools, or connect Render to their incident and monitoring systems.",
+        "capabilities": [
+          "Create, scale, restart, and suspend web services, workers, and cron jobs",
+          "Trigger, track, and roll back deploys",
+          "Provision Postgres and Key Value instances and retrieve their connection strings",
+          "Manage environment variables, secret files, and shared environment groups",
+          "Attach custom domains and verify their DNS",
+          "Run one-off jobs from an existing service",
+          "Search logs and forward them to an external logging provider",
+          "Receive service events through webhooks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "a58a137bb24ec94d2ea93042",
+      "refs": "cde5b102fa32aa95488b084a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In the Render Dashboard, open **Account Settings** and create an API key for your workspace with at least **Read** access to services. Connect that key as this provider's credential.",
+        "call": {
+          "operation": "listServices",
+          "args": {
+            "limit": 5
+          },
+          "description": "Fetches a few services in the key's workspace.",
+          "read": [
+            "[0].service.id",
+            "[0].service.name"
+          ]
+        },
+        "result": "You see the ID and name of the first service in the workspace. If the workspace has no services yet, the list is empty."
+      }
+    },
+    "authentication": {
+      "hash": "48ed05c1270d77c9524f9519",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Render authenticates requests with an API key sent as a bearer token. A scoped key works in one workspace and only with the permissions you grant it, and it can never exceed your own member role. Older classic keys still carry all of your permissions across every workspace you belong to.",
+        "setup": [
+          "Open **Account Settings** in the Render Dashboard and click **Create API key**.",
+          "Name the key and choose the workspace it can access.",
+          "Grant each resource type the access level your integration needs, or choose **Read only** or **All** for every resource.",
+          "Click **Generate API key** and copy the key right away, because Render shows it in full only once.",
+          "Connect the key as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "Services",
+            "description": "Read service configuration, or create, update, and delete services and run one-off jobs with Read & write."
+          },
+          {
+            "name": "Environment variables and secret files",
+            "description": "Read or write values set directly on services."
+          },
+          {
+            "name": "Deploys",
+            "description": "View deploy history with Read, or trigger, cancel, and roll back deploys with Run."
+          },
+          {
+            "name": "Monitoring",
+            "description": "Read logs, events, and log forwarding settings."
+          },
+          {
+            "name": "Postgres instances",
+            "description": "View or manage Postgres databases. Credentials and exports have their own permissions."
+          },
+          {
+            "name": "Key Value instances",
+            "description": "View or manage Key Value instances. Connection details need a separate read permission."
+          },
+          {
+            "name": "Projects and environments",
+            "description": "View or manage projects and move resources between environments."
+          },
+          {
+            "name": "Workspaces",
+            "description": "View or manage members, webhooks, and log streams."
+          }
+        ],
+        "docsUrl": "https://render.com/docs/api-keys"
+      }
+    },
+    "guides": {
+      "hash": "35724f90b8f103a4eea1bfd0",
+      "refs": "2e7b6d2040f33ccce6648540",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "deploy-and-track",
+            "title": "Deploy a service from CI",
+            "summary": "Find a service by name, start a deploy, and check its progress.",
+            "inputs": {
+              "serviceName": "harbor-api"
+            },
+            "steps": [
+              {
+                "title": "Find the service",
+                "body": "Look up the service by its name so your pipeline doesn't need to store its ID.",
+                "call": {
+                  "as": "services",
+                  "operation": "listServices",
+                  "args": {},
+                  "bind": {
+                    "name[0]": "serviceName"
+                  }
+                }
+              },
+              {
+                "title": "Start the deploy",
+                "body": "Render builds the latest commit on the linked branch and returns immediately.",
+                "call": {
+                  "as": "deploy",
+                  "operation": "createDeploy",
+                  "args": {
+                    "deployMode": "build_and_deploy"
+                  },
+                  "bind": {
+                    "serviceId": "services[0].service.id"
+                  }
+                }
+              },
+              {
+                "title": "Check progress",
+                "body": "Repeat this call until `status` reaches `live` or a failure state such as `build_failed`.",
+                "call": {
+                  "as": "progress",
+                  "operation": "retrieveDeploy",
+                  "args": {},
+                  "bind": {
+                    "serviceId": "services[0].service.id",
+                    "deployId": "deploy.id"
+                  }
+                },
+                "show": [
+                  "progress.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "roll-back-release",
+            "title": "Roll back a bad release",
+            "summary": "Stop automatic deploys and return a service to the release that ran before the current one.",
+            "inputs": {
+              "serviceId": "srv-d4kr2p5lc2js73b9g4c0"
+            },
+            "steps": [
+              {
+                "title": "Turn off autodeploy",
+                "body": "A rollback through the API leaves autodeploy on, so disable it to keep a later push from restoring the broken change.",
+                "call": {
+                  "as": "service",
+                  "operation": "updateService",
+                  "args": {
+                    "autoDeployTrigger": "off"
+                  },
+                  "bind": {
+                    "serviceId": "serviceId"
+                  }
+                }
+              },
+              {
+                "title": "Find the previous release",
+                "body": "A successful deploy that has since been replaced has the status `deactivated`.",
+                "call": {
+                  "as": "previous",
+                  "operation": "listDeploys",
+                  "args": {
+                    "status": [
+                      "deactivated"
+                    ],
+                    "limit": 1
+                  },
+                  "bind": {
+                    "serviceId": "service.id"
+                  }
+                }
+              },
+              {
+                "title": "Roll back",
+                "body": "This starts a new deploy from that earlier release.",
+                "call": {
+                  "as": "rollback",
+                  "operation": "rollbackDeploy",
+                  "args": {},
+                  "bind": {
+                    "serviceId": "service.id",
+                    "deployId": "previous[0].deploy.id"
+                  }
+                },
+                "show": [
+                  "rollback.id",
+                  "rollback.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "investigate-failures",
+            "title": "Investigate server errors",
+            "summary": "Pull recent error responses and failure events for a service, then restart it.",
+            "inputs": {
+              "serviceId": "srv-d4kr2p5lc2js73b9g4c0"
+            },
+            "steps": [
+              {
+                "title": "Load the service",
+                "body": "The service record includes the workspace ID that log queries require.",
+                "call": {
+                  "as": "service",
+                  "operation": "retrieveService",
+                  "args": {},
+                  "bind": {
+                    "serviceId": "serviceId"
+                  }
+                }
+              },
+              {
+                "title": "Search error logs",
+                "body": "Without a time range, this covers the last hour of request logs.",
+                "call": {
+                  "as": "errors",
+                  "operation": "listLogs",
+                  "args": {
+                    "type": [
+                      "request"
+                    ],
+                    "statusCode": [
+                      "500",
+                      "502",
+                      "503"
+                    ],
+                    "limit": 20
+                  },
+                  "bind": {
+                    "ownerId": "service.ownerId",
+                    "resource[0]": "service.id"
+                  }
+                }
+              },
+              {
+                "title": "Look for crash events",
+                "body": "Check whether Render recorded the service failing.",
+                "call": {
+                  "as": "failures",
+                  "operation": "listEvents",
+                  "args": {
+                    "type": "server_failed",
+                    "limit": 5
+                  },
+                  "bind": {
+                    "serviceId": "service.id"
+                  }
+                }
+              },
+              {
+                "title": "Restart the service",
+                "body": "Restart the instances once you have captured the evidence.",
+                "call": {
+                  "as": "restart",
+                  "operation": "restartService",
+                  "args": {},
+                  "bind": {
+                    "serviceId": "service.id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm the instances",
+                "body": "List the instances to confirm they are ready after the restart.",
+                "call": {
+                  "as": "instances",
+                  "operation": "listInstances",
+                  "args": {},
+                  "bind": {
+                    "serviceId": "service.id"
+                  }
+                },
+                "show": [
+                  "errors.logs[0].message",
+                  "failures[0].event.id",
+                  "instances[0].ready"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "attach-custom-domain",
+            "title": "Attach a custom domain",
+            "summary": "Connect a domain to a service and verify its DNS configuration.",
+            "inputs": {
+              "serviceName": "harbor-api"
+            },
+            "steps": [
+              {
+                "title": "Find the service",
+                "body": "Resolve the web service that will answer on the domain.",
+                "call": {
+                  "as": "services",
+                  "operation": "listServices",
+                  "args": {
+                    "type": [
+                      "web_service"
+                    ]
+                  },
+                  "bind": {
+                    "name[0]": "serviceName"
+                  }
+                }
+              },
+              {
+                "title": "Add the domain",
+                "body": "The new domain starts unverified.",
+                "call": {
+                  "as": "domains",
+                  "operation": "createCustomDomain",
+                  "args": {
+                    "name": "api.harborlabs.dev"
+                  },
+                  "bind": {
+                    "serviceId": "services[0].service.id"
+                  }
+                },
+                "show": [
+                  "domains[0].verificationStatus"
+                ]
+              },
+              {
+                "title": "Verify DNS",
+                "body": "After you point the domain's DNS records at Render, ask Render to check them.",
+                "call": {
+                  "as": "verification",
+                  "operation": "refreshCustomDomain",
+                  "args": {},
+                  "bind": {
+                    "serviceId": "services[0].service.id",
+                    "customDomainNameOrID": "domains[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Review verification",
+                "body": "Read back the status. DNS changes can take time to propagate.",
+                "call": {
+                  "as": "checked",
+                  "operation": "listCustomDomains",
+                  "args": {},
+                  "bind": {
+                    "serviceId": "services[0].service.id",
+                    "name[0]": "domains[0].name"
+                  }
+                },
+                "show": [
+                  "checked[0].customDomain.verificationStatus"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "6cc674d4858dff0fdb7859bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most list calls return an array in which each item wraps the resource, such as `service`, beside a `cursor`. Pass the last item's `cursor` to get the next page. `limit` defaults to 20 and accepts up to 100. `listLogs` pages by time. while `hasMore` is true, send `nextStartTime` and `nextEndTime` as the next range.",
+        "errors": "Failed requests use standard HTTP status codes with a message. A 401 means the key is missing or invalid, and a 402 means payment information is needed. When a scoped key lacks a permission, the 403 has the code `insufficient_token_scope` and lists what is required. A 409 signals that the resource's current state blocks the action.",
+        "rateLimits": "Limits apply per user and are shared within groups of endpoints. Most reads allow 400 requests per minute and most writes 30. Log queries allow 30 per minute, creating services 20 per hour, and deploys and updates 10 per minute for each service. Responses include `RateLimit-Remaining` and `RateLimit-Reset`. After a 429, retry with exponential backoff and jitter.",
+        "webhooks": "Workspace admins on a Pro plan or higher can register an HTTPS endpoint with `createWebhook`. Render signs each notification following the Standard Webhooks specification, so verify it with the webhook's `secret`. The payload is small; pass its `data.id` to `retrieveEvent` for details. Respond with a 2xx status within 15 seconds. Render retries failures and disables a webhook once all retries for a notification fail."
+      }
+    },
+    "groups": {
+      "hash": "50a9578cba6cc2d606a7d15c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "workspaces",
+            "title": "Workspaces and members",
+            "summary": "Inspect workspaces, manage members, and read audit logs.",
+            "operations": [
+              "getUser",
+              "listOwners",
+              "retrieveOwner",
+              "retrieveOwnerMembers",
+              "updateWorkspaceMember",
+              "removeWorkspaceMember",
+              "listOwnerAuditLogs"
+            ]
+          },
+          {
+            "id": "services",
+            "title": "Services",
+            "summary": "Create and operate web services, static sites, workers, and cron jobs.",
+            "operations": [
+              "listServices",
+              "createService",
+              "retrieveService",
+              "updateService",
+              "deleteService",
+              "suspendService",
+              "resumeService",
+              "restartService",
+              "previewService",
+              "purgeCache",
+              "listInstances",
+              "retrieveServiceOutboundIps"
+            ]
+          },
+          {
+            "id": "scaling",
+            "title": "Scaling",
+            "summary": "Set instance counts and autoscaling rules.",
+            "operations": [
+              "scaleService",
+              "autoscaleService",
+              "deleteAutoscalingConfig"
+            ]
+          },
+          {
+            "id": "deploys",
+            "title": "Deploys",
+            "summary": "Trigger, inspect, cancel, and roll back deploys.",
+            "operations": [
+              "listDeploys",
+              "createDeploy",
+              "retrieveDeploy",
+              "cancelDeploy",
+              "rollbackDeploy"
+            ]
+          },
+          {
+            "id": "jobs",
+            "title": "One-off jobs",
+            "summary": "Run one-time commands from an existing service.",
+            "operations": [
+              "listJob",
+              "postJob",
+              "retrieveJob",
+              "cancelJob"
+            ]
+          },
+          {
+            "id": "environment-variables",
+            "title": "Environment variables",
+            "summary": "Read and write variables set directly on a service.",
+            "operations": [
+              "getEnvVarsForService",
+              "updateEnvVarsForService",
+              "retrieveEnvVar",
+              "updateEnvVar",
+              "deleteEnvVar"
+            ]
+          },
+          {
+            "id": "secret-files",
+            "title": "Secret files",
+            "summary": "Manage secret files mounted on a service.",
+            "operations": [
+              "listSecretFilesForService",
+              "updateSecretFilesForService",
+              "retrieveSecretFile",
+              "addOrUpdateSecretFile",
+              "deleteSecretFile"
+            ]
+          },
+          {
+            "id": "environment-groups",
+            "title": "Environment groups",
+            "summary": "Share configuration across services.",
+            "operations": [
+              "listEnvGroups",
+              "createEnvGroup",
+              "retrieveEnvGroup",
+              "updateEnvGroup",
+              "deleteEnvGroup",
+              "linkServiceToEnvGroup",
+              "unlinkServiceFromEnvGroup",
+              "retrieveEnvGroupEnvVar",
+              "updateEnvGroupEnvVar",
+              "deleteEnvGroupEnvVar",
+              "retrieveEnvGroupSecretFile",
+              "updateEnvGroupSecretFile",
+              "deleteEnvGroupSecretFile"
+            ]
+          },
+          {
+            "id": "postgres",
+            "title": "Postgres",
+            "summary": "Provision and operate managed Postgres databases.",
+            "operations": [
+              "listPostgres",
+              "createPostgres",
+              "retrievePostgres",
+              "updatePostgres",
+              "deletePostgres",
+              "retrievePostgresConnectionInfo",
+              "suspendPostgres",
+              "resumePostgres",
+              "restartPostgres",
+              "failoverPostgres",
+              "listPostgresUsers",
+              "createPostgresUser",
+              "deletePostgresUser"
+            ]
+          },
+          {
+            "id": "postgres-backups",
+            "title": "Postgres recovery and exports",
+            "summary": "Restore a database to an earlier point or export its data.",
+            "operations": [
+              "retrievePostgresRecoveryInfo",
+              "recoverPostgres",
+              "listPostgresExport",
+              "createPostgresExport"
+            ]
+          },
+          {
+            "id": "postgres-diagnostics",
+            "title": "Postgres diagnostics",
+            "summary": "Inspect queries, storage use, and table scans.",
+            "operations": [
+              "listPostgresProcesses",
+              "listPostgresTopQueries",
+              "listPostgresSizes",
+              "listPostgresTableScans"
+            ]
+          },
+          {
+            "id": "key-value",
+            "title": "Key Value",
+            "summary": "Manage Key Value instances and their connections.",
+            "operations": [
+              "listKeyValue",
+              "createKeyValue",
+              "retrieveKeyValue",
+              "updateKeyValue",
+              "deleteKeyValue",
+              "retrieveKeyValueConnectionInfo",
+              "suspendKeyValue",
+              "resumeKeyValue"
+            ]
+          },
+          {
+            "id": "disks",
+            "title": "Disks",
+            "summary": "Attach persistent storage and restore snapshots.",
+            "operations": [
+              "listDisks",
+              "addDisk",
+              "retrieveDisk",
+              "updateDisk",
+              "deleteDisk",
+              "listSnapshots",
+              "restoreSnapshot"
+            ]
+          },
+          {
+            "id": "custom-domains",
+            "title": "Custom domains",
+            "summary": "Connect and verify custom domains.",
+            "operations": [
+              "listCustomDomains",
+              "createCustomDomain",
+              "retrieveCustomDomain",
+              "refreshCustomDomain",
+              "deleteCustomDomain"
+            ]
+          },
+          {
+            "id": "static-site-rules",
+            "title": "Static site rules",
+            "summary": "Configure response headers, redirects, and rewrites for static sites.",
+            "operations": [
+              "listHeaders",
+              "addHeaders",
+              "updateHeaders",
+              "deleteHeader",
+              "listRoutes",
+              "addRoute",
+              "putRoutes",
+              "patchRoute",
+              "deleteRoute"
+            ]
+          },
+          {
+            "id": "projects",
+            "title": "Projects and environments",
+            "summary": "Organize resources into projects and environments.",
+            "operations": [
+              "listProjects",
+              "createProject",
+              "retrieveProject",
+              "updateProject",
+              "deleteProject",
+              "listEnvironments",
+              "createEnvironment",
+              "retrieveEnvironment",
+              "updateEnvironment",
+              "deleteEnvironment",
+              "addResourcesToEnvironment",
+              "removeResourcesFromEnvironment"
+            ]
+          },
+          {
+            "id": "logs",
+            "title": "Logs",
+            "summary": "Search and stream resource logs.",
+            "operations": [
+              "listLogs",
+              "subscribeLogs",
+              "listLogsValues"
+            ]
+          },
+          {
+            "id": "log-streams",
+            "title": "Log streams",
+            "summary": "Forward logs to an external provider.",
+            "operations": [
+              "getOwnerLogStream",
+              "updateOwnerLogStream",
+              "deleteOwnerLogStream",
+              "listResourceLogStreams",
+              "getResourceLogStream",
+              "updateResourceLogStream",
+              "deleteResourceLogStream"
+            ]
+          },
+          {
+            "id": "events",
+            "title": "Events and webhooks",
+            "summary": "Review service events and deliver them to other systems.",
+            "operations": [
+              "listEvents",
+              "retrieveEvent",
+              "listWebhooks",
+              "createWebhook",
+              "retrieveWebhook",
+              "updateWebhook",
+              "deleteWebhook",
+              "listWebhookEvents"
+            ]
+          }
+        ]
+      }
+    },
     "operations/updateWorkspaceMember": {
       "hash": "f13ce6f3cf227ff0bd4788ae",
       "model": "grok-4.8-eap",
@@ -1865,6 +2523,572 @@
           "read": [
             "tableScans[0].Table",
             "tableScans[0].Scans"
+          ]
+        }
+      }
+    },
+    "operations/listProjects": {
+      "hash": "d99e5fc48b1b881f1164222a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the projects that organize your resources.",
+        "example": {
+          "args": {
+            "ownerId": [
+              "tea-d4kq8m3lc2js73b9f1a0"
+            ]
+          },
+          "read": [
+            "[0].project.id",
+            "[0].project.name"
+          ]
+        }
+      }
+    },
+    "operations/createProject": {
+      "hash": "769434bd1ea53baf738292e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a project together with its initial environments.",
+        "example": {
+          "args": {
+            "name": "Harbor",
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "environments": [
+              {
+                "name": "Production"
+              },
+              {
+                "name": "Staging"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "environmentIds[0]"
+          ]
+        }
+      }
+    },
+    "operations/retrieveProject": {
+      "hash": "a70ff6c29c7e2e8f98421a57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a project and the IDs of its environments.",
+        "example": {
+          "args": {
+            "projectId": "prj-d4kqcb4lc2js73b9f5d0"
+          },
+          "read": [
+            "name",
+            "environmentIds"
+          ]
+        }
+      }
+    },
+    "operations/updateProject": {
+      "hash": "521ac0738a4d3b6c5d9f723d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a project.",
+        "notes": "Environment settings are changed with `updateEnvironment`.",
+        "example": {
+          "args": {
+            "projectId": "prj-d4kqcb4lc2js73b9f5d0",
+            "name": "Harbor Logistics"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteProject": {
+      "hash": "14d6e9d9b063c89629db5d31",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an empty project.",
+        "notes": "Render returns 409 while any environment in the project still holds resources.",
+        "example": {
+          "args": {
+            "projectId": "prj-d4kqcb4lc2js73b9f5d0"
+          }
+        }
+      }
+    },
+    "operations/listEnvironments": {
+      "hash": "614fdbea3f0deacea8d86176",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the environments inside one or more projects.",
+        "example": {
+          "args": {
+            "projectId": [
+              "prj-d4kqcb4lc2js73b9f5d0"
+            ]
+          },
+          "read": [
+            "[0].environment.id",
+            "[0].environment.name"
+          ]
+        }
+      }
+    },
+    "operations/createEnvironment": {
+      "hash": "0cc4eb30c9f0edc8a4924e4f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds another environment to an existing project.",
+        "example": {
+          "args": {
+            "projectId": "prj-d4kqcb4lc2js73b9f5d0",
+            "name": "QA",
+            "networkIsolationEnabled": true
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveEnvironment": {
+      "hash": "12b93da88c687a4d010f0753",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an environment and the IDs of the services, databases, and groups it contains.",
+        "example": {
+          "args": {
+            "environmentId": "evm-d4kqcb4lc2js73b9f5e0"
+          },
+          "read": [
+            "name",
+            "serviceIds"
+          ]
+        }
+      }
+    },
+    "operations/updateEnvironment": {
+      "hash": "86e9d87b239dc61e227be6c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes an environment's name, protection, or network restrictions.",
+        "notes": "Enabling protection or network isolation requires a Pro plan or higher. In a `protected` environment only admins can take destructive actions.",
+        "example": {
+          "args": {
+            "environmentId": "evm-d4kqcb4lc2js73b9f5e0",
+            "protectedStatus": "protected"
+          },
+          "read": [
+            "protectedStatus",
+            "networkIsolationEnabled"
+          ]
+        }
+      }
+    },
+    "operations/deleteEnvironment": {
+      "hash": "85894fb21f2373a4ee735473",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an empty environment from its project.",
+        "notes": "Fails with 409 if the environment still holds resources or is the project's last environment.",
+        "example": {
+          "args": {
+            "environmentId": "evm-d4m4d0slc2js73ba7g20"
+          }
+        }
+      }
+    },
+    "operations/addResourcesToEnvironment": {
+      "hash": "74ff2ffe6922e1e7f51819fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Places services, databases, or environment groups into an environment.",
+        "example": {
+          "args": {
+            "environmentId": "evm-d4kqcb4lc2js73b9f5e0",
+            "resourceIds": [
+              "srv-d4kr2p5lc2js73b9g4c0",
+              "dpg-d4kr1g8lc2js73b9g2e0-a"
+            ]
+          },
+          "read": [
+            "serviceIds",
+            "databasesIds"
+          ]
+        }
+      }
+    },
+    "operations/removeResourcesFromEnvironment": {
+      "hash": "8452109b968e1859d72598c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes resources out of an environment, leaving them ungrouped in the workspace.",
+        "example": {
+          "args": {
+            "environmentId": "evm-d4kqcb4lc2js73b9f5e0",
+            "resourceIds": [
+              "srv-d4kr2p5lc2js73b9g4c0"
+            ]
+          }
+        }
+      }
+    },
+    "operations/listEnvGroups": {
+      "hash": "96d7075f7f1df6e73f58a133",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists shared environment groups and the services linked to each.",
+        "notes": "Values are omitted here. Use `retrieveEnvGroup` to load a group's variables and files.",
+        "example": {
+          "args": {
+            "ownerId": [
+              "tea-d4kq8m3lc2js73b9f1a0"
+            ]
+          },
+          "read": [
+            "[0].envGroup.id",
+            "[0].envGroup.name"
+          ]
+        }
+      }
+    },
+    "operations/createEnvGroup": {
+      "hash": "2cf232b4a7fce65260cb72c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a reusable set of environment variables and secret files.",
+        "example": {
+          "args": {
+            "name": "harbor-shared",
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "envVars": [
+              {
+                "key": "SENTRY_ENVIRONMENT",
+                "value": "production"
+              },
+              {
+                "key": "SESSION_SIGNING_KEY",
+                "generateValue": true
+              }
+            ],
+            "serviceIds": [
+              "srv-d4kr2p5lc2js73b9g4c0"
+            ]
+          },
+          "read": [
+            "id",
+            "serviceLinks[0].name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveEnvGroup": {
+      "hash": "bff344549d387eb518ca0475",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Loads an environment group with all of its variables and secret files.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0"
+          },
+          "read": [
+            "name",
+            "envVars[0].key"
+          ]
+        }
+      }
+    },
+    "operations/updateEnvGroup": {
+      "hash": "636a097a71b42bcfdc685df0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Gives an environment group a new name.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "name": "harbor-production-shared"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteEnvGroup": {
+      "hash": "34a4a517a1f4082723e9aded",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an environment group along with every variable and secret file in it.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0"
+          }
+        }
+      }
+    },
+    "operations/linkServiceToEnvGroup": {
+      "hash": "ee47653d8b7093cba03650db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants a service access to the contents of an environment group.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "serviceId": "srv-d4kt0f4lc2js73b9j2c0"
+          },
+          "read": [
+            "serviceLinks"
+          ]
+        }
+      }
+    },
+    "operations/unlinkServiceFromEnvGroup": {
+      "hash": "7fc718b004558bff7ba658f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Detaches a service from an environment group so it loses those variables and files.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "serviceId": "srv-d4kt0f4lc2js73b9j2c0"
+          },
+          "read": [
+            "serviceLinks"
+          ]
+        }
+      }
+    },
+    "operations/retrieveEnvGroupEnvVar": {
+      "hash": "0a065a0a7e72b8d53e36766d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads a single shared variable from an environment group.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "envVarKey": "SENTRY_ENVIRONMENT"
+          },
+          "read": [
+            "value"
+          ]
+        }
+      }
+    },
+    "operations/updateEnvGroupEnvVar": {
+      "hash": "0272868d2825e067ea42a044",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets a shared variable in an environment group and returns the updated group.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "envVarKey": "CARRIER_REGION",
+            "body": {
+              "value": "us-west"
+            }
+          },
+          "read": [
+            "updatedAt",
+            "serviceLinks[0].id"
+          ]
+        }
+      }
+    },
+    "operations/deleteEnvGroupEnvVar": {
+      "hash": "d77660749a411155b13cda0e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a shared variable from an environment group.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "envVarKey": "CARRIER_REGION"
+          }
+        }
+      }
+    },
+    "operations/retrieveEnvGroupSecretFile": {
+      "hash": "3c2a76a001f4f88df21a0a06",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads the contents of a secret file stored in an environment group.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "envVarKey": "warehouse.conf"
+          },
+          "read": [
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/updateEnvGroupSecretFile": {
+      "hash": "7cec4dde6665f1c3b7bb2396",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stores or replaces a secret file shared through an environment group.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "envVarKey": "warehouse.conf",
+            "content": "host=wh.harborlabs.dev\ntoken=example-warehouse-token\n"
+          },
+          "read": [
+            "secretFiles[0].name"
+          ]
+        }
+      }
+    },
+    "operations/deleteEnvGroupSecretFile": {
+      "hash": "12a4de1c4a8b52a1ed8bd665",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a shared secret file from an environment group.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "envVarKey": "warehouse.conf"
+          }
+        }
+      }
+    },
+    "operations/listWebhooks": {
+      "hash": "dee5990847d10af18c1019fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the webhooks configured for your workspaces.",
+        "example": {
+          "args": {
+            "ownerId": [
+              "tea-d4kq8m3lc2js73b9f1a0"
+            ]
+          },
+          "read": [
+            "[0].webhook.id",
+            "[0].webhook.url"
+          ]
+        }
+      }
+    },
+    "operations/createWebhook": {
+      "hash": "66268c3a976fe28c0d4f4118",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers an HTTPS endpoint to receive workspace event notifications.",
+        "notes": "An empty `eventFilter` subscribes to every event type. Webhooks require a Pro plan or higher and admin access.",
+        "example": {
+          "args": {
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "url": "https://hooks.harborlabs.dev/render",
+            "name": "Deploy notifier",
+            "enabled": true,
+            "eventFilter": [
+              "deploy_ended",
+              "server_failed"
+            ]
+          },
+          "read": [
+            "id",
+            "secret"
+          ]
+        }
+      }
+    },
+    "operations/retrieveWebhook": {
+      "hash": "dd40698ee19bc7e5a227f75c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a webhook's destination, event filter, and signing secret.",
+        "example": {
+          "args": {
+            "webhookId": "whk-d4ku6l8lc2js73b9k1d0"
+          },
+          "read": [
+            "url",
+            "eventFilter"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhook": {
+      "hash": "d68ed21072aaa14665340e15",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a webhook's destination or event filter, or switches it on or off.",
+        "example": {
+          "args": {
+            "webhookId": "whk-d4ku6l8lc2js73b9k1d0",
+            "eventFilter": [
+              "deploy_ended",
+              "server_failed",
+              "postgres_unavailable"
+            ]
+          },
+          "read": [
+            "enabled",
+            "eventFilter"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "4a39c496d2595639b7271dfa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a webhook so Render stops sending its notifications.",
+        "example": {
+          "args": {
+            "webhookId": "whk-d4ku6l8lc2js73b9k1d0"
+          }
+        }
+      }
+    },
+    "operations/listWebhookEvents": {
+      "hash": "79addbeba1a18921888345a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists notifications sent to a webhook and how the endpoint responded.",
+        "example": {
+          "args": {
+            "webhookId": "whk-d4ku6l8lc2js73b9k1d0",
+            "sentAfter": "2026-12-27T00:00:00Z"
+          },
+          "read": [
+            "[0].webhookEvent.eventType",
+            "[0].webhookEvent.statusCode"
           ]
         }
       }

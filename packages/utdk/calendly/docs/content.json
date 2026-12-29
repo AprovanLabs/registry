@@ -2,6 +2,612 @@
   "schemaVersion": 1,
   "provider": "calendly",
   "units": {
+    "overview": {
+      "hash": "0b96dc760c340c9e467a41b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Calendly API lets applications book meetings, look up availability, and read and manage scheduling, contact, and meeting recap data in a Calendly account.",
+        "audience": "Developers who sync meetings into a CRM, embed custom scheduling in their product, or automate administration of a Calendly organization.",
+        "capabilities": [
+          "Find open time slots and book an invitee without a hosted scheduling page",
+          "List, inspect, and cancel scheduled events and view their invitees",
+          "Create and configure event types, availability schedules, and meeting limits",
+          "Generate single-use scheduling links for individual invitees",
+          "Manage contacts, contact lists, and private notes with reminders",
+          "Read Notetaker meeting recaps and transcripts",
+          "Invite and remove organization members and inspect groups and teams",
+          "Receive booking and other events through webhook subscriptions"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "1a9e3fa321ae362eadbf25b0",
+      "refs": "375c99ecd12f1616bd02dfc5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In Calendly, open the profile menu, go to **Developer**, and create a personal access token under **Personal access tokens**. Grant the `users:read` scope, then connect the token as this provider's credential.",
+        "call": {
+          "operation": "getCurrentUser",
+          "args": {},
+          "description": "Fetches the Calendly user behind the token.",
+          "read": [
+            "resource.name",
+            "resource.scheduling_url"
+          ]
+        },
+        "result": "You see the name and public scheduling page of the user who owns the token. The same `resource` also holds the user `uri` and `current_organization`, which most other calls ask for."
+      }
+    },
+    "authentication": {
+      "hash": "37ef327aef9155e25e08c69d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Calendly accepts a bearer token in the `Authorization` header. Use a personal access token for a private integration with one account, or OAuth 2.1 when other Calendly users will connect your app. Access depends on the scopes granted to the token and on the user's role in their organization.",
+        "setup": [
+          "Open your profile menu in Calendly, choose **Developer**, and open the **Personal access tokens** tab. Some accounts still manage tokens from the Integrations page.",
+          "Select **Create personal access token**, name the token, and select **Next**.",
+          "Choose at least one scope, then select **Create** and enter the verification code Calendly emails you.",
+          "Copy the token right away, because Calendly shows it only once.",
+          "Store the token as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "users:read",
+            "description": "Read user profiles, including the current user's URI and organization."
+          },
+          {
+            "name": "event_types:read",
+            "description": "Read event types and their available times."
+          },
+          {
+            "name": "event_types:write",
+            "description": "Create and update event types. Includes read access, as every write scope does."
+          },
+          {
+            "name": "scheduled_events:read",
+            "description": "Read scheduled events and their invitees, and receive invitee webhook events."
+          },
+          {
+            "name": "scheduled_events:write",
+            "description": "Book invitees, cancel events, and manage no-shows."
+          },
+          {
+            "name": "availability:read",
+            "description": "Read availability schedules, busy times, holidays, and meeting limits."
+          },
+          {
+            "name": "availability:write",
+            "description": "Change availability schedules, holidays, and meeting limits."
+          },
+          {
+            "name": "organizations:read",
+            "description": "Read organization details, memberships, invitations, and teams."
+          },
+          {
+            "name": "contacts:write",
+            "description": "Read and manage contacts, lists, custom fields, and notes."
+          },
+          {
+            "name": "meeting_recaps:read",
+            "description": "Read meeting recaps and transcripts."
+          },
+          {
+            "name": "scheduling_links:write",
+            "description": "Create single-use scheduling links."
+          },
+          {
+            "name": "webhooks:write",
+            "description": "Create, view, and delete webhook subscriptions. Also grant the read scopes for the events you subscribe to."
+          }
+        ],
+        "docsUrl": "https://developer.calendly.com/docs/authentication/overview"
+      }
+    },
+    "guides": {
+      "hash": "5a010215f354487a9c8d972d",
+      "refs": "05d6a823f858cb49469eeacf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "book-meeting",
+            "title": "Book the next open slot",
+            "summary": "Find one of your event types, look up its availability, and book a prospect into the first open slot.",
+            "steps": [
+              {
+                "title": "Identify yourself",
+                "body": "Calendly refers to resources by URI, so start by reading your user URI.",
+                "call": {
+                  "as": "me",
+                  "operation": "getCurrentUser",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Pick an active event type",
+                "body": "List the event types you can currently be booked for and inspect the first one.",
+                "call": {
+                  "as": "eventTypes",
+                  "operation": "listEventTypes",
+                  "args": {
+                    "active": true
+                  },
+                  "bind": {
+                    "user": "me.resource.uri"
+                  }
+                },
+                "show": [
+                  "eventTypes.collection[0].name"
+                ]
+              },
+              {
+                "title": "Look up open times",
+                "body": "Choose a future window of 31 days or less.",
+                "call": {
+                  "as": "slots",
+                  "operation": "listEventTypeAvailableTimes",
+                  "args": {
+                    "start_time": "2027-03-01T06:00:00Z",
+                    "end_time": "2027-03-06T06:00:00Z"
+                  },
+                  "bind": {
+                    "event_type": "eventTypes.collection[0].uri"
+                  }
+                }
+              },
+              {
+                "title": "Book the invitee",
+                "body": "Calendly sends the usual confirmation and calendar invite. If the event type requires a location, add a matching `location`.",
+                "call": {
+                  "as": "booking",
+                  "operation": "createEventInvitee",
+                  "args": {
+                    "invitee": {
+                      "name": "Marcus Bell",
+                      "email": "marcus.bell@brightline.example",
+                      "timezone": "America/New_York"
+                    }
+                  },
+                  "bind": {
+                    "event_type": "eventTypes.collection[0].uri",
+                    "start_time": "slots.collection[0].start_time"
+                  }
+                },
+                "show": [
+                  "booking.resource.event",
+                  "booking.resource.reschedule_url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "watch-bookings",
+            "title": "Get notified about new bookings",
+            "summary": "Preview a webhook payload, subscribe your server to new bookings, and confirm the subscription is active.",
+            "steps": [
+              {
+                "title": "Find your user and organization",
+                "body": "A user-scoped subscription needs both your user URI and your organization URI.",
+                "call": {
+                  "as": "me",
+                  "operation": "getCurrentUser",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Preview a payload",
+                "body": "See what an `invitee.created` delivery looks like using data from your account. Nothing is sent to your server yet.",
+                "call": {
+                  "as": "sample",
+                  "operation": "getSampleWebhookData",
+                  "args": {
+                    "event": "invitee.created",
+                    "scope": "user"
+                  },
+                  "bind": {
+                    "organization": "me.resource.current_organization",
+                    "user": "me.resource.uri"
+                  }
+                },
+                "show": [
+                  "sample.payload"
+                ]
+              },
+              {
+                "title": "Create the subscription",
+                "body": "Subscribe to the event you just previewed. Replace the signing key with a secret you generate and keep it on your server to verify deliveries.",
+                "call": {
+                  "as": "subscription",
+                  "operation": "createWebhookSubscription",
+                  "args": {
+                    "url": "https://hooks.northwind.example/calendly",
+                    "scope": "user",
+                    "signing_key": "example-webhook-secret"
+                  },
+                  "bind": {
+                    "events[0]": "sample.event",
+                    "organization": "me.resource.current_organization",
+                    "user": "me.resource.uri"
+                  }
+                }
+              },
+              {
+                "title": "Check your subscriptions",
+                "body": "Confirm that the subscription appears among your user-scoped webhooks.",
+                "call": {
+                  "as": "subscriptions",
+                  "operation": "listWebhookSubscriptions",
+                  "args": {
+                    "scope": "user"
+                  },
+                  "bind": {
+                    "organization": "subscription.resource.organization",
+                    "user": "me.resource.uri"
+                  }
+                },
+                "show": [
+                  "subscription.resource.state",
+                  "subscriptions.collection[0].callback_url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "follow-up-contact",
+            "title": "Organize a contact and schedule a follow-up",
+            "summary": "Find a contact by email, place them in a new list, and leave yourself a reminder to follow up.",
+            "steps": [
+              {
+                "title": "Find the contact",
+                "body": "Look up the contact by their exact email address.",
+                "call": {
+                  "as": "matches",
+                  "operation": "listContacts",
+                  "args": {
+                    "email": "marcus.bell@brightline.example"
+                  }
+                },
+                "show": [
+                  "matches.collection[0].name"
+                ]
+              },
+              {
+                "title": "Add them to a new list",
+                "body": "Create a static list with this contact as its first member.",
+                "call": {
+                  "as": "prospects",
+                  "operation": "createContactList",
+                  "args": {
+                    "name": "Q1 prospects"
+                  },
+                  "bind": {
+                    "contacts[0]": "matches.collection[0].uri"
+                  }
+                },
+                "show": [
+                  "prospects.resource.contact_count"
+                ]
+              },
+              {
+                "title": "Write a follow-up note",
+                "body": "Attach a private note with a reminder. Drop `remind_at` if your account does not include reminders.",
+                "call": {
+                  "as": "note",
+                  "operation": "createNote",
+                  "args": {
+                    "title": "Send proposal",
+                    "body": "Follow up with the onboarding proposal.",
+                    "remind_at": "2027-03-08T15:00:00Z"
+                  },
+                  "bind": {
+                    "contact": "matches.collection[0].uri"
+                  }
+                }
+              },
+              {
+                "title": "Review open reminders",
+                "body": "List the unfinished reminders for that contact.",
+                "call": {
+                  "as": "reminders",
+                  "operation": "listNotes",
+                  "args": {
+                    "completed": false
+                  },
+                  "bind": {
+                    "contact[0]": "note.resource.contact"
+                  }
+                },
+                "show": [
+                  "reminders.collection[0].title",
+                  "reminders.collection[0].remind_at"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "control-availability",
+            "title": "Set working hours and a booking cap",
+            "summary": "Apply one of your availability schedules to an event type and limit how often it can be booked.",
+            "steps": [
+              {
+                "title": "Load your profile",
+                "body": "Get the user URI that the next calls filter on.",
+                "call": {
+                  "as": "me",
+                  "operation": "getCurrentUser",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Find your event types",
+                "body": "List your active event types. Continue with the first one.",
+                "call": {
+                  "as": "eventTypes",
+                  "operation": "listEventTypes",
+                  "args": {
+                    "active": true
+                  },
+                  "bind": {
+                    "user": "me.resource.uri"
+                  }
+                },
+                "show": [
+                  "eventTypes.collection[0].name"
+                ]
+              },
+              {
+                "title": "Find your schedules",
+                "body": "Read the named availability schedules on your account.",
+                "call": {
+                  "as": "schedules",
+                  "operation": "listUserAvailabilitySchedules",
+                  "args": {},
+                  "bind": {
+                    "user": "me.resource.uri"
+                  }
+                },
+                "show": [
+                  "schedules.collection[0].name"
+                ]
+              },
+              {
+                "title": "Apply the schedule",
+                "body": "Attach that schedule to the event type. This works for event types that let each host use their own schedule.",
+                "call": {
+                  "as": "availability",
+                  "operation": "updateEventTypeAvailability",
+                  "args": {},
+                  "bind": {
+                    "event_type": "eventTypes.collection[0].uri",
+                    "availability_rule.user_availability_schedule": "schedules.collection[0].uri"
+                  }
+                }
+              },
+              {
+                "title": "Cap daily bookings",
+                "body": "Allow no more than three bookings a day for the same event type.",
+                "call": {
+                  "as": "limits",
+                  "operation": "updateEventTypeMeetingLimits",
+                  "args": {
+                    "daily_limit": 3
+                  },
+                  "bind": {
+                    "event_type": "availability.resource.event_type"
+                  }
+                },
+                "show": [
+                  "limits.resource.daily_limit"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "cc3046255e038e7c839cb9ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most list operations page with a cursor and default to 20 items. Set `count` to change the page size, up to 100 on most lists. Pass `pagination.next_page_token` back as `page_token` with the same filters, and stop when the token is `null`. Some collections, such as `listEventTypeAvailableTimes` and `listUserBusyTimes`, return everything at once.",
+        "errors": "Error bodies carry a `title` and a `message`, and validation errors can add a `details` array naming each bad parameter. A 400 points to invalid arguments, 401 to a bad or revoked token, 403 to a missing scope, role, or plan feature, and 404 to a resource that does not exist or is hidden from you. Conflicts such as duplicate names return 409. Filters and body fields that reference a resource take its full URI, while operations that address one resource take the UUID at the end of that URI.",
+        "rateLimits": "Calendly allows 500 requests per user per minute on paid plans and 50 on the Free plan. `createEventInvitee` has stricter limits that depend on the plan, and `deleteContact` allows 20 per minute. On a 429, wait the number of seconds in `X-RateLimit-Reset`, or use `Retry-After` when that header is present.",
+        "webhooks": "Call `createWebhookSubscription` to receive booking, no-show, event type, contact, routing form, and recap events at a public HTTPS URL. Organization scope requires an admin or owner, and each event also requires its related read scope. Verify signed deliveries with the HMAC-SHA256 value in the `Calendly-Webhook-Signature` header. Respond with 2xx and handle duplicates; Calendly retries failures for up to 24 hours and then disables the subscription."
+      }
+    },
+    "groups": {
+      "hash": "dcc8123e650396c937125398",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "scheduled-events",
+            "title": "Scheduled events and invitees",
+            "summary": "Book, view, and cancel meetings, and manage their invitees and no-shows.",
+            "operations": [
+              "listScheduledEvents",
+              "getScheduledEvent",
+              "createEventInvitee",
+              "createScheduledEventCancellation",
+              "listEventInvitees",
+              "getEventInvitee",
+              "createInviteeNoShow",
+              "getInviteeNoShow",
+              "deleteInviteeNoShow"
+            ]
+          },
+          {
+            "id": "event-types",
+            "title": "Event types",
+            "summary": "Create and configure event types and check their open time slots.",
+            "operations": [
+              "listEventTypes",
+              "getEventType",
+              "createEventType",
+              "createOneOffEventType",
+              "updateEventType",
+              "listEventTypeAvailableTimes",
+              "listEventTypeMemberships",
+              "listEventTypeNotificationSettings",
+              "updateEventTypeNotificationSettings"
+            ]
+          },
+          {
+            "id": "availability",
+            "title": "Availability",
+            "summary": "Manage working hours, busy times, and holidays.",
+            "operations": [
+              "listUserAvailabilitySchedules",
+              "getUserAvailabilitySchedule",
+              "createUserAvailabilitySchedule",
+              "updateUserAvailabilitySchedule",
+              "getEventTypeAvailability",
+              "updateEventTypeAvailability",
+              "listUserBusyTimes",
+              "listUserHolidays",
+              "updateUserHoliday"
+            ]
+          },
+          {
+            "id": "meeting-limits",
+            "title": "Meeting limits",
+            "summary": "Cap the number of meetings per user or per event type.",
+            "operations": [
+              "listUserMeetingLimits",
+              "updateUserMeetingLimits",
+              "listEventTypeMeetingLimits",
+              "updateEventTypeMeetingLimits"
+            ]
+          },
+          {
+            "id": "single-use-links",
+            "title": "Single-use links",
+            "summary": "Create standard or customized links that can be booked once.",
+            "operations": [
+              "createSchedulingLink",
+              "listShares",
+              "createShare",
+              "updateShare",
+              "deleteShare"
+            ]
+          },
+          {
+            "id": "contacts",
+            "title": "Contacts",
+            "summary": "Manage contacts, their custom fields, and the private notes attached to them.",
+            "operations": [
+              "listContacts",
+              "getContact",
+              "createContact",
+              "updateContact",
+              "deleteContact",
+              "listContactCustomFieldDefinitions",
+              "getContactCustomFieldDefinition",
+              "createContactCustomFieldDefinition",
+              "listNotes",
+              "getNote",
+              "createNote"
+            ]
+          },
+          {
+            "id": "contact-lists",
+            "title": "Contact lists",
+            "summary": "Organize contacts into lists and read saved views.",
+            "operations": [
+              "listContactLists",
+              "getContactList",
+              "createContactList",
+              "updateContactList",
+              "addContactsToStaticList",
+              "removeContactsFromStaticList"
+            ]
+          },
+          {
+            "id": "meeting-recaps",
+            "title": "Meeting recaps",
+            "summary": "Read and edit Notetaker recaps and transcripts.",
+            "operations": [
+              "listMeetingRecaps",
+              "getMeetingRecap",
+              "updateMeetingRecap",
+              "deleteMeetingRecap",
+              "getMeetingRecapTranscript"
+            ]
+          },
+          {
+            "id": "routing-forms",
+            "title": "Routing forms",
+            "summary": "Read routing forms and the responses submitted through them.",
+            "operations": [
+              "listRoutingForms",
+              "getRoutingForm",
+              "listRoutingFormSubmissions",
+              "getRoutingFormSubmission"
+            ]
+          },
+          {
+            "id": "users",
+            "title": "Users",
+            "summary": "Read user profiles and configured meeting locations.",
+            "operations": [
+              "getCurrentUser",
+              "getUser",
+              "listUserLocations"
+            ]
+          },
+          {
+            "id": "organizations",
+            "title": "Organizations, teams, and groups",
+            "summary": "Administer organization membership and inspect teams and groups.",
+            "operations": [
+              "getOrganization",
+              "listOrganizationMemberships",
+              "getOrganizationMembership",
+              "deleteOrganizationMembership",
+              "listOrganizationInvitations",
+              "getOrganizationInvitation",
+              "createOrganizationInvitation",
+              "revokeOrganizationInvitation",
+              "listTeams",
+              "getTeam",
+              "listGroups",
+              "getGroup",
+              "listGroupRelationships",
+              "getGroupRelationship"
+            ]
+          },
+          {
+            "id": "compliance",
+            "title": "Audit and compliance",
+            "summary": "Review activity and outgoing messages and request data deletion on Enterprise plans.",
+            "operations": [
+              "listActivityLogEntries",
+              "listOutgoingCommunications",
+              "deleteInviteeData",
+              "deleteScheduledEventData"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Subscribe to Calendly events and preview their payloads.",
+            "operations": [
+              "listWebhookSubscriptions",
+              "getWebhookSubscription",
+              "createWebhookSubscription",
+              "deleteWebhookSubscription",
+              "getSampleWebhookData"
+            ]
+          }
+        ]
+      }
+    },
     "operations/listActivityLogEntries": {
       "hash": "3419961a83a094653adc61aa",
       "model": "grok-4.8-eap",
@@ -1621,7 +2227,7 @@
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Registers a public callback URL that Calendly posts to when chosen events occur.",
-        "notes": "Each event requires its matching read scope, such as `scheduled_events:read` for `invitee.created`. The URL cannot be changed later. Set `signing_key` so your endpoint can verify deliveries.",
+        "notes": "Each event requires its matching read scope, such as `scheduled_events:read` for `invitee.created`, and some events allow only certain `scope` values. The URL cannot be changed later. Set `signing_key` so your endpoint can verify deliveries.",
         "example": {
           "args": {
             "url": "https://hooks.northwind.example/calendly",

@@ -2,6 +2,843 @@
   "schemaVersion": 1,
   "provider": "pipedrive",
   "units": {
+    "overview": {
+      "hash": "cedd05dd57962baef6947dd9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Pipedrive API v1 gives access to a Pipedrive CRM account, covering leads, notes, files, custom fields, sales statistics, projects, users, and webhooks. This set of v1 operations handles the supporting data around deals, people, organizations, products, and activities; Pipedrive moved core create, read, and update calls for those records to its v2 API.",
+        "audience": "Sales operations teams and developers who sync CRM data with other systems, capture inbound leads, or automate pipeline reporting and account administration.",
+        "capabilities": [
+          "Create, search, and label leads in the Leads Inbox",
+          "Measure deal totals, timelines, and pipeline conversion rates",
+          "Merge duplicate records and manage followers and participants",
+          "Attach notes, comments, files, and call logs to CRM records",
+          "Define custom fields and saved filters",
+          "Run post-sale projects with phases and tasks",
+          "Administer users, permissions, and visibility roles",
+          "Receive change notifications through webhooks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "262d73b7a26416b0598d0b6a",
+      "refs": "e4cc04ae74361871083d5f57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In Pipedrive, open **Company settings**, then **Personal preferences**, and copy your token from the **API** tab. Connect that token as this provider's credential.",
+        "call": {
+          "operation": "getDealsSummary",
+          "args": {
+            "status": "open"
+          },
+          "description": "Totals the open deals visible to the token's user.",
+          "read": [
+            "data.total_count",
+            "data.total_currency_converted_value_formatted"
+          ]
+        },
+        "result": "This shows how many open deals you can see and their combined value converted into your default currency. A response confirms the token works."
+      }
+    },
+    "authentication": {
+      "hash": "b6c06cbb68a545b21c3db877",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "This provider authenticates with a personal Pipedrive API token sent as the `api_token` parameter. A token belongs to one user in one company and has that user's full access. Marketplace apps that serve other companies use OAuth 2.0, where access is limited to the scopes the app requests. The scopes below apply to OAuth apps, and specialized integrations such as calling, video, and messaging depend on their own scopes.",
+        "setup": [
+          "Open Pipedrive in the company you want to connect. Each company you belong to has its own token.",
+          "Click your account name in the top right and go to **Company settings**, then **Personal preferences**, then **API**.",
+          "If the **API** tab is missing, ask an admin to enable API access for your permission set.",
+          "Copy the token and store it as this provider's credential.",
+          "Regenerate the token only when you are ready to update every integration, because a user has one active token at a time."
+        ],
+        "scopes": [
+          {
+            "name": "base",
+            "description": "Read the authorized user's settings and the account's currencies."
+          },
+          {
+            "name": "deals:read",
+            "description": "Read deal data, pipelines, statistics, notes, files, and filters. `deals:full` adds write access."
+          },
+          {
+            "name": "contacts:full",
+            "description": "Manage people, organizations, and their followers, plus files, notes, and filters. Use `contacts:read` for read-only access."
+          },
+          {
+            "name": "leads:full",
+            "description": "Manage leads and lead labels, or use `leads:read` to only view them."
+          },
+          {
+            "name": "products:read",
+            "description": "Read products with their fields, files, and followers."
+          },
+          {
+            "name": "projects:full",
+            "description": "Manage projects and their tasks. `projects:read` grants read-only access."
+          },
+          {
+            "name": "mail:read",
+            "description": "Read email threads and messages."
+          },
+          {
+            "name": "goals:read",
+            "description": "Read sales goals and their progress."
+          },
+          {
+            "name": "recents:read",
+            "description": "Read recent changes and record histories across the account."
+          },
+          {
+            "name": "users:read",
+            "description": "Read users, their permissions, roles, and followers."
+          },
+          {
+            "name": "phone-integration",
+            "description": "Log calls and attach recordings for telephony integrations."
+          },
+          {
+            "name": "admin",
+            "description": "Perform admin tasks such as managing users, custom fields, activity types, and the app's webhooks."
+          }
+        ],
+        "docsUrl": "https://pipedrive.readme.io/docs/how-to-find-the-api-token"
+      }
+    },
+    "guides": {
+      "hash": "ab1779e39462f8da5aa4cc19",
+      "refs": "dd8f8e31dc0d77f441f8055b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "capture-inbound-lead",
+            "title": "Capture an inbound lead",
+            "summary": "Create a lead from a website inquiry, attach the inquiry text, and confirm the notes on record.",
+            "steps": [
+              {
+                "title": "Create the lead",
+                "body": "Every lead needs an existing person or organization. `origin_id` records which integration brought it in.",
+                "call": {
+                  "as": "lead",
+                  "operation": "addLead",
+                  "args": {
+                    "title": "Harbor Logistics warehouse expansion",
+                    "person_id": 305,
+                    "value": {
+                      "amount": 18500,
+                      "currency": "USD"
+                    },
+                    "origin_id": "website-quote-form"
+                  }
+                },
+                "show": [
+                  "lead.data.id"
+                ]
+              },
+              {
+                "title": "Attach the inquiry",
+                "body": "Pass the new lead's ID so the rep sees the context in the Leads Inbox.",
+                "call": {
+                  "as": "note",
+                  "operation": "addNote",
+                  "args": {
+                    "content": "Requested pricing for 40 scanning stations across two warehouses."
+                  },
+                  "bind": {
+                    "lead_id": "lead.data.id"
+                  }
+                }
+              },
+              {
+                "title": "Review the lead's notes",
+                "body": "Read back the notes now linked to the lead.",
+                "call": {
+                  "as": "notes",
+                  "operation": "getNotes",
+                  "args": {
+                    "limit": 10
+                  },
+                  "bind": {
+                    "lead_id": "note.data.lead_id"
+                  }
+                },
+                "show": [
+                  "notes.data[0].content"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "report-filtered-pipeline",
+            "title": "Report on a filtered pipeline",
+            "summary": "Find a saved deal filter and use it to total open deals and forecast upcoming closes.",
+            "steps": [
+              {
+                "title": "Find a deal filter",
+                "body": "List the saved filters that apply to deals.",
+                "call": {
+                  "as": "filters",
+                  "operation": "getFilters",
+                  "args": {
+                    "type": "deals"
+                  }
+                },
+                "show": [
+                  "filters.data[0].name"
+                ]
+              },
+              {
+                "title": "Total the matching deals",
+                "body": "Summarize the open deals that match the first filter.",
+                "call": {
+                  "as": "summary",
+                  "operation": "getDealsSummary",
+                  "args": {
+                    "status": "open"
+                  },
+                  "bind": {
+                    "filter_id": "filters.data[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Forecast the next quarter",
+                "body": "Reuse the same filter to group deals by expected close month and show both totals.",
+                "call": {
+                  "as": "timeline",
+                  "operation": "getDealsTimeline",
+                  "args": {
+                    "start_date": "2027-01-01",
+                    "interval": "month",
+                    "amount": 3,
+                    "field_key": "expected_close_date",
+                    "exclude_deals": 1
+                  },
+                  "bind": {
+                    "filter_id": "filters.data[0].id"
+                  }
+                },
+                "show": [
+                  "summary.data.total_count",
+                  "timeline.data.totals"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "start-onboarding-project",
+            "title": "Kick off an onboarding project",
+            "summary": "Create a project from a template on its board and give the first task a due date.",
+            "steps": [
+              {
+                "title": "Pick a template",
+                "body": "List templates to learn which board the first one uses.",
+                "call": {
+                  "as": "templates",
+                  "operation": "getProjectTemplates",
+                  "args": {
+                    "limit": 10
+                  }
+                },
+                "show": [
+                  "templates.data[0].title"
+                ]
+              },
+              {
+                "title": "Load the board's phases",
+                "body": "The new project starts in the first phase of the template's board.",
+                "call": {
+                  "as": "phases",
+                  "operation": "getProjectsPhases",
+                  "args": {},
+                  "bind": {
+                    "board_id": "templates.data[0].projects_board_id"
+                  }
+                }
+              },
+              {
+                "title": "Create the project",
+                "body": "Link the customer organization so the project shows up on its record.",
+                "call": {
+                  "as": "project",
+                  "operation": "addProject",
+                  "args": {
+                    "title": "Harbor Logistics onboarding",
+                    "org_id": 87,
+                    "start_date": "2027-01-04"
+                  },
+                  "bind": {
+                    "template_id": "templates.data[0].id",
+                    "board_id": "phases.data[0].board_id",
+                    "phase_id": "phases.data[0].id"
+                  }
+                }
+              },
+              {
+                "title": "List the generated tasks",
+                "body": "Fetch the open tasks the template created.",
+                "call": {
+                  "as": "tasks",
+                  "operation": "getTasks",
+                  "args": {
+                    "done": 0
+                  },
+                  "bind": {
+                    "project_id": "project.data.id"
+                  }
+                }
+              },
+              {
+                "title": "Schedule the first task",
+                "body": "Set a due date for the first task in the list.",
+                "call": {
+                  "as": "task",
+                  "operation": "updateTask",
+                  "args": {
+                    "due_date": "2027-01-08"
+                  },
+                  "bind": {
+                    "id": "tasks.data[0].id"
+                  }
+                },
+                "show": [
+                  "task.data.title",
+                  "task.data.due_date"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "log-lead-call",
+            "title": "Log a call on a lead",
+            "summary": "Record an outbound call against a contact's lead and check the saved call log.",
+            "steps": [
+              {
+                "title": "Find the contact's lead",
+                "body": "Fetch the active leads for the person who was called.",
+                "call": {
+                  "as": "leads",
+                  "operation": "getLeads",
+                  "args": {
+                    "person_id": 305,
+                    "limit": 1
+                  }
+                },
+                "show": [
+                  "leads.data[0].title"
+                ]
+              },
+              {
+                "title": "Record the call",
+                "body": "Tie the call to that lead and the same person.",
+                "call": {
+                  "as": "loggedCall",
+                  "operation": "addCallLog",
+                  "args": {
+                    "outcome": "connected",
+                    "to_phone_number": "+13125550148",
+                    "start_time": "2026-11-12T15:30:00Z",
+                    "end_time": "2026-11-12T15:42:00Z",
+                    "subject": "Qualification call"
+                  },
+                  "bind": {
+                    "lead_id": "leads.data[0].id",
+                    "person_id": "leads.data[0].person_id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm the call log",
+                "body": "Read the saved log to see its outcome and the activity Pipedrive attached.",
+                "call": {
+                  "as": "callLog",
+                  "operation": "getCallLog",
+                  "args": {},
+                  "bind": {
+                    "id": "loggedCall.data.id"
+                  }
+                },
+                "show": [
+                  "callLog.data.outcome",
+                  "callLog.data.activity_id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "onboard-sales-rep",
+            "title": "Onboard a new sales rep",
+            "summary": "Choose a permission set, add a user with it, and place that user in a new visibility role.",
+            "steps": [
+              {
+                "title": "Choose a permission set",
+                "body": "List the permission sets for the sales app. The first one may be an admin set, so pick carefully before using this in production. Managing users and roles requires admin access.",
+                "call": {
+                  "as": "permissionSets",
+                  "operation": "getPermissionSets",
+                  "args": {
+                    "app": "sales"
+                  }
+                },
+                "show": [
+                  "permissionSets.data[0].name"
+                ]
+              },
+              {
+                "title": "Add the user",
+                "body": "Grant sales access with the selected permission set.",
+                "call": {
+                  "as": "rep",
+                  "operation": "addUser",
+                  "args": {
+                    "email": "jordan.reyes@northline.example",
+                    "access": [
+                      {
+                        "app": "sales"
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "access[0].permission_set_id": "permissionSets.data[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Create a role for the team",
+                "body": "Roles control which records their members can see by default.",
+                "call": {
+                  "as": "role",
+                  "operation": "addRole",
+                  "args": {
+                    "name": "Midwest account managers"
+                  }
+                }
+              },
+              {
+                "title": "Assign the role",
+                "body": "Put the new rep into the role.",
+                "call": {
+                  "as": "assignment",
+                  "operation": "addRoleAssignment",
+                  "args": {},
+                  "bind": {
+                    "id": "role.data.id",
+                    "user_id": "rep.data.id"
+                  }
+                }
+              },
+              {
+                "title": "Verify the assignment",
+                "body": "Check the role now attached to the rep.",
+                "call": {
+                  "as": "roles",
+                  "operation": "getUserRoleAssignments",
+                  "args": {},
+                  "bind": {
+                    "id": "assignment.data.user_id"
+                  }
+                },
+                "show": [
+                  "roles.data[0].name"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "4ae0d87478dd4cfaa3afdd80",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most list operations use offset pagination with `start` and `limit`. Check `more_items_in_collection` in `additional_data`, which some operations nest under `pagination`, and continue from `next_start` while it is true. Projects, project templates, tasks, and changelogs use cursors: pass `additional_data.next_cursor` as `cursor` until it is null. The usual maximum page size is 500, with lower caps for files and call logs.",
+        "errors": "Successful responses carry `success: true` and a `data` payload, which can be null for an empty list. Failures return `success: false` with `error` and often `error_info` messages. A 401 means the token is invalid or was regenerated, 402 means the company account is inactive, 403 points to missing permissions or a usage limit, and 404 means the resource is unavailable. A 410 signals a resource that is permanently gone, 415 can mean a feature is not enabled, and 422 on webhook creation means the webhook limit was reached.",
+        "rateLimits": "Each company has a daily API budget shared by all users and sized by plan and seat count. Every call spends tokens from that budget, with search and list calls costing more than single reads. Separately, each token has a burst limit over a rolling two-second window, reported in the `x-ratelimit-remaining` and `x-ratelimit-reset` headers. Exceeding either limit returns 429. Back off after a burst limit; an exhausted daily budget stays blocked until it resets at midnight in Pipedrive's server time zone. Continuing to send heavy traffic after a 429 can earn a 403 block.",
+        "webhooks": "Create a subscription with `addWebhook` by pairing an `event_action` (`create`, `change`, `delete`) with an `event_object` such as `deal`. Pipedrive posts each event to a public URL and delivers only events for records the webhook's user can access. Version 2 payloads include the current `data` and the changed fields' `previous` values. Protect the endpoint with HTTP Basic credentials and answer with a 2xx within 10 seconds, or Pipedrive retries. Repeated failures get a webhook paused and eventually deleted. Review delivery status with `getWebhooks` and unsubscribe with `deleteWebhook`. `getRecents` offers a polling alternative."
+      }
+    },
+    "groups": {
+      "hash": "37ed20c1685f850e9a90f5a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "deals",
+            "title": "Deals",
+            "summary": "Summarize, merge, and inspect deals with their followers, participants, and history.",
+            "operations": [
+              "getArchivedDeals",
+              "getArchivedDealsSummary",
+              "getArchivedDealsTimeline",
+              "getDealsSummary",
+              "getDealsTimeline",
+              "getDealChangelog",
+              "duplicateDeal",
+              "getDealFiles",
+              "getDealUpdates",
+              "getDealParticipantsChangelog",
+              "getDealFollowers",
+              "addDealFollower",
+              "deleteDealFollower",
+              "getDealMailMessages",
+              "mergeDeals",
+              "getDealParticipants",
+              "addDealParticipant",
+              "deleteDealParticipant",
+              "getDealUsers"
+            ]
+          },
+          {
+            "id": "pipelines",
+            "title": "Pipelines and stages",
+            "summary": "Measure pipeline performance and list deals by pipeline or stage.",
+            "operations": [
+              "getPipelineConversionStatistics",
+              "getPipelineDeals",
+              "getPipelineMovementStatistics",
+              "getStageDeals"
+            ]
+          },
+          {
+            "id": "leads",
+            "title": "Leads",
+            "summary": "Manage leads together with their labels, sources, and fields.",
+            "operations": [
+              "getLeads",
+              "addLead",
+              "getLead",
+              "updateLead",
+              "deleteLead",
+              "getLeadUsers",
+              "searchLeads",
+              "getLeadFields",
+              "getLeadLabels",
+              "addLeadLabel",
+              "updateLeadLabel",
+              "deleteLeadLabel",
+              "getLeadSources",
+              "getArchivedLeads"
+            ]
+          },
+          {
+            "id": "persons",
+            "title": "People",
+            "summary": "Work with contact people, including pictures, followers, merges, and history.",
+            "operations": [
+              "getPersonChangelog",
+              "getPersonFiles",
+              "getPersonUpdates",
+              "getPersonFollowers",
+              "addPersonFollower",
+              "deletePersonFollower",
+              "getPersonMailMessages",
+              "mergePersons",
+              "getPersonUsers",
+              "addPersonPicture",
+              "deletePersonPicture",
+              "getPersonProducts"
+            ]
+          },
+          {
+            "id": "organizations",
+            "title": "Organizations",
+            "summary": "Manage organization relationships, followers, merges, and history.",
+            "operations": [
+              "getOrganizationChangelog",
+              "getOrganizationFiles",
+              "getOrganizationUpdates",
+              "getOrganizationFollowers",
+              "addOrganizationFollower",
+              "deleteOrganizationFollower",
+              "getOrganizationMailMessages",
+              "mergeOrganizations",
+              "getOrganizationUsers",
+              "getOrganizationRelationships",
+              "addOrganizationRelationship",
+              "getOrganizationRelationship",
+              "updateOrganizationRelationship",
+              "deleteOrganizationRelationship"
+            ]
+          },
+          {
+            "id": "products",
+            "title": "Products",
+            "summary": "See the deals, files, followers, and access tied to products.",
+            "operations": [
+              "getProductDeals",
+              "getProductFiles",
+              "getProductFollowers",
+              "addProductFollower",
+              "deleteProductFollower",
+              "getProductUsers"
+            ]
+          },
+          {
+            "id": "custom-fields",
+            "title": "Custom fields",
+            "summary": "Manage field definitions for deals, people, organizations, and products.",
+            "operations": [
+              "getDealFields",
+              "addDealField",
+              "deleteDealFields",
+              "getDealField",
+              "updateDealField",
+              "deleteDealField",
+              "getOrganizationFields",
+              "addOrganizationField",
+              "deleteOrganizationFields",
+              "getOrganizationField",
+              "updateOrganizationField",
+              "deleteOrganizationField",
+              "getPersonFields",
+              "addPersonField",
+              "deletePersonFields",
+              "getPersonField",
+              "updatePersonField",
+              "deletePersonField",
+              "getProductFields",
+              "addProductField",
+              "deleteProductFields",
+              "getProductField",
+              "updateProductField",
+              "deleteProductField"
+            ]
+          },
+          {
+            "id": "activities",
+            "title": "Activity types and fields",
+            "summary": "Configure the kinds of activities reps can log.",
+            "operations": [
+              "getActivityFields",
+              "getActivityTypes",
+              "addActivityType",
+              "updateActivityType",
+              "deleteActivityType"
+            ]
+          },
+          {
+            "id": "notes",
+            "title": "Notes and comments",
+            "summary": "Write notes on records and discuss them in comments.",
+            "operations": [
+              "getNotes",
+              "addNote",
+              "getNote",
+              "updateNote",
+              "deleteNote",
+              "getNoteComments",
+              "addNoteComment",
+              "getNoteFields",
+              "getComment",
+              "updateCommentForNote",
+              "deleteComment"
+            ]
+          },
+          {
+            "id": "files",
+            "title": "Files",
+            "summary": "Upload, link, and download files on CRM records.",
+            "operations": [
+              "getFiles",
+              "addFile",
+              "addFileAndLinkIt",
+              "linkFileToItem",
+              "getFile",
+              "updateFile",
+              "deleteFile",
+              "downloadFile"
+            ]
+          },
+          {
+            "id": "filters",
+            "title": "Filters",
+            "summary": "Build saved filters for searching and reporting.",
+            "operations": [
+              "getFilters",
+              "addFilter",
+              "deleteFilters",
+              "getFilterHelpers",
+              "getFilter",
+              "updateFilter",
+              "deleteFilter"
+            ]
+          },
+          {
+            "id": "goals",
+            "title": "Goals",
+            "summary": "Set sales goals and track progress toward them.",
+            "operations": [
+              "addGoal",
+              "getGoals",
+              "updateGoal",
+              "deleteGoal",
+              "getGoalResult"
+            ]
+          },
+          {
+            "id": "mail",
+            "title": "Mail",
+            "summary": "Read and organize synced email threads and messages.",
+            "operations": [
+              "getMailMessage",
+              "getMailThreads",
+              "getMailThread",
+              "updateMailThreadDetails",
+              "deleteMailThread",
+              "getMailThreadMessages"
+            ]
+          },
+          {
+            "id": "calls",
+            "title": "Call logs",
+            "summary": "Record phone calls and attach recordings.",
+            "operations": [
+              "getUserCallLogs",
+              "addCallLog",
+              "getCallLog",
+              "deleteCallLog",
+              "addCallLogAudioFile"
+            ]
+          },
+          {
+            "id": "projects",
+            "title": "Projects",
+            "summary": "Run projects across boards, phases, plans, and templates.",
+            "operations": [
+              "getProjects",
+              "addProject",
+              "getProject",
+              "updateProject",
+              "deleteProject",
+              "archiveProject",
+              "getProjectPlan",
+              "putProjectPlanActivity",
+              "putProjectPlanTask",
+              "getProjectGroups",
+              "getProjectTasks",
+              "getProjectActivities",
+              "getProjectsBoards",
+              "getProjectsBoard",
+              "getProjectsPhases",
+              "getProjectsPhase",
+              "getProjectTemplates",
+              "getProjectTemplate"
+            ]
+          },
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "summary": "Manage tasks and subtasks inside projects.",
+            "operations": [
+              "getTasks",
+              "addTask",
+              "getTask",
+              "updateTask",
+              "deleteTask"
+            ]
+          },
+          {
+            "id": "users",
+            "title": "Users",
+            "summary": "Add and look up company users and their settings.",
+            "operations": [
+              "getUsers",
+              "addUser",
+              "findUsersByName",
+              "getCurrentUser",
+              "getUser",
+              "updateUser",
+              "getUserFollowers",
+              "getUserPermissions",
+              "getUserConnections",
+              "getUserSettings"
+            ]
+          },
+          {
+            "id": "permissions",
+            "title": "Permissions and roles",
+            "summary": "Inspect permission sets and control visibility through roles.",
+            "operations": [
+              "getPermissionSets",
+              "getPermissionSet",
+              "getPermissionSetAssignments",
+              "getRoles",
+              "addRole",
+              "getRole",
+              "updateRole",
+              "deleteRole",
+              "getRoleAssignments",
+              "addRoleAssignment",
+              "deleteRoleAssignment",
+              "getRoleSettings",
+              "addOrUpdateRoleSetting",
+              "getRolePipelines",
+              "updateRolePipelines",
+              "getUserRoleAssignments",
+              "getUserRoleSettings"
+            ]
+          },
+          {
+            "id": "teams",
+            "title": "Legacy teams",
+            "summary": "Access the deprecated legacy team structure.",
+            "operations": [
+              "getTeams",
+              "addTeam",
+              "getTeam",
+              "updateTeam",
+              "getTeamUsers",
+              "addTeamUser",
+              "deleteTeamUser",
+              "getUserTeams"
+            ]
+          },
+          {
+            "id": "changes",
+            "title": "Webhooks and recent changes",
+            "summary": "Subscribe to record events or poll for recent changes.",
+            "operations": [
+              "getWebhooks",
+              "addWebhook",
+              "deleteWebhook",
+              "getRecents"
+            ]
+          },
+          {
+            "id": "integrations",
+            "title": "Messaging and video integrations",
+            "summary": "Connect messenger channels and video calling providers.",
+            "operations": [
+              "addChannel",
+              "deleteChannel",
+              "receiveMessage",
+              "deleteConversation",
+              "saveUserProviderLink",
+              "deleteUserProviderLink"
+            ]
+          },
+          {
+            "id": "account",
+            "title": "Account and OAuth",
+            "summary": "Read company add-ons and currencies and run the OAuth flow.",
+            "operations": [
+              "getCompanyAddons",
+              "getCurrencies",
+              "authorize",
+              "getTokens",
+              "refreshTokens"
+            ]
+          }
+        ]
+      }
+    },
     "operations/getActivityFields": {
       "hash": "9bf609a6ba886661c314f878",
       "model": "grok-4.8-eap",
@@ -2615,6 +3452,1327 @@
           },
           "read": [
             "data[0]"
+          ]
+        }
+      }
+    },
+    "operations/getPersonFields": {
+      "hash": "389128f35a638b66b766b1e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the built-in and custom fields on person records.",
+        "notes": "The list includes `marketing_status` for companies that use Campaigns.",
+        "example": {
+          "args": {
+            "limit": 100
+          },
+          "read": [
+            "data[0].key",
+            "data[0].searchable_flag"
+          ]
+        }
+      }
+    },
+    "operations/addPersonField": {
+      "hash": "f74079510321573c0b7511c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a new custom field for people.",
+        "notes": "Provide `options` when `field_type` is `enum` or `set`.",
+        "example": {
+          "args": {
+            "name": "Preferred contact method",
+            "field_type": "enum",
+            "options": [
+              {
+                "label": "Email"
+              },
+              {
+                "label": "Phone"
+              }
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.key"
+          ]
+        }
+      }
+    },
+    "operations/deletePersonFields": {
+      "hash": "9f0f7c33fe4c82e288b98ee4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes several custom person fields together.",
+        "example": {
+          "args": {
+            "ids": "7211,7212"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getPersonField": {
+      "hash": "39de3689212766516b2cbc74",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the configuration of one person field.",
+        "example": {
+          "args": {
+            "id": 7210
+          },
+          "read": [
+            "data.key",
+            "data.options"
+          ]
+        }
+      }
+    },
+    "operations/updatePersonField": {
+      "hash": "12a31afa4fb36d194759b14c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the label, option list, or form visibility of a custom person field.",
+        "notes": "If you send `options`, include the full active list and keep the `id` of every existing option.",
+        "example": {
+          "args": {
+            "id": 7210,
+            "add_visible_flag": false
+          },
+          "read": [
+            "data.add_visible_flag",
+            "data.last_updated_by_user_id"
+          ]
+        }
+      }
+    },
+    "operations/deletePersonField": {
+      "hash": "971640828b902a5364300806",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one custom person field.",
+        "example": {
+          "args": {
+            "id": 7211
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getPipelineConversionStatistics": {
+      "hash": "371f697dbc11a2167ba97ef0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports stage-to-stage conversion and win and loss rates for a pipeline over a date range.",
+        "notes": "Without `user_id`, the figures cover the authenticated user.",
+        "example": {
+          "args": {
+            "id": 3,
+            "start_date": "2026-07-01",
+            "end_date": "2026-09-30"
+          },
+          "read": [
+            "data.won_conversion",
+            "data.stage_conversions"
+          ]
+        }
+      }
+    },
+    "operations/getPipelineDeals": {
+      "hash": "113ee56c5288586897e4ece0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the deals in a pipeline across its stages.",
+        "notes": "Deprecated in favor of listing deals by `pipeline_id` in Pipedrive's v2 API. By default only open deals owned by the caller are returned. `user_id` overrides `filter_id`, and `everyone` overrides both.",
+        "example": {
+          "args": {
+            "id": 3,
+            "everyone": 1,
+            "get_summary": 1
+          },
+          "read": [
+            "data[0].title",
+            "data[0].stage_id"
+          ]
+        }
+      }
+    },
+    "operations/getPipelineMovementStatistics": {
+      "hash": "8b205a62a6aa92a8fb6be3ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes how deals entered, moved through, and left a pipeline during a period.",
+        "notes": "Statistics default to the authenticated user unless you pass `user_id`.",
+        "example": {
+          "args": {
+            "id": 3,
+            "start_date": "2026-10-01",
+            "end_date": "2026-10-31",
+            "user_id": 4821936
+          },
+          "read": [
+            "data.new_deals",
+            "data.won_deals"
+          ]
+        }
+      }
+    },
+    "operations/getProductDeals": {
+      "hash": "980b05fcc5f724d11056acb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the deals that include a given product.",
+        "notes": "The `deleted` status covers deals deleted within the last 30 days.",
+        "example": {
+          "args": {
+            "id": 42,
+            "status": "won"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].close_time"
+          ]
+        }
+      }
+    },
+    "operations/getProductFiles": {
+      "hash": "29066755802061bf1b767c47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files attached to a product.",
+        "notes": "Up to 100 files come back in one page.",
+        "example": {
+          "args": {
+            "id": 42,
+            "limit": 10
+          },
+          "read": [
+            "data[0].name",
+            "data[0].url"
+          ]
+        }
+      }
+    },
+    "operations/getProductFollowers": {
+      "hash": "0c95c59db7a085318a223ca0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the users following a product.",
+        "example": {
+          "args": {
+            "id": 42,
+            "limit": 50
+          },
+          "read": [
+            "data[0].user_id",
+            "data[0].add_time"
+          ]
+        }
+      }
+    },
+    "operations/addProductFollower": {
+      "hash": "d4180c28e11d62ba4782080c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Has a user follow a product.",
+        "example": {
+          "args": {
+            "id": 42,
+            "user_id": 4821940
+          },
+          "read": [
+            "data.id",
+            "data.product_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteProductFollower": {
+      "hash": "9c383092262a5f07859304c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one follower from a product.",
+        "notes": "Find the follow relationship ID for `follower_id` with `getProductFollowers`.",
+        "example": {
+          "args": {
+            "id": 42,
+            "follower_id": 57
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getProductUsers": {
+      "hash": "f612f50e1421e848495d5018",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the IDs of users who have permission to access a product.",
+        "example": {
+          "args": {
+            "id": 42
+          },
+          "read": [
+            "data[0]"
+          ]
+        }
+      }
+    },
+    "operations/getProductFields": {
+      "hash": "5fe84d1bca76ce690ef08b56",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the fields available on products.",
+        "example": {
+          "args": {
+            "limit": 100
+          },
+          "read": [
+            "data[0].name",
+            "data[0].filtering_allowed"
+          ]
+        }
+      }
+    },
+    "operations/addProductField": {
+      "hash": "bde9c8ae14642b238ed8ca7a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Introduces a custom field for the product catalog.",
+        "notes": "`set` and `enum` fields must include `options`.",
+        "example": {
+          "args": {
+            "name": "Certifications",
+            "field_type": "set",
+            "options": [
+              {
+                "label": "UL"
+              },
+              {
+                "label": "CE"
+              }
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.key"
+          ]
+        }
+      }
+    },
+    "operations/deleteProductFields": {
+      "hash": "7b41f70a2eaa54284f4b7dc0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes multiple custom product fields in a single call.",
+        "example": {
+          "args": {
+            "ids": "3105,3106"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getProductField": {
+      "hash": "681ba6baac19ed0b19089b82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one product field and its configuration.",
+        "example": {
+          "args": {
+            "id": 3104
+          },
+          "read": [
+            "data.field_type",
+            "data.options"
+          ]
+        }
+      }
+    },
+    "operations/updateProductField": {
+      "hash": "9778d76b2401f3e8d0fa6438",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the name or option labels of a custom product field.",
+        "notes": "When updating `options`, give each existing option its `id` and `label`.",
+        "example": {
+          "args": {
+            "id": 3104,
+            "name": "Safety certifications"
+          },
+          "read": [
+            "data.name",
+            "data.update_time"
+          ]
+        }
+      }
+    },
+    "operations/deleteProductField": {
+      "hash": "593cb4dc4b26a467bea4d420",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks one custom product field for removal.",
+        "example": {
+          "args": {
+            "id": 3105
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getProjects": {
+      "hash": "b06101222eb44c07c6711b8a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists projects, leaving out archived and deleted ones by default.",
+        "example": {
+          "args": {
+            "status": "open",
+            "limit": 50
+          },
+          "read": [
+            "data[0].title",
+            "additional_data.next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/addProject": {
+      "hash": "f699abf5f2c0578b671f9aa3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a project on a board, optionally from a template.",
+        "notes": "Place the project with `board_id` and a `phase_id` from that board, or base it on a `template_id`.",
+        "example": {
+          "args": {
+            "title": "Harbor Logistics onboarding",
+            "board_id": 2,
+            "phase_id": 5,
+            "deal_ids": [
+              1204
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/getProject": {
+      "hash": "3ada67d695841f2a9c040db1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a project's details, schedule, and linked records.",
+        "notes": "Custom field values appear under long hash keys specific to the account.",
+        "example": {
+          "args": {
+            "id": 26
+          },
+          "read": [
+            "data.title",
+            "data.end_date"
+          ]
+        }
+      }
+    },
+    "operations/updateProject": {
+      "hash": "42b708744d13e06de003e12b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a project's details, phase, or status.",
+        "example": {
+          "args": {
+            "id": 26,
+            "phase_id": 6,
+            "end_date": "2027-02-26"
+          },
+          "read": [
+            "data.phase_id",
+            "data.update_time"
+          ]
+        }
+      }
+    },
+    "operations/deleteProject": {
+      "hash": "69755c3ccabccf0b1e2c0407",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a project as deleted.",
+        "example": {
+          "args": {
+            "id": 26
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/archiveProject": {
+      "hash": "deb85d876bcb4b5859c6b540",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a project into the archive.",
+        "notes": "Archived projects drop out of `getProjects` unless `include_archived` is true.",
+        "example": {
+          "args": {
+            "id": 26
+          },
+          "read": [
+            "data.id",
+            "data.archive_time"
+          ]
+        }
+      }
+    },
+    "operations/getProjectPlan": {
+      "hash": "d5d3730aa643021478bba4c4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows where each task and activity sits in a project's phases and groups.",
+        "example": {
+          "args": {
+            "id": 26
+          },
+          "read": [
+            "data[0].item_type",
+            "data[0].item_id"
+          ]
+        }
+      }
+    },
+    "operations/putProjectPlanActivity": {
+      "hash": "a24f2fb2d0cf3b0768fd33f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves an activity to another phase or group in a project plan.",
+        "example": {
+          "args": {
+            "id": 26,
+            "activityId": 4410,
+            "phase_id": 6
+          },
+          "read": [
+            "data.item_id",
+            "data.phase_id"
+          ]
+        }
+      }
+    },
+    "operations/putProjectPlanTask": {
+      "hash": "331852d57bad4f8f4216cc99",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Places a task in a phase or group of a project plan.",
+        "example": {
+          "args": {
+            "id": 26,
+            "taskId": 318,
+            "phase_id": 5,
+            "group_id": 11
+          },
+          "read": [
+            "data.phase_id",
+            "data.group_id"
+          ]
+        }
+      }
+    },
+    "operations/getProjectGroups": {
+      "hash": "8ecdd46312b732efd0ff0807",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the active groups used to organize work in a project.",
+        "example": {
+          "args": {
+            "id": 26
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getProjectTasks": {
+      "hash": "59e2b3a75539cc8a6a8957ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tasks that belong to a project.",
+        "example": {
+          "args": {
+            "id": 26
+          },
+          "read": [
+            "data[0].title",
+            "data[0].due_date"
+          ]
+        }
+      }
+    },
+    "operations/getProjectActivities": {
+      "hash": "fae0e31a766301d98a091225",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the activities linked to a project.",
+        "example": {
+          "args": {
+            "id": 26
+          },
+          "read": [
+            "data[0].subject",
+            "data[0].done"
+          ]
+        }
+      }
+    },
+    "operations/getProjectsBoards": {
+      "hash": "db521895115aef6416eb2793",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the project boards in the account.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getProjectsBoard": {
+      "hash": "53a48bdb685a140f28999ab7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the name and ordering of one project board.",
+        "example": {
+          "args": {
+            "id": 2
+          },
+          "read": [
+            "data.name",
+            "data.order_nr"
+          ]
+        }
+      }
+    },
+    "operations/getProjectsPhases": {
+      "hash": "d686f63e31759c7ebcbc588d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the active phases on a project board.",
+        "example": {
+          "args": {
+            "board_id": 2
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getProjectsPhase": {
+      "hash": "b7fa6a61d4fac0756a04d1be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a single project phase and the board it belongs to.",
+        "example": {
+          "args": {
+            "id": 5
+          },
+          "read": [
+            "data.name",
+            "data.board_id"
+          ]
+        }
+      }
+    },
+    "operations/getProjectTemplates": {
+      "hash": "baf4edc2839cb48a0cf4e8b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the templates available for creating projects.",
+        "notes": "Without `limit`, up to 500 templates are returned.",
+        "example": {
+          "args": {
+            "limit": 25
+          },
+          "read": [
+            "data[0].id",
+            "data[0].title"
+          ]
+        }
+      }
+    },
+    "operations/getProjectTemplate": {
+      "hash": "57f4c51b37c561aec39e1fd4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of one project template.",
+        "example": {
+          "args": {
+            "id": 7
+          },
+          "read": [
+            "data.title",
+            "data.projects_board_id"
+          ]
+        }
+      }
+    },
+    "operations/getRecents": {
+      "hash": "6dda6bbfe1ae0b55c29764ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists records across the account that changed after a UTC timestamp.",
+        "notes": "Useful for incremental sync. Carry `additional_data.last_timestamp_on_page` forward as the next `since_timestamp`.",
+        "example": {
+          "args": {
+            "since_timestamp": "2026-11-12 00:00:00",
+            "items": "deal",
+            "limit": 100
+          },
+          "read": [
+            "data[0].id",
+            "additional_data.last_timestamp_on_page"
+          ]
+        }
+      }
+    },
+    "operations/getRoles": {
+      "hash": "c951c2ad1d4522c72d04737a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the company's roles, which Pipedrive presents as visibility groups.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "data[0].name",
+            "data[0].assignment_count"
+          ]
+        }
+      }
+    },
+    "operations/addRole": {
+      "hash": "1a854f52ce4f37dd05cb2e43",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a role, optionally nested under a parent role.",
+        "example": {
+          "args": {
+            "name": "Midwest account managers",
+            "parent_role_id": 1
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getRole": {
+      "hash": "159c89e7503169fcebc2c66f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one role along with its settings.",
+        "example": {
+          "args": {
+            "id": 4
+          },
+          "read": [
+            "data.name",
+            "additional_data.settings"
+          ]
+        }
+      }
+    },
+    "operations/updateRole": {
+      "hash": "0a758640f12c67071c2d3af2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a role or moves it under a different parent.",
+        "example": {
+          "args": {
+            "id": 4,
+            "name": "Central account managers"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/deleteRole": {
+      "hash": "bc06021d2368eef92c833daa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a role as deleted.",
+        "example": {
+          "args": {
+            "id": 4
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getRoleAssignments": {
+      "hash": "6d703e76e60f8eb8f76e5865",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the users who hold a role.",
+        "example": {
+          "args": {
+            "id": 4,
+            "limit": 50
+          },
+          "read": [
+            "data[0].user_id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addRoleAssignment": {
+      "hash": "47be75d77a75984c347f0e1d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assigns a role to a user.",
+        "example": {
+          "args": {
+            "id": 4,
+            "user_id": 4821940
+          },
+          "read": [
+            "data.user_id",
+            "data.role_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteRoleAssignment": {
+      "hash": "e017f4cbea5b02b7dc4f121e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unassigns a user from a role and returns them to the default role.",
+        "example": {
+          "args": {
+            "id": 4,
+            "user_id": 4821940
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getRoleSettings": {
+      "hash": "59ec5010b5178becc1c30ab8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the default visibility and access settings for a role.",
+        "example": {
+          "args": {
+            "id": 4
+          },
+          "read": [
+            "data.deal_default_visibility",
+            "data.deal_access_level"
+          ]
+        }
+      }
+    },
+    "operations/addOrUpdateRoleSetting": {
+      "hash": "1e6ebb22b5b7a270106de3f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the default visibility one kind of record gets for a role.",
+        "notes": "The meaning of `value` depends on the plan. On Lite, Growth, and Professional plans, 1 is owner and followers and 3 is the entire company. On Premium and Ultimate, 1 is owner only, 3 and 5 cover visibility groups, and 7 is the entire company.",
+        "example": {
+          "args": {
+            "id": 4,
+            "setting_key": "deal_default_visibility",
+            "value": 3
+          },
+          "read": [
+            "data.deal_default_visibility"
+          ]
+        }
+      }
+    },
+    "operations/getRolePipelines": {
+      "hash": "d2a4e490a3f01d8704a43d2e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the IDs of pipelines that are visible to or hidden from a role.",
+        "example": {
+          "args": {
+            "id": 4,
+            "visible": false
+          },
+          "read": [
+            "data.pipeline_ids"
+          ]
+        }
+      }
+    },
+    "operations/updateRolePipelines": {
+      "hash": "5ea86018ed8dedfbe24a87a0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows or hides pipelines for a role.",
+        "notes": "Put IDs to reveal in `add` and IDs to hide in `remove` inside `visible_pipeline_ids`.",
+        "example": {
+          "args": {
+            "id": 4,
+            "visible_pipeline_ids": {
+              "add": [
+                3
+              ],
+              "remove": [
+                5
+              ]
+            }
+          },
+          "read": [
+            "data.pipeline_ids",
+            "data.visible"
+          ]
+        }
+      }
+    },
+    "operations/getStageDeals": {
+      "hash": "78ec5200efd0bfe26c890bdf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the deals currently in one pipeline stage.",
+        "notes": "Deprecated in favor of listing deals by `stage_id` in Pipedrive's v2 API. With no arguments it returns only the caller's open deals, and `everyone` overrides `filter_id` and `user_id`.",
+        "example": {
+          "args": {
+            "id": 14,
+            "user_id": 4821936,
+            "limit": 50
+          },
+          "read": [
+            "data[0].title",
+            "data[0].value"
+          ]
+        }
+      }
+    },
+    "operations/getTasks": {
+      "hash": "b69596e7aeeaba24140f2aba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists project tasks, with filters for assignee, project, and completion.",
+        "notes": "Pass `parent_task_id` to narrow the list to one task's subtasks.",
+        "example": {
+          "args": {
+            "assignee_id": 4821940,
+            "done": 0
+          },
+          "read": [
+            "data[0].id",
+            "data[0].due_date"
+          ]
+        }
+      }
+    },
+    "operations/addTask": {
+      "hash": "659dcb513a5b557de379c771",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a task or subtask inside a project.",
+        "notes": "A subtask cannot be the parent of another subtask. Use `assignee_ids` to assign several people.",
+        "example": {
+          "args": {
+            "title": "Schedule kickoff meeting",
+            "project_id": 26,
+            "assignee_ids": [
+              4821940
+            ],
+            "due_date": "2027-01-08"
+          },
+          "read": [
+            "data.id",
+            "data.assignee_id"
+          ]
+        }
+      }
+    },
+    "operations/getTask": {
+      "hash": "d2c69e5894cafca38e6ec24f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one project task.",
+        "example": {
+          "args": {
+            "id": 318
+          },
+          "read": [
+            "data.title",
+            "data.done"
+          ]
+        }
+      }
+    },
+    "operations/updateTask": {
+      "hash": "443fdfe0098534a9f6a33395",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a task's details, assignees, or completion state.",
+        "notes": "Setting `assignee_id` overwrites the whole `assignee_ids` list.",
+        "example": {
+          "args": {
+            "id": 318,
+            "done": 1
+          },
+          "read": [
+            "data.done",
+            "data.marked_as_done_time"
+          ]
+        }
+      }
+    },
+    "operations/deleteTask": {
+      "hash": "98c705910c6905d90e3ca3c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a task and all of its subtasks.",
+        "example": {
+          "args": {
+            "id": 318
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/getUsers": {
+      "hash": "55223caa8fa3498a85f029a0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every user in the company account.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].name",
+            "data[0].email"
+          ]
+        }
+      }
+    },
+    "operations/addUser": {
+      "hash": "8891f5693de96204c0a9f896",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a user to the company by email address.",
+        "notes": "Each `access` entry can name a permission set or grant admin rights for an app; otherwise that app's default access applies.",
+        "example": {
+          "args": {
+            "email": "jordan.reyes@northline.example",
+            "access": [
+              {
+                "app": "sales",
+                "permission_set_id": "4d7a9e21-6c3b-4f85-b1d0-8e2c5a7f9b13"
+              }
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.email"
+          ]
+        }
+      }
+    },
+    "operations/findUsersByName": {
+      "hash": "381a001966acace7fbe124e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up company users by name or, optionally, by email.",
+        "example": {
+          "args": {
+            "term": "jordan.reyes@northline.example",
+            "search_by_email": 1
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getCurrentUser": {
+      "hash": "87e93c2f1b8b8750d123ae11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the authenticated user and details of their company.",
+        "notes": "`locale` reflects the date and number format setting; the interface language is in `lang`.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.id",
+            "data.company_domain"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "593ae0e140f255711bdf5efc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the profile and access of one company user.",
+        "example": {
+          "args": {
+            "id": 4821940
+          },
+          "read": [
+            "data.name",
+            "data.access"
+          ]
+        }
+      }
+    },
+    "operations/updateUser": {
+      "hash": "b0863a494eb8aa6a8186875d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Activates or deactivates a user.",
+        "notes": "`active_flag` is the only user property this operation can change.",
+        "example": {
+          "args": {
+            "id": 4821952,
+            "active_flag": false
+          },
+          "read": [
+            "data.id",
+            "data.active_flag"
+          ]
+        }
+      }
+    },
+    "operations/getUserFollowers": {
+      "hash": "bfb5ee9fa264cdff768db2b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the IDs of colleagues following a user.",
+        "example": {
+          "args": {
+            "id": 4821936
+          },
+          "read": [
+            "data[0]"
+          ]
+        }
+      }
+    },
+    "operations/getUserPermissions": {
+      "hash": "87bf6297d9cb0c5c07701bab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a user's effective permissions combined across all assigned permission sets.",
+        "example": {
+          "args": {
+            "id": 4821940
+          },
+          "read": [
+            "data.can_delete_deals",
+            "data.can_merge_deals"
+          ]
+        }
+      }
+    },
+    "operations/getUserRoleAssignments": {
+      "hash": "4fb2f24f120f3eb74923e847",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the role assignments held by a user.",
+        "example": {
+          "args": {
+            "id": 4821940
+          },
+          "read": [
+            "data[0].role_id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getUserRoleSettings": {
+      "hash": "f9f875789e4465b95929a8b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the visibility settings inherited from a user's role.",
+        "example": {
+          "args": {
+            "id": 4821940
+          },
+          "read": [
+            "data.person_default_visibility",
+            "data.org_access_level"
+          ]
+        }
+      }
+    },
+    "operations/getUserConnections": {
+      "hash": "caac138516c2cf7913ac5a80",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the external connections of the authenticated user, such as Google.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.google"
+          ]
+        }
+      }
+    },
+    "operations/getUserSettings": {
+      "hash": "9f463a8ea39a7839400794a6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the preferences configured for the authenticated user.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.file_upload_destination",
+            "data.list_limit"
+          ]
+        }
+      }
+    },
+    "operations/getWebhooks": {
+      "hash": "4697bdbbc0f26e9a07b0bf96",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the company's webhooks and their latest delivery status.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].subscription_url",
+            "data[0].last_http_status"
+          ]
+        }
+      }
+    },
+    "operations/addWebhook": {
+      "hash": "d09a7f2cf04bc9230feabda2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes an endpoint to create, change, or delete events for a Pipedrive record type.",
+        "notes": "`subscription_url` must be public, must not redirect, and cannot be a Pipedrive API endpoint. Events are delivered only for records the `user_id` user can see, so choose a top-level admin for full coverage. New webhooks default to version 2.0.",
+        "example": {
+          "args": {
+            "name": "New deals sync",
+            "subscription_url": "https://app.northline.example/hooks/pipedrive",
+            "event_action": "create",
+            "event_object": "deal"
+          },
+          "read": [
+            "data.id",
+            "data.is_active"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "43da2bd2f49b5a7f66ac4e34",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a webhook subscription.",
+        "example": {
+          "args": {
+            "id": 670341
+          },
+          "read": [
+            "status"
           ]
         }
       }

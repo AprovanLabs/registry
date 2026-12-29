@@ -672,7 +672,7 @@
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Creates an older-style index that embeds one text field with a hosted model.",
+        "summary": "Creates a legacy index that embeds one text field with a hosted model.",
         "notes": "This index works only with the legacy Records API. For new work, use `createIndex` with an `embed` field. The model and field map cannot change later.",
         "example": {
           "args": {

@@ -1,0 +1,1070 @@
+{
+  "schemaVersion": 1,
+  "provider": "checkly",
+  "units": {
+    "operations/accounts.list": {
+      "hash": "2265709bd283e3f0ea856949",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every Checkly account the API key can access.",
+        "notes": "Use an `id` from this list as the `x-checkly-account` argument on other calls.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/accounts.listMe": {
+      "hash": "04b7de75d7672906c1f28d33",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the plan, default runtime, and settings of the currently selected account.",
+        "example": {
+          "args": {
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "name",
+            "planDisplayName"
+          ]
+        }
+      }
+    },
+    "operations/accounts.listMeEntitlements": {
+      "hash": "41d42f1db53c03313b536745",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports which features, locations, and limits the current account's plan includes.",
+        "example": {
+          "args": {
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "locations.maxPerCheck",
+            "entitlements[0].key"
+          ]
+        }
+      }
+    },
+    "operations/accounts.listMeMembers": {
+      "hash": "c34e4469da6d3225480f4c13",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members of the current account together with outstanding invitations.",
+        "example": {
+          "args": {},
+          "read": [
+            "members[0].email",
+            "members[0].role"
+          ]
+        }
+      }
+    },
+    "operations/accounts.get": {
+      "hash": "242843734cac5483609a9860",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of an account chosen by its ID.",
+        "example": {
+          "args": {
+            "accountId": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "name",
+            "runtimeId"
+          ]
+        }
+      }
+    },
+    "operations/accounts.listEntitlements": {
+      "hash": "1dad25123ec6948a4f9b1848",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows the features and usage limits granted by a specific account's plan.",
+        "notes": "Metered entitlements include `quantity`, and unavailable ones name the `requiredPlan`.",
+        "example": {
+          "args": {
+            "accountId": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "planDisplayName",
+            "locations.all"
+          ]
+        }
+      }
+    },
+    "operations/accounts.listMembers": {
+      "hash": "dc00e9ce1d8ce018fc539f9a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists team members and pending invites for a specific account.",
+        "example": {
+          "args": {
+            "accountId": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "members[0].email",
+            "members[0].status"
+          ]
+        }
+      }
+    },
+    "operations/alertChannels.list": {
+      "hash": "3baf6c081edf481b0220e767",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists configured alert channels and the checks subscribed to each one.",
+        "example": {
+          "args": {
+            "limit": 25,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "[0].id",
+            "[0].type"
+          ]
+        }
+      }
+    },
+    "operations/alertChannels.create": {
+      "hash": "de0e4f91b966cead8a6b4e48",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a destination, such as an email address or webhook, for check alerts.",
+        "notes": "The fields inside `config` depend on `type`. Set `autoSubscribe` to attach newly created checks automatically.",
+        "example": {
+          "args": {
+            "type": "EMAIL",
+            "config": {
+              "address": "oncall@fernhill.dev"
+            },
+            "sendFailure": true,
+            "sendRecovery": true,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "id",
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/alertChannels.get": {
+      "hash": "8736faa1b606ab24351aeb92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one alert channel's configuration and subscriptions.",
+        "example": {
+          "args": {
+            "id": 48213,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "config",
+            "subscriptions[0].checkId"
+          ]
+        }
+      }
+    },
+    "operations/alertChannels.replace": {
+      "hash": "88384b83627435e4ed79ea6a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rewrites the configuration of an existing alert channel.",
+        "notes": "`type` and `config` are always required. Resend the alert settings you want to keep.",
+        "example": {
+          "args": {
+            "id": 48213,
+            "type": "EMAIL",
+            "config": {
+              "address": "oncall@fernhill.dev"
+            },
+            "sendFailure": true,
+            "sendRecovery": true,
+            "sslExpiry": true,
+            "sslExpiryThreshold": 21,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "sslExpiry",
+            "sslExpiryThreshold"
+          ]
+        }
+      }
+    },
+    "operations/alertChannels.delete": {
+      "hash": "dba2fc5f4889e640116afa38",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes an alert channel.",
+        "example": {
+          "args": {
+            "id": 48213,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          }
+        }
+      }
+    },
+    "operations/alertChannels.setSubscriptions": {
+      "hash": "975548c2f1ac823188d70e9a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns alerts for one check or check group on or off in a channel.",
+        "notes": "Provide either `checkId` or `groupId`. A subscription can't name both.",
+        "example": {
+          "args": {
+            "id": 48213,
+            "activated": true,
+            "checkId": "3b9e7d21-5c84-4a6f-b0d2-7e1f9a4c8d56",
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "checkId",
+            "activated"
+          ]
+        }
+      }
+    },
+    "operations/checkGroups.list": {
+      "hash": "89c9da8e1d3383bf17a558d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the check groups in an account.",
+        "notes": "`tag` matches groups carrying any of the given tags, while `name` requires an exact match.",
+        "example": {
+          "args": {
+            "tag": [
+              "production"
+            ],
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/checkGroups.getChecks": {
+      "hash": "d00e2903a0cf24159de002e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a single check from a group with the group's settings merged in.",
+        "example": {
+          "args": {
+            "groupId": 15742,
+            "checkId": "3b9e7d21-5c84-4a6f-b0d2-7e1f9a4c8d56",
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "id",
+            "checkType"
+          ]
+        }
+      }
+    },
+    "operations/checkGroups.get": {
+      "hash": "735e3dbd121c12c98b0771c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the shared configuration of a check group.",
+        "example": {
+          "args": {
+            "id": 15742,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "name",
+            "locations"
+          ]
+        }
+      }
+    },
+    "operations/checkGroups.delete": {
+      "hash": "1ce485cfd0c5c673c59611d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a check group and all checks inside it.",
+        "notes": "Move checks out of the group beforehand if you want to keep them.",
+        "example": {
+          "args": {
+            "id": 15742,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          }
+        }
+      }
+    },
+    "operations/checkGroups.listChecks": {
+      "hash": "fcbf2fcef0bd149b176ba233",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the checks in a group, each with the group's settings applied.",
+        "example": {
+          "args": {
+            "id": 15742,
+            "limit": 50,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "[0].id",
+            "[0].checkType"
+          ]
+        }
+      }
+    },
+    "operations/checkResults.get": {
+      "hash": "1a8128605f7e82b209b3e419",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full record of one check run, including its request and response or script output.",
+        "example": {
+          "args": {
+            "checkId": "3b9e7d21-5c84-4a6f-b0d2-7e1f9a4c8d56",
+            "checkResultId": "e27a9f04-81c3-4d6b-a5e8-0c94b2d7f361",
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "hasFailures",
+            "apiCheckResult.response"
+          ]
+        }
+      }
+    },
+    "operations/checkStatuses.list": {
+      "hash": "770b29089aaf80c1e20a855c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the latest health status of every check in the account.",
+        "notes": "This call returns all statuses in no fixed order.",
+        "example": {
+          "args": {
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "[0].name",
+            "[0].hasFailures"
+          ]
+        }
+      }
+    },
+    "operations/checkStatuses.get": {
+      "hash": "4a38ae853f51813e51ef0b72",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports the current health and recent run times of one check.",
+        "example": {
+          "args": {
+            "checkId": "3b9e7d21-5c84-4a6f-b0d2-7e1f9a4c8d56",
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "hasFailures",
+            "lastRunLocation"
+          ]
+        }
+      }
+    },
+    "operations/checks.list": {
+      "hash": "6c8cb4ac639809197133d45e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists checks and monitors, with filters for type, tag, name, and status.",
+        "notes": "`apiCheckUrlFilterPattern` limits results to API checks.",
+        "example": {
+          "args": {
+            "status": "failing",
+            "tag": [
+              "production"
+            ],
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "[0].id",
+            "[0].checkType"
+          ]
+        }
+      }
+    },
+    "operations/checks.create": {
+      "hash": "36bfcdb810ab64f9979644f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a check that sends an HTTP request on a schedule and validates the response.",
+        "notes": "`frequency` is in minutes. Returns 402 when the account has reached its plan limit. By default the new check subscribes to all existing alert channels.",
+        "example": {
+          "args": {
+            "name": "Orders API health",
+            "request": {
+              "method": "GET",
+              "url": "https://api.fernhill.dev/orders/health",
+              "assertions": [
+                {
+                  "source": "STATUS_CODE",
+                  "comparison": "EQUALS",
+                  "target": "200"
+                }
+              ]
+            },
+            "locations": [
+              "us-east-1",
+              "eu-west-1"
+            ],
+            "frequency": 5,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "id",
+            "activated"
+          ]
+        }
+      }
+    },
+    "operations/checks.replace": {
+      "hash": "66db1a7c370d49a6eb8d6edc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the settings of an API check.",
+        "notes": "Use `retryStrategy` for retries, as `doubleCheck` is deprecated.",
+        "example": {
+          "args": {
+            "id": "3b9e7d21-5c84-4a6f-b0d2-7e1f9a4c8d56",
+            "frequency": 2,
+            "degradedResponseTime": 1500,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "frequency",
+            "degradedResponseTime"
+          ]
+        }
+      }
+    },
+    "operations/checks.createBrowser": {
+      "hash": "f1bd9f8f59ecd11a5bfe36da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a check that runs a Playwright script in a browser on a schedule.",
+        "notes": "Returns 402 if your plan has no room for another check.",
+        "example": {
+          "args": {
+            "name": "Storefront sign-in page",
+            "script": "import { test, expect } from '@playwright/test';\n\ntest('sign-in page loads', async ({ page }) => {\n  await page.goto('https://shop.fernhill.dev/login');\n  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();\n});",
+            "locations": [
+              "us-east-1"
+            ],
+            "frequency": 15,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/checks.replaceBrowser": {
+      "hash": "cd7961b6901b0afd0500011f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a browser check's script, schedule, or other settings.",
+        "notes": "Check-specific `alertSettings` apply only when `useGlobalAlertSettings` is false.",
+        "example": {
+          "args": {
+            "id": "a41d6c93-2e7b-4f08-8d5a-c6b3e9f17024",
+            "runtimeId": "2026.04",
+            "sslCheckDomain": "shop.fernhill.dev",
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "runtimeId",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/checks.createDns": {
+      "hash": "d65d2a94eb6eddd650cc1219",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a monitor that resolves a DNS record on a schedule.",
+        "notes": "Only `name` and `request` matter to Checkly. This client's schema also requires `heartbeat` and `script`, which DNS monitors ignore.",
+        "example": {
+          "args": {
+            "name": "Fernhill MX records",
+            "request": {
+              "query": "fernhill.dev",
+              "recordType": "MX",
+              "assertions": [
+                {
+                  "source": "RESPONSE_CODE",
+                  "comparison": "EQUALS",
+                  "target": "NOERROR"
+                }
+              ]
+            },
+            "heartbeat": {},
+            "script": "",
+            "frequency": 30,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/checks.replaceDns": {
+      "hash": "39b14af8b0e120d2a8ff4a47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the query or schedule of a DNS monitor.",
+        "notes": "Pass the monitor's ID in `pathId` and always include `name`.",
+        "example": {
+          "args": {
+            "pathId": "6c0e8b57-d913-4a2f-9e64-b5a1c7d3e082",
+            "name": "Fernhill MX records",
+            "frequency": 60,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "id",
+            "frequency"
+          ]
+        }
+      }
+    },
+    "operations/checks.createHeartbeat": {
+      "hash": "febaf1f940132689f572cde5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a heartbeat monitor that alerts when a scheduled job fails to ping in time.",
+        "notes": "Have your job call the returned `heartbeat.pingUrl`. This client's schema requires `script`, which heartbeat monitors don't use.",
+        "example": {
+          "args": {
+            "name": "Nightly invoice export",
+            "heartbeat": {
+              "period": 1,
+              "periodUnit": "days",
+              "grace": 30,
+              "graceUnit": "minutes"
+            },
+            "script": "",
+            "tags": [
+              "production"
+            ],
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "id",
+            "heartbeat.pingUrl"
+          ]
+        }
+      }
+    },
+    "operations/checks.replaceHeartbeat": {
+      "hash": "0e5a57a264f18d7e649fcb57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adjusts the expected interval, grace period, or other settings of a heartbeat monitor.",
+        "notes": "The descriptor requires a `script` value even though heartbeats run no script.",
+        "example": {
+          "args": {
+            "id": "d58f2a60-4b7e-4c19-a3d8-91e6f0b2c745",
+            "script": "",
+            "heartbeat": {
+              "period": 1,
+              "periodUnit": "days",
+              "grace": 1,
+              "graceUnit": "hours"
+            },
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "heartbeat.grace",
+            "heartbeat.graceUnit"
+          ]
+        }
+      }
+    },
+    "operations/checks.listHeartbeatsAvailability": {
+      "hash": "94f926aacc5fb59570c36ffd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Computes the success ratio of a heartbeat monitor compared with the preceding period.",
+        "example": {
+          "args": {
+            "checkId": "d58f2a60-4b7e-4c19-a3d8-91e6f0b2c745",
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "successRatio.currentPeriod",
+            "successRatio.previousPeriod"
+          ]
+        }
+      }
+    },
+    "operations/checks.listHeartbeatsEvents": {
+      "hash": "868c9a74ace5aad4684368fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent pings and missed pings for a heartbeat monitor, with summary statistics.",
+        "notes": "`limit` tops out at 10.",
+        "example": {
+          "args": {
+            "checkId": "d58f2a60-4b7e-4c19-a3d8-91e6f0b2c745",
+            "limit": 5,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "[0].events[0].id",
+            "[0].events[0].state"
+          ]
+        }
+      }
+    },
+    "operations/checks.getHeartbeatsEvents": {
+      "hash": "9ee1287f12c50aca0f8bddd9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one heartbeat event and the monitor's statistics for the last day and week.",
+        "example": {
+          "args": {
+            "checkId": "d58f2a60-4b7e-4c19-a3d8-91e6f0b2c745",
+            "id": "0f93c6b8-7a25-4e1d-b6f4-3d8a2c5e9b17",
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "event.state",
+            "event.source"
+          ]
+        }
+      }
+    },
+    "operations/checks.createIcmp": {
+      "hash": "a33fe55226ca1adb7b96f53b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a monitor that pings a host to measure reachability and packet loss.",
+        "notes": "`heartbeat` and `script` satisfy this client's schema and play no part in ICMP monitoring.",
+        "example": {
+          "args": {
+            "name": "Warehouse gateway",
+            "request": {
+              "hostname": "gw.fernhill.dev",
+              "pingCount": 10
+            },
+            "heartbeat": {},
+            "script": "",
+            "maxPacketLossThreshold": 30,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "id",
+            "locations"
+          ]
+        }
+      }
+    },
+    "operations/checks.replaceIcmp": {
+      "hash": "cb7f7a7c632c873c4a83ed98",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the target or thresholds of an ICMP ping monitor.",
+        "notes": "`maxPacketLossThreshold` must be at least `degradedPacketLossThreshold`. The `heartbeat` and `script` arguments are unused leftovers required by the descriptor.",
+        "example": {
+          "args": {
+            "id": "9a7b3e14-f062-4d8c-85b1-e4c2a9d6f038",
+            "heartbeat": {},
+            "script": "",
+            "degradedPacketLossThreshold": 15,
+            "maxPacketLossThreshold": 40,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "degradedPacketLossThreshold",
+            "maxPacketLossThreshold"
+          ]
+        }
+      }
+    },
+    "operations/checks.createMultistep": {
+      "hash": "a903adcfb0ffbb3b81c739b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a check that chains several API calls in one Playwright script.",
+        "notes": "Exceeding your plan's check limit returns 402.",
+        "example": {
+          "args": {
+            "name": "Cart lifecycle",
+            "script": "import { test, expect } from '@playwright/test';\n\ntest('create and read a cart', async ({ request }) => {\n  const created = await request.post('https://api.fernhill.dev/carts');\n  expect(created.ok()).toBeTruthy();\n  const { id } = await created.json();\n  const cart = await request.get(`https://api.fernhill.dev/carts/${id}`);\n  expect(cart.status()).toBe(200);\n});",
+            "locations": [
+              "eu-west-1"
+            ],
+            "frequency": 30,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "id",
+            "checkType"
+          ]
+        }
+      }
+    },
+    "operations/checks.replaceMultistep": {
+      "hash": "ba93a47027ae521612d8a992",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Modifies an existing multi-step API check.",
+        "example": {
+          "args": {
+            "id": "5e1c9d37-a8b4-4f62-9c07-d2b6e8a1f493",
+            "retryStrategy": {
+              "type": "SINGLE_RETRY",
+              "baseBackoffSeconds": 30,
+              "sameRegion": false
+            },
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "retryStrategy.type"
+          ]
+        }
+      }
+    },
+    "operations/checks.createTcp": {
+      "hash": "80144e69b7241dd84b8a589d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a monitor that opens a TCP connection to a host and port at regular intervals.",
+        "example": {
+          "args": {
+            "name": "SFTP intake",
+            "request": {
+              "hostname": "sftp.fernhill.dev",
+              "port": 22
+            },
+            "locations": [
+              "us-west-2"
+            ],
+            "frequency": 10,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/checks.replaceTcp": {
+      "hash": "438349a011dde4832288ac67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the configuration of a TCP monitor.",
+        "example": {
+          "args": {
+            "id": "b2706f8c-3d15-4e9a-a7c4-6f81d0e5b329",
+            "muted": true,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "muted",
+            "activated"
+          ]
+        }
+      }
+    },
+    "operations/checks.createUrl": {
+      "hash": "9ac18a7362be6668a8c5633d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a lightweight uptime monitor that fetches a URL and checks its status code.",
+        "notes": "URL monitors only assert on `STATUS_CODE`. Use `checks.create` for other methods or body assertions.",
+        "example": {
+          "args": {
+            "name": "Storefront uptime",
+            "request": {
+              "url": "https://shop.fernhill.dev",
+              "assertions": [
+                {
+                  "source": "STATUS_CODE",
+                  "comparison": "EQUALS",
+                  "target": "200"
+                }
+              ]
+            },
+            "frequency": 1,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "id",
+            "activated"
+          ]
+        }
+      }
+    },
+    "operations/checks.replaceUrl": {
+      "hash": "04eb83437b3b5a05a38ba608",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reconfigures, pauses, or resumes a URL monitor.",
+        "example": {
+          "args": {
+            "id": "f64a1b85-0c9d-47e3-b218-7d5e3a9c6f40",
+            "activated": false,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "activated"
+          ]
+        }
+      }
+    },
+    "operations/checks.get": {
+      "hash": "950a31fbe3430cdf2aaf13a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the configuration of any check or monitor by ID.",
+        "notes": "Enable `applyGroupSettings` to see the effective settings inherited from its group.",
+        "example": {
+          "args": {
+            "id": "3b9e7d21-5c84-4a6f-b0d2-7e1f9a4c8d56",
+            "applyGroupSettings": true,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "checkType"
+          ]
+        }
+      }
+    },
+    "operations/checks.delete": {
+      "hash": "ba8b0ceed7344448f473a0f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a check together with its status and result history.",
+        "example": {
+          "args": {
+            "id": "3b9e7d21-5c84-4a6f-b0d2-7e1f9a4c8d56",
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          }
+        }
+      }
+    },
+    "operations/dashboards.list": {
+      "hash": "e55ee485abd6ae3250f6862b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the status dashboards in the account.",
+        "example": {
+          "args": {
+            "limit": 20,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "[0].dashboardId",
+            "[0].header"
+          ]
+        }
+      }
+    },
+    "operations/dashboards.create": {
+      "hash": "e650499bf56cc6e525ea9a79",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Publishes a dashboard that displays the status of selected checks.",
+        "notes": "`customUrl` must be unique across Checkly. A taken URL or domain returns 409.",
+        "example": {
+          "args": {
+            "header": "Fernhill status",
+            "customUrl": "fernhill-status",
+            "tags": [
+              "production"
+            ],
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "dashboardId",
+            "customUrl"
+          ]
+        }
+      }
+    },
+    "operations/dashboards.get": {
+      "hash": "47edbe908962e6c99a03a5d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the settings of one dashboard.",
+        "notes": "This endpoint has its own rate limit. Set `type` to look up a dashboard by its custom URL or domain.",
+        "example": {
+          "args": {
+            "dashboardId": "fernhill-status",
+            "type": "customUrl"
+          },
+          "read": [
+            "dashboardId",
+            "tags"
+          ]
+        }
+      }
+    },
+    "operations/dashboards.replace": {
+      "hash": "9be571f7c11632d100bb43a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the appearance, filters, or visibility of a dashboard.",
+        "example": {
+          "args": {
+            "dashboardId": "k7Qm2xR9",
+            "sortByStatus": true,
+            "refreshRate": 300,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "sortByStatus",
+            "refreshRate"
+          ]
+        }
+      }
+    },
+    "operations/dashboards.delete": {
+      "hash": "9f7898044663daafa28856a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes a dashboard.",
+        "example": {
+          "args": {
+            "dashboardId": "k7Qm2xR9",
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          }
+        }
+      }
+    },
+    "operations/checkGroups.create": {
+      "hash": "1c3214c7fad83f9ed0ac8e64",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a group that applies shared settings to a collection of checks.",
+        "notes": "Add a check by setting `groupId` on that check.",
+        "example": {
+          "args": {
+            "name": "Production checkout",
+            "locations": [
+              "us-east-1",
+              "eu-west-1"
+            ],
+            "tags": [
+              "production"
+            ],
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/checkGroups.replace": {
+      "hash": "995ba1d6907155864e7daeb8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revises the shared settings of a check group.",
+        "notes": "`name` is required on every update.",
+        "example": {
+          "args": {
+            "id": 15742,
+            "name": "Production checkout",
+            "concurrency": 5,
+            "alertChannelSubscriptions": [
+              {
+                "alertChannelId": 48213,
+                "activated": true
+              }
+            ],
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "concurrency",
+            "alertChannelSubscriptions"
+          ]
+        }
+      }
+    },
+    "operations/checkResults.get2": {
+      "hash": "e1acd225c9761dcebea9beb0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pages through the raw run history of a check.",
+        "notes": "Raw results are kept for 30 days. `from` and `to` take Unix seconds, and this endpoint has its own stricter rate limit. Continue with `nextId` until it is `null`.",
+        "example": {
+          "args": {
+            "checkId": "3b9e7d21-5c84-4a6f-b0d2-7e1f9a4c8d56",
+            "hasFailures": true,
+            "limit": 5,
+            "x-checkly-account": "8f2c4a1e-6b3d-4e7a-9c51-2d8e0f6a7b13"
+          },
+          "read": [
+            "entries[0].id",
+            "entries[0].runLocation"
+          ]
+        }
+      }
+    }
+  }
+}

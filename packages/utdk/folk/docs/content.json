@@ -1,0 +1,795 @@
+{
+  "schemaVersion": 1,
+  "provider": "folk",
+  "units": {
+    "operations/listPeople": {
+      "hash": "ce1adb72ec02193b8188bcd7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a page of people in the workspace, optionally filtered by their attributes.",
+        "notes": "Nest each filter as an attribute and an operator, and use `combinator` to choose whether all or any filters must match.",
+        "example": {
+          "args": {
+            "filter": {
+              "emails": {
+                "like": "@harborlane.studio"
+              }
+            },
+            "limit": 50
+          },
+          "read": [
+            "data.items[0].fullName",
+            "data.pagination.nextLink"
+          ]
+        }
+      }
+    },
+    "operations/createPerson": {
+      "hash": "27d4fbe8ca85da20b2a0e2e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a person to the workspace and optionally places them in groups.",
+        "notes": "folk merges detected duplicates in the background. Naming a company that does not exist creates it. Any group used in `customFieldValues` must also appear in `groups`.",
+        "example": {
+          "args": {
+            "firstName": "Priya",
+            "lastName": "Nair",
+            "jobTitle": "Creative Director",
+            "emails": [
+              "priya@harborlane.studio"
+            ],
+            "companies": [
+              {
+                "name": "Harbor Lane Studio"
+              }
+            ],
+            "groups": [
+              {
+                "id": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084"
+              }
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.companies[0].id"
+          ]
+        }
+      }
+    },
+    "operations/getPerson": {
+      "hash": "2409c327938cac15c03063af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a person's contact details, companies, groups, and custom field values.",
+        "example": {
+          "args": {
+            "personId": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36"
+          },
+          "read": [
+            "data.fullName",
+            "data.emails"
+          ]
+        }
+      }
+    },
+    "operations/updatePerson": {
+      "hash": "c9f03095c562a7f482cba834",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected fields on an existing person.",
+        "notes": "List fields such as `emails` and `groups` replace their current contents. Dropping a group also deletes the person's custom field values in it.",
+        "example": {
+          "args": {
+            "personId": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36",
+            "jobTitle": "Managing Partner",
+            "emails": [
+              "priya@harborlane.studio",
+              "p.nair@harborlane.studio"
+            ]
+          },
+          "read": [
+            "data.jobTitle"
+          ]
+        }
+      }
+    },
+    "operations/deletePerson": {
+      "hash": "fb99e723d4dfded7ecb6772a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes a person from the workspace.",
+        "notes": "This also deletes the person's notes, custom field values, and associations.",
+        "example": {
+          "args": {
+            "personId": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/batchCreatePeople": {
+      "hash": "e974c11d51cce340a81ed937",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports up to 100 people in a single request.",
+        "notes": "The call succeeds even when some records fail, so check each `status` in `results`. Results follow the order of the input.",
+        "example": {
+          "args": {
+            "records": [
+              {
+                "fullName": "Owen Hartley",
+                "emails": [
+                  "owen@kestrelventures.co"
+                ]
+              },
+              {
+                "fullName": "Lucia Ortega",
+                "emails": [
+                  "lucia@kestrelventures.co"
+                ]
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status",
+            "data.results[0].data.id"
+          ]
+        }
+      }
+    },
+    "operations/batchUpdatePeople": {
+      "hash": "c3e8fcd4658bebc58730b9e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies separate updates to as many as 100 people at once.",
+        "notes": "Supplying `groups` removes any unlisted groups and their custom field values; `removedGroups` reports them. Repeated records for one person are merged, with the last value winning.",
+        "example": {
+          "args": {
+            "records": [
+              {
+                "id": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36",
+                "description": "Met at the Lisbon design summit."
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/batchDeletePeople": {
+      "hash": "59af4d78fe3656e908b3387c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes up to 100 people and reports the outcome for each one.",
+        "notes": "A missing ID fails only its own record.",
+        "example": {
+          "args": {
+            "records": [
+              {
+                "id": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36"
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/internalSearchPeople": {
+      "hash": "3db66cdd5c32bf5ce6398c84",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds people using filters sent in the request body.",
+        "notes": "This is an internal search endpoint. `listPeople` is the publicly documented way to filter people.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "data.items[0].id"
+          ]
+        }
+      }
+    },
+    "operations/listCompanies": {
+      "hash": "8215299739369c0248448687",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns companies in the workspace that match the given filters.",
+        "example": {
+          "args": {
+            "filter": {
+              "industry": {
+                "like": "Design"
+              }
+            },
+            "limit": 25
+          },
+          "read": [
+            "data.items[0].name",
+            "data.items[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createCompany": {
+      "hash": "6adfa0fe57f9cd500a3ce58b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a company to the workspace, with optional group memberships.",
+        "notes": "Company names are unique in a workspace, so reusing an existing name returns that company.",
+        "example": {
+          "args": {
+            "name": "Harbor Lane Studio",
+            "industry": "Design",
+            "employeeRange": "11-50",
+            "urls": [
+              "https://harborlane.studio"
+            ],
+            "groups": [
+              {
+                "id": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084"
+              }
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/getCompany": {
+      "hash": "0ee8275c2c71ca436daa47ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one company's profile and its custom data.",
+        "example": {
+          "args": {
+            "companyId": "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240"
+          },
+          "read": [
+            "data.name",
+            "data.industry"
+          ]
+        }
+      }
+    },
+    "operations/updateCompany": {
+      "hash": "be907d7124c855405b05e410",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the profile, contact details, or group membership of a company.",
+        "notes": "Each list you send replaces the stored list in full.",
+        "example": {
+          "args": {
+            "companyId": "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240",
+            "employeeRange": "51-200",
+            "lastFundingDate": "2026-10-20"
+          },
+          "read": [
+            "data.employeeRange"
+          ]
+        }
+      }
+    },
+    "operations/deleteCompany": {
+      "hash": "73ee81df7e3afd9e1be7e452",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Irreversibly deletes a company and its related information.",
+        "notes": "Notes, custom field values, and links to people and groups go with it.",
+        "example": {
+          "args": {
+            "companyId": "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/batchCreateCompanies": {
+      "hash": "a9cfc44ed3598c7513c63080",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or updates up to 100 companies by name in one request.",
+        "notes": "A record with an existing company name updates that company. The `operation` field on each result says what happened.",
+        "example": {
+          "args": {
+            "records": [
+              {
+                "name": "Kestrel Ventures",
+                "industry": "Venture capital"
+              },
+              {
+                "name": "Fieldnote Labs",
+                "urls": [
+                  "https://fieldnotelabs.com"
+                ]
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status",
+            "data.results[0].operation"
+          ]
+        }
+      }
+    },
+    "operations/batchUpdateCompanies": {
+      "hash": "76da96668c4e40ddc1f53e1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates several companies by ID in one batch of up to 100.",
+        "notes": "Omit `groups` to keep memberships, because removing a group erases the company's custom field values there.",
+        "example": {
+          "args": {
+            "records": [
+              {
+                "id": "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240",
+                "industry": "Brand design"
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/batchDeleteCompanies": {
+      "hash": "3eb50f4bd1a9b127d97a397e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a batch of up to 100 companies, handling each deletion independently.",
+        "example": {
+          "args": {
+            "records": [
+              {
+                "id": "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240"
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].data.id"
+          ]
+        }
+      }
+    },
+    "operations/internalSearchCompanies": {
+      "hash": "36f6ceefb08365533db48fa6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches companies with filter criteria carried in the request body.",
+        "notes": "Prefer `listCompanies` for documented filtering in external integrations.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "data.items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getCredits": {
+      "hash": "a6f98dd8d4c1d34ebadc82d5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports the credits used and allowed for each metered feature in the current period.",
+        "notes": "Credits reset when the period ends. The caller needs at least the contributor role.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.items[0].feature",
+            "data.items[0].used"
+          ]
+        }
+      }
+    },
+    "operations/listGroupMembers": {
+      "hash": "634f8b5aeb1b02ffdb8cb139",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the workspace users who belong to a group and their roles.",
+        "notes": "Every workspace user is a member of a public group.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "limit": 50
+          },
+          "read": [
+            "data.items[0].email",
+            "data.items[0].role"
+          ]
+        }
+      }
+    },
+    "operations/addGroupMember": {
+      "hash": "ddcf1ad4c7dd098ded2b6eb5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants a workspace user access to a group with a specific role.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "id": "usr_2d6b9f04-a7c1-4e83-95f2-b08e6c1d7a53",
+            "role": "contributor"
+          },
+          "read": [
+            "data.fullName",
+            "data.role"
+          ]
+        }
+      }
+    },
+    "operations/updateGroupMember": {
+      "hash": "5723504f997205c547b097b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assigns a different role to an existing member of a group.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "userId": "usr_2d6b9f04-a7c1-4e83-95f2-b08e6c1d7a53",
+            "role": "admin"
+          },
+          "read": [
+            "data.role"
+          ]
+        }
+      }
+    },
+    "operations/removeGroupMember": {
+      "hash": "86939f691cf591f7eae81af3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a user's membership in a group.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "userId": "usr_2d6b9f04-a7c1-4e83-95f2-b08e6c1d7a53"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/listGroupCustomFields": {
+      "hash": "7831f4889c6341bf86cfc87d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom fields a group defines for people, companies, or an object type.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "entityType": "person"
+          },
+          "read": [
+            "data.items[0].name",
+            "data.items[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createGroupCustomField": {
+      "hash": "9c7e219091fddc86e7ca085d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a new custom field inside a group.",
+        "notes": "An `objectField` on people or companies creates a new object type that comes with a `Status` field. Object types cannot hold `contactField` or `objectField` fields.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "entityType": "person",
+            "body": {
+              "type": "singleSelect",
+              "name": "Status",
+              "options": [
+                {
+                  "label": "Prospect",
+                  "color": "#f2b934"
+                },
+                {
+                  "label": "Client",
+                  "color": "#20cea9"
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.name",
+            "data.options"
+          ]
+        }
+      }
+    },
+    "operations/getGroupCustomField": {
+      "hash": "1e80445057ca6473f6556ee5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a group custom field's definition by name.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "entityType": "person",
+            "customFieldName": "Status"
+          },
+          "read": [
+            "data.type",
+            "data.options[0].label"
+          ]
+        }
+      }
+    },
+    "operations/updateGroupCustomField": {
+      "hash": "87f3c977cae0b976e9599ce9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a custom field or edits its options and number format.",
+        "notes": "`removeOptions` takes option IDs and clears those values from every contact. Renaming an `objectField` renames the object type.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "entityType": "person",
+            "customFieldName": "Status",
+            "addOptions": [
+              {
+                "label": "Dormant",
+                "color": "#879aab"
+              }
+            ]
+          },
+          "read": [
+            "data.item.options"
+          ]
+        }
+      }
+    },
+    "operations/listDeals": {
+      "hash": "371867a4b78234b56bbaf036",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the deals or other custom objects of one type in a group.",
+        "notes": "Pass the object type's name as `objectType`. If it does not exist, the 404 message lists the available types.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "filter": {
+              "customFieldValues.Status": {
+                "in": "Qualified"
+              }
+            }
+          },
+          "read": [
+            "data.items[0].id",
+            "data.items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createDeal": {
+      "hash": "7c26547ea596b5d3ceb369ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a deal or custom object in a group and links it to contacts there.",
+        "notes": "People and companies outside the group are silently ignored. Custom fields are keyed directly by field name.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "name": "Harbor Lane rebrand",
+            "companies": [
+              {
+                "id": "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240"
+              }
+            ],
+            "customFieldValues": {
+              "Status": "Qualified"
+            }
+          },
+          "read": [
+            "data.id",
+            "data.customFieldValues"
+          ]
+        }
+      }
+    },
+    "operations/getDeal": {
+      "hash": "b70c01d2b061a88c68955431",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one deal or custom object with its linked contacts.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "objectId": "obj_6a4d0e93-f21b-4c78-a6e5-19b7d3c80f42"
+          },
+          "read": [
+            "data.name",
+            "data.companies"
+          ]
+        }
+      }
+    },
+    "operations/updateDeal": {
+      "hash": "5cce7c9ba5cdbf87daf69bb3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the name, linked contacts, or custom fields of a deal or custom object.",
+        "notes": "`people` and `companies` each replace the whole list.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "objectId": "obj_6a4d0e93-f21b-4c78-a6e5-19b7d3c80f42",
+            "customFieldValues": {
+              "Status": "Proposal sent"
+            }
+          },
+          "read": [
+            "data.customFieldValues.Status"
+          ]
+        }
+      }
+    },
+    "operations/deleteDeal": {
+      "hash": "d42af1276ab9e00cbad5a167",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a single deal or custom object from its group.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "objectId": "obj_6a4d0e93-f21b-4c78-a6e5-19b7d3c80f42"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/batchCreateDeals": {
+      "hash": "b1d5e5d9345a1b58aaa1bb9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates up to 100 deals or custom objects of the same type at once.",
+        "notes": "folk never matches existing objects, so send an `Idempotency-Key` to avoid duplicates on retry. Contacts must already be in the group.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "Idempotency-Key": "deals-import-2027-01-04",
+            "records": [
+              {
+                "name": "Spring website refresh",
+                "customFieldValues": {
+                  "Status": "Lead"
+                }
+              },
+              {
+                "name": "Annual design retainer",
+                "customFieldValues": {
+                  "Status": "Lead"
+                }
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/batchUpdateDeals": {
+      "hash": "20d3b953a18f37eafec6a85f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates many deals or custom objects of one type in a single call.",
+        "notes": "IDs from another group or type fail as not found. Several records for one object are combined into one update.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "records": [
+              {
+                "id": "obj_6a4d0e93-f21b-4c78-a6e5-19b7d3c80f42",
+                "customFieldValues": {
+                  "Status": "Closed-won"
+                }
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/batchDeleteDeals": {
+      "hash": "cdf57caa4e97ad49efc5abcb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes up to 100 objects of a given type from a group.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "records": [
+              {
+                "id": "obj_6a4d0e93-f21b-4c78-a6e5-19b7d3c80f42"
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/internalSearchDeals": {
+      "hash": "529722cef788675204d12917",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches one object type in a group using a request body filter.",
+        "notes": "Use `listDeals` for the documented public filter syntax.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "limit": 10
+          },
+          "read": [
+            "data.items[0].name"
+          ]
+        }
+      }
+    }
+  }
+}

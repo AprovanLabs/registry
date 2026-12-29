@@ -1,0 +1,1574 @@
+{
+  "schemaVersion": 1,
+  "provider": "todoist",
+  "units": {
+    "overview": {
+      "hash": "e6646f1aa0d5204152b0be2b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Todoist API gives programs access to a user's tasks, projects, and the sections, labels, comments, and reminders around them.",
+        "audience": "Developers and automation builders who capture tasks from other tools, sync work across systems, or report on completed work.",
+        "capabilities": [
+          "Create tasks from structured fields or natural-language Quick Add text",
+          "Find tasks with Todoist filter queries",
+          "Complete, reopen, move, and edit tasks",
+          "Organize work into projects and sections, including from templates and CSV",
+          "Manage personal and shared labels",
+          "Post comments with attachments and set reminders",
+          "Review activity history and productivity statistics"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "c5e6a26c9a18c4c546e92cc4",
+      "refs": "73c68284b4b7b554619acf20",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Copy your personal API token from the **Integrations** settings in Todoist and connect it as this provider's bearer credential.",
+        "call": {
+          "operation": "getProjects",
+          "args": {
+            "limit": 10
+          },
+          "description": "Lists up to ten active projects.",
+          "read": [
+            "results[0].name",
+            "results[0].id"
+          ]
+        },
+        "result": "You see the name and ID of the first project in your account. Every account has at least an Inbox project, and the ID is what later calls use as `project_id`."
+      }
+    },
+    "authentication": {
+      "hash": "0e125ed3ced7f0802964d441",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Todoist accepts a bearer token in the `Authorization` header. Use a personal API token for your own account, or an OAuth 2 access token when your app acts for other users.",
+        "setup": [
+          "For personal use, open **Settings**, then **Integrations**, then **Developer** in Todoist and copy your API token.",
+          "For a multi-user app, register it in Todoist's App Management Console and set an OAuth redirect URL.",
+          "Send users to `https://app.todoist.com/oauth/authorize` with your client ID, comma-separated scopes, and a random `state`.",
+          "Exchange the returned `code` at `https://api.todoist.com/oauth/access_token` and check the granted `scope`, since users may choose read-only access.",
+          "Connect the token as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "task:add",
+            "description": "Add new tasks without reading or changing existing data."
+          },
+          {
+            "name": "data:read",
+            "description": "Read tasks, projects, labels, and filters."
+          },
+          {
+            "name": "data:read_write",
+            "description": "Read and write app data. Includes `task:add` and `data:read`."
+          },
+          {
+            "name": "data:delete",
+            "description": "Delete data such as tasks, labels, and filters."
+          },
+          {
+            "name": "project:delete",
+            "description": "Delete projects."
+          }
+        ],
+        "docsUrl": "https://developer.todoist.com/api/v1/#tag/Authorization"
+      }
+    },
+    "guides": {
+      "hash": "69ba29591a1eea66088b2e27",
+      "refs": "d2f0ffa5bf3d2819983dd8be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "set-up-project",
+            "title": "Set up a project with its first task",
+            "summary": "Create a project, add a section, put a dated task in it, and attach a reminder.",
+            "steps": [
+              {
+                "title": "Create the project",
+                "body": "Start a board-style project for the launch.",
+                "call": {
+                  "operation": "createProject",
+                  "as": "project",
+                  "args": {
+                    "name": "Website Relaunch",
+                    "view_style": "board"
+                  }
+                },
+                "show": [
+                  "project.id"
+                ]
+              },
+              {
+                "title": "Add a section",
+                "body": "Sections appear as columns on a board.",
+                "call": {
+                  "operation": "createSection",
+                  "as": "section",
+                  "args": {
+                    "name": "Design"
+                  },
+                  "bind": {
+                    "project_id": "project.id"
+                  }
+                }
+              },
+              {
+                "title": "Add a task",
+                "body": "Give the task a due time so a relative reminder has something to anchor to.",
+                "call": {
+                  "operation": "createTask",
+                  "as": "task",
+                  "args": {
+                    "content": "Approve homepage mockups",
+                    "due_datetime": "2027-01-20T15:00:00Z"
+                  },
+                  "bind": {
+                    "project_id": "project.id",
+                    "section_id": "section.id"
+                  }
+                }
+              },
+              {
+                "title": "Set a reminder",
+                "body": "Remind the user 30 minutes ahead. This depends on the user's plan.",
+                "call": {
+                  "operation": "createReminder",
+                  "as": "reminder",
+                  "args": {
+                    "reminder_type": "relative",
+                    "minute_offset": 30
+                  },
+                  "bind": {
+                    "task_id": "task.id"
+                  }
+                },
+                "show": [
+                  "reminder.due"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "capture-task",
+            "title": "Capture a task and add context",
+            "summary": "Turn a line of text into a task and attach a supporting note as a comment.",
+            "steps": [
+              {
+                "title": "Capture the request",
+                "body": "Quick Add parses the date and priority out of the text.",
+                "call": {
+                  "operation": "quickAdd",
+                  "as": "task",
+                  "args": {
+                    "text": "Fix broken signup form tomorrow at 9am p1"
+                  }
+                },
+                "show": [
+                  "task.content"
+                ]
+              },
+              {
+                "title": "Attach the details",
+                "body": "Keep the background in a comment so the title stays short.",
+                "call": {
+                  "operation": "createComment",
+                  "as": "comment",
+                  "args": {
+                    "content": "Reported by three customers using Safari."
+                  },
+                  "bind": {
+                    "task_id": "task.id"
+                  }
+                },
+                "show": [
+                  "comment.id",
+                  "comment.posted_at"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "triage-overdue",
+            "title": "Reschedule an overdue task",
+            "summary": "Find an overdue task, push it to next week, and record why.",
+            "steps": [
+              {
+                "title": "Find an overdue task",
+                "body": "Use the same filter syntax as in the Todoist app.",
+                "call": {
+                  "operation": "getTasksByFilter",
+                  "as": "overdue",
+                  "args": {
+                    "query": "overdue",
+                    "limit": 1
+                  }
+                },
+                "show": [
+                  "overdue.results[0].content"
+                ]
+              },
+              {
+                "title": "Leave a note",
+                "body": "Explain the change on the task itself.",
+                "call": {
+                  "operation": "createComment",
+                  "as": "note",
+                  "args": {
+                    "content": "Moved to next week after triage."
+                  },
+                  "bind": {
+                    "task_id": "overdue.results[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Move the due date",
+                "body": "Reschedule the same task.",
+                "call": {
+                  "operation": "updateTask",
+                  "as": "task",
+                  "args": {
+                    "due_string": "next Monday"
+                  },
+                  "bind": {
+                    "task_id": "overdue.results[0].id"
+                  }
+                },
+                "show": [
+                  "task.due"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "organize-project-tasks",
+            "title": "Move a task into a new section",
+            "summary": "Find a project by name, add a section for follow-ups, and move an existing task there.",
+            "steps": [
+              {
+                "title": "Find the project",
+                "body": "Search active projects by name.",
+                "call": {
+                  "operation": "searchProjects",
+                  "as": "matches",
+                  "args": {
+                    "query": "Website Relaunch",
+                    "limit": 1
+                  }
+                }
+              },
+              {
+                "title": "Pick the task",
+                "body": "Look for tasks in that project tagged for review.",
+                "call": {
+                  "operation": "getTasks",
+                  "as": "tagged",
+                  "args": {
+                    "label": "review",
+                    "limit": 1
+                  },
+                  "bind": {
+                    "project_id": "matches.results[0].id"
+                  }
+                },
+                "show": [
+                  "tagged.results[0].content"
+                ]
+              },
+              {
+                "title": "Create a follow-up section",
+                "body": "Add a place in the same project to hold reviewed work.",
+                "call": {
+                  "operation": "createSection",
+                  "as": "section",
+                  "args": {
+                    "name": "Follow-up"
+                  },
+                  "bind": {
+                    "project_id": "matches.results[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Move the task",
+                "body": "Placing the task in the section also determines its project.",
+                "call": {
+                  "operation": "moveTask",
+                  "as": "moved",
+                  "args": {},
+                  "bind": {
+                    "task_id": "tagged.results[0].id",
+                    "section_id": "section.id"
+                  }
+                },
+                "show": [
+                  "moved.content",
+                  "moved.section_id"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "0b7c1496f07e7dea605fe71c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List operations return a page plus `next_cursor`. Pass that value as `cursor` with the same filters until it is null. `limit` defaults to 50 and tops out at 200. Completed-task lists put the page in `items`, while most others use `results`.",
+        "errors": "Errors generally include `error`, `error_code`, and a stable `error_tag` such as `INVALID_ARGUMENT_VALUE`, `NOT_FOUND`, or `PREMIUM_ONLY`. Todoist has no conditional writes, so the last write to a field wins.",
+        "rateLimits": "Todoist limits requests per user over a 15-minute window. Standard requests time out after 15 seconds and POST bodies are capped at 1 MiB, with separate limits for uploads. Back off and retry when throttled.",
+        "webhooks": "Webhooks are configured on an app in the App Management Console and fire only for users who authorized that app through OAuth. Verify the `X-Todoist-Hmac-SHA256` header with your client secret. Events can arrive late, out of order, or not at all, which makes them best used as signals. With only a personal token, poll `getActivityLogs` for changes."
+      }
+    },
+    "groups": {
+      "hash": "aec86eeaa3c59b9c7e5363dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "summary": "Create, find, update, and complete tasks.",
+            "operations": [
+              "getTasks",
+              "getTasksByFilter",
+              "getTask",
+              "createTask",
+              "quickAdd",
+              "updateTask",
+              "moveTask",
+              "closeTask",
+              "reopenTask",
+              "deleteTask",
+              "tasksCompletedByCompletionDate",
+              "tasksCompletedByDueDate"
+            ]
+          },
+          {
+            "id": "projects",
+            "title": "Projects",
+            "summary": "Manage projects, imports, and collaborators.",
+            "operations": [
+              "getProjects",
+              "searchProjects",
+              "getProject",
+              "createProject",
+              "updateProject",
+              "deleteProject",
+              "getArchived",
+              "archiveProject",
+              "unarchiveProject",
+              "createProjectFromTemplate",
+              "importProjectTemplate",
+              "createProjectFromCsv",
+              "importProjectCsv",
+              "join",
+              "getProjectCollaborators",
+              "permissions"
+            ]
+          },
+          {
+            "id": "sections",
+            "title": "Sections",
+            "summary": "Group tasks into sections within projects.",
+            "operations": [
+              "getSections",
+              "searchSections",
+              "getSection",
+              "createSection",
+              "updateSection",
+              "deleteSection",
+              "archiveSection",
+              "unarchiveSection",
+              "getArchivedSectionsByOrderKey"
+            ]
+          },
+          {
+            "id": "labels-and-filters",
+            "title": "Labels and filters",
+            "summary": "Manage personal and shared labels and remove saved filters.",
+            "operations": [
+              "getLabels",
+              "searchLabels",
+              "getLabel",
+              "createLabel",
+              "updateLabel",
+              "deleteLabel",
+              "sharedLabels",
+              "sharedLabelsRename",
+              "sharedLabelsRemove",
+              "deleteFilter"
+            ]
+          },
+          {
+            "id": "comments",
+            "title": "Comments",
+            "summary": "Read and write comments and reactions.",
+            "operations": [
+              "getComments",
+              "getComment",
+              "createComment",
+              "updateComment",
+              "deleteComment",
+              "addCommentReaction",
+              "removeCommentReaction"
+            ]
+          },
+          {
+            "id": "reminders",
+            "title": "Reminders",
+            "summary": "Schedule reminders for tasks.",
+            "operations": [
+              "getReminders",
+              "getReminder",
+              "createReminder",
+              "updateReminder",
+              "deleteReminder"
+            ]
+          },
+          {
+            "id": "uploads",
+            "title": "Uploads",
+            "summary": "Upload and delete files for attachments.",
+            "operations": [
+              "uploadFile",
+              "deleteUpload"
+            ]
+          },
+          {
+            "id": "account",
+            "title": "Account and activity",
+            "summary": "Read user details, activity, statistics, and ID mappings.",
+            "operations": [
+              "userInfo",
+              "getActivityLogs",
+              "getProductivityStats",
+              "idMappings"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getArchived": {
+      "hash": "41e0119da0810b14bddcc2ce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the projects the user has archived.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "results[0].name",
+            "next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/getArchivedSectionsByOrderKey": {
+      "hash": "108339cb87eccab93d917877",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a project's archived sections, starting with the most recently archived.",
+        "notes": "Page with either `cursor` or `last_seen_id`. A section missing from `completed_info` has no completed tasks.",
+        "example": {
+          "args": {
+            "project_id": "6XGgm6PHrGgMpCFX"
+          },
+          "read": [
+            "sections[0].name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/searchProjects": {
+      "hash": "7a5888ef16f7ade144e03f17",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds active projects whose names match a search.",
+        "notes": "Matching ignores case and is literal unless the query contains a `*` wildcard.",
+        "example": {
+          "args": {
+            "query": "*Website*"
+          },
+          "read": [
+            "results[0].id",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/searchSections": {
+      "hash": "01670659856837239f23e1ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds active sections by name, across all projects or within one.",
+        "example": {
+          "args": {
+            "query": "Design",
+            "project_id": "6XGgm6PHrGgMpCFX"
+          },
+          "read": [
+            "results[0].id",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/searchLabels": {
+      "hash": "2cd9eb8d8bbe8dbaba77b93c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds personal labels whose names match a search.",
+        "example": {
+          "args": {
+            "query": "review*"
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getProjects": {
+      "hash": "3b6b1fa008854982952b0b9e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user's active projects.",
+        "example": {
+          "args": {
+            "limit": 25
+          },
+          "read": [
+            "results[0].id",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createProject": {
+      "hash": "0a68efddb525f74f0c7234d4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a project in the user's account or in a workspace.",
+        "example": {
+          "args": {
+            "name": "Website Relaunch",
+            "view_style": "board",
+            "is_favorite": true
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getSections": {
+      "hash": "249f01e868b50d4448cc465d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists active sections, usually for one project.",
+        "example": {
+          "args": {
+            "project_id": "6XGgm6PHrGgMpCFX"
+          },
+          "read": [
+            "results[0].id",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createSection": {
+      "hash": "563e5e1f6a12fa9f57ab7769",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a section to a project for grouping related tasks.",
+        "example": {
+          "args": {
+            "project_id": "6XGgm6PHrGgMpCFX",
+            "name": "Design",
+            "description": "Mockups and visual assets"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getLabels": {
+      "hash": "263595c5e1a23f4e72dc8557",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user's personal labels in their display order.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "results[0].name",
+            "next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/createLabel": {
+      "hash": "3e7bdf620bef406bebe8b7ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a personal label for tagging tasks.",
+        "notes": "Plan limits cap the number of personal labels.",
+        "example": {
+          "args": {
+            "name": "review",
+            "color": "orange",
+            "is_favorite": true
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/removeCommentReaction": {
+      "hash": "a83e905e4cace0eabb1f61bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes back the user's emoji reaction on a comment.",
+        "notes": "The call succeeds even if the reaction was absent, and other people's reactions stay.",
+        "example": {
+          "args": {
+            "comment_id": "6WMVPf8Hm8JP6mC8",
+            "reaction": "👍"
+          }
+        }
+      }
+    },
+    "operations/sharedLabelsRemove": {
+      "hash": "c21c41e5356055e525b522f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Strips a shared label from every active task that carries it.",
+        "example": {
+          "args": {
+            "name": "waiting"
+          }
+        }
+      }
+    },
+    "operations/sharedLabelsRename": {
+      "hash": "ca513b91bf940b79f53f42c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Gives a shared label a new name on every active task that uses it.",
+        "example": {
+          "args": {
+            "name": "waiting",
+            "new_name": "blocked"
+          }
+        }
+      }
+    },
+    "operations/tasksCompletedByCompletionDate": {
+      "hash": "c9eb722f8e76b8005b266846",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves tasks that were completed within a date range.",
+        "notes": "The range can span up to 3 months. Individual completions of recurring tasks appear only in `getActivityLogs`.",
+        "example": {
+          "args": {
+            "since": "2026-12-01T00:00:00Z",
+            "until": "2027-01-01T00:00:00Z",
+            "project_id": "6XGgm6PHrGgMpCFX"
+          },
+          "read": [
+            "items[0].content",
+            "items[0].completed_at"
+          ]
+        }
+      }
+    },
+    "operations/tasksCompletedByDueDate": {
+      "hash": "3d14981bc84ead9522e5eeb6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves completed tasks whose due date falls within a range.",
+        "notes": "The range can span up to 6 weeks, and recurring tasks are included only once permanently completed.",
+        "example": {
+          "args": {
+            "since": "2026-12-01T00:00:00Z",
+            "until": "2027-01-01T00:00:00Z",
+            "limit": 100
+          },
+          "read": [
+            "items[0].content",
+            "next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/getProductivityStats": {
+      "hash": "8d6ff2b8ff53280323190915",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the user's completion statistics, Karma score, goals, and streaks.",
+        "example": {
+          "args": {},
+          "read": [
+            "completed_count",
+            "karma"
+          ]
+        }
+      }
+    },
+    "operations/unarchiveProject": {
+      "hash": "eb0fa05d2392f684b1202f22",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores an archived project to the active list.",
+        "notes": "A workspace project becomes visible again to everyone in the workspace who has access.",
+        "example": {
+          "args": {
+            "project_id": "6XGgm6PHrGgMpCFX"
+          },
+          "read": [
+            "name",
+            "is_archived"
+          ]
+        }
+      }
+    },
+    "operations/unarchiveSection": {
+      "hash": "f7b7595c9879c727c7383a47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Brings an archived section back into its project.",
+        "example": {
+          "args": {
+            "section_id": "6fFPHV272WWh3gpW"
+          },
+          "read": [
+            "name",
+            "is_archived"
+          ]
+        }
+      }
+    },
+    "operations/archiveProject": {
+      "hash": "c1edf07262710628a91e25e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a project into the archive.",
+        "notes": "Archiving a personal project hides it only for you. Archiving a workspace project hides it for all workspace users.",
+        "example": {
+          "args": {
+            "project_id": "6XGgm6PHrGgMpCFX"
+          },
+          "read": [
+            "id",
+            "is_archived"
+          ]
+        }
+      }
+    },
+    "operations/archiveSection": {
+      "hash": "9e08f52f702ae462ca4bc607",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Archives a section of a project.",
+        "example": {
+          "args": {
+            "section_id": "6fFPHV272WWh3gpW"
+          },
+          "read": [
+            "is_archived",
+            "archived_at"
+          ]
+        }
+      }
+    },
+    "operations/createProjectFromTemplate": {
+      "hash": "c1c10619144e69269e71755c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new project from a curated or saved template.",
+        "notes": "Requires the `data:read_write` scope. Pass a curated template slug or a saved template ID starting with `UT_`.",
+        "example": {
+          "args": {
+            "template_id": "bug-tracking",
+            "name": "Relaunch Bugs"
+          },
+          "read": [
+            "project_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/permissions": {
+      "hash": "111427f5f4bb93e3ce22db15",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the collaborator roles in projects and the actions each role allows.",
+        "example": {
+          "args": {},
+          "read": [
+            "project_collaborator_actions",
+            "workspace_collaborator_actions"
+          ]
+        }
+      }
+    },
+    "operations/createProjectFromCsv": {
+      "hash": "071bb1512d25751e1d754ffe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Builds a new project from an uploaded CSV file.",
+        "example": {
+          "args": {
+            "name": "Launch Checklist",
+            "file": "TYPE,CONTENT\ntask,Check redirect rules\ntask,Submit updated sitemap\n"
+          },
+          "read": [
+            "project_id",
+            "tasks[0].content"
+          ]
+        }
+      }
+    },
+    "operations/importProjectTemplate": {
+      "hash": "61ee67ae0af06920cc492db7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds the contents of a template to an existing project.",
+        "notes": "The project must be active and unfrozen, and the token needs `data:read_write`.",
+        "example": {
+          "args": {
+            "project_id": "6XGgm6PHrGgMpCFX",
+            "template_id": "bug-tracking"
+          },
+          "read": [
+            "status",
+            "tasks"
+          ]
+        }
+      }
+    },
+    "operations/getProjectCollaborators": {
+      "hash": "2efc3fb2dd9aca2e5a29b57a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the people who collaborate on a project.",
+        "example": {
+          "args": {
+            "project_id": "6XGgm6PHrGgMpCFX"
+          },
+          "read": [
+            "results[0].id",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addCommentReaction": {
+      "hash": "cd0893607101b03436814877",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an emoji reaction from the current user to a comment.",
+        "example": {
+          "args": {
+            "comment_id": "6WMVPf8Hm8JP6mC8",
+            "reaction": "👍"
+          },
+          "read": [
+            "reactions"
+          ]
+        }
+      }
+    },
+    "operations/importProjectCsv": {
+      "hash": "64fd28c1d3cf9a35b61a8615",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports tasks from a CSV file into an existing project.",
+        "notes": "The CSV header must include `TYPE` and `CONTENT` columns.",
+        "example": {
+          "args": {
+            "project_id": "6XGgm6PHrGgMpCFX",
+            "file": "TYPE,CONTENT\ntask,Proofread the pricing page\n"
+          },
+          "read": [
+            "status",
+            "tasks[0].content"
+          ]
+        }
+      }
+    },
+    "operations/join": {
+      "hash": "c86fcda3b8dd6939d9977a6d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Joins a workspace project and returns its tasks, sections, and collaborators.",
+        "notes": "This applies only to workspace projects, and the caller must be a member of that workspace.",
+        "example": {
+          "args": {
+            "project_id": "6XGgm6PHrGgMpCFX"
+          },
+          "read": [
+            "project.name",
+            "tasks"
+          ]
+        }
+      }
+    },
+    "operations/sharedLabels": {
+      "hash": "13f147e5813ddcf53fcc78ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the distinct label names used on active tasks.",
+        "example": {
+          "args": {
+            "omit_personal": true
+          },
+          "read": [
+            "results[0]"
+          ]
+        }
+      }
+    },
+    "operations/getTasksByFilter": {
+      "hash": "fc53254966e1e1d8a3def978",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds tasks that match a Todoist filter query.",
+        "notes": "Comma-separated multiple filters are not supported. Results come only from projects the user has joined.",
+        "example": {
+          "args": {
+            "query": "today | overdue",
+            "limit": 25
+          },
+          "read": [
+            "results[0].content",
+            "results[0].id"
+          ]
+        }
+      }
+    },
+    "operations/quickAdd": {
+      "hash": "d25c5cd7cebc3daaa36b615e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a task from one line of natural-language text.",
+        "notes": "Todoist parses dates, `#project`, `@label`, and `p1` to `p4` from the text. A `reminder` that cannot be set is silently dropped.",
+        "example": {
+          "args": {
+            "text": "Review homepage copy tomorrow at 10am @review p2"
+          },
+          "read": [
+            "id",
+            "due"
+          ]
+        }
+      }
+    },
+    "operations/reopenTask": {
+      "hash": "ebae3a97a58c5254a8579c6c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reopens a completed task.",
+        "notes": "Ancestor tasks and sections are restored too and placed at the end of their lists.",
+        "example": {
+          "args": {
+            "task_id": "6X7gfV9G7rWm5hW8"
+          }
+        }
+      }
+    },
+    "operations/closeTask": {
+      "hash": "1c5391541ca1f6f9ab1f6897",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a task as done.",
+        "notes": "Subtasks close with their parent, and a recurring task moves to its next occurrence.",
+        "example": {
+          "args": {
+            "task_id": "6X7gfV9G7rWm5hW8"
+          }
+        }
+      }
+    },
+    "operations/moveTask": {
+      "hash": "da44a1ce2e2a275d242aec52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Relocates a task to another project or section, or under a parent task.",
+        "example": {
+          "args": {
+            "task_id": "6X7gfV9G7rWm5hW8",
+            "section_id": "6fFPHV272WWh3gpW"
+          },
+          "read": [
+            "project_id",
+            "section_id"
+          ]
+        }
+      }
+    },
+    "operations/getProject": {
+      "hash": "906fe21849e4816d9e3ef338",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the details of a single project.",
+        "example": {
+          "args": {
+            "project_id": "6XGgm6PHrGgMpCFX"
+          },
+          "read": [
+            "name",
+            "view_style"
+          ]
+        }
+      }
+    },
+    "operations/updateProject": {
+      "hash": "1a8b3aa309d00e0d0815f157",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a project's name, appearance, or settings.",
+        "example": {
+          "args": {
+            "project_id": "6XGgm6PHrGgMpCFX",
+            "name": "Website Relaunch 2027",
+            "view_style": "list"
+          },
+          "read": [
+            "name",
+            "view_style"
+          ]
+        }
+      }
+    },
+    "operations/deleteProject": {
+      "hash": "f551723ebb87330448f75bc9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a project along with all of its sections and tasks.",
+        "notes": "OAuth tokens need the `project:delete` scope. Use `archiveProject` to keep the project recoverable.",
+        "example": {
+          "args": {
+            "project_id": "6XGgm6PHrGgMpCFX"
+          }
+        }
+      }
+    },
+    "operations/getSection": {
+      "hash": "0ee86440d8d64c73cb00cd73",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one section by its ID.",
+        "example": {
+          "args": {
+            "section_id": "6fFPHV272WWh3gpW"
+          },
+          "read": [
+            "name",
+            "project_id"
+          ]
+        }
+      }
+    },
+    "operations/updateSection": {
+      "hash": "323955e01e686b51e72e0926",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a section or changes its description, order, or collapsed state.",
+        "example": {
+          "args": {
+            "section_id": "6fFPHV272WWh3gpW",
+            "name": "Design and Content"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteSection": {
+      "hash": "228c3008a0940aa28df3f312",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a section and every task inside it.",
+        "example": {
+          "args": {
+            "section_id": "6fFPHV272WWh3gpW"
+          }
+        }
+      }
+    },
+    "operations/getLabel": {
+      "hash": "6158c3d4fd9cf5dfe8971283",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a single personal label.",
+        "example": {
+          "args": {
+            "label_id": 2156234190
+          },
+          "read": [
+            "name",
+            "color"
+          ]
+        }
+      }
+    },
+    "operations/updateLabel": {
+      "hash": "489e0f54d78f1985393176b7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the name, color, order, or favorite status of a personal label.",
+        "example": {
+          "args": {
+            "label_id": 2156234190,
+            "name": "needs-review"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteLabel": {
+      "hash": "cba370108519cee9f768e628",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a personal label and removes it from all tasks.",
+        "example": {
+          "args": {
+            "label_id": 2156234190
+          }
+        }
+      }
+    },
+    "operations/idMappings": {
+      "hash": "5003c0636f2928a445f792f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Translates between legacy numeric IDs and newer string IDs for one object type.",
+        "notes": "Pass several IDs separated by commas. The result is empty when none match.",
+        "example": {
+          "args": {
+            "obj_name": "tasks",
+            "obj_ids": "7812456309,6X7gfV9G7rWm5hW8"
+          },
+          "read": [
+            "[0].old_id",
+            "[0].new_id"
+          ]
+        }
+      }
+    },
+    "operations/getActivityLogs": {
+      "hash": "e2d3572479e5e9f5021429cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists events from the activity log, such as added or completed tasks.",
+        "notes": "Use `item` for tasks and `note` for comments in `object_type`. How far back the log goes depends on the user's plan.",
+        "example": {
+          "args": {
+            "object_type": "item",
+            "event_type": "completed",
+            "parent_project_id": "6XGgm6PHrGgMpCFX"
+          },
+          "read": [
+            "results[0].event_date",
+            "results[0].object_id"
+          ]
+        }
+      }
+    },
+    "operations/getReminder": {
+      "hash": "4a9218ac5044c58b99956f0a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the schedule and settings of one reminder.",
+        "example": {
+          "args": {
+            "reminder_id": "6fFPHRxcmVqm4C84"
+          },
+          "read": [
+            "type",
+            "minute_offset"
+          ]
+        }
+      }
+    },
+    "operations/updateReminder": {
+      "hash": "0cf9691840e199ffd6b4a789",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reschedules or reconfigures an existing reminder.",
+        "notes": "Change `minute_offset` for relative reminders and `due` for absolute ones.",
+        "example": {
+          "args": {
+            "reminder_id": "6fFPHRxcmVqm4C84",
+            "minute_offset": 60
+          },
+          "read": [
+            "minute_offset",
+            "due"
+          ]
+        }
+      }
+    },
+    "operations/deleteReminder": {
+      "hash": "f9105c4b9de723162c5626ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a reminder from its task.",
+        "example": {
+          "args": {
+            "reminder_id": "6fFPHRxcmVqm4C84"
+          }
+        }
+      }
+    },
+    "operations/getReminders": {
+      "hash": "893568b7157eed182d935ab1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists active reminders for all tasks or for a chosen task.",
+        "example": {
+          "args": {
+            "task_id": "6X7gfV9G7rWm5hW8"
+          },
+          "read": [
+            "results[0].id",
+            "results[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createReminder": {
+      "hash": "940cb7d508b4ebea899778a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules a reminder before a task's due time or at a fixed time.",
+        "notes": "If the user's plan does not allow the reminder, Todoist returns 403 with `PREMIUM_ONLY`. Some plans allow only a `minute_offset` of 0.",
+        "example": {
+          "args": {
+            "task_id": "6X7gfV9G7rWm5hW8",
+            "reminder_type": "relative",
+            "minute_offset": 30,
+            "service": "push"
+          },
+          "read": [
+            "id",
+            "due"
+          ]
+        }
+      }
+    },
+    "operations/getComment": {
+      "hash": "07a6822b971b99891f38cb60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads one comment.",
+        "example": {
+          "args": {
+            "comment_id": "6WMVPf8Hm8JP6mC8"
+          },
+          "read": [
+            "content",
+            "posted_at"
+          ]
+        }
+      }
+    },
+    "operations/updateComment": {
+      "hash": "de6f156e9a43de73bfac5ea0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the text of an existing comment.",
+        "example": {
+          "args": {
+            "comment_id": "6WMVPf8Hm8JP6mC8",
+            "content": "Updated mockups are in the shared drive."
+          },
+          "read": [
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/deleteComment": {
+      "hash": "40a10b41237a1bc3c817efa0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a comment.",
+        "example": {
+          "args": {
+            "comment_id": "6WMVPf8Hm8JP6mC8"
+          }
+        }
+      }
+    },
+    "operations/getComments": {
+      "hash": "94d122874ef96fa2d51ca4cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the comments on one task or one project.",
+        "notes": "Provide exactly one of `task_id` or `project_id`.",
+        "example": {
+          "args": {
+            "task_id": "6X7gfV9G7rWm5hW8"
+          },
+          "read": [
+            "results[0].content",
+            "results[0].posted_at"
+          ]
+        }
+      }
+    },
+    "operations/createComment": {
+      "hash": "10be48c1f4e41d35b6b5a282",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a comment on a task or a project.",
+        "notes": "Provide exactly one of `task_id` or `project_id`.",
+        "example": {
+          "args": {
+            "task_id": "6X7gfV9G7rWm5hW8",
+            "content": "The first draft is ready for feedback."
+          },
+          "read": [
+            "id",
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/deleteFilter": {
+      "hash": "a95d54a962c453504f20472c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one of the user's saved personal filters.",
+        "notes": "Available only on plans that include filters. Workspace filters cannot be deleted this way.",
+        "example": {
+          "args": {
+            "filter_id": 2348118902
+          }
+        }
+      }
+    },
+    "operations/uploadFile": {
+      "hash": "976a2a634867ec24277d7f79",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a file to Todoist so it can be attached to a comment.",
+        "notes": "The size limit comes from the user's plan, or from the workspace plan when `project_id` names a workspace project. Pass the result as `attachment` in `createComment`.",
+        "example": {
+          "args": {
+            "file": "Hero image should be 1600px wide.\n",
+            "file_name": "design-notes.txt"
+          },
+          "read": [
+            "file_url",
+            "file_name"
+          ]
+        }
+      }
+    },
+    "operations/deleteUpload": {
+      "hash": "79ec94a34c032038bb0a0c66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a file that the current user uploaded.",
+        "example": {
+          "args": {
+            "file_url": "https://files.todoist.com/r8Kq2vN7/by/2671355/as/design-notes.txt"
+          }
+        }
+      }
+    },
+    "operations/getTask": {
+      "hash": "9c81621178492c2628a6798e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of one active task.",
+        "notes": "Completed tasks are not returned here. Look for them with `tasksCompletedByCompletionDate`.",
+        "example": {
+          "args": {
+            "task_id": "6X7gfV9G7rWm5hW8"
+          },
+          "read": [
+            "content",
+            "due"
+          ]
+        }
+      }
+    },
+    "operations/updateTask": {
+      "hash": "039d19b8d6973b9cc4b495f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits fields of an existing task.",
+        "notes": "`labels` replaces the whole list. To change a task's project or section, call `moveTask`.",
+        "example": {
+          "args": {
+            "task_id": "6X7gfV9G7rWm5hW8",
+            "priority": 4,
+            "due_date": "2027-01-22"
+          },
+          "read": [
+            "priority",
+            "due"
+          ]
+        }
+      }
+    },
+    "operations/deleteTask": {
+      "hash": "cbb4925c135dc0d08205511f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a task and all of its subtasks.",
+        "example": {
+          "args": {
+            "task_id": "6X7gfV9G7rWm5hW8"
+          }
+        }
+      }
+    },
+    "operations/getTasks": {
+      "hash": "cb0787ba8397745f55e41734",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists active tasks, narrowed by project, section, parent, or label.",
+        "example": {
+          "args": {
+            "project_id": "6XGgm6PHrGgMpCFX",
+            "label": "review"
+          },
+          "read": [
+            "results[0].content",
+            "next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/createTask": {
+      "hash": "2cba5aba7f9384542389faf7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a new task with explicit fields.",
+        "notes": "Without a `project_id` the task goes to the Inbox. `priority` runs from 1 for normal to 4 for urgent.",
+        "example": {
+          "args": {
+            "content": "Approve homepage mockups",
+            "project_id": "6XGgm6PHrGgMpCFX",
+            "due_datetime": "2027-01-20T15:00:00Z",
+            "priority": 3
+          },
+          "read": [
+            "id",
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/userInfo": {
+      "hash": "925cd5352bcb1a1608c0fda1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the signed-in user's profile, plan status, and preferences.",
+        "notes": "The response can include the user's API `token`, so avoid logging it in full.",
+        "example": {
+          "args": {},
+          "read": [
+            "full_name",
+            "is_premium"
+          ]
+        }
+      }
+    }
+  }
+}
