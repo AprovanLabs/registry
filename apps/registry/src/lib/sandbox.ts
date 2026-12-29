@@ -13,6 +13,7 @@
  * both destinations produce real spans in the live-execution panel.
  */
 
+import { deriveToolsPath } from "@utdk/protocol";
 import type {
   RuntimeDependency,
   RuntimeEventListener,
@@ -133,10 +134,15 @@ function buildSandboxDocument(
     return nested(pathPrefix || "", profile);
   }
 
-  var providers = ${inlineJson([...new Set(dependencies.map((d) => d.provider))])};
+  var providers = ${inlineJson([...new Set(dependencies.map((d) => d.provider))].map((p) => [p, deriveToolsPath(p)]))};
   var tools = {};
-  providers.forEach(function (p) {
-    tools[p] = createNamespaceNode(p, "");
+  providers.forEach(function (entry) { tools[entry[0]] = createNamespaceNode(entry[0], ""); });
+  providers.forEach(function (entry) {
+    var parts = entry[1].split(".");
+    if (parts.length < 2 || typeof tools[parts[0]] === "function") return;
+    var group = tools;
+    parts.slice(0, -1).forEach(function (part) { group = group[part] = group[part] || {}; });
+    group[parts[parts.length - 1]] = tools[entry[0]];
   });
 
   var LEVELS = ["log", "info", "warn", "error", "debug"];

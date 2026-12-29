@@ -53,7 +53,9 @@ array of pre-stringified parts.
 
 ```
 { "input": <trigger payload|null>, "namespaces": ["google/drive", …],
-  "aliases": { "google/drive": "googleDrive", … }, "agent": <profile|null> }
+  "aliases": { "google/drive": "googleDrive", … },
+  "paths": [["google.drive", "google/drive"]],
+  "paths": [["google.drive", "google/drive"]], "agent": <profile|null> }
 ```
 
 `aliases` is filled in by this module from `@utdk/protocol`; callers of
@@ -72,7 +74,8 @@ Installed as guest source before user code:
 
 - **Namespace proxies** for every granted namespace, also bound under the
   host-derived `globalAlias` from `@utdk/protocol` (`google/drive` →
-  `googleDrive`, `synthetic.new` → `syntheticNew`).
+  `googleDrive`, `synthetic.new` → `syntheticNew`) and the nested path from
+  `nestedToolsPaths` (`tools.google.drive`).
 - **`ns.client(name)`** — the Profile factory on namespace roots (replaces
   `client(name)`; `client` is a RESERVED root-level name). Every call
   through the returned proxy carries `name` as the 4th `__dispatch` argument.

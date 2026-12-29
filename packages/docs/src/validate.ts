@@ -1,5 +1,6 @@
 import {
   deriveGlobalAlias,
+  deriveToolsPath,
   type JsonSchema,
   type ProviderManifest,
   type ToolArgs,
@@ -50,12 +51,15 @@ const EXAMPLE_PLACEHOLDER = [
 
 export type ValidationContext = {
   alias: string;
+  /** Earlier flat spelling, still accepted in prose. */
+  flatAlias?: string;
   tools: Map<string, ToolDescriptor>;
 };
 
 export function validationContext(manifest: ProviderManifest): ValidationContext {
   return {
-    alias: deriveGlobalAlias(manifest.namespace),
+    alias: deriveToolsPath(manifest.namespace),
+    flatAlias: deriveGlobalAlias(manifest.namespace),
     tools: new Map(manifest.tools.map((tool) => [tool.operation, tool])),
   };
 }
@@ -71,7 +75,7 @@ export function findPlaceholder(text: string): string | undefined {
 /** Finds `tools.<alias>.<operation>` references. */
 export function toolReferences(text: string, alias: string): string[] {
   const pattern = new RegExp(
-    `\\btools\\.${alias}\\.([A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)*)`,
+    `\\btools\\.${alias.replaceAll(".", "\\\\.")}\\.([A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)*)`,
     "gu"
   );
   return [...text.matchAll(pattern)].map((match) => match[1]!);
@@ -369,7 +373,7 @@ function checkProse(
       errors.push(`${at}: HTML is not allowed`);
     if (/\]\((?!https?:\/\/)[^)]*\)/u.test(value))
       errors.push(`${at}: links must be absolute http(s) URLs`);
-    for (const operation of toolReferences(value, context.alias)) {
+    for (const operation of [...new Set([context.alias, context.flatAlias ?? context.alias])].flatMap((alias) => toolReferences(value, alias))) {
       if (operation === "client" || operation.startsWith("client.")) continue;
       if (!context.tools.has(operation)) errors.push(`${at}: unknown operation "${operation}"`);
     }

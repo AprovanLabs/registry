@@ -18,19 +18,29 @@ provider names are lowercase `[a-z0-9-]` segments joined by `/`, such as
 An **operation** is a dot-separated path inside a namespace, such as
 `repos.get`. The qualified tool name is `{namespace}.{operation}`.
 
-The **global alias** is the JavaScript identifier bound under `tools`. It is
-the camelCase form of the namespace, split on `/` and any other
-non-alphanumeric character:
+Code reaches a namespace through its **tools path**, one camelCase member per
+`/` segment: `tools.aws.dynamodb.getItem(args)`. Every namespace is also bound
+under its flat **global alias**, the camelCase form of the whole name.
 
-| Namespace | Global alias |
-| --- | --- |
-| `github` | `github` |
-| `google/drive` | `googleDrive` |
-| `google-cloud-run` | `googleCloudRun` |
-| `synthetic.new` | `syntheticNew` |
+| Namespace | Tools path | Global alias |
+| --- | --- | --- |
+| `github` | `github` | `github` |
+| `aws/dynamodb` | `aws.dynamodb` | `awsDynamodb` |
+| `google/drive` | `google.drive` | `googleDrive` |
+| `google-cloud-run` | `googleCloudRun` | `googleCloudRun` |
+| `synthetic.new` | `syntheticNew` | `syntheticNew` |
 
-`deriveGlobalAlias` is the only implementation of this rule. Storage,
-authorization, and dispatch always use the canonical namespace.
+A namespace has no nested path, and keeps only its flat alias, when:
+
+- a top-level namespace or flat alias already owns its first member, as
+  `github` does for `github/vcs`;
+- another namespace sits above or below the same path (`a/b` and `a/b/c`);
+- a member would start with a digit or be a reserved name such as `client`
+  or `then`.
+
+`deriveToolsPath`, `nestedToolsPaths`, and `deriveGlobalAlias` are the only
+implementations of these rules. Storage, authorization, and dispatch always
+use the canonical namespace.
 
 ## Tool descriptors
 

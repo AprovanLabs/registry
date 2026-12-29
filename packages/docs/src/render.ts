@@ -1,5 +1,5 @@
 import {
-  deriveGlobalAlias,
+  deriveToolsPath,
   statusForErrorCode,
   toolCallPath,
   TOOL_ERROR_CODES,
@@ -499,7 +499,7 @@ function remoteCode(manifest: ProviderManifest, call: ExampleCall, tool: ToolDes
 function contractFacts(contracts: ContractBinding[] = []): string {
   return contracts
     .map((contract) => {
-      const alias = deriveGlobalAlias(contract.id);
+      const alias = deriveToolsPath(contract.id);
       const operations = contract.operations?.length
         ? `: ${contract.operations.map((operation) => `\`${callPath(alias, operation)}\``).join(", ")}`
         : "";
@@ -569,7 +569,7 @@ export function renderDocs(
   content: Map<string, UnitContent>,
   context: DocsContext = {}
 ): RenderedDocs {
-  const alias = deriveGlobalAlias(manifest.namespace);
+  const alias = deriveToolsPath(manifest.namespace);
   const tools = new Map(manifest.tools.map((tool) => [tool.operation, tool]));
   const get = <T extends UnitContent>(id: string) => content.get(id) as T | undefined;
   const overview = get<OverviewContent>("overview");

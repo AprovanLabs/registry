@@ -2,6 +2,7 @@
 
 ## 0.4.0
 
+- `deriveToolsPath` and `nestedToolsPaths` give nested namespaces a nested `tools` path (`aws/dynamodb` → `aws.dynamodb`).
 - `@utdk/protocol/conformance` is the shared base for contract conformance suites.
 - `AdapterDeclaration` tells a gateway how to bind and credential a hand-written adapter.
 - `schema` builds contract schemas, and namespace `compat` entries may report `unavailable`.
