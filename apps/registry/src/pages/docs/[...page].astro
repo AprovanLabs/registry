@@ -1,0 +1,26 @@
+---
+import DocLayout from "@/components/DocLayout.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { renderSiteDoc, SITE_DOCS, siteNav } from "@/lib/docs";
+
+export function getStaticPaths() {
+  return SITE_DOCS.map((doc) => ({
+    params: { page: doc.slug === "getting-started" ? undefined : doc.slug },
+    props: { slug: doc.slug },
+  }));
+}
+
+const { slug } = Astro.props;
+const doc = SITE_DOCS.find((candidate) => candidate.slug === slug)!;
+const { html, headings } = renderSiteDoc(slug);
+---
+
+<BaseLayout
+  description={doc.summary}
+  section={doc.section === "Get started" ? "start" : "guides"}
+  title={`${doc.title} · Registry`}
+>
+  <DocLayout headings={headings} sections={siteNav(slug)} title={doc.title}>
+    <Fragment set:html={html} />
+  </DocLayout>
+</BaseLayout>

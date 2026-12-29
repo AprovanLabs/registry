@@ -232,7 +232,9 @@ async function buildContracts(): Promise<ContractInfo[]> {
       // first-party implementers (bashkit, machine, native) have none, and
       // unavailable entries must never link as if executable.
       providerPath:
-        entry.unavailable === undefined && catalogPaths.has(entry.provider) ? entry.provider : null,
+        entry.unavailable === undefined && !entry.host
+          ? ([entry.provider, entry.module].find((key) => catalogPaths.has(key)) ?? null)
+          : null,
     }));
 
     const packageName = manifest.name ?? `@utdk/${id}`;
@@ -286,11 +288,12 @@ export async function getProviderImplementsIndex(): Promise<Map<string, Provider
         contractPackageName: contract.packageName,
         entry,
       };
-      const existing = index.get(entry.provider);
+      const key = entry.providerPath ?? entry.provider;
+      const existing = index.get(key);
       if (existing) {
         existing.push(row);
       } else {
-        index.set(entry.provider, [row]);
+        index.set(key, [row]);
       }
     }
   }

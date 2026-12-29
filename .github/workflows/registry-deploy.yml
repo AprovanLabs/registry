@@ -24,6 +24,11 @@ on:
     branches: [main]
     paths:
       - "apps/registry/**"
+      - "packages/utdk/**"
+      - "packages/contracts/**"
+      - "packages/docs/**"
+      - "packages/protocol/**"
+      - "docs/protocol.md"
       - "scripts/deploy-web.sh"
       - "scripts/deploy-lib.sh"
       - ".github/workflows/registry-deploy.yml"

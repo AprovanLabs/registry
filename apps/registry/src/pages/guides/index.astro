@@ -1,0 +1,53 @@
+---
+import Logo from "@/components/Logo.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getApiEntries } from "@/lib/apis";
+import { SITE_DOCS } from "@/lib/docs";
+import { apiHref, docHref } from "@/lib/site";
+
+const siteGuides = SITE_DOCS.filter((doc) => doc.slug !== "getting-started");
+const providers = (await getApiEntries())
+  .filter((entry) => entry.api.guides.length)
+  .sort((a, b) => a.api.name.localeCompare(b.api.name, "en"));
+---
+
+<BaseLayout description="Task-oriented guides for the registry and its APIs." section="guides" title="Guides · Registry">
+  <main class="container-site py-10">
+    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Guides</h1>
+    <p class="mt-2 max-w-2xl text-muted-foreground">Step-by-step walkthroughs for common registry tasks and specific APIs.</p>
+
+    <section aria-labelledby="registry-guides" class="mt-10">
+      <h2 class="mb-4 text-xl font-semibold tracking-tight" id="registry-guides">Using the registry</h2>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          siteGuides.map((doc) => (
+            <a class="card-link" href={doc.href}>
+              <span class="font-medium">{doc.title}</span>
+              <span class="text-sm leading-6 text-muted-foreground">{doc.summary}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <h2 class="mt-14 mb-4 text-xl font-semibold tracking-tight">API guides</h2>
+    {
+      providers.map((entry) => (
+        <section aria-label={`${entry.api.name} guides`} class="border-t py-8">
+          <a class="mb-4 inline-flex items-center gap-3 hover:underline" href={apiHref(entry.providerPath)}>
+            <Logo name={entry.api.name} seed={entry.providerPath} />
+            <h3 class="text-lg font-semibold tracking-tight">{entry.api.name}</h3>
+          </a>
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {entry.api.guides.map((guide) => (
+              <a class="card-link" href={docHref(entry.providerPath, guide.slug)}>
+                <span class="font-medium">{guide.title}</span>
+                <span class="text-sm leading-6 text-muted-foreground">{guide.summary}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </main>
+</BaseLayout>

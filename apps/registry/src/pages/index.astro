@@ -1,108 +1,159 @@
 ---
-import { HomeSandboxDemo } from "@/components/HomeSandboxDemo";
-import { RegistryBrowser } from "@/components/RegistryBrowser";
-import { SnippetCarousel } from "@/components/SnippetCarousel";
-import { Badge } from "@/components/ui/badge";
+import ApiCard from "@/components/ApiCard.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import {
-  buildExampleSnippet,
-  getRegistryCatalog,
-  pickExampleOperation,
-} from "@/lib/registry";
-import { withBasePath } from "@/lib/site";
+import { FEATURED, getApis } from "@/lib/apis";
+import { CATEGORIES } from "@/lib/categories";
+import { highlight } from "@/lib/markdown";
+import { getRegistryEntry } from "@/lib/registry";
+import { docHref, withBasePath } from "@/lib/site";
 
-const catalog = await getRegistryCatalog();
-const updatedAtLabel = catalog.updatedAt
-  ? new Date(catalog.updatedAt).toLocaleString("en-US", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    })
-  : null;
-const providerEntries = catalog.entries.filter((entry) => entry.kind === "provider");
-const preferredProviderPaths = ["github", "figma", "openai", "stripe", "slack"];
-const featuredEntries = [
-  ...preferredProviderPaths
-    .map((providerPath) =>
-      providerEntries.find((entry) => entry.providerPath === providerPath),
-    )
-    .filter((entry): entry is (typeof providerEntries)[number] => Boolean(entry)),
-  ...providerEntries.slice(0, 4),
-]
-  .filter(
-    (entry, index, entries) =>
-      entries.findIndex((candidate) => candidate.providerPath === entry.providerPath) ===
-      index,
-  )
-  .slice(0, 5);
+const apis = await getApis();
+const operations = apis.reduce((sum, api) => sum + api.operations, 0);
+const featured = FEATURED.flatMap((id) => apis.filter((api) => api.id === id));
+const categories = CATEGORIES.map((category) => ({
+  ...category,
+  count: apis.filter((api) => api.category === category.id).length,
+})).filter((category) => category.count > 0);
 
-// Every carousel card shows a real call: GitHub keeps its curated example;
-// the rest derive one from a representative operation in their catalog.
-const snippetItems = featuredEntries.map((entry) => {
-  let code: string;
-  if (entry.providerPath === "github") {
-    code = `import github from '@utdk/github';
-await github.users.getByUsername({ username: 'octocat' });`;
-  } else {
-    const operation = pickExampleOperation(entry.operations);
-    code = operation
-      ? buildExampleSnippet(entry.packageName, entry.providerPath, operation)
-      : entry.importSample;
-  }
-  return {
-    providerPath: entry.providerPath,
-    providerTitle: entry.title,
-    iconUrl: entry.openApiIcon,
-    code,
-  };
-});
+const examples = (await Promise.all(["figma", "google/calendar", "openrouteservice"].map(getRegistryEntry))).flatMap(
+  (entry) => (entry?.api.example ? [{ id: entry.providerPath, name: entry.api.name, ...entry.api.example }] : [])
+);
+const sample = examples
+  .map((example) => {
+    const name = example.id.split("/").at(-1)!.replace(/-./g, (m) => m[1]!.toUpperCase());
+    return example.code.replace(/^const result = /, `const ${name} = `);
+  })
+  .join("\n\n");
+
+const links = examples.map(
+  (example) =>
+    `<a class="text-syntax-fn underline underline-offset-4" href="${docHref(example.id, "quickstart")}">${example.name}</a>`
+);
+const caption = `Real calls from the ${new Intl.ListFormat("en").format(links)} quickstarts.`;
+
+const paths = [
+  {
+    title: "Browse APIs",
+    body: `Search ${apis.length} APIs by name, category, or the operation you need.`,
+    href: "/apis/",
+    action: "Browse APIs",
+  },
+  {
+    title: "Read the docs",
+    body: "Connect a credential and make your first call in a few minutes.",
+    href: "/docs/",
+    action: "Get started",
+  },
+  {
+    title: "Try the playground",
+    body: "Run a sample script in your browser. No account or key needed.",
+    href: "/playground/",
+    action: "Open playground",
+  },
+];
 ---
 
-<BaseLayout title="Aprovan Registry">
-  <main class="flex flex-col w-full min-h-screen gap-8 px-4 py-8 mx-auto max-w-7xl sm:px-6 lg:px-8">
-    <section class="flex flex-col gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <Badge variant="outline">{catalog.providerCount} providers</Badge>
-        <Badge variant="secondary">{catalog.namespaceCount} namespaces</Badge>
-        {updatedAtLabel ? <Badge variant="outline">Updated {updatedAtLabel}</Badge> : null}
+<BaseLayout title="Registry · Every API, one TypeScript interface">
+  <main>
+    <section class="border-b bg-gradient-to-b from-muted/60 to-background">
+      <div class="container-site grid gap-10 py-12 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
+        <div class="min-w-0">
+          <h1 class="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+            Call any API with one line of TypeScript
+          </h1>
+          <p class="mt-5 max-w-xl text-lg leading-8 text-muted-foreground">
+            Registry gives every API the same <code class="rounded bg-muted px-1.5 py-0.5 text-[0.9em] text-foreground">tools.name.operation(args)</code> call and keeps your keys on the server.
+          </p>
+          <form action={withBasePath("/apis/")} class="mt-8 flex max-w-xl gap-2" method="get" role="search">
+            <label class="sr-only" for="home-search">Search APIs and operations</label>
+            <input
+              class="h-11 min-w-0 flex-1 rounded-lg border border-foreground/15 bg-background px-3.5 text-sm outline-none focus-visible:border-syntax-fn focus-visible:ring-2 focus-visible:ring-syntax-fn/30"
+              id="home-search"
+              name="q"
+              placeholder="Search GitHub, invoices, email…"
+              type="search"
+            />
+            <button class="site-btn site-btn-primary !h-11" type="submit">Search</button>
+          </form>
+        </div>
+        {
+          sample && (
+            <div class="hidden min-w-0 sm:block">
+              <pre class="code-block" tabindex="0"><code set:html={highlight(sample)} /></pre>
+              <p class="mt-3 text-sm text-muted-foreground" set:html={caption} />
+            </div>
+          )
+        }
       </div>
-      <h1 class="max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-        Every API is an SDK.
-      </h1>
-      <p class="max-w-2xl text-base leading-7 text-muted-foreground">
-        Import any provider as
-        <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm text-syntax-string">@utdk/&lt;name&gt;</code>
-        and your script runs in a sandboxed isolate — in the browser or on the
-        gateway — where providers are live namespaces:
-        <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm"><span class="text-syntax-keyword">await</span> <span class="text-syntax-type">github</span>.<span class="text-syntax-fn">getRepos</span>({"{"} username {"}"})</code>
-        just works. The sandbox only speaks to the gateway; credentials are
-        injected server-side and never enter your code.
-        <a class="font-medium underline underline-offset-4 hover:text-foreground" href={withBasePath("/playground")}>Run a script live →</a>
-      </p>
     </section>
 
-    <SnippetCarousel client:load items={snippetItems} />
-
-    <HomeSandboxDemo client:only="react" />
-
-    <section class="flex flex-col gap-4">
-      <div class="flex flex-col gap-1">
-        <h2 class="text-2xl font-semibold tracking-tight">Providers</h2>
-        <p class="text-sm text-muted-foreground">Search by name or contents.</p>
+    <section aria-labelledby="start-heading" class="container-site py-12">
+      <h2 class="sr-only" id="start-heading">Where to start</h2>
+      <div class="grid gap-4 md:grid-cols-3">
+        {
+          paths.map((path) => (
+            <a class="card-link !gap-3 !p-6" href={withBasePath(path.href)}>
+              <h3 class="text-lg font-semibold tracking-tight">{path.title}</h3>
+              <span class="text-sm leading-6 text-muted-foreground">{path.body}</span>
+              <span class="mt-auto pt-2 text-sm font-medium text-syntax-fn">{path.action} →</span>
+            </a>
+          ))
+        }
       </div>
-      <RegistryBrowser
-        client:load
-        entries={catalog.entries.map((entry) => ({
-          kind: entry.kind,
-          providerPath: entry.providerPath,
-          packageName: entry.packageName,
-          title: entry.title,
-          summary: entry.summary,
-          parentProviderPath: entry.parentProviderPath,
-          docsCount: entry.docs.length,
-          operationCount: entry.operationCount,
-          openApiIcon: entry.openApiIcon,
-        }))}
-      />
+    </section>
+
+    <section aria-labelledby="popular-heading" class="container-site pb-12">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-semibold tracking-tight" id="popular-heading">Popular APIs</h2>
+          <p class="mt-1 text-sm text-muted-foreground">
+            {operations.toLocaleString("en-US")} operations across {apis.length} APIs.
+          </p>
+        </div>
+        <a class="text-sm font-medium text-syntax-fn hover:underline" href={withBasePath("/apis/")}>View all APIs →</a>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {featured.map((api) => <ApiCard api={api} />)}
+      </div>
+      <ul class="mt-6 flex flex-wrap gap-2" aria-label="Categories">
+        {
+          categories.map((category) => (
+            <li>
+              <a
+                class="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm hover:bg-muted"
+                href={withBasePath(`/apis/?category=${category.id}`)}
+              >
+                {category.label}
+                <span class="text-xs text-muted-foreground">{category.count}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="how-heading" class="container-site pb-4">
+      <h2 class="text-2xl font-semibold tracking-tight" id="how-heading">How it works</h2>
+      <ol class="mt-5 grid gap-6 sm:grid-cols-3">
+        <li>
+          <h3 class="font-medium">1. Connect a key once</h3>
+          <p class="mt-1 text-sm leading-6 text-muted-foreground">
+            Save an API key or sign in with OAuth. The registry stores it for you.
+          </p>
+        </li>
+        <li>
+          <h3 class="font-medium">2. Call operations</h3>
+          <p class="mt-1 text-sm leading-6 text-muted-foreground">
+            Use TypeScript, plain HTTP, or an AI assistant over MCP.
+          </p>
+        </li>
+        <li>
+          <h3 class="font-medium">3. Stay in control</h3>
+          <p class="mt-1 text-sm leading-6 text-muted-foreground">
+            Each call is authorized and audited before it reaches the provider.
+          </p>
+        </li>
+      </ol>
     </section>
   </main>
 </BaseLayout>

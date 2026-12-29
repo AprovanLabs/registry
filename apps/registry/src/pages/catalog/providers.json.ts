@@ -6,7 +6,7 @@
  */
 
 import type { APIRoute } from "astro";
-import type { CatalogProviderSummary } from "@/lib/catalog";
+import { CATALOG_VERSION, type CatalogProviderSummary } from "@/lib/catalog";
 import { getRegistryCatalog } from "@/lib/registry";
 
 export const GET: APIRoute = async () => {
@@ -27,7 +27,7 @@ export const GET: APIRoute = async () => {
     }));
 
   return new Response(
-    JSON.stringify({ providers, updatedAt: catalog.updatedAt }),
+    JSON.stringify({ schemaVersion: CATALOG_VERSION, providers, updatedAt: catalog.updatedAt }),
     { headers: { "Content-Type": "application/json" } },
   );
 };

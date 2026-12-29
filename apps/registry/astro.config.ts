@@ -47,17 +47,15 @@ export default defineConfig({
     AstroPWA({
       registerType: "autoUpdate",
       manifest: {
-        name: "Aprovan Registry",
+        name: "Registry",
         short_name: "Registry",
         description:
-          "Browse published UTDK packages, copy package names, inspect generated docs, and connect MCP clients.",
+          "Call any API from one TypeScript interface, with credentials kept on the server.",
         start_url: manifestScope,
         scope: manifestScope,
         display: "standalone",
         background_color: "#ffffff",
-        // Matches --background in the dark theme (src/styles/global.css:
-        // .dark { --background: oklch(0.145 0 0); } → #0a0a0a).
-        theme_color: "#0a0a0a",
+        theme_color: "#ffffff",
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "icon-512.png", sizes: "512x512", type: "image/png" },
@@ -71,7 +69,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // The catalog has 329+ package pages — do NOT precache all of them.
+        // The catalog has more than a thousand API pages — do NOT precache all of them.
         // Only the core shell (top-level pages + hashed JS/CSS/font assets)
         // goes into the install-time precache; everything else (package
         // detail pages, admin/account pages, etc.) is fetched on first
@@ -80,6 +78,8 @@ export default defineConfig({
         globPatterns: [
           "index.html",
           "playground/index.html",
+          "apis/index.html",
+          "docs/index.html",
           "_astro/**/*.{js,css,woff2}",
         ],
         // ScriptPlayground dynamically imports its ~4MB code-editor chunk on

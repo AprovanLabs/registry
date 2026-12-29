@@ -14,6 +14,7 @@
  */
 
 import type { APIRoute } from "astro";
+import { CATALOG_VERSION } from "@/lib/catalog";
 import {
   CREDENTIAL_FREE_ALLOWLIST,
   type CredentialFreeManifest,
@@ -79,7 +80,7 @@ export const GET: APIRoute = async () => {
     generatedAt: new Date().toISOString(),
   };
 
-  return new Response(JSON.stringify(body), {
+  return new Response(JSON.stringify({ schemaVersion: CATALOG_VERSION, ...body }), {
     headers: { "Content-Type": "application/json" },
   });
 };

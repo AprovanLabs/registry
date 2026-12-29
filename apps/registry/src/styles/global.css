@@ -79,7 +79,7 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.45 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --border: oklch(0.922 0 0);
@@ -123,9 +123,7 @@ html {
 body {
   overflow-x: clip;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top, color-mix(in oklab, var(--accent) 34%, white) 0%, transparent 28%),
-    var(--background);
+  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
 }
@@ -185,4 +183,92 @@ pre {
   html {
     @apply font-sans;
   }
+}
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .site-btn {
+    @apply inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-syntax-fn;
+  }
+  .site-btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/85;
+  }
+  .site-btn-secondary {
+    @apply border border-foreground/15 bg-background text-foreground hover:bg-muted;
+  }
+
+  .card-link {
+    @apply flex h-full min-w-0 flex-col gap-2 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/30 hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-syntax-fn;
+  }
+
+  .site-pill {
+    @apply inline-flex items-center gap-1 rounded-full border bg-muted/60 px-2 py-0.5 text-xs text-muted-foreground;
+  }
+
+  .side-link {
+    @apply block rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground;
+  }
+  .side-link[aria-current="page"] {
+    @apply bg-muted font-medium text-foreground;
+  }
+
+  .side-heading {
+    @apply mb-1.5 px-2.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase;
+  }
+  .toc-link {
+    @apply -ml-px block border-l border-transparent py-1 pl-3 text-xs leading-5 break-words text-muted-foreground hover:border-foreground hover:text-foreground;
+  }
+
+  .brand-icon {
+    @apply inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white;
+  }
+
+  .monogram {
+    @apply inline-flex size-9 shrink-0 items-center justify-center rounded-lg border text-sm font-semibold;
+  }
+
+  .code-block {
+    @apply overflow-x-auto rounded-xl bg-zinc-950 p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap wrap-break-word text-zinc-100;
+  }
+  .code-block .k { color: #c4b5fd; }
+  .code-block .s { color: #86efac; }
+  .code-block .f { color: #93c5fd; }
+
+  .copy-button {
+    @apply absolute top-2 right-2 rounded-md border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-xs text-zinc-200 opacity-80 transition-opacity hover:bg-zinc-800 focus-visible:opacity-100;
+  }
+  @media (hover: hover) {
+    .copy-button { opacity: 0; }
+    .copy-host:hover .copy-button, .copy-button:focus-visible { opacity: 1; }
+  }
+  @media (hover: none) {
+    .copy-host pre { padding-top: 2.5rem; }
+  }
+
+  .site-doc {
+    @apply min-w-0 text-[15px] leading-7 text-foreground/90 wrap-break-word;
+  }
+  .site-doc > :first-child { margin-top: 0; }
+  .site-doc p, .site-doc ul, .site-doc ol, .site-doc pre, .site-doc .table-wrap, .site-doc blockquote { @apply mt-4; }
+  .site-doc > h2:first-child { @apply border-0 pt-0; }
+  .site-doc h2 { @apply mt-12 scroll-mt-24 border-t pt-8 text-xl font-semibold tracking-tight text-foreground; }
+  .site-doc h3 { @apply mt-8 scroll-mt-24 text-lg font-semibold text-foreground; }
+  .site-doc-reference h2 { @apply font-mono text-lg; }
+  .site-doc a { @apply font-medium text-syntax-fn underline underline-offset-4 decoration-syntax-fn/40 hover:decoration-syntax-fn; }
+  .site-doc ul { @apply list-disc pl-6; }
+  .site-doc ol { @apply list-decimal pl-6; }
+  .site-doc li { @apply mt-1.5; }
+  .site-doc strong { @apply font-semibold text-foreground; }
+  .site-doc code { @apply rounded bg-muted px-1.5 py-0.5 text-[0.86em] text-foreground; }
+  .site-doc pre { @apply relative overflow-x-auto rounded-xl bg-zinc-950 p-4 font-mono text-[13px] leading-6 text-zinc-100; }
+  .site-doc pre code { @apply bg-transparent p-0 text-[1em] text-inherit whitespace-pre; }
+  .site-doc .table-wrap { @apply max-w-full overflow-x-auto rounded-lg border; }
+  .site-doc table { @apply w-full border-collapse text-left text-sm; }
+  .site-doc th { @apply border-b bg-muted/60 px-3 py-2 font-medium text-foreground; }
+  .site-doc td { @apply border-b px-3 py-2 align-top; }
+  .site-doc tr:last-child td { @apply border-b-0; }
+  .site-doc td code { @apply wrap-anywhere; }
 }

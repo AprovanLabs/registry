@@ -18,3 +18,18 @@ export function withBasePath(pathname: string): string {
 
   return `${normalizedBase}${normalizedPath}` || "/";
 }
+
+export const apiHref = (id: string) => withBasePath(`/apis/${id}/`);
+
+export const docHref = (id: string, slug: string, anchor?: string) =>
+  withBasePath(`/apis/${id}/docs/${slug}/`) + (anchor ? `#${anchor}` : "");
+
+export const tryHref = (id: string, operation?: string) =>
+  withBasePath(`/apis/${id}/try/`) + (operation ? `?op=${encodeURIComponent(operation)}` : "");
+
+export const connectHref = (id: string) =>
+  withBasePath(`/account/credentials/?provider=${encodeURIComponent(id)}`);
+
+/** Anchor id the docs renderer assigns to a reference operation. */
+export const operationAnchor = (operation: string) =>
+  operation.toLowerCase().replace(/[^\w-]/gu, "");

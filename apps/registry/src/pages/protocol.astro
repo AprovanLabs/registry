@@ -1,0 +1,27 @@
+---
+import source from "../../../../docs/protocol.md?raw";
+import DocLayout from "@/components/DocLayout.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { siteNav } from "@/lib/docs";
+import { renderDoc } from "@/lib/markdown";
+import { REPO_URL } from "@/lib/links";
+
+const repo = `${REPO_URL}/blob/main/`;
+const markdown = source
+  .replace(/^#\s+.+\n+/, "")
+  .replace(/\]\((?!https?:|#|\/)([^)]+)\)/g, (_, target: string) => {
+    const resolved = new URL(target, "https://x/docs/").pathname.slice(1);
+    return `](${repo}${resolved})`;
+  });
+const { html, headings } = renderDoc(markdown);
+---
+
+<BaseLayout
+  description="The UTDK protocol for discovering and calling tools through a gateway."
+  section="protocol"
+  title="Protocol · Registry"
+>
+  <DocLayout headings={headings} sections={siteNav("protocol")} title="UTDK protocol">
+    <Fragment set:html={html} />
+  </DocLayout>
+</BaseLayout>

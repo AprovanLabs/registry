@@ -62,15 +62,21 @@ awscli "$WEB_REGION" s3 sync "$DIST_DIR" "s3://$WEB_BUCKET/registry/" \
   --delete \
   --exclude "*.html" \
   --exclude "catalog/*" \
+  --exclude "search/*" \
+  --exclude "brand/*" \
   --exclude "sw.js" \
   --exclude "workbox-*.js" \
   --exclude "manifest.webmanifest" \
   --cache-control "public,max-age=31536000,immutable"
 awscli "$WEB_REGION" s3 sync "$DIST_DIR" "s3://$WEB_BUCKET/registry/" \
   --delete \
-  --exclude "*" --include "catalog/*" \
+  --exclude "*" --include "catalog/*" --include "search/*" \
   --cache-control "public,max-age=60,must-revalidate" \
   --content-type "application/json"
+awscli "$WEB_REGION" s3 sync "$DIST_DIR" "s3://$WEB_BUCKET/registry/" \
+  --delete \
+  --exclude "*" --include "brand/*" \
+  --cache-control "public,max-age=3600"
 awscli "$WEB_REGION" s3 sync "$DIST_DIR" "s3://$WEB_BUCKET/registry/" \
   --delete \
   --exclude "*" --include "*.html" \

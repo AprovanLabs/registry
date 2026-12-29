@@ -5,6 +5,9 @@
 
 import { withBasePath } from "@/lib/site";
 
+/** Version of the `/catalog/*.json` feeds. Bump it when a field is removed or changes meaning. */
+export const CATALOG_VERSION = 1;
+
 export type ProviderAuthMethod =
   | "bearer_token"
   | "api_key"
@@ -60,11 +63,13 @@ export interface CatalogIndexOperation {
 }
 
 export interface CatalogIndex {
+  schemaVersion: typeof CATALOG_VERSION;
   providers: CatalogIndexProvider[];
   updatedAt: string | null;
 }
 
 export interface CatalogOpsIndex {
+  schemaVersion: typeof CATALOG_VERSION;
   operations: CatalogIndexOperation[];
   updatedAt: string | null;
 }
@@ -117,6 +122,7 @@ export interface CatalogOperation {
 }
 
 export interface CatalogProviderDetail {
+  schemaVersion: typeof CATALOG_VERSION;
   id: string;
   title: string;
   description: string | null;
@@ -129,16 +135,6 @@ export interface CatalogProviderDetail {
   scorecardInfrastructure: string | null;
   auth: ProviderAuthInfo;
   operations: CatalogOperation[];
-}
-
-export function providersHref(
-  providerPath?: string,
-  operationId?: string,
-): string {
-  if (!providerPath) return withBasePath("/providers/");
-  const params = new URLSearchParams({ p: providerPath });
-  if (operationId) params.set("op", operationId);
-  return withBasePath(`/providers/?${params.toString()}`);
 }
 
 /**
@@ -177,6 +173,7 @@ export async function fetchCatalogProviders(): Promise<CatalogProviderSummary[]>
 
 /** Provider `.d.ts` bundle for the browser TS editor (`/catalog/types/`). */
 export interface ProviderTypesBundle {
+  schemaVersion?: typeof CATALOG_VERSION;
   module: string;
   files: Record<string, string>;
 }
@@ -193,22 +190,6 @@ export async function fetchProviderTypes(
   );
   if (!response.ok) return null;
   return (await response.json()) as ProviderTypesBundle;
-}
-
-export async function fetchCatalogIndex(): Promise<CatalogIndex> {
-  const response = await fetch(withBasePath("/catalog/index.json"));
-  if (!response.ok) {
-    throw new Error(`Failed to load catalog index (${response.status})`);
-  }
-  return (await response.json()) as CatalogIndex;
-}
-
-export async function fetchCatalogOps(): Promise<CatalogOpsIndex> {
-  const response = await fetch(withBasePath("/catalog/ops.json"));
-  if (!response.ok) {
-    throw new Error(`Failed to load ops index (${response.status})`);
-  }
-  return (await response.json()) as CatalogOpsIndex;
 }
 
 export async function fetchCatalogProvider(

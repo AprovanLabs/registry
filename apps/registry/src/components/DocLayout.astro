@@ -1,0 +1,125 @@
+---
+import type { DocNavSection, Heading } from "@/lib/markdown";
+interface Props {
+  sections: DocNavSection[];
+  title: string;
+  eyebrow?: { label: string; href: string };
+  headings?: Heading[];
+  reference?: boolean;
+}
+
+const { sections, title, eyebrow, headings = [], reference = false } = Astro.props;
+const flat = sections.flatMap((section) => section.links);
+const index = flat.findIndex((link) => link.current);
+const previous = index > 0 ? flat[index - 1] : undefined;
+const next = index >= 0 ? flat[index + 1] : undefined;
+const showOutline = headings.length > 1;
+---
+
+<div
+  class:list={[
+    "container-site grid min-w-0 gap-6 py-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 lg:py-10",
+    showOutline && "xl:grid-cols-[240px_minmax(0,1fr)_200px]",
+  ]}
+>
+  <div class="min-w-0 rounded-xl border lg:sticky lg:top-24 lg:self-start lg:rounded-none lg:border-0">
+    <button
+      aria-controls="doc-nav"
+      aria-expanded="false"
+      class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium lg:hidden"
+      data-doc-toggle
+      type="button"
+    >
+      <span class="truncate">Contents: {flat[index]?.label ?? title}</span>
+      <span aria-hidden="true" class="text-muted-foreground">▾</span>
+    </button>
+    <nav
+      aria-label="Documentation"
+      class="relative hidden max-h-[60vh] overflow-y-auto border-t p-3 data-[open]:block lg:block lg:max-h-[calc(100vh-8rem)] lg:border-0 lg:p-0 lg:pr-2"
+      data-doc-nav
+      id="doc-nav"
+    >
+      {
+        sections.map((section) => (
+          <div class="mb-5 last:mb-0">
+            <p class="side-heading">{section.title}</p>
+            {section.links.map((link) => (
+              <a aria-current={link.current ? "page" : undefined} class="side-link" href={link.href}>
+                {link.label}
+              </a>
+            ))}
+          </div>
+        ))
+      }
+    </nav>
+  </div>
+
+  <main class="min-w-0 lg:max-w-3xl">
+    {
+      eyebrow && (
+        <a class="text-sm font-medium text-syntax-fn hover:underline" href={eyebrow.href}>
+          {eyebrow.label}
+        </a>
+      )
+    }
+    <h1 class="mt-1 mb-6 text-3xl font-semibold tracking-tight text-balance wrap-break-word sm:text-4xl">{title}</h1>
+    <slot name="actions" />
+    <div class:list={["site-doc", reference && "site-doc-reference"]}>
+      <slot />
+    </div>
+    <slot name="after" />
+    {
+      (previous || next) && (
+        <nav aria-label="Previous and next" class="mt-14 grid gap-3 sm:grid-cols-2">
+          {previous ? (
+            <a class="card-link" href={previous.href}>
+              <span class="text-xs text-muted-foreground">Previous</span>
+              <span class="font-medium">{previous.label}</span>
+            </a>
+          ) : (
+            <span class="hidden sm:block" />
+          )}
+          {next && (
+            <a class="card-link sm:text-right" href={next.href}>
+              <span class="text-xs text-muted-foreground">Next</span>
+              <span class="font-medium">{next.label}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </main>
+
+  {
+    showOutline && (
+      <nav
+        aria-label="On this page"
+        class="hidden self-start overflow-y-auto xl:sticky xl:top-24 xl:block xl:max-h-[calc(100vh-8rem)]"
+      >
+        <p class="side-heading">On this page</p>
+        <ul class="border-l">
+          {headings.map((heading) => (
+            <li>
+              <a class:list={["toc-link", reference && "font-mono"]} href={`#${heading.id}`}>
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+</div>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("[data-doc-toggle]");
+  const nav = document.getElementById("doc-nav");
+  toggle?.addEventListener("click", () => {
+    const open = nav?.toggleAttribute("data-open") ?? false;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open && nav) {
+      const current = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      if (current) nav.scrollTop = current.offsetTop - 80;
+    }
+  });
+</script>
