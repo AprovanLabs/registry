@@ -1,0 +1,3026 @@
+{
+  "schemaVersion": 1,
+  "provider": "resend",
+  "units": {
+    "overview": {
+      "hash": "091e75a5c6685e10ed55fd82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Resend API sends and receives email from your own domains and manages contacts, broadcasts, templates, and event-driven automations.",
+        "audience": "Developers adding transactional, marketing, and conversational email to their applications.",
+        "capabilities": [
+          "Send transactional email individually or in batches",
+          "Verify sending domains and their DNS records",
+          "Receive inbound email and manage shared inboxes",
+          "Publish reusable templates with variables",
+          "Organize contacts into segments and topics",
+          "Send broadcasts and build event-triggered automations",
+          "Follow delivery events through webhooks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "da977c7125f40b7c1202a3f5",
+      "refs": "56eab94a2b5c342e3d0a3996",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create an API key with full access on the **API Keys** page of the Resend dashboard and connect it as this provider's credential.",
+        "call": {
+          "operation": "domains.list",
+          "args": {},
+          "description": "Lists the domains on the team.",
+          "read": [
+            "data[0].name",
+            "data[0].status"
+          ]
+        },
+        "result": "This prints the name of your first domain and its verification status. Sending-only keys cannot list domains."
+      }
+    },
+    "authentication": {
+      "hash": "75dc7d40f8584a4804e6c6ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Resend accepts API keys as bearer tokens. A key has either full access or permission only to send email, optionally limited to one domain.",
+        "setup": [
+          "Open the **API Keys** page in the Resend dashboard.",
+          "Create a key, name it, and choose its permission.",
+          "Copy the key, which is shown only once, and store it as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "full_access",
+            "description": "Create, read, update, and delete every resource."
+          },
+          {
+            "name": "sending_access",
+            "description": "Send email only, optionally from a single domain."
+          }
+        ],
+        "docsUrl": "https://resend.com/docs/api-reference/introduction"
+      }
+    },
+    "guides": {
+      "hash": "2455f8c2bd8c391036a98709",
+      "refs": "ed9c5866b29a850b6732a667",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "send-and-check",
+            "title": "Send an email and check its delivery",
+            "summary": "Send a welcome email from a verified domain and look up its latest status.",
+            "steps": [
+              {
+                "title": "Send the email",
+                "body": "The sender must use a verified domain. An idempotency key makes retries safe.",
+                "call": {
+                  "operation": "emails.send",
+                  "as": "sent",
+                  "args": {
+                    "from": "Acme <hello@mail.example.com>",
+                    "to": [
+                      "maya@example.com"
+                    ],
+                    "subject": "Welcome to Acme",
+                    "html": "<p>Thanks for signing up.</p>",
+                    "Idempotency-Key": "welcome-user-4821"
+                  }
+                }
+              },
+              {
+                "title": "Check delivery",
+                "body": "`last_event` shows the most recent state, such as `sent` or `delivered`.",
+                "call": {
+                  "operation": "emails.get",
+                  "as": "email",
+                  "args": {},
+                  "bind": {
+                    "email_id": "sent.id"
+                  }
+                },
+                "show": [
+                  "email.subject",
+                  "email.last_event"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "verify-domain",
+            "title": "Add and verify a sending domain",
+            "summary": "Register a domain, read its DNS records, and start verification.",
+            "steps": [
+              {
+                "title": "Add the domain",
+                "body": "Pick the region closest to your users.",
+                "call": {
+                  "operation": "domains.create",
+                  "as": "domain",
+                  "args": {
+                    "name": "mail.example.com",
+                    "region": "us-east-1"
+                  }
+                },
+                "show": [
+                  "domain.records"
+                ]
+              },
+              {
+                "title": "Configure DNS",
+                "body": "Add each returned record at your DNS provider before continuing.",
+                "show": [
+                  "domain.status"
+                ]
+              },
+              {
+                "title": "Start verification",
+                "body": "Verification runs in the background.",
+                "call": {
+                  "operation": "domains.verify",
+                  "as": "check",
+                  "args": {},
+                  "bind": {
+                    "domain_id": "domain.id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm the status",
+                "body": "Poll until the status is `verified`.",
+                "call": {
+                  "operation": "domains.get",
+                  "as": "current",
+                  "args": {},
+                  "bind": {
+                    "domain_id": "check.id"
+                  }
+                },
+                "show": [
+                  "current.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "schedule-broadcast",
+            "title": "Schedule a newsletter broadcast",
+            "summary": "Create a segment, add a subscriber, and schedule a broadcast to it.",
+            "inputs": {
+              "from": "Acme <hello@mail.example.com>"
+            },
+            "steps": [
+              {
+                "title": "Create a segment",
+                "body": "Segments group the contacts a broadcast goes to.",
+                "call": {
+                  "operation": "segments.create",
+                  "as": "segment",
+                  "args": {
+                    "name": "Newsletter"
+                  }
+                }
+              },
+              {
+                "title": "Add a subscriber",
+                "body": "Create the contact directly in that segment.",
+                "call": {
+                  "operation": "contacts.create",
+                  "as": "contact",
+                  "args": {
+                    "email": "maya@example.com",
+                    "first_name": "Maya"
+                  },
+                  "bind": {
+                    "segments[0].id": "segment.id"
+                  }
+                }
+              },
+              {
+                "title": "Draft the broadcast",
+                "body": "Write the subject and body.",
+                "call": {
+                  "operation": "broadcasts.create",
+                  "as": "draft",
+                  "args": {
+                    "subject": "January product news",
+                    "html": "<p>Here is what we shipped this month.</p>"
+                  },
+                  "bind": {
+                    "from": "from",
+                    "segment_id": "segment.id"
+                  }
+                }
+              },
+              {
+                "title": "Schedule it",
+                "body": "Omit `scheduled_at` to send immediately.",
+                "call": {
+                  "operation": "broadcasts.send",
+                  "as": "queued",
+                  "args": {
+                    "scheduled_at": "2027-01-12T15:00:00Z"
+                  },
+                  "bind": {
+                    "id": "draft.id"
+                  }
+                },
+                "show": [
+                  "queued.id"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "da5348d4012eee4f4d059313",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List endpoints accept `limit` and one of `after` or `before`, set to an item ID. `has_more` tells you whether another page exists.",
+        "errors": "Errors include `statusCode`, `name`, and `message`. A 403 commonly means an unverified sending domain or a restricted key, and a 422 means invalid parameters.",
+        "rateLimits": "Resend limits requests per second for each team. Responses include `ratelimit-remaining`, and after a 429 you should wait for `retry-after`. Use `emails.sendBatch` to send many emails in one call.",
+        "webhooks": "Register an endpoint with `webhooks.create` to receive events such as `email.delivered` and `email.bounced`. Verify the Svix signature headers with the webhook's signing secret, and inspect or replay past events through the API."
+      }
+    },
+    "groups": {
+      "hash": "bbd20ae600ef980210d081a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "emails",
+            "title": "Emails",
+            "summary": "Send email and inspect sent and received messages.",
+            "operations": [
+              "emails.list",
+              "emails.send",
+              "emails.get",
+              "emails.update",
+              "emails.cancel",
+              "emails.share",
+              "emails.sendBatch",
+              "emails.listAttachments",
+              "emails.getAttachment",
+              "emails.listReceiving",
+              "emails.getReceiving",
+              "emails.listReceivingAttachments",
+              "emails.getReceivingAttachment",
+              "emails.metrics"
+            ]
+          },
+          {
+            "id": "domains",
+            "title": "Domains",
+            "summary": "Add and verify email domains.",
+            "operations": [
+              "domains.list",
+              "domains.create",
+              "domains.get",
+              "domains.update",
+              "domains.remove",
+              "domains.verify",
+              "domains.enableForge",
+              "domains.getConnectLink",
+              "domains.createClaim",
+              "domains.getClaim",
+              "domains.verifyClaim"
+            ]
+          },
+          {
+            "id": "templates",
+            "title": "Templates",
+            "summary": "Create and publish reusable email templates.",
+            "operations": [
+              "templates.list",
+              "templates.create",
+              "templates.get",
+              "templates.update",
+              "templates.remove",
+              "templates.publish",
+              "templates.duplicate"
+            ]
+          },
+          {
+            "id": "contacts",
+            "title": "Contacts",
+            "summary": "Manage contacts, imports, and custom properties.",
+            "operations": [
+              "contacts.list",
+              "contacts.create",
+              "contacts.listImports",
+              "contacts.createImport",
+              "contacts.getImport",
+              "contacts.get",
+              "contacts.update",
+              "contacts.remove",
+              "contactProperties.list",
+              "contactProperties.create",
+              "contactProperties.get",
+              "contactProperties.update",
+              "contactProperties.remove",
+              "contacts.listSegments",
+              "contacts.addSegment",
+              "contacts.removeSegment",
+              "contacts.listTopics",
+              "contacts.updateTopics"
+            ]
+          },
+          {
+            "id": "segments-and-topics",
+            "title": "Segments and topics",
+            "summary": "Group contacts and manage subscription topics.",
+            "operations": [
+              "segments.list",
+              "segments.create",
+              "segments.get",
+              "segments.update",
+              "segments.remove",
+              "segments.listContacts",
+              "topics.list",
+              "topics.create",
+              "topics.get",
+              "topics.update",
+              "topics.remove"
+            ]
+          },
+          {
+            "id": "broadcasts",
+            "title": "Broadcasts",
+            "summary": "Send marketing campaigns to a segment.",
+            "operations": [
+              "broadcasts.list",
+              "broadcasts.create",
+              "broadcasts.get",
+              "broadcasts.update",
+              "broadcasts.remove",
+              "broadcasts.send",
+              "broadcasts.cancel",
+              "broadcasts.duplicate",
+              "broadcasts.recipients",
+              "broadcasts.listClickedLinks"
+            ]
+          },
+          {
+            "id": "automations-and-events",
+            "title": "Automations and events",
+            "summary": "Trigger multi-step automations from events.",
+            "operations": [
+              "automations.list",
+              "automations.create",
+              "automations.get",
+              "automations.update",
+              "automations.remove",
+              "automations.duplicate",
+              "automations.stop",
+              "automations.listRuns",
+              "automations.getRun",
+              "automations.cancelRun",
+              "automations.retryRun",
+              "events.list",
+              "events.create",
+              "events.send",
+              "events.get",
+              "events.update",
+              "events.remove"
+            ]
+          },
+          {
+            "id": "inboxes",
+            "title": "Inboxes",
+            "summary": "Manage inboxes, threads, labels, and drafts.",
+            "operations": [
+              "inboxes.list",
+              "inboxes.create",
+              "inboxes.get",
+              "inboxes.update",
+              "inboxes.remove",
+              "inboxes.getAgent",
+              "inboxes.updateAgent",
+              "inboxes.listLabels",
+              "inboxes.createLabel",
+              "inboxes.updateLabel",
+              "inboxes.removeLabel",
+              "inboxes.listThreads",
+              "inboxes.searchThreads",
+              "inboxes.getThread",
+              "inboxes.updateThread",
+              "inboxes.removeThread",
+              "inboxes.addThreadLabels",
+              "inboxes.setThreadLabels",
+              "inboxes.removeThreadLabel",
+              "inboxes.listThreadEmails",
+              "inboxes.getThreadEmail",
+              "inboxes.replyThreadEmail",
+              "inboxes.forwardThreadEmail",
+              "inboxes.listDrafts",
+              "inboxes.createDraft",
+              "inboxes.getDraft",
+              "inboxes.updateDraft",
+              "inboxes.removeDraft",
+              "inboxes.sendDraft"
+            ]
+          },
+          {
+            "id": "suppressions",
+            "title": "Suppressions",
+            "summary": "Block delivery to specific addresses.",
+            "operations": [
+              "suppressions.list",
+              "suppressions.add",
+              "suppressions.batchAdd",
+              "suppressions.batchRemove",
+              "suppressions.get",
+              "suppressions.remove"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Subscribe to events and inspect deliveries.",
+            "operations": [
+              "webhooks.list",
+              "webhooks.create",
+              "webhooks.get",
+              "webhooks.update",
+              "webhooks.remove",
+              "webhooks.rotateSigningSecret",
+              "webhooks.listEvents",
+              "webhooks.getEvent",
+              "webhooks.replayEvent",
+              "webhooks.listEventAttempts"
+            ]
+          },
+          {
+            "id": "account-and-access",
+            "title": "Account and access",
+            "summary": "Manage API keys, grants, security checks, logs, and usage.",
+            "operations": [
+              "apiKeys.list",
+              "apiKeys.create",
+              "apiKeys.update",
+              "apiKeys.remove",
+              "oauth.listGrants",
+              "oauth.revokeGrant",
+              "securityChecks.list",
+              "securityChecks.recheck",
+              "securityChecks.get",
+              "securityChecks.listFindings",
+              "logs.list",
+              "logs.get",
+              "usage.get"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/emails.list": {
+      "hash": "84d7d143f065596ad0b9709a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists emails your team has sent.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "data[0].subject",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/emails.send": {
+      "hash": "be7ee665c12ea54709d92b66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an email now or at a scheduled time.",
+        "notes": "Provide `html`, `text`, or a `template`. Use `Idempotency-Key` to avoid duplicate sends.",
+        "example": {
+          "args": {
+            "from": "Acme <hello@mail.example.com>",
+            "to": [
+              "maya@example.com"
+            ],
+            "subject": "Welcome to Acme",
+            "html": "<p>Thanks for signing up.</p>"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/emails.get": {
+      "hash": "9a8b235342944522827014bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a sent email and its latest delivery event.",
+        "example": {
+          "args": {
+            "email_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "subject",
+            "last_event"
+          ]
+        }
+      }
+    },
+    "operations/emails.update": {
+      "hash": "5df5f95d0fe0eafabb71927f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes when a scheduled email will be sent.",
+        "example": {
+          "args": {
+            "email_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "scheduled_at": "2027-01-05T14:00:00Z"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/emails.cancel": {
+      "hash": "7e3e745b158d8bdb4f6710ce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a scheduled email.",
+        "example": {
+          "args": {
+            "email_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/emails.share": {
+      "hash": "76ca896b3ee69a846c828a65",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a temporary shareable link to an email.",
+        "example": {
+          "args": {
+            "email_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "expires_in": "2 hours"
+          },
+          "read": [
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/emails.sendBatch": {
+      "hash": "4aa6d17fb2116b76a169bfdb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends up to 100 emails in one request.",
+        "example": {
+          "args": {
+            "body": [
+              {
+                "from": "Acme <hello@mail.example.com>",
+                "to": [
+                  "maya@example.com"
+                ],
+                "subject": "Receipt for order 10482",
+                "text": "Receipt #10482 is attached to your account."
+              }
+            ]
+          },
+          "read": [
+            "data[0].id"
+          ]
+        }
+      }
+    },
+    "operations/emails.listAttachments": {
+      "hash": "5c27d7f2cb868ff204d889cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists attachments on a sent email.",
+        "example": {
+          "args": {
+            "email_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "data[0].filename"
+          ]
+        }
+      }
+    },
+    "operations/emails.getAttachment": {
+      "hash": "ccedd79b04992a052dc57cc6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one attachment of a sent email with a download link.",
+        "example": {
+          "args": {
+            "attachment_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "email_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "filename",
+            "download_url"
+          ]
+        }
+      }
+    },
+    "operations/emails.listReceiving": {
+      "hash": "e322e3ede64456590bda7782",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists inbound emails.",
+        "example": {
+          "args": {
+            "start_date": "2026-12-01"
+          },
+          "read": [
+            "data[0].from",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/emails.getReceiving": {
+      "hash": "34314fa73af801b5d79fda3c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full content of a received email.",
+        "example": {
+          "args": {
+            "email_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "html_format": "cid"
+          },
+          "read": [
+            "from",
+            "subject"
+          ]
+        }
+      }
+    },
+    "operations/emails.listReceivingAttachments": {
+      "hash": "a457cfd5b10d12a2e6ade7b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists attachments on a received email.",
+        "example": {
+          "args": {
+            "email_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "data[0].filename"
+          ]
+        }
+      }
+    },
+    "operations/emails.getReceivingAttachment": {
+      "hash": "d2310177861592314ca03c17",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one attachment of a received email.",
+        "example": {
+          "args": {
+            "attachment_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "email_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "filename",
+            "download_url"
+          ]
+        }
+      }
+    },
+    "operations/emails.metrics": {
+      "hash": "dec92d35dd017fedd1815f82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns aggregate email delivery metrics.",
+        "example": {
+          "args": {
+            "start_date": "2026-12-01",
+            "end_date": "2026-12-28",
+            "granularity": "daily",
+            "metrics": [
+              "delivered",
+              "bounced"
+            ]
+          },
+          "read": [
+            "totals"
+          ]
+        }
+      }
+    },
+    "operations/domains.list": {
+      "hash": "60ce633c0a63fdbf014377c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the domains on your team.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].name",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/domains.create": {
+      "hash": "52ad389bf59a8aa1d69d6358",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a domain and returns the DNS records it needs.",
+        "example": {
+          "args": {
+            "name": "mail.example.com",
+            "region": "eu-west-1"
+          },
+          "read": [
+            "id",
+            "records"
+          ]
+        }
+      }
+    },
+    "operations/domains.get": {
+      "hash": "0bc84ca573784ba5a3b58e72",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a domain, its status, and DNS records.",
+        "example": {
+          "args": {
+            "domain_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "status",
+            "records"
+          ]
+        }
+      }
+    },
+    "operations/domains.update": {
+      "hash": "be1d924e0ef4e1ffb68c9b18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates tracking, TLS, or capability settings for a domain.",
+        "example": {
+          "args": {
+            "domain_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "click_tracking": true,
+            "tls": "enforced"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/domains.remove": {
+      "hash": "cab658f8356f2e1604969922",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a domain.",
+        "example": {
+          "args": {
+            "domain_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/domains.verify": {
+      "hash": "8fd1303661a2a73fe736e71e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts verifying a domain's DNS records.",
+        "notes": "Verification is asynchronous.",
+        "example": {
+          "args": {
+            "domain_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/domains.enableForge": {
+      "hash": "78fd1441e7e5a35af7208b02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a domain's sending onto Resend Forge.",
+        "notes": "Add the returned DNS record, then verify with the `forge` scope.",
+        "example": {
+          "args": {
+            "domain_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/domains.getConnectLink": {
+      "hash": "8a2a57c646c090549897729f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a Domain Connect link for automatic DNS setup.",
+        "example": {
+          "args": {
+            "domain_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "supported",
+            "dns_provider"
+          ]
+        }
+      }
+    },
+    "operations/domains.createClaim": {
+      "hash": "df25371df6286e6561afc19e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts claiming a domain verified by another account.",
+        "notes": "Add the returned TXT record to prove ownership.",
+        "example": {
+          "args": {
+            "name": "mail.example.com"
+          },
+          "read": [
+            "domain_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/domains.getClaim": {
+      "hash": "65a09ec23d41057d014e8bbd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the latest ownership claim for a domain.",
+        "example": {
+          "args": {
+            "domain_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/domains.verifyClaim": {
+      "hash": "431fe7d69cfe407ab1723beb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts verifying DNS proof for a domain claim.",
+        "example": {
+          "args": {
+            "domain_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/apiKeys.list": {
+      "hash": "a04a7e690488e3a0865ffd03",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists API keys without their secret values.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/apiKeys.create": {
+      "hash": "0d02ddd44cc8d8dc09589ffd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an API key.",
+        "notes": "The token is returned only once.",
+        "example": {
+          "args": {
+            "name": "production-mailer",
+            "permission": "sending_access",
+            "domain_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "id",
+            "token"
+          ]
+        }
+      }
+    },
+    "operations/apiKeys.update": {
+      "hash": "bf91ba766552c91e4989cb78",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames an API key.",
+        "example": {
+          "args": {
+            "api_key_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "name": "staging-mailer"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/apiKeys.remove": {
+      "hash": "cfe85bde5e1acc4b89534466",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes an API key.",
+        "example": {
+          "args": {
+            "api_key_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/oauth.listGrants": {
+      "hash": "c71841df183543c1b948c57c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists OAuth grants for connected apps.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/oauth.revokeGrant": {
+      "hash": "3b88f17908049ff871928e6a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes an OAuth grant.",
+        "example": {
+          "args": {
+            "oauth_grant_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "revoked_at"
+          ]
+        }
+      }
+    },
+    "operations/securityChecks.list": {
+      "hash": "042ca0f4a76ea248939eaf43",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists security checks for your team.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/securityChecks.recheck": {
+      "hash": "7ccf98cff2ee10523582c6de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reruns all security checks in the background.",
+        "example": {
+          "args": {},
+          "read": [
+            "object"
+          ]
+        }
+      }
+    },
+    "operations/securityChecks.get": {
+      "hash": "2454c0f201947d6a24206b30",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one security check.",
+        "notes": "Requires a full access key.",
+        "example": {
+          "args": {
+            "security_check_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "severity",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/securityChecks.listFindings": {
+      "hash": "24d94b9e4f302a1659504f58",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the keys, apps, or clients flagged by a security check.",
+        "example": {
+          "args": {
+            "security_check_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/templates.list": {
+      "hash": "a40c5567b33c41bac4c1661a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists email templates.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].name",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/templates.create": {
+      "hash": "0778d70e4d30f6c1c842698d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a draft email template.",
+        "notes": "Publish the template before sending with it.",
+        "example": {
+          "args": {
+            "name": "Order confirmation",
+            "alias": "order-confirmation",
+            "html": "<p>Thanks for order {{{ORDER_NUMBER}}}.</p>",
+            "variables": [
+              {
+                "key": "ORDER_NUMBER",
+                "type": "string",
+                "fallback_value": "unknown"
+              }
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/templates.get": {
+      "hash": "61ba59848873d264a4dc07dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a template by ID or alias.",
+        "example": {
+          "args": {
+            "id": "order-confirmation"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/templates.update": {
+      "hash": "9d87136608446cec8da1a41f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a template.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "subject": "Order confirmed"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/templates.remove": {
+      "hash": "8a51f25645a432c029a334d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a template.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/templates.publish": {
+      "hash": "ebdb05e8b762ef33101928cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Publishes the current draft of a template.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/templates.duplicate": {
+      "hash": "16e15dd4d43dea2805639fd4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Copies a template into a new draft.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/contacts.list": {
+      "hash": "ce94aee29e202971bc6273ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists contacts.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "data[0].email",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/contacts.create": {
+      "hash": "c0ec2f25da7e75ad523af190",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a contact, optionally into segments.",
+        "example": {
+          "args": {
+            "email": "maya@example.com",
+            "first_name": "Maya",
+            "segments": [
+              {
+                "id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+              }
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/contacts.listImports": {
+      "hash": "476156b0af3222e7b7becd42",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists contact imports.",
+        "example": {
+          "args": {
+            "status": "completed"
+          },
+          "read": [
+            "data[0].id",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/contacts.createImport": {
+      "hash": "f6074fae27f90c9e3499ade6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts importing contacts from a CSV file.",
+        "example": {
+          "args": {
+            "file": "email,first_name\nmaya@example.com,Maya",
+            "on_conflict": "upsert"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/contacts.getImport": {
+      "hash": "e805f940ccc1dc18d28c9e54",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the progress of a contact import.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "status",
+            "completed_at"
+          ]
+        }
+      }
+    },
+    "operations/contacts.get": {
+      "hash": "670623137db25ad6e0adb138",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a contact by ID or email.",
+        "example": {
+          "args": {
+            "id": "maya@example.com"
+          },
+          "read": [
+            "first_name",
+            "unsubscribed"
+          ]
+        }
+      }
+    },
+    "operations/contacts.update": {
+      "hash": "02506052e0ad02f511c41659",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a contact by ID or email.",
+        "example": {
+          "args": {
+            "id": "maya@example.com",
+            "properties": {
+              "plan": "pro"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/contacts.remove": {
+      "hash": "dafda84a2e2d4b56ce847ef2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a contact.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/broadcasts.list": {
+      "hash": "8ab270f9a7bb01a4f06a6a6d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists broadcasts.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].name",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/broadcasts.create": {
+      "hash": "ad6c63de31400717bb4d42ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a draft broadcast for a segment.",
+        "example": {
+          "args": {
+            "segment_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "from": "Acme <hello@mail.example.com>",
+            "subject": "January product news",
+            "html": "<p>Here is what shipped.</p>"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/broadcasts.get": {
+      "hash": "b5ad81c23ce3c7dc6ce8da29",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a broadcast and its status.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "subject",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/broadcasts.update": {
+      "hash": "918b22e459a28d3bd05067e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a draft broadcast.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "preview_text": "New features inside"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/broadcasts.remove": {
+      "hash": "530043142349bd4469ede24d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a draft broadcast.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/broadcasts.send": {
+      "hash": "fe738a844ee77d6d930c2d37",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a broadcast now or schedules it.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "scheduled_at": "2027-01-12T15:00:00Z"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/broadcasts.cancel": {
+      "hash": "d6fc97c1431d1daf4fb7db3e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a queued or scheduled broadcast.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/broadcasts.duplicate": {
+      "hash": "1ca0545ea7c52daba8d37753",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Copies a broadcast into a new draft.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/broadcasts.recipients": {
+      "hash": "0622b9aba465ade077ab8560",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists broadcast recipients for an event such as opens or bounces.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "type": "opened"
+          },
+          "read": [
+            "data[0].email"
+          ]
+        }
+      }
+    },
+    "operations/broadcasts.listClickedLinks": {
+      "hash": "f264485dfa0e957f381d5122",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the links recipients clicked in a broadcast.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/webhooks.list": {
+      "hash": "67347d2e0fa40174bfe30611",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists webhook endpoints.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].endpoint"
+          ]
+        }
+      }
+    },
+    "operations/webhooks.create": {
+      "hash": "9522ef21d01f8cb67f5c7c3e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes an endpoint to events.",
+        "example": {
+          "args": {
+            "endpoint": "https://example.com/hooks/resend",
+            "events": [
+              "email.delivered",
+              "email.bounced"
+            ]
+          },
+          "read": [
+            "id",
+            "signing_secret"
+          ]
+        }
+      }
+    },
+    "operations/webhooks.get": {
+      "hash": "5333c320254593dd97809f1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one webhook.",
+        "example": {
+          "args": {
+            "webhook_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "events",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/webhooks.update": {
+      "hash": "45964dc34aea73eca14ae706",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a webhook's endpoint, events, or status.",
+        "example": {
+          "args": {
+            "webhook_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "status": "disabled"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/webhooks.remove": {
+      "hash": "112999a9754995a7a7c016f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a webhook.",
+        "example": {
+          "args": {
+            "webhook_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/webhooks.rotateSigningSecret": {
+      "hash": "1a5c4ad895bf2bd8197f946f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues a new signing secret for a webhook.",
+        "example": {
+          "args": {
+            "webhook_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "signing_secret"
+          ]
+        }
+      }
+    },
+    "operations/webhooks.listEvents": {
+      "hash": "762b25cfea7e4920fae344b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists events sent to a webhook.",
+        "example": {
+          "args": {
+            "webhook_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "data[0].type"
+          ]
+        }
+      }
+    },
+    "operations/webhooks.getEvent": {
+      "hash": "c963ab42db516b5a39235723",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one webhook event.",
+        "example": {
+          "args": {
+            "event_id": "msg_2bWq8nRkLm3XvT7",
+            "webhook_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "type",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/webhooks.replayEvent": {
+      "hash": "3fee359567d26dcf7d93a179",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues another delivery of a webhook event.",
+        "example": {
+          "args": {
+            "event_id": "msg_2bWq8nRkLm3XvT7",
+            "webhook_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/webhooks.listEventAttempts": {
+      "hash": "047fa504813e8951ded224dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists delivery attempts for a webhook event.",
+        "example": {
+          "args": {
+            "event_id": "msg_2bWq8nRkLm3XvT7",
+            "webhook_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/segments.list": {
+      "hash": "77e33aefa78ef8af3fdd0c64",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists contact segments.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/segments.create": {
+      "hash": "7c9d6c429f840d6b748bb791",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a contact segment.",
+        "example": {
+          "args": {
+            "name": "Beta users"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/segments.get": {
+      "hash": "62bed500c5e7a6769c958774",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one segment.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/segments.update": {
+      "hash": "2ab841c639c792c72cc83cfe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a segment.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "name": "Early adopters"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/segments.remove": {
+      "hash": "9ffad9fbfe745ecd3fb620d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a segment.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/segments.listContacts": {
+      "hash": "acaf1dc7e4bc48b3aec80de9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contacts in a segment.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "data[0].email"
+          ]
+        }
+      }
+    },
+    "operations/topics.list": {
+      "hash": "0f15169efdaaced46bb5f461",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists subscription topics.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/topics.create": {
+      "hash": "ace6f09110ef5ac8d5942e58",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a topic contacts can subscribe to.",
+        "example": {
+          "args": {
+            "name": "Product updates",
+            "default_subscription": "opt_in"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/topics.get": {
+      "hash": "f9176e980d0ef199a56e37f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one topic.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "name",
+            "default_subscription"
+          ]
+        }
+      }
+    },
+    "operations/topics.update": {
+      "hash": "2a04a49e942fea8fc770695a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a topic's name, description, or visibility.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "description": "Monthly release notes"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/topics.remove": {
+      "hash": "e1f64870d1ea4bde723a0855",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a topic.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/contactProperties.list": {
+      "hash": "49f0526a3389492b450eb1c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists custom contact properties.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].key"
+          ]
+        }
+      }
+    },
+    "operations/contactProperties.create": {
+      "hash": "c3a996badad28981b9774ad9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a custom contact property.",
+        "example": {
+          "args": {
+            "key": "plan",
+            "type": "string",
+            "fallback_value": "free"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/contactProperties.get": {
+      "hash": "268bf778d0c1c6e2e9f9eecc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one contact property.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "key",
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/contactProperties.update": {
+      "hash": "ca8ac18843b9a48edaa5d0ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the fallback value of a contact property.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "fallback_value": "starter"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/contactProperties.remove": {
+      "hash": "86c1634f31638ae6712975fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a contact property.",
+        "example": {
+          "args": {
+            "id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/contacts.listSegments": {
+      "hash": "1a17fb4afd2b7c43a48aa9f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the segments a contact belongs to.",
+        "example": {
+          "args": {
+            "contact_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/contacts.addSegment": {
+      "hash": "65612a2df9cfc1868e671e89",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a contact to a segment.",
+        "example": {
+          "args": {
+            "segment_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "contact_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/contacts.removeSegment": {
+      "hash": "d0aa5c7fca6fa80530a6df27",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a contact from a segment.",
+        "example": {
+          "args": {
+            "segment_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "contact_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/contacts.listTopics": {
+      "hash": "d34d905ebb300d8976f01cd4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a contact's topic subscriptions.",
+        "example": {
+          "args": {
+            "contact_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "data[0].subscription"
+          ]
+        }
+      }
+    },
+    "operations/contacts.updateTopics": {
+      "hash": "591744c6a394e8341ecfae03",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opts a contact in or out of topics.",
+        "example": {
+          "args": {
+            "contact_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "body": [
+              {
+                "id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+                "subscription": "opt_out"
+              }
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/logs.list": {
+      "hash": "f9b94844236040cf57c07b67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent API request logs.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].endpoint"
+          ]
+        }
+      }
+    },
+    "operations/logs.get": {
+      "hash": "07ece571c992502eb5c2c4f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the request and response of one API log.",
+        "example": {
+          "args": {
+            "log_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "endpoint",
+            "method"
+          ]
+        }
+      }
+    },
+    "operations/automations.list": {
+      "hash": "2804caff1587be57fd74048b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists automations.",
+        "example": {
+          "args": {
+            "status": "enabled"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/automations.create": {
+      "hash": "23fc45473c1d12789758306e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a multi-step automation triggered by an event.",
+        "example": {
+          "args": {
+            "name": "Welcome series",
+            "steps": [
+              {
+                "key": "start",
+                "type": "trigger",
+                "config": {
+                  "event_name": "user.created"
+                }
+              },
+              {
+                "key": "welcome",
+                "type": "send_email",
+                "config": {
+                  "template": {
+                    "id": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+                  }
+                }
+              }
+            ],
+            "connections": [
+              {
+                "from": "start",
+                "to": "welcome"
+              }
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/automations.get": {
+      "hash": "5ad8b117fe3461d235fbae13",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an automation and its steps.",
+        "example": {
+          "args": {
+            "automation_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/automations.update": {
+      "hash": "2392ab5e63c5dcd1f0753efa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates, enables, or disables an automation.",
+        "example": {
+          "args": {
+            "automation_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "status": "enabled"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/automations.remove": {
+      "hash": "f3af2b9274d722c0b1a54bdb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an automation.",
+        "example": {
+          "args": {
+            "automation_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/automations.duplicate": {
+      "hash": "5c824fde79230839554f2ff8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Copies an automation. The copy starts disabled.",
+        "example": {
+          "args": {
+            "automation_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/automations.stop": {
+      "hash": "093fc99c9d8e81d392e5d5a0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops new runs of an automation.",
+        "notes": "Set `drain` to let runs in progress finish.",
+        "example": {
+          "args": {
+            "automation_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "drain": true
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/automations.listRuns": {
+      "hash": "ccac5e20f7bf30ec7f90bfb9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists runs of an automation.",
+        "example": {
+          "args": {
+            "automation_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "status": "failed"
+          },
+          "read": [
+            "data[0].id",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/automations.getRun": {
+      "hash": "f14fe28ba75617b414ebaee7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one automation run.",
+        "example": {
+          "args": {
+            "run_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "automation_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "status",
+            "status_reason"
+          ]
+        }
+      }
+    },
+    "operations/automations.cancelRun": {
+      "hash": "2f8b8f23e0ba072be21f2dd6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a running automation run.",
+        "example": {
+          "args": {
+            "run_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "automation_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/automations.retryRun": {
+      "hash": "279718eda176133136bdddf2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retries a run halted by a plan limit or internal error.",
+        "example": {
+          "args": {
+            "run_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "automation_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/events.list": {
+      "hash": "30eef2f8a890fe600c29adcd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists defined event types.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/events.create": {
+      "hash": "ff45f4aa9dbc7999b7e4288f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines an event type and its payload schema.",
+        "example": {
+          "args": {
+            "name": "user.created",
+            "schema": {
+              "seats": "number"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/events.send": {
+      "hash": "60edb13d5cc4a7b73c5967bc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an event for a contact to trigger automations.",
+        "example": {
+          "args": {
+            "event": "user.created",
+            "email": "maya@example.com",
+            "payload": {
+              "seats": 5
+            }
+          },
+          "read": [
+            "event"
+          ]
+        }
+      }
+    },
+    "operations/events.get": {
+      "hash": "70e4a037299655bf2ffde3d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an event definition by ID or name.",
+        "example": {
+          "args": {
+            "identifier": "user.created"
+          },
+          "read": [
+            "schema"
+          ]
+        }
+      }
+    },
+    "operations/events.update": {
+      "hash": "c782c6fd9515cc8c5ee2f42e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces an event's payload schema.",
+        "example": {
+          "args": {
+            "identifier": "user.created",
+            "schema": {
+              "seats": "number",
+              "trial": "boolean"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/events.remove": {
+      "hash": "f165109fd7b285c93f1fc466",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an event definition.",
+        "example": {
+          "args": {
+            "identifier": "user.created"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/suppressions.list": {
+      "hash": "c85a7fe3365b761276002136",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists suppressed email addresses.",
+        "example": {
+          "args": {
+            "origin": "bounce"
+          },
+          "read": [
+            "data[0].email"
+          ]
+        }
+      }
+    },
+    "operations/suppressions.add": {
+      "hash": "7a943546a640a27ad12c28bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an address to the suppression list.",
+        "example": {
+          "args": {
+            "email": "maya@example.com"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/suppressions.batchAdd": {
+      "hash": "21dbf77dda7ffcee59a71506",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Suppresses up to 100 addresses at once.",
+        "example": {
+          "args": {
+            "emails": [
+              "maya@example.com",
+              "leo@example.com"
+            ]
+          },
+          "read": [
+            "data[0].id"
+          ]
+        }
+      }
+    },
+    "operations/suppressions.batchRemove": {
+      "hash": "040354dedf5ec9096dfcbda5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lifts up to 100 suppressions at once.",
+        "example": {
+          "args": {
+            "emails": [
+              "maya@example.com"
+            ]
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/suppressions.get": {
+      "hash": "3aa7cb4de9a51eb24d951df8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a suppression by ID or email.",
+        "example": {
+          "args": {
+            "suppression": "maya@example.com"
+          },
+          "read": [
+            "origin"
+          ]
+        }
+      }
+    },
+    "operations/suppressions.remove": {
+      "hash": "5380ca41d79aace40fad64e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an address from the suppression list.",
+        "example": {
+          "args": {
+            "suppression": "maya@example.com"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/usage.get": {
+      "hash": "c9a332ee08fa2714804a6ead",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns current usage against plan limits.",
+        "example": {
+          "args": {},
+          "read": [
+            "emails",
+            "contacts"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.list": {
+      "hash": "b70e9ede6126273b3208b35e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the team's inboxes.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].email_address"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.create": {
+      "hash": "77628da78c91e2060f5179c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an inbox that sends and receives at one address.",
+        "example": {
+          "args": {
+            "email_address": "support@mail.example.com",
+            "from_name": "Acme Support"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.get": {
+      "hash": "54cfe5a3da63987aa779eb9b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an inbox by ID or address.",
+        "example": {
+          "args": {
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "name",
+            "email_address"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.update": {
+      "hash": "57ce5102b86408c640bf79e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an inbox's internal or sender name.",
+        "example": {
+          "args": {
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "body": {
+              "from_name": "Acme Help"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.remove": {
+      "hash": "e3d69aa5517a14268ecf5dc2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an inbox.",
+        "example": {
+          "args": {
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.getAgent": {
+      "hash": "caa91a27592286537ecb303d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the AI agent settings for an inbox.",
+        "example": {
+          "args": {
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "instructions",
+            "actions"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.updateAgent": {
+      "hash": "0c03c80b7a767e15fa33495c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Configures the AI agent for an inbox.",
+        "example": {
+          "args": {
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "body": {
+              "instructions": "Draft polite replies about order status.",
+              "tone": "concise_professional",
+              "actions": [
+                "draft_reply"
+              ]
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.listLabels": {
+      "hash": "1a3c7dfd5ec9e52998ed8dd4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the labels in an inbox.",
+        "example": {
+          "args": {
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.createLabel": {
+      "hash": "84183c902977dfc279ada03f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a label in an inbox.",
+        "example": {
+          "args": {
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "name": "Billing",
+            "color": "#e5484d"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.updateLabel": {
+      "hash": "a59159bb2a9193d2dab5a5c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames or recolors a label.",
+        "example": {
+          "args": {
+            "label_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "name": "Payments"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.removeLabel": {
+      "hash": "2aeb90493b3e26457d0c68ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a label and removes it from all threads.",
+        "example": {
+          "args": {
+            "label_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.listThreads": {
+      "hash": "5f9d8c77a170777d05d83e66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists threads in an inbox, most recent first.",
+        "example": {
+          "args": {
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "folders": [
+              "inbox"
+            ],
+            "read": false
+          },
+          "read": [
+            "data[0].subject"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.searchThreads": {
+      "hash": "013a0cbcece87cae5cda679c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches threads by text, participants, or date.",
+        "example": {
+          "args": {
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "query": "refund",
+            "has_attachment": true
+          },
+          "read": [
+            "data[0].subject"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.getThread": {
+      "hash": "028d4c6e0096f0a400c0bc32",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a thread summary.",
+        "example": {
+          "args": {
+            "thread_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "subject",
+            "folder"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.updateThread": {
+      "hash": "e4e6e678c6d6baea8d0aa049",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a thread read or moves it between folders.",
+        "example": {
+          "args": {
+            "thread_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "body": {
+              "read": true,
+              "folder": "archive"
+            }
+          },
+          "read": [
+            "folder"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.removeThread": {
+      "hash": "7e420b4f8a62ebb5917f9ad2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a thread to trash for later deletion.",
+        "example": {
+          "args": {
+            "thread_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.addThreadLabels": {
+      "hash": "5a172c6a870e7557ddc2c866",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds labels to a thread.",
+        "example": {
+          "args": {
+            "thread_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "labels": [
+              "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+            ]
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.setThreadLabels": {
+      "hash": "8a54f2bd1f99c143b5b3e560",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces all labels on a thread.",
+        "example": {
+          "args": {
+            "thread_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "labels": [
+              "78261eea-8f8b-4381-83c6-79fa7120f1cf"
+            ]
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.removeThreadLabel": {
+      "hash": "5a86e63cf1592717a40bdd7c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes one label off a thread.",
+        "example": {
+          "args": {
+            "label_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "thread_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.listThreadEmails": {
+      "hash": "86b431dfcad4630835082773",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the emails in a thread, oldest first.",
+        "example": {
+          "args": {
+            "thread_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "data[0].from"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.getThreadEmail": {
+      "hash": "14697fb482317ccb812b0e19",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one email in a thread.",
+        "example": {
+          "args": {
+            "email_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "thread_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "from",
+            "text"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.replyThreadEmail": {
+      "hash": "d2d8e8805074f9ecda905e0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replies immediately to an email in a thread.",
+        "example": {
+          "args": {
+            "email_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "thread_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "body": {
+              "text": "Thanks, we have issued the refund."
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.forwardThreadEmail": {
+      "hash": "f43612cfde684f387e5cdfea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Forwards an email from a thread.",
+        "example": {
+          "args": {
+            "email_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "thread_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "to": [
+              "billing@example.com"
+            ],
+            "text": "Can you take a look?"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.listDrafts": {
+      "hash": "aec531f7cc2df0582784dfdc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists unsent drafts in an inbox.",
+        "example": {
+          "args": {
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "data[0].subject"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.createDraft": {
+      "hash": "e625754b99141c84c3b22ae3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an unsent draft.",
+        "example": {
+          "args": {
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "to": [
+              "maya@example.com"
+            ],
+            "subject": "Following up",
+            "text": "Checking in on your request."
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.getDraft": {
+      "hash": "90ccb5ab8bdf35d2de0c23a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one draft.",
+        "example": {
+          "args": {
+            "draft_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "subject",
+            "text"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.updateDraft": {
+      "hash": "fff1d2f69ff80962f2917253",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits an unsent draft.",
+        "example": {
+          "args": {
+            "draft_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+            "body": {
+              "subject": "Following up on your order"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.removeDraft": {
+      "hash": "1aacfd4752f68363dfdd2813",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Discards an unsent draft.",
+        "example": {
+          "args": {
+            "draft_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/inboxes.sendDraft": {
+      "hash": "5786b06f4a765844deabb7e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a draft from the inbox.",
+        "example": {
+          "args": {
+            "draft_id": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
+            "inbox_id": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    }
+  }
+}
