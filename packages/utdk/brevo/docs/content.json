@@ -1,0 +1,2480 @@
+{
+  "schemaVersion": 1,
+  "provider": "brevo",
+  "units": {
+    "overview": {
+      "hash": "bde4451f3773e6a21cff1028",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Brevo API sends transactional and marketing email and SMS, and manages the contacts, lists, templates, and sending identities behind those messages.",
+        "audience": "Application developers adding receipts, password resets, and signup flows, and marketing engineers who sync audiences and report on campaigns.",
+        "capabilities": [
+          "Send or schedule transactional emails from templates or inline HTML",
+          "Send transactional SMS and track delivery events",
+          "Create, update, import, and export contacts and their attributes",
+          "Organize contacts into lists, folders, and consent groups",
+          "Draft, test, send, and measure email and SMS campaigns",
+          "Verify senders and authenticate sending domains",
+          "Manage blocked recipients and receive delivery events through webhooks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "ba8a0bbac409a7d773faef3e",
+      "refs": "9f1846ee36ca258eb911c76b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In Brevo, open **SMTP & API** settings, select the **API keys** tab, and generate a key. Copy it before closing the dialog and connect it as this provider's credential.",
+        "call": {
+          "operation": "getAccount",
+          "args": {},
+          "description": "Fetches the Brevo account behind the API key.",
+          "read": [
+            "plan[0].type",
+            "plan[0].credits"
+          ]
+        },
+        "result": "This prints the type of the account's first plan, such as `free` or `subscription`, and the credits available on it. A successful response confirms the key works."
+      }
+    },
+    "authentication": {
+      "hash": "b8695a312d1280358e7a7a0f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "This provider authenticates with a Brevo API key sent in the `api-key` header. An API key grants full access to the account's API and has no scopes. Brevo also offers scoped OAuth 2.0 credentials, which are separate from this API key connection.",
+        "setup": [
+          "Sign in to Brevo and open the **SMTP & API** settings page.",
+          "On the **API keys** tab, click **Generate a new API key** and give it a descriptive name.",
+          "Click **Generate** and copy the key right away, because Brevo shows it only once.",
+          "If the account blocks unknown IP addresses, add your server's address under **Security** in the **Authorized IPs** section.",
+          "Store the key as this provider's credential."
+        ],
+        "scopes": [],
+        "docsUrl": "https://developers.brevo.com/docs/api-key-authentication"
+      }
+    },
+    "guides": {
+      "hash": "b306edd1580b15bbbf0278ae",
+      "refs": "9679288cf4e9d2044e7779a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "subscribe-contact",
+            "title": "Add a subscriber to a new list",
+            "summary": "Create a list in an existing folder, add a contact to it, and confirm the membership.",
+            "steps": [
+              {
+                "title": "Choose a folder",
+                "body": "Every list lives in a folder. Take the first folder on the account.",
+                "call": {
+                  "as": "folders",
+                  "operation": "getFolders",
+                  "args": {
+                    "limit": 10
+                  }
+                },
+                "show": [
+                  "folders.folders[0].name"
+                ]
+              },
+              {
+                "title": "Create the list",
+                "body": "The new list starts empty inside that folder.",
+                "call": {
+                  "as": "list",
+                  "operation": "createList",
+                  "args": {
+                    "name": "Holiday newsletter 2026"
+                  },
+                  "bind": {
+                    "folderId": "folders.folders[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Add the contact",
+                "body": "Create the contact directly on the new list. Every attribute you pass must already exist in the account.",
+                "call": {
+                  "as": "contact",
+                  "operation": "createContact",
+                  "args": {
+                    "email": "maya.chen@example.com",
+                    "attributes": {
+                      "FIRSTNAME": "Maya"
+                    }
+                  },
+                  "bind": {
+                    "listIds[0]": "list.id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm membership",
+                "body": "Read the contacts now on the list.",
+                "call": {
+                  "as": "members",
+                  "operation": "getContactsFromList",
+                  "args": {
+                    "limit": 10
+                  },
+                  "bind": {
+                    "listId": "list.id"
+                  }
+                },
+                "show": [
+                  "members.count",
+                  "members.contacts[0].email"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "send-transactional-email",
+            "title": "Send a templated email and check delivery",
+            "summary": "Pick an active template, send it to a recipient, and look up the events recorded for that message.",
+            "steps": [
+              {
+                "title": "Find an active template",
+                "body": "Filter for active templates and note the one you are about to use.",
+                "call": {
+                  "as": "catalog",
+                  "operation": "getSmtpTemplates",
+                  "args": {
+                    "templateStatus": true,
+                    "limit": 5
+                  }
+                },
+                "show": [
+                  "catalog.templates[0].name"
+                ]
+              },
+              {
+                "title": "Send the email",
+                "body": "The sender and subject come from the template. Values in `params` fill its template variables.",
+                "call": {
+                  "as": "message",
+                  "operation": "sendTransacEmail",
+                  "args": {
+                    "to": [
+                      {
+                        "email": "maya.chen@example.com",
+                        "name": "Maya Chen"
+                      }
+                    ],
+                    "params": {
+                      "ORDER_ID": "NW-58213"
+                    }
+                  },
+                  "bind": {
+                    "templateId": "catalog.templates[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Check the events",
+                "body": "Look up events for the returned message ID. Delivery events can take a moment to appear, so retry later or use a webhook in production.",
+                "call": {
+                  "as": "activity",
+                  "operation": "getEmailEventReport",
+                  "args": {
+                    "days": 1
+                  },
+                  "bind": {
+                    "messageId": "message.messageId"
+                  }
+                },
+                "show": [
+                  "activity.events[0].event",
+                  "activity.events[0].date"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "authenticate-domain",
+            "title": "Set up a sending domain",
+            "summary": "Register a domain, collect its DNS records, and ask Brevo to authenticate it.",
+            "steps": [
+              {
+                "title": "Register the domain",
+                "body": "Brevo responds with the DNS records to publish at your DNS provider.",
+                "call": {
+                  "as": "domain",
+                  "operation": "createDomain",
+                  "args": {
+                    "name": "mail.northwindoutfitters.com"
+                  }
+                },
+                "show": [
+                  "domain.dns_records"
+                ]
+              },
+              {
+                "title": "Authenticate after DNS propagates",
+                "body": "Once the records are live, ask Brevo to verify them. In production this usually happens in a later run.",
+                "call": {
+                  "as": "verification",
+                  "operation": "authenticateDomain",
+                  "args": {},
+                  "bind": {
+                    "domainName": "domain.domain_name"
+                  }
+                },
+                "show": [
+                  "verification.message"
+                ]
+              },
+              {
+                "title": "Review the configuration",
+                "body": "Confirm the final status of the domain.",
+                "call": {
+                  "as": "config",
+                  "operation": "getDomainConfiguration",
+                  "args": {},
+                  "bind": {
+                    "domainName": "verification.domain_name"
+                  }
+                },
+                "show": [
+                  "config.verified",
+                  "config.authenticated"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "review-campaign",
+            "title": "Review a sent email campaign",
+            "summary": "Read the results of the latest sent campaign and export the recipients who clicked.",
+            "steps": [
+              {
+                "title": "Find the latest sent campaign",
+                "body": "Skip the HTML content to keep the response small.",
+                "call": {
+                  "as": "history",
+                  "operation": "getEmailCampaigns",
+                  "args": {
+                    "status": "sent",
+                    "limit": 1,
+                    "sort": "desc",
+                    "excludeHtmlContent": true
+                  }
+                },
+                "show": [
+                  "history.campaigns[0].name"
+                ]
+              },
+              {
+                "title": "Read its statistics",
+                "body": "Request overall totals for deliveries and unique views.",
+                "call": {
+                  "as": "report",
+                  "operation": "getEmailCampaign",
+                  "args": {
+                    "statistics": "globalStats",
+                    "excludeHtmlContent": true
+                  },
+                  "bind": {
+                    "campaignId": "history.campaigns[0].id"
+                  }
+                },
+                "show": [
+                  "report.statistics.globalStats.delivered",
+                  "report.statistics.globalStats.uniqueViews"
+                ]
+              },
+              {
+                "title": "Export the clickers",
+                "body": "Brevo builds the export in the background and calls your URL when the file is ready.",
+                "call": {
+                  "as": "job",
+                  "operation": "emailExportRecipients",
+                  "args": {
+                    "recipientsType": "clickers",
+                    "notifyURL": "https://hooks.northwindoutfitters.com/exports"
+                  },
+                  "bind": {
+                    "campaignId": "history.campaigns[0].id"
+                  }
+                },
+                "show": [
+                  "job.processId"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "13092146289237522fb13f90",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most list operations page with `limit` and `offset`. Advance `offset` by the page size until you reach the total in `count`, which consent groups call `total`. Maximum page sizes vary, from 50 for folders and lists to 1,000 for contacts. Event reports omit a total, so stop when a page comes back short. Most lists return the newest records first and accept `sort`.",
+        "errors": "Brevo signals failures with HTTP status codes and a JSON body carrying a `code` and a `message`. A 400 points to missing or invalid parameters, 401 to a missing or rejected key, 402 to insufficient credits, 403 to a denied action such as deleting a scheduled campaign, and 404 to an unknown resource. Many updates and deletes succeed with an empty 204 response.",
+        "rateLimits": "Limits depend on the endpoint and plan tier. On the general tier, `sendTransacEmail` allows 1,000 requests per second, contact operations allow 10 per second, `getEmailEventReport` allows 5 per minute, and most other endpoints allow 100 per hour. Exceeding a limit returns 429. The `x-sib-ratelimit-remaining` and `x-sib-ratelimit-reset` headers show what is left and when the window resets.",
+        "webhooks": "Use `createWebhook` to have Brevo post transactional, marketing, or inbound events to your endpoint, for email or SMS. Set `batched` to group deliveries and `auth` or `headers` to let your server verify them. An account can hold up to 40 marketing and transactional webhooks. Brevo retries some failed deliveries up to four times, but many error responses end retries. Imports and exports also call their own notification URL when they finish."
+      }
+    },
+    "groups": {
+      "hash": "b12fefd6ab7b0037668631f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "transactional-email",
+            "title": "Transactional email",
+            "summary": "Send, schedule, inspect, and clean up transactional emails.",
+            "operations": [
+              "sendTransacEmail",
+              "deleteScheduledEmailById",
+              "getScheduledEmailById",
+              "getTransacEmailsList",
+              "getTransacEmailContent",
+              "deleteSmtpLogIdentifier"
+            ]
+          },
+          {
+            "id": "email-reports",
+            "title": "Email reports",
+            "summary": "Measure transactional email activity by event, day, or period.",
+            "operations": [
+              "getAggregatedSmtpReport",
+              "getEmailEventReport",
+              "getSmtpReport"
+            ]
+          },
+          {
+            "id": "blocklists",
+            "title": "Blocklists",
+            "summary": "Manage blocked or unsubscribed recipients, blocked domains, and hard bounces.",
+            "operations": [
+              "getTransacBlockedContacts",
+              "deleteSmtpBlockedcontactsEmail",
+              "getBlockedDomains",
+              "blockNewDomain",
+              "deleteBlockedDomain",
+              "deleteHardbounces"
+            ]
+          },
+          {
+            "id": "templates",
+            "title": "Email templates",
+            "summary": "Create, preview, test, and manage HTML and drag-and-drop templates.",
+            "operations": [
+              "convertHtml",
+              "postPreviewSmtpEmailTemplates",
+              "createTemplate",
+              "updateTemplate",
+              "getSmtpTemplates",
+              "createSmtpTemplate",
+              "getSmtpTemplate",
+              "updateSmtpTemplate",
+              "deleteSmtpTemplate",
+              "sendTestTemplate",
+              "getSharedTemplateUrl"
+            ]
+          },
+          {
+            "id": "contacts",
+            "title": "Contacts",
+            "summary": "Read, write, import, and export contacts and view their campaign activity.",
+            "operations": [
+              "getContacts",
+              "createContact",
+              "updateBatchContacts",
+              "createDoiContact",
+              "requestContactExport",
+              "importContacts",
+              "getContactInfo",
+              "updateContact",
+              "deleteContact",
+              "getContactStats"
+            ]
+          },
+          {
+            "id": "attributes",
+            "title": "Contact attributes",
+            "summary": "Define the custom fields stored on contacts.",
+            "operations": [
+              "getAttributes",
+              "createAttribute",
+              "updateAttribute",
+              "deleteAttribute",
+              "deleteMultiAttributeOptions"
+            ]
+          },
+          {
+            "id": "lists",
+            "title": "Lists and segments",
+            "summary": "Manage contact lists and their members, and browse segments.",
+            "operations": [
+              "getLists",
+              "createList",
+              "getList",
+              "updateList",
+              "deleteList",
+              "getContactsFromList",
+              "addContactToList",
+              "removeContactFromList",
+              "getSegments"
+            ]
+          },
+          {
+            "id": "folders",
+            "title": "Folders",
+            "summary": "Group contact lists into folders.",
+            "operations": [
+              "getFolders",
+              "createFolder",
+              "getFolder",
+              "updateFolder",
+              "deleteFolder",
+              "getFolderLists"
+            ]
+          },
+          {
+            "id": "consent-groups",
+            "title": "Consent groups",
+            "summary": "Manage the groups that record what contacts agreed to receive.",
+            "operations": [
+              "getConsentGroups",
+              "createConsentGroup",
+              "getConsentGroup",
+              "updateConsentGroup",
+              "deleteConsentGroup"
+            ]
+          },
+          {
+            "id": "email-campaigns",
+            "title": "Email campaigns",
+            "summary": "Build, send, and analyze marketing email campaigns.",
+            "operations": [
+              "getEmailCampaigns",
+              "createEmailCampaign",
+              "uploadImageToGallery",
+              "getEmailCampaign",
+              "updateEmailCampaign",
+              "deleteEmailCampaign",
+              "getAbTestCampaignResult",
+              "emailExportRecipients",
+              "sendEmailCampaignNow",
+              "sendReport",
+              "sendTestEmail",
+              "updateCampaignStatus"
+            ]
+          },
+          {
+            "id": "sms-campaigns",
+            "title": "SMS campaigns",
+            "summary": "Build, send, and analyze marketing SMS campaigns.",
+            "operations": [
+              "getSmsCampaigns",
+              "createSmsCampaign",
+              "getSmsCampaign",
+              "updateSmsCampaign",
+              "deleteSmsCampaign",
+              "requestSmsRecipientExport",
+              "sendSmsCampaignNow",
+              "sendSmsReport",
+              "sendTestSms",
+              "updateSmsCampaignStatus"
+            ]
+          },
+          {
+            "id": "transactional-sms",
+            "title": "Transactional SMS",
+            "summary": "Send individual text messages and review their activity and templates.",
+            "operations": [
+              "sendAsyncTransactionalSms",
+              "sendTransacSms",
+              "getTransacAggregatedSmsReport",
+              "getSmsEvents",
+              "getTransacSmsReport",
+              "getSmsTemplates"
+            ]
+          },
+          {
+            "id": "senders",
+            "title": "Senders and domains",
+            "summary": "Verify senders, authenticate sending domains, and inspect dedicated IPs.",
+            "operations": [
+              "getSenders",
+              "createSender",
+              "getDomains",
+              "createDomain",
+              "getDomainConfiguration",
+              "deleteDomain",
+              "authenticateDomain",
+              "getIps",
+              "updateSender",
+              "deleteSender",
+              "getIpsFromSender",
+              "validateSenderByOtp"
+            ]
+          },
+          {
+            "id": "account",
+            "title": "Account",
+            "summary": "Read account, plan, and credit details.",
+            "operations": [
+              "getAccount"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Subscribe to events and export webhook history.",
+            "operations": [
+              "getWebhooks",
+              "createWebhook",
+              "exportWebhooksHistory",
+              "getWebhook",
+              "updateWebhook",
+              "deleteWebhook"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getAccount": {
+      "hash": "d15e5184a1365c42eeb63bbe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the account's plan, remaining credits, SMTP relay, and Marketing Automation settings.",
+        "example": {
+          "args": {},
+          "read": [
+            "plan[0].type",
+            "plan[0].credits"
+          ]
+        }
+      }
+    },
+    "operations/getSenders": {
+      "hash": "9108076ab589975cb676a686",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the sender identities configured for outgoing email.",
+        "example": {
+          "args": {
+            "domain": "northwindoutfitters.com"
+          },
+          "read": [
+            "senders[0].email",
+            "senders[0].active"
+          ]
+        }
+      }
+    },
+    "operations/createSender": {
+      "hash": "7b2e0be913dc080ba87132d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a new from name and address for sending email.",
+        "notes": "Brevo emails a verification code to the address, and the sender stays unusable until it is verified. Accounts with dedicated IPs must also pass `ips`, with weights that add up to 100.",
+        "example": {
+          "args": {
+            "name": "Northwind Outfitters",
+            "email": "hello@northwindoutfitters.com"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getDomains": {
+      "hash": "f446943354a64cd107cd5710",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the sending domains on the account and whether each is verified and authenticated.",
+        "example": {
+          "args": {},
+          "read": [
+            "domains[0].domain_name",
+            "domains[0].authenticated"
+          ]
+        }
+      }
+    },
+    "operations/createDomain": {
+      "hash": "552a76ce18718bc1dd5858a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a sending domain and returns the DNS records needed to authenticate it.",
+        "notes": "Publish the returned DNS records at your DNS provider, then call `authenticateDomain`.",
+        "example": {
+          "args": {
+            "name": "mail.northwindoutfitters.com"
+          },
+          "read": [
+            "domain_name",
+            "dns_records.brevo_code.value"
+          ]
+        }
+      }
+    },
+    "operations/getDomainConfiguration": {
+      "hash": "be0ef1bfb7652dba075545dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports the verification status and each DNS record check for one sending domain.",
+        "example": {
+          "args": {
+            "domainName": "mail.northwindoutfitters.com"
+          },
+          "read": [
+            "authenticated",
+            "dns_records.dkim_record.status"
+          ]
+        }
+      }
+    },
+    "operations/deleteDomain": {
+      "hash": "52b21a2f6244820b963e7832",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a sending domain from the account.",
+        "example": {
+          "args": {
+            "domainName": "mail.northwindoutfitters.com"
+          }
+        }
+      }
+    },
+    "operations/authenticateDomain": {
+      "hash": "068aece1595039d7081ed1a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks a domain's DNS records and marks the domain as authenticated.",
+        "example": {
+          "args": {
+            "domainName": "mail.northwindoutfitters.com"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/getIps": {
+      "hash": "358c5d9e20cee9b8b0d11d51",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the dedicated IP addresses assigned to the account.",
+        "example": {
+          "args": {},
+          "read": [
+            "ips[0].ip",
+            "ips[0].active"
+          ]
+        }
+      }
+    },
+    "operations/updateSender": {
+      "hash": "5d3260d1166aaa61f934f649",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the name, email address, or dedicated IP mapping of a sender.",
+        "notes": "Passing `ips` replaces every dedicated IP currently mapped to the sender.",
+        "example": {
+          "args": {
+            "senderId": 12,
+            "name": "Northwind Customer Care"
+          }
+        }
+      }
+    },
+    "operations/deleteSender": {
+      "hash": "9462d232190be5ad5103ab82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a sender identity from the account.",
+        "example": {
+          "args": {
+            "senderId": 12
+          }
+        }
+      }
+    },
+    "operations/getIpsFromSender": {
+      "hash": "b29bfdcd0b38b10ca43dde29",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the dedicated IPs and traffic weights mapped to one sender.",
+        "example": {
+          "args": {
+            "senderId": 12
+          },
+          "read": [
+            "ips[0].ip",
+            "ips[0].weight"
+          ]
+        }
+      }
+    },
+    "operations/validateSenderByOtp": {
+      "hash": "33ea51e6e5fac4ee90356150",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Verifies a new sender with the six-digit code Brevo emailed to its address.",
+        "example": {
+          "args": {
+            "senderId": 12,
+            "otp": 482917
+          }
+        }
+      }
+    },
+    "operations/getWebhooks": {
+      "hash": "23177a61330b8a09a821b335",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the webhook subscriptions of one type.",
+        "notes": "Without a `type` filter, only transactional webhooks are returned.",
+        "example": {
+          "args": {
+            "type": "transactional"
+          },
+          "read": [
+            "webhooks[0].id",
+            "webhooks[0].url"
+          ]
+        }
+      }
+    },
+    "operations/createWebhook": {
+      "hash": "3a8011db1c069f9757d6c347",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes an HTTPS endpoint to email, SMS, contact, or inbound events.",
+        "notes": "Transactional and marketing webhooks require `events`, and each type accepts its own set. Inbound webhooks require `domain`.",
+        "example": {
+          "args": {
+            "url": "https://hooks.northwindoutfitters.com/brevo",
+            "type": "transactional",
+            "events": [
+              "delivered",
+              "hardBounce",
+              "spam"
+            ],
+            "description": "Delivery tracking"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/exportWebhooksHistory": {
+      "hash": "ee94e0b0a15344607683a9c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a CSV export of past webhook events.",
+        "notes": "This is an enterprise feature that Brevo must enable on your account.",
+        "example": {
+          "args": {
+            "body": {
+              "type": "transactional",
+              "event": "hardBounce",
+              "days": 7,
+              "webhookId": 2841,
+              "notifyURL": "https://hooks.northwindoutfitters.com/brevo-export"
+            }
+          },
+          "read": [
+            "processId"
+          ]
+        }
+      }
+    },
+    "operations/getWebhook": {
+      "hash": "efd8da8f6be9e788cc95f32a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the URL, events, and settings of one webhook.",
+        "example": {
+          "args": {
+            "webhookId": 2841
+          },
+          "read": [
+            "url",
+            "events"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhook": {
+      "hash": "12bba9833a7e0d8a7cca76a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the URL, subscribed events, or delivery settings of a webhook.",
+        "example": {
+          "args": {
+            "webhookId": 2841,
+            "events": [
+              "delivered",
+              "hardBounce",
+              "spam",
+              "unsubscribed"
+            ]
+          }
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "a1fbfa3e27dbb633ecc13b30",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a webhook and stops its notifications.",
+        "example": {
+          "args": {
+            "webhookId": 2841
+          }
+        }
+      }
+    },
+    "operations/getContacts": {
+      "hash": "d1f5a6a1d3ab017b5cf95620",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists contacts, optionally filtered by list, segment, date, ID, or attribute.",
+        "notes": "Pages hold up to 1,000 contacts. Filter by `listIds` or `segmentId`, never both, and pass at most 20 IDs in `ids`.",
+        "example": {
+          "args": {
+            "limit": 100,
+            "listIds": [
+              14
+            ],
+            "modifiedSince": "2026-09-01T00:00:00.000Z"
+          },
+          "read": [
+            "contacts[0].email",
+            "count"
+          ]
+        }
+      }
+    },
+    "operations/createContact": {
+      "hash": "67fab020e095f3691fc64758",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a contact, optionally adds it to lists, and can update an existing match.",
+        "notes": "Identify the contact by `email`, `ext_id`, or an `SMS` attribute with a country code. Attributes must already exist in the account, and values of the wrong type are ignored. Set `updateEnabled` to update an existing contact; that path succeeds without returning an `id`.",
+        "example": {
+          "args": {
+            "email": "maya.chen@example.com",
+            "attributes": {
+              "FIRSTNAME": "Maya",
+              "LASTNAME": "Chen"
+            },
+            "listIds": [
+              14
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getAttributes": {
+      "hash": "69797c0f4196d45394e53f20",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every contact attribute defined in the account, including its category and type.",
+        "example": {
+          "args": {},
+          "read": [
+            "attributes[0].name",
+            "attributes[0].category"
+          ]
+        }
+      }
+    },
+    "operations/createAttribute": {
+      "hash": "9cb789eb2c863d61f8666dd2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a new contact attribute in the chosen category.",
+        "notes": "The body depends on the category: `type` for normal, transactional, and category attributes, `enumeration` for category options, `multiCategoryOptions` for multiple-choice options, and `value` for calculated and global formulas.",
+        "example": {
+          "args": {
+            "attributeCategory": "normal",
+            "attributeName": "LOYALTY_POINTS",
+            "type": "float"
+          }
+        }
+      }
+    },
+    "operations/updateAttribute": {
+      "hash": "2fb2d644c9d28812e710e3bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the options of a category or multiple-choice attribute, or the formula of a calculated one.",
+        "example": {
+          "args": {
+            "attributeCategory": "category",
+            "attributeName": "MEMBERSHIP",
+            "enumeration": [
+              {
+                "value": 1,
+                "label": "Silver"
+              },
+              {
+                "value": 2,
+                "label": "Gold"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/deleteAttribute": {
+      "hash": "2f69acb7338c5fcbe9d4b440",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a contact attribute from the given category.",
+        "example": {
+          "args": {
+            "attributeCategory": "normal",
+            "attributeName": "LOYALTY_POINTS"
+          }
+        }
+      }
+    },
+    "operations/deleteMultiAttributeOptions": {
+      "hash": "3eb76fcd287877c4b1aa2e43",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one option from a multiple-choice contact attribute.",
+        "example": {
+          "args": {
+            "attributeType": "multiple-choice",
+            "multipleChoiceAttribute": "INTERESTS",
+            "multipleChoiceAttributeOption": "Climbing"
+          }
+        }
+      }
+    },
+    "operations/updateBatchContacts": {
+      "hash": "52b44f4cad8ece66b6a2bb8d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the attributes, blocklist status, or list membership of several contacts in one call.",
+        "notes": "Identify each contact with exactly one of `email`, `id`, or `sms`.",
+        "example": {
+          "args": {
+            "contacts": [
+              {
+                "email": "maya.chen@example.com",
+                "attributes": {
+                  "LOYALTY_POINTS": 450
+                }
+              },
+              {
+                "id": 1873,
+                "unlinkListIds": [
+                  14
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/createDoiContact": {
+      "hash": "7f357c3e98384d572f9c1b3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a double opt-in confirmation email and adds the contact to lists once it is confirmed.",
+        "notes": "Use a template built for double opt-in. Inside it, the `{{ params.DOIurl }}` tag holds the confirmation link.",
+        "example": {
+          "args": {
+            "email": "maya.chen@example.com",
+            "attributes": {
+              "FIRSTNAME": "Maya"
+            },
+            "includeListIds": [
+              14
+            ],
+            "templateId": 9,
+            "redirectionUrl": "https://www.northwindoutfitters.com/subscribed"
+          }
+        }
+      }
+    },
+    "operations/requestContactExport": {
+      "hash": "0ffc1d9b2fac641c6d845ee5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a background CSV export of the contacts that match a filter.",
+        "notes": "Brevo calls `notifyUrl` when the file is ready. If no contacts match, the response is an empty object with no `processId`.",
+        "example": {
+          "args": {
+            "customContactFilter": {
+              "actionForContacts": "subscribed",
+              "listId": 14
+            },
+            "exportAttributes": [
+              "EMAIL",
+              "FIRSTNAME",
+              "LASTNAME"
+            ],
+            "notifyUrl": "https://hooks.northwindoutfitters.com/exports"
+          },
+          "read": [
+            "processId"
+          ]
+        }
+      }
+    },
+    "operations/getFolders": {
+      "hash": "085af18edcda48b6064d67bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the folders that organize contact lists.",
+        "notes": "Brevo is retiring the `totalSubscribers` and `totalBlacklisted` fields on folder and list listings, and they now default to 0.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "folders[0].id",
+            "folders[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createFolder": {
+      "hash": "e242d2192b6377f01d45fe9f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a folder for grouping contact lists.",
+        "example": {
+          "args": {
+            "name": "Seasonal campaigns"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getFolder": {
+      "hash": "5d9406802b753b6cfa67db3b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the name and details of one folder.",
+        "example": {
+          "args": {
+            "folderId": 5
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateFolder": {
+      "hash": "1042ef30fa92b664a9cb4cf0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a contact list folder.",
+        "example": {
+          "args": {
+            "folderId": 5,
+            "name": "Seasonal campaigns 2026"
+          }
+        }
+      }
+    },
+    "operations/deleteFolder": {
+      "hash": "5cbcc60dea3d3ffdeccbfac6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a folder together with every list inside it.",
+        "notes": "This cannot be undone. Move lists you want to keep to another folder with `updateList` first.",
+        "example": {
+          "args": {
+            "folderId": 5
+          }
+        }
+      }
+    },
+    "operations/getFolderLists": {
+      "hash": "2defe021a1b760f6990a4762",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contact lists inside one folder.",
+        "example": {
+          "args": {
+            "folderId": 5,
+            "limit": 20
+          },
+          "read": [
+            "lists[0].name",
+            "count"
+          ]
+        }
+      }
+    },
+    "operations/importContacts": {
+      "hash": "366ff2f9b6e3e8912577060d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a background import of contacts from a file URL, CSV text, or JSON records.",
+        "notes": "Supply the data in `fileUrl`, `fileBody`, or `jsonBody`, and a target in `listIds` or `newList`. Inline bodies are capped at 10 MB, CSV columns use semicolons, and unknown attributes are ignored.",
+        "example": {
+          "args": {
+            "jsonBody": [
+              {
+                "email": "maya.chen@example.com",
+                "attributes": {
+                  "FIRSTNAME": "Maya"
+                }
+              }
+            ],
+            "listIds": [
+              14
+            ],
+            "updateExistingContacts": true,
+            "notifyUrl": "https://hooks.northwindoutfitters.com/imports"
+          },
+          "read": [
+            "processId"
+          ]
+        }
+      }
+    },
+    "operations/getLists": {
+      "hash": "6661e7297658ebb710040294",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contact lists across all folders.",
+        "example": {
+          "args": {
+            "limit": 50,
+            "sort": "asc"
+          },
+          "read": [
+            "lists[0].id",
+            "lists[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createList": {
+      "hash": "3f433429edc492045cb2f467",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty contact list inside a folder.",
+        "example": {
+          "args": {
+            "folderId": 5,
+            "name": "Holiday newsletter 2026"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getList": {
+      "hash": "74c29a6246ce73e3228d80ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a list's details, subscriber counts, and per-campaign statistics.",
+        "example": {
+          "args": {
+            "listId": 14
+          },
+          "read": [
+            "name",
+            "uniqueSubscribers"
+          ]
+        }
+      }
+    },
+    "operations/updateList": {
+      "hash": "7c3fd0dacdb5feb804d2dd68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a contact list or moves it to another folder.",
+        "example": {
+          "args": {
+            "listId": 14,
+            "folderId": 6
+          }
+        }
+      }
+    },
+    "operations/deleteList": {
+      "hash": "e59736555fafcf675b4a816b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a contact list while keeping its contacts in the account.",
+        "example": {
+          "args": {
+            "listId": 14
+          }
+        }
+      }
+    },
+    "operations/getContactsFromList": {
+      "hash": "a3613d1a631d393beedc5e99",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contacts that belong to one list.",
+        "notes": "Pages hold up to 500 contacts.",
+        "example": {
+          "args": {
+            "listId": 14,
+            "limit": 200
+          },
+          "read": [
+            "contacts[0].email",
+            "count"
+          ]
+        }
+      }
+    },
+    "operations/addContactToList": {
+      "hash": "f4ab42abf72039adb50f405d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds existing contacts to a list and reports which ones failed.",
+        "notes": "Pass up to 150 contacts per call using one of `emails`, `ids`, or `extIds`. Use `importContacts` for larger volumes.",
+        "example": {
+          "args": {
+            "listId": 14,
+            "body": {
+              "emails": [
+                "maya.chen@example.com",
+                "owen.price@example.com"
+              ]
+            }
+          },
+          "read": [
+            "contacts.success",
+            "contacts.failure"
+          ]
+        }
+      }
+    },
+    "operations/removeContactFromList": {
+      "hash": "71bb189065e573a53fb571b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes selected contacts, or all of them, from a list.",
+        "notes": "Setting `all` to true empties the list in a background process and returns its `processId`.",
+        "example": {
+          "args": {
+            "listId": 14,
+            "body": {
+              "ids": [
+                1873
+              ]
+            }
+          },
+          "read": [
+            "contacts.success",
+            "contacts.failure"
+          ]
+        }
+      }
+    },
+    "operations/getSegments": {
+      "hash": "7dc1c683a4f22132a9e91bc5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contact segments defined in the account.",
+        "example": {
+          "args": {
+            "limit": 25
+          },
+          "read": [
+            "segments[0].id",
+            "segments[0].segmentName"
+          ]
+        }
+      }
+    },
+    "operations/getConsentGroups": {
+      "hash": "db76270c75b9a8a554a43b0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists consent groups, optionally filtered by name or signup mode.",
+        "notes": "All consent group operations require the Consent Groups feature and return 403 when it is off.",
+        "example": {
+          "args": {
+            "name": "newsletter",
+            "limit": 20
+          },
+          "read": [
+            "consentGroups[0].name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/createConsentGroup": {
+      "hash": "bb634cb71bc77ea17c5544f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a consent group and can seed it with contacts from existing lists.",
+        "notes": "The name must be unique. Contacts from `listIds` are copied once at creation.",
+        "example": {
+          "args": {
+            "name": "Weekly newsletter",
+            "signupMode": "manual",
+            "listIds": [
+              14
+            ]
+          },
+          "read": [
+            "id",
+            "contactsCount"
+          ]
+        }
+      }
+    },
+    "operations/getConsentGroup": {
+      "hash": "628ffe01fde26c20a43b0f44",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one consent group and its contact count.",
+        "example": {
+          "args": {
+            "id": 31
+          },
+          "read": [
+            "name",
+            "contactsCount"
+          ]
+        }
+      }
+    },
+    "operations/updateConsentGroup": {
+      "hash": "aed3859e539e7095d0651a66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the name, description, or signup mode of a consent group.",
+        "example": {
+          "args": {
+            "id": 31,
+            "description": "Weekly trail guides and product news"
+          },
+          "read": [
+            "description",
+            "updatedAt"
+          ]
+        }
+      }
+    },
+    "operations/deleteConsentGroup": {
+      "hash": "7a9a025848449780a67cb930",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a consent group and removes it from every associated contact.",
+        "example": {
+          "args": {
+            "id": 31
+          }
+        }
+      }
+    },
+    "operations/getContactInfo": {
+      "hash": "913a156d28bbe8a89c366078",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one contact's attributes, list memberships, and campaign statistics.",
+        "notes": "Set `identifierType` when looking up by `ext_id`, WhatsApp, or landline. Email, SMS number, and contact ID work without it.",
+        "example": {
+          "args": {
+            "identifier": "maya.chen@example.com"
+          },
+          "read": [
+            "id",
+            "listIds"
+          ]
+        }
+      }
+    },
+    "operations/updateContact": {
+      "hash": "143d016e993ee37d3b64fb25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a contact's attributes, blocklist flags, or list memberships.",
+        "notes": "To change a contact's email address, put the new address in the `EMAIL` attribute. `forceMerge` resolves identifier conflicts by deleting the older of the two contacts.",
+        "example": {
+          "args": {
+            "identifier": "maya.chen@example.com",
+            "attributes": {
+              "LOYALTY_POINTS": 600
+            },
+            "listIds": [
+              18
+            ]
+          }
+        }
+      }
+    },
+    "operations/deleteContact": {
+      "hash": "83151870f0195ea4b0d48b3c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a contact identified by email, contact ID, or another declared identifier.",
+        "example": {
+          "args": {
+            "identifier": "crm-20481",
+            "identifierType": "ext_id"
+          }
+        }
+      }
+    },
+    "operations/getContactStats": {
+      "hash": "2a06b779a53d4a53c5cfb6a6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one contact's sends, opens, clicks, bounces, and unsubscribes across email campaigns.",
+        "notes": "Defaults to the last 90 days. A custom range needs both dates and can span at most 90 days.",
+        "example": {
+          "args": {
+            "identifier": 1872,
+            "startDate": "2026-09-01",
+            "endDate": "2026-11-15"
+          },
+          "read": [
+            "opened[0].campaignId",
+            "messagesSent"
+          ]
+        }
+      }
+    },
+    "operations/getEmailCampaigns": {
+      "hash": "e3b401cb7d39708044995be4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists email campaigns with optional status, type, and date filters.",
+        "notes": "Choose a `statistics` type to receive performance data. Date filters apply only when `status` is omitted or set to `sent`.",
+        "example": {
+          "args": {
+            "status": "sent",
+            "statistics": "globalStats",
+            "excludeHtmlContent": true,
+            "limit": 20
+          },
+          "read": [
+            "campaigns[0].name",
+            "count"
+          ]
+        }
+      }
+    },
+    "operations/createEmailCampaign": {
+      "hash": "b8cf6d9727836ea8dc5cbf23",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an email campaign as a draft from inline HTML, a hosted file, or a template.",
+        "notes": "Use exactly one of `htmlContent`, `htmlUrl`, or `templateId`. A/B testing needs `subjectA` and `subjectB` and cannot be combined with `sendAtBestTime`.",
+        "example": {
+          "args": {
+            "name": "Winter gear sale 2026",
+            "subject": "Save 20% on winter gear",
+            "sender": {
+              "id": 12
+            },
+            "htmlContent": "<html><body><h1>Winter gear sale</h1><p>Take 20% off jackets and boots this week.</p></body></html>",
+            "recipients": {
+              "listIds": [
+                14
+              ]
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/uploadImageToGallery": {
+      "hash": "0635b018d8ae0554bbf0919b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Copies an image from a public URL into the account's image gallery.",
+        "notes": "Images can be up to 2 MB in JPEG, PNG, BMP, or GIF format.",
+        "example": {
+          "args": {
+            "imageUrl": "https://www.northwindoutfitters.com/assets/winter-banner.png",
+            "name": "winter-banner.png"
+          },
+          "read": [
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/getEmailCampaign": {
+      "hash": "3526b409d1b2ed8445eb2acb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one email campaign's setup, recipients, and delivery statistics.",
+        "example": {
+          "args": {
+            "campaignId": 142,
+            "statistics": "globalStats",
+            "excludeHtmlContent": true
+          },
+          "read": [
+            "statistics.globalStats.delivered",
+            "statistics.globalStats.uniqueViews"
+          ]
+        }
+      }
+    },
+    "operations/updateEmailCampaign": {
+      "hash": "2a464a78e937e945a58d1d03",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the content, sender, recipients, or schedule of an email campaign.",
+        "notes": "Only draft and scheduled campaigns can be edited.",
+        "example": {
+          "args": {
+            "campaignId": 142,
+            "subject": "Last chance: 20% off winter gear",
+            "scheduledAt": "2026-12-30T15:00:00.000Z"
+          }
+        }
+      }
+    },
+    "operations/deleteEmailCampaign": {
+      "hash": "5ec04ce4456ade009010f205",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an email campaign that has never been scheduled.",
+        "notes": "Scheduled campaigns return 403.",
+        "example": {
+          "args": {
+            "campaignId": 142
+          }
+        }
+      }
+    },
+    "operations/getAbTestCampaignResult": {
+      "hash": "060befd598f781b4029f0fef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the winning variant and comparison rates of an A/B test campaign.",
+        "notes": "`winningVersion` reads `pending` while the test runs and `tie` when neither variant wins.",
+        "example": {
+          "args": {
+            "campaignId": 147
+          },
+          "read": [
+            "winningVersion",
+            "winningSubjectLine"
+          ]
+        }
+      }
+    },
+    "operations/emailExportRecipients": {
+      "hash": "957045e833515d2c6229e6b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a background export of an email campaign's recipients, filtered by engagement.",
+        "example": {
+          "args": {
+            "campaignId": 142,
+            "recipientsType": "clickers",
+            "notifyURL": "https://hooks.northwindoutfitters.com/exports"
+          },
+          "read": [
+            "processId"
+          ]
+        }
+      }
+    },
+    "operations/sendEmailCampaignNow": {
+      "hash": "f3acca8bfca81ab8539b8dc3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Dispatches an email campaign to its recipients immediately.",
+        "notes": "The campaign needs content and recipients. Insufficient credits return 402.",
+        "example": {
+          "args": {
+            "campaignId": 142
+          }
+        }
+      }
+    },
+    "operations/sendReport": {
+      "hash": "8290bbec761e5a7062ce3de0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails a PDF performance report for an email campaign.",
+        "example": {
+          "args": {
+            "campaignId": 142,
+            "email": {
+              "to": [
+                "marketing@northwindoutfitters.com"
+              ],
+              "body": "Here are the results of the winter gear sale."
+            },
+            "language": "en"
+          }
+        }
+      }
+    },
+    "operations/sendTestEmail": {
+      "hash": "e00e7038c20ff8b9af264fbc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a preview of an email campaign to chosen addresses or the account's test list.",
+        "notes": "Leaving `emailTo` empty sends to the whole test list. Each call accepts up to 50 addresses, or 100 on Enterprise, subject to a daily cap.",
+        "example": {
+          "args": {
+            "campaignId": 142,
+            "emailTo": [
+              "qa@northwindoutfitters.com"
+            ]
+          }
+        }
+      }
+    },
+    "operations/getSharedTemplateUrl": {
+      "hash": "ca0d6e3a733020180e5be79f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a link for importing a campaign's or template's design into another Brevo account.",
+        "example": {
+          "args": {
+            "campaignId": 142
+          },
+          "read": [
+            "sharedUrl"
+          ]
+        }
+      }
+    },
+    "operations/updateCampaignStatus": {
+      "hash": "0abdc9713309e223e3d1adea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Suspends, archives, cancels, duplicates, or otherwise changes the state of an email campaign.",
+        "notes": "Use `darchive` to unarchive and `replicate` to duplicate. `replicateTemplate` works only for template campaigns.",
+        "example": {
+          "args": {
+            "campaignId": 142,
+            "status": "suspended"
+          }
+        }
+      }
+    },
+    "operations/getSmsCampaigns": {
+      "hash": "68df68900e77765bd5098280",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists SMS campaigns with their recipients and statistics.",
+        "example": {
+          "args": {
+            "status": "sent",
+            "limit": 50
+          },
+          "read": [
+            "campaigns[0].name",
+            "campaigns[0].statistics.delivered"
+          ]
+        }
+      }
+    },
+    "operations/createSmsCampaign": {
+      "hash": "b38cd055cef5228aa4907dd9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an SMS campaign and optionally schedules it.",
+        "notes": "`sender` allows 11 alphanumeric or 15 numeric characters. Content over 160 characters counts as more than one SMS, and scheduling requires `recipients.listIds`.",
+        "example": {
+          "args": {
+            "name": "Black Friday flash sale",
+            "sender": "Northwind",
+            "content": "Flash sale today: 25% off all packs with code TRAIL25.",
+            "recipients": {
+              "listIds": [
+                14
+              ]
+            },
+            "unsubscribeInstruction": "Reply STOP to opt out"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getSmsCampaign": {
+      "hash": "d4960a4f6f1a9358f93a861a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one SMS campaign's content, named recipient lists, and delivery statistics.",
+        "example": {
+          "args": {
+            "campaignId": 58
+          },
+          "read": [
+            "status",
+            "statistics.delivered"
+          ]
+        }
+      }
+    },
+    "operations/updateSmsCampaign": {
+      "hash": "8d14661c03d2a6d8d8061522",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the message, sender, recipients, or schedule of an SMS campaign.",
+        "example": {
+          "args": {
+            "campaignId": 58,
+            "scheduledAt": "2026-12-30T17:00:00.000Z"
+          }
+        }
+      }
+    },
+    "operations/deleteSmsCampaign": {
+      "hash": "b18f8e1006e9e28df032c3b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an SMS campaign that has not been scheduled or sent.",
+        "notes": "Queued, in-progress, and sent campaigns return 403.",
+        "example": {
+          "args": {
+            "campaignId": 58
+          }
+        }
+      }
+    },
+    "operations/requestSmsRecipientExport": {
+      "hash": "f0c9abcf867853a84078dff1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a background export of an SMS campaign's recipients, filtered by outcome.",
+        "example": {
+          "args": {
+            "campaignId": 58,
+            "recipientsType": "answered",
+            "notifyURL": "https://hooks.northwindoutfitters.com/exports"
+          },
+          "read": [
+            "processId"
+          ]
+        }
+      }
+    },
+    "operations/sendSmsCampaignNow": {
+      "hash": "2ef42e942241cfcfb13c60e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Dispatches an SMS campaign to its recipients immediately.",
+        "notes": "Returns 402 when the account lacks enough SMS credits to cover the recipients.",
+        "example": {
+          "args": {
+            "campaignId": 58
+          }
+        }
+      }
+    },
+    "operations/sendSmsReport": {
+      "hash": "2bc0bac8a464248b723cbdce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails a PDF report for a sent or archived SMS campaign.",
+        "example": {
+          "args": {
+            "campaignId": 58,
+            "email": {
+              "to": [
+                "marketing@northwindoutfitters.com"
+              ],
+              "body": "Results for the Black Friday flash sale SMS."
+            }
+          }
+        }
+      }
+    },
+    "operations/sendTestSms": {
+      "hash": "8ae9e3f58c755b437a3d10b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a preview of an SMS campaign to one mobile number.",
+        "notes": "The number must include the country code and belong to an existing contact who is not blocklisted.",
+        "example": {
+          "args": {
+            "campaignId": 58,
+            "phoneNumber": "33689965433"
+          }
+        }
+      }
+    },
+    "operations/updateSmsCampaignStatus": {
+      "hash": "e4c35270b082906c669c4484",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Suspends, archives, cancels, duplicates, or otherwise changes the state of an SMS campaign.",
+        "example": {
+          "args": {
+            "campaignId": 58,
+            "status": "archive"
+          }
+        }
+      }
+    },
+    "operations/getTransacBlockedContacts": {
+      "hash": "7ccef6f792b70b4177050417",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists addresses blocked or unsubscribed from transactional email, with the reason for each.",
+        "example": {
+          "args": {
+            "startDate": "2026-11-01",
+            "endDate": "2026-11-30",
+            "limit": 100
+          },
+          "read": [
+            "contacts[0].email",
+            "contacts[0].reason.code"
+          ]
+        }
+      }
+    },
+    "operations/deleteSmtpBlockedcontactsEmail": {
+      "hash": "1b8abde273b3b61d9c4e15b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an address from the transactional blocklist so it can receive email again.",
+        "example": {
+          "args": {
+            "email": "owen.price@example.com"
+          }
+        }
+      }
+    },
+    "operations/getBlockedDomains": {
+      "hash": "c9383d361c9cbee8e6f43f8e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the recipient domains blocked from receiving transactional email.",
+        "example": {
+          "args": {},
+          "read": [
+            "domains[0]"
+          ]
+        }
+      }
+    },
+    "operations/blockNewDomain": {
+      "hash": "f8ba7c1b79269de435018931",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops transactional email from being sent to any address on a domain.",
+        "example": {
+          "args": {
+            "domain": "throwaway-inbox.net"
+          }
+        }
+      }
+    },
+    "operations/deleteBlockedDomain": {
+      "hash": "bae7f7c9e88def3e281d3a5d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lifts the block on a recipient domain so transactional email can reach it again.",
+        "example": {
+          "args": {
+            "domain": "throwaway-inbox.net"
+          }
+        }
+      }
+    },
+    "operations/deleteHardbounces": {
+      "hash": "282fb806fc95bdcaef02871f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears recorded hard bounces for one address or a date range.",
+        "notes": "Brevo advises using this sparingly, for example after a temporary outage at a mailbox provider.",
+        "example": {
+          "args": {
+            "contactEmail": "owen.price@example.com",
+            "startDate": "2026-11-12",
+            "endDate": "2026-11-13"
+          }
+        }
+      }
+    },
+    "operations/sendTransacEmail": {
+      "hash": "150bb640e066850e2e98e71f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends or schedules a transactional email built from a template or inline content.",
+        "notes": "Without `templateId`, pass `sender`, `subject`, and content. `messageVersions` sends personalized variants to up to 2,000 recipients, 99 per version, and returns `messageIds`. Scheduled sends can run up to five minutes late.",
+        "example": {
+          "args": {
+            "templateId": 27,
+            "to": [
+              {
+                "email": "maya.chen@example.com",
+                "name": "Maya Chen"
+              }
+            ],
+            "params": {
+              "ORDER_ID": "NW-58213"
+            },
+            "tags": [
+              "order-confirmation"
+            ]
+          },
+          "read": [
+            "messageId"
+          ]
+        }
+      }
+    },
+    "operations/deleteScheduledEmailById": {
+      "hash": "544d08cf4be6a36eb8c99c3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels one scheduled email or a whole scheduled batch.",
+        "example": {
+          "args": {
+            "identifier": "5c1e8a4f-7b2d-4e93-a6f0-3d9c2b7e1f84"
+          }
+        }
+      }
+    },
+    "operations/getScheduledEmailById": {
+      "hash": "32740e44ea271c7c63adb2c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the delivery status of a scheduled email or batch.",
+        "notes": "A `batchId` returns a `batches` list, while a `messageId` returns a single record without the `status` filter. History goes back 30 days.",
+        "example": {
+          "args": {
+            "identifier": "5c1e8a4f-7b2d-4e93-a6f0-3d9c2b7e1f84",
+            "status": "queued"
+          },
+          "read": [
+            "batches[0].status",
+            "count"
+          ]
+        }
+      }
+    },
+    "operations/getTransacEmailsList": {
+      "hash": "fef4cf125a2420b43e9b057f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds sent transactional emails by recipient, template, or message ID.",
+        "notes": "Pass at least one of `email`, `templateId`, or `messageId`. Results cover the past 30 days by default, and a custom range can span one month.",
+        "example": {
+          "args": {
+            "email": "maya.chen@example.com",
+            "limit": 50
+          },
+          "read": [
+            "transactionalEmails[0].uuid",
+            "transactionalEmails[0].subject"
+          ]
+        }
+      }
+    },
+    "operations/getTransacEmailContent": {
+      "hash": "d7ed685618fc525bc3a4b722",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the personalized body and event history of one sent transactional email.",
+        "notes": "Take `uuid` from `getTransacEmailsList`. The `messageId` returned at send time is a different identifier.",
+        "example": {
+          "args": {
+            "uuid": "9b84d2e1-63fa-4c07-8e5b-a1f03c6d7e29"
+          },
+          "read": [
+            "subject",
+            "body"
+          ]
+        }
+      }
+    },
+    "operations/deleteSmtpLogIdentifier": {
+      "hash": "e62ee3a65bbeeea5ecf88783",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes transactional email logs and stored previews for a message or recipient.",
+        "example": {
+          "args": {
+            "identifier": "owen.price@example.com",
+            "from_date": "2026-10-01",
+            "to_date": "2026-10-31"
+          }
+        }
+      }
+    },
+    "operations/getAggregatedSmtpReport": {
+      "hash": "854ef6c42aaee1a5b13980d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns total transactional email activity over a period of up to 90 days.",
+        "notes": "Defaults to the past 90 days. Use either `days` or a `startDate` and `endDate` pair on any report.",
+        "example": {
+          "args": {
+            "days": 30,
+            "tag": "order-confirmation"
+          },
+          "read": [
+            "delivered",
+            "hardBounces"
+          ]
+        }
+      }
+    },
+    "operations/getEmailEventReport": {
+      "hash": "c7b418a0c27098e4e87dac56",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists individual transactional email events such as deliveries, opens, and bounces.",
+        "example": {
+          "args": {
+            "event": "hardBounces",
+            "days": 7,
+            "limit": 100
+          },
+          "read": [
+            "events[0].email",
+            "events[0].reason"
+          ]
+        }
+      }
+    },
+    "operations/getSmtpReport": {
+      "hash": "321e6d6b6bece841963a6151",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns daily totals of transactional email activity.",
+        "notes": "Defaults to the past 10 days and covers at most 30.",
+        "example": {
+          "args": {
+            "startDate": "2026-11-01",
+            "endDate": "2026-11-14",
+            "sort": "asc"
+          },
+          "read": [
+            "reports[0].date",
+            "reports[0].delivered"
+          ]
+        }
+      }
+    },
+    "operations/convertHtml": {
+      "hash": "c1121b969c3a83a29c3f18b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Converts email HTML into a drag-and-drop design without saving it.",
+        "notes": "Use this to inspect conversion warnings. To save a template, pass `html` straight to `createTemplate`.",
+        "example": {
+          "args": {
+            "html": "<html><body><h1>Welcome to Northwind</h1><p>Your first order ships free.</p></body></html>",
+            "subject": "Welcome to Northwind"
+          },
+          "read": [
+            "design",
+            "notKept"
+          ]
+        }
+      }
+    },
+    "operations/postPreviewSmtpEmailTemplates": {
+      "hash": "b19e8233958365f251980213",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renders a preview of a transactional template with its variables filled in.",
+        "notes": "Provide `email` to fill from a contact's attributes, `params` to supply values directly, or both.",
+        "example": {
+          "args": {
+            "body": {
+              "templateId": 27,
+              "email": "maya.chen@example.com"
+            }
+          },
+          "read": [
+            "subject",
+            "html"
+          ]
+        }
+      }
+    },
+    "operations/createTemplate": {
+      "hash": "f56648142fac7e9296978037",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a template that opens in Brevo's drag-and-drop editor.",
+        "notes": "Send `html` or `newsletterContent`, but not both. The type defaults to `automation_template`. Review `conversion` for content dropped during conversion.",
+        "example": {
+          "args": {
+            "name": "Welcome series 1",
+            "type": "automation_template",
+            "subject": "Welcome to Northwind",
+            "senderId": 12,
+            "html": "<html><body><h1>Welcome to Northwind</h1><p>Your first order ships free.</p></body></html>"
+          },
+          "read": [
+            "id",
+            "conversion.lost"
+          ]
+        }
+      }
+    },
+    "operations/updateTemplate": {
+      "hash": "76b1f6d0cacc74f6c51e73a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the settings of a drag-and-drop template or replaces its design.",
+        "notes": "Replacing the design works only for drag-and-drop templates that have no A/B test and a single language.",
+        "example": {
+          "args": {
+            "templateId": 214,
+            "previewText": "Free shipping on your first order"
+          },
+          "read": [
+            "id",
+            "thumbnailUrl"
+          ]
+        }
+      }
+    },
+    "operations/getSmtpTemplates": {
+      "hash": "10937a0ba7adc07790178e47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists transactional and automation email templates.",
+        "example": {
+          "args": {
+            "templateStatus": true,
+            "limit": 50
+          },
+          "read": [
+            "templates[0].id",
+            "templates[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createSmtpTemplate": {
+      "hash": "1790119d8d6274fbd2f74c13",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a transactional email template from HTML.",
+        "notes": "New templates are inactive unless `isActive` is true.",
+        "example": {
+          "args": {
+            "templateName": "Order confirmation",
+            "subject": "Thanks for your order",
+            "sender": {
+              "email": "hello@northwindoutfitters.com",
+              "name": "Northwind Outfitters"
+            },
+            "htmlContent": "<html><body><p>Thanks for your order {{ params.ORDER_ID }}.</p></body></html>",
+            "isActive": true
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getSmtpTemplate": {
+      "hash": "907cb786fcaf661abfe6a975",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one email template by numeric ID or custom identifier.",
+        "example": {
+          "args": {
+            "templateId": 27
+          },
+          "read": [
+            "subject",
+            "isActive"
+          ]
+        }
+      }
+    },
+    "operations/updateSmtpTemplate": {
+      "hash": "0ddd33e9fde28c601428e042",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates selected fields of an email template, including whether it is active.",
+        "notes": "Overwriting a drag-and-drop template with `htmlContent` removes drag-and-drop editing for that template.",
+        "example": {
+          "args": {
+            "templateId": 27,
+            "subject": "We received your order"
+          }
+        }
+      }
+    },
+    "operations/deleteSmtpTemplate": {
+      "hash": "f40cd2e77bd3e20eb110ee41",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes an inactive email template.",
+        "notes": "Active templates return 405. Deactivate first through `updateSmtpTemplate`.",
+        "example": {
+          "args": {
+            "templateId": 27
+          }
+        }
+      }
+    },
+    "operations/sendTestTemplate": {
+      "hash": "22b744a4de6a8a2d2933b3ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a test copy of an email template.",
+        "notes": "Brevo caps template test sends at 50 per day. An empty `emailTo` sends to the whole test list.",
+        "example": {
+          "args": {
+            "templateId": 27,
+            "emailTo": [
+              "qa@northwindoutfitters.com"
+            ]
+          }
+        }
+      }
+    },
+    "operations/sendAsyncTransactionalSms": {
+      "hash": "e649e51f9df429bc81ad418c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a transactional SMS for asynchronous delivery and returns only its message ID.",
+        "notes": "Including a stop code reclassifies the message as marketing SMS, which can be held for local sending hours.",
+        "example": {
+          "args": {
+            "body": {
+              "sender": "Northwind",
+              "recipient": "33689965433",
+              "content": "Order NW-58213 has shipped.",
+              "type": "transactional"
+            }
+          },
+          "read": [
+            "messageId"
+          ]
+        }
+      }
+    },
+    "operations/sendTransacSms": {
+      "hash": "83ef8c3ef4526093f2996a43",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a transactional SMS and reports the credits it used.",
+        "notes": "Provide either `content` or `templateId`. `sender` allows 11 alphanumeric or 15 numeric characters.",
+        "example": {
+          "args": {
+            "body": {
+              "sender": "Northwind",
+              "recipient": "33689965433",
+              "content": "Northwind verification code is 739204.",
+              "tag": "verification"
+            }
+          },
+          "read": [
+            "messageId",
+            "remainingCredits"
+          ]
+        }
+      }
+    },
+    "operations/getTransacAggregatedSmsReport": {
+      "hash": "5364ea77123e244f805f1a52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns total transactional SMS activity over a period.",
+        "notes": "With no date filter, the report covers all available data.",
+        "example": {
+          "args": {
+            "days": 30
+          },
+          "read": [
+            "delivered",
+            "rejected"
+          ]
+        }
+      }
+    },
+    "operations/getSmsEvents": {
+      "hash": "7bac198f353e668b27903a9f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists individual transactional SMS events, including failure reasons and replies.",
+        "example": {
+          "args": {
+            "event": "replies",
+            "days": 7
+          },
+          "read": [
+            "events[0].phoneNumber",
+            "events[0].reply"
+          ]
+        }
+      }
+    },
+    "operations/getTransacSmsReport": {
+      "hash": "622c113082a25a0962640243",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns daily totals of transactional SMS activity.",
+        "example": {
+          "args": {
+            "startDate": "2026-11-01",
+            "endDate": "2026-11-14"
+          },
+          "read": [
+            "reports[0].date",
+            "reports[0].delivered"
+          ]
+        }
+      }
+    },
+    "operations/getSmsTemplates": {
+      "hash": "a0dc9a32441d836ee3f55f7d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the SMS templates saved in the account.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "templates[0].id",
+            "templates[0].message"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1130 @@
+{
+  "schemaVersion": 1,
+  "provider": "together",
+  "units": {
+    "overview": {
+      "hash": "dd2fef25dc926154c98e5608",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Together AI API runs open-weight models for text generation and speech, and trains them on your own data. This integration covers inference, batch jobs, file uploads, fine-tuning, the model catalog, and billing usage.",
+        "audience": "Developers building AI features, evaluation pipelines, and custom models on hosted open-weight models.",
+        "capabilities": [
+          "Generate chat responses through the Chat Completions or Responses format",
+          "Transcribe and translate audio, and synthesize speech",
+          "Run large inference workloads asynchronously as batch jobs",
+          "Estimate cost, start, and monitor fine-tuning jobs",
+          "Upload and manage training and batch files",
+          "Browse the catalog of serverless, dedicated, and fine-tunable models",
+          "Report a project's daily or hourly billing usage"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "010f8c2f569bc2f03949a794",
+      "refs": "4e51e2c79bb69859ea7810ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create an API key for your project in the Together AI console and store it as this provider's bearer credential.",
+        "call": {
+          "operation": "getV1FineTunesModelsSupported",
+          "args": {},
+          "description": "Lists the models you can fine-tune.",
+          "read": [
+            "models.length",
+            "models[0]"
+          ]
+        },
+        "result": "This prints how many base models are available for fine-tuning and the name of the first one. That name is the value `postV1FineTunes` expects in `model`."
+      }
+    },
+    "authentication": {
+      "hash": "a47ffc125d08bfec91a104b0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Together AI uses bearer API keys. A project key authenticates requests to one project, and organization admins can create organization keys for organization-level access. Keys have no per-operation scopes.",
+        "setup": [
+          "Make sure your organization has bought credits, which Together requires before you can create a key.",
+          "Open the **API keys** page for your project in the Together AI console.",
+          "Select **Create key**, name the key, and optionally set an expiration date.",
+          "Copy the key, which is shown only once, and store it as this provider's credential.",
+          "Call `whoami` to confirm which project the key belongs to."
+        ],
+        "scopes": [],
+        "docsUrl": "https://docs.together.ai/docs/administration/api-keys"
+      }
+    },
+    "guides": {
+      "hash": "9ba493703d7a6b9aaecca9d0",
+      "refs": "4c2d968fdc5aff52aeb96670",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "run-batch-inference",
+            "title": "Run a batch inference job",
+            "summary": "Upload a file of requests, start a batch job, and download its output.",
+            "steps": [
+              {
+                "title": "Upload the requests",
+                "body": "Upload a JSONL file with the `batch-api` purpose. Each line has a `custom_id` and a request `body`, and every line must use the same model.",
+                "call": {
+                  "operation": "postV1FilesUpload",
+                  "as": "input",
+                  "args": {
+                    "purpose": "batch-api",
+                    "file_name": "review-sentiment.jsonl",
+                    "file_type": "jsonl",
+                    "file": "{\"custom_id\":\"review-512\",\"body\":{\"model\":\"Qwen/Qwen3.5-9B\",\"messages\":[{\"role\":\"user\",\"content\":\"Is this review positive or negative? The battery died after two days.\"}],\"max_tokens\":200}}"
+                  }
+                }
+              },
+              {
+                "title": "Start the job",
+                "body": "Create a batch job for the chat completions endpoint.",
+                "call": {
+                  "operation": "postV1Batches",
+                  "as": "created",
+                  "args": {
+                    "endpoint": "/v1/chat/completions"
+                  },
+                  "bind": {
+                    "input_file_id": "input.id"
+                  }
+                }
+              },
+              {
+                "title": "Check progress",
+                "body": "Poll until `status` is `COMPLETED`.",
+                "call": {
+                  "operation": "getV1BatchesId",
+                  "as": "job",
+                  "args": {},
+                  "bind": {
+                    "id": "created.job.id"
+                  }
+                },
+                "show": [
+                  "job.status",
+                  "job.progress"
+                ]
+              },
+              {
+                "title": "Download the output",
+                "body": "Fetch the output file. Also inspect `error_file_id`, because a completed job can still contain failed requests.",
+                "call": {
+                  "operation": "getV1FilesIdContent",
+                  "as": "output",
+                  "args": {},
+                  "bind": {
+                    "id": "job.output_file_id"
+                  }
+                },
+                "show": [
+                  "output"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "start-fine-tune",
+            "title": "Price and start a fine-tuning job",
+            "summary": "Find an uploaded training file, estimate the cost, and launch training.",
+            "inputs": {
+              "baseModel": "Qwen/Qwen3.5-9B",
+              "epochs": 3
+            },
+            "steps": [
+              {
+                "title": "Find a training file",
+                "body": "List your files. Choose one uploaded with the `fine-tune` purpose whose `processing_status` is `COMPLETED`.",
+                "call": {
+                  "operation": "getV1Files",
+                  "as": "files",
+                  "args": {}
+                },
+                "show": [
+                  "files.data[0].purpose"
+                ]
+              },
+              {
+                "title": "Estimate the price",
+                "body": "Check the estimated cost and whether `allowed_to_proceed` is true before you start.",
+                "call": {
+                  "operation": "postV1FineTunesEstimatePrice",
+                  "as": "estimate",
+                  "args": {
+                    "training_type": {
+                      "type": "Lora",
+                      "lora_r": 16,
+                      "lora_alpha": 32
+                    }
+                  },
+                  "bind": {
+                    "training_file": "files.data[0].id",
+                    "model": "baseModel",
+                    "n_epochs": "epochs"
+                  }
+                },
+                "show": [
+                  "estimate.estimated_total_price"
+                ]
+              },
+              {
+                "title": "Launch training",
+                "body": "Start a LoRA fine-tune with the same settings.",
+                "call": {
+                  "operation": "postV1FineTunes",
+                  "as": "job",
+                  "args": {
+                    "suffix": "support-replies",
+                    "training_type": {
+                      "type": "Lora",
+                      "lora_r": 16,
+                      "lora_alpha": 32
+                    }
+                  },
+                  "bind": {
+                    "training_file": "files.data[0].id",
+                    "model": "baseModel",
+                    "n_epochs": "epochs"
+                  }
+                }
+              },
+              {
+                "title": "Follow the job",
+                "body": "Read the latest events for the new job.",
+                "call": {
+                  "operation": "getV1FineTunesIdEvents",
+                  "as": "events",
+                  "args": {},
+                  "bind": {
+                    "id": "job.id"
+                  }
+                },
+                "show": [
+                  "events.data[0].message"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "summarize-call",
+            "title": "Summarize a recorded call",
+            "summary": "Transcribe a call recording and pass the transcript to a chat model.",
+            "steps": [
+              {
+                "title": "Transcribe the recording",
+                "body": "Give the transcription model a public URL to the audio.",
+                "call": {
+                  "operation": "audioTranscriptions",
+                  "as": "transcript",
+                  "args": {
+                    "file": "https://storage.northwind.dev/calls/support-call-2291.mp3",
+                    "model": "openai/whisper-large-v3",
+                    "language": "en"
+                  }
+                }
+              },
+              {
+                "title": "Summarize the transcript",
+                "body": "Send the transcript text as the user message.",
+                "call": {
+                  "operation": "chatCompletions",
+                  "as": "summary",
+                  "args": {
+                    "model": "zai-org/GLM-5.2",
+                    "max_tokens": 800,
+                    "messages": [
+                      {
+                        "role": "system",
+                        "content": "Summarize this support call in three bullet points and list any follow-up actions."
+                      },
+                      {
+                        "role": "user"
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "messages[1].content": "transcript.text"
+                  }
+                },
+                "show": [
+                  "summary.choices[0].message.content"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "explore-catalog",
+            "title": "Explore the model catalog",
+            "summary": "Search the catalog and inspect a matching model before calling it.",
+            "steps": [
+              {
+                "title": "Search serverless models",
+                "body": "Find text models offered for serverless inference.",
+                "call": {
+                  "operation": "listSupportedModels",
+                  "as": "catalog",
+                  "args": {
+                    "product": "PRODUCT_SERVERLESS",
+                    "modality": "MODALITY_TEXT",
+                    "search": "GLM",
+                    "limit": 5
+                  }
+                }
+              },
+              {
+                "title": "Inspect a model",
+                "body": "Load the full catalog entry for the first match.",
+                "call": {
+                  "operation": "getSupportedModel",
+                  "as": "entry",
+                  "args": {},
+                  "bind": {
+                    "id": "catalog.data[0].id"
+                  }
+                },
+                "show": [
+                  "entry.displayName",
+                  "entry.contextLength"
+                ]
+              },
+              {
+                "title": "Try the model",
+                "body": "Call the model through its serverless endpoint.",
+                "call": {
+                  "operation": "chatCompletions",
+                  "as": "reply",
+                  "args": {
+                    "max_tokens": 400,
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "Explain the difference between optimistic and pessimistic locking in two sentences."
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "model": "entry.serverlessEndpoint"
+                  }
+                },
+                "show": [
+                  "reply.choices[0].message.content"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "e8acbd9bbb5863a111c75eb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "`listSupportedModels` and `getBillingUsage` paginate with a cursor: pass `next_cursor` from one response as `after` in the next. File, batch, and fine-tuning lists return every item at once.",
+        "errors": "Chat errors include an `error` object with `message`, `type`, `param`, and `code`. Use `whoami` to debug authentication problems. For failed jobs, read the batch's `error_file_id` or call `getV1FineTunesIdEvents`.",
+        "rateLimits": "Serverless inference is best-effort. Under high demand or sudden bursts, Together can return 429 or 503, so back off exponentially and spread traffic out. Batch jobs use a separate rate limit pool.",
+        "webhooks": "These operations have no webhooks. Poll `getV1BatchesId`, `getV1FineTunesId`, or `getV1FilesId` to follow the status of long-running work."
+      }
+    },
+    "groups": {
+      "hash": "8cb0980551bdffee7ceb6886",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "text",
+            "title": "Text generation",
+            "summary": "Generate text from chat messages or prompts.",
+            "operations": [
+              "chatCompletions",
+              "responses",
+              "completions"
+            ]
+          },
+          {
+            "id": "retrieval",
+            "title": "Embeddings and reranking",
+            "summary": "Embed text and rerank search results.",
+            "operations": [
+              "embeddings",
+              "rerank"
+            ]
+          },
+          {
+            "id": "audio",
+            "title": "Audio",
+            "summary": "Transcribe, translate, and synthesize speech.",
+            "operations": [
+              "audioTranscriptions",
+              "audioTranslations",
+              "audioSpeech",
+              "realtimeTts"
+            ]
+          },
+          {
+            "id": "media",
+            "title": "Images and video",
+            "summary": "Generate images and videos.",
+            "operations": [
+              "postV1ImagesGenerations",
+              "createVideo",
+              "retrieveVideo"
+            ]
+          },
+          {
+            "id": "models",
+            "title": "Model catalog",
+            "summary": "Browse Together-hosted models.",
+            "operations": [
+              "listSupportedModels",
+              "getSupportedModel"
+            ]
+          },
+          {
+            "id": "files",
+            "title": "Files",
+            "summary": "Manage training, evaluation, and batch files.",
+            "operations": [
+              "postV1FilesUpload",
+              "getV1Files",
+              "getV1FilesId",
+              "getV1FilesIdContent",
+              "deleteV1FilesId"
+            ]
+          },
+          {
+            "id": "batches",
+            "title": "Batch jobs",
+            "summary": "Run asynchronous inference jobs.",
+            "operations": [
+              "postV1Batches",
+              "getV1Batches",
+              "getV1BatchesId",
+              "postV1BatchesIdCancel"
+            ]
+          },
+          {
+            "id": "fine-tuning",
+            "title": "Fine-tuning",
+            "summary": "Plan, run, and inspect fine-tuning jobs.",
+            "operations": [
+              "getV1FineTunesModelsSupported",
+              "getV1FineTunesModelsLimits",
+              "postV1FineTunesEstimatePrice",
+              "postV1FineTunesPreview",
+              "postV1FineTunes",
+              "getV1FineTunes",
+              "getV1FineTunesId",
+              "getV1FineTunesIdEvents",
+              "getV1FineTunesIdMetrics",
+              "getV1FineTunesIdCheckpoints",
+              "getV1FineTunesIdDownloadTokenizedDataset",
+              "postV1FineTunesIdCancel",
+              "deleteV1FineTunesId"
+            ]
+          },
+          {
+            "id": "account",
+            "title": "Account and billing",
+            "summary": "Identify the caller and review usage.",
+            "operations": [
+              "whoami",
+              "getBillingUsage"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listSupportedModels": {
+      "hash": "65b50966717a39286b611209",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists Together-hosted models with their capabilities and deployment profiles.",
+        "example": {
+          "args": {
+            "product": "PRODUCT_DEDICATED",
+            "search": "qwen",
+            "limit": 10
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getSupportedModel": {
+      "hash": "c9b69199c14ed07f433f99be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a catalog model and its certified deployment profiles.",
+        "notes": "Use an `arch_` ID returned by `listSupportedModels`.",
+        "example": {
+          "args": {
+            "id": "arch_Cq7mR2xKp9Lw4TnB8vHs"
+          },
+          "read": [
+            "name",
+            "deploymentProfiles"
+          ]
+        }
+      }
+    },
+    "operations/retrieveVideo": {
+      "hash": "6486abb318ec94f44646f25f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status and output of a video generation job.",
+        "example": {
+          "args": {
+            "id": "vidjob-6f2a9c41d8e7"
+          },
+          "read": [
+            "status",
+            "outputs"
+          ]
+        }
+      }
+    },
+    "operations/createVideo": {
+      "hash": "5a5baac31a0f0cfa623c8bab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an asynchronous video generation job.",
+        "notes": "Together no longer offers serverless video models. Its docs point to dedicated container inference for video generation.",
+        "example": {
+          "args": {
+            "model": "Wan-AI/wan2.7-t2v",
+            "prompt": "Slow aerial shot over a misty pine forest at sunrise",
+            "seconds": "5"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/chatCompletions": {
+      "hash": "e2bfc1ce2d5a73ab2bd407f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates the next assistant message in a chat conversation.",
+        "example": {
+          "args": {
+            "model": "zai-org/GLM-5.2",
+            "max_tokens": 600,
+            "messages": [
+              {
+                "role": "system",
+                "content": "You write concise incident updates."
+              },
+              {
+                "role": "user",
+                "content": "Tell customers that login delays in the EU region are resolved."
+              }
+            ]
+          },
+          "read": [
+            "choices[0].message.content",
+            "usage.total_tokens"
+          ]
+        }
+      }
+    },
+    "operations/responses": {
+      "hash": "e0bd7befdc5012c797b23332",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a model response in the OpenAI Responses API format.",
+        "notes": "Requests are stateless. Together stores no conversation state, so send the full history in `input` each turn.",
+        "example": {
+          "args": {
+            "model": "zai-org/GLM-5.3",
+            "input": "List three ways to reduce cold starts in a serverless function.",
+            "max_output_tokens": 800
+          },
+          "read": [
+            "output[0].content",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/completions": {
+      "hash": "ee517608e4651a06bb41e081",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Continues a raw text prompt.",
+        "notes": "Chat-tuned models usually work better through `chatCompletions`, which applies their chat template.",
+        "example": {
+          "args": {
+            "model": "Qwen/Qwen3.5-9B",
+            "prompt": "Release checklist for a Postgres migration:\n1. Back up the database\n2.",
+            "max_tokens": 200
+          },
+          "read": [
+            "choices[0].text"
+          ]
+        }
+      }
+    },
+    "operations/embeddings": {
+      "hash": "9e2154d3e784d2da32b78247",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns one or more texts into embedding vectors.",
+        "notes": "Together's serverless catalog no longer lists embedding models. Use a model you have deployed, and search `listSupportedModels` for options.",
+        "example": {
+          "args": {
+            "model": "intfloat/multilingual-e5-large-instruct",
+            "input": [
+              "How do I reset my password?",
+              "Change the email on my account"
+            ]
+          },
+          "read": [
+            "data[0].embedding"
+          ]
+        }
+      }
+    },
+    "operations/postV1ImagesGenerations": {
+      "hash": "e31ce075d3910a02c29145ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates images from a text prompt.",
+        "notes": "Together no longer offers serverless image models. Its docs point to dedicated container inference for image generation.",
+        "example": {
+          "args": {
+            "model": "black-forest-labs/FLUX.1-schnell",
+            "prompt": "A ceramic coffee mug on a sunlit oak table, product photo",
+            "steps": 4,
+            "response_format": "url"
+          },
+          "read": [
+            "data[0].url"
+          ]
+        }
+      }
+    },
+    "operations/getV1Files": {
+      "hash": "5052796749c351b72a79fd59",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the data files uploaded to your project.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].filename"
+          ]
+        }
+      }
+    },
+    "operations/getV1FilesId": {
+      "hash": "1dbb58a98bfac97e739236d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a data file's metadata and validation status.",
+        "example": {
+          "args": {
+            "id": "file-7c3e91a4-5b2d-4f86-a1c0-9e4d27b6f318"
+          },
+          "read": [
+            "processing_status",
+            "validation_report"
+          ]
+        }
+      }
+    },
+    "operations/deleteV1FilesId": {
+      "hash": "f7cb9c72b5e1e89b40574b12",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an uploaded data file.",
+        "example": {
+          "args": {
+            "id": "file-7c3e91a4-5b2d-4f86-a1c0-9e4d27b6f318"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/getV1FilesIdContent": {
+      "hash": "07a0f48993b9073c57577c54",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the contents of a data file, such as batch output.",
+        "example": {
+          "args": {
+            "id": "file-7c3e91a4-5b2d-4f86-a1c0-9e4d27b6f318"
+          }
+        }
+      }
+    },
+    "operations/postV1FilesUpload": {
+      "hash": "a7b33756e0d014c03510b8ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a data file for fine-tuning, evaluation, calibration, or batch inference.",
+        "notes": "Files that need validation go through processing. Poll `getV1FilesId` until it finishes.",
+        "example": {
+          "args": {
+            "purpose": "batch-api",
+            "file_name": "review-sentiment.jsonl",
+            "file_type": "jsonl",
+            "file": "{\"custom_id\":\"review-512\",\"body\":{\"model\":\"Qwen/Qwen3.5-9B\",\"messages\":[{\"role\":\"user\",\"content\":\"Is this review positive or negative? The battery died after two days.\"}],\"max_tokens\":200}}"
+          },
+          "read": [
+            "id",
+            "processing_status"
+          ]
+        }
+      }
+    },
+    "operations/getV1FineTunes": {
+      "hash": "e9982dbfa1d09f3c1b362ef4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your fine-tuning jobs.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/postV1FineTunes": {
+      "hash": "abfcf8478e38a1537416b50e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a fine-tuning job on a base model.",
+        "example": {
+          "args": {
+            "training_file": "file-7c3e91a4-5b2d-4f86-a1c0-9e4d27b6f318",
+            "model": "Qwen/Qwen3.5-9B",
+            "n_epochs": 3,
+            "suffix": "support-replies"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/postV1FineTunesEstimatePrice": {
+      "hash": "e071c9e7b82304629e1d0e72",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Estimates the token count and cost of a fine-tuning job before it runs.",
+        "example": {
+          "args": {
+            "training_file": "file-7c3e91a4-5b2d-4f86-a1c0-9e4d27b6f318",
+            "model": "Qwen/Qwen3.5-9B",
+            "n_epochs": 3
+          },
+          "read": [
+            "estimated_total_price",
+            "allowed_to_proceed"
+          ]
+        }
+      }
+    },
+    "operations/postV1FineTunesPreview": {
+      "hash": "1f746407ee083854502b5893",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Previews how sample training rows will be tokenized for a model.",
+        "example": {
+          "args": {
+            "model": "Qwen/Qwen3.5-9B",
+            "training_file": "file-7c3e91a4-5b2d-4f86-a1c0-9e4d27b6f318",
+            "top_k": 3
+          },
+          "read": [
+            "dataset_format",
+            "rows[0]"
+          ]
+        }
+      }
+    },
+    "operations/getV1FineTunesId": {
+      "hash": "20bc2ab4af3664550e9bdf49",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration, status, and output of a fine-tuning job.",
+        "example": {
+          "args": {
+            "id": "ft-4d82b6e1-9a3c"
+          },
+          "read": [
+            "status",
+            "model_output_name"
+          ]
+        }
+      }
+    },
+    "operations/deleteV1FineTunesId": {
+      "hash": "93d4202078723b4fa078ae7d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a fine-tuning job.",
+        "example": {
+          "args": {
+            "id": "ft-4d82b6e1-9a3c"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/getV1FineTunesIdEvents": {
+      "hash": "7e81248bbb46c934357710e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the events logged during a fine-tuning job.",
+        "example": {
+          "args": {
+            "id": "ft-4d82b6e1-9a3c"
+          },
+          "read": [
+            "data[0].message"
+          ]
+        }
+      }
+    },
+    "operations/getV1FineTunesIdCheckpoints": {
+      "hash": "3ba443ce5451d3eb5209a441",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the checkpoints saved by a fine-tuning job.",
+        "example": {
+          "args": {
+            "id": "ft-4d82b6e1-9a3c"
+          },
+          "read": [
+            "data[0].step"
+          ]
+        }
+      }
+    },
+    "operations/getV1FineTunesIdDownloadTokenizedDataset": {
+      "hash": "232425d39d2025ad1ff5cf74",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a temporary download URL for a job's tokenized training data.",
+        "example": {
+          "args": {
+            "id": "ft-4d82b6e1-9a3c"
+          },
+          "read": [
+            "url",
+            "expires_at"
+          ]
+        }
+      }
+    },
+    "operations/postV1FineTunesIdCancel": {
+      "hash": "3fb89009b8629e44f16921e4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a running fine-tuning job.",
+        "example": {
+          "args": {
+            "id": "ft-4d82b6e1-9a3c"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getV1FineTunesIdMetrics": {
+      "hash": "e42e2cd320092202ba9177dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a fine-tuning job's training metrics in chronological order.",
+        "example": {
+          "args": {
+            "id": "ft-4d82b6e1-9a3c",
+            "global_step_from": 0,
+            "global_step_to": 500
+          },
+          "read": [
+            "metrics[0]"
+          ]
+        }
+      }
+    },
+    "operations/getV1FineTunesModelsSupported": {
+      "hash": "26c39c8f65a4865d610386f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the base models available for fine-tuning.",
+        "example": {
+          "args": {},
+          "read": [
+            "models"
+          ]
+        }
+      }
+    },
+    "operations/getV1FineTunesModelsLimits": {
+      "hash": "29c201512e3a9c4a8538a9ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the training limits and capabilities of one fine-tunable model.",
+        "example": {
+          "args": {
+            "model_name": "Qwen/Qwen3.5-9B"
+          },
+          "read": [
+            "max_num_epochs",
+            "lora_training"
+          ]
+        }
+      }
+    },
+    "operations/rerank": {
+      "hash": "d100b87b69cd6b857fad906e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reorders documents by how relevant they are to a query.",
+        "notes": "Rerank models are available only on dedicated endpoints. Deploy one first.",
+        "example": {
+          "args": {
+            "model": "mixedbread-ai/mxbai-rerank-large-v2",
+            "query": "refund policy for annual plans",
+            "documents": [
+              "Annual plans can be refunded within 30 days.",
+              "Our office is closed on public holidays."
+            ],
+            "top_n": 1
+          },
+          "read": [
+            "results[0].index",
+            "results[0].relevance_score"
+          ]
+        }
+      }
+    },
+    "operations/audioSpeech": {
+      "hash": "498e0c2dcd13a95205a5f638",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Synthesizes spoken audio from text.",
+        "notes": "Valid `voice` names depend on the model.",
+        "example": {
+          "args": {
+            "model": "hexgrad/Kokoro-82M",
+            "input": "The order for Maya Chen has shipped and will arrive on Thursday.",
+            "voice": "af_heart",
+            "response_format": "mp3"
+          }
+        }
+      }
+    },
+    "operations/realtimeTts": {
+      "hash": "66cf102cf34b9722edabb2db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a WebSocket session for streaming text-to-speech.",
+        "notes": "This endpoint speaks WebSocket at `wss://api.together.ai/v1/audio/speech/websocket`. Connect with a WebSocket client to send text and receive audio events.",
+        "example": {
+          "args": {
+            "model": "hexgrad/Kokoro-82M",
+            "voice": "af_bella"
+          }
+        }
+      }
+    },
+    "operations/audioTranscriptions": {
+      "hash": "54da5d45598c83723c505bcf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Transcribes speech in an audio file to text.",
+        "notes": "Pass a file upload or a public URL. `verbose_json` adds duration and segments.",
+        "example": {
+          "args": {
+            "file": "https://storage.northwind.dev/calls/support-call-2291.mp3",
+            "model": "openai/whisper-large-v3",
+            "response_format": "verbose_json",
+            "diarize": true
+          },
+          "read": [
+            "text",
+            "duration"
+          ]
+        }
+      }
+    },
+    "operations/audioTranslations": {
+      "hash": "8e1d04c64b35a543c8448166",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Translates spoken audio in another language into English text.",
+        "example": {
+          "args": {
+            "file": "https://storage.northwind.dev/interviews/madrid-user-07.mp3",
+            "language": "es"
+          },
+          "read": [
+            "text"
+          ]
+        }
+      }
+    },
+    "operations/getV1Batches": {
+      "hash": "451f6c47551d621ee56dd5e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your batch inference jobs.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].id",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/postV1Batches": {
+      "hash": "b1eceeb041b1752a696fd4cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a batch inference job from an uploaded JSONL file.",
+        "notes": "Every line in the file must target the same model. Results come back in arbitrary order, keyed by `custom_id`.",
+        "example": {
+          "args": {
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file-7c3e91a4-5b2d-4f86-a1c0-9e4d27b6f318",
+            "completion_window": "24h"
+          },
+          "read": [
+            "job.id",
+            "job.status"
+          ]
+        }
+      }
+    },
+    "operations/getV1BatchesId": {
+      "hash": "e2f405087d7aa6eb5a3bda03",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the progress and output files of a batch job.",
+        "notes": "When the status is `COMPLETED`, download both `output_file_id` and `error_file_id`.",
+        "example": {
+          "args": {
+            "id": "b7e2c4a9-1f63-4d85-9c07-3a5e8f2d6b14"
+          },
+          "read": [
+            "status",
+            "output_file_id"
+          ]
+        }
+      }
+    },
+    "operations/postV1BatchesIdCancel": {
+      "hash": "bccf914090377c13351b7588",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a batch job that is validating or in progress.",
+        "notes": "Requests completed before cancellation are billed and still appear in the output file.",
+        "example": {
+          "args": {
+            "id": "b7e2c4a9-1f63-4d85-9c07-3a5e8f2d6b14"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/whoami": {
+      "hash": "f968b80a5989d495bea4a50c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Identifies the API key, organization, and project behind the current credential.",
+        "notes": "The fields present depend on `type`.",
+        "example": {
+          "args": {},
+          "read": [
+            "type",
+            "project"
+          ]
+        }
+      }
+    },
+    "operations/getBillingUsage": {
+      "hash": "180faee1660c781726737039",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a project's finalized billing usage for a month.",
+        "notes": "Daily data runs through the end of yesterday in UTC. A cursor is valid only for the month and granularity that produced it.",
+        "example": {
+          "args": {
+            "month": "2026-11",
+            "granularity": "day"
+          },
+          "read": [
+            "billing_period",
+            "data[0]"
+          ]
+        }
+      }
+    }
+  }
+}

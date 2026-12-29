@@ -1,0 +1,2921 @@
+{
+  "schemaVersion": 1,
+  "provider": "chatwoot",
+  "units": {
+    "overview": {
+      "hash": "46c99477f5118568fa2661c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Chatwoot Application API runs an omnichannel support desk: it manages contacts, conversations, and messages across inboxes and configures the agents, teams, and automations that handle them.",
+        "audience": "Support engineers and developers who connect Chatwoot to CRMs, internal tools, chatbots, and reporting.",
+        "capabilities": [
+          "Create, search, and merge customer contacts",
+          "Open, assign, label, and resolve conversations",
+          "Send and read messages in a conversation",
+          "Set up inboxes, agents, teams, and agent bots",
+          "Configure automation rules, custom attributes, and canned responses",
+          "Publish help center articles and run campaigns",
+          "Measure response times and export support data"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "b4c6c2eded9d3e42f7fa4034",
+      "refs": "6e41ca866c6c7dc951f47a98",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Copy the access token from **Profile Settings** in Chatwoot and connect it as this provider's credential.",
+        "call": {
+          "operation": "fetchProfile",
+          "args": {},
+          "description": "Fetches the signed-in agent and their default account.",
+          "read": [
+            "available_name",
+            "account_id"
+          ]
+        },
+        "result": "This prints the display name of the token's owner and their `account_id`, which most other calls require."
+      }
+    },
+    "authentication": {
+      "hash": "7d4fde296f71aa47d7015417",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Chatwoot reads a user access token from the `api_access_token` header. The token inherits that user's role in each account.",
+        "setup": [
+          "Sign in to Chatwoot as the user the integration should act as.",
+          "Open **Profile Settings** and find the **Access Token** section.",
+          "Copy the token and store it as this provider's credential."
+        ],
+        "scopes": [],
+        "docsUrl": "https://developers.chatwoot.com/api-reference/introduction"
+      }
+    },
+    "guides": {
+      "hash": "cd235b0686a627e7697665d0",
+      "refs": "267a656770d500a7ad252244",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "start-conversation",
+            "title": "Start a conversation with a customer",
+            "summary": "Find a contact, link them to an inbox, and send the first message.",
+            "inputs": {
+              "accountId": 4821
+            },
+            "steps": [
+              {
+                "title": "Find the contact",
+                "body": "Search by name, email, or phone number.",
+                "call": {
+                  "operation": "contactSearch",
+                  "as": "found",
+                  "args": {
+                    "q": "maya@example.com"
+                  },
+                  "bind": {
+                    "account_id": "accountId"
+                  }
+                }
+              },
+              {
+                "title": "Link the contact to an inbox",
+                "body": "A contact inbox provides the `source_id` that identifies the customer on that channel.",
+                "call": {
+                  "operation": "contactInboxCreation",
+                  "as": "link",
+                  "args": {
+                    "inbox_id": 12
+                  },
+                  "bind": {
+                    "account_id": "accountId",
+                    "id": "found.payload[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Open the conversation",
+                "body": "Start from the source ID you just received.",
+                "call": {
+                  "operation": "newConversation",
+                  "as": "conv",
+                  "args": {
+                    "status": "open"
+                  },
+                  "bind": {
+                    "account_id": "accountId",
+                    "source_id": "link.source_id",
+                    "inbox_id": "link.inbox.id"
+                  }
+                },
+                "show": [
+                  "conv.id"
+                ]
+              },
+              {
+                "title": "Send a message",
+                "body": "Outgoing messages are delivered through the inbox's channel.",
+                "call": {
+                  "operation": "createANewMessageInAConversation",
+                  "as": "msg",
+                  "args": {
+                    "content": "Hi Maya, following up on your order.",
+                    "message_type": "outgoing"
+                  },
+                  "bind": {
+                    "account_id": "accountId",
+                    "conversation_id": "conv.id"
+                  }
+                },
+                "show": [
+                  "msg.id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "triage-queue",
+            "title": "Triage an unassigned conversation",
+            "summary": "Take the oldest open unassigned conversation, route it to a team, and leave a note.",
+            "inputs": {
+              "accountId": 4821
+            },
+            "steps": [
+              {
+                "title": "Find waiting work",
+                "body": "List open conversations nobody owns, oldest first.",
+                "call": {
+                  "operation": "conversationList",
+                  "as": "queue",
+                  "args": {
+                    "assignee_type": "unassigned",
+                    "status": "open",
+                    "sort_by": "created_at_asc"
+                  },
+                  "bind": {
+                    "account_id": "accountId"
+                  }
+                }
+              },
+              {
+                "title": "Route to a team",
+                "body": "Pass `team_id` to assign the conversation to a team.",
+                "call": {
+                  "operation": "assignAConversation",
+                  "as": "assigned",
+                  "args": {
+                    "team_id": 3
+                  },
+                  "bind": {
+                    "account_id": "accountId",
+                    "conversation_id": "queue.data.payload[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Leave a private note",
+                "body": "Private notes are visible only to agents.",
+                "call": {
+                  "operation": "createANewMessageInAConversation",
+                  "as": "note",
+                  "args": {
+                    "content": "Routed automatically from the shared queue.",
+                    "private": true
+                  },
+                  "bind": {
+                    "account_id": "accountId",
+                    "conversation_id": "queue.data.payload[0].id"
+                  }
+                },
+                "show": [
+                  "note.id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "onboard-agent",
+            "title": "Onboard a support agent",
+            "summary": "Invite an agent and add them to an inbox and a team.",
+            "inputs": {
+              "accountId": 4821
+            },
+            "steps": [
+              {
+                "title": "Invite the agent",
+                "body": "Chatwoot emails the new agent an invitation.",
+                "call": {
+                  "operation": "addNewAgentToAccount",
+                  "as": "agent",
+                  "args": {
+                    "name": "Ravi Menon",
+                    "email": "ravi@example.com",
+                    "role": "agent"
+                  },
+                  "bind": {
+                    "account_id": "accountId"
+                  }
+                },
+                "show": [
+                  "agent.id"
+                ]
+              },
+              {
+                "title": "Grant inbox access",
+                "body": "Agents see conversations only in inboxes they belong to.",
+                "call": {
+                  "operation": "addNewAgentToInbox",
+                  "as": "members",
+                  "args": {
+                    "inbox_id": 12
+                  },
+                  "bind": {
+                    "account_id": "accountId",
+                    "user_ids[0]": "agent.id"
+                  }
+                }
+              },
+              {
+                "title": "Add to a team",
+                "body": "Team members can receive auto-assigned conversations.",
+                "call": {
+                  "operation": "addNewAgentToTeam",
+                  "as": "team",
+                  "args": {
+                    "team_id": 3
+                  },
+                  "bind": {
+                    "account_id": "accountId",
+                    "user_ids[0]": "agent.id"
+                  }
+                },
+                "show": [
+                  "team[0].email"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "b09ed2afd9f5959e019fd35a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Contacts and conversations page with `page`, starting at 1. Messages page by ID with `before` and `after`.",
+        "errors": "Errors return an HTTP status with a message or an `errors` list. A 401 means the token is invalid or the user lacks permission, and a 422 means validation failed.",
+        "rateLimits": "Chatwoot throttles API traffic and returns 429 when you exceed the limit. Self-hosted installs configure their own limits. Slow down and retry after a 429.",
+        "webhooks": "Subscribe to conversation, message, and contact events with `createAWebhook`. Agent bots also receive events for their inboxes at their `outgoing_url`."
+      }
+    },
+    "groups": {
+      "hash": "090f29d2fd9633e58543c407",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "conversations",
+            "title": "Conversations",
+            "summary": "Find, open, assign, and resolve conversations.",
+            "operations": [
+              "conversationListMeta",
+              "conversationList",
+              "newConversation",
+              "conversationFilter",
+              "getDetailsOfAConversation",
+              "updateConversation",
+              "toggleStatusOfAConversation",
+              "togglePriorityOfAConversation",
+              "toggleTypingStatusOfAConversation",
+              "conversationUpdateLastSeen",
+              "updateCustomAttributesOfAConversation",
+              "destroyCustomAttributesOfAConversation",
+              "assignAConversation",
+              "listAllLabelsOfAConversation",
+              "conversationAddLabels"
+            ]
+          },
+          {
+            "id": "messages",
+            "title": "Messages",
+            "summary": "Send and manage messages in conversations.",
+            "operations": [
+              "listAllMessages",
+              "createANewMessageInAConversation",
+              "updateMessageStatus",
+              "deleteAMessage"
+            ]
+          },
+          {
+            "id": "contacts",
+            "title": "Contacts",
+            "summary": "Manage customer contacts.",
+            "operations": [
+              "contactList",
+              "contactCreate",
+              "contactDetails",
+              "contactUpdate",
+              "contactDelete",
+              "contactConversations",
+              "listAllLabelsOfAContact",
+              "contactAddLabels",
+              "contactSearch",
+              "contactExport",
+              "contactFilter",
+              "contactInboxCreation",
+              "contactableInboxesGet",
+              "contactMerge"
+            ]
+          },
+          {
+            "id": "inboxes",
+            "title": "Inboxes",
+            "summary": "Configure inboxes and their members.",
+            "operations": [
+              "listAllInboxes",
+              "inboxCreation",
+              "getInbox",
+              "updateInbox",
+              "listWhatsappMessageTemplates",
+              "getInboxMembers",
+              "addNewAgentToInbox",
+              "updateAgentsInInbox",
+              "deleteAgentInInbox"
+            ]
+          },
+          {
+            "id": "agents-and-teams",
+            "title": "Agents and teams",
+            "summary": "Manage agents, teams, and team membership.",
+            "operations": [
+              "getAccountAgents",
+              "addNewAgentToAccount",
+              "updateAgentInAccount",
+              "deleteAgentFromAccount",
+              "listAllTeams",
+              "createATeam",
+              "getDetailsOfASingleTeam",
+              "updateATeam",
+              "deleteATeam",
+              "getTeamMembers",
+              "addNewAgentToTeam",
+              "updateAgentsInTeam",
+              "deleteAgentInTeam"
+            ]
+          },
+          {
+            "id": "agent-bots",
+            "title": "Agent bots",
+            "summary": "Connect bots that handle conversations.",
+            "operations": [
+              "listAllAccountAgentBots",
+              "createAnAccountAgentBot",
+              "getDetailsOfASingleAccountAgentBot",
+              "updateAnAccountAgentBot",
+              "deleteAnAccountAgentBot",
+              "getInboxAgentBot",
+              "updateAgentBot"
+            ]
+          },
+          {
+            "id": "labels-and-saved-replies",
+            "title": "Labels and saved replies",
+            "summary": "Manage labels and canned responses.",
+            "operations": [
+              "getAccountCannedResponse",
+              "addNewCannedResponseToAccount",
+              "updateCannedResponseInAccount",
+              "deleteCannedResponseFromAccount",
+              "listAllLabels",
+              "createALabel",
+              "getDetailsOfASingleLabel",
+              "updateALabel",
+              "deleteALabel"
+            ]
+          },
+          {
+            "id": "custom-data-and-filters",
+            "title": "Custom data and filters",
+            "summary": "Define custom attributes and saved filters.",
+            "operations": [
+              "getAccountCustomAttribute",
+              "addNewCustomAttributeToAccount",
+              "getDetailsOfASingleCustomAttribute",
+              "updateCustomAttributeInAccount",
+              "deleteCustomAttributeFromAccount",
+              "listAllFilters",
+              "createACustomFilter",
+              "getDetailsOfASingleCustomFilter",
+              "updateACustomFilter",
+              "deleteACustomFilter"
+            ]
+          },
+          {
+            "id": "automations-and-campaigns",
+            "title": "Automations and campaigns",
+            "summary": "Automate support work and send campaigns.",
+            "operations": [
+              "getAccountAutomationRule",
+              "addNewAutomationRuleToAccount",
+              "getDetailsOfASingleAutomationRule",
+              "updateAutomationRuleInAccount",
+              "deleteAutomationRuleFromAccount",
+              "listCampaigns",
+              "createCampaign",
+              "getCampaign",
+              "updateCampaign",
+              "deleteCampaign"
+            ]
+          },
+          {
+            "id": "help-center",
+            "title": "Help center",
+            "summary": "Manage help center portals, categories, and articles.",
+            "operations": [
+              "getPortal",
+              "addNewPortalToAccount",
+              "getDetailsOfASinglePortal",
+              "updatePortalToAccount",
+              "addNewCategoryToAccount",
+              "addNewArticleToAccount"
+            ]
+          },
+          {
+            "id": "reports-and-exports",
+            "title": "Reports and exports",
+            "summary": "Measure support performance and export data.",
+            "operations": [
+              "dataExportList",
+              "contactExportCreate",
+              "conversationExportPreview",
+              "dataExportShow",
+              "dataExportRetry",
+              "dataExportDownload",
+              "getConversationReportingEvents",
+              "getAccountReportingEvents",
+              "listAllConversationStatistics",
+              "listAllConversationStatisticsSummary",
+              "getAccountConversationMetrics",
+              "getAgentConversationMetrics",
+              "getChannelSummaryReport",
+              "getInboxSummaryReport",
+              "getAgentSummaryReport",
+              "getTeamSummaryReport",
+              "getFirstResponseTimeDistribution",
+              "getInboxLabelMatrix",
+              "getOutgoingMessagesCount"
+            ]
+          },
+          {
+            "id": "integrations-and-webhooks",
+            "title": "Integrations and webhooks",
+            "summary": "Connect integrations and subscribe to events.",
+            "operations": [
+              "getDetailsOfAllIntegrations",
+              "createAnIntegrationHook",
+              "updateAnIntegrationsHook",
+              "deleteAnIntegrationHook",
+              "listAllWebhooks",
+              "createAWebhook",
+              "updateAWebhook",
+              "deleteAWebhook"
+            ]
+          },
+          {
+            "id": "account-and-profile",
+            "title": "Account and profile",
+            "summary": "Manage account settings and your user profile.",
+            "operations": [
+              "getAccountDetails",
+              "updateAccount",
+              "getAccountAuditLogs",
+              "getAccountBrandedEmailLayout",
+              "updateAccountBrandedEmailLayout",
+              "fetchProfile",
+              "updateProfile"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getAccountDetails": {
+      "hash": "92dd7e0e3c7692b9ee6a19b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details and settings for an account.",
+        "example": {
+          "args": {
+            "account_id": 4821
+          },
+          "read": [
+            "name",
+            "locale"
+          ]
+        }
+      }
+    },
+    "operations/updateAccount": {
+      "hash": "f45343c77cd4fd5104032f92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates account settings such as auto-resolution.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "support_email": "help@example.com",
+            "auto_resolve_after": 2880
+          },
+          "read": [
+            "name",
+            "support_email"
+          ]
+        }
+      }
+    },
+    "operations/getAccountAuditLogs": {
+      "hash": "2dc06b9290021102e60ce5b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists audit log entries for the account.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "sort": "desc",
+            "page": 1
+          },
+          "read": [
+            "audit_logs[0]",
+            "total_entries"
+          ]
+        }
+      }
+    },
+    "operations/listAllAccountAgentBots": {
+      "hash": "5bfc6873395431926d1a80db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists agent bots available to the account.",
+        "example": {
+          "args": {
+            "account_id": 4821
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createAnAccountAgentBot": {
+      "hash": "07eaab70d1e86608b930d278",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an agent bot that receives events at a webhook URL.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "name": "Triage bot",
+            "outgoing_url": "https://bot.example.com/chatwoot"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getDetailsOfASingleAccountAgentBot": {
+      "hash": "267c8b4dbf1bd199a9f3a889",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one agent bot.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 7
+          },
+          "read": [
+            "name",
+            "outgoing_url"
+          ]
+        }
+      }
+    },
+    "operations/updateAnAccountAgentBot": {
+      "hash": "a801aed8fcdff86ffc061b7d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an agent bot.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 7,
+            "outgoing_url": "https://bot.example.com/v2/chatwoot"
+          },
+          "read": [
+            "outgoing_url"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnAccountAgentBot": {
+      "hash": "7eb520de0afa049b6b2818c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an agent bot.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 7
+          }
+        }
+      }
+    },
+    "operations/getAccountAgents": {
+      "hash": "bd5cff50f93d2e32ac6d0516",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the agents in the account.",
+        "example": {
+          "args": {
+            "account_id": 4821
+          },
+          "read": [
+            "[0].email",
+            "[0].availability_status"
+          ]
+        }
+      }
+    },
+    "operations/addNewAgentToAccount": {
+      "hash": "af7baba20c4ce1fc29eed3cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites a new agent to the account.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "name": "Ravi Menon",
+            "email": "ravi@example.com",
+            "role": "agent"
+          },
+          "read": [
+            "id",
+            "confirmed"
+          ]
+        }
+      }
+    },
+    "operations/updateAgentInAccount": {
+      "hash": "014b661b4b983334c36579ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes an agent's role or availability.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 42,
+            "role": "agent",
+            "availability": "busy"
+          },
+          "read": [
+            "availability_status"
+          ]
+        }
+      }
+    },
+    "operations/deleteAgentFromAccount": {
+      "hash": "56128e765306db4570f886b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an agent from the account.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 42
+          }
+        }
+      }
+    },
+    "operations/getAccountCannedResponse": {
+      "hash": "05239db1de5a2fe3ef05c0ce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists shared canned responses.",
+        "example": {
+          "args": {
+            "account_id": 4821
+          },
+          "read": [
+            "[0].short_code",
+            "[0].content"
+          ]
+        }
+      }
+    },
+    "operations/addNewCannedResponseToAccount": {
+      "hash": "da99b00e6e629d0550d93d4e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a canned response agents can insert by short code.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "short_code": "refund",
+            "content": "Refunds reach your card in 5 to 7 business days."
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/updateCannedResponseInAccount": {
+      "hash": "a04d37fe04ff1d1327a49727",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a canned response.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 5,
+            "content": "Refunds reach your card in 3 to 5 business days."
+          },
+          "read": [
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/deleteCannedResponseFromAccount": {
+      "hash": "0a06972c0943346469e359d4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a canned response.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 5
+          }
+        }
+      }
+    },
+    "operations/getAccountCustomAttribute": {
+      "hash": "131bc41810efebeaf06ba804",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists custom attribute definitions for conversations or contacts.",
+        "notes": "`0` selects conversation attributes and `1` selects contact attributes.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "attribute_model": "1"
+          },
+          "read": [
+            "[0].attribute_key"
+          ]
+        }
+      }
+    },
+    "operations/addNewCustomAttributeToAccount": {
+      "hash": "b016f6b14e5939bc833e1e54",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a new custom attribute.",
+        "notes": "The display type is numeric, for example 0 for text and 6 for a list.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "attribute_display_name": "Plan",
+            "attribute_key": "plan",
+            "attribute_display_type": 6,
+            "attribute_values": [
+              "Free",
+              "Pro"
+            ],
+            "attribute_model": 1
+          },
+          "read": [
+            "id",
+            "attribute_key"
+          ]
+        }
+      }
+    },
+    "operations/getDetailsOfASingleCustomAttribute": {
+      "hash": "c66baae0b039b35ce2818a61",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one custom attribute definition.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 9
+          },
+          "read": [
+            "attribute_key",
+            "attribute_display_type"
+          ]
+        }
+      }
+    },
+    "operations/updateCustomAttributeInAccount": {
+      "hash": "fae43d99cbdaf91de425b975",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a custom attribute definition.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 9,
+            "attribute_values": [
+              "Free",
+              "Pro",
+              "Enterprise"
+            ]
+          },
+          "read": [
+            "attribute_display_name"
+          ]
+        }
+      }
+    },
+    "operations/deleteCustomAttributeFromAccount": {
+      "hash": "a6087b5af8d14e117087831d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a custom attribute definition.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 9
+          }
+        }
+      }
+    },
+    "operations/contactList": {
+      "hash": "7677123fbef4cefbdd20ce7b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists contacts in the account.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "sort": "-name",
+            "page": 1
+          },
+          "read": [
+            "payload[0].name",
+            "meta.count"
+          ]
+        }
+      }
+    },
+    "operations/contactCreate": {
+      "hash": "b1539d41833034bcd1d22862",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a contact and links it to an inbox.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "inbox_id": 12,
+            "name": "Maya Chen",
+            "email": "maya@example.com"
+          },
+          "read": [
+            "payload"
+          ]
+        }
+      }
+    },
+    "operations/contactDetails": {
+      "hash": "dc9d455dd40ae5d2f4c0d3fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one contact.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 1054
+          },
+          "read": [
+            "payload.name",
+            "payload.email"
+          ]
+        }
+      }
+    },
+    "operations/contactUpdate": {
+      "hash": "1791a447f3c8434c92609325",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a contact's details.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 1054,
+            "phone_number": "+14155550142"
+          },
+          "read": [
+            "payload"
+          ]
+        }
+      }
+    },
+    "operations/contactDelete": {
+      "hash": "250524a558bca35efaa53764",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a contact.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 1054
+          }
+        }
+      }
+    },
+    "operations/contactConversations": {
+      "hash": "cdf125cee74aa98116c4f8e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a contact's conversations.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 1054
+          },
+          "read": [
+            "payload[0].status"
+          ]
+        }
+      }
+    },
+    "operations/listAllLabelsOfAContact": {
+      "hash": "14c6a108b6c6229ddf9a5354",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the labels on a contact.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 1054
+          },
+          "read": [
+            "payload"
+          ]
+        }
+      }
+    },
+    "operations/contactAddLabels": {
+      "hash": "0ef976767b334479a5586d30",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the labels on a contact.",
+        "notes": "Include existing labels you want to keep.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 1054,
+            "labels": [
+              "vip"
+            ]
+          },
+          "read": [
+            "payload"
+          ]
+        }
+      }
+    },
+    "operations/contactSearch": {
+      "hash": "e61de94ba2faa1fd2e428907",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches contacts by name, identifier, email, or phone.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "q": "maya"
+          },
+          "read": [
+            "payload[0].id"
+          ]
+        }
+      }
+    },
+    "operations/contactExport": {
+      "hash": "7d949c166a10578ed999ac94",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues an export of contacts and records it in export history.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "body": {
+              "data_type": "contacts",
+              "column_names": [
+                "id",
+                "name",
+                "email"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "operations/contactFilter": {
+      "hash": "39ae919b0a1a282ac02402a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds contacts that match custom filter conditions.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "payload": [
+              {
+                "attribute_key": "email",
+                "filter_operator": "contains",
+                "values": [
+                  "example.com"
+                ]
+              }
+            ]
+          },
+          "read": [
+            "payload[0].email",
+            "meta.count"
+          ]
+        }
+      }
+    },
+    "operations/contactInboxCreation": {
+      "hash": "2bfe325c8025f2061763e6f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Links an existing contact to another inbox.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 1054,
+            "inbox_id": 14
+          },
+          "read": [
+            "source_id"
+          ]
+        }
+      }
+    },
+    "operations/contactableInboxesGet": {
+      "hash": "3a2ee6b342320e7597174944",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the inboxes through which a contact can be reached.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 1054
+          },
+          "read": [
+            "payload[0].source_id"
+          ]
+        }
+      }
+    },
+    "operations/dataExportList": {
+      "hash": "9070c972d4eec5b2f91a4d48",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists data exports you can access.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "status": "active"
+          },
+          "read": [
+            "payload[0].status",
+            "capacity.in_use"
+          ]
+        }
+      }
+    },
+    "operations/contactExportCreate": {
+      "hash": "0f695401543a685c499f767d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a private export of contacts or conversations.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "body": {
+              "data_type": "conversations",
+              "columns": [
+                "conversation_display_id",
+                "created_at"
+              ]
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/conversationExportPreview": {
+      "hash": "ae2d51f83c19cdbd5ca8baee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Previews up to five conversations that an export would include.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "data_type": "conversations",
+            "columns": [
+              "conversation_display_id",
+              "inbox_name"
+            ]
+          },
+          "read": [
+            "file_format",
+            "rows"
+          ]
+        }
+      }
+    },
+    "operations/dataExportShow": {
+      "hash": "a9628d956a48eec93682d375",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status of a data export.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 61
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/dataExportRetry": {
+      "hash": "ffb49f48acb7e6832afadbf3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retries a data export with the same criteria.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 61
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/dataExportDownload": {
+      "hash": "0a59d88cf0eff645ebceb964",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a short-lived download link for a finished export.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 61
+          },
+          "read": [
+            "download_url"
+          ]
+        }
+      }
+    },
+    "operations/contactMerge": {
+      "hash": "45858537edf36fa614ea344f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Merges one contact into another.",
+        "notes": "The mergee contact is removed.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "base_contact_id": 1054,
+            "mergee_contact_id": 1188
+          },
+          "read": [
+            "payload"
+          ]
+        }
+      }
+    },
+    "operations/getAccountAutomationRule": {
+      "hash": "979e9018a71c077d918d2b15",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists automation rules.",
+        "example": {
+          "args": {
+            "account_id": 4821
+          },
+          "read": [
+            "payload"
+          ]
+        }
+      }
+    },
+    "operations/addNewAutomationRuleToAccount": {
+      "hash": "c0f7357351676a3b3020082a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an automation rule with conditions and actions.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "name": "Tag refunds",
+            "event_name": "conversation_created",
+            "conditions": [
+              {
+                "attribute_key": "content",
+                "filter_operator": "contains",
+                "values": [
+                  "refund"
+                ],
+                "query_operator": null
+              }
+            ],
+            "actions": [
+              {
+                "action_name": "add_label",
+                "action_params": [
+                  "refund"
+                ]
+              }
+            ]
+          },
+          "read": [
+            "payload"
+          ]
+        }
+      }
+    },
+    "operations/getDetailsOfASingleAutomationRule": {
+      "hash": "1411b9101d8702947227e4d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one automation rule.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 4
+          },
+          "read": [
+            "payload"
+          ]
+        }
+      }
+    },
+    "operations/updateAutomationRuleInAccount": {
+      "hash": "186f0ef15440c2eb95a1e0a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates or disables an automation rule.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 4,
+            "active": false
+          },
+          "read": [
+            "payload"
+          ]
+        }
+      }
+    },
+    "operations/deleteAutomationRuleFromAccount": {
+      "hash": "93d54b2afc09222ecbe830b7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an automation rule.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 4
+          }
+        }
+      }
+    },
+    "operations/getPortal": {
+      "hash": "acb24201a72df00aedcb9909",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists help center portals.",
+        "example": {
+          "args": {
+            "account_id": 4821
+          },
+          "read": [
+            "payload[0].slug"
+          ]
+        }
+      }
+    },
+    "operations/addNewPortalToAccount": {
+      "hash": "c8b0d308f690c71cafc10335",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a help center portal.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "name": "Acme Help",
+            "slug": "acme-help",
+            "color": "#1f93ff"
+          },
+          "read": [
+            "payload[0].slug"
+          ]
+        }
+      }
+    },
+    "operations/getDetailsOfASinglePortal": {
+      "hash": "d4c004570014d899c5ee3ce2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one help center portal.",
+        "example": {
+          "args": {
+            "portal_slug": "acme-help",
+            "account_id": 4821
+          },
+          "read": [
+            "custom_domain",
+            "config"
+          ]
+        }
+      }
+    },
+    "operations/updatePortalToAccount": {
+      "hash": "88e92b2eef5fb02b070579b5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a help center portal.",
+        "example": {
+          "args": {
+            "portal_slug": "acme-help",
+            "account_id": 4821,
+            "header_text": "How can we help?"
+          },
+          "read": [
+            "payload.header_text"
+          ]
+        }
+      }
+    },
+    "operations/addNewCategoryToAccount": {
+      "hash": "45e3e45227ea1b0976d9a2d4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a category to a help center portal.",
+        "example": {
+          "args": {
+            "portal_slug": "acme-help",
+            "account_id": 4821,
+            "name": "Getting started",
+            "slug": "getting-started",
+            "locale": "en"
+          },
+          "read": [
+            "id",
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/addNewArticleToAccount": {
+      "hash": "36c89f8a36f7c5a55216a68c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an article to a help center portal.",
+        "example": {
+          "args": {
+            "portal_slug": "acme-help",
+            "account_id": 4821,
+            "title": "Reset your password",
+            "content": "Open Settings and choose Reset password.",
+            "category_id": 2,
+            "author_id": 42
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/conversationListMeta": {
+      "hash": "2e1b51400b4a7e6d24a4e865",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts conversations by assignment.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "status": "open"
+          },
+          "read": [
+            "meta.unassigned_count",
+            "meta.all_count"
+          ]
+        }
+      }
+    },
+    "operations/conversationList": {
+      "hash": "f0f563152ec4034df7b83c0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists conversations filtered by assignee and status.",
+        "notes": "Only open conversations are returned by default.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "assignee_type": "all",
+            "status": "open",
+            "page": 1
+          },
+          "read": [
+            "data.payload[0].id"
+          ]
+        }
+      }
+    },
+    "operations/newConversation": {
+      "hash": "61924747fa02cb7cae6c11d4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a new conversation for a contact in an inbox.",
+        "notes": "Get `source_id` from `contactCreate` or `contactInboxCreation`.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "source_id": "cust-20931",
+            "inbox_id": 12,
+            "contact_id": 1054
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/conversationFilter": {
+      "hash": "8ba6a5c839c248ec17ab0342",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds conversations that match custom filter conditions.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "payload": [
+              {
+                "attribute_key": "status",
+                "filter_operator": "equal_to",
+                "values": [
+                  "pending"
+                ]
+              }
+            ]
+          },
+          "read": [
+            "data.payload[0].id"
+          ]
+        }
+      }
+    },
+    "operations/getDetailsOfAConversation": {
+      "hash": "a61cfbcb3fbdbc77bb2c3fe1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns full details of a conversation.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821
+          },
+          "read": [
+            "status",
+            "messages"
+          ]
+        }
+      }
+    },
+    "operations/updateConversation": {
+      "hash": "68f58cc01c8b31f5d816b6c4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a conversation's priority or SLA policy.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821,
+            "priority": "high",
+            "sla_policy_id": 2
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/toggleStatusOfAConversation": {
+      "hash": "6df6459f4bdd1a77a9542fa1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the status of a conversation.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821,
+            "status": "resolved"
+          },
+          "read": [
+            "payload.current_status"
+          ]
+        }
+      }
+    },
+    "operations/togglePriorityOfAConversation": {
+      "hash": "45600ec5e90fe687d1efb577",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets or clears a conversation's priority.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821,
+            "priority": "urgent"
+          }
+        }
+      }
+    },
+    "operations/toggleTypingStatusOfAConversation": {
+      "hash": "a1d5a988b7c93b2be6251416",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows or hides the typing indicator in a conversation.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821,
+            "typing_status": "on"
+          }
+        }
+      }
+    },
+    "operations/conversationUpdateLastSeen": {
+      "hash": "188e7a2eac17dd3837de13c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a conversation as seen by the current agent.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/updateCustomAttributesOfAConversation": {
+      "hash": "ee1b3eb0cc32cea7cafc8e68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets custom attributes on a conversation.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821,
+            "custom_attributes": {
+              "order_id": "A-10482"
+            },
+            "merge": true
+          },
+          "read": [
+            "custom_attributes"
+          ]
+        }
+      }
+    },
+    "operations/destroyCustomAttributesOfAConversation": {
+      "hash": "fc3c902b48ca366258160e65",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes custom attribute keys from a conversation.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821,
+            "custom_attributes": [
+              "order_id"
+            ]
+          },
+          "read": [
+            "custom_attributes"
+          ]
+        }
+      }
+    },
+    "operations/assignAConversation": {
+      "hash": "bf9a0e5f407c96392897b0ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assigns a conversation to an agent or a team.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821,
+            "assignee_id": 42
+          },
+          "read": [
+            "id",
+            "available_name"
+          ]
+        }
+      }
+    },
+    "operations/listAllLabelsOfAConversation": {
+      "hash": "d94c85c82ef5715ae6f0c2ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the labels on a conversation.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821
+          },
+          "read": [
+            "payload"
+          ]
+        }
+      }
+    },
+    "operations/conversationAddLabels": {
+      "hash": "fb91f3a1e119c782bb932c82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the labels on a conversation.",
+        "notes": "Include existing labels you want to keep.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821,
+            "labels": [
+              "billing",
+              "refund"
+            ]
+          },
+          "read": [
+            "payload"
+          ]
+        }
+      }
+    },
+    "operations/getConversationReportingEvents": {
+      "hash": "6a2f7733ada9cf704a180c57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists timing events such as first response for a conversation.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821
+          },
+          "read": [
+            "[0].name",
+            "[0].value"
+          ]
+        }
+      }
+    },
+    "operations/getAccountBrandedEmailLayout": {
+      "hash": "53c864f2755417faec8aa0a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the Liquid layout used for branded emails.",
+        "example": {
+          "args": {
+            "account_id": 4821
+          },
+          "read": [
+            "branded_email_layout"
+          ]
+        }
+      }
+    },
+    "operations/updateAccountBrandedEmailLayout": {
+      "hash": "bff937e92e27c44eb9cf7000",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates or clears the branded email layout.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "branded_email_layout": "<div class=\"mail\">{{ content_for_layout }}</div>"
+          },
+          "read": [
+            "branded_email_layout"
+          ]
+        }
+      }
+    },
+    "operations/listAllInboxes": {
+      "hash": "099e01ac399543383e551251",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the inboxes in the account.",
+        "example": {
+          "args": {
+            "account_id": 4821
+          },
+          "read": [
+            "payload[0].id",
+            "payload[0].channel_type"
+          ]
+        }
+      }
+    },
+    "operations/inboxCreation": {
+      "hash": "fc8e1b0296dcbbe887a9f0ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an inbox for a channel.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "name": "Mobile app support",
+            "channel": {
+              "type": "api",
+              "webhook_url": "https://example.com/hooks/chatwoot"
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getInbox": {
+      "hash": "15bb0b83c8502e4640003f16",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one inbox.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 12
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateInbox": {
+      "hash": "d791aba881646cdcb15495a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates inbox settings.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 12,
+            "greeting_enabled": true,
+            "greeting_message": "Hi! How can we help?"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listWhatsappMessageTemplates": {
+      "hash": "eafeac6e6ac4ed3a4f705ed0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists cached WhatsApp message templates for an inbox.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 12
+          },
+          "read": [
+            "payload[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getInboxAgentBot": {
+      "hash": "26ec0070fd0571bb834e6f51",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the agent bot attached to an inbox.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 12
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateAgentBot": {
+      "hash": "31f3d7ddc1916ac227d1a24f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches an agent bot to an inbox.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 12,
+            "agent_bot": 7
+          }
+        }
+      }
+    },
+    "operations/getInboxMembers": {
+      "hash": "a0027bed282bd79b78a6d0a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the agents assigned to an inbox.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "inbox_id": 12
+          },
+          "read": [
+            "payload[0].email"
+          ]
+        }
+      }
+    },
+    "operations/addNewAgentToInbox": {
+      "hash": "96c7d170d8a2b07210232683",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds agents to an inbox.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "inbox_id": 12,
+            "user_ids": [
+              42
+            ]
+          },
+          "read": [
+            "payload"
+          ]
+        }
+      }
+    },
+    "operations/updateAgentsInInbox": {
+      "hash": "57bd9bbaa482d812d7f88f37",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the full list of agents in an inbox.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "inbox_id": "12",
+            "user_ids": [
+              42,
+              43
+            ]
+          },
+          "read": [
+            "payload"
+          ]
+        }
+      }
+    },
+    "operations/deleteAgentInInbox": {
+      "hash": "7ff5960c74944de1243ce50d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes agents from an inbox.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "inbox_id": "12",
+            "user_ids": [
+              43
+            ]
+          }
+        }
+      }
+    },
+    "operations/listAllLabels": {
+      "hash": "f306b6fb93c8adcfd65cd5dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the labels defined in the account.",
+        "example": {
+          "args": {
+            "account_id": 4821
+          },
+          "read": [
+            "payload[0].title"
+          ]
+        }
+      }
+    },
+    "operations/createALabel": {
+      "hash": "b5a13ac5ba57b40f63420a74",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a label.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "title": "refund",
+            "color": "#e5484d",
+            "show_on_sidebar": true
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getDetailsOfASingleLabel": {
+      "hash": "896618acad47008c18df192b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one label.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 8
+          },
+          "read": [
+            "title",
+            "color"
+          ]
+        }
+      }
+    },
+    "operations/updateALabel": {
+      "hash": "2b59e891e45a6f76135cbf24",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a label.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 8,
+            "description": "Customer asked for a refund"
+          },
+          "read": [
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/deleteALabel": {
+      "hash": "4481342ee4dcfbc7081ca948",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a label.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 8
+          }
+        }
+      }
+    },
+    "operations/listAllMessages": {
+      "hash": "9c80c512f1e11fbad992e8f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists messages in a conversation.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821,
+            "before": 90210
+          },
+          "read": [
+            "payload[0].content"
+          ]
+        }
+      }
+    },
+    "operations/createANewMessageInAConversation": {
+      "hash": "db2ca5fdf3fc5dff91740f2b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a message or private note in a conversation.",
+        "notes": "Incoming messages can be created only in API inboxes.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821,
+            "content": "Thanks for waiting. Your order has shipped.",
+            "message_type": "outgoing"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/updateMessageStatus": {
+      "hash": "bd626d6abb6ca62f13c381a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the delivery status of a message.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821,
+            "message_id": 90210,
+            "status": "delivered"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/deleteAMessage": {
+      "hash": "cf13e242f1802bd03dcbdb4b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a message and its attachments.",
+        "example": {
+          "args": {
+            "conversation_id": 318,
+            "account_id": 4821,
+            "message_id": 90210
+          }
+        }
+      }
+    },
+    "operations/getDetailsOfAllIntegrations": {
+      "hash": "b2c49b7a17645d3648a2068f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists available integrations and their status.",
+        "example": {
+          "args": {
+            "account_id": 4821
+          },
+          "read": [
+            "payload[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createAnIntegrationHook": {
+      "hash": "c82e3a13fe3d54ce0dfd1e6c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Connects an integration by creating a hook.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "app_id": 1,
+            "inbox_id": 12,
+            "settings": {
+              "locale": "en"
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateAnIntegrationsHook": {
+      "hash": "00561c88239ac6f76943dbe7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an integration hook.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "hook_id": 6,
+            "status": 0
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnIntegrationHook": {
+      "hash": "2e4096717e836746bf69ae65",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Disconnects an integration hook.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "hook_id": 6
+          }
+        }
+      }
+    },
+    "operations/fetchProfile": {
+      "hash": "b2c291c57cb54207bcea20d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the profile of the current user.",
+        "notes": "The response includes the user's access token, so avoid logging it.",
+        "example": {
+          "args": {},
+          "read": [
+            "available_name",
+            "account_id"
+          ]
+        }
+      }
+    },
+    "operations/updateProfile": {
+      "hash": "9d41c5f881ba4e7d9c016e9d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the current user's profile.",
+        "example": {
+          "args": {
+            "profile": {
+              "display_name": "Ravi",
+              "message_signature": "Ravi, Acme Support"
+            }
+          },
+          "read": [
+            "available_name"
+          ]
+        }
+      }
+    },
+    "operations/listAllTeams": {
+      "hash": "c7d2f313914618693458519f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists teams in the account.",
+        "example": {
+          "args": {
+            "account_id": 4821
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createATeam": {
+      "hash": "a34cd6283073fdfc337adf52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a team.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "name": "Billing",
+            "allow_auto_assign": true
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getDetailsOfASingleTeam": {
+      "hash": "0563001f14d60fab1543c4fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one team.",
+        "example": {
+          "args": {
+            "team_id": 3,
+            "account_id": 4821
+          },
+          "read": [
+            "name",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/updateATeam": {
+      "hash": "54d2b64d91fac1564f6c900d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a team.",
+        "example": {
+          "args": {
+            "team_id": 3,
+            "account_id": 4821,
+            "allow_auto_assign": false
+          },
+          "read": [
+            "allow_auto_assign"
+          ]
+        }
+      }
+    },
+    "operations/deleteATeam": {
+      "hash": "b4edb8e91e72b31aee616c1b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a team.",
+        "example": {
+          "args": {
+            "team_id": 3,
+            "account_id": 4821
+          }
+        }
+      }
+    },
+    "operations/getTeamMembers": {
+      "hash": "579c3a45842346ecaad8ab1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the agents on a team.",
+        "example": {
+          "args": {
+            "team_id": 3,
+            "account_id": 4821
+          },
+          "read": [
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addNewAgentToTeam": {
+      "hash": "0d5a39058d6d6a27e9d3e268",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds agents to a team.",
+        "example": {
+          "args": {
+            "team_id": 3,
+            "account_id": 4821,
+            "user_ids": [
+              42
+            ]
+          },
+          "read": [
+            "[0].id"
+          ]
+        }
+      }
+    },
+    "operations/updateAgentsInTeam": {
+      "hash": "bb5975e0838042558e99057b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the full membership of a team.",
+        "example": {
+          "args": {
+            "team_id": 3,
+            "account_id": 4821,
+            "user_ids": [
+              42,
+              43
+            ]
+          },
+          "read": [
+            "[0].id"
+          ]
+        }
+      }
+    },
+    "operations/deleteAgentInTeam": {
+      "hash": "7071b69f3b25543aa06fbbdb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes agents from a team.",
+        "example": {
+          "args": {
+            "team_id": 3,
+            "account_id": 4821,
+            "user_ids": [
+              43
+            ]
+          }
+        }
+      }
+    },
+    "operations/listAllFilters": {
+      "hash": "f4b358d270949d71bd8feec9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user's saved filters.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "filter_type": "conversation"
+          },
+          "read": [
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createACustomFilter": {
+      "hash": "9610b29f3e9e37ab4af48e30",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a custom filter.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "name": "Pending",
+            "type": "conversation",
+            "query": {
+              "payload": [
+                {
+                  "attribute_key": "status",
+                  "filter_operator": "equal_to",
+                  "values": [
+                    "pending"
+                  ]
+                }
+              ]
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getDetailsOfASingleCustomFilter": {
+      "hash": "b590ddd4db56b03987b726cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one saved filter.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "custom_filter_id": 11
+          },
+          "read": [
+            "name",
+            "query"
+          ]
+        }
+      }
+    },
+    "operations/updateACustomFilter": {
+      "hash": "b5544cc858981eb2bb6362b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a saved filter.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "custom_filter_id": 11,
+            "name": "Waiting on customer"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteACustomFilter": {
+      "hash": "78452b43a45f40f610bd7503",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a saved filter.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "custom_filter_id": 11
+          }
+        }
+      }
+    },
+    "operations/listAllWebhooks": {
+      "hash": "67927d731dcf97dd1e512ca1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists webhooks in the account.",
+        "example": {
+          "args": {
+            "account_id": 4821
+          },
+          "read": [
+            "[0].url"
+          ]
+        }
+      }
+    },
+    "operations/createAWebhook": {
+      "hash": "41aa3f3eaafadd9dab61e648",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes a URL to account events.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "name": "CRM sync",
+            "url": "https://example.com/hooks/chatwoot",
+            "subscriptions": [
+              "conversation_created",
+              "message_created"
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/updateAWebhook": {
+      "hash": "cbb9b32d81a7575bca8d8ccd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a webhook's URL or events.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "webhook_id": 3,
+            "subscriptions": [
+              "conversation_status_changed"
+            ]
+          },
+          "read": [
+            "subscriptions"
+          ]
+        }
+      }
+    },
+    "operations/deleteAWebhook": {
+      "hash": "7f44e16afff10c6410860b50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a webhook.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "webhook_id": 3
+          }
+        }
+      }
+    },
+    "operations/getAccountReportingEvents": {
+      "hash": "0b81666059f0f21cb9fa7109",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists reporting events across the account.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "since": "1796083200",
+            "until": "1798675200",
+            "name": "first_response"
+          },
+          "read": [
+            "payload[0].value"
+          ]
+        }
+      }
+    },
+    "operations/listAllConversationStatistics": {
+      "hash": "3cf7fbede4ee4aa66b8a0a86",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a time series for one support metric.",
+        "notes": "`since` and `until` are UNIX timestamps.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "type": "account",
+            "metric": "conversations_count",
+            "since": "1796083200",
+            "until": "1798675200"
+          },
+          "read": [
+            "[0].value"
+          ]
+        }
+      }
+    },
+    "operations/listAllConversationStatisticsSummary": {
+      "hash": "80979e52759c0cda04f91f9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes support metrics over a period.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "type": "account",
+            "since": "1796083200",
+            "until": "1798675200"
+          },
+          "read": [
+            "conversations_count",
+            "avg_first_response_time"
+          ]
+        }
+      }
+    },
+    "operations/getAccountConversationMetrics": {
+      "hash": "4817ab7993d636834484272d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns live counts of open, unattended, and unassigned conversations.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "type": "account"
+          },
+          "read": [
+            "open",
+            "unattended"
+          ]
+        }
+      }
+    },
+    "operations/getAgentConversationMetrics": {
+      "hash": "a40487ecc548c90a8565c4a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns live conversation counts per agent.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "type": "agent"
+          },
+          "read": [
+            "[0].name",
+            "[0].metric"
+          ]
+        }
+      }
+    },
+    "operations/getChannelSummaryReport": {
+      "hash": "57dc4c4ae58488f79ce63b2a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts conversations by channel and status.",
+        "notes": "The range is limited to six months.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "since": "1796083200",
+            "until": "1798675200"
+          },
+          "read": [
+            "[\"Channel::WebWidget\"].total"
+          ]
+        }
+      }
+    },
+    "operations/getInboxSummaryReport": {
+      "hash": "99ef894ee221c1d63f6b03c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes conversation statistics per inbox.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "since": "1796083200",
+            "until": "1798675200"
+          },
+          "read": [
+            "[0].conversations_count"
+          ]
+        }
+      }
+    },
+    "operations/getAgentSummaryReport": {
+      "hash": "7788d1bef1577ec64006d50c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes conversation statistics per agent.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "since": "1796083200",
+            "until": "1798675200",
+            "business_hours": true
+          },
+          "read": [
+            "[0].avg_first_response_time"
+          ]
+        }
+      }
+    },
+    "operations/getTeamSummaryReport": {
+      "hash": "4131629a23de88feefb4a63f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes conversation statistics per team.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "since": "1796083200",
+            "until": "1798675200"
+          },
+          "read": [
+            "[0].resolved_conversations_count"
+          ]
+        }
+      }
+    },
+    "operations/getFirstResponseTimeDistribution": {
+      "hash": "a314d074ec47b9d1bddbad62",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns how first response times are distributed across time buckets.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "since": "1796083200",
+            "until": "1798675200"
+          },
+          "read": [
+            "[\"Channel::WebWidget\"][\"0-1h\"]"
+          ]
+        }
+      }
+    },
+    "operations/getInboxLabelMatrix": {
+      "hash": "aaeb1f8141a06c903e81b1af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns conversation counts for each inbox and label pair.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "since": "1796083200",
+            "until": "1798675200"
+          },
+          "read": [
+            "matrix"
+          ]
+        }
+      }
+    },
+    "operations/getOutgoingMessagesCount": {
+      "hash": "3e5894cc209b4f053b84cffd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts outgoing messages grouped by agent, team, inbox, or label.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "group_by": "agent",
+            "since": "1796083200",
+            "until": "1798675200"
+          },
+          "read": [
+            "[0].outgoing_messages_count"
+          ]
+        }
+      }
+    },
+    "operations/listCampaigns": {
+      "hash": "e6b46155fa75e835816e0a05",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists campaigns in the account.",
+        "example": {
+          "args": {
+            "account_id": 4821
+          },
+          "read": [
+            "[0].title"
+          ]
+        }
+      }
+    },
+    "operations/createCampaign": {
+      "hash": "e12c797ab422602e467521e4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a campaign for an inbox.",
+        "notes": "The required campaign fields depend on the inbox channel.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "campaign": {
+              "title": "Holiday hours",
+              "inbox_id": 12,
+              "message": "Our team is offline on January 1.",
+              "scheduled_at": "2026-12-30T15:00:00Z",
+              "audience": [
+                {
+                  "id": 8,
+                  "type": "Label"
+                }
+              ]
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getCampaign": {
+      "hash": "1f31d84a4cacc0a61e339a19",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one campaign.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 15
+          },
+          "read": [
+            "title"
+          ]
+        }
+      }
+    },
+    "operations/updateCampaign": {
+      "hash": "6f2a74b80f7f7393e0b993a0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a campaign.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 15,
+            "campaign": {
+              "enabled": false
+            }
+          },
+          "read": [
+            "title"
+          ]
+        }
+      }
+    },
+    "operations/deleteCampaign": {
+      "hash": "097e19891e4ad6e60219a461",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a campaign.",
+        "example": {
+          "args": {
+            "account_id": 4821,
+            "id": 15
+          }
+        }
+      }
+    }
+  }
+}

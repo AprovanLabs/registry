@@ -1,0 +1,5528 @@
+{
+  "schemaVersion": 1,
+  "provider": "asana",
+  "units": {
+    "overview": {
+      "hash": "288aab358a8692fb4bdc74fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Asana API reads and updates the work tracked in Asana, including tasks, projects, portfolios, goals, and the people and teams responsible for them.",
+        "audience": "Developers building Asana integrations and operations, engineering, and IT teams automating project setup, reporting, and cross-tool sync.",
+        "capabilities": [
+          "Create, assign, search, and complete tasks and subtasks",
+          "Set up projects and sections, including from templates",
+          "Post comments and attach files to tasks",
+          "Define custom fields and set their values on tasks",
+          "Organize projects in portfolios and track progress against goals",
+          "Log time and manage timesheet approvals",
+          "Manage users, teams, and sharing permissions",
+          "Follow changes through webhooks or event polling"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "3d7d139f59a8e6610e539fdc",
+      "refs": "1978eeece2790f85aa9d429b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create a personal access token in the Asana developer console at app.asana.com/0/my-apps, or authorize an Asana OAuth app. Connect that credential to this provider. An OAuth app needs the `workspaces:read` scope for this call.",
+        "call": {
+          "operation": "getWorkspaces",
+          "args": {
+            "limit": 10
+          },
+          "description": "Lists the Asana workspaces available to the connected account.",
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        },
+        "result": "This prints the ID and name of your first workspace. Keep the `gid` handy, because most Asana list and create operations need a workspace."
+      }
+    },
+    "authentication": {
+      "hash": "d17e56bf8e76535a319b5ac7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Asana accepts OAuth 2.0 access tokens, personal access tokens, and service account tokens as bearer credentials. Requests act with the permissions of the token's owner. OAuth apps are further limited to the scopes enabled for them, and some administrative endpoints require a service account.",
+        "setup": [
+          "Open the Asana developer console at app.asana.com/0/my-apps.",
+          "For personal scripts and internal automation, create a personal access token and give it a descriptive name.",
+          "For an app that other people will connect, create an OAuth app, add its redirect URL, and choose its permission scopes.",
+          "Use a full-permissions grant when you need an endpoint that has no dedicated scope.",
+          "Connect the token or complete the OAuth authorization for this provider."
+        ],
+        "scopes": [
+          {
+            "name": "workspaces:read",
+            "description": "Read the workspaces and organizations the user belongs to."
+          },
+          {
+            "name": "users:read",
+            "description": "Read user profiles."
+          },
+          {
+            "name": "tasks:read",
+            "description": "Read and search tasks."
+          },
+          {
+            "name": "tasks:write",
+            "description": "Create and update tasks."
+          },
+          {
+            "name": "projects:read",
+            "description": "Read projects and their task counts."
+          },
+          {
+            "name": "projects:write",
+            "description": "Create and update projects."
+          },
+          {
+            "name": "stories:read",
+            "description": "Read comments and activity history."
+          },
+          {
+            "name": "stories:write",
+            "description": "Post and edit comments."
+          },
+          {
+            "name": "webhooks:write",
+            "description": "Create and update webhooks."
+          }
+        ],
+        "docsUrl": "https://developers.asana.com/docs/oauth"
+      }
+    },
+    "guides": {
+      "hash": "0951cf9f998f7c19b647a2dd",
+      "refs": "0bc2df53ea14a218867fe84e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "set-up-project",
+            "title": "Set up a project with its first task",
+            "summary": "Create a project in a workspace, add a section, create a task, and place the task in that section.",
+            "inputs": {
+              "workspaceId": "1204839201748563"
+            },
+            "steps": [
+              {
+                "title": "Create the project",
+                "body": "Start with a board-style project.",
+                "call": {
+                  "operation": "createProject",
+                  "as": "project",
+                  "args": {
+                    "data": {
+                      "name": "Spring product launch",
+                      "default_view": "board"
+                    }
+                  },
+                  "bind": {
+                    "data.workspace": "workspaceId"
+                  }
+                },
+                "show": [
+                  "project.data.gid"
+                ]
+              },
+              {
+                "title": "Add a section",
+                "body": "Sections appear as columns on the board.",
+                "call": {
+                  "operation": "createSectionForProject",
+                  "as": "section",
+                  "args": {
+                    "data": {
+                      "name": "To do"
+                    }
+                  },
+                  "bind": {
+                    "project_gid": "project.data.gid"
+                  }
+                }
+              },
+              {
+                "title": "Create a task",
+                "body": "Assign the task to yourself and give it a due date.",
+                "call": {
+                  "operation": "createTask",
+                  "as": "task",
+                  "args": {
+                    "data": {
+                      "name": "Finalize launch date with sales",
+                      "assignee": "me",
+                      "due_on": "2027-01-15",
+                      "projects": []
+                    }
+                  },
+                  "bind": {
+                    "data.projects[0]": "project.data.gid"
+                  }
+                }
+              },
+              {
+                "title": "Move the task into the section",
+                "body": "The created task lands in the default section, so move it where it belongs.",
+                "call": {
+                  "operation": "addTaskForSection",
+                  "as": "placement",
+                  "args": {
+                    "data": {}
+                  },
+                  "bind": {
+                    "section_gid": "section.data.gid",
+                    "data.task": "task.data.gid"
+                  }
+                },
+                "show": [
+                  "placement.data"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "review-my-tasks",
+            "title": "Review your open tasks",
+            "summary": "Find your workspace, open your My Tasks list, and inspect the first open task.",
+            "steps": [
+              {
+                "title": "Find your workspace",
+                "body": "Each user has a separate My Tasks list per workspace.",
+                "call": {
+                  "operation": "getWorkspaces",
+                  "as": "workspaces",
+                  "args": {
+                    "limit": 10
+                  }
+                }
+              },
+              {
+                "title": "Locate your task list",
+                "body": "The alias `me` refers to the authenticated user.",
+                "call": {
+                  "operation": "getUserTaskListForUser",
+                  "as": "myList",
+                  "args": {
+                    "user_gid": "me"
+                  },
+                  "bind": {
+                    "workspace": "workspaces.data[0].gid"
+                  }
+                }
+              },
+              {
+                "title": "List open tasks",
+                "body": "Setting `completed_since` to `now` hides finished work.",
+                "call": {
+                  "operation": "getTasksForUserTaskList",
+                  "as": "tasks",
+                  "args": {
+                    "completed_since": "now",
+                    "limit": 20
+                  },
+                  "bind": {
+                    "user_task_list_gid": "myList.data.gid"
+                  }
+                },
+                "show": [
+                  "tasks.data[0].name"
+                ]
+              },
+              {
+                "title": "Inspect the first task",
+                "body": "Fetch the full record to see its due date and description.",
+                "call": {
+                  "operation": "getTask",
+                  "as": "task",
+                  "args": {},
+                  "bind": {
+                    "task_gid": "tasks.data[0].gid"
+                  }
+                },
+                "show": [
+                  "task.data.due_on",
+                  "task.data.notes"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "triage-intake",
+            "title": "Triage an incoming request",
+            "summary": "Take the first open task in an intake section, assign it, and leave a comment.",
+            "inputs": {
+              "sectionId": "1206912450387790"
+            },
+            "steps": [
+              {
+                "title": "Look in the intake section",
+                "body": "Load the open requests waiting in the section.",
+                "call": {
+                  "operation": "getTasksForSection",
+                  "as": "queue",
+                  "args": {
+                    "completed_since": "now",
+                    "limit": 10
+                  },
+                  "bind": {
+                    "section_gid": "sectionId"
+                  }
+                },
+                "show": [
+                  "queue.data[0].name"
+                ]
+              },
+              {
+                "title": "Assign the request",
+                "body": "Set an owner and a target date.",
+                "call": {
+                  "operation": "updateTask",
+                  "as": "task",
+                  "args": {
+                    "data": {
+                      "assignee": "me",
+                      "due_on": "2027-01-22"
+                    }
+                  },
+                  "bind": {
+                    "task_gid": "queue.data[0].gid"
+                  }
+                }
+              },
+              {
+                "title": "Tell collaborators",
+                "body": "Post a comment so everyone following the task knows it has been picked up.",
+                "call": {
+                  "operation": "createStoryForTask",
+                  "as": "comment",
+                  "args": {
+                    "data": {
+                      "text": "I've picked this up and will share an update before the due date."
+                    }
+                  },
+                  "bind": {
+                    "task_gid": "task.data.gid"
+                  }
+                },
+                "show": [
+                  "comment.data.text"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "track-goal-progress",
+            "title": "Track numeric progress on a goal",
+            "summary": "Find a goal, give it a numeric target, and record the latest value.",
+            "steps": [
+              {
+                "title": "Find the team's goals",
+                "body": "List goals owned by one team.",
+                "call": {
+                  "operation": "getGoals",
+                  "as": "goals",
+                  "args": {
+                    "team": "1204839201751190"
+                  }
+                },
+                "show": [
+                  "goals.data[0].name"
+                ]
+              },
+              {
+                "title": "Define the metric",
+                "body": "Set a manually updated target of 200. This replaces any metric already on the goal.",
+                "call": {
+                  "operation": "createGoalMetric",
+                  "as": "goal",
+                  "args": {
+                    "data": {
+                      "resource_subtype": "number",
+                      "unit": "none",
+                      "precision": 0,
+                      "initial_number_value": 0,
+                      "current_number_value": 0,
+                      "target_number_value": 200,
+                      "progress_source": "manual"
+                    }
+                  },
+                  "bind": {
+                    "goal_gid": "goals.data[0].gid"
+                  }
+                }
+              },
+              {
+                "title": "Record progress",
+                "body": "Update the current value as new numbers come in.",
+                "call": {
+                  "operation": "updateGoalMetric",
+                  "as": "updated",
+                  "args": {
+                    "data": {
+                      "current_number_value": 85
+                    }
+                  },
+                  "bind": {
+                    "goal_gid": "goal.data.gid"
+                  }
+                },
+                "show": [
+                  "updated.data.metric.current_display_value"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "3a3960c441379143f77e30e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Pass `limit`, from 1 to 100, on list operations. Despite its name, `offset` is an opaque cursor: copy `next_page.offset` from one response into the next request and stop when `next_page` is null. Cursors expire after a while. Requests without `limit` can be truncated or time out on large collections. List results are compact, so add `opt_fields` to request more properties.",
+        "errors": "Failures return an `errors` array with a `message` for each problem. A 400 usually means a missing filter or invalid field, 401 an invalid or expired token, 402 a feature that needs a paid plan, 403 missing permission or scope, and 404 an unknown object. Server errors include a `phrase` to quote to Asana support.",
+        "rateLimits": "Asana allows 150 requests per minute per token on free plans and 1,500 on paid plans. Search is capped at 60 requests per minute, and separate limits apply to concurrent and computationally expensive requests. A limited request gets a 429. Wait the number of seconds in `Retry-After`, since early retries still consume quota.",
+        "webhooks": "Subscribe to changes on a resource such as a project with `createWebhook`. Your endpoint confirms the subscription by echoing the `X-Hook-Secret` handshake header, then uses that secret to verify the `X-Hook-Signature` on each delivery. Deliveries can occasionally be missed, so pair webhooks with periodic polling through `getEvents` or list calls when completeness matters."
+      }
+    },
+    "groups": {
+      "hash": "e0e626092968629c121bff24",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "summary": "Create, find, update, and organize tasks and subtasks.",
+            "operations": [
+              "getTaskCountsForProject",
+              "getTaskTemplates",
+              "getTaskTemplate",
+              "deleteTaskTemplate",
+              "getTasks",
+              "createTask",
+              "getTask",
+              "updateTask",
+              "deleteTask",
+              "duplicateTask",
+              "getTasksForProject",
+              "getTasksForSection",
+              "getTasksForTag",
+              "getTasksForUserTaskList",
+              "getTaskForCustomId",
+              "searchTasksForWorkspace",
+              "getSubtasksForTask",
+              "createSubtaskForTask",
+              "getUserTaskList",
+              "getUserTaskListForUser",
+              "addProjectForTask",
+              "removeProjectForTask",
+              "instantiateTask",
+              "setParentForTask",
+              "addFollowersForTask",
+              "removeFollowerForTask"
+            ]
+          },
+          {
+            "id": "dependencies",
+            "title": "Dependencies",
+            "summary": "Link tasks that block or wait on one another.",
+            "operations": [
+              "getDependenciesForTask",
+              "addDependenciesForTask",
+              "removeDependenciesForTask",
+              "getDependentsForTask",
+              "addDependentsForTask",
+              "removeDependentsForTask"
+            ]
+          },
+          {
+            "id": "projects",
+            "title": "Projects",
+            "summary": "Create and manage projects, briefs, templates, and project members.",
+            "operations": [
+              "getProjectBrief",
+              "updateProjectBrief",
+              "deleteProjectBrief",
+              "createProjectBrief",
+              "getProjectMembership",
+              "getProjectMembershipsForProject",
+              "getProjectTemplate",
+              "deleteProjectTemplate",
+              "getProjectTemplates",
+              "getProjectTemplatesForTeam",
+              "getProjects",
+              "createProject",
+              "getProject",
+              "updateProject",
+              "deleteProject",
+              "duplicateProject",
+              "getProjectsForTask",
+              "getProjectsForTeam",
+              "createProjectForTeam",
+              "getProjectsForWorkspace",
+              "createProjectForWorkspace",
+              "searchProjectsForWorkspace",
+              "projectSaveAsTemplate",
+              "instantiateProject",
+              "addMembersForProject",
+              "removeMembersForProject",
+              "addFollowersForProject",
+              "removeFollowersForProject"
+            ]
+          },
+          {
+            "id": "sections",
+            "title": "Sections",
+            "summary": "Organize a project into sections and move tasks between them.",
+            "operations": [
+              "addTaskForSection",
+              "getSection",
+              "updateSection",
+              "deleteSection",
+              "getSectionsForProject",
+              "createSectionForProject",
+              "insertSectionForProject"
+            ]
+          },
+          {
+            "id": "stories",
+            "title": "Comments and activity",
+            "summary": "Read comments, activity history, and reactions, and post new comments.",
+            "operations": [
+              "getStory",
+              "updateStory",
+              "deleteStory",
+              "getStoriesForTask",
+              "createStoryForTask",
+              "getStoriesForGoal",
+              "createStoryForGoal",
+              "getReactionsOnObject"
+            ]
+          },
+          {
+            "id": "status-updates",
+            "title": "Status updates",
+            "summary": "Publish and read status updates for projects, portfolios, and goals.",
+            "operations": [
+              "getProjectStatus",
+              "deleteProjectStatus",
+              "getProjectStatusesForProject",
+              "createProjectStatusForProject",
+              "getStatus",
+              "deleteStatus",
+              "getStatusesForObject",
+              "createStatusForObject"
+            ]
+          },
+          {
+            "id": "attachments",
+            "title": "Attachments",
+            "summary": "Attach files and links to tasks, projects, and briefs.",
+            "operations": [
+              "getAttachment",
+              "deleteAttachment",
+              "getAttachmentsForObject",
+              "createAttachmentForObject"
+            ]
+          },
+          {
+            "id": "tags",
+            "title": "Tags",
+            "summary": "Manage tags and apply them to tasks.",
+            "operations": [
+              "getTags",
+              "createTag",
+              "getTag",
+              "updateTag",
+              "deleteTag",
+              "getTagsForTask",
+              "getTagsForWorkspace",
+              "createTagForWorkspace",
+              "addTagForTask",
+              "removeTagForTask"
+            ]
+          },
+          {
+            "id": "custom-fields",
+            "title": "Custom fields and types",
+            "summary": "Define custom fields, manage their choices, apply them to work, and read custom types.",
+            "operations": [
+              "getCustomFieldSettingsForProject",
+              "getCustomFieldSettingsForPortfolio",
+              "getCustomFieldSettingsForGoal",
+              "getCustomFieldSettingsForTeam",
+              "createCustomField",
+              "getCustomField",
+              "updateCustomField",
+              "deleteCustomField",
+              "getCustomFieldsForWorkspace",
+              "addCustomFieldSettingForGoal",
+              "removeCustomFieldSettingForGoal",
+              "addCustomFieldSettingForPortfolio",
+              "removeCustomFieldSettingForPortfolio",
+              "addCustomFieldSettingForProject",
+              "removeCustomFieldSettingForProject",
+              "createEnumOptionForCustomField",
+              "insertEnumOptionForCustomField",
+              "updateEnumOption",
+              "getCustomTypes",
+              "getCustomType"
+            ]
+          },
+          {
+            "id": "portfolios",
+            "title": "Portfolios",
+            "summary": "Group projects into portfolios and manage their contents and members.",
+            "operations": [
+              "getProjectPortfolioSetting",
+              "updateProjectPortfolioSetting",
+              "getProjectPortfolioSettingsForProject",
+              "getProjectPortfolioSettingsForPortfolio",
+              "getPortfolioMemberships",
+              "getPortfolioMembership",
+              "getPortfolioMembershipsForPortfolio",
+              "getPortfolios",
+              "createPortfolio",
+              "getPortfolio",
+              "updatePortfolio",
+              "deletePortfolio",
+              "duplicatePortfolio",
+              "getItemsForPortfolio",
+              "addItemForPortfolio",
+              "removeItemForPortfolio",
+              "addMembersForPortfolio",
+              "removeMembersForPortfolio"
+            ]
+          },
+          {
+            "id": "goals",
+            "title": "Goals",
+            "summary": "Set goals, measure progress, link supporting work, and browse time periods.",
+            "operations": [
+              "getGoalRelationship",
+              "updateGoalRelationship",
+              "getGoalRelationships",
+              "getGoal",
+              "updateGoal",
+              "deleteGoal",
+              "getGoals",
+              "createGoal",
+              "createGoalMetric",
+              "updateGoalMetric",
+              "addSupportingRelationship",
+              "removeSupportingRelationship",
+              "getTimePeriod",
+              "getTimePeriods",
+              "addFollowers",
+              "removeFollowers",
+              "getParentGoalsForGoal"
+            ]
+          },
+          {
+            "id": "time-tracking",
+            "title": "Time tracking",
+            "summary": "Log time, manage categories, and approve timesheets.",
+            "operations": [
+              "getTimeTrackingCategory",
+              "updateTimeTrackingCategory",
+              "deleteTimeTrackingCategory",
+              "getTimeTrackingEntriesForTimeTrackingCategory",
+              "getTimeTrackingCategories",
+              "createTimeTrackingCategory",
+              "getTimeTrackingEntriesForTask",
+              "createTimeTrackingEntry",
+              "getTimeTrackingEntry",
+              "updateTimeTrackingEntry",
+              "deleteTimeTrackingEntry",
+              "getTimeTrackingEntries",
+              "getTimesheetApprovalStatus",
+              "updateTimesheetApprovalStatus",
+              "getTimesheetApprovalStatuses",
+              "createTimesheetApprovalStatus"
+            ]
+          },
+          {
+            "id": "resource-planning",
+            "title": "Resource planning",
+            "summary": "Manage allocations, budgets, rates, and out-of-office dates.",
+            "operations": [
+              "getAllocation",
+              "updateAllocation",
+              "deleteAllocation",
+              "getAllocations",
+              "createAllocation",
+              "getBudgets",
+              "createBudget",
+              "getBudget",
+              "updateBudget",
+              "deleteBudget",
+              "getRates",
+              "createRate",
+              "getRate",
+              "updateRate",
+              "deleteRate",
+              "getOooEntry",
+              "updateOooEntry",
+              "deleteOooEntry",
+              "getOooEntries",
+              "createOooEntry"
+            ]
+          },
+          {
+            "id": "access",
+            "title": "Access and roles",
+            "summary": "Control sharing, handle access requests, and manage roles.",
+            "operations": [
+              "getAccessRequests",
+              "createAccessRequest",
+              "approveAccessRequest",
+              "rejectAccessRequest",
+              "getMemberships",
+              "createMembership",
+              "getMembership",
+              "updateMembership",
+              "deleteMembership",
+              "getRoles",
+              "createRole",
+              "getRole",
+              "updateRole",
+              "deleteRole"
+            ]
+          },
+          {
+            "id": "teams",
+            "title": "Teams",
+            "summary": "Create teams and manage who belongs to them.",
+            "operations": [
+              "getTeamMembership",
+              "getTeamMemberships",
+              "getTeamMembershipsForTeam",
+              "getTeamMembershipsForUser",
+              "createTeam",
+              "getTeam",
+              "updateTeam",
+              "getTeamsForWorkspace",
+              "getTeamsForUser",
+              "addUserForTeam",
+              "removeUserForTeam"
+            ]
+          },
+          {
+            "id": "users",
+            "title": "Users and AI Teammates",
+            "summary": "Look up users, their starred items, and AI Teammates.",
+            "operations": [
+              "getUsers",
+              "getUser",
+              "updateUser",
+              "getUsersForTeam",
+              "getUsersForWorkspace",
+              "getUserForWorkspace",
+              "updateUserForWorkspace",
+              "getAgentsForWorkspace",
+              "getAgent",
+              "getFavoritesForUser"
+            ]
+          },
+          {
+            "id": "workspaces",
+            "title": "Workspaces",
+            "summary": "Read workspaces, manage membership, and find objects with autocomplete.",
+            "operations": [
+              "addUserForWorkspace",
+              "removeUserForWorkspace",
+              "getWorkspaceMembership",
+              "getWorkspaceMembershipsForUser",
+              "getWorkspaceMembershipsForWorkspace",
+              "getWorkspaces",
+              "getWorkspace",
+              "updateWorkspace",
+              "typeaheadForWorkspace"
+            ]
+          },
+          {
+            "id": "events",
+            "title": "Webhooks, events, and rules",
+            "summary": "Subscribe to changes, poll event streams, and trigger automation rules.",
+            "operations": [
+              "getWorkspaceEvents",
+              "getWebhooks",
+              "createWebhook",
+              "getWebhook",
+              "updateWebhook",
+              "deleteWebhook",
+              "getEvents",
+              "triggerRule"
+            ]
+          },
+          {
+            "id": "admin",
+            "title": "Exports and administration",
+            "summary": "Read audit logs, export data, batch requests, and monitor background jobs.",
+            "operations": [
+              "createOrganizationExport",
+              "getOrganizationExport",
+              "getAuditLogEvents",
+              "createBatchRequest",
+              "createGraphExport",
+              "createResourceExport",
+              "getJob"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getAccessRequests": {
+      "hash": "eec92cf07ac07012f32e9dfc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists pending requests for access to a project or portfolio.",
+        "example": {
+          "args": {
+            "target": "1206912450387712"
+          },
+          "read": [
+            "data[0].message",
+            "data[0].requester.gid"
+          ]
+        }
+      }
+    },
+    "operations/createAccessRequest": {
+      "hash": "f676fdece21dc8d956e07913",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Asks the owner of a private project or portfolio for access.",
+        "example": {
+          "args": {
+            "data": {
+              "target": "1206912450387712",
+              "message": "I'm joining the launch team and need to review the open tasks."
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.approval_status"
+          ]
+        }
+      }
+    },
+    "operations/approveAccessRequest": {
+      "hash": "1658e13aefba3884edffd7cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants the access someone requested for a project or portfolio.",
+        "example": {
+          "args": {
+            "access_request_gid": "1207482019374650"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/rejectAccessRequest": {
+      "hash": "f8d31637f40dcdbdc6c170d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Declines a pending access request.",
+        "example": {
+          "args": {
+            "access_request_gid": "1207482019374650"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getAgentsForWorkspace": {
+      "hash": "7aeba6f3335a71b3e0f9e02c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the AI Teammates configured in a workspace.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "limit": 20
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getAgent": {
+      "hash": "069145531f8e374d9def69eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full record of one AI Teammate.",
+        "example": {
+          "args": {
+            "agent_gid": "1207261849305512"
+          },
+          "read": [
+            "data.name",
+            "data.description"
+          ]
+        }
+      }
+    },
+    "operations/getAllocation": {
+      "hash": "fe5cbbe9e7c3b6b33a912cfd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one allocation of a person's time on a project.",
+        "example": {
+          "args": {
+            "allocation_gid": "1207395810472266"
+          },
+          "read": [
+            "data.effort",
+            "data.end_date"
+          ]
+        }
+      }
+    },
+    "operations/updateAllocation": {
+      "hash": "cae75d698e373177bf3d00e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the dates, effort, assignee, or project of an allocation.",
+        "example": {
+          "args": {
+            "allocation_gid": "1207395810472266",
+            "data": {
+              "effort": {
+                "type": "percent",
+                "value": 40
+              }
+            }
+          },
+          "read": [
+            "data.effort"
+          ]
+        }
+      }
+    },
+    "operations/deleteAllocation": {
+      "hash": "178f43fbcb9adbbe9b9ab145",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an allocation.",
+        "example": {
+          "args": {
+            "allocation_gid": "1207395810472266"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getAllocations": {
+      "hash": "8250d19300ff3ee5e86b9494",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists allocations for a project or an assignee.",
+        "example": {
+          "args": {
+            "parent": "1206912450387712",
+            "opt_fields": [
+              "assignee.name",
+              "effort"
+            ]
+          },
+          "read": [
+            "data[0].assignee.name"
+          ]
+        }
+      }
+    },
+    "operations/createAllocation": {
+      "hash": "3afd2354daeea5c081273cea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reserves part of an assignee's time on a project for a date range.",
+        "example": {
+          "args": {
+            "data": {
+              "assignee": "1204839255102267",
+              "parent": "1206912450387712",
+              "start_date": "2027-02-01",
+              "end_date": "2027-02-26",
+              "effort": {
+                "type": "hours",
+                "value": 60
+              }
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getAttachment": {
+      "hash": "d777982137940e1a0d861a14",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an attachment's details, including its download link.",
+        "example": {
+          "args": {
+            "attachment_gid": "1207355102938471"
+          },
+          "read": [
+            "data.name",
+            "data.download_url"
+          ]
+        }
+      }
+    },
+    "operations/deleteAttachment": {
+      "hash": "bb6500b0644d36d135f0a4c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an attachment from its parent.",
+        "example": {
+          "args": {
+            "attachment_gid": "1207355102938471"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getAttachmentsForObject": {
+      "hash": "5766311829cede6d2d5fa4c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the attachments on a task, project, or project brief.",
+        "notes": "For a project, this covers files in the Key resources section of the project overview.",
+        "example": {
+          "args": {
+            "parent": "1207340918265534"
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createAttachmentForObject": {
+      "hash": "e94a1ece20d853c35f1de371",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a file or links an external URL as an attachment.",
+        "notes": "Send `file` for an upload of up to 100 MB, or `url` and `name` with `resource_subtype` set to `external` for a link.",
+        "example": {
+          "args": {
+            "parent": "1207340918265534",
+            "resource_subtype": "external",
+            "name": "Q1 launch brief",
+            "url": "https://wiki.northwind.example.com/launch/q1-brief"
+          },
+          "read": [
+            "data.gid",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/getAuditLogEvents": {
+      "hash": "c9dd877bc1918d17f3280647",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists security and administrative events recorded for an organization.",
+        "notes": "Requires a service account token in an Enterprise domain.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "event_type": "user_login_failed",
+            "start_at": "2026-12-01T00:00:00Z",
+            "limit": 50
+          },
+          "read": [
+            "data[0].created_at",
+            "data[0].actor"
+          ]
+        }
+      }
+    },
+    "operations/createBatchRequest": {
+      "hash": "3efead78f24bdbd2b2d8bfad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs several API calls in parallel within a single request.",
+        "notes": "Each result carries its own `status_code`, so check every entry for individual failures.",
+        "example": {
+          "args": {
+            "data": {
+              "actions": [
+                {
+                  "relative_path": "/tasks/1207340918265534",
+                  "method": "get",
+                  "options": {
+                    "fields": [
+                      "name",
+                      "due_on"
+                    ]
+                  }
+                },
+                {
+                  "relative_path": "/tasks/1207340918265602",
+                  "method": "put",
+                  "data": {
+                    "completed": true
+                  }
+                }
+              ]
+            }
+          },
+          "read": [
+            "data[0].status_code",
+            "data[1].body"
+          ]
+        }
+      }
+    },
+    "operations/getBudgets": {
+      "hash": "cf902758db8b82329ce2c96e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the budget attached to a project.",
+        "notes": "A project has at most one budget.",
+        "example": {
+          "args": {
+            "parent": "1206912450387712"
+          },
+          "read": [
+            "data[0].budget_type",
+            "data[0].total"
+          ]
+        }
+      }
+    },
+    "operations/createBudget": {
+      "hash": "2413f566cce9efc139f38294",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets up a time or cost budget for a project.",
+        "notes": "For a `time` budget, the total is measured in minutes.",
+        "example": {
+          "args": {
+            "data": {
+              "parent": "1206912450387712",
+              "budget_type": "time",
+              "total": {
+                "enabled": true,
+                "value": 12000
+              }
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getBudget": {
+      "hash": "ea11b3f915e5f1d1740e8194",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the estimated, actual, and target figures of a budget.",
+        "example": {
+          "args": {
+            "budget_gid": "1207120394857611"
+          },
+          "read": [
+            "data.actual",
+            "data.total"
+          ]
+        }
+      }
+    },
+    "operations/updateBudget": {
+      "hash": "22a6246070d52efec8a2a445",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a budget's type or configuration.",
+        "example": {
+          "args": {
+            "budget_gid": "1207120394857611",
+            "data": {
+              "total": {
+                "enabled": true,
+                "value": 15000
+              }
+            }
+          },
+          "read": [
+            "data.total"
+          ]
+        }
+      }
+    },
+    "operations/deleteBudget": {
+      "hash": "f9dae2c33a484d498da7db65",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a project's budget.",
+        "example": {
+          "args": {
+            "budget_gid": "1207120394857611"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getCustomFieldSettingsForProject": {
+      "hash": "c9e3ddfe7a2b525fda296114",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom fields applied to a project.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "opt_fields": [
+              "custom_field.name",
+              "is_important"
+            ]
+          },
+          "read": [
+            "data[0].custom_field.name"
+          ]
+        }
+      }
+    },
+    "operations/getCustomFieldSettingsForPortfolio": {
+      "hash": "6b0e4d241fc4851211e71713",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom fields applied to a portfolio.",
+        "example": {
+          "args": {
+            "portfolio_gid": "1206501928374650",
+            "opt_fields": [
+              "custom_field.name"
+            ]
+          },
+          "read": [
+            "data[0].custom_field.name"
+          ]
+        }
+      }
+    },
+    "operations/getCustomFieldSettingsForGoal": {
+      "hash": "7b3f80d3f2ef976c2f811ad9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom fields applied to a goal.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501",
+            "opt_fields": [
+              "custom_field.name"
+            ]
+          },
+          "read": [
+            "data[0].custom_field.gid"
+          ]
+        }
+      }
+    },
+    "operations/getCustomFieldSettingsForTeam": {
+      "hash": "a5cb99f0651e90eced82a888",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom fields applied to a team.",
+        "example": {
+          "args": {
+            "team_gid": "1204839201751190",
+            "opt_fields": [
+              "custom_field.name"
+            ]
+          },
+          "read": [
+            "data[0].custom_field.name"
+          ]
+        }
+      }
+    },
+    "operations/createCustomField": {
+      "hash": "3f09e6c88d0b2ccb32a780f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a new custom field in a workspace.",
+        "notes": "The name must be unique in the workspace. Apply the field afterward with an operation such as `addCustomFieldSettingForProject`.",
+        "example": {
+          "args": {
+            "data": {
+              "workspace": "1204839201748563",
+              "name": "Severity",
+              "resource_subtype": "enum",
+              "enum_options": [
+                {
+                  "name": "Critical",
+                  "color": "red"
+                },
+                {
+                  "name": "Minor",
+                  "color": "yellow"
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.enum_options"
+          ]
+        }
+      }
+    },
+    "operations/getCustomField": {
+      "hash": "4f87cc240e218c2fb346f93f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the definition of a custom field.",
+        "example": {
+          "args": {
+            "custom_field_gid": "1206019283746118"
+          },
+          "read": [
+            "data.name",
+            "data.resource_subtype"
+          ]
+        }
+      }
+    },
+    "operations/updateCustomField": {
+      "hash": "fa643df9a4efd2c04fd91a60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a custom field's definition, such as its name or description.",
+        "notes": "A field's type is fixed after creation. Change enum choices with `updateEnumOption`.",
+        "example": {
+          "args": {
+            "custom_field_gid": "1206019283746118",
+            "data": {
+              "workspace": "1204839201748563",
+              "description": "How badly this bug affects customers."
+            }
+          },
+          "read": [
+            "data.description"
+          ]
+        }
+      }
+    },
+    "operations/deleteCustomField": {
+      "hash": "2793a8c6c419fa2e2692e76b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a custom field definition.",
+        "example": {
+          "args": {
+            "custom_field_gid": "1206019283746118"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getCustomFieldsForWorkspace": {
+      "hash": "e92ee5c1272d2640a5ec3bf5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom fields defined in a workspace.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "limit": 50
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createEnumOptionForCustomField": {
+      "hash": "580a09555c0e6ba028dc97a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a choice to a single-select or multi-select custom field.",
+        "example": {
+          "args": {
+            "custom_field_gid": "1206019283746118",
+            "data": {
+              "name": "Moderate",
+              "color": "orange"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/insertEnumOptionForCustomField": {
+      "hash": "ff66413a218c364de9659f6e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a choice before or after another choice in the same custom field.",
+        "example": {
+          "args": {
+            "custom_field_gid": "1206019283746118",
+            "data": {
+              "enum_option": "1206019283746125",
+              "before_enum_option": "1206019283746121"
+            }
+          },
+          "read": [
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/updateEnumOption": {
+      "hash": "b7608411fe4b15fa8ccc71b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames, recolors, or disables a choice in a custom field.",
+        "notes": "At least one choice in the field must stay enabled.",
+        "example": {
+          "args": {
+            "enum_option_gid": "1206019283746125",
+            "data": {
+              "enabled": false
+            }
+          },
+          "read": [
+            "data.enabled"
+          ]
+        }
+      }
+    },
+    "operations/getCustomTypes": {
+      "hash": "d65e193db8e8715b9c177da4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom task types available in a project.",
+        "example": {
+          "args": {
+            "project": "1206912450387712"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getCustomType": {
+      "hash": "f8ae137a6c65064ca8c170ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a custom task type and its status options.",
+        "example": {
+          "args": {
+            "custom_type_gid": "1207204958371620"
+          },
+          "read": [
+            "data.name",
+            "data.status_options"
+          ]
+        }
+      }
+    },
+    "operations/getEvents": {
+      "hash": "512ba10e706eb2a3569fee9f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches changes to a task, project, or goal since a given sync token.",
+        "notes": "The first call without `sync` fails with 412 and supplies the starting token. Tokens expire within 24 hours.",
+        "example": {
+          "args": {
+            "resource": "1206912450387712",
+            "sync": "de4774f6915eae04714ca93bb2f5ee81:0"
+          },
+          "read": [
+            "data[0].action",
+            "sync"
+          ]
+        }
+      }
+    },
+    "operations/createGraphExport": {
+      "hash": "a019ea7774de70fb281e0325",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a background export of the work connected to a goal, team, portfolio, or project.",
+        "notes": "Track progress with `getJob`. Exports of more than 1,000 tasks are cached for four hours.",
+        "example": {
+          "args": {
+            "data": {
+              "parent": "1206501928374650"
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/createResourceExport": {
+      "hash": "c345909f86af450990861f01",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a bulk export of tasks, teams, or messages from a workspace.",
+        "notes": "Only one export can run per workspace at a time. The output is a gzipped JSON Lines file available for 30 days.",
+        "example": {
+          "args": {
+            "data": {
+              "workspace": "1204839201748563",
+              "export_request_parameters": [
+                {
+                  "resource_type": "task",
+                  "fields": [
+                    "gid",
+                    "name",
+                    "completed"
+                  ],
+                  "filters": {
+                    "modified_at.after": "2026-11-01T00:00:00Z"
+                  }
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/getGoalRelationship": {
+      "hash": "810f360a5e090cda4c09313f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the link between a goal and one item supporting it.",
+        "example": {
+          "args": {
+            "goal_relationship_gid": "1207093847561204"
+          },
+          "read": [
+            "data.supporting_resource",
+            "data.contribution_weight"
+          ]
+        }
+      }
+    },
+    "operations/updateGoalRelationship": {
+      "hash": "a49ae9fc521a81caca41f2dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adjusts how much a supporting item contributes to a goal's progress.",
+        "example": {
+          "args": {
+            "goal_relationship_gid": "1207093847561204",
+            "data": {
+              "contribution_weight": 0.5
+            }
+          },
+          "read": [
+            "data.contribution_weight"
+          ]
+        }
+      }
+    },
+    "operations/getGoalRelationships": {
+      "hash": "170ec7e34722b33559e3831f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the items that support a goal.",
+        "example": {
+          "args": {
+            "supported_goal": "1207019283746501"
+          },
+          "read": [
+            "data[0].supporting_resource.name"
+          ]
+        }
+      }
+    },
+    "operations/addSupportingRelationship": {
+      "hash": "185fc7d82a97cbb0a5bb5dc2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Links another goal, project, task, or portfolio as support for a goal.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501",
+            "data": {
+              "supporting_resource": "1206912450387712"
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.resource_subtype"
+          ]
+        }
+      }
+    },
+    "operations/removeSupportingRelationship": {
+      "hash": "0720a675d750a02348039f14",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unlinks a supporting item from a goal.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501",
+            "data": {
+              "supporting_resource": "1206912450387712"
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getGoal": {
+      "hash": "94186ee1210c935907147c96",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full details of a goal, including its progress metric.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501"
+          },
+          "read": [
+            "data.name",
+            "data.metric"
+          ]
+        }
+      }
+    },
+    "operations/updateGoal": {
+      "hash": "475d87e11b39bf4b1d58afec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a goal's name, owner, dates, or other properties.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501",
+            "data": {
+              "owner": "1205120938471620",
+              "due_on": "2027-03-19"
+            }
+          },
+          "read": [
+            "data.owner.name",
+            "data.due_on"
+          ]
+        }
+      }
+    },
+    "operations/deleteGoal": {
+      "hash": "f34d8f212a942fa558b63817",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a goal.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getGoals": {
+      "hash": "d7657590bbbe5c2b56062e03",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists goals filtered by workspace, team, time period, or supporting work.",
+        "notes": "Supply at least one of `workspace`, `team`, `project`, `portfolio`, or `task`.",
+        "example": {
+          "args": {
+            "team": "1204839201751190",
+            "opt_fields": [
+              "name",
+              "status"
+            ]
+          },
+          "read": [
+            "data[0].name",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createGoal": {
+      "hash": "ac3fc83bf7bd4bdf52261773",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a goal for a team or for the whole workspace.",
+        "notes": "Use `getTimePeriods` to find a valid `time_period`.",
+        "example": {
+          "args": {
+            "data": {
+              "name": "Onboard 200 new customers",
+              "workspace": "1204839201748563",
+              "team": "1204839201751190",
+              "time_period": "1206000192837465",
+              "owner": "me"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/createGoalMetric": {
+      "hash": "2853ffbe22d3719a758425c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines how progress on a goal is measured.",
+        "notes": "This replaces any metric the goal already has.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501",
+            "data": {
+              "resource_subtype": "number",
+              "unit": "none",
+              "precision": 0,
+              "initial_number_value": 0,
+              "current_number_value": 0,
+              "target_number_value": 200,
+              "progress_source": "manual"
+            }
+          },
+          "read": [
+            "data.metric.target_number_value"
+          ]
+        }
+      }
+    },
+    "operations/updateGoalMetric": {
+      "hash": "e8936c4f8bc22ef60a88b757",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a new current value for an existing goal metric.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501",
+            "data": {
+              "current_number_value": 85
+            }
+          },
+          "read": [
+            "data.metric.current_number_value"
+          ]
+        }
+      }
+    },
+    "operations/addFollowers": {
+      "hash": "ea9f0ca692c12797b196c012",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds collaborators to a goal.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501",
+            "data": {
+              "followers": [
+                "priya.shah@example.com"
+              ]
+            }
+          },
+          "read": [
+            "data.followers"
+          ]
+        }
+      }
+    },
+    "operations/removeFollowers": {
+      "hash": "7299f20877d2524d1a95302c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes collaborators from a goal.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501",
+            "data": {
+              "followers": [
+                "1205120938471620"
+              ]
+            }
+          },
+          "read": [
+            "data.followers"
+          ]
+        }
+      }
+    },
+    "operations/getParentGoalsForGoal": {
+      "hash": "cf900bcec29e33b1e9ea5297",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the higher-level goals that a goal supports.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addCustomFieldSettingForGoal": {
+      "hash": "c0cfe102fe47d9d216330b7c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches a custom field to a goal.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501",
+            "data": {
+              "custom_field": "1206019283746118"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/removeCustomFieldSettingForGoal": {
+      "hash": "9f682b0ef084da14c22e16d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Detaches a custom field from a goal.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501",
+            "data": {
+              "custom_field": "1206019283746118"
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getJob": {
+      "hash": "fa83bb9117ef121246ac9309",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the status of a background job such as a duplication or export.",
+        "example": {
+          "args": {
+            "job_gid": "1207502938471650"
+          },
+          "read": [
+            "data.status",
+            "data.new_project"
+          ]
+        }
+      }
+    },
+    "operations/getMemberships": {
+      "hash": "2822a3aeb0a19b57675468c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists who has access to a goal, project, portfolio, custom type, or custom field.",
+        "example": {
+          "args": {
+            "parent": "1206912450387712"
+          },
+          "read": [
+            "data[0].member",
+            "data[0].access_level"
+          ]
+        }
+      }
+    },
+    "operations/createMembership": {
+      "hash": "8c37ef6ef6f7b22902c3bbb7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Gives a user or team access to a goal, project, portfolio, custom type, or custom field.",
+        "example": {
+          "args": {
+            "data": {
+              "parent": "1206912450387712",
+              "member": "1204839201751190",
+              "access_level": "editor"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getMembership": {
+      "hash": "dcd22a56dee02e469876cf1a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one membership and its access level.",
+        "example": {
+          "args": {
+            "membership_gid": "1206950283746109"
+          },
+          "read": [
+            "data.member",
+            "data.access_level"
+          ]
+        }
+      }
+    },
+    "operations/updateMembership": {
+      "hash": "43a9f12c53e4960768f4a2dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the access level granted by a membership.",
+        "example": {
+          "args": {
+            "membership_gid": "1206950283746109",
+            "data": {
+              "access_level": "viewer"
+            }
+          },
+          "read": [
+            "data.access_level"
+          ]
+        }
+      }
+    },
+    "operations/deleteMembership": {
+      "hash": "1ce7fc1277a27672c71841a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes the access granted by a membership.",
+        "example": {
+          "args": {
+            "membership_gid": "1206950283746109"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getOooEntry": {
+      "hash": "4340adc922c9f5595428270c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one out-of-office entry.",
+        "example": {
+          "args": {
+            "ooo_entry_gid": "1207410293847562"
+          },
+          "read": [
+            "data.start_date",
+            "data.end_date"
+          ]
+        }
+      }
+    },
+    "operations/updateOooEntry": {
+      "hash": "24cf5eec8cf6885c3b4693cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the dates of an out-of-office entry.",
+        "example": {
+          "args": {
+            "ooo_entry_gid": "1207410293847562",
+            "data": {
+              "end_date": "2027-01-22"
+            }
+          },
+          "read": [
+            "data.end_date"
+          ]
+        }
+      }
+    },
+    "operations/deleteOooEntry": {
+      "hash": "7a51cbb2c119002fbac256df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an out-of-office entry.",
+        "example": {
+          "args": {
+            "ooo_entry_gid": "1207410293847562"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getOooEntries": {
+      "hash": "bfd21d553ae9db489150fd92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a user's out-of-office periods.",
+        "example": {
+          "args": {
+            "user": "1204839255102267",
+            "workspace": "1204839201748563",
+            "start_date": "2027-01-01"
+          },
+          "read": [
+            "data[0].start_date",
+            "data[0].end_date"
+          ]
+        }
+      }
+    },
+    "operations/createOooEntry": {
+      "hash": "eb30553df57d54d3c0803763",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a user as out of office for a range of dates.",
+        "example": {
+          "args": {
+            "data": {
+              "user": "1204839255102267",
+              "workspace": "1204839201748563",
+              "start_date": "2027-01-11",
+              "end_date": "2027-01-15"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/createOrganizationExport": {
+      "hash": "f47a861d8ee3d706cff77483",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests a full data export for an organization.",
+        "example": {
+          "args": {
+            "data": {
+              "organization": "1204839201748563"
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.state"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationExport": {
+      "hash": "e9afb531d7edfb06fb95873a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks on an organization export and returns its download link when ready.",
+        "example": {
+          "args": {
+            "organization_export_gid": "1207520394857164"
+          },
+          "read": [
+            "data.state",
+            "data.download_url"
+          ]
+        }
+      }
+    },
+    "operations/getPortfolioMemberships": {
+      "hash": "0ed71cc5e94f59cb0bd4d47a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists memberships for a portfolio or for one user across a workspace.",
+        "notes": "Filter by `portfolio`, by `portfolio` and `user`, or by `workspace` and `user`.",
+        "example": {
+          "args": {
+            "workspace": "1204839201748563",
+            "user": "me",
+            "opt_fields": [
+              "portfolio.name"
+            ]
+          },
+          "read": [
+            "data[0].portfolio.name"
+          ]
+        }
+      }
+    },
+    "operations/getPortfolioMembership": {
+      "hash": "0b7c460220b22bbd0b72f798",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one portfolio membership.",
+        "example": {
+          "args": {
+            "portfolio_membership_gid": "1206510293847560"
+          },
+          "read": [
+            "data.user.name",
+            "data.access_level"
+          ]
+        }
+      }
+    },
+    "operations/getPortfolioMembershipsForPortfolio": {
+      "hash": "e25208d6b4dbb128d0fe5edb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members of a portfolio.",
+        "example": {
+          "args": {
+            "portfolio_gid": "1206501928374650",
+            "opt_fields": [
+              "user.name",
+              "access_level"
+            ]
+          },
+          "read": [
+            "data[0].user.name"
+          ]
+        }
+      }
+    },
+    "operations/getPortfolios": {
+      "hash": "e931692b21bf05773c588d4f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the portfolios owned by the current user in a workspace.",
+        "notes": "Only service accounts can list portfolios owned by other users.",
+        "example": {
+          "args": {
+            "workspace": "1204839201748563",
+            "owner": "me"
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createPortfolio": {
+      "hash": "98593785702e47baff617c1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty portfolio.",
+        "example": {
+          "args": {
+            "data": {
+              "workspace": "1204839201748563",
+              "name": "Platform initiatives 2027",
+              "color": "light-blue"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getPortfolio": {
+      "hash": "ce9c41852ae70dc034eb65df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of a portfolio.",
+        "example": {
+          "args": {
+            "portfolio_gid": "1206501928374650"
+          },
+          "read": [
+            "data.name",
+            "data.owner.name"
+          ]
+        }
+      }
+    },
+    "operations/updatePortfolio": {
+      "hash": "1982f48964c499c515068e4c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a portfolio's name, dates, appearance, or archived state.",
+        "example": {
+          "args": {
+            "portfolio_gid": "1206501928374650",
+            "data": {
+              "start_on": "2027-01-04",
+              "due_on": "2027-12-17"
+            }
+          },
+          "read": [
+            "data.due_on"
+          ]
+        }
+      }
+    },
+    "operations/deletePortfolio": {
+      "hash": "cb1fd5ad058e1d71915e0455",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a portfolio.",
+        "example": {
+          "args": {
+            "portfolio_gid": "1206501928374650"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getItemsForPortfolio": {
+      "hash": "aefbb4bbfff14efebbe7080a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the projects and nested portfolios inside a portfolio.",
+        "example": {
+          "args": {
+            "portfolio_gid": "1206501928374650",
+            "limit": 50
+          },
+          "read": [
+            "data[0].name",
+            "data[0].resource_type"
+          ]
+        }
+      }
+    },
+    "operations/addItemForPortfolio": {
+      "hash": "dff8bbdcf6ad380caa54fd3f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a project or another portfolio to a portfolio.",
+        "example": {
+          "args": {
+            "portfolio_gid": "1206501928374650",
+            "data": {
+              "item": "1206912450387712"
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/removeItemForPortfolio": {
+      "hash": "be1f8f6fec96a7d62e26358c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes an item out of a portfolio without deleting it.",
+        "example": {
+          "args": {
+            "portfolio_gid": "1206501928374650",
+            "data": {
+              "item": "1206912450387712"
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/addCustomFieldSettingForPortfolio": {
+      "hash": "627ad0780b253002c662790d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a custom field to a portfolio, using an existing field or defining a new one.",
+        "example": {
+          "args": {
+            "portfolio_gid": "1206501928374650",
+            "data": {
+              "custom_field": {
+                "workspace": "1204839201748563",
+                "name": "Estimated spend",
+                "resource_subtype": "number",
+                "format": "currency",
+                "currency_code": "USD",
+                "precision": 0
+              },
+              "is_important": true
+            }
+          },
+          "read": [
+            "data.custom_field.gid"
+          ]
+        }
+      }
+    },
+    "operations/removeCustomFieldSettingForPortfolio": {
+      "hash": "b8dc45a7039a548c5ed7ba82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a custom field from a portfolio.",
+        "example": {
+          "args": {
+            "portfolio_gid": "1206501928374650",
+            "data": {
+              "custom_field": "1206019283746118"
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/addMembersForPortfolio": {
+      "hash": "c0c4b1465ad7070c9047c86d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds one or more users to a portfolio.",
+        "notes": "`members` is a single comma-separated string.",
+        "example": {
+          "args": {
+            "portfolio_gid": "1206501928374650",
+            "data": {
+              "members": "1204839255102267,1205120938471620"
+            }
+          },
+          "read": [
+            "data.members"
+          ]
+        }
+      }
+    },
+    "operations/removeMembersForPortfolio": {
+      "hash": "e537dd503b05d1e4a2d089c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes users from a portfolio's membership.",
+        "example": {
+          "args": {
+            "portfolio_gid": "1206501928374650",
+            "data": {
+              "members": "1205120938471620"
+            }
+          },
+          "read": [
+            "data.members"
+          ]
+        }
+      }
+    },
+    "operations/duplicatePortfolio": {
+      "hash": "4b64204b04f96af4f900d67e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a background job that copies a portfolio.",
+        "notes": "Custom field settings and views are always copied. Follow the job with `getJob`.",
+        "example": {
+          "args": {
+            "portfolio_gid": "1206501928374650",
+            "data": {
+              "name": "Platform initiatives 2028",
+              "include": "description,members,rules"
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/getProjectBrief": {
+      "hash": "2a9c256f19ef288688565961",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the content of a project brief.",
+        "example": {
+          "args": {
+            "project_brief_gid": "1206920384756102"
+          },
+          "read": [
+            "data.title",
+            "data.text"
+          ]
+        }
+      }
+    },
+    "operations/updateProjectBrief": {
+      "hash": "9e709184d257276048cc5f01",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the title or body of a project brief.",
+        "example": {
+          "args": {
+            "project_brief_gid": "1206920384756102",
+            "data": {
+              "text": "Redesign the checkout flow to cut drop-off on mobile by 15%."
+            }
+          },
+          "read": [
+            "data.text"
+          ]
+        }
+      }
+    },
+    "operations/deleteProjectBrief": {
+      "hash": "0b70eebbeb25c149085cae67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a project brief.",
+        "example": {
+          "args": {
+            "project_brief_gid": "1206920384756102"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/createProjectBrief": {
+      "hash": "d25077b21587b4d9cac833dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Writes a brief for a project's overview page.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "data": {
+              "title": "Mobile checkout redesign",
+              "html_text": "<body>Goal: <strong>reduce mobile drop-off</strong> before the spring release.</body>"
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.permalink_url"
+          ]
+        }
+      }
+    },
+    "operations/getProjectMembership": {
+      "hash": "9e839c3ba0e8b13b12327946",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one project membership record.",
+        "example": {
+          "args": {
+            "project_membership_gid": "1206950283746109"
+          },
+          "read": [
+            "data.member",
+            "data.access_level"
+          ]
+        }
+      }
+    },
+    "operations/getProjectMembershipsForProject": {
+      "hash": "d2f287cd536ef4959289d0ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members of a project.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "opt_fields": [
+              "member.name",
+              "access_level"
+            ]
+          },
+          "read": [
+            "data[0].member.name",
+            "data[0].access_level"
+          ]
+        }
+      }
+    },
+    "operations/getProjectPortfolioSetting": {
+      "hash": "5d1f3c459d853957fea2f4d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the settings that link one project to one portfolio.",
+        "example": {
+          "args": {
+            "project_portfolio_setting_gid": "1206961029384756"
+          },
+          "read": [
+            "data.portfolio",
+            "data.is_access_control_inherited"
+          ]
+        }
+      }
+    },
+    "operations/updateProjectPortfolioSetting": {
+      "hash": "386c99570a8cda7e3dee39d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Controls whether a project inherits access control from a portfolio.",
+        "example": {
+          "args": {
+            "project_portfolio_setting_gid": "1206961029384756",
+            "data": {
+              "is_access_control_inherited": true
+            }
+          },
+          "read": [
+            "data.is_access_control_inherited"
+          ]
+        }
+      }
+    },
+    "operations/getProjectPortfolioSettingsForProject": {
+      "hash": "60df78ace3482c6e85a8c666",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the settings for each portfolio that contains a project.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712"
+          },
+          "read": [
+            "data[0].portfolio"
+          ]
+        }
+      }
+    },
+    "operations/getProjectPortfolioSettingsForPortfolio": {
+      "hash": "55b38f3a68c06c5395c34573",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the settings for each project inside a portfolio.",
+        "example": {
+          "args": {
+            "portfolio_gid": "1206501928374650"
+          },
+          "read": [
+            "data[0].project"
+          ]
+        }
+      }
+    },
+    "operations/getProjectStatus": {
+      "hash": "80fdbc9f6b901cc9609bcdf7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a project status update through the legacy status endpoint.",
+        "notes": "Deprecated. Use `getStatus` instead.",
+        "example": {
+          "args": {
+            "project_status_gid": "1207382910475623"
+          },
+          "read": [
+            "data.title",
+            "data.color"
+          ]
+        }
+      }
+    },
+    "operations/deleteProjectStatus": {
+      "hash": "43a48f4b938fbc93e0a9ee8d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a project status update through the legacy status endpoint.",
+        "notes": "Deprecated. Use `deleteStatus` instead.",
+        "example": {
+          "args": {
+            "project_status_gid": "1207382910475623"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getProjectStatusesForProject": {
+      "hash": "a4610b8e2c0a3cc9d5a0733a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a project's status updates through the legacy status endpoint.",
+        "notes": "Deprecated. Use `getStatusesForObject` instead.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "opt_fields": [
+              "title",
+              "color"
+            ]
+          },
+          "read": [
+            "data[0].title"
+          ]
+        }
+      }
+    },
+    "operations/createProjectStatusForProject": {
+      "hash": "99e7f43a6d808bce24431273",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a project status update through the legacy status endpoint.",
+        "notes": "Deprecated. Use `createStatusForObject` instead.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "data": {
+              "title": "Mid-sprint check-in",
+              "text": "Payment integration is done. Design review slipped two days.",
+              "color": "yellow"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getProjectTemplate": {
+      "hash": "1db3d999ea57d993f2caf0de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a project template, including the dates and roles it asks for.",
+        "example": {
+          "args": {
+            "project_template_gid": "1206701928374500"
+          },
+          "read": [
+            "data.name",
+            "data.requested_dates"
+          ]
+        }
+      }
+    },
+    "operations/deleteProjectTemplate": {
+      "hash": "65c00d88c3c676ac64a1617e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a project template.",
+        "example": {
+          "args": {
+            "project_template_gid": "1206701928374500"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getProjectTemplates": {
+      "hash": "7e19c045f8eb1341861b02a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists project templates in a team or workspace.",
+        "example": {
+          "args": {
+            "workspace": "1204839201748563"
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getProjectTemplatesForTeam": {
+      "hash": "d6c767a382156b2716364af7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the project templates belonging to one team.",
+        "example": {
+          "args": {
+            "team_gid": "1204839201751190"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/instantiateProject": {
+      "hash": "01d97a23ce147a2c30ceca9f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a background job that creates a project from a template.",
+        "notes": "Read the template with `getProjectTemplate` first to learn which `gid` values `requested_dates` expects.",
+        "example": {
+          "args": {
+            "project_template_gid": "1206701928374500",
+            "data": {
+              "name": "Acme onboarding",
+              "team": "1204839201751190",
+              "privacy_setting": "private",
+              "requested_dates": [
+                {
+                  "gid": "1",
+                  "value": "2027-02-08"
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/getProjects": {
+      "hash": "ad8a32cad1078bd3334d2313",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists projects that match the given filters.",
+        "notes": "Large domains can time out. To find a team's projects, call `getMemberships` with the team as `member` and `resource_subtype` set to `project_membership`.",
+        "example": {
+          "args": {
+            "workspace": "1204839201748563",
+            "archived": false,
+            "limit": 50
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createProject": {
+      "hash": "87e940bdab34ddc9134c47fe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a project in a workspace.",
+        "notes": "Asana is deprecating the `team` field. Share the project with a team afterward through `createMembership`.",
+        "example": {
+          "args": {
+            "data": {
+              "workspace": "1204839201748563",
+              "name": "Mobile checkout redesign",
+              "default_view": "board",
+              "privacy_setting": "private",
+              "due_on": "2027-04-30"
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/getProject": {
+      "hash": "47a8973575d760155e092ac5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full record of a project.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712"
+          },
+          "read": [
+            "data.name",
+            "data.due_on"
+          ]
+        }
+      }
+    },
+    "operations/updateProject": {
+      "hash": "aa67f992e01d009815f68beb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected properties of a project.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "data": {
+              "due_on": "2027-05-14",
+              "color": "light-green"
+            }
+          },
+          "read": [
+            "data.due_on"
+          ]
+        }
+      }
+    },
+    "operations/deleteProject": {
+      "hash": "9f996b73e281c477dfdf0a80",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a project.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/duplicateProject": {
+      "hash": "a176f437b42ef24da222ac61",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a background job that copies a project.",
+        "notes": "Poll `getJob` until the copy is complete.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "data": {
+              "name": "Q2 campaign plan",
+              "include": "notes,task_notes,task_subtasks",
+              "schedule_dates": {
+                "should_skip_weekends": true,
+                "start_on": "2027-04-01"
+              }
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.new_project.gid"
+          ]
+        }
+      }
+    },
+    "operations/getProjectsForTask": {
+      "hash": "a6281603599534d7e4b5a828",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every project a task belongs to.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getProjectsForTeam": {
+      "hash": "728c218777b764006fd3b71d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the projects in a team.",
+        "example": {
+          "args": {
+            "team_gid": "1204839201751190",
+            "archived": false
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createProjectForTeam": {
+      "hash": "f8669534c097305e0740fc01",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a project shared with a specific team.",
+        "example": {
+          "args": {
+            "team_gid": "1204839201751190",
+            "data": {
+              "name": "Partner webinar series",
+              "icon": "people"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getProjectsForWorkspace": {
+      "hash": "196972804122e8b04ac16a69",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all visible projects in a workspace.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "limit": 100,
+            "opt_fields": [
+              "name",
+              "due_on"
+            ]
+          },
+          "read": [
+            "data[0].name",
+            "next_page.offset"
+          ]
+        }
+      }
+    },
+    "operations/createProjectForWorkspace": {
+      "hash": "dbbff87eaaa0a3b5cb2a62e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a project inside the workspace named in the path.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "data": {
+              "name": "Office relocation",
+              "notes": "Logistics for the move to the fourth floor."
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/searchProjectsForWorkspace": {
+      "hash": "5171b0eb0631e4e232ce10ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds projects in a workspace by name, owner, date, and other criteria.",
+        "notes": "Requires a paid Asana plan.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "text": "checkout",
+            "owner.any": "me",
+            "sort_by": "due_date",
+            "sort_ascending": true
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addCustomFieldSettingForProject": {
+      "hash": "a316cf2f5be6e1d424470221",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a custom field to a project so its tasks can use it.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "data": {
+              "custom_field": "1206019283746118",
+              "is_important": true
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.custom_field.name"
+          ]
+        }
+      }
+    },
+    "operations/removeCustomFieldSettingForProject": {
+      "hash": "df396e8a43394a058b09eeeb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a custom field from a project.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "data": {
+              "custom_field": "1206019283746118"
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getTaskCountsForProject": {
+      "hash": "6bf68fafc1d6f4c3d9f1e2ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts the tasks and milestones in a project.",
+        "notes": "Name each count you want in `opt_fields`, or the response is empty. These counts are expensive and have an extra rate limit.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "opt_fields": [
+              "num_tasks",
+              "num_completed_tasks"
+            ]
+          },
+          "read": [
+            "data.num_tasks",
+            "data.num_completed_tasks"
+          ]
+        }
+      }
+    },
+    "operations/addMembersForProject": {
+      "hash": "6c0a82627692166fcc0fb5e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds users as members of a project.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "data": {
+              "members": "marcus.bell@example.com,1205120938471620"
+            }
+          },
+          "read": [
+            "data.members"
+          ]
+        }
+      }
+    },
+    "operations/removeMembersForProject": {
+      "hash": "56d3d405f650328767b9590b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes users from a project's membership.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "data": {
+              "members": "1205120938471620"
+            }
+          },
+          "read": [
+            "data.members"
+          ]
+        }
+      }
+    },
+    "operations/addFollowersForProject": {
+      "hash": "5ae681d6a9362346c0f90505",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes users to notifications about new tasks in a project.",
+        "notes": "Users who are not yet members of the project become members.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "data": {
+              "followers": "me"
+            }
+          },
+          "read": [
+            "data.followers"
+          ]
+        }
+      }
+    },
+    "operations/removeFollowersForProject": {
+      "hash": "e8f88eac051bb151baaaff43",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops users from following a project while keeping them as members.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "data": {
+              "followers": "me"
+            }
+          },
+          "read": [
+            "data.followers"
+          ]
+        }
+      }
+    },
+    "operations/projectSaveAsTemplate": {
+      "hash": "3759fff1536aab7a4facd18a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a background job that turns a project into a reusable template.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "data": {
+              "name": "Customer onboarding template",
+              "team": "1204839201751190",
+              "public": false
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/getRates": {
+      "hash": "62db56d18e12ee7bd570df0c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the billing rates configured for a project.",
+        "example": {
+          "args": {
+            "parent": "1206912450387712"
+          },
+          "read": [
+            "data[0].rate",
+            "data[0].currency_code"
+          ]
+        }
+      }
+    },
+    "operations/createRate": {
+      "hash": "ade28ee645ffd24bd4a90493",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the monetary rate for a user or placeholder on a project.",
+        "notes": "The currency comes from the domain's settings.",
+        "example": {
+          "args": {
+            "data": {
+              "parent": "1206912450387712",
+              "resource": "1204839255102267",
+              "rate": 125
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.currency_code"
+          ]
+        }
+      }
+    },
+    "operations/getRate": {
+      "hash": "999cf135f813c1c6e4c69a7d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one billing rate.",
+        "example": {
+          "args": {
+            "rate_gid": "1207139405826711"
+          },
+          "read": [
+            "data.rate",
+            "data.resource"
+          ]
+        }
+      }
+    },
+    "operations/updateRate": {
+      "hash": "6da87c4ec3328df9cf036f42",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the amount of an existing rate.",
+        "example": {
+          "args": {
+            "rate_gid": "1207139405826711",
+            "data": {
+              "rate": 140
+            }
+          },
+          "read": [
+            "data.rate"
+          ]
+        }
+      }
+    },
+    "operations/deleteRate": {
+      "hash": "69698aaf85cbc530c364c4cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a billing rate.",
+        "example": {
+          "args": {
+            "rate_gid": "1207139405826711"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getReactionsOnObject": {
+      "hash": "674c5d8d095f440beeab48ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists who reacted with a particular emoji on a story or status update.",
+        "example": {
+          "args": {
+            "target": "1207360192837455",
+            "emoji_base": "👍"
+          },
+          "read": [
+            "data[0].user.name"
+          ]
+        }
+      }
+    },
+    "operations/getRoles": {
+      "hash": "4ebaf87ebd82ffe63bde37a6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the access control roles in a workspace.",
+        "example": {
+          "args": {
+            "workspace": "1204839201748563"
+          },
+          "read": [
+            "data[0].name",
+            "data[0].is_standard_role"
+          ]
+        }
+      }
+    },
+    "operations/createRole": {
+      "hash": "63342daa9f2ac1d3537296e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a custom access control role from one of the base roles.",
+        "example": {
+          "args": {
+            "data": {
+              "workspace": "1204839201748563",
+              "name": "Contractor",
+              "description": "External contractors with limited export rights.",
+              "base_role_type": "member",
+              "permissions": {
+                "export_project_data": false,
+                "task_deletion_policy": "owned"
+              }
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getRole": {
+      "hash": "94c4b36294148f076607c7d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a role and its permissions.",
+        "example": {
+          "args": {
+            "role_gid": "1207150293847600"
+          },
+          "read": [
+            "data.name",
+            "data.permissions"
+          ]
+        }
+      }
+    },
+    "operations/updateRole": {
+      "hash": "e72f164c5014ee6a776f8948",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a role's name, description, or permissions.",
+        "example": {
+          "args": {
+            "role_gid": "1207150293847600",
+            "data": {
+              "permissions": {
+                "create_team": false
+              }
+            }
+          },
+          "read": [
+            "data.permissions"
+          ]
+        }
+      }
+    },
+    "operations/deleteRole": {
+      "hash": "814436809986a6d844d890a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an access control role.",
+        "example": {
+          "args": {
+            "role_gid": "1207150293847600"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/triggerRule": {
+      "hash": "5eff27ae9e40340847c96476",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs an automation rule that listens for incoming web requests.",
+        "notes": "`resource` must be a task in the same project as the rule.",
+        "example": {
+          "args": {
+            "rule_trigger_gid": "1207440918273650",
+            "data": {
+              "resource": "1207340918265534",
+              "action_data": {
+                "ticket_id": "SUP-4821",
+                "priority": "high"
+              }
+            }
+          },
+          "read": [
+            "data.message"
+          ]
+        }
+      }
+    },
+    "operations/getSection": {
+      "hash": "bf4eab0cf83780b6045426e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one section of a project.",
+        "example": {
+          "args": {
+            "section_gid": "1206912450387790"
+          },
+          "read": [
+            "data.name",
+            "data.project.name"
+          ]
+        }
+      }
+    },
+    "operations/updateSection": {
+      "hash": "98342644ffecb5ed97f0f643",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a project section.",
+        "example": {
+          "args": {
+            "section_gid": "1206912450387790",
+            "data": {
+              "name": "Ready for review"
+            }
+          },
+          "read": [
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/deleteSection": {
+      "hash": "b972c9d9812a42a2ef653c1a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an empty section from a project.",
+        "notes": "Move any tasks out first. A project's last section cannot be deleted.",
+        "example": {
+          "args": {
+            "section_gid": "1206912450387790"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getSectionsForProject": {
+      "hash": "10ed6568fbedd43f5f388eb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the sections in a project.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712"
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createSectionForProject": {
+      "hash": "e8e5fb67a731ef7900bb55d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a section to a project.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "data": {
+              "name": "In review"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/addTaskForSection": {
+      "hash": "347bdcf67f8102fd0972cf53",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a task into a section of its project.",
+        "notes": "The task goes to the top of the section unless you position it with `insert_before` or `insert_after`.",
+        "example": {
+          "args": {
+            "section_gid": "1206912450387790",
+            "data": {
+              "task": "1207340918265534"
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/insertSectionForProject": {
+      "hash": "d5cdf7b6a636751027260f50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reorders a section within its project.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "data": {
+              "section": "1206912450387790",
+              "after_section": "1206912450387781"
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getStatus": {
+      "hash": "03ca2563db11498ca4be67df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a single status update.",
+        "example": {
+          "args": {
+            "status_update_gid": "1207382910475623"
+          },
+          "read": [
+            "data.status_type",
+            "data.text"
+          ]
+        }
+      }
+    },
+    "operations/deleteStatus": {
+      "hash": "cf74475b56d6e799112863c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a status update.",
+        "example": {
+          "args": {
+            "status_update_gid": "1207382910475623"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getStatusesForObject": {
+      "hash": "73e63109eb622ed7d25429e4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the status updates posted to a project, portfolio, or goal.",
+        "example": {
+          "args": {
+            "parent": "1206912450387712",
+            "created_since": "2026-12-01T00:00:00Z",
+            "opt_fields": [
+              "title",
+              "status_type"
+            ]
+          },
+          "read": [
+            "data[0].title",
+            "data[0].status_type"
+          ]
+        }
+      }
+    },
+    "operations/createStatusForObject": {
+      "hash": "62cfcf6b03029598677adba5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a status update on a project, portfolio, or goal.",
+        "example": {
+          "args": {
+            "data": {
+              "parent": "1206912450387712",
+              "status_type": "on_track",
+              "title": "Week of January 11",
+              "text": "All design milestones are complete and build work starts Monday."
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getStory": {
+      "hash": "26f248cbbc98c959bb769e8f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one comment or activity entry.",
+        "example": {
+          "args": {
+            "story_gid": "1207360192837455"
+          },
+          "read": [
+            "data.text",
+            "data.created_by.name"
+          ]
+        }
+      }
+    },
+    "operations/updateStory": {
+      "hash": "3cd95dd290bc4a86e1c8023c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a comment's text or pins it.",
+        "notes": "Only comments accept text edits, and only comments and attachment stories can be pinned.",
+        "example": {
+          "args": {
+            "story_gid": "1207360192837455",
+            "data": {
+              "is_pinned": true
+            }
+          },
+          "read": [
+            "data.is_pinned"
+          ]
+        }
+      }
+    },
+    "operations/deleteStory": {
+      "hash": "ec56e6ad9e104b63506054d5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a story that you created.",
+        "example": {
+          "args": {
+            "story_gid": "1207360192837455"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getStoriesForTask": {
+      "hash": "097920db83a3ba103e3551da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the comments and activity history on a task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534"
+          },
+          "read": [
+            "data[0].text",
+            "data[0].resource_subtype"
+          ]
+        }
+      }
+    },
+    "operations/createStoryForTask": {
+      "hash": "764d28b75fcd21e87151139d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a comment on a task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534",
+            "data": {
+              "text": "The fix is on staging and ready for QA."
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.created_at"
+          ]
+        }
+      }
+    },
+    "operations/getStoriesForGoal": {
+      "hash": "e212b5c3dbdbcb4f18a44105",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the comments and activity history on a goal.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501"
+          },
+          "read": [
+            "data[0].text"
+          ]
+        }
+      }
+    },
+    "operations/createStoryForGoal": {
+      "hash": "4fe82a452d5e863dda0a9d62",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a comment on a goal.",
+        "example": {
+          "args": {
+            "goal_gid": "1207019283746501",
+            "data": {
+              "html_text": "<body>We passed <strong>150 customers</strong> this week.</body>"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getTags": {
+      "hash": "baa628b71ef20955a89947e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists tags, optionally filtered to one workspace.",
+        "example": {
+          "args": {
+            "workspace": "1204839201748563",
+            "limit": 50
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTag": {
+      "hash": "f32f3715599815387aab1373",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a tag in the given workspace.",
+        "example": {
+          "args": {
+            "data": {
+              "workspace": "1204839201748563",
+              "name": "Customer request",
+              "color": "light-pink"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getTag": {
+      "hash": "ad6aeb160f2b0717b5fd3a8f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of a tag.",
+        "example": {
+          "args": {
+            "tag_gid": "1206203948571623"
+          },
+          "read": [
+            "data.name",
+            "data.color"
+          ]
+        }
+      }
+    },
+    "operations/updateTag": {
+      "hash": "772f809b624651e05fcdc5ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a tag's name, color, or notes.",
+        "example": {
+          "args": {
+            "tag_gid": "1206203948571623",
+            "data": {
+              "name": "Customer feedback"
+            }
+          },
+          "read": [
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/deleteTag": {
+      "hash": "1ea9f08a6b63c09ddc19c9a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a tag.",
+        "example": {
+          "args": {
+            "tag_gid": "1206203948571623"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getTagsForTask": {
+      "hash": "c22252a791ad16fb8b3f7903",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tags applied to a task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getTagsForWorkspace": {
+      "hash": "f2a9be76a3fafeddafc4008f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every tag in a specific workspace.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "opt_fields": [
+              "name",
+              "color"
+            ]
+          },
+          "read": [
+            "data[0].name",
+            "data[0].color"
+          ]
+        }
+      }
+    },
+    "operations/createTagForWorkspace": {
+      "hash": "57fc28bd11a3a72440296a4e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a tag inside the workspace named in the path.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "data": {
+              "name": "Needs legal review",
+              "color": "dark-orange"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getTaskTemplates": {
+      "hash": "5ade888ac131add00dd3e00d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the task templates available in a project.",
+        "notes": "The `project` filter is required.",
+        "example": {
+          "args": {
+            "project": "1206912450387712"
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getTaskTemplate": {
+      "hash": "fb80f13bb69e0aef1007759c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a task template and the defaults it applies.",
+        "example": {
+          "args": {
+            "task_template_gid": "1206803948571622"
+          },
+          "read": [
+            "data.name",
+            "data.template"
+          ]
+        }
+      }
+    },
+    "operations/deleteTaskTemplate": {
+      "hash": "13503961a7a4e5d1fc471a7f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a task template.",
+        "example": {
+          "args": {
+            "task_template_gid": "1206803948571622"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/instantiateTask": {
+      "hash": "d431b52066710e5701b9fb57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a background job that creates a task from a template.",
+        "example": {
+          "args": {
+            "task_template_gid": "1206803948571622",
+            "data": {
+              "name": "Blog post: spring pricing update"
+            }
+          },
+          "read": [
+            "data.status",
+            "data.new_task.gid"
+          ]
+        }
+      }
+    },
+    "operations/getTasks": {
+      "hash": "4179195afdae43fc35d62df8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists tasks that match a project, section, tag, or assignee filter.",
+        "notes": "Filter by `project`, `section`, or `tag`, or by `assignee` together with `workspace`.",
+        "example": {
+          "args": {
+            "assignee": "me",
+            "workspace": "1204839201748563",
+            "opt_fields": [
+              "name",
+              "due_on"
+            ]
+          },
+          "read": [
+            "data[0].name",
+            "data[0].due_on"
+          ]
+        }
+      }
+    },
+    "operations/createTask": {
+      "hash": "9f97f807da3364a128ca3d7c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a task.",
+        "notes": "Include `workspace`, `projects`, or `parent` so Asana knows where the task lives.",
+        "example": {
+          "args": {
+            "data": {
+              "name": "Draft launch announcement",
+              "projects": [
+                "1206912450387712"
+              ],
+              "assignee": "me",
+              "due_on": "2027-01-29"
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.permalink_url"
+          ]
+        }
+      }
+    },
+    "operations/getTask": {
+      "hash": "ed6e38dde431d5b00cf2a00b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full record of a task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534"
+          },
+          "read": [
+            "data.name",
+            "data.completed"
+          ]
+        }
+      }
+    },
+    "operations/updateTask": {
+      "hash": "f6314168339fbb13304eb149",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected fields on a task.",
+        "notes": "To change an existing task's projects, tags, or followers, use the dedicated operations such as `addProjectForTask`.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534",
+            "data": {
+              "completed": true
+            }
+          },
+          "read": [
+            "data.completed",
+            "data.completed_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteTask": {
+      "hash": "364dc00795e51a4bfd2a58a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a task to the calling user's trash.",
+        "notes": "Trashed tasks can be recovered for 30 days.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/duplicateTask": {
+      "hash": "57ac56a0a4f6492526237895",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a background job that copies a task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534",
+            "data": {
+              "name": "Draft launch announcement (EU)",
+              "include": "notes,assignee,subtasks"
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.new_task.gid"
+          ]
+        }
+      }
+    },
+    "operations/getTasksForProject": {
+      "hash": "5dfe68893236d5f154c157ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tasks in a project in their project order.",
+        "notes": "Set `completed_since` to `now` to return only incomplete tasks.",
+        "example": {
+          "args": {
+            "project_gid": "1206912450387712",
+            "completed_since": "now",
+            "opt_fields": [
+              "name",
+              "assignee.name"
+            ]
+          },
+          "read": [
+            "data[0].name",
+            "data[0].assignee.name"
+          ]
+        }
+      }
+    },
+    "operations/getTasksForSection": {
+      "hash": "3b2cc5335d32d7ab9c5ef00a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tasks in one section.",
+        "example": {
+          "args": {
+            "section_gid": "1206912450387790"
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getTasksForTag": {
+      "hash": "76446f86bdc85d77526d6790",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tasks carrying a given tag.",
+        "example": {
+          "args": {
+            "tag_gid": "1206203948571623",
+            "limit": 25
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getTasksForUserTaskList": {
+      "hash": "d01f29645f0832677dcec4c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tasks in a user's My Tasks list.",
+        "notes": "Find the list ID with `getUserTaskListForUser`.",
+        "example": {
+          "args": {
+            "user_task_list_gid": "1204839255102301",
+            "completed_since": "now"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getSubtasksForTask": {
+      "hash": "1c0324bc8b9ce319a550a2fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the direct subtasks of a task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534",
+            "opt_fields": [
+              "name",
+              "completed"
+            ]
+          },
+          "read": [
+            "data[0].name",
+            "data[0].completed"
+          ]
+        }
+      }
+    },
+    "operations/createSubtaskForTask": {
+      "hash": "7ffe787b49c2e1d5c30a2e2b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a subtask under an existing task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534",
+            "data": {
+              "name": "Collect screenshots for the post",
+              "assignee": "1205120938471620"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/setParentForTask": {
+      "hash": "3219d727167a44e140fb7f22",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Makes a task a subtask of another task or detaches it from its parent.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265602",
+            "data": {
+              "parent": "1207340918265534"
+            }
+          },
+          "read": [
+            "data.parent.name"
+          ]
+        }
+      }
+    },
+    "operations/getDependenciesForTask": {
+      "hash": "ef6be9ca058f8f98730d6cf5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tasks that this task is waiting on.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addDependenciesForTask": {
+      "hash": "3d1e2b853b414cb10cc2bac9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks this task as blocked until other tasks are done.",
+        "notes": "A task can have up to 30 dependencies and dependents combined.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534",
+            "data": {
+              "dependencies": [
+                "1207340918265602"
+              ]
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/removeDependenciesForTask": {
+      "hash": "4ba9126694d4638642ee8313",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes blocking dependencies from a task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534",
+            "data": {
+              "dependencies": [
+                "1207340918265602"
+              ]
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getDependentsForTask": {
+      "hash": "9aab2b72918e74bc471d811b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tasks that are waiting on this task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265602"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addDependentsForTask": {
+      "hash": "c824ca338d74b905204bbd60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Makes other tasks wait on this task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265602",
+            "data": {
+              "dependents": [
+                "1207340918265534"
+              ]
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/removeDependentsForTask": {
+      "hash": "e2994a02ad1f0a2656e0673b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unlinks tasks that were waiting on this task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265602",
+            "data": {
+              "dependents": [
+                "1207340918265534"
+              ]
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/addProjectForTask": {
+      "hash": "8f4b81e06638d94a19305e52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a task to a project or repositions it within one.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534",
+            "data": {
+              "project": "1206912450387712",
+              "section": "1206912450387790"
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/removeProjectForTask": {
+      "hash": "a439a71f24a293906e7ba0c3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes a task out of a project and leaves the task intact.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534",
+            "data": {
+              "project": "1206912450387712"
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/addTagForTask": {
+      "hash": "3ecd1abe58b39726c43b90dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies a tag to a task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534",
+            "data": {
+              "tag": "1206203948571623"
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/removeTagForTask": {
+      "hash": "710713034e20e375873ffa7d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a tag from a task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534",
+            "data": {
+              "tag": "1206203948571623"
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/addFollowersForTask": {
+      "hash": "9ad6311d4048088664caddaf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds collaborators to a task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534",
+            "data": {
+              "followers": [
+                "marcus.bell@example.com"
+              ]
+            }
+          },
+          "read": [
+            "data.followers"
+          ]
+        }
+      }
+    },
+    "operations/removeFollowerForTask": {
+      "hash": "08fa1234b7654210bd5d0102",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes collaborators from a task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534",
+            "data": {
+              "followers": [
+                "1205120938471620"
+              ]
+            }
+          },
+          "read": [
+            "data.followers"
+          ]
+        }
+      }
+    },
+    "operations/getTaskForCustomId": {
+      "hash": "a860352caafbc4f4e735e7a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a task by its custom ID shortcode.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "custom_id": "ENG-142"
+          },
+          "read": [
+            "data.gid",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/searchTasksForWorkspace": {
+      "hash": "580d486a0d2d307f681b863c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds tasks across a workspace using advanced search filters.",
+        "notes": "Requires a paid Asana plan. New changes can take a short while to appear in search results.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "assignee.any": "me",
+            "completed": false,
+            "due_on.before": "2027-01-31",
+            "sort_by": "due_date",
+            "sort_ascending": true
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getTeamMembership": {
+      "hash": "275024e1030b149434c80c3c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one user's membership in a team.",
+        "example": {
+          "args": {
+            "team_membership_gid": "1204839260017344"
+          },
+          "read": [
+            "data.user.name",
+            "data.is_admin"
+          ]
+        }
+      }
+    },
+    "operations/getTeamMemberships": {
+      "hash": "b3ee81bdbfe6be3127f92709",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists team memberships for a team or for a user within a workspace.",
+        "example": {
+          "args": {
+            "user": "1204839255102267",
+            "workspace": "1204839201748563"
+          },
+          "read": [
+            "data[0].team.name"
+          ]
+        }
+      }
+    },
+    "operations/getTeamMembershipsForTeam": {
+      "hash": "39e05b3a6d6c6799cd5ed4ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists everyone on a team along with their membership details.",
+        "example": {
+          "args": {
+            "team_gid": "1204839201751190",
+            "opt_fields": [
+              "user.name",
+              "is_admin"
+            ]
+          },
+          "read": [
+            "data[0].user.name",
+            "data[0].is_admin"
+          ]
+        }
+      }
+    },
+    "operations/getTeamMembershipsForUser": {
+      "hash": "811f97232f68d64e6ecc234c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a user's team memberships in one workspace.",
+        "example": {
+          "args": {
+            "user_gid": "me",
+            "workspace": "1204839201748563"
+          },
+          "read": [
+            "data[0].team.name"
+          ]
+        }
+      }
+    },
+    "operations/createTeam": {
+      "hash": "da0ed6af711d2744aa40227c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a team in an organization.",
+        "example": {
+          "args": {
+            "data": {
+              "organization": "1204839201748563",
+              "name": "Customer Success",
+              "visibility": "request_to_join"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getTeam": {
+      "hash": "9efe701ad47ee6277c21e855",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details and settings of a team.",
+        "example": {
+          "args": {
+            "team_gid": "1204839201751190"
+          },
+          "read": [
+            "data.name",
+            "data.description"
+          ]
+        }
+      }
+    },
+    "operations/updateTeam": {
+      "hash": "53caf61eaf99e52e901e6781",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a team's name, description, or permission settings.",
+        "example": {
+          "args": {
+            "team_gid": "1204839201751190",
+            "data": {
+              "member_invite_management_access_level": "only_team_admins"
+            }
+          },
+          "read": [
+            "data.member_invite_management_access_level"
+          ]
+        }
+      }
+    },
+    "operations/getTeamsForWorkspace": {
+      "hash": "7b952f1f2c1257b52cbb0b58",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teams in an organization that the caller can see.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563"
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getTeamsForUser": {
+      "hash": "5d979c3d3b159a72bea0c805",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teams a user belongs to.",
+        "example": {
+          "args": {
+            "user_gid": "me",
+            "organization": "1204839201748563"
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addUserForTeam": {
+      "hash": "fd3edf0cf1cf1ab898bb6a34",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a member of the organization to a team.",
+        "notes": "The caller must already be on the team.",
+        "example": {
+          "args": {
+            "team_gid": "1204839201751190",
+            "data": {
+              "user": "priya.shah@example.com"
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.user.name"
+          ]
+        }
+      }
+    },
+    "operations/removeUserForTeam": {
+      "hash": "46a0b9fdcd74827d65075d55",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user from a team.",
+        "example": {
+          "args": {
+            "team_gid": "1204839201751190",
+            "data": {
+              "user": "1205120938471620"
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getTimePeriod": {
+      "hash": "ceafbfe648df4e03ae6e3ed9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one fiscal time period used to organize goals.",
+        "example": {
+          "args": {
+            "time_period_gid": "1206000192837465"
+          },
+          "read": [
+            "data.display_name",
+            "data.end_on"
+          ]
+        }
+      }
+    },
+    "operations/getTimePeriods": {
+      "hash": "aec911a0e3791bef390ab68c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the time periods, such as quarters, available for goals in a workspace.",
+        "example": {
+          "args": {
+            "workspace": "1204839201748563",
+            "start_on": "2027-01-01",
+            "end_on": "2027-06-30"
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].display_name"
+          ]
+        }
+      }
+    },
+    "operations/getTimeTrackingCategory": {
+      "hash": "0f4dbe4053b910ef29e64f79",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one time tracking category.",
+        "example": {
+          "args": {
+            "time_tracking_category_gid": "1207160293847500"
+          },
+          "read": [
+            "data.name",
+            "data.is_archived"
+          ]
+        }
+      }
+    },
+    "operations/updateTimeTrackingCategory": {
+      "hash": "cd5ea8f6aa2025d970239a5b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames, recolors, or archives a time tracking category.",
+        "example": {
+          "args": {
+            "time_tracking_category_gid": "1207160293847500",
+            "data": {
+              "is_archived": true
+            }
+          },
+          "read": [
+            "data.is_archived"
+          ]
+        }
+      }
+    },
+    "operations/deleteTimeTrackingCategory": {
+      "hash": "fd03ee7d190d4d05d06e75bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a time tracking category.",
+        "example": {
+          "args": {
+            "time_tracking_category_gid": "1207160293847500"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getTimeTrackingEntriesForTimeTrackingCategory": {
+      "hash": "2f2514af6cc42b68f3f376e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the time entries logged under a category.",
+        "example": {
+          "args": {
+            "time_tracking_category_gid": "1207160293847500",
+            "start_date": "2026-12-01",
+            "end_date": "2026-12-31"
+          },
+          "read": [
+            "data[0].duration_minutes"
+          ]
+        }
+      }
+    },
+    "operations/getTimeTrackingCategories": {
+      "hash": "0cf21bf5795bf6f41f5449b5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the active time tracking categories in a workspace.",
+        "notes": "Archived categories are hidden unless you set `is_archived` to true.",
+        "example": {
+          "args": {
+            "workspace": "1204839201748563"
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTimeTrackingCategory": {
+      "hash": "c89d13475dae81d5f4ec3194",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a category for labeling logged time.",
+        "example": {
+          "args": {
+            "data": {
+              "workspace": "1204839201748563",
+              "name": "Client meetings",
+              "color": "aqua"
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getTimeTrackingEntriesForTask": {
+      "hash": "d32c4806694e7f3ebbb7b867",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the time entries logged on a task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534"
+          },
+          "read": [
+            "data[0].duration_minutes",
+            "data[0].entered_on"
+          ]
+        }
+      }
+    },
+    "operations/createTimeTrackingEntry": {
+      "hash": "2603b8ed0fbf16ebbba23ad3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Logs time spent on a task.",
+        "example": {
+          "args": {
+            "task_gid": "1207340918265534",
+            "data": {
+              "duration_minutes": 90,
+              "entered_on": "2026-12-22",
+              "attributable_to": "1206912450387712",
+              "description": "Reviewed wireframes with the client."
+            }
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getTimeTrackingEntry": {
+      "hash": "3fedf30c35f1a71d40d0eb4c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a single time entry.",
+        "example": {
+          "args": {
+            "time_tracking_entry_gid": "1207460395827160"
+          },
+          "read": [
+            "data.duration_minutes",
+            "data.task"
+          ]
+        }
+      }
+    },
+    "operations/updateTimeTrackingEntry": {
+      "hash": "6fbbfca4efacc5c2e29ed252",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Corrects the duration, date, or other details of a time entry.",
+        "example": {
+          "args": {
+            "time_tracking_entry_gid": "1207460395827160",
+            "data": {
+              "duration_minutes": 75
+            }
+          },
+          "read": [
+            "data.duration_minutes"
+          ]
+        }
+      }
+    },
+    "operations/deleteTimeTrackingEntry": {
+      "hash": "e145b5554744dac744399b1b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a time entry.",
+        "example": {
+          "args": {
+            "time_tracking_entry_gid": "1207460395827160"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getTimeTrackingEntries": {
+      "hash": "2cfa879ec8bbf09536a2e7f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists time entries for a task, project, portfolio, or user.",
+        "example": {
+          "args": {
+            "attributable_to": "1206912450387712",
+            "entered_on_start_date": "2026-12-21",
+            "entered_on_end_date": "2026-12-27"
+          },
+          "read": [
+            "data[0].duration_minutes"
+          ]
+        }
+      }
+    },
+    "operations/getTimesheetApprovalStatus": {
+      "hash": "b4fa5a7f7d5d6b0c734fc041",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the approval state of one weekly timesheet.",
+        "example": {
+          "args": {
+            "timesheet_approval_status_gid": "1207471029384756"
+          },
+          "read": [
+            "data.approval_status",
+            "data.start_date"
+          ]
+        }
+      }
+    },
+    "operations/updateTimesheetApprovalStatus": {
+      "hash": "4d3a092da5a757376f878e3b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Submits, recalls, approves, or rejects a timesheet.",
+        "notes": "Transitions that are invalid from the current state fail with a 400.",
+        "example": {
+          "args": {
+            "timesheet_approval_status_gid": "1207471029384756",
+            "data": {
+              "approval_status": "approved",
+              "message": "Looks good, thanks."
+            }
+          },
+          "read": [
+            "data.approval_status"
+          ]
+        }
+      }
+    },
+    "operations/getTimesheetApprovalStatuses": {
+      "hash": "2e157c4df34ebbc24b2d062c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists timesheet approval records in a workspace.",
+        "example": {
+          "args": {
+            "workspace": "1204839201748563",
+            "approval_statuses": "submitted"
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].user"
+          ]
+        }
+      }
+    },
+    "operations/createTimesheetApprovalStatus": {
+      "hash": "b8eb84a02f3b267f601ef5f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens an approval record for one week of a user's timesheet.",
+        "notes": "The range must run from a Monday through the following Sunday.",
+        "example": {
+          "args": {
+            "data": {
+              "user": "1204839255102267",
+              "workspace": "1204839201748563",
+              "start_date": "2026-12-21",
+              "end_date": "2026-12-27"
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.approval_status"
+          ]
+        }
+      }
+    },
+    "operations/typeaheadForWorkspace": {
+      "hash": "a24adaad716962975d05c503",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a quick autocomplete search for one type of object in a workspace.",
+        "notes": "Results favor speed and stop at one page. Use `searchTasksForWorkspace` or `searchProjectsForWorkspace` when you need precise filters.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "resource_type": "project",
+            "query": "checkout",
+            "count": 5
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getUserTaskList": {
+      "hash": "3df564af12b5a151e74935e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a My Tasks list by its ID.",
+        "example": {
+          "args": {
+            "user_task_list_gid": "1204839255102301"
+          },
+          "read": [
+            "data.name",
+            "data.owner"
+          ]
+        }
+      }
+    },
+    "operations/getUserTaskListForUser": {
+      "hash": "415e6bf8919a5635f0446606",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds a user's My Tasks list in a workspace.",
+        "example": {
+          "args": {
+            "user_gid": "me",
+            "workspace": "1204839201748563"
+          },
+          "read": [
+            "data.gid"
+          ]
+        }
+      }
+    },
+    "operations/getUsers": {
+      "hash": "5b72ea5dc83e5c5660319d8d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists users visible to the caller, with optional workspace or team filters.",
+        "example": {
+          "args": {
+            "workspace": "1204839201748563",
+            "opt_fields": [
+              "name",
+              "email"
+            ],
+            "limit": 100
+          },
+          "read": [
+            "data[0].name",
+            "data[0].email"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "487f6e6001a4a6f172f4480a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a user's profile by ID, email address, or `me`.",
+        "example": {
+          "args": {
+            "user_gid": "me"
+          },
+          "read": [
+            "data.name",
+            "data.workspaces[0].gid"
+          ]
+        }
+      }
+    },
+    "operations/updateUser": {
+      "hash": "c463040773bc18ddaabc3fa7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates writable fields on a user record.",
+        "example": {
+          "args": {
+            "user_gid": "1204839255102267",
+            "workspace": "1204839201748563",
+            "data": {
+              "custom_fields": {
+                "1206019283746440": "Platform Engineering"
+              }
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.custom_fields"
+          ]
+        }
+      }
+    },
+    "operations/getFavoritesForUser": {
+      "hash": "fcea0401b255dffb5b00ef92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the current user's starred items of one type in sidebar order.",
+        "example": {
+          "args": {
+            "user_gid": "me",
+            "resource_type": "project",
+            "workspace": "1204839201748563"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getUsersForTeam": {
+      "hash": "3632a4e6af1a30f62e2904e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members of a team alphabetically.",
+        "notes": "Capped at 2,000 users. Use `getUsers` to page through larger teams.",
+        "example": {
+          "args": {
+            "team_gid": "1204839201751190"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getUsersForWorkspace": {
+      "hash": "fd81ca5216d6a076b8a4299a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the people in a workspace alphabetically.",
+        "notes": "Capped at 2,000 users. Use `getUsers` to page through larger workspaces.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "opt_fields": [
+              "name",
+              "email"
+            ]
+          },
+          "read": [
+            "data[0].email"
+          ]
+        }
+      }
+    },
+    "operations/getUserForWorkspace": {
+      "hash": "dddf33dee4091af11aa6d2aa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a user's profile in the context of one workspace.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "user_gid": "priya.shah@example.com"
+          },
+          "read": [
+            "data.gid",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/updateUserForWorkspace": {
+      "hash": "65cc05dc4dffb0c680e85e0e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a user's fields within a specific workspace.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "user_gid": "1205120938471620",
+            "data": {
+              "custom_fields": {
+                "1206019283746440": "Customer Success"
+              }
+            }
+          },
+          "read": [
+            "data.custom_fields"
+          ]
+        }
+      }
+    },
+    "operations/getWebhooks": {
+      "hash": "0ccad10990b55ce8042a815f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the webhooks your app registered for the current user in a workspace.",
+        "example": {
+          "args": {
+            "workspace": "1204839201748563",
+            "resource": "1206912450387712"
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].target"
+          ]
+        }
+      }
+    },
+    "operations/createWebhook": {
+      "hash": "65941f00520a57a435df21f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes an HTTPS endpoint to change events on an Asana resource.",
+        "notes": "During creation your endpoint must echo the `X-Hook-Secret` header and answer 200 or 204. Keep that secret to verify later deliveries.",
+        "example": {
+          "args": {
+            "data": {
+              "resource": "1206912450387712",
+              "target": "https://hooks.northwind.example.com/asana",
+              "filters": [
+                {
+                  "resource_type": "task",
+                  "action": "changed",
+                  "fields": [
+                    "completed"
+                  ]
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.active"
+          ]
+        }
+      }
+    },
+    "operations/getWebhook": {
+      "hash": "8e20c307346a18559db61f82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a webhook's configuration and delivery health.",
+        "example": {
+          "args": {
+            "webhook_gid": "1207490283746501"
+          },
+          "read": [
+            "data.active",
+            "data.last_success_at"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhook": {
+      "hash": "a3d9d3ae32f3956028630714",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the event filters on a webhook.",
+        "notes": "The new `filters` list overwrites the old one, so include every filter you want to keep.",
+        "example": {
+          "args": {
+            "webhook_gid": "1207490283746501",
+            "data": {
+              "filters": [
+                {
+                  "resource_type": "story",
+                  "resource_subtype": "comment_added",
+                  "action": "added"
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.filters"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "d6a65b3ae23e5f055b08127d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes a webhook.",
+        "example": {
+          "args": {
+            "webhook_gid": "1207490283746501"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getWorkspaceMembership": {
+      "hash": "a3199117cd10b5b69c9b973c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one user's standing in a workspace, such as admin or guest status.",
+        "example": {
+          "args": {
+            "workspace_membership_gid": "1204839255102290"
+          },
+          "read": [
+            "data.is_admin",
+            "data.is_guest"
+          ]
+        }
+      }
+    },
+    "operations/getWorkspaceMembershipsForUser": {
+      "hash": "4dd1b10ac40074e6d9826334",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the workspace memberships of a user.",
+        "example": {
+          "args": {
+            "user_gid": "me"
+          },
+          "read": [
+            "data[0].workspace.name"
+          ]
+        }
+      }
+    },
+    "operations/getWorkspaceMembershipsForWorkspace": {
+      "hash": "dd66152aa70fa7627ebe91e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the membership records of a workspace.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "opt_fields": [
+              "user.name",
+              "is_active"
+            ],
+            "limit": 50
+          },
+          "read": [
+            "data[0].user.name",
+            "data[0].is_active"
+          ]
+        }
+      }
+    },
+    "operations/getWorkspaces": {
+      "hash": "ed811616777c5c1a110e440c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the workspaces and organizations the current user can access.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "data[0].gid",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getWorkspace": {
+      "hash": "06103ae5dd742087ce741eb0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a workspace's details.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563"
+          },
+          "read": [
+            "data.name",
+            "data.is_organization"
+          ]
+        }
+      }
+    },
+    "operations/updateWorkspace": {
+      "hash": "4d0792e606a544daaf6434f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a workspace.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "data": {
+              "name": "Northwind Studio"
+            }
+          },
+          "read": [
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/addUserForWorkspace": {
+      "hash": "e4432865f7bf41da0dffe8c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites a person to a workspace or organization.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "data": {
+              "user": "jordan.lee@example.com"
+            }
+          },
+          "read": [
+            "data.gid",
+            "data.email"
+          ]
+        }
+      }
+    },
+    "operations/removeUserForWorkspace": {
+      "hash": "a583583c4ea999532f451b27",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user from a workspace or organization.",
+        "notes": "The caller must be a workspace admin.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "data": {
+              "user": "1205120938471620"
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getWorkspaceEvents": {
+      "hash": "1c5a2f8f22445930444f6442",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches changes across an entire workspace since a given sync token.",
+        "notes": "Each response holds up to 1,000 events. Keep calling with the new `sync` token while `has_more` is true.",
+        "example": {
+          "args": {
+            "workspace_gid": "1204839201748563",
+            "sync": "de4774f6915eae04714ca93bb2f5ee81"
+          },
+          "read": [
+            "data[0].resource",
+            "sync"
+          ]
+        }
+      }
+    }
+  }
+}

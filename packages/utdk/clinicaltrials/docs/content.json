@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 1,
+  "provider": "clinicaltrials",
+  "units": {
+    "overview": {
+      "hash": "6d65332cafb2d66f3066e9f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The ClinicalTrials.gov API gives public, read-only access to the clinical studies registered with the U.S. National Library of Medicine, along with the data model and statistics that describe them.",
+        "audience": "Researchers, health-tech developers, and analysts who search, monitor, or analyze clinical trials.",
+        "capabilities": [
+          "Search studies by condition, intervention, location, or keyword",
+          "Filter studies by recruitment status and advanced expressions",
+          "Retrieve a single study's protocol and results by NCT number",
+          "Inspect the study data model, search areas, and enum values",
+          "Measure study sizes and the distribution of field values"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "79681c8c1cf22bec58f54f2c",
+      "refs": "2d99770fac1a50429abc4f3f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "ClinicalTrials.gov is open to everyone. You can call it without an account or API key.",
+        "call": {
+          "operation": "listStudies",
+          "args": {
+            "query.cond": "asthma",
+            "filter.overallStatus": [
+              "RECRUITING"
+            ],
+            "countTotal": true,
+            "pageSize": 5
+          },
+          "description": "Searches for recruiting asthma studies.",
+          "read": [
+            "totalCount",
+            "studies[0].protocolSection.identificationModule.briefTitle"
+          ]
+        },
+        "result": "This prints the total number of recruiting asthma studies and the brief title of the first match."
+      }
+    },
+    "authentication": {
+      "hash": "fb028cb77caa88653f934f3f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The ClinicalTrials.gov API is public and requires no authentication.",
+        "setup": [
+          "Call any operation directly. There is no registration or credential to obtain.",
+          "Review the ClinicalTrials.gov terms and conditions if you plan to redistribute study data."
+        ],
+        "scopes": [],
+        "docsUrl": "https://clinicaltrials.gov/data-api/api"
+      }
+    },
+    "guides": {
+      "hash": "d9be4a3095ec7ea0fa342e86",
+      "refs": "917dd4442031e1113080484f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "find-trial-details",
+            "title": "Find a trial and read its eligibility",
+            "summary": "Search for recruiting trials near a city and open the first result.",
+            "steps": [
+              {
+                "title": "Search for trials",
+                "body": "Ask only for the fields needed to pick a study.",
+                "call": {
+                  "operation": "listStudies",
+                  "as": "hits",
+                  "args": {
+                    "query.cond": "type 2 diabetes",
+                    "query.locn": "Boston",
+                    "filter.overallStatus": [
+                      "RECRUITING"
+                    ],
+                    "fields": [
+                      "NCTId",
+                      "BriefTitle"
+                    ],
+                    "pageSize": 5
+                  }
+                },
+                "show": [
+                  "hits.studies[0].protocolSection.identificationModule.briefTitle"
+                ]
+              },
+              {
+                "title": "Read eligibility",
+                "body": "Open the first match to see who can enroll.",
+                "call": {
+                  "operation": "fetchStudy",
+                  "as": "study",
+                  "args": {
+                    "fields": [
+                      "NCTId",
+                      "EligibilityModule",
+                      "BriefSummary"
+                    ]
+                  },
+                  "bind": {
+                    "nctId": "hits.studies[0].protocolSection.identificationModule.nctId"
+                  }
+                },
+                "show": [
+                  "study.protocolSection.eligibilityModule.eligibilityCriteria"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "page-through-studies",
+            "title": "Page through sponsor trials",
+            "summary": "Count a sponsor's trials and walk through the result pages.",
+            "inputs": {
+              "sponsor": "Mayo Clinic"
+            },
+            "steps": [
+              {
+                "title": "Count and load the first page",
+                "body": "`countTotal` adds the number of matches. Keep `pageSize` small for this walkthrough.",
+                "call": {
+                  "operation": "listStudies",
+                  "as": "first",
+                  "args": {
+                    "fields": [
+                      "NCTId",
+                      "Phase"
+                    ],
+                    "countTotal": true,
+                    "pageSize": 20
+                  },
+                  "bind": {
+                    "[\"query.spons\"]": "sponsor"
+                  }
+                },
+                "show": [
+                  "first.totalCount"
+                ]
+              },
+              {
+                "title": "Load the next page",
+                "body": "Repeat the same query with the token from the previous page.",
+                "call": {
+                  "operation": "listStudies",
+                  "as": "second",
+                  "args": {
+                    "fields": [
+                      "NCTId",
+                      "Phase"
+                    ],
+                    "pageSize": 20
+                  },
+                  "bind": {
+                    "[\"query.spons\"]": "sponsor",
+                    "pageToken": "first.nextPageToken"
+                  }
+                },
+                "show": [
+                  "second.studies[0].protocolSection.identificationModule.nctId"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "compare-status",
+            "title": "Explore how common a status is",
+            "summary": "Find the most common study status in the registry and list recent studies with that status.",
+            "steps": [
+              {
+                "title": "Read the distribution",
+                "body": "Field statistics rank enum values by how many studies use them.",
+                "call": {
+                  "operation": "fieldValuesStats",
+                  "as": "stats",
+                  "args": {
+                    "fields": [
+                      "OverallStatus"
+                    ]
+                  }
+                },
+                "show": [
+                  "stats[0].topValues[0].studiesCount"
+                ]
+              },
+              {
+                "title": "List matching studies",
+                "body": "Filter by the top status and put the latest updates first.",
+                "call": {
+                  "operation": "listStudies",
+                  "as": "matches",
+                  "args": {
+                    "sort": [
+                      "LastUpdatePostDate:desc"
+                    ],
+                    "fields": [
+                      "NCTId",
+                      "BriefTitle",
+                      "OverallStatus"
+                    ],
+                    "pageSize": 10
+                  },
+                  "bind": {
+                    "[\"filter.overallStatus\"][0]": "stats[0].topValues[0].value"
+                  }
+                },
+                "show": [
+                  "matches.studies[0].protocolSection.identificationModule.nctId"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "63bcf67add85171de874e5e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "`listStudies` pages with a token. Pass `nextPageToken` from one response as `pageToken` in the next, keeping the query unchanged. The last page has no token. A page can contain no studies even when more pages follow.",
+        "errors": "Invalid queries, fields, or status values return a 400 with a plain-text explanation. An unknown NCT number returns a 404. If you request an alias NCT number, the API redirects to the current record.",
+        "rateLimits": "ClinicalTrials.gov limits request rates per IP address. Request only the `fields` you need, use larger pages for bulk downloads, and back off when requests are throttled.",
+        "webhooks": "The API has no webhooks. Poll `version` to see whether `dataTimestamp` changed, then use `listStudies` sorted by `LastUpdatePostDate` to find updated studies."
+      }
+    },
+    "groups": {
+      "hash": "a25f5e7f1c72e79a919bbc05",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "studies",
+            "title": "Studies",
+            "summary": "Search studies and read individual records.",
+            "operations": [
+              "listStudies",
+              "fetchStudy"
+            ]
+          },
+          {
+            "id": "data-model",
+            "title": "Data model",
+            "summary": "Discover fields, search areas, enum values, and data freshness.",
+            "operations": [
+              "studiesMetadata",
+              "searchAreas",
+              "enums",
+              "version"
+            ]
+          },
+          {
+            "id": "statistics",
+            "title": "Statistics",
+            "summary": "Summarize study sizes and field values across the registry.",
+            "operations": [
+              "sizeStats",
+              "fieldValuesStats",
+              "listFieldSizesStats"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listStudies": {
+      "hash": "2199330dd7bed4eafa2c6194",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns studies that match search queries and filters, one page at a time.",
+        "notes": "`query.*` arguments accept Essie expression syntax. With no query or filter, every study matches.",
+        "example": {
+          "args": {
+            "query.intr": "metformin",
+            "filter.overallStatus": [
+              "RECRUITING"
+            ],
+            "fields": [
+              "NCTId",
+              "BriefTitle"
+            ],
+            "pageSize": 10
+          },
+          "read": [
+            "studies[0].protocolSection.identificationModule.nctId",
+            "nextPageToken"
+          ]
+        }
+      }
+    },
+    "operations/fetchStudy": {
+      "hash": "d9d4b41341166abd6d74e8e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full record for one study by its NCT number.",
+        "notes": "`resultsSection` is present only when the study has posted results.",
+        "example": {
+          "args": {
+            "nctId": "NCT04852770"
+          },
+          "read": [
+            "protocolSection.identificationModule.briefTitle",
+            "hasResults"
+          ]
+        }
+      }
+    },
+    "operations/studiesMetadata": {
+      "hash": "585299fcef57eb41a1eeb0a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the tree of fields in the study data model.",
+        "notes": "Use a node's `piece` name in `fields` and search expressions.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].name",
+            "[0].children"
+          ]
+        }
+      }
+    },
+    "operations/searchAreas": {
+      "hash": "7093a13ea62c1be8b9c0c6d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the search areas available for queries and the fields each one covers.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].name",
+            "[0].areas[0].name"
+          ]
+        }
+      }
+    },
+    "operations/enums": {
+      "hash": "cbf9fb2c3b4104d6451ff3d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every enumeration type in the study data model and its allowed values.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].type",
+            "[0].values"
+          ]
+        }
+      }
+    },
+    "operations/sizeStats": {
+      "hash": "efdfe6e2a2d33dc46491f18e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns counts and size distributions for all study records.",
+        "example": {
+          "args": {},
+          "read": [
+            "totalStudies",
+            "averageSizeBytes"
+          ]
+        }
+      }
+    },
+    "operations/fieldValuesStats": {
+      "hash": "6d8d0a132058edd234248870",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns value distributions for selected leaf fields.",
+        "notes": "Narrow the response with `types` or `fields`. The shape of each entry depends on the field type.",
+        "example": {
+          "args": {
+            "fields": [
+              "Phase",
+              "StudyType"
+            ]
+          },
+          "read": [
+            "[0].piece",
+            "[0].topValues"
+          ]
+        }
+      }
+    },
+    "operations/listFieldSizesStats": {
+      "hash": "4c4baac8c26cca78284083d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns length statistics for list fields across studies.",
+        "notes": "To find studies by list length, use the `AREA[FieldName:size]` operator in a query.",
+        "example": {
+          "args": {
+            "fields": [
+              "Phase",
+              "Condition"
+            ]
+          },
+          "read": [
+            "[0].piece",
+            "[0].maxSize"
+          ]
+        }
+      }
+    },
+    "operations/version": {
+      "hash": "14f9a9eda212201a8d494359",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the API version and the time the study data was last refreshed.",
+        "notes": "`dataTimestamp` is in UTC without a zone suffix.",
+        "example": {
+          "args": {},
+          "read": [
+            "apiVersion",
+            "dataTimestamp"
+          ]
+        }
+      }
+    }
+  }
+}

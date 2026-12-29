@@ -1,0 +1,3666 @@
+{
+  "schemaVersion": 1,
+  "provider": "slack",
+  "units": {
+    "overview": {
+      "hash": "7ac4868c720958a7185be409",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Slack Web API lets apps post and read messages, manage channels and direct messages, look up workspace members, and administer Enterprise organizations. This operation set reflects an older snapshot of the API and includes some methods Slack has since deprecated or retired.",
+        "audience": "Developers building Slack bots, internal automations, product integrations, and administration tooling for Enterprise organizations.",
+        "capabilities": [
+          "Post, edit, schedule, and thread messages",
+          "Create and manage channels and open direct messages",
+          "Read conversation history and thread replies",
+          "Look up members, profiles, and user groups",
+          "Find files and share files hosted elsewhere",
+          "Open interactive modals and publish App Home views",
+          "Administer users, channels, and apps in an Enterprise organization"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "3da05f5ffc3bf682de3ee584",
+      "refs": "89f13e5031fbbf881915cfaa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create a Slack app at `api.slack.com/apps`, add a bot scope under **OAuth & Permissions**, and install the app to your workspace. Copy the **Bot User OAuth Token** and connect it as this provider's credential.",
+        "call": {
+          "operation": "authTest",
+          "args": {},
+          "description": "Checks the token and identifies who it acts as. No scopes are needed.",
+          "read": [
+            "team_id",
+            "user_id"
+          ]
+        },
+        "result": "This prints the ID of the connected workspace and the ID of the user or bot the token represents, confirming the connection works."
+      }
+    },
+    "authentication": {
+      "hash": "a44ba1ddb97568a6ea97f0db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Slack methods accept an OAuth access token sent as a bearer token. Bot tokens act as your app, and user tokens act as the person who authorized it. Each method needs matching scopes. Some operations in this set also declare a required `token` argument. Admin methods with `admin.*` scopes require an Enterprise plan and must be authorized by an org admin or owner with the app installed on the whole organization.",
+        "setup": [
+          "Create an app at `api.slack.com/apps` and choose a development workspace.",
+          "Under **OAuth & Permissions**, add the bot or user token scopes your integration needs.",
+          "Install the app to the workspace, or send other users through Slack's OAuth flow and exchange the returned code with `oauthV2Access`.",
+          "Store the resulting bot or user token as this provider's credential.",
+          "Invite your app's bot to the channels it should read or post in."
+        ],
+        "scopes": [
+          {
+            "name": "chat:write",
+            "description": "Post, update, schedule, and delete messages as your app."
+          },
+          {
+            "name": "channels:read",
+            "description": "List and inspect public channels and their members."
+          },
+          {
+            "name": "channels:history",
+            "description": "Read messages and threads in public channels."
+          },
+          {
+            "name": "channels:manage",
+            "description": "Let a bot create, archive, and rename public channels and manage membership."
+          },
+          {
+            "name": "im:write",
+            "description": "Open and manage direct messages."
+          },
+          {
+            "name": "users:read",
+            "description": "Read workspace members and their profiles."
+          },
+          {
+            "name": "users:read.email",
+            "description": "See email addresses and look up users by email."
+          },
+          {
+            "name": "files:read",
+            "description": "List files and read their metadata."
+          },
+          {
+            "name": "reactions:write",
+            "description": "Add and remove emoji reactions."
+          },
+          {
+            "name": "usergroups:read",
+            "description": "Read user groups and their members."
+          },
+          {
+            "name": "admin.users:write",
+            "description": "Manage users across an Enterprise organization."
+          },
+          {
+            "name": "admin.conversations:write",
+            "description": "Manage channels across an Enterprise organization."
+          }
+        ],
+        "docsUrl": "https://docs.slack.dev/authentication/installing-with-oauth"
+      }
+    },
+    "guides": {
+      "hash": "8cb02bd5f9df4b046e1b1f11",
+      "refs": "03fc1f0a71cb51516c25aa87",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "start-channel",
+            "title": "Launch a project channel",
+            "summary": "Create a channel, bring in teammates, and post a welcome message.",
+            "steps": [
+              {
+                "title": "Create the channel",
+                "body": "Pick a lowercase name with hyphens. A bot needs the `channels:manage` scope.",
+                "call": {
+                  "operation": "conversationsCreate",
+                  "as": "created",
+                  "args": {
+                    "name": "proj-atlas",
+                    "is_private": false
+                  }
+                },
+                "show": [
+                  "created.channel.id"
+                ]
+              },
+              {
+                "title": "Invite teammates",
+                "body": "Pass user IDs as one comma-separated string.",
+                "call": {
+                  "operation": "conversationsInvite",
+                  "as": "invited",
+                  "args": {
+                    "users": "U04H8N2LQ5E,U07C3V9JW1F"
+                  },
+                  "bind": {
+                    "channel": "created.channel.id"
+                  }
+                }
+              },
+              {
+                "title": "Post a kickoff message",
+                "body": "Announce the project in the new channel.",
+                "call": {
+                  "operation": "chatPostMessage",
+                  "as": "kickoff",
+                  "args": {
+                    "text": "Welcome to *Project Atlas*. Share updates and decisions here."
+                  },
+                  "bind": {
+                    "channel": "created.channel.id"
+                  }
+                },
+                "show": [
+                  "kickoff.ts"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reply-and-pin",
+            "title": "Post an announcement and follow up",
+            "summary": "Post an announcement, pin it, and add details in its thread.",
+            "steps": [
+              {
+                "title": "Post the announcement",
+                "body": "The response includes `channel` and `ts`, which together identify the message.",
+                "call": {
+                  "operation": "chatPostMessage",
+                  "as": "announcement",
+                  "args": {
+                    "channel": "C06M4R7T2KD",
+                    "text": "*Release freeze* starts Friday at 5 PM."
+                  }
+                }
+              },
+              {
+                "title": "Pin it",
+                "body": "Pin the message so members can find it later.",
+                "call": {
+                  "operation": "pinsAdd",
+                  "as": "pin",
+                  "args": {},
+                  "bind": {
+                    "channel": "announcement.channel",
+                    "timestamp": "announcement.ts"
+                  }
+                }
+              },
+              {
+                "title": "Reply in the thread",
+                "body": "Set `thread_ts` to the announcement's timestamp.",
+                "call": {
+                  "operation": "chatPostMessage",
+                  "as": "reply",
+                  "args": {
+                    "text": "Hotfixes still need approval from the on-call engineer."
+                  },
+                  "bind": {
+                    "channel": "announcement.channel",
+                    "thread_ts": "announcement.ts"
+                  }
+                },
+                "show": [
+                  "reply.ts",
+                  "reply.message.text"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "staff-oncall-group",
+            "title": "Set up an on-call user group",
+            "summary": "Create a user group, assign its members, and check whether one of them is pausing notifications.",
+            "inputs": {
+              "oncallUser": "U04H8N2LQ5E"
+            },
+            "steps": [
+              {
+                "title": "Create the group",
+                "body": "Give the group a handle that people can mention. User groups need a paid Slack plan.",
+                "call": {
+                  "operation": "usergroupsCreate",
+                  "as": "group",
+                  "args": {
+                    "name": "Platform On-call",
+                    "handle": "platform-oncall"
+                  }
+                },
+                "show": [
+                  "group.usergroup.handle"
+                ]
+              },
+              {
+                "title": "Assign the member",
+                "body": "This call replaces the group's membership. Repeat it with a new user ID at each rotation.",
+                "call": {
+                  "operation": "usergroupsUsersUpdate",
+                  "as": "assigned",
+                  "args": {},
+                  "bind": {
+                    "usergroup": "group.usergroup.id",
+                    "users": "oncallUser"
+                  }
+                }
+              },
+              {
+                "title": "Check notification status",
+                "body": "See whether Do Not Disturb is active for the assigned member.",
+                "call": {
+                  "operation": "dndInfo",
+                  "as": "dnd",
+                  "args": {},
+                  "bind": {
+                    "user": "assigned.usergroup.users[0]"
+                  }
+                },
+                "show": [
+                  "dnd.dnd_enabled",
+                  "dnd.next_dnd_end_ts"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inspect-file",
+            "title": "Inspect a recent file in a channel",
+            "summary": "Find PDFs shared in a channel and get a direct message ready for the person who uploaded the first one.",
+            "steps": [
+              {
+                "title": "Find PDFs",
+                "body": "Filter the channel's files by type.",
+                "call": {
+                  "operation": "filesList",
+                  "as": "found",
+                  "args": {
+                    "channel": "C06M4R7T2KD",
+                    "types": "pdfs",
+                    "count": "10"
+                  }
+                },
+                "show": [
+                  "found.paging.total"
+                ]
+              },
+              {
+                "title": "Read file details",
+                "body": "Load the full metadata for the first match.",
+                "call": {
+                  "operation": "filesInfo",
+                  "as": "details",
+                  "args": {},
+                  "bind": {
+                    "file": "found.files[0].id"
+                  }
+                },
+                "show": [
+                  "details.file.title",
+                  "details.file.permalink"
+                ]
+              },
+              {
+                "title": "Message the uploader",
+                "body": "Open a direct message with the uploader so you can follow up on the document.",
+                "call": {
+                  "operation": "conversationsOpen",
+                  "as": "dm",
+                  "args": {},
+                  "bind": {
+                    "users": "details.file.user"
+                  }
+                },
+                "show": [
+                  "dm.channel.id"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "5012a2fa00c25465142f70be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most list methods use cursors. Set `limit` and pass `response_metadata.next_cursor` from the response as `cursor` until it is empty. A few older methods, such as `filesList` and `teamAccessLogs`, use `page` and `count` and report progress in `paging`.",
+        "errors": "Slack usually answers with HTTP 200 and reports failure in the body: `ok` is false and `error` holds a code. Common codes are `invalid_auth` for a bad token, `missing_scope` when the token lacks a permission, and `channel_not_found` or `not_in_channel` when the app cannot see or is not a member of a conversation.",
+        "rateLimits": "Each method belongs to a rate limit tier, applied per method, per app, and per workspace, from about one request per minute in Tier 1 to 100 or more in Tier 4. `chatPostMessage` allows roughly one message per second per channel, and distributed apps outside the Slack Marketplace face tighter limits on message history. Slack returns HTTP 429 with a `Retry-After` header giving the seconds to wait.",
+        "webhooks": "Slack pushes events such as new messages and reactions through the Events API. Subscribe in your app's settings and have them delivered to an HTTPS request URL or over a Socket Mode WebSocket. Verify each HTTP request with your app's signing secret and acknowledge it within three seconds. The Web API has no methods for managing these subscriptions."
+      }
+    },
+    "groups": {
+      "hash": "3ae01783fe0c205572c4af5d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "messages",
+            "title": "Messages",
+            "summary": "Post, update, schedule, search, and delete messages.",
+            "operations": [
+              "chatDelete",
+              "chatDeleteScheduledMessage",
+              "chatGetPermalink",
+              "chatMeMessage",
+              "chatScheduleMessage",
+              "chatScheduledMessagesList",
+              "chatUnfurl",
+              "chatUpdate",
+              "chatPostEphemeral",
+              "chatPostMessage",
+              "searchMessages"
+            ]
+          },
+          {
+            "id": "conversations",
+            "title": "Conversations",
+            "summary": "Manage channels and direct messages and read their history.",
+            "operations": [
+              "conversationsArchive",
+              "conversationsClose",
+              "conversationsCreate",
+              "conversationsHistory",
+              "conversationsInfo",
+              "conversationsInvite",
+              "conversationsJoin",
+              "conversationsKick",
+              "conversationsLeave",
+              "conversationsList",
+              "conversationsMark",
+              "conversationsMembers",
+              "conversationsOpen",
+              "conversationsRename",
+              "conversationsReplies",
+              "conversationsSetPurpose",
+              "conversationsSetTopic",
+              "conversationsUnarchive",
+              "usersConversations"
+            ]
+          },
+          {
+            "id": "users",
+            "title": "Users",
+            "summary": "Look up members and bots and manage profiles and presence.",
+            "operations": [
+              "usersDeletePhoto",
+              "usersGetPresence",
+              "usersIdentity",
+              "usersInfo",
+              "usersList",
+              "usersLookupByEmail",
+              "usersProfileGet",
+              "usersProfileSet",
+              "usersSetPhoto",
+              "usersSetPresence",
+              "teamProfileGet",
+              "botsInfo",
+              "migrationExchange"
+            ]
+          },
+          {
+            "id": "reactions-pins",
+            "title": "Reactions, pins, and emoji",
+            "summary": "React to and pin messages and browse custom emoji.",
+            "operations": [
+              "reactionsAdd",
+              "reactionsGet",
+              "reactionsList",
+              "reactionsRemove",
+              "pinsAdd",
+              "pinsList",
+              "pinsRemove",
+              "emojiList"
+            ]
+          },
+          {
+            "id": "files",
+            "title": "Files",
+            "summary": "Find and share files stored in Slack or on external services.",
+            "operations": [
+              "filesCommentsDelete",
+              "filesDelete",
+              "filesInfo",
+              "filesList",
+              "filesRemoteAdd",
+              "filesRemoteInfo",
+              "filesRemoteList",
+              "filesRemoteRemove",
+              "filesRemoteShare",
+              "filesRemoteUpdate",
+              "filesRevokePublicUrl",
+              "filesSharedPublicUrl"
+            ]
+          },
+          {
+            "id": "user-groups",
+            "title": "User groups",
+            "summary": "Create user groups and manage their members.",
+            "operations": [
+              "usergroupsCreate",
+              "usergroupsDisable",
+              "usergroupsEnable",
+              "usergroupsList",
+              "usergroupsUpdate",
+              "usergroupsUsersList",
+              "usergroupsUsersUpdate"
+            ]
+          },
+          {
+            "id": "views-calls",
+            "title": "Views and calls",
+            "summary": "Show modals and App Home views and register third-party calls.",
+            "operations": [
+              "viewsOpen",
+              "viewsPublish",
+              "viewsPush",
+              "viewsUpdate",
+              "callsAdd",
+              "callsEnd",
+              "callsInfo",
+              "callsParticipantsAdd",
+              "callsParticipantsRemove",
+              "callsUpdate"
+            ]
+          },
+          {
+            "id": "do-not-disturb",
+            "title": "Do Not Disturb",
+            "summary": "Check notification schedules and snooze notifications.",
+            "operations": [
+              "dndEndDnd",
+              "dndEndSnooze",
+              "dndInfo",
+              "dndSetSnooze",
+              "dndTeamInfo"
+            ]
+          },
+          {
+            "id": "workspace",
+            "title": "Workspace",
+            "summary": "Read workspace details, billing status, and activity logs.",
+            "operations": [
+              "teamAccessLogs",
+              "teamBillableInfo",
+              "teamInfo",
+              "teamIntegrationLogs"
+            ]
+          },
+          {
+            "id": "auth-apps",
+            "title": "Authentication and apps",
+            "summary": "Obtain and verify tokens and manage app installations.",
+            "operations": [
+              "authRevoke",
+              "authTest",
+              "appsEventAuthorizationsList",
+              "appsUninstall",
+              "oauthV2Access",
+              "apiTest"
+            ]
+          },
+          {
+            "id": "admin-channels",
+            "title": "Admin: channels",
+            "summary": "Govern channels across an Enterprise organization.",
+            "operations": [
+              "adminConversationsArchive",
+              "adminConversationsConvertToPrivate",
+              "adminConversationsCreate",
+              "adminConversationsDelete",
+              "adminConversationsDisconnectShared",
+              "adminConversationsEkmListOriginalConnectedChannelInfo",
+              "adminConversationsGetConversationPrefs",
+              "adminConversationsGetTeams",
+              "adminConversationsInvite",
+              "adminConversationsRename",
+              "adminConversationsRestrictAccessAddGroup",
+              "adminConversationsRestrictAccessListGroups",
+              "adminConversationsRestrictAccessRemoveGroup",
+              "adminConversationsSearch",
+              "adminConversationsSetConversationPrefs",
+              "adminConversationsSetTeams",
+              "adminConversationsUnarchive"
+            ]
+          },
+          {
+            "id": "admin-users",
+            "title": "Admin: users and groups",
+            "summary": "Manage Enterprise users, sessions, invitations, and identity provider groups.",
+            "operations": [
+              "adminUsersAssign",
+              "adminUsersInvite",
+              "adminUsersList",
+              "adminUsersRemove",
+              "adminUsersSessionInvalidate",
+              "adminUsersSessionReset",
+              "adminUsersSetAdmin",
+              "adminUsersSetExpiration",
+              "adminUsersSetOwner",
+              "adminUsersSetRegular",
+              "adminInviteRequestsApprove",
+              "adminInviteRequestsApprovedList",
+              "adminInviteRequestsDeniedList",
+              "adminInviteRequestsDeny",
+              "adminInviteRequestsList",
+              "adminUsergroupsAddChannels",
+              "adminUsergroupsAddTeams",
+              "adminUsergroupsListChannels",
+              "adminUsergroupsRemoveChannels"
+            ]
+          },
+          {
+            "id": "admin-workspaces",
+            "title": "Admin: workspaces and apps",
+            "summary": "Administer Enterprise workspaces, custom emoji, and app approvals.",
+            "operations": [
+              "adminTeamsAdminsList",
+              "adminTeamsCreate",
+              "adminTeamsList",
+              "adminTeamsOwnersList",
+              "adminTeamsSettingsInfo",
+              "adminTeamsSettingsSetDefaultChannels",
+              "adminTeamsSettingsSetDescription",
+              "adminTeamsSettingsSetDiscoverability",
+              "adminTeamsSettingsSetIcon",
+              "adminTeamsSettingsSetName",
+              "adminEmojiAdd",
+              "adminEmojiAddAlias",
+              "adminEmojiList",
+              "adminEmojiRemove",
+              "adminEmojiRename",
+              "adminAppsApprove",
+              "adminAppsApprovedList",
+              "adminAppsRequestsList",
+              "adminAppsRestrict",
+              "adminAppsRestrictedList"
+            ]
+          },
+          {
+            "id": "legacy",
+            "title": "Legacy methods",
+            "summary": "Deprecated or retired methods, including reminders, stars, RTM, workspace apps, and old workflow steps.",
+            "operations": [
+              "usersSetActive",
+              "filesUpload",
+              "remindersAdd",
+              "remindersComplete",
+              "remindersDelete",
+              "remindersInfo",
+              "remindersList",
+              "starsAdd",
+              "starsList",
+              "starsRemove",
+              "appsPermissionsInfo",
+              "appsPermissionsRequest",
+              "appsPermissionsResourcesList",
+              "appsPermissionsScopesList",
+              "appsPermissionsUsersList",
+              "appsPermissionsUsersRequest",
+              "workflowsStepCompleted",
+              "workflowsStepFailed",
+              "workflowsUpdateStep",
+              "oauthAccess",
+              "oauthToken",
+              "rtmConnect",
+              "dialogOpen"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/adminAppsApprove": {
+      "hash": "a008085a83fca0158136fbd8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Approves an app for installation on an Enterprise workspace.",
+        "example": {
+          "args": {
+            "app_id": "A061BL8RQ0",
+            "team_id": "T05K2M8QX1B"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminAppsApprovedList": {
+      "hash": "ade4c8dd3e209d6b7822a2ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the apps approved for installation in an Enterprise workspace or organization.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "team_id": "T05K2M8QX1B",
+            "limit": 50
+          },
+          "read": [
+            "approved_apps[0].app.name"
+          ]
+        }
+      }
+    },
+    "operations/adminAppsRequestsList": {
+      "hash": "d81e0a1549d7e98081d6a675",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists pending app installation requests for a workspace.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "team_id": "T05K2M8QX1B",
+            "limit": 50
+          },
+          "read": [
+            "app_requests[0].id",
+            "app_requests[0].app.name"
+          ]
+        }
+      }
+    },
+    "operations/adminAppsRestrict": {
+      "hash": "2afb486684b081be469101d7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restricts an app from being installed on an Enterprise workspace.",
+        "example": {
+          "args": {
+            "request_id": "Ar0XJGFLMLS",
+            "team_id": "T05K2M8QX1B"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminAppsRestrictedList": {
+      "hash": "9138aefd9f3b9785727495c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the apps restricted from installation in an Enterprise workspace or organization.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "team_id": "T05K2M8QX1B",
+            "limit": 50
+          },
+          "read": [
+            "restricted_apps[0].app.name"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsArchive": {
+      "hash": "df962e69ff5170d0a6ca2fd4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Archives a public or private channel as an organization admin.",
+        "example": {
+          "args": {
+            "channel_id": "C06M4R7T2KD"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsConvertToPrivate": {
+      "hash": "79f56fd56b4918049a04ac7b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Converts a public channel into a private channel.",
+        "example": {
+          "args": {
+            "channel_id": "C06M4R7T2KD"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsCreate": {
+      "hash": "042332428c2c9fbe95801502",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a public or private channel in a workspace or across an Enterprise organization.",
+        "notes": "Provide `team_id` unless `org_wide` is true.",
+        "example": {
+          "args": {
+            "name": "proj-atlas",
+            "is_private": false,
+            "team_id": "T05K2M8QX1B",
+            "description": "Coordination for the Atlas launch"
+          },
+          "read": [
+            "channel_id"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsDelete": {
+      "hash": "b8859f38602e91274de77165",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a public or private channel.",
+        "example": {
+          "args": {
+            "channel_id": "C06M4R7T2KD"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsDisconnectShared": {
+      "hash": "cc7113e9f0a31870f32e1d98",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Disconnects a workspace from a shared channel.",
+        "notes": "The workspace where the channel was created cannot be disconnected.",
+        "example": {
+          "args": {
+            "channel_id": "C06M4R7T2KD",
+            "leaving_team_ids": "T05P9W3HN6C"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsEkmListOriginalConnectedChannelInfo": {
+      "hash": "e49dd8b86c00308f95436d63",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Maps disconnected Slack Connect channels to the original channel IDs used for Enterprise Key Management.",
+        "notes": "Applies only to Enterprise organizations that use Enterprise Key Management with Slack Connect.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "team_ids": "T05K2M8QX1B",
+            "limit": 100
+          },
+          "read": [
+            "channels[0].original_connected_channel_id"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsGetConversationPrefs": {
+      "hash": "4114230e9549b4d230f070e4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns who can post and reply in threads in a channel.",
+        "example": {
+          "args": {
+            "channel_id": "C06M4R7T2KD"
+          },
+          "read": [
+            "prefs.can_thread"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsGetTeams": {
+      "hash": "85442bf86619fbacbc8a06c4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the workspaces in your organization that a channel is connected to.",
+        "example": {
+          "args": {
+            "channel_id": "C06M4R7T2KD",
+            "limit": 100
+          },
+          "read": [
+            "team_ids"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsInvite": {
+      "hash": "611b65bcbb34660e6f6ba86e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds one or more users to a public or private channel as an admin.",
+        "example": {
+          "args": {
+            "channel_id": "C06M4R7T2KD",
+            "user_ids": "U04H8N2LQ5E,U07C3V9JW1F"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsRename": {
+      "hash": "c31f33dc9cee556c4c31c6de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a public or private channel as an admin.",
+        "example": {
+          "args": {
+            "channel_id": "C06M4R7T2KD",
+            "name": "proj-atlas-launch"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsRestrictAccessAddGroup": {
+      "hash": "c525626d03916731eb037092",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Limits access to a private channel to members of an identity provider group.",
+        "notes": "Linking the first group removes everyone outside it from the channel, including bot users.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "channel_id": "C06M4R7T2KD",
+            "group_id": "S0615G0KT",
+            "team_id": "T05K2M8QX1B"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsRestrictAccessListGroups": {
+      "hash": "00c9e7f5d7e1892c969ad50a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the identity provider groups allowed into a private channel.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "channel_id": "C06M4R7T2KD",
+            "team_id": "T05K2M8QX1B"
+          },
+          "read": [
+            "group_ids"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsRestrictAccessRemoveGroup": {
+      "hash": "b66796f42dac23be2a29740b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unlinks an identity provider group from a private channel's allowlist.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "channel_id": "C06M4R7T2KD",
+            "group_id": "S0615G0KT",
+            "team_id": "T05K2M8QX1B"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsSearch": {
+      "hash": "37702771516319b11ebe7a8a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches for public and private channels across an Enterprise organization.",
+        "notes": "`limit` accepts values from 1 to 20.",
+        "example": {
+          "args": {
+            "query": "proj-",
+            "sort": "member_count",
+            "sort_dir": "desc",
+            "limit": 20
+          },
+          "read": [
+            "next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsSetConversationPrefs": {
+      "hash": "3842d8caf85f3ac1939df342",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets which users or roles can post and reply in a channel.",
+        "notes": "Encode `prefs` as a string of JSON using single quotes and no whitespace.",
+        "example": {
+          "args": {
+            "channel_id": "C06M4R7T2KD",
+            "prefs": "{'who_can_post':'type:admin'}"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsSetTeams": {
+      "hash": "2fe6ad0a74e61ce15487aaab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets which workspaces in an Enterprise organization share a channel.",
+        "notes": "Use `target_team_ids` for a multi-workspace channel, `team_id` for a single workspace, or `org_channel` to share it org-wide.",
+        "example": {
+          "args": {
+            "channel_id": "C06M4R7T2KD",
+            "target_team_ids": "T05K2M8QX1B,T05P9W3HN6C"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminConversationsUnarchive": {
+      "hash": "f10b98deba07f846f40c3ce6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores an archived channel as an admin.",
+        "example": {
+          "args": {
+            "channel_id": "C06M4R7T2KD"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminEmojiAdd": {
+      "hash": "e9f12de63f654803eceffa22",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a custom emoji to an Enterprise organization from an image URL.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "name": "shipit",
+            "url": "https://assets.example.com/emoji/shipit.png"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminEmojiAddAlias": {
+      "hash": "1048b080f498144d9f915788",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new name that points to an existing emoji.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "name": "launch",
+            "alias_for": "shipit"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminEmojiList": {
+      "hash": "b115607db1dd236d8729382b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom emoji in an Enterprise organization.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "limit": 100
+          },
+          "read": [
+            "emoji"
+          ]
+        }
+      }
+    },
+    "operations/adminEmojiRemove": {
+      "hash": "58d04b4c0d606c15f5ecb6f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a custom emoji across an Enterprise organization.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "name": "shipit"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminEmojiRename": {
+      "hash": "3b8c6ea20eea6955649bf1e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a custom emoji in an Enterprise organization.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "name": "shipit",
+            "new_name": "ship-it"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminInviteRequestsApprove": {
+      "hash": "7a3e169bb92cf86c3e1957a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Approves a pending request to invite someone to a workspace.",
+        "example": {
+          "args": {
+            "invite_request_id": "Ir558ULC1J",
+            "team_id": "T05K2M8QX1B"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminInviteRequestsApprovedList": {
+      "hash": "e49b50d8a0a6e042a4bb57c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists workspace invite requests that have been approved.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "limit": 50
+          },
+          "read": [
+            "approved_requests[0].invite_request.email"
+          ]
+        }
+      }
+    },
+    "operations/adminInviteRequestsDeniedList": {
+      "hash": "f4742b2e1cfc4d9e8502e1d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists workspace invite requests that have been denied.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "limit": 50
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminInviteRequestsDeny": {
+      "hash": "a46c3601ff0cbc0b360d4635",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Denies a pending request to invite someone to a workspace.",
+        "example": {
+          "args": {
+            "invite_request_id": "Ir558ULC1J",
+            "team_id": "T05K2M8QX1B"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminInviteRequestsList": {
+      "hash": "b1223cafaf3c474e3e08d205",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists pending requests from members to invite someone to a workspace.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "limit": 50
+          },
+          "read": [
+            "invite_requests[0].id",
+            "invite_requests[0].email"
+          ]
+        }
+      }
+    },
+    "operations/adminTeamsAdminsList": {
+      "hash": "08b07acfb927b8d68c0271d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user IDs of a workspace's admins.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "team_id": "T05K2M8QX1B"
+          },
+          "read": [
+            "admin_ids"
+          ]
+        }
+      }
+    },
+    "operations/adminTeamsCreate": {
+      "hash": "5014ad1de74047a164267f81",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new workspace in an Enterprise organization.",
+        "example": {
+          "args": {
+            "team_name": "Northwind Design",
+            "team_domain": "northwind-design",
+            "team_discoverability": "invite_only"
+          },
+          "read": [
+            "team"
+          ]
+        }
+      }
+    },
+    "operations/adminTeamsList": {
+      "hash": "db9d2741d5647972f33458dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the workspaces in an Enterprise organization.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "teams[0].id",
+            "teams[0].name"
+          ]
+        }
+      }
+    },
+    "operations/adminTeamsOwnersList": {
+      "hash": "f0f847eb286117582f2261f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user IDs of a workspace's owners.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "team_id": "T05K2M8QX1B"
+          },
+          "read": [
+            "owner_ids"
+          ]
+        }
+      }
+    },
+    "operations/adminTeamsSettingsInfo": {
+      "hash": "b9fc28d2ebda1b58582fcf77",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the settings of a workspace in an Enterprise organization.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B"
+          },
+          "read": [
+            "team.name",
+            "team.domain"
+          ]
+        }
+      }
+    },
+    "operations/adminTeamsSettingsSetDefaultChannels": {
+      "hash": "b055fc0b6559b24c730b131a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the channels that new members of a workspace join automatically.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "team_id": "T05K2M8QX1B",
+            "channel_ids": "C06M4R7T2KD,C05A7B2E9GL"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminTeamsSettingsSetDescription": {
+      "hash": "142c4a2ebb62b8df31194fde",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the description of a workspace.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "description": "Home for the Northwind product design team"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminTeamsSettingsSetDiscoverability": {
+      "hash": "075e6989d8e3d5389cc57a9b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Controls how members of the organization can find and join a workspace.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "discoverability": "closed"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminTeamsSettingsSetIcon": {
+      "hash": "45eab937d21d3762622dd416",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets a workspace's icon from an image URL.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "team_id": "T05K2M8QX1B",
+            "image_url": "https://assets.example.com/brand/design-icon.png"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminTeamsSettingsSetName": {
+      "hash": "3c0656397bd7f2704bae0654",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a workspace.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "name": "Northwind Product Design"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminUsergroupsAddChannels": {
+      "hash": "22b3ea1c64d85490dbfbe576",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds default channels that members of an identity provider group join.",
+        "example": {
+          "args": {
+            "usergroup_id": "S0615G0KT",
+            "channel_ids": "C06M4R7T2KD",
+            "team_id": "T05K2M8QX1B"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminUsergroupsAddTeams": {
+      "hash": "75c6883201af4948bb05ce9b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Links workspaces to an identity provider group so its members are added to them.",
+        "example": {
+          "args": {
+            "usergroup_id": "S0615G0KT",
+            "team_ids": "T05K2M8QX1B",
+            "auto_provision": true
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminUsergroupsListChannels": {
+      "hash": "cdc2d0d105f11a6d6b16074e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the default channels linked to an identity provider group.",
+        "example": {
+          "args": {
+            "usergroup_id": "S0615G0KT",
+            "include_num_members": true
+          },
+          "read": [
+            "channels[0].name",
+            "channels[0].num_members"
+          ]
+        }
+      }
+    },
+    "operations/adminUsergroupsRemoveChannels": {
+      "hash": "f9fdfdbb6e1315fb432ecd7b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes default channels from an identity provider group.",
+        "example": {
+          "args": {
+            "usergroup_id": "S0615G0KT",
+            "channel_ids": "C06M4R7T2KD"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminUsersAssign": {
+      "hash": "9bafa32b40cad8387b0abe4c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an existing member of the Enterprise organization to a workspace.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "user_id": "U04H8N2LQ5E",
+            "channel_ids": "C06M4R7T2KD"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminUsersInvite": {
+      "hash": "746aae42d97c77d6f3d3799d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an email invitation to join a workspace.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "email": "maya.chen@example.com",
+            "real_name": "Maya Chen",
+            "channel_ids": "C06M4R7T2KD"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminUsersList": {
+      "hash": "4b32c048985bcb95c39dda71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members of a workspace with their admin and guest roles.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "limit": 100
+          },
+          "read": [
+            "users[0].id",
+            "users[0].email"
+          ]
+        }
+      }
+    },
+    "operations/adminUsersRemove": {
+      "hash": "f5a1449e7c8aacc385d29b0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user from one workspace in an Enterprise organization.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "user_id": "U07C3V9JW1F"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminUsersSessionInvalidate": {
+      "hash": "96c3ca31fe876b72e2f2e686",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Signs a user out of a single session and leaves their other sessions active.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "session_id": 4821930576
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminUsersSessionReset": {
+      "hash": "2648c87c60db35522800fcac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Signs a user out of all their sessions.",
+        "example": {
+          "args": {
+            "user_id": "U07C3V9JW1F",
+            "mobile_only": true
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminUsersSetAdmin": {
+      "hash": "f39ddd76ea6782ea595209a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Makes an existing workspace member a workspace admin.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "user_id": "U04H8N2LQ5E"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminUsersSetExpiration": {
+      "hash": "a4b6eea5d920d8ac84b8fa90",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets when a guest account's access to a workspace expires.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "user_id": "U07C3V9JW1F",
+            "expiration_ts": 1806537600
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminUsersSetOwner": {
+      "hash": "6162f14a0fd31783cd8725e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Makes an existing workspace member a workspace owner.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "user_id": "U04H8N2LQ5E"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/adminUsersSetRegular": {
+      "hash": "bb8263438fda86bb774ce52a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a guest, admin, or owner into a regular workspace member.",
+        "example": {
+          "args": {
+            "team_id": "T05K2M8QX1B",
+            "user_id": "U07C3V9JW1F"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/apiTest": {
+      "hash": "20774aa0e719f5a2e3012ce8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks that your client can reach the Slack API and echoes back its arguments.",
+        "example": {
+          "args": {
+            "foo": "connectivity-check"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/appsEventAuthorizationsList": {
+      "hash": "317c62a6525ec07e17bc10c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the installations of your app that can see a given event.",
+        "notes": "Requires an app-level token with `authorizations:read`. Take `event_context` from an Events API payload.",
+        "example": {
+          "args": {
+            "event_context": "4-message-T05K2M8QX1B-C06M4R7T2KD",
+            "limit": 20
+          },
+          "read": [
+            "authorizations[0].team_id"
+          ]
+        }
+      }
+    },
+    "operations/appsPermissionsInfo": {
+      "hash": "bef40edd00a8b3ded08a5813",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returned the permissions a legacy workspace app held on a team.",
+        "notes": "Retired. This method served workspace apps, which Slack shut down in August 2021. Current apps request scopes during OAuth installation.",
+        "example": {
+          "args": {},
+          "read": [
+            "info.channel"
+          ]
+        }
+      }
+    },
+    "operations/appsPermissionsRequest": {
+      "hash": "e13008fec2679b358048f309",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Asked a workspace app user to grant additional scopes.",
+        "notes": "Retired in August 2021 with workspace apps.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "scopes": "chat:write:user",
+            "trigger_id": "13345224609.738474920.8088930838d88f008e0"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/appsPermissionsResourcesList": {
+      "hash": "1a3f69e9f82ec6e96da4a319",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Listed the resources a legacy workspace app was granted access to.",
+        "notes": "This workspace app method stopped working when Slack retired workspace apps in August 2021.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "limit": 50
+          },
+          "read": [
+            "resources"
+          ]
+        }
+      }
+    },
+    "operations/appsPermissionsScopesList": {
+      "hash": "c088a30653377eff0cf8e438",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Listed the scopes granted to a legacy workspace app, grouped by resource type.",
+        "notes": "No longer available since workspace apps were retired in August 2021.",
+        "example": {
+          "args": {
+            "token": "example-api-token"
+          },
+          "read": [
+            "scopes"
+          ]
+        }
+      }
+    },
+    "operations/appsPermissionsUsersList": {
+      "hash": "35f6666d38a42fdb9faf1cf4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Listed the user grants and scopes held by a legacy workspace app.",
+        "notes": "Retired. Workspace apps and their permission methods ended in August 2021.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "limit": 50
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/appsPermissionsUsersRequest": {
+      "hash": "754105b204126284163bc9bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Prompted a user to grant a legacy workspace app a user-level scope.",
+        "notes": "Unavailable since the August 2021 retirement of workspace apps.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "scopes": "reminders:write:user",
+            "trigger_id": "13345224609.738474920.8088930838d88f008e0",
+            "user": "U04H8N2LQ5E"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/appsUninstall": {
+      "hash": "47c117a3813fa97f88539599",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uninstalls your app from a workspace and revokes every token from that installation.",
+        "notes": "Slack requires both `client_id` and `client_secret`.",
+        "example": {
+          "args": {
+            "client_id": "56579136444.26251006572",
+            "client_secret": "sample_client_secret"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/authRevoke": {
+      "hash": "5aa2ba99c756724aef512d25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes the access token used for the request.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "test": true
+          },
+          "read": [
+            "revoked"
+          ]
+        }
+      }
+    },
+    "operations/authTest": {
+      "hash": "a2118de1f7be39fb58dacfbf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Verifies the current token and identifies its user and workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "team_id",
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/botsInfo": {
+      "hash": "51b60c2f7dbb813b9aa831c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details about a bot, such as its name and the app it belongs to.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "bot": "B07D2F5KQ8M"
+          },
+          "read": [
+            "bot.name",
+            "bot.app_id"
+          ]
+        }
+      }
+    },
+    "operations/callsAdd": {
+      "hash": "08df059d13b26e4ec507e221",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a third-party call in Slack so it can be shared in a conversation.",
+        "notes": "Bot tokens must supply `created_by`. Use the returned call ID in a `call` block to post the call to a channel.",
+        "example": {
+          "args": {
+            "external_unique_id": "7c1e9b42-5d3a-4f86-a1b0-2e9c8d7f6a53",
+            "join_url": "https://meet.example.com/atlas-sync",
+            "title": "Atlas sync",
+            "created_by": "U04H8N2LQ5E"
+          },
+          "read": [
+            "call.id"
+          ]
+        }
+      }
+    },
+    "operations/callsEnd": {
+      "hash": "0878f67058c48a6cc832cf9e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a registered call as ended.",
+        "example": {
+          "args": {
+            "id": "R0E69JAIF"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/callsInfo": {
+      "hash": "0ff6e9eb38034dd3ac402b2d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details about a registered call.",
+        "example": {
+          "args": {
+            "id": "R0E69JAIF"
+          },
+          "read": [
+            "call.join_url",
+            "call.external_unique_id"
+          ]
+        }
+      }
+    },
+    "operations/callsParticipantsAdd": {
+      "hash": "c809ed60689d36c8668bfbc9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds participants to a registered call.",
+        "example": {
+          "args": {
+            "id": "R0E69JAIF",
+            "users": "[{\"slack_id\":\"U07C3V9JW1F\"}]"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/callsParticipantsRemove": {
+      "hash": "1ee0a178bff57bb6a46f1323",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes participants from a registered call.",
+        "example": {
+          "args": {
+            "id": "R0E69JAIF",
+            "users": "[{\"slack_id\":\"U07C3V9JW1F\"}]"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/callsUpdate": {
+      "hash": "ac94c45086b2b869106eb10f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the title or join URL of a registered call.",
+        "example": {
+          "args": {
+            "id": "R0E69JAIF",
+            "title": "Atlas launch sync"
+          },
+          "read": [
+            "call.id"
+          ]
+        }
+      }
+    },
+    "operations/chatDelete": {
+      "hash": "6b5620f4aa00ae74adfd7cee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a message from a conversation.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "ts": 1798473600.123456
+          },
+          "read": [
+            "ts"
+          ]
+        }
+      }
+    },
+    "operations/chatDeleteScheduledMessage": {
+      "hash": "8f84bf4654b3626c29986dda",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a scheduled message before it is posted.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "scheduled_message_id": "Q1298393284"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/chatGetPermalink": {
+      "hash": "89135d16eacb1b3c910159a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a permanent link to a message.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "channel": "C06M4R7T2KD",
+            "message_ts": "1798473600.123456"
+          },
+          "read": [
+            "permalink"
+          ]
+        }
+      }
+    },
+    "operations/chatMeMessage": {
+      "hash": "f7d2916c944c18fad7a79908",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts an action-style message, like the `/me` command.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "text": "celebrates the Atlas release"
+          },
+          "read": [
+            "ts"
+          ]
+        }
+      }
+    },
+    "operations/chatPostEphemeral": {
+      "hash": "38321d0fecbb24851bae6905",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a temporary message in a channel that only one user can see.",
+        "notes": "Ephemeral messages disappear when the user reloads Slack and are not stored in history.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "user": "U04H8N2LQ5E",
+            "text": "The Atlas deploy request you filed was approved."
+          },
+          "read": [
+            "message_ts"
+          ]
+        }
+      }
+    },
+    "operations/chatPostMessage": {
+      "hash": "09fed646ccc39c0320865188",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a message to a channel, direct message, or thread.",
+        "notes": "Set `thread_ts` to a parent message's `ts` to reply in its thread. Slack generally allows about one message per second per channel.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "text": "Deploy 482 completed on production."
+          },
+          "read": [
+            "channel",
+            "ts"
+          ]
+        }
+      }
+    },
+    "operations/chatScheduleMessage": {
+      "hash": "54db4cef61494d7e6a3ebbe9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules a message to be posted at a future time.",
+        "notes": "`post_at` is a Unix timestamp no more than 120 days ahead.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "text": "Reminder: the Atlas retro starts in 15 minutes.",
+            "post_at": "1799161200"
+          },
+          "read": [
+            "scheduled_message_id",
+            "post_at"
+          ]
+        }
+      }
+    },
+    "operations/chatScheduledMessagesList": {
+      "hash": "11cdfde2868bdfe4a16cba5f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists messages your app has scheduled and that have not been posted yet.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "limit": 20
+          },
+          "read": [
+            "scheduled_messages[0].id"
+          ]
+        }
+      }
+    },
+    "operations/chatUnfurl": {
+      "hash": "e0a380e14f56d8e56100315c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches custom link previews to URLs shared in a message.",
+        "notes": "Call this in response to a `link_shared` event for a domain your app has registered.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "ts": "1798473600.123456",
+            "unfurls": "{\"https://tickets.example.com/482\":{\"text\":\"ATL-482: Fix login redirect (Open)\"}}"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/chatUpdate": {
+      "hash": "4d0c22fdba030ff19dff6360",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the content of an existing message.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "ts": "1798473600.123456",
+            "text": "Deploy 482 was rolled back."
+          },
+          "read": [
+            "ts",
+            "text"
+          ]
+        }
+      }
+    },
+    "operations/conversationsArchive": {
+      "hash": "e24f1241423a4d361908f243",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Archives a channel.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/conversationsClose": {
+      "hash": "d74284943de990e8d42e319f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Closes a direct message or group direct message.",
+        "example": {
+          "args": {
+            "channel": "D06T1X8YB3N"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/conversationsCreate": {
+      "hash": "cbece09f2fff959dbfb1702b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a public or private channel.",
+        "example": {
+          "args": {
+            "name": "proj-atlas",
+            "is_private": false
+          },
+          "read": [
+            "channel.id"
+          ]
+        }
+      }
+    },
+    "operations/conversationsHistory": {
+      "hash": "e881847d875cbef91a96bba3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns messages and events from a conversation, newest first.",
+        "notes": "Thread replies come from `conversationsReplies`. Newer installs of distributed apps outside the Slack Marketplace are limited to one request per minute and 15 messages.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "limit": 50
+          },
+          "read": [
+            "messages[0].text",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/conversationsInfo": {
+      "hash": "a78769071667d0c7a94bb067",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details about a channel or direct message.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "include_num_members": true
+          },
+          "read": [
+            "channel.name",
+            "channel.num_members"
+          ]
+        }
+      }
+    },
+    "operations/conversationsInvite": {
+      "hash": "b3d188f44ade5c9e3e5b2a53",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites one or more users to a channel.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "users": "U04H8N2LQ5E,U07C3V9JW1F"
+          },
+          "read": [
+            "channel.id"
+          ]
+        }
+      }
+    },
+    "operations/conversationsJoin": {
+      "hash": "9f78f579b3e3fc8a60667fa8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Joins an existing public channel as the caller.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD"
+          },
+          "read": [
+            "channel.name"
+          ]
+        }
+      }
+    },
+    "operations/conversationsKick": {
+      "hash": "dbc027f5d7e35a135639050e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user from a channel.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "user": "U07C3V9JW1F"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/conversationsLeave": {
+      "hash": "c6e9c59a3d982a018fc306e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the caller from a channel.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/conversationsList": {
+      "hash": "a208a0ddf1179afa556c9bf8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the channels and other conversations in a workspace.",
+        "notes": "Only public channels are returned unless you set `types`.",
+        "example": {
+          "args": {
+            "types": "public_channel,private_channel",
+            "exclude_archived": true,
+            "limit": 100
+          },
+          "read": [
+            "channels",
+            "response_metadata.next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/conversationsMark": {
+      "hash": "27d1d7ec5b23c777300a2593",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves the caller's read cursor in a conversation to a given message.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "ts": 1798473600.123456
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/conversationsMembers": {
+      "hash": "6126153e5c797b2310c09e79",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user IDs of the members in a conversation.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "limit": 100
+          },
+          "read": [
+            "members"
+          ]
+        }
+      }
+    },
+    "operations/conversationsOpen": {
+      "hash": "1d9d6a2f42f4af6d41e92ec3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens or resumes a direct message with one or more users.",
+        "notes": "Pass the returned `channel.id` to `chatPostMessage` to send the message.",
+        "example": {
+          "args": {
+            "users": "U04H8N2LQ5E"
+          },
+          "read": [
+            "channel.id"
+          ]
+        }
+      }
+    },
+    "operations/conversationsRename": {
+      "hash": "ac2595936c73103768583e88",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a channel.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "name": "proj-atlas-launch"
+          },
+          "read": [
+            "channel.name"
+          ]
+        }
+      }
+    },
+    "operations/conversationsReplies": {
+      "hash": "0c8a045d8a970361affa1d68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the messages in a thread.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "ts": 1798473600.123456,
+            "limit": 50
+          },
+          "read": [
+            "messages[0].text"
+          ]
+        }
+      }
+    },
+    "operations/conversationsSetPurpose": {
+      "hash": "6d428926203551618e0a6913",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the purpose, or description, of a channel.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "purpose": "Coordination and decisions for the Atlas launch"
+          },
+          "read": [
+            "channel.purpose.value"
+          ]
+        }
+      }
+    },
+    "operations/conversationsSetTopic": {
+      "hash": "b187eb0143906ab6b3fee899",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the topic shown in a channel header.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "topic": "Atlas launches March 16"
+          },
+          "read": [
+            "channel.topic.value"
+          ]
+        }
+      }
+    },
+    "operations/conversationsUnarchive": {
+      "hash": "fa2f7b7ebded8a5b2d4fc579",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reopens an archived channel.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/dialogOpen": {
+      "hash": "e0d5596f7369e798fae223a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a legacy dialog form for a user.",
+        "notes": "Legacy method. Slack recommends replacing dialogs with modals opened through `viewsOpen`.",
+        "example": {
+          "args": {
+            "trigger_id": "13345224609.738474920.8088930838d88f008e0",
+            "dialog": "{\"callback_id\":\"feedback\",\"title\":\"Feedback\",\"elements\":[{\"type\":\"textarea\",\"label\":\"Comments\",\"name\":\"comments\"}]}"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/dndEndDnd": {
+      "hash": "dbb3e7766b1ed3a6447b92ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Immediately ends the current user's scheduled Do Not Disturb session.",
+        "example": {
+          "args": {},
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/dndEndSnooze": {
+      "hash": "1539a11de4fb319d5e40f724",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns off the current user's manual notification snooze.",
+        "example": {
+          "args": {},
+          "read": [
+            "snooze_enabled"
+          ]
+        }
+      }
+    },
+    "operations/dndInfo": {
+      "hash": "782dec4a543242fa58a0b754",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a user's Do Not Disturb schedule and snooze status.",
+        "example": {
+          "args": {
+            "user": "U04H8N2LQ5E"
+          },
+          "read": [
+            "dnd_enabled",
+            "next_dnd_end_ts"
+          ]
+        }
+      }
+    },
+    "operations/dndSetSnooze": {
+      "hash": "592d211a0eaa4f2900b9f90f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Snoozes the current user's notifications for a number of minutes.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "num_minutes": "60"
+          },
+          "read": [
+            "snooze_enabled",
+            "snooze_remaining"
+          ]
+        }
+      }
+    },
+    "operations/dndTeamInfo": {
+      "hash": "ab5bb7a1a2ea1961b0570196",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns Do Not Disturb status for several users at once.",
+        "example": {
+          "args": {
+            "users": "U04H8N2LQ5E,U07C3V9JW1F"
+          },
+          "read": [
+            "users[\"U04H8N2LQ5E\"].dnd_enabled"
+          ]
+        }
+      }
+    },
+    "operations/emojiList": {
+      "hash": "c8fc757a69e3a6cd5994cb2f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom emoji in a workspace as a map of names to image URLs.",
+        "example": {
+          "args": {
+            "token": "example-api-token"
+          },
+          "read": [
+            "emoji"
+          ]
+        }
+      }
+    },
+    "operations/filesCommentsDelete": {
+      "hash": "2abd51e2c3512fbf54beda89",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a comment on a file.",
+        "example": {
+          "args": {
+            "file": "F08EAQ813FW",
+            "id": "Fc0F2HJ2N2"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/filesDelete": {
+      "hash": "a976be75dddcf2573e3d04c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a file from Slack.",
+        "example": {
+          "args": {
+            "file": "F08EAQ813FW"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/filesInfo": {
+      "hash": "a92f12f9522490648ce4f628",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns metadata and download links for a file.",
+        "example": {
+          "args": {
+            "file": "F08EAQ813FW"
+          },
+          "read": [
+            "file.name",
+            "file.url_private"
+          ]
+        }
+      }
+    },
+    "operations/filesList": {
+      "hash": "74a0cb6539e098968ad90edf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists files in a workspace, filtered by channel, user, or type.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "types": "pdfs",
+            "count": "20"
+          },
+          "read": [
+            "files[0].title",
+            "paging.total"
+          ]
+        }
+      }
+    },
+    "operations/filesRemoteAdd": {
+      "hash": "766be13199580336a5448b98",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a file hosted by an external service with Slack.",
+        "notes": "Registering a file does not post it anywhere. Follow up with `filesRemoteShare`.",
+        "example": {
+          "args": {
+            "external_id": "doc-48213",
+            "external_url": "https://docs.example.com/d/48213",
+            "title": "Atlas launch plan",
+            "filetype": "doc"
+          },
+          "read": [
+            "file.id"
+          ]
+        }
+      }
+    },
+    "operations/filesRemoteInfo": {
+      "hash": "5fc333f59364714a31402209",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details about a registered remote file.",
+        "example": {
+          "args": {
+            "external_id": "doc-48213"
+          },
+          "read": [
+            "file.title"
+          ]
+        }
+      }
+    },
+    "operations/filesRemoteList": {
+      "hash": "6a7930cc9503da2a4c69320b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the remote files your app has registered.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "limit": 20
+          },
+          "read": [
+            "files[0].title"
+          ]
+        }
+      }
+    },
+    "operations/filesRemoteRemove": {
+      "hash": "9c975327b40f6b500c633b56",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a remote file's registration from Slack.",
+        "example": {
+          "args": {
+            "external_id": "doc-48213"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/filesRemoteShare": {
+      "hash": "126ce8c6953fd8f4ead0816f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shares a registered remote file in one or more channels.",
+        "example": {
+          "args": {
+            "external_id": "doc-48213",
+            "channels": "C06M4R7T2KD"
+          },
+          "read": [
+            "file.id"
+          ]
+        }
+      }
+    },
+    "operations/filesRemoteUpdate": {
+      "hash": "f329cb49c703eaf5c447ab04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the title, URL, or other details of a remote file.",
+        "example": {
+          "args": {
+            "external_id": "doc-48213",
+            "title": "Atlas launch plan v2"
+          },
+          "read": [
+            "file.title"
+          ]
+        }
+      }
+    },
+    "operations/filesRevokePublicUrl": {
+      "hash": "a77dccd80168b22c1eb10916",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Disables public sharing for a file.",
+        "example": {
+          "args": {
+            "file": "F08EAQ813FW"
+          },
+          "read": [
+            "file.public_url_shared"
+          ]
+        }
+      }
+    },
+    "operations/filesSharedPublicUrl": {
+      "hash": "0d36edbb522f75736d7a4b07",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enables a public link that lets anyone view a file.",
+        "example": {
+          "args": {
+            "file": "F08EAQ813FW"
+          },
+          "read": [
+            "file.permalink_public"
+          ]
+        }
+      }
+    },
+    "operations/filesUpload": {
+      "hash": "e33e6fc648bd6fe58f027eed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploaded or created a file in Slack.",
+        "notes": "Slack deprecated this method in April 2024 and scheduled its sunset for November 12, 2025. Use Slack's two-step external upload flow, which is not included in this set of operations.",
+        "example": {
+          "args": {
+            "channels": "C06M4R7T2KD",
+            "filename": "release-notes.txt",
+            "title": "Atlas release notes",
+            "content": "Atlas 2.4 adds SSO and faster exports."
+          },
+          "read": [
+            "file.id"
+          ]
+        }
+      }
+    },
+    "operations/migrationExchange": {
+      "hash": "0493ce0f26eece93bf880f9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Translates local user IDs into global IDs after a workspace joins an Enterprise organization.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "users": "U06UBSUN5,U06UEB62U"
+          },
+          "read": [
+            "user_id_map",
+            "invalid_user_ids"
+          ]
+        }
+      }
+    },
+    "operations/oauthAccess": {
+      "hash": "17bc11fcfa185fd379d3a257",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exchanges a temporary OAuth code for an access token using the legacy OAuth flow.",
+        "notes": "Legacy method used only by classic Slack apps. Current apps use `oauthV2Access`.",
+        "example": {
+          "args": {
+            "client_id": "56579136444.26251006572",
+            "client_secret": "sample_client_secret",
+            "code": "example-oauth-code"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/oauthToken": {
+      "hash": "247cf784044bcbbcb636c52c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exchanged a temporary OAuth code for a workspace app token.",
+        "notes": "Slack retired this method along with workspace apps in August 2021. Use `oauthV2Access`.",
+        "example": {
+          "args": {
+            "client_id": "56579136444.26251006572",
+            "client_secret": "sample_client_secret",
+            "code": "example-oauth-code"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/oauthV2Access": {
+      "hash": "3640af044d8fc10a59ef278e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exchanges a temporary OAuth authorization code for an access token.",
+        "example": {
+          "args": {
+            "client_id": "56579136444.26251006572",
+            "client_secret": "sample_client_secret",
+            "code": "example-oauth-code",
+            "redirect_uri": "https://app.example.com/slack/oauth"
+          },
+          "read": [
+            "team.id",
+            "scope"
+          ]
+        }
+      }
+    },
+    "operations/pinsAdd": {
+      "hash": "3979acacf3f6c0d590170dbd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pins a message to a channel.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "timestamp": "1798473600.123456"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/pinsList": {
+      "hash": "44cc9011cbe7cf7f5f58b53a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the items pinned in a channel.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "channel": "C06M4R7T2KD"
+          },
+          "read": [
+            "items[0].message.text"
+          ]
+        }
+      }
+    },
+    "operations/pinsRemove": {
+      "hash": "10dabe3bd3d6a6d1a934d4ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unpins a message from a channel.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "timestamp": "1798473600.123456"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/reactionsAdd": {
+      "hash": "547b7a481fd1bebac039b401",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an emoji reaction to a message.",
+        "notes": "Give the emoji name without surrounding colons.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "timestamp": "1798473600.123456",
+            "name": "white_check_mark"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/reactionsGet": {
+      "hash": "e58d973ff90decf393783282",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the reactions on a message or file.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "channel": "C06M4R7T2KD",
+            "timestamp": "1798473600.123456",
+            "full": true
+          },
+          "read": [
+            "message.reactions[0].name"
+          ]
+        }
+      }
+    },
+    "operations/reactionsList": {
+      "hash": "de6b35be7bbbba07de121e5a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the items a user has reacted to.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "user": "U04H8N2LQ5E",
+            "limit": 20
+          },
+          "read": [
+            "items[0].type"
+          ]
+        }
+      }
+    },
+    "operations/reactionsRemove": {
+      "hash": "f4b8ab283f0184dea61db030",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the caller's emoji reaction from a message.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "timestamp": "1798473600.123456",
+            "name": "white_check_mark"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/remindersAdd": {
+      "hash": "48b57ebe18c13ecf364cf25a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a reminder for a user.",
+        "notes": "Slack deprecated its reminder methods in March 2023, and they are degraded or non-functional.",
+        "example": {
+          "args": {
+            "text": "Review the Atlas launch checklist",
+            "time": "in 2 hours"
+          },
+          "read": [
+            "reminder.id",
+            "reminder.time"
+          ]
+        }
+      }
+    },
+    "operations/remindersComplete": {
+      "hash": "db118163dd3c0b66b80ccbfb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a reminder as complete.",
+        "notes": "Deprecated in March 2023 along with the other reminder methods.",
+        "example": {
+          "args": {
+            "reminder": "Rm7K2P9Q4X"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/remindersDelete": {
+      "hash": "0b43a0fdd5046e3c7934edad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a reminder.",
+        "notes": "This reminder method is deprecated and may not work.",
+        "example": {
+          "args": {
+            "reminder": "Rm7K2P9Q4X"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/remindersInfo": {
+      "hash": "2c017105614e2a176c1f2fd5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of one reminder.",
+        "notes": "Deprecated in March 2023 with the rest of Slack's reminder API.",
+        "example": {
+          "args": {
+            "reminder": "Rm7K2P9Q4X"
+          },
+          "read": [
+            "reminder.text",
+            "reminder.time"
+          ]
+        }
+      }
+    },
+    "operations/remindersList": {
+      "hash": "2f5666a9580deb55c4581b97",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the reminders created by or for the current user.",
+        "notes": "Deprecated. Slack's reminder methods are degraded or non-functional.",
+        "example": {
+          "args": {},
+          "read": [
+            "reminders[0].text"
+          ]
+        }
+      }
+    },
+    "operations/rtmConnect": {
+      "hash": "9d11fd980983b42e8b553764",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a legacy Real Time Messaging session and returns its WebSocket URL.",
+        "notes": "Legacy method limited to classic apps. New Slack apps cannot use RTM and should receive events through the Events API or Socket Mode.",
+        "example": {
+          "args": {
+            "token": "example-api-token"
+          },
+          "read": [
+            "url",
+            "self.id"
+          ]
+        }
+      }
+    },
+    "operations/searchMessages": {
+      "hash": "27ca0ea5f2b08fe27cf4fda8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches workspace messages that match a query.",
+        "notes": "Legacy method that requires a user token. Slack recommends its Real-time Search API for new integrations.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "query": "rollback in:#proj-atlas",
+            "sort": "timestamp",
+            "count": 20
+          },
+          "read": [
+            "messages.matches[0].text",
+            "messages.total"
+          ]
+        }
+      }
+    },
+    "operations/starsAdd": {
+      "hash": "7b9bd54642520302ea5ec2ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stars a message, channel, or file for the current user.",
+        "notes": "Deprecated in March 2023. Stars can still be added, but users no longer see them in Slack.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "timestamp": "1798473600.123456"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/starsList": {
+      "hash": "2c15f3b425ccb4b8e10e924f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the items the current user has starred.",
+        "notes": "Deprecated. The list does not include items users saved after Slack replaced stars with Later.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "items[0].type"
+          ]
+        }
+      }
+    },
+    "operations/starsRemove": {
+      "hash": "bd7fe234086b4b3c95a93909",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the current user's star from an item.",
+        "notes": "Slack deprecated starring in March 2023.",
+        "example": {
+          "args": {
+            "channel": "C06M4R7T2KD",
+            "timestamp": "1798473600.123456"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/teamAccessLogs": {
+      "hash": "b1946440c67558a1e508a9ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns logs of where and how users accessed the workspace.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "count": "50"
+          },
+          "read": [
+            "logins[0].user_id",
+            "logins[0].ip"
+          ]
+        }
+      }
+    },
+    "operations/teamBillableInfo": {
+      "hash": "a6d1288fbbd49cc33216ddf6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows which workspace members count toward Slack billing.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "user": "U04H8N2LQ5E"
+          },
+          "read": [
+            "billable_info[\"U04H8N2LQ5E\"].billing_active"
+          ]
+        }
+      }
+    },
+    "operations/teamInfo": {
+      "hash": "12469b5b0510f07fc3995882",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the name, domain, and icon of a workspace.",
+        "example": {
+          "args": {
+            "token": "example-api-token"
+          },
+          "read": [
+            "team.name",
+            "team.domain"
+          ]
+        }
+      }
+    },
+    "operations/teamIntegrationLogs": {
+      "hash": "bc3006f58e06626956c78ef7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the activity log of apps and integrations added, changed, or removed in a workspace.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "change_type": "added",
+            "count": "50"
+          },
+          "read": [
+            "logs[0].change_type"
+          ]
+        }
+      }
+    },
+    "operations/teamProfileGet": {
+      "hash": "a33b43309e4b4e74780687f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the custom profile fields defined for a workspace.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "visibility": "visible"
+          },
+          "read": [
+            "profile.fields[0].label"
+          ]
+        }
+      }
+    },
+    "operations/usergroupsCreate": {
+      "hash": "3ee64b5d5ef6273c868bfdea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a user group that members can mention together.",
+        "example": {
+          "args": {
+            "name": "Platform On-call",
+            "handle": "platform-oncall",
+            "description": "Engineers currently on call for the platform"
+          },
+          "read": [
+            "usergroup.id",
+            "usergroup.handle"
+          ]
+        }
+      }
+    },
+    "operations/usergroupsDisable": {
+      "hash": "12e92f9f41d1f3fd39550bcd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Disables a user group without deleting it.",
+        "example": {
+          "args": {
+            "usergroup": "S0616NG6M"
+          },
+          "read": [
+            "usergroup.date_delete"
+          ]
+        }
+      }
+    },
+    "operations/usergroupsEnable": {
+      "hash": "c852ee84a2904602a0d7cecd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Re-enables a disabled user group.",
+        "example": {
+          "args": {
+            "usergroup": "S0616NG6M"
+          },
+          "read": [
+            "usergroup.name"
+          ]
+        }
+      }
+    },
+    "operations/usergroupsList": {
+      "hash": "53d9f4eff63274a0aad84d2c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user groups in a workspace.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "include_count": true
+          },
+          "read": [
+            "usergroups[0].name",
+            "usergroups[0].user_count"
+          ]
+        }
+      }
+    },
+    "operations/usergroupsUpdate": {
+      "hash": "d93e0e581f52f51ac5ff94f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a user group's name, handle, description, or default channels.",
+        "example": {
+          "args": {
+            "usergroup": "S0616NG6M",
+            "description": "Primary and secondary on-call engineers"
+          },
+          "read": [
+            "usergroup.description"
+          ]
+        }
+      }
+    },
+    "operations/usergroupsUsersList": {
+      "hash": "f06392ce95e7a8148662e1fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user IDs in a user group.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "usergroup": "S0616NG6M"
+          },
+          "read": [
+            "users"
+          ]
+        }
+      }
+    },
+    "operations/usergroupsUsersUpdate": {
+      "hash": "36ac03aeff84f9242cb16130",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the full membership of a user group.",
+        "notes": "Members left out of `users` are removed from the group.",
+        "example": {
+          "args": {
+            "usergroup": "S0616NG6M",
+            "users": "U04H8N2LQ5E,U07C3V9JW1F"
+          },
+          "read": [
+            "usergroup.users"
+          ]
+        }
+      }
+    },
+    "operations/usersConversations": {
+      "hash": "1fa20996c4905b88996b3f7f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the conversations a particular user belongs to.",
+        "example": {
+          "args": {
+            "user": "U04H8N2LQ5E",
+            "exclude_archived": true,
+            "limit": 100
+          },
+          "read": [
+            "channels"
+          ]
+        }
+      }
+    },
+    "operations/usersDeletePhoto": {
+      "hash": "01110a3c9502e8ca75169b66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes the current user's profile photo.",
+        "example": {
+          "args": {
+            "token": "example-api-token"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/usersGetPresence": {
+      "hash": "4609c78abea3b55adb85b03f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns whether a user is active or away.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "user": "U04H8N2LQ5E"
+          },
+          "read": [
+            "presence"
+          ]
+        }
+      }
+    },
+    "operations/usersIdentity": {
+      "hash": "b12e189b91d86f39e461d51b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the identity of a user who signed in with Slack.",
+        "notes": "Needs a user token from the Sign in with Slack flow carrying the `identity.basic` scope.",
+        "example": {
+          "args": {},
+          "read": [
+            "user.name",
+            "team.id"
+          ]
+        }
+      }
+    },
+    "operations/usersInfo": {
+      "hash": "c09778e3b5682c20631f2bd7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a user's account details and profile.",
+        "notes": "The `email` field is included only when the token has `users:read.email`.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "user": "U04H8N2LQ5E"
+          },
+          "read": [
+            "user.real_name",
+            "user.tz"
+          ]
+        }
+      }
+    },
+    "operations/usersList": {
+      "hash": "89716c28fa7e3eba8ceed1d4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all members of a workspace.",
+        "example": {
+          "args": {
+            "limit": 100
+          },
+          "read": [
+            "members",
+            "response_metadata.next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/usersLookupByEmail": {
+      "hash": "203981b0bbaec8aa06921619",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds a workspace member by email address.",
+        "notes": "Requires the `users:read.email` scope.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "email": "maya.chen@example.com"
+          },
+          "read": [
+            "user.id",
+            "user.real_name"
+          ]
+        }
+      }
+    },
+    "operations/usersProfileGet": {
+      "hash": "d7e36ecd6fa0cffdde179ebf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a user's profile, including custom fields.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "user": "U04H8N2LQ5E",
+            "include_labels": true
+          },
+          "read": [
+            "profile.display_name",
+            "profile.title"
+          ]
+        }
+      }
+    },
+    "operations/usersProfileSet": {
+      "hash": "3ab39c3b275668fd41e8d5ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates fields on a user's profile, such as status or title.",
+        "example": {
+          "args": {
+            "profile": "{\"status_text\":\"In a design review\",\"status_emoji\":\":pencil2:\"}"
+          },
+          "read": [
+            "profile.status_text"
+          ]
+        }
+      }
+    },
+    "operations/usersSetActive": {
+      "hash": "2aa2f14b3a4120188ed36e80",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Formerly marked the current user as active.",
+        "notes": "Deprecated in 2018 and performs no action. Use `usersSetPresence`.",
+        "example": {
+          "args": {},
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/usersSetPhoto": {
+      "hash": "4899a03f8e936046a3c658d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a new profile photo for the current user.",
+        "notes": "Slack expects the raw image data in `image`, sent as a multipart form upload.",
+        "example": {
+          "args": {
+            "token": "example-api-token",
+            "crop_x": "0",
+            "crop_y": "0",
+            "crop_w": "512"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/usersSetPresence": {
+      "hash": "734fec8b26bd6796a22eddd0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the current user's presence to away or back to automatic.",
+        "example": {
+          "args": {
+            "presence": "away"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/viewsOpen": {
+      "hash": "1d1b41b3081940dd9aba5108",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a modal for the user who triggered an interaction.",
+        "notes": "`trigger_id` values come from interaction payloads, work once, and expire within seconds.",
+        "example": {
+          "args": {
+            "trigger_id": "13345224609.738474920.8088930838d88f008e0",
+            "view": "{\"type\":\"modal\",\"callback_id\":\"atlas_feedback\",\"title\":{\"type\":\"plain_text\",\"text\":\"Atlas feedback\"},\"blocks\":[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"Thanks for trying Atlas 2.4.\"}}]}"
+          },
+          "read": [
+            "view.id"
+          ]
+        }
+      }
+    },
+    "operations/viewsPublish": {
+      "hash": "adc200a32f193b6833585fa8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Publishes your app's Home tab view for one user.",
+        "example": {
+          "args": {
+            "user_id": "U04H8N2LQ5E",
+            "view": "{\"type\":\"home\",\"blocks\":[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"*Open deploys:* 3\"}}]}"
+          },
+          "read": [
+            "view.id",
+            "view.hash"
+          ]
+        }
+      }
+    },
+    "operations/viewsPush": {
+      "hash": "c4c1676fa3e7ade33b906ebc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stacks another view on top of an open modal.",
+        "example": {
+          "args": {
+            "trigger_id": "13345224609.738474920.8088930838d88f008e0",
+            "view": "{\"type\":\"modal\",\"title\":{\"type\":\"plain_text\",\"text\":\"Deploy details\"},\"blocks\":[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"Deploy 482 took 4 minutes.\"}}]}"
+          },
+          "read": [
+            "view.id"
+          ]
+        }
+      }
+    },
+    "operations/viewsUpdate": {
+      "hash": "fbace59487132e0929cb8308",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the contents of an existing view.",
+        "example": {
+          "args": {
+            "view_id": "VNM522E2U",
+            "view": "{\"type\":\"modal\",\"title\":{\"type\":\"plain_text\",\"text\":\"Deploy status\"},\"blocks\":[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"Deploy 482 succeeded.\"}}]}"
+          },
+          "read": [
+            "view.hash"
+          ]
+        }
+      }
+    },
+    "operations/workflowsStepCompleted": {
+      "hash": "a891514e4418af43daf1840b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reported that a legacy Workflow Builder step from your app finished.",
+        "notes": "Retired. Slack shut down Steps from Apps and this method on September 26, 2024. Current workflows use custom steps.",
+        "example": {
+          "args": {
+            "workflow_step_execute_id": "1039834548283.1035357917971.c3a6eb241386c16b",
+            "outputs": "{\"ticket_id\":\"ATL-482\"}"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/workflowsStepFailed": {
+      "hash": "222cc0d7053a74c55510f6d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reported that a legacy Workflow Builder step from your app failed.",
+        "notes": "Stopped working when Slack retired Steps from Apps on September 26, 2024.",
+        "example": {
+          "args": {
+            "workflow_step_execute_id": "1039834548283.1035357917971.c3a6eb241386c16b",
+            "error": "{\"message\":\"The ticketing service is unavailable.\"}"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/workflowsUpdateStep": {
+      "hash": "2a7fba626727f9584f03a6b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saved the configuration of a legacy Workflow Builder step from your app.",
+        "notes": "Retired with Steps from Apps on September 26, 2024.",
+        "example": {
+          "args": {
+            "workflow_step_edit_id": "1037814304210.983387422482.f934138bbb32",
+            "step_name": "Create Atlas ticket",
+            "inputs": "{\"summary\":{\"value\":\"Investigate deploy failure\"}}"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1758 @@
+{
+  "schemaVersion": 1,
+  "provider": "vercel",
+  "units": {
+    "overview": {
+      "hash": "53c6d6ffa6d4bdfc042c971c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Vercel REST API manages the projects, deployments, domains, and teams you use to ship web applications on Vercel. This provider covers the core endpoints for releasing applications and running their infrastructure.",
+        "audience": "Developers, platform engineers, and CI authors who automate releases, provision projects, or let their own customers connect custom domains.",
+        "capabilities": [
+          "Create projects and change their build settings",
+          "Start, inspect, cancel, roll back, and promote deployments",
+          "Attach custom domains to projects and verify ownership",
+          "Manage domains and DNS records",
+          "Store environment variables and set up custom environments",
+          "Point aliases at specific deployments",
+          "Subscribe to deployment and project events with webhooks",
+          "Manage teams, invitations, and access tokens"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "9e76e624354bce62b194fbb3",
+      "refs": "7c6dc9909af02e743fea0cfd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create an access token on the **Account Tokens** page in your Vercel account settings, scoped to the team you want to inspect. Then connect it as this provider's credential.",
+        "call": {
+          "operation": "getProjects",
+          "args": {
+            "limit": "5"
+          },
+          "description": "Lists up to five projects the token can reach.",
+          "read": [
+            "projects[0].id",
+            "projects[0].name"
+          ]
+        },
+        "result": "This shows the ID and name of the first project in the team, which confirms the token works. You can reuse that ID in most project and deployment operations."
+      }
+    },
+    "authentication": {
+      "hash": "2c2ffb9a219047ac413e6d1a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Vercel authenticates requests with an access token sent as a bearer token in the `Authorization` header. The scope you pick when creating the token decides which resources it can reach.",
+        "setup": [
+          "Open the **Account Tokens** page under Settings in your personal Vercel account.",
+          "Name the token and choose its scope: **Full Account**, one team, or a single project.",
+          "Choose an expiration and select **Create**.",
+          "Copy the token immediately, since Vercel shows it only once, and store it as this provider's credential.",
+          "With a full-account token, pass `teamId` or `slug` to reach a team other than your default one. Team and project tokens infer this on their own."
+        ],
+        "scopes": [
+          {
+            "name": "Full Account",
+            "description": "Acts on your personal account and every team you belong to."
+          },
+          {
+            "name": "Team",
+            "description": "Reads and writes resources across all projects in one team."
+          },
+          {
+            "name": "Project",
+            "description": "Reaches one project only. Requests for other projects or for user-level and team-level resources are denied."
+          }
+        ],
+        "docsUrl": "https://vercel.com/docs/accounts/access-tokens"
+      }
+    },
+    "guides": {
+      "hash": "e78f6e42f49e1f92dbdd0b17",
+      "refs": "9fd0f821a5853260a25e79e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "redeploy-project",
+            "title": "Redeploy a project and check the build",
+            "summary": "Find a project's latest successful production deployment and rebuild it.",
+            "steps": [
+              {
+                "title": "Find the project",
+                "body": "Look the project up by name to get its ID.",
+                "call": {
+                  "operation": "getProject",
+                  "as": "project",
+                  "args": {
+                    "idOrName": "harbor-storefront"
+                  }
+                },
+                "show": [
+                  "project.id"
+                ]
+              },
+              {
+                "title": "Find the latest production deployment",
+                "body": "The list is newest first, so one result is enough.",
+                "call": {
+                  "operation": "getDeployments",
+                  "as": "recent",
+                  "args": {
+                    "target": "production",
+                    "state": "READY",
+                    "limit": 1
+                  },
+                  "bind": {
+                    "projectId": "project.id"
+                  }
+                }
+              },
+              {
+                "title": "Start a fresh build",
+                "body": "Passing an existing `deploymentId` redeploys it. `forceNew` bypasses deduplication of similar deployments.",
+                "call": {
+                  "operation": "createDeployment",
+                  "as": "deployment",
+                  "args": {
+                    "target": "production",
+                    "forceNew": "1"
+                  },
+                  "bind": {
+                    "name": "project.name",
+                    "project": "project.id",
+                    "deploymentId": "recent.deployments[0].uid"
+                  }
+                }
+              },
+              {
+                "title": "Check build progress",
+                "body": "Repeat this call while `readyState` is `QUEUED`, `INITIALIZING`, or `BUILDING`. The build ends in `READY`, `ERROR`, or `CANCELED`.",
+                "call": {
+                  "operation": "getDeployment",
+                  "as": "build",
+                  "args": {},
+                  "bind": {
+                    "idOrUrl": "deployment.id"
+                  }
+                },
+                "show": [
+                  "build.readyState",
+                  "build.url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "connect-custom-domain",
+            "title": "Connect a custom domain",
+            "summary": "Attach a domain to a project, see which DNS records it needs, and verify it.",
+            "inputs": {
+              "projectId": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ"
+            },
+            "steps": [
+              {
+                "title": "Attach the domain",
+                "body": "If `verified` is false, publish the challenge listed in `verification` with your DNS provider.",
+                "call": {
+                  "operation": "addProjectDomain",
+                  "as": "site",
+                  "args": {
+                    "name": "shop.harborgoods-example.com"
+                  },
+                  "bind": {
+                    "idOrName": "projectId"
+                  }
+                },
+                "show": [
+                  "site.verified",
+                  "site.verification"
+                ]
+              },
+              {
+                "title": "Get the recommended DNS records",
+                "body": "Add the suggested CNAME record for a subdomain, or the A records in `recommendedIPv4` for an apex domain.",
+                "call": {
+                  "operation": "getDomainConfig",
+                  "as": "config",
+                  "args": {},
+                  "bind": {
+                    "domain": "site.name",
+                    "projectIdOrName": "projectId"
+                  }
+                },
+                "show": [
+                  "config.misconfigured",
+                  "config.recommendedCNAME"
+                ]
+              },
+              {
+                "title": "Verify the domain",
+                "body": "Once the records propagate, ask Vercel to check the challenge. This call also succeeds for a domain that is already verified.",
+                "call": {
+                  "operation": "verifyProjectDomain",
+                  "as": "verifiedSite",
+                  "args": {},
+                  "bind": {
+                    "idOrName": "projectId",
+                    "domain": "site.name"
+                  }
+                },
+                "show": [
+                  "verifiedSite.name",
+                  "verifiedSite.verified"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "set-up-staging",
+            "title": "Set up a staging environment",
+            "summary": "Create a custom environment for a staging branch and give it its own configuration.",
+            "inputs": {
+              "projectId": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ"
+            },
+            "steps": [
+              {
+                "title": "Create the environment",
+                "body": "Custom environments require a Pro or Enterprise plan. `branchMatcher` sends deployments from matching branches to this environment.",
+                "call": {
+                  "operation": "createCustomEnvironment",
+                  "as": "staging",
+                  "args": {
+                    "slug": "staging",
+                    "description": "Pre-release testing",
+                    "branchMatcher": {
+                      "type": "equals",
+                      "pattern": "staging"
+                    }
+                  },
+                  "bind": {
+                    "idOrName": "projectId"
+                  }
+                },
+                "show": [
+                  "staging.id"
+                ]
+              },
+              {
+                "title": "Add a variable for staging",
+                "body": "Tie the variable to the new environment so production keeps using its own value.",
+                "call": {
+                  "operation": "createProjectEnv",
+                  "as": "envVar",
+                  "args": {
+                    "body": {
+                      "key": "CATALOG_API_URL",
+                      "value": "https://api.staging.harborgoods-example.com",
+                      "type": "encrypted"
+                    }
+                  },
+                  "bind": {
+                    "idOrName": "projectId",
+                    "body.customEnvironmentIds[0]": "staging.id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm the environment's variables",
+                "body": "List only the variables assigned to the staging environment.",
+                "call": {
+                  "operation": "filterProjectEnvs",
+                  "as": "stagingVars",
+                  "args": {},
+                  "bind": {
+                    "idOrName": "projectId",
+                    "customEnvironmentId": "staging.id"
+                  }
+                },
+                "show": [
+                  "stagingVars.envs[0].key"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "watch-deployments",
+            "title": "Get notified about deployment results",
+            "summary": "Register a webhook that reports successful and failed deployments for one project.",
+            "steps": [
+              {
+                "title": "Find the project",
+                "body": "Webhooks are limited by project ID, so resolve the name first.",
+                "call": {
+                  "operation": "getProject",
+                  "as": "project",
+                  "args": {
+                    "idOrName": "harbor-storefront"
+                  }
+                }
+              },
+              {
+                "title": "Create the webhook",
+                "body": "Store the `secret` now. Your endpoint uses it to verify the `x-vercel-signature` header on each delivery.",
+                "call": {
+                  "operation": "createWebhook",
+                  "as": "webhook",
+                  "args": {
+                    "url": "https://hooks.example.com/vercel",
+                    "events": [
+                      "deployment.succeeded",
+                      "deployment.error"
+                    ]
+                  },
+                  "bind": {
+                    "projectIds[0]": "project.id"
+                  }
+                }
+              },
+              {
+                "title": "Review the subscription",
+                "body": "Read the webhook back to confirm which events it receives.",
+                "call": {
+                  "operation": "getWebhook",
+                  "as": "subscription",
+                  "args": {},
+                  "bind": {
+                    "id": "webhook.id"
+                  }
+                },
+                "show": [
+                  "subscription.url",
+                  "subscription.events"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "5a161dd1dc0e86099a68f3d7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most lists accept `limit` and return a `pagination` object with `count`, `next`, and `prev`. `next` is usually a timestamp in milliseconds that you pass as `until` to fetch the following page. `getProjects` can return a continuation token there instead, which goes in `from`. Stop when `next` is null.",
+        "errors": "Errors come back as an `error` object with a machine-readable `code` and a `message`. A 403 `forbidden` often means the token is missing, expired, or scoped to the wrong team or project. A 402 points to a billing problem or plan restriction, and a 409 signals a conflict such as a taken project name or a domain assigned elsewhere.",
+        "rateLimits": "Vercel applies separate limits per action, often counted per owner or user, and some limits depend on your plan. Responses that are checked carry `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`. On a 429 with code `rate_limited`, wait the number of seconds in `Retry-After` before retrying.",
+        "webhooks": "On Pro and Enterprise plans, `createWebhook` sends events such as `deployment.error` and `project.created` to your endpoint. Verify each delivery by comparing the `x-vercel-signature` header with an HMAC-SHA1 hex digest of the raw body keyed with the webhook secret. Vercel retries deliveries that do not get a 2xx response for up to 24 hours."
+      }
+    },
+    "groups": {
+      "hash": "1f48a0c1b1cf38452f408e0f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "projects",
+            "title": "Projects",
+            "summary": "Create, inspect, configure, and delete Vercel projects.",
+            "operations": [
+              "getProjects",
+              "createProject",
+              "getProject",
+              "updateProject",
+              "deleteProject"
+            ]
+          },
+          {
+            "id": "deployments",
+            "title": "Deployments",
+            "summary": "Build and inspect deployments, and control which one serves production traffic.",
+            "operations": [
+              "getDeployments",
+              "getDeployment",
+              "createDeployment",
+              "cancelDeployment",
+              "deleteDeployment",
+              "getDeploymentEvents",
+              "listDeploymentFiles",
+              "getDeploymentFileContents",
+              "requestPromote",
+              "requestRollback"
+            ]
+          },
+          {
+            "id": "deployment-checks",
+            "title": "Deployment checks",
+            "summary": "Start check runs on a deployment and report their outcome.",
+            "operations": [
+              "listDeploymentCheckRuns",
+              "createDeploymentCheckRun",
+              "getDeploymentCheckRun",
+              "updateDeploymentCheckRun"
+            ]
+          },
+          {
+            "id": "environment-variables",
+            "title": "Environment variables",
+            "summary": "Manage the configuration and secrets available to a project's deployments.",
+            "operations": [
+              "filterProjectEnvs",
+              "createProjectEnv",
+              "getProjectEnv",
+              "editProjectEnv",
+              "removeProjectEnv"
+            ]
+          },
+          {
+            "id": "custom-environments",
+            "title": "Custom environments",
+            "summary": "Define pre-production environments such as staging or QA for a project.",
+            "operations": [
+              "getProjectsByIdOrNameCustomEnvironments",
+              "createCustomEnvironment",
+              "getCustomEnvironment",
+              "updateCustomEnvironment",
+              "removeCustomEnvironment"
+            ]
+          },
+          {
+            "id": "project-domains",
+            "title": "Project domains",
+            "summary": "Attach, verify, and configure the domains that serve a project.",
+            "operations": [
+              "getProjectDomains",
+              "addProjectDomain",
+              "getProjectDomain",
+              "updateProjectDomain",
+              "verifyProjectDomain",
+              "removeProjectDomain"
+            ]
+          },
+          {
+            "id": "domains",
+            "title": "Domains",
+            "summary": "Manage the domains your account owns and check their DNS configuration.",
+            "operations": [
+              "getDomains",
+              "getDomain",
+              "createOrTransferDomain",
+              "patchDomain",
+              "deleteDomain",
+              "getDomainConfig",
+              "getDomainVerificationRecord",
+              "claimDomainOwnership",
+              "getDomainProjectDomains"
+            ]
+          },
+          {
+            "id": "dns-records",
+            "title": "DNS records",
+            "summary": "Read and edit DNS records hosted on Vercel.",
+            "operations": [
+              "getRecords",
+              "createRecord",
+              "updateRecord",
+              "removeRecord"
+            ]
+          },
+          {
+            "id": "aliases",
+            "title": "Aliases",
+            "summary": "Inspect and assign the hostnames that point at deployments.",
+            "operations": [
+              "listAliases",
+              "getAlias",
+              "listDeploymentAliases",
+              "assignAlias",
+              "deleteAlias"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Subscribe HTTP endpoints to Vercel events.",
+            "operations": [
+              "getWebhooks",
+              "createWebhook",
+              "getWebhook",
+              "deleteWebhook"
+            ]
+          },
+          {
+            "id": "teams",
+            "title": "Teams",
+            "summary": "View and update teams and invite new members.",
+            "operations": [
+              "getTeams",
+              "getTeam",
+              "patchTeam",
+              "inviteUserToTeam"
+            ]
+          },
+          {
+            "id": "user-and-tokens",
+            "title": "User and access tokens",
+            "summary": "Read the signed-in user's account and manage their access tokens.",
+            "operations": [
+              "getAuthUser",
+              "listAuthTokens",
+              "createAuthToken",
+              "getAuthToken",
+              "deleteAuthToken",
+              "requestDelete"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listDeploymentCheckRuns": {
+      "hash": "53cf2b3fbec27f9141809f93",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the check runs attached to a deployment.",
+        "example": {
+          "args": {
+            "deploymentId": "dpl_7Kq2mWvR9xTb4LpN8cYd3HfJ6sZa"
+          },
+          "read": [
+            "runs[0].name",
+            "runs[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createDeploymentCheckRun": {
+      "hash": "12e01e2fa1a2f9eec82ae88c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a new check run on a deployment for an existing project check.",
+        "example": {
+          "args": {
+            "deploymentId": "dpl_7Kq2mWvR9xTb4LpN8cYd3HfJ6sZa",
+            "checkId": "chk_4Tn8Qw2Lm6Xr9Kp3Vb7D"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getDeploymentCheckRun": {
+      "hash": "58e4ac7a85f4229867f4915f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status and outcome of one check run.",
+        "example": {
+          "args": {
+            "deploymentId": "dpl_7Kq2mWvR9xTb4LpN8cYd3HfJ6sZa",
+            "checkRunId": "ckr_6Rt3Nx8Wq2Jm"
+          },
+          "read": [
+            "status",
+            "conclusion"
+          ]
+        }
+      }
+    },
+    "operations/updateDeploymentCheckRun": {
+      "hash": "2c9ff6561d69c414d77b8d1a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports progress or a final outcome for a check run.",
+        "example": {
+          "args": {
+            "deploymentId": "dpl_7Kq2mWvR9xTb4LpN8cYd3HfJ6sZa",
+            "checkRunId": "ckr_6Rt3Nx8Wq2Jm",
+            "status": "completed",
+            "conclusion": "succeeded",
+            "conclusionText": "All 42 end-to-end tests passed",
+            "externalUrl": "https://ci.example.com/runs/1842"
+          },
+          "read": [
+            "status",
+            "conclusion"
+          ]
+        }
+      }
+    },
+    "operations/getDeploymentEvents": {
+      "hash": "35679f911632c60c0c012af8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the build log events for a deployment.",
+        "notes": "Set `limit` to `-1` to get every available log. `follow: 1` keeps the response open to stream live events.",
+        "example": {
+          "args": {
+            "idOrUrl": "dpl_7Kq2mWvR9xTb4LpN8cYd3HfJ6sZa",
+            "builds": 1,
+            "direction": "backward",
+            "limit": 100
+          },
+          "read": [
+            "[0].type",
+            "[0].payload.text"
+          ]
+        }
+      }
+    },
+    "operations/getDeployment": {
+      "hash": "87ba657fe5e282fbd781b7f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a deployment's details by ID or hostname.",
+        "notes": "Callers who do not own the deployment receive a reduced view with public fields only. Set `withGitRepoInfo` to `\"true\"` to include `gitSource`.",
+        "example": {
+          "args": {
+            "idOrUrl": "dpl_7Kq2mWvR9xTb4LpN8cYd3HfJ6sZa",
+            "withGitRepoInfo": "true"
+          },
+          "read": [
+            "readyState",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/createDeployment": {
+      "hash": "b4160b95bc3a39f57b4e3afb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a deployment from a Git source, supplied files, or an earlier deployment.",
+        "notes": "The build runs asynchronously, so poll `getDeployment` until `readyState` is `READY`, `ERROR`, or `CANCELED`. Omitting `target` creates a preview deployment. `gitSource` and `files` cannot be combined, and `projectSettings` is required on a project's first deployment.",
+        "example": {
+          "args": {
+            "name": "harbor-storefront",
+            "project": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "gitSource": {
+              "type": "github",
+              "org": "harborgoods",
+              "repo": "storefront",
+              "ref": "main"
+            },
+            "target": "production"
+          },
+          "read": [
+            "id",
+            "readyState"
+          ]
+        }
+      }
+    },
+    "operations/cancelDeployment": {
+      "hash": "53252ef3a3f6504d481c2ea5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a deployment that is still in progress.",
+        "notes": "Returns 400 when the deployment has already reached `READY`, `ERROR`, or `CANCELED`.",
+        "example": {
+          "args": {
+            "id": "dpl_7Kq2mWvR9xTb4LpN8cYd3HfJ6sZa"
+          },
+          "read": [
+            "id",
+            "readyState"
+          ]
+        }
+      }
+    },
+    "operations/getRecords": {
+      "hash": "ba4c549c84e60717598dd8e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the DNS records for a domain.",
+        "example": {
+          "args": {
+            "domain": "harborgoods-example.com",
+            "limit": "50"
+          },
+          "read": [
+            "records[0].id",
+            "records[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createRecord": {
+      "hash": "f63f97540c992d0fa07440ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a DNS record to a domain.",
+        "notes": "Use an empty string for `name` to target the root domain. `ttl` must be at least 60 seconds, which is also the default.",
+        "example": {
+          "args": {
+            "domain": "harborgoods-example.com",
+            "body": {
+              "type": "A",
+              "name": "mail",
+              "value": "203.0.113.25",
+              "ttl": 300,
+              "comment": "Transactional mail relay"
+            }
+          },
+          "read": [
+            "uid"
+          ]
+        }
+      }
+    },
+    "operations/updateRecord": {
+      "hash": "064fcdedf095d66eb3e674fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the value, TTL, or other settings of a DNS record.",
+        "example": {
+          "args": {
+            "recordId": "rec_3Lm8Qx5Tr2Wn7Kd4Vb9Hc6Jp",
+            "value": "203.0.113.40",
+            "ttl": 600
+          },
+          "read": [
+            "id",
+            "value"
+          ]
+        }
+      }
+    },
+    "operations/removeRecord": {
+      "hash": "803fc2f767d7cce8a58b871a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a DNS record from a domain.",
+        "example": {
+          "args": {
+            "domain": "harborgoods-example.com",
+            "recordId": "rec_3Lm8Qx5Tr2Wn7Kd4Vb9Hc6Jp"
+          }
+        }
+      }
+    },
+    "operations/getDomainConfig": {
+      "hash": "cdacaf7fbb786d6589cd0476",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether a domain's DNS points at Vercel and suggests records to use.",
+        "example": {
+          "args": {
+            "domain": "shop.harborgoods-example.com",
+            "projectIdOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ"
+          },
+          "read": [
+            "misconfigured",
+            "recommendedCNAME[0].value"
+          ]
+        }
+      }
+    },
+    "operations/getDomainVerificationRecord": {
+      "hash": "7d05f934523790b72650e97d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the TXT record needed to claim ownership of a domain.",
+        "example": {
+          "args": {
+            "domain": "harborgoods-example.com"
+          },
+          "read": [
+            "verificationDomain",
+            "txtRecord"
+          ]
+        }
+      }
+    },
+    "operations/claimDomainOwnership": {
+      "hash": "47ea84f2c45d6dde90c13405",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes ownership of a domain after its verification TXT record is in DNS.",
+        "notes": "Publish the record from `getDomainVerificationRecord` first, within the 24 hours or less it stays valid. A successful claim moves the domain to your team even when another user or team currently owns it.",
+        "example": {
+          "args": {
+            "domain": "harborgoods-example.com"
+          },
+          "read": [
+            "domain.name",
+            "domain.verified"
+          ]
+        }
+      }
+    },
+    "operations/getDomainProjectDomains": {
+      "hash": "ff8be7dd721b2c396b02a416",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every project domain that sits under an apex domain you own.",
+        "example": {
+          "args": {
+            "domain": "harborgoods-example.com",
+            "limit": 20
+          },
+          "read": [
+            "projectDomains[0].name",
+            "projectDomains[0].projectId"
+          ]
+        }
+      }
+    },
+    "operations/getDomain": {
+      "hash": "590faf9e4832aae9f4afbbd8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the account-level details of one domain.",
+        "example": {
+          "args": {
+            "domain": "harborgoods-example.com"
+          },
+          "read": [
+            "domain.verified",
+            "domain.nameservers"
+          ]
+        }
+      }
+    },
+    "operations/getDomains": {
+      "hash": "f4d2d201960a3106a05ad815",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the domains in the current account or team.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "domains[0].name",
+            "pagination.next"
+          ]
+        }
+      }
+    },
+    "operations/createOrTransferDomain": {
+      "hash": "844d5fbcbc82d423d56faad3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an apex domain you already own to your Vercel account.",
+        "notes": "`method` is `add` or `move-in`. Set `zone` to `true` if you plan to use Vercel's nameservers. Transfers in from an external registrar go through Vercel's separate registrar API.",
+        "example": {
+          "args": {
+            "body": {
+              "method": "add",
+              "name": "harborgoods-example.com",
+              "zone": true
+            }
+          },
+          "read": [
+            "domain.id",
+            "domain.verified"
+          ]
+        }
+      }
+    },
+    "operations/patchDomain": {
+      "hash": "1898f0f7b4a8179b1d678f4a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an apex domain's settings or moves it to another user or team.",
+        "notes": "Set `op` to `update`, or to `move-out` with a `destination`. The `renew` and `customNameservers` fields are deprecated in favor of Vercel's registrar API.",
+        "example": {
+          "args": {
+            "domain": "harborgoods-example.com",
+            "body": {
+              "op": "update",
+              "zone": true
+            }
+          },
+          "read": [
+            "zone"
+          ]
+        }
+      }
+    },
+    "operations/deleteDomain": {
+      "hash": "5801b392a4628447407a0218",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a domain from your Vercel account.",
+        "notes": "Deleting the domain also removes all of its associated aliases. To detach a hostname from one project only, use `removeProjectDomain`.",
+        "example": {
+          "args": {
+            "domain": "harborgoods-example.com"
+          },
+          "read": [
+            "uid"
+          ]
+        }
+      }
+    },
+    "operations/getProjects": {
+      "hash": "b48c337c787c2b5686b7bd18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the projects in the current account or team.",
+        "notes": "`limit` takes a string, and some calls return a bare array in place of the paginated object. When `pagination.next` is a continuation token, pass it as `from` for the next page.",
+        "example": {
+          "args": {
+            "search": "harbor",
+            "limit": "10"
+          },
+          "read": [
+            "projects[0].id",
+            "projects[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createProject": {
+      "hash": "437fba5ab598f7fc443eb762",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a project, optionally connected to a Git repository.",
+        "notes": "Connecting a `gitRepository` turns on automatic deployments for pushes. Omit `framework` to let Vercel detect it on the first deployment, or send `null` to choose the Other preset.",
+        "example": {
+          "args": {
+            "name": "harbor-storefront",
+            "framework": "nextjs",
+            "gitRepository": {
+              "type": "github",
+              "repo": "harborgoods/storefront"
+            }
+          },
+          "read": [
+            "id",
+            "framework"
+          ]
+        }
+      }
+    },
+    "operations/getProject": {
+      "hash": "f62edc6155ce59030ac0f03e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a project's configuration by ID or name.",
+        "example": {
+          "args": {
+            "idOrName": "harbor-storefront"
+          },
+          "read": [
+            "id",
+            "framework"
+          ]
+        }
+      }
+    },
+    "operations/updateProject": {
+      "hash": "a06c2b8d6ec07492f0bd129c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes settings on an existing project.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "buildCommand": "pnpm build",
+            "rootDirectory": "apps/storefront"
+          },
+          "read": [
+            "buildCommand",
+            "rootDirectory"
+          ]
+        }
+      }
+    },
+    "operations/deleteProject": {
+      "hash": "e0017a8b9a66fc3a21894ca9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a project.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ"
+          }
+        }
+      }
+    },
+    "operations/getProjectsByIdOrNameCustomEnvironments": {
+      "hash": "e9b01fe4b0d19a0a3130edb1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom environments defined for a project.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ"
+          },
+          "read": [
+            "environments[0].slug",
+            "accountLimit.total"
+          ]
+        }
+      }
+    },
+    "operations/createCustomEnvironment": {
+      "hash": "3f09856b6d902371ec0ba09e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a custom pre-production environment for a project.",
+        "notes": "Available on Pro and Enterprise plans. The `slug` argument names the new environment and cannot be production or preview. Use `teamId` or `querySlug` to pick the team.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "slug": "qa",
+            "description": "QA sign-off before each release",
+            "branchMatcher": {
+              "type": "equals",
+              "pattern": "release"
+            }
+          },
+          "read": [
+            "id",
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/getCustomEnvironment": {
+      "hash": "970a14c6131be07128438ee9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one custom environment by slug or ID.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "environmentSlugOrId": "qa"
+          },
+          "read": [
+            "id",
+            "currentDeploymentAliases"
+          ]
+        }
+      }
+    },
+    "operations/updateCustomEnvironment": {
+      "hash": "73d8c8e3ef94a550e6a00663",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a custom environment's slug, description, or branch matching.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "environmentSlugOrId": "qa",
+            "branchMatcher": {
+              "type": "startsWith",
+              "pattern": "release/"
+            }
+          },
+          "read": [
+            "slug",
+            "branchMatcher.pattern"
+          ]
+        }
+      }
+    },
+    "operations/removeCustomEnvironment": {
+      "hash": "e581d2c74d3a6bcdeda5a7eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a custom environment from a project.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "environmentSlugOrId": "qa"
+          },
+          "read": [
+            "id",
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/getProjectDomains": {
+      "hash": "ba941cc35e7c9f2e7cab5138",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the domains attached to a project.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "production": "true",
+            "limit": 20
+          },
+          "read": [
+            "domains[0].name",
+            "domains[0].verified"
+          ]
+        }
+      }
+    },
+    "operations/getProjectDomain": {
+      "hash": "1e0572abe9c18bc8e3f3ee14",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one domain attached to a project, including any pending verification challenge.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "domain": "shop.harborgoods-example.com"
+          },
+          "read": [
+            "name",
+            "verified"
+          ]
+        }
+      }
+    },
+    "operations/updateProjectDomain": {
+      "hash": "7afc91747ef854459d2e7a3b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the redirect or linked Git branch of a project domain.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "domain": "harborgoods-example.com",
+            "redirect": "www.harborgoods-example.com",
+            "redirectStatusCode": 308
+          },
+          "read": [
+            "redirect",
+            "redirectStatusCode"
+          ]
+        }
+      }
+    },
+    "operations/removeProjectDomain": {
+      "hash": "da1658d3326f2c69f7782f88",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Detaches a domain from a project.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "domain": "www.harborgoods-example.com",
+            "removeRedirects": true
+          }
+        }
+      }
+    },
+    "operations/addProjectDomain": {
+      "hash": "b2a42dbcc890c8996c2aa8d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches a custom domain to a project.",
+        "notes": "If `verified` comes back `false`, complete the challenge in `verification` and then call `verifyProjectDomain`. A domain can have `gitBranch` or `redirect`, but not both.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "name": "shop.harborgoods-example.com"
+          },
+          "read": [
+            "name",
+            "verified"
+          ]
+        }
+      }
+    },
+    "operations/verifyProjectDomain": {
+      "hash": "076a684e52e28e9414353f3e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the ownership challenge for an unverified project domain.",
+        "notes": "A failed check returns 400 with a code such as `missing_txt_record`. The TXT record belongs on the `_vercel` subdomain of the apex domain.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "domain": "shop.harborgoods-example.com"
+          },
+          "read": [
+            "name",
+            "verified"
+          ]
+        }
+      }
+    },
+    "operations/filterProjectEnvs": {
+      "hash": "d0471ab6272e6bb9331c2e03",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a project's environment variables, optionally filtered by branch or custom environment.",
+        "notes": "Encrypted values stay encrypted here and `decrypt` is ignored. Use `getProjectEnv` to read one value.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "customEnvironmentSlug": "qa"
+          },
+          "read": [
+            "envs[0].id",
+            "envs[0].key"
+          ]
+        }
+      }
+    },
+    "operations/createProjectEnv": {
+      "hash": "60196bbc83520f7712458d85",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds one or more environment variables to a project.",
+        "notes": "Set `upsert` to `\"true\"` to overwrite a variable that already exists. Check `failed` for entries that were not saved.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "upsert": "true",
+            "body": {
+              "key": "CATALOG_API_URL",
+              "value": "https://api.harborgoods-example.com/v2",
+              "type": "encrypted",
+              "target": [
+                "production",
+                "preview"
+              ]
+            }
+          },
+          "read": [
+            "created.id",
+            "failed"
+          ]
+        }
+      }
+    },
+    "operations/getProjectEnv": {
+      "hash": "c76c84012471ff804941aded",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one environment variable with its decrypted value.",
+        "notes": "Values of `sensitive` variables cannot be read back after they are created.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "id": "Kq7Lm2Wx9Tr4Nb6D"
+          },
+          "read": [
+            "key",
+            "value"
+          ]
+        }
+      }
+    },
+    "operations/editProjectEnv": {
+      "hash": "898c001417d70661d7f8e009",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the value or targets of an environment variable.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "id": "Kq7Lm2Wx9Tr4Nb6D",
+            "value": "https://api.harborgoods-example.com/v3",
+            "target": [
+              "production"
+            ]
+          },
+          "read": [
+            "key",
+            "target"
+          ]
+        }
+      }
+    },
+    "operations/removeProjectEnv": {
+      "hash": "71e1d3700d3d8ac78281675a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an environment variable from a project.",
+        "example": {
+          "args": {
+            "idOrName": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "id": "Kq7Lm2Wx9Tr4Nb6D"
+          },
+          "read": [
+            "id",
+            "key"
+          ]
+        }
+      }
+    },
+    "operations/requestRollback": {
+      "hash": "ac48bbe3e2dbdd5dd929a84f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rolls production traffic back to an earlier production deployment.",
+        "notes": "Find eligible deployments by passing `rollbackCandidate` to `getDeployments`. After a rollback, new production pushes do not go live automatically until you promote a deployment with `requestPromote`.",
+        "example": {
+          "args": {
+            "projectId": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "deploymentId": "dpl_2Hn6Qa8Vz4Mc9Ws1Kf5Rx7Ub3EjT",
+            "description": "Checkout errors after release 4.12"
+          }
+        }
+      }
+    },
+    "operations/requestPromote": {
+      "hash": "a689b48ce6b8c01ee79187cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Points production traffic at a production deployment without rebuilding it.",
+        "notes": "Only deployments whose `target` is `production` qualify, and others get a 422. To ship a preview, call `createDeployment` with its `deploymentId` and `target: \"production\"`, which rebuilds it.",
+        "example": {
+          "args": {
+            "projectId": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "deploymentId": "dpl_7Kq2mWvR9xTb4LpN8cYd3HfJ6sZa"
+          }
+        }
+      }
+    },
+    "operations/inviteUserToTeam": {
+      "hash": "3f0f839a4bca872dd88094bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites people to join a team by email.",
+        "notes": "The caller must be a team owner. Invites without a `role` default to `VIEWER`.",
+        "example": {
+          "args": {
+            "teamId": "team_5Rk8Wq1Nz4Lx7Tb2Vd9Hc3Jm",
+            "body": [
+              {
+                "email": "priya.natarajan@example.com",
+                "role": "MEMBER"
+              }
+            ]
+          },
+          "read": [
+            "email",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/getTeam": {
+      "hash": "c2bf441f942fec985263104d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details and settings of one team.",
+        "example": {
+          "args": {
+            "teamId": "team_5Rk8Wq1Nz4Lx7Tb2Vd9Hc3Jm"
+          },
+          "read": [
+            "slug",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/patchTeam": {
+      "hash": "0eef5a3b7d553aaa4b4ffca2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a team's profile or team-wide settings.",
+        "example": {
+          "args": {
+            "teamId": "team_5Rk8Wq1Nz4Lx7Tb2Vd9Hc3Jm",
+            "name": "Harbor Goods",
+            "description": "Storefront and checkout engineering"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getTeams": {
+      "hash": "54db52a6923da25b551eb540",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teams the authenticated user belongs to.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "teams[0].id",
+            "teams[0].slug"
+          ]
+        }
+      }
+    },
+    "operations/listAuthTokens": {
+      "hash": "e34abfbf1b6a22efdb4966ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists metadata for the current user's auth tokens.",
+        "example": {
+          "args": {
+            "kind": "access-token",
+            "status": "active"
+          },
+          "read": [
+            "tokens[0].id",
+            "tokens[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createAuthToken": {
+      "hash": "f0bbc80d858c0ac42bb52ceb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new access token for the current user.",
+        "notes": "`bearerToken` appears only in this response, so store it right away. Pass `projectId` to limit the token to one project.",
+        "example": {
+          "args": {
+            "name": "storefront-ci",
+            "teamId": "team_5Rk8Wq1Nz4Lx7Tb2Vd9Hc3Jm",
+            "projectId": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ"
+          },
+          "read": [
+            "token.id",
+            "bearerToken"
+          ]
+        }
+      }
+    },
+    "operations/getAuthToken": {
+      "hash": "d39c615a0bc1ea3cfe926ed4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns metadata about one auth token.",
+        "example": {
+          "args": {
+            "tokenId": "current"
+          },
+          "read": [
+            "token.name",
+            "token.expiresAt"
+          ]
+        }
+      }
+    },
+    "operations/deleteAuthToken": {
+      "hash": "15b1866a8468961cfb69ec1a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes an auth token so it can no longer authenticate requests.",
+        "example": {
+          "args": {
+            "tokenId": "8c1f4a7e2b9d6035f1a8c4e7b2d9f6038a1c5e7b"
+          },
+          "read": [
+            "tokenId"
+          ]
+        }
+      }
+    },
+    "operations/getAuthUser": {
+      "hash": "db5380e9072b173a60b5c1b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the profile of the user behind the access token.",
+        "example": {
+          "args": {},
+          "read": [
+            "user.username",
+            "user.defaultTeamId"
+          ]
+        }
+      }
+    },
+    "operations/requestDelete": {
+      "hash": "691f5edea2709e0f5f71c136",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts deletion of the authenticated user's account by sending a confirmation email.",
+        "notes": "The account is deleted only after the user follows the link in that email.",
+        "example": {
+          "args": {
+            "reasons": [
+              {
+                "slug": "other",
+                "description": "Closing an account we no longer use"
+              }
+            ]
+          },
+          "read": [
+            "email",
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/getWebhooks": {
+      "hash": "74841a86de13956ec81c2f50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the account's webhooks, optionally for one project.",
+        "example": {
+          "args": {
+            "projectId": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ"
+          },
+          "read": [
+            "[0].id",
+            "[0].url"
+          ]
+        }
+      }
+    },
+    "operations/createWebhook": {
+      "hash": "e8b9bd67b0d8005f8e27cc40",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes an HTTP endpoint to Vercel events.",
+        "notes": "Account webhooks require a Pro or Enterprise plan. Save the returned `secret` to verify signatures, because later reads omit it.",
+        "example": {
+          "args": {
+            "url": "https://hooks.example.com/vercel",
+            "events": [
+              "deployment.succeeded",
+              "deployment.error"
+            ],
+            "projectIds": [
+              "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ"
+            ]
+          },
+          "read": [
+            "id",
+            "secret"
+          ]
+        }
+      }
+    },
+    "operations/getWebhook": {
+      "hash": "2815ee9e7613ee440b2c72a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the endpoint and subscribed events of one webhook.",
+        "example": {
+          "args": {
+            "id": "account_hook_Tq4Wm8Rz2Lx6Nb3D"
+          },
+          "read": [
+            "url",
+            "events"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "1896cc8a231bef4c2659c770",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a webhook and stops its deliveries.",
+        "example": {
+          "args": {
+            "id": "account_hook_Tq4Wm8Rz2Lx6Nb3D"
+          }
+        }
+      }
+    },
+    "operations/listDeploymentAliases": {
+      "hash": "714c8bc11df2caf92ed09e18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the aliases currently pointing at one deployment.",
+        "example": {
+          "args": {
+            "id": "dpl_7Kq2mWvR9xTb4LpN8cYd3HfJ6sZa"
+          },
+          "read": [
+            "aliases[0].alias",
+            "aliases[0].uid"
+          ]
+        }
+      }
+    },
+    "operations/assignAlias": {
+      "hash": "a924bc23497a12a71e430584",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Points an alias hostname at a deployment.",
+        "notes": "If another deployment holds the alias, Vercel moves it and reports `oldDeploymentId`. Assigning it again to the same deployment returns 409.",
+        "example": {
+          "args": {
+            "id": "dpl_7Kq2mWvR9xTb4LpN8cYd3HfJ6sZa",
+            "alias": "beta.harborgoods-example.com"
+          },
+          "read": [
+            "uid",
+            "alias"
+          ]
+        }
+      }
+    },
+    "operations/listAliases": {
+      "hash": "be5451de7c6c81cba57b5c34",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists aliases across the account or within a project or domain.",
+        "example": {
+          "args": {
+            "projectId": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "limit": 20
+          },
+          "read": [
+            "aliases[0].alias",
+            "aliases[0].deploymentId"
+          ]
+        }
+      }
+    },
+    "operations/getAlias": {
+      "hash": "a1c4020457c4e5c65717de42",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up an alias by hostname or ID to see which deployment it serves.",
+        "example": {
+          "args": {
+            "idOrAlias": "beta.harborgoods-example.com"
+          },
+          "read": [
+            "uid",
+            "deploymentId"
+          ]
+        }
+      }
+    },
+    "operations/deleteAlias": {
+      "hash": "59342e4e1fcf1b25cffb57eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an alias so its hostname stops serving the deployment.",
+        "example": {
+          "args": {
+            "aliasId": "7Hq3Lm9Wk2Rz5Tn8Vb4Xc6Jd"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listDeploymentFiles": {
+      "hash": "f1eefaf50005ae0d6a0c0b8d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the source file tree of a deployment.",
+        "example": {
+          "args": {
+            "id": "dpl_7Kq2mWvR9xTb4LpN8cYd3HfJ6sZa"
+          },
+          "read": [
+            "[0].name",
+            "[0].children"
+          ]
+        }
+      }
+    },
+    "operations/getDeploymentFileContents": {
+      "hash": "bff66b30bc1a6fa224915b08",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the contents of one file from a deployment.",
+        "notes": "Use a file's `uid` from `listDeploymentFiles` as `fileId`, and add `path` for Git deployments. The contents come back base64-encoded.",
+        "example": {
+          "args": {
+            "id": "dpl_7Kq2mWvR9xTb4LpN8cYd3HfJ6sZa",
+            "fileId": "3f9c1e7a5b2d8046c9e1f3a7b5d2c8e0f4a6b1d9"
+          }
+        }
+      }
+    },
+    "operations/getDeployments": {
+      "hash": "3c79fcb0ab31a809df424934",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists deployments, with filters for project, environment, state, and Git branch or commit.",
+        "example": {
+          "args": {
+            "projectId": "prj_9Wd4Lk2Qm7Xr5Tn8Vb3Hc6Jp1FsZ",
+            "target": "production",
+            "state": "READY",
+            "limit": 10
+          },
+          "read": [
+            "deployments[0].uid",
+            "deployments[0].url"
+          ]
+        }
+      }
+    },
+    "operations/deleteDeployment": {
+      "hash": "3b908476dc5e0f02c66fad5e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a deployment.",
+        "example": {
+          "args": {
+            "id": "dpl_2Hn6Qa8Vz4Mc9Ws1Kf5Rx7Ub3EjT"
+          },
+          "read": [
+            "uid",
+            "state"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1428 @@
+{
+  "schemaVersion": 1,
+  "provider": "trello",
+  "units": {
+    "overview": {
+      "hash": "3b19315b4b1bdfc3e9302f50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Trello REST API works with the boards, lists, and cards that teams use to organize projects in Trello.",
+        "audience": "Developers building integrations, Power-Ups, and automations that create cards, track progress, or report on work in Trello.",
+        "capabilities": [
+          "Browse the boards, lists, and cards a member can access",
+          "Create cards and move them between lists",
+          "Comment on cards, attach links, and assign members",
+          "Manage checklists and check items",
+          "Organize work with board labels",
+          "Read activity history and search across Trello",
+          "Manage existing webhooks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "e49c1f4049373aef941c9bb4",
+      "refs": "9805ad5b03280ba2a99cfbdd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Generate an API key for an app at https://trello.com/apps/admin, create a token for your own account, and store both as this provider's credential. The client adds `key` and `token` to every request.",
+        "call": {
+          "operation": "members.get",
+          "args": {
+            "id": "me"
+          },
+          "description": "Fetches the member who owns the token.",
+          "read": [
+            "fullName",
+            "id"
+          ]
+        },
+        "result": "This shows your name and Trello member ID, confirming that the key and token work. Trello resolves `me` to the account behind the token."
+      }
+    },
+    "authentication": {
+      "hash": "b975ff2b69f142a6f5fa51f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "This provider authenticates with a Trello API key and a user token, which the client sends as the `key` and `token` query parameters. The API key identifies your app and may be public. The token acts on behalf of a user and must stay secret.",
+        "setup": [
+          "Open https://trello.com/apps/admin and create or select a Trello app or Power-Up.",
+          "On the **Trello Auth** tab, generate an API key.",
+          "Use the **Token** link beside the key, or send a user to `https://trello.com/1/authorize` with your key, the scopes, and an `expiration`.",
+          "Approve access and copy the token.",
+          "Store the API key and token together as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "read",
+            "description": "Read boards, workspaces, and other data on behalf of the user."
+          },
+          {
+            "name": "write",
+            "description": "Create and change boards and other data on behalf of the user."
+          },
+          {
+            "name": "account",
+            "description": "Read the user's email, update member information, and mark notifications read."
+          }
+        ],
+        "docsUrl": "https://developer.atlassian.com/cloud/trello/guides/rest-api/authorization/"
+      }
+    },
+    "guides": {
+      "hash": "a37c336ca03d5fd7e9a72a00",
+      "refs": "cbb761589dc835da4286f86f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "file-incoming-request",
+            "title": "Turn a request into a card",
+            "summary": "Find a board, look up its lists, create a card, and add context in a comment.",
+            "steps": [
+              {
+                "title": "Find a board",
+                "body": "List the open boards that the token's owner belongs to.",
+                "call": {
+                  "operation": "members.listBoards",
+                  "as": "boards",
+                  "args": {
+                    "id": "me",
+                    "filter": "open"
+                  }
+                },
+                "show": [
+                  "boards[0].name"
+                ]
+              },
+              {
+                "title": "Look up its lists",
+                "body": "Cards always belong to a list, so fetch the board's open lists.",
+                "call": {
+                  "operation": "boards.listLists",
+                  "as": "lists",
+                  "args": {
+                    "filter": "open"
+                  },
+                  "bind": {
+                    "id": "boards[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Create the card",
+                "body": "Put the new request at the top of the first list.",
+                "call": {
+                  "operation": "cards.create",
+                  "as": "card",
+                  "args": {
+                    "name": "Confirm keynote speaker",
+                    "pos": "top"
+                  },
+                  "bind": {
+                    "idList": "lists[0].id"
+                  }
+                },
+                "show": [
+                  "card.shortUrl"
+                ]
+              },
+              {
+                "title": "Add a comment",
+                "body": "Record where the request came from.",
+                "call": {
+                  "operation": "cards.createActionsComments",
+                  "as": "comment",
+                  "args": {
+                    "text": "Raised in the planning sync."
+                  },
+                  "bind": {
+                    "id": "card.id"
+                  }
+                },
+                "show": [
+                  "comment.data.text"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "advance-card",
+            "title": "Move a card to the next list",
+            "summary": "Take the first card in one list and move it to the following list on the board.",
+            "steps": [
+              {
+                "title": "Read the board's lists",
+                "body": "Lists come back in their order on the board.",
+                "call": {
+                  "operation": "boards.listLists",
+                  "as": "lists",
+                  "args": {
+                    "id": "65a1f3c2b8d4e90a7c6b5d41",
+                    "filter": "open"
+                  }
+                },
+                "show": [
+                  "lists[0].name",
+                  "lists[1].name"
+                ]
+              },
+              {
+                "title": "Get cards in the first list",
+                "body": "Load the cards waiting in that list.",
+                "call": {
+                  "operation": "lists.listCards",
+                  "as": "cards",
+                  "args": {},
+                  "bind": {
+                    "id": "lists[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Move the card forward",
+                "body": "Setting `idList` moves the card.",
+                "call": {
+                  "operation": "cards.replace",
+                  "as": "moved",
+                  "args": {
+                    "pos": "top"
+                  },
+                  "bind": {
+                    "id": "cards[0].id",
+                    "idList": "lists[1].id"
+                  }
+                },
+                "show": [
+                  "moved.name",
+                  "moved.idList"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "review-assigned-work",
+            "title": "Review a card assigned to you",
+            "summary": "Open one of your assigned cards, check its board, and read its recent history.",
+            "steps": [
+              {
+                "title": "List your cards",
+                "body": "Fetch open cards assigned to the current member.",
+                "call": {
+                  "operation": "members.listCards",
+                  "as": "mine",
+                  "args": {
+                    "id": "me",
+                    "filter": "open"
+                  }
+                },
+                "show": [
+                  "mine[0].name"
+                ]
+              },
+              {
+                "title": "Check the board",
+                "body": "See which board the first card lives on.",
+                "call": {
+                  "operation": "boards.get",
+                  "as": "board",
+                  "args": {
+                    "fields": "name,url"
+                  },
+                  "bind": {
+                    "id": "mine[0].idBoard"
+                  }
+                },
+                "show": [
+                  "board.name"
+                ]
+              },
+              {
+                "title": "Read its comments",
+                "body": "Filter the card's actions to comments.",
+                "call": {
+                  "operation": "cards.listActions",
+                  "as": "history",
+                  "args": {
+                    "filter": "commentCard"
+                  },
+                  "bind": {
+                    "id": "mine[0].id"
+                  }
+                },
+                "show": [
+                  "history[0].date",
+                  "history[0].data"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "start-new-stage",
+            "title": "Add a stage and seed it with work",
+            "summary": "Confirm a board is open, add a list to it, and create the first card there.",
+            "steps": [
+              {
+                "title": "Check the board",
+                "body": "Load the board before changing it and make sure it is still open.",
+                "call": {
+                  "operation": "boards.get",
+                  "as": "board",
+                  "args": {
+                    "id": "65a1f3c2b8d4e90a7c6b5d41"
+                  }
+                },
+                "show": [
+                  "board.name",
+                  "board.closed"
+                ]
+              },
+              {
+                "title": "Create the stage",
+                "body": "Add a new list at the end of that board.",
+                "call": {
+                  "operation": "boards.createLists",
+                  "as": "stage",
+                  "args": {
+                    "name": "Follow-up",
+                    "pos": "bottom"
+                  },
+                  "bind": {
+                    "id": "board.id"
+                  }
+                }
+              },
+              {
+                "title": "Add the first card",
+                "body": "Create a dated card in the new list.",
+                "call": {
+                  "operation": "cards.create",
+                  "as": "card",
+                  "args": {
+                    "name": "Send attendee survey",
+                    "due": "2027-04-30"
+                  },
+                  "bind": {
+                    "idList": "stage.id"
+                  }
+                },
+                "show": [
+                  "card.name",
+                  "card.shortUrl"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "33d13eee54d06375752ff195",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Many collections come back in one response. For board activity, `boards.listActions` takes `limit` up to 1000 plus `before` and `since`, each a date or an action ID, so pass the last ID you saw as `before` to go further back. `cards.listActions` pages 50 actions at a time with `page`, and `search.list` pages cards with `cards_page`.",
+        "errors": "Trello signals failures with HTTP status codes. A 401 covers invalid or revoked credentials and also missing permission, a 403 often means an object limit was reached, and a 404 means the route or object was not found. A 504 means a GET took longer than 30 seconds, so request fewer fields.",
+        "rateLimits": "Trello allows 300 requests per 10 seconds for each API key and 100 per 10 seconds for each token, and members routes have a tighter limit of 100 requests per 900 seconds. Exceeding a limit returns 429 with a code such as `API_TOKEN_LIMIT_EXCEEDED`.",
+        "webhooks": "A webhook watches one board, list, card, or member and posts events to your callback URL. Create webhooks directly against Trello's API, since this provider only exposes `webhooks.get`, `webhooks.replace`, and `webhooks.delete`. Use the same token that created the webhook. Verify the `X-Trello-Webhook` signature header, and keep in mind that a 410 reply makes Trello delete the webhook."
+      }
+    },
+    "groups": {
+      "hash": "2e25770e4aaa9a793e24ab46",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "boards",
+            "title": "Boards",
+            "summary": "Read and manage boards and their members.",
+            "operations": [
+              "boards.get",
+              "boards.replace",
+              "boards.delete",
+              "boards.listLists",
+              "boards.createLists",
+              "boards.listCards",
+              "boards.listMembers",
+              "boards.listMemberships",
+              "boards.setMembers"
+            ]
+          },
+          {
+            "id": "lists",
+            "title": "Lists",
+            "summary": "Manage lists and read the cards in them.",
+            "operations": [
+              "lists.get",
+              "lists.create",
+              "lists.replace",
+              "lists.listCards"
+            ]
+          },
+          {
+            "id": "cards",
+            "title": "Cards",
+            "summary": "Create, update, comment on, and assign cards.",
+            "operations": [
+              "cards.create",
+              "cards.get",
+              "cards.replace",
+              "cards.delete",
+              "cards.listBoard",
+              "cards.listList",
+              "cards.createActionsComments",
+              "cards.listMembers",
+              "cards.createIdMembers",
+              "cards.deleteIdMembers"
+            ]
+          },
+          {
+            "id": "attachments",
+            "title": "Attachments",
+            "summary": "Manage files and links attached to cards.",
+            "operations": [
+              "cards.listAttachments",
+              "cards.createAttachments",
+              "cards.getAttachments",
+              "cards.deleteAttachments"
+            ]
+          },
+          {
+            "id": "checklists",
+            "title": "Checklists",
+            "summary": "Manage checklists and their items.",
+            "operations": [
+              "boards.listChecklists",
+              "cards.listChecklists",
+              "cards.createChecklists",
+              "cards.deleteChecklists",
+              "checklists.create",
+              "checklists.get",
+              "checklists.replace",
+              "checklists.delete",
+              "cards.getCheckItem",
+              "cards.replaceCheckItem",
+              "cards.deleteCheckItem"
+            ]
+          },
+          {
+            "id": "labels",
+            "title": "Labels",
+            "summary": "Define labels and apply them to cards.",
+            "operations": [
+              "boards.listLabels",
+              "boards.createLabels",
+              "labels.create",
+              "labels.get",
+              "labels.replace",
+              "labels.delete",
+              "cards.createIdLabels",
+              "cards.deleteIdLabels"
+            ]
+          },
+          {
+            "id": "members",
+            "title": "Members",
+            "summary": "Work with member profiles and their boards and cards.",
+            "operations": [
+              "members.get",
+              "members.replace",
+              "members.listBoards",
+              "members.listCards"
+            ]
+          },
+          {
+            "id": "actions",
+            "title": "Actions",
+            "summary": "Read activity history.",
+            "operations": [
+              "actions.get",
+              "boards.listActions",
+              "lists.listActions",
+              "cards.listActions"
+            ]
+          },
+          {
+            "id": "notifications",
+            "title": "Notifications",
+            "summary": "Read notifications and change their read status.",
+            "operations": [
+              "notifications.get",
+              "notifications.replace"
+            ]
+          },
+          {
+            "id": "search",
+            "title": "Search",
+            "summary": "Find cards, boards, and people.",
+            "operations": [
+              "search.list"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Inspect, update, and delete existing webhooks.",
+            "operations": [
+              "webhooks.get",
+              "webhooks.replace",
+              "webhooks.delete"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/actions.get": {
+      "hash": "ca3a06b28ceb3a1566ce9d0f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a single activity event, such as a comment or a card move.",
+        "example": {
+          "args": {
+            "id": "65c2d3e4f5a6b7c8d9e0f1a2",
+            "fields": "type,data,date"
+          }
+        }
+      }
+    },
+    "operations/boards.listMemberships": {
+      "hash": "b75ec79a65c0c237adf847b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists membership records showing each user's role on a board.",
+        "notes": "The `activity` option works only for premium workspaces.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d41",
+            "filter": "admins",
+            "member": true
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/boards.get": {
+      "hash": "a66873701b0e2b8d46003667",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a board, optionally with its lists, cards, and other nested data.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d41",
+            "fields": "name,shortUrl,closed"
+          },
+          "read": [
+            "name",
+            "shortUrl"
+          ]
+        }
+      }
+    },
+    "operations/boards.replace": {
+      "hash": "bf450cc762192fd686740a29",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a board's name, description, visibility, or preferences.",
+        "notes": "Only the fields you pass are changed. Set `closed` to true to archive the board.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d41",
+            "desc": "Planning for the spring community conference.",
+            "prefs/permissionLevel": "private"
+          }
+        }
+      }
+    },
+    "operations/boards.delete": {
+      "hash": "26a9852d4648dff8bc5768e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a board.",
+        "notes": "Deletion cannot be undone. To keep the board recoverable, archive it with `boards.replace`.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d41"
+          }
+        }
+      }
+    },
+    "operations/boards.listActions": {
+      "hash": "714e79b1e3148d9167687311",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent activity on a board.",
+        "notes": "`limit` accepts up to 1000. Use `since` or `before`, with a date or an action ID, to walk through history.",
+        "example": {
+          "args": {
+            "boardId": "65a1f3c2b8d4e90a7c6b5d41",
+            "filter": "createCard,commentCard",
+            "limit": 25
+          }
+        }
+      }
+    },
+    "operations/boards.listChecklists": {
+      "hash": "b311fe0c05084d835c150145",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every checklist across the cards on a board.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d41"
+          }
+        }
+      }
+    },
+    "operations/boards.listCards": {
+      "hash": "51ed734fbc18d9ffdaa0a1dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns all open cards on a board.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d41"
+          }
+        }
+      }
+    },
+    "operations/boards.listLabels": {
+      "hash": "e0ffc88777e73ecc7e266835",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the labels defined on a board.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d41",
+            "limit": 100
+          }
+        }
+      }
+    },
+    "operations/boards.createLabels": {
+      "hash": "52aefac4f3eeae31c307f3f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a new label on the board named in the path.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d41",
+            "name": "Logistics",
+            "color": "blue"
+          }
+        }
+      }
+    },
+    "operations/boards.listLists": {
+      "hash": "514e10197f87ef897b815a46",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the lists on a board, with their cards nested if requested.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d41",
+            "filter": "open"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/boards.createLists": {
+      "hash": "490d693d697853fc0e49b373",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a list to a board.",
+        "notes": "New lists go to the top unless you set `pos`.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d41",
+            "name": "Waiting on vendors",
+            "pos": "bottom"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/boards.listMembers": {
+      "hash": "055d6168c2ed50d3cfdbdf7f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members of a board.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d41"
+          }
+        }
+      }
+    },
+    "operations/boards.setMembers": {
+      "hash": "f4b858f84e05bd18b23b3d42",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites someone to a board by email address.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d41",
+            "email": "maya.okafor@example.com",
+            "fullName": "Maya Okafor",
+            "type": "normal"
+          }
+        }
+      }
+    },
+    "operations/cards.create": {
+      "hash": "8c5ce82705bf288b5c657c73",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a card in a list.",
+        "notes": "Pass `idCardSource` to copy an existing card.",
+        "example": {
+          "args": {
+            "idList": "65a1f3d0b8d4e90a7c6b5d58",
+            "name": "Confirm keynote speaker",
+            "due": "2027-02-12",
+            "pos": "top"
+          },
+          "read": [
+            "id",
+            "shortUrl"
+          ]
+        }
+      }
+    },
+    "operations/cards.get": {
+      "hash": "2301e84d2902c4f78a491826",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one card, with optional nested members, attachments, or checklists.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "fields": "name,due"
+          },
+          "read": [
+            "name",
+            "due"
+          ]
+        }
+      }
+    },
+    "operations/cards.replace": {
+      "hash": "45d8da664044d4f1b7c2e242",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a card's details, due date, position, or list.",
+        "notes": "Change `idList` to move the card, or set `closed` to true to archive it.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "idList": "65a1f3d4b8d4e90a7c6b5d6a",
+            "pos": "bottom"
+          },
+          "read": [
+            "idList",
+            "pos"
+          ]
+        }
+      }
+    },
+    "operations/cards.delete": {
+      "hash": "4ce638680086771e2057815c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a card.",
+        "notes": "Archiving with `cards.replace` keeps the card available to restore.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37"
+          }
+        }
+      }
+    },
+    "operations/cards.listActions": {
+      "hash": "c1d11a67fb07675d615ccc78",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the activity history of a card, including its comments.",
+        "notes": "Each `page` holds 50 actions.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "filter": "commentCard"
+          },
+          "read": [
+            "[0].type",
+            "[0].date"
+          ]
+        }
+      }
+    },
+    "operations/cards.listAttachments": {
+      "hash": "7d17b5aae170fbf116dfc7f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files and links attached to a card.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "fields": "name,url"
+          },
+          "read": [
+            "[0].name",
+            "[0].url"
+          ]
+        }
+      }
+    },
+    "operations/cards.createAttachments": {
+      "hash": "4ac9dbd9ce1d658b5b22e10b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches a link or file to a card.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "name": "Speaker agreement",
+            "url": "https://example.com/docs/speaker-agreement"
+          },
+          "read": [
+            "[0].id"
+          ]
+        }
+      }
+    },
+    "operations/cards.getAttachments": {
+      "hash": "5d02a7987fc566ab1c5c8eb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the details of one attachment on a card.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "idAttachment": "65c0a1b2c3d4e5f6a7b8c9d0"
+          },
+          "read": [
+            "[0].url"
+          ]
+        }
+      }
+    },
+    "operations/cards.deleteAttachments": {
+      "hash": "8cd739de97516dc4a54181a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an attachment from a card.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "idAttachment": "65c0a1b2c3d4e5f6a7b8c9d0"
+          }
+        }
+      }
+    },
+    "operations/cards.listBoard": {
+      "hash": "7840ba0dd8a758af7d54d973",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the board that contains a card.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "fields": "name,url"
+          }
+        }
+      }
+    },
+    "operations/cards.listChecklists": {
+      "hash": "8353468794f397a8c53d3b84",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all checklists on a card along with their items.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "checkItems": "all"
+          }
+        }
+      }
+    },
+    "operations/cards.createChecklists": {
+      "hash": "2940eebdab3b5661220cec80",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a checklist directly to a card.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "name": "Speaker prep"
+          }
+        }
+      }
+    },
+    "operations/cards.getCheckItem": {
+      "hash": "05a421d9d070a52d5ffd432b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads a single checklist item on a card.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "idCheckItem": "65b7e2c09c4d3f0e8a1b2c69"
+          }
+        }
+      }
+    },
+    "operations/cards.replaceCheckItem": {
+      "hash": "63f7cf12c9b240a235cf1482",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks off, renames, or otherwise edits a checklist item.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "idCheckItem": "65b7e2c09c4d3f0e8a1b2c69",
+            "state": "complete"
+          }
+        }
+      }
+    },
+    "operations/cards.deleteCheckItem": {
+      "hash": "95a5388595bc7896b4cc62b0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one item from a checklist on a card.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "idCheckItem": "65b7e2c09c4d3f0e8a1b2c69"
+          }
+        }
+      }
+    },
+    "operations/cards.listList": {
+      "hash": "3932fbf648dd23fc3c48dcd1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the list a card currently sits in.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "fields": "name"
+          }
+        }
+      }
+    },
+    "operations/cards.listMembers": {
+      "hash": "794bf6b06a2b1623eda1e4e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members assigned to a card.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "fields": "fullName,username"
+          }
+        }
+      }
+    },
+    "operations/cards.createActionsComments": {
+      "hash": "def6a7a3ea1657aa4de897a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a comment on a card.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "text": "The speaker confirmed and will send slides next week."
+          },
+          "read": [
+            "id",
+            "data.text"
+          ]
+        }
+      }
+    },
+    "operations/cards.createIdLabels": {
+      "hash": "e335aa9f39bfff49a5d6d4fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies one of the board's labels to a card.",
+        "notes": "`value` is the ID of the label.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "value": "65a1f3c2b8d4e90a7c6b5d47"
+          }
+        }
+      }
+    },
+    "operations/cards.createIdMembers": {
+      "hash": "122b9e98810c362b084e4cec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assigns a member to a card.",
+        "notes": "`value` is the ID of the member.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "value": "64e9d8c7b6a5f4e3d2c1b0a9"
+          }
+        }
+      }
+    },
+    "operations/cards.deleteIdLabels": {
+      "hash": "98b40dc51e612d2db2945fe7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes a label off a card while leaving it defined on the board.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "idLabel": "65a1f3c2b8d4e90a7c6b5d47"
+          }
+        }
+      }
+    },
+    "operations/cards.deleteIdMembers": {
+      "hash": "c04bd51950484191fefa4db1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unassigns a member from a card.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "idMember": "64e9d8c7b6a5f4e3d2c1b0a9"
+          }
+        }
+      }
+    },
+    "operations/cards.deleteChecklists": {
+      "hash": "823b6b948920acd692745598",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a checklist belonging to a given card.",
+        "example": {
+          "args": {
+            "id": "65b7e2a19c4d3f0e8a1b2c37",
+            "idChecklist": "65b7e2b49c4d3f0e8a1b2c52"
+          }
+        }
+      }
+    },
+    "operations/checklists.create": {
+      "hash": "cd0d9aaa48d0aebe4e0d6632",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a checklist and places it on the card identified by `idCard`.",
+        "example": {
+          "args": {
+            "idCard": "65b7e2a19c4d3f0e8a1b2c37",
+            "name": "Travel arrangements",
+            "pos": "bottom"
+          }
+        }
+      }
+    },
+    "operations/checklists.get": {
+      "hash": "898b9bb68c0d5de431d1ce7c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a checklist and its items.",
+        "example": {
+          "args": {
+            "id": "65b7e2b49c4d3f0e8a1b2c52",
+            "checkItems": "all"
+          }
+        }
+      }
+    },
+    "operations/checklists.replace": {
+      "hash": "aaec492b7cf4a2ba93619b1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames or repositions a checklist.",
+        "notes": "Edit the individual items with `cards.replaceCheckItem`.",
+        "example": {
+          "args": {
+            "id": "65b7e2b49c4d3f0e8a1b2c52",
+            "name": "Speaker onboarding"
+          }
+        }
+      }
+    },
+    "operations/checklists.delete": {
+      "hash": "9e9bd39bee3acac5d6f774cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a checklist by its own ID.",
+        "example": {
+          "args": {
+            "id": "65b7e2b49c4d3f0e8a1b2c52"
+          }
+        }
+      }
+    },
+    "operations/labels.get": {
+      "hash": "80553f016f3939d247aaab38",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up the name and color of one label.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d47"
+          }
+        }
+      }
+    },
+    "operations/labels.replace": {
+      "hash": "f767dfac6c049d14cbb83113",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the name or color of a label everywhere it is used.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d47",
+            "name": "Venue and logistics",
+            "color": "purple"
+          }
+        }
+      }
+    },
+    "operations/labels.delete": {
+      "hash": "8b38afe329841418225f40c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a label from its board, which removes it from every card.",
+        "example": {
+          "args": {
+            "id": "65a1f3c2b8d4e90a7c6b5d47"
+          }
+        }
+      }
+    },
+    "operations/labels.create": {
+      "hash": "720b75cc7c5a83a71eec8338",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a colored label for use across a board.",
+        "example": {
+          "args": {
+            "name": "Urgent",
+            "color": "red",
+            "idBoard": "65a1f3c2b8d4e90a7c6b5d41"
+          }
+        }
+      }
+    },
+    "operations/lists.get": {
+      "hash": "86a9e2e3d5abfc0def9f66e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the details of one list.",
+        "example": {
+          "args": {
+            "id": "65a1f3d0b8d4e90a7c6b5d58"
+          }
+        }
+      }
+    },
+    "operations/lists.replace": {
+      "hash": "dbd2d65de1c608a5e4182fcb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames, reorders, archives, or moves a list.",
+        "notes": "Set `closed` to true to archive the list, or `idBoard` to move it to another board.",
+        "example": {
+          "args": {
+            "id": "65a1f3d0b8d4e90a7c6b5d58",
+            "name": "Up next"
+          }
+        }
+      }
+    },
+    "operations/lists.create": {
+      "hash": "75e1054678f7e5ab835fb7f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a list on a board, optionally copying another list.",
+        "example": {
+          "args": {
+            "name": "Done",
+            "idBoard": "65a1f3c2b8d4e90a7c6b5d41",
+            "pos": "bottom"
+          }
+        }
+      }
+    },
+    "operations/lists.listActions": {
+      "hash": "16b04f4fbc0faf97b2e66d3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists activity that happened in one list.",
+        "example": {
+          "args": {
+            "id": "65a1f3d0b8d4e90a7c6b5d58",
+            "filter": "createCard"
+          }
+        }
+      }
+    },
+    "operations/lists.listCards": {
+      "hash": "c0b19f35523e839ec98afdbd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the cards in a list.",
+        "example": {
+          "args": {
+            "id": "65a1f3d0b8d4e90a7c6b5d58"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/members.get": {
+      "hash": "ac32b88819606673043b4e50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a Trello member's profile.",
+        "notes": "`id` accepts a member ID, a username, or `me` for the owner of the token.",
+        "example": {
+          "args": {
+            "id": "me"
+          },
+          "read": [
+            "id",
+            "fullName"
+          ]
+        }
+      }
+    },
+    "operations/members.replace": {
+      "hash": "31f5dbcba19a066ac04a94ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the current member's profile or preferences.",
+        "notes": "Writing member information requires the `account` scope.",
+        "example": {
+          "args": {
+            "id": "me",
+            "bio": "Organizing the spring community conference."
+          },
+          "read": [
+            "fullName",
+            "bio"
+          ]
+        }
+      }
+    },
+    "operations/members.listBoards": {
+      "hash": "43bccb5ae1cd4db9fa387533",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the boards a member belongs to.",
+        "example": {
+          "args": {
+            "id": "me",
+            "filter": "open",
+            "lists": "open"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/members.listCards": {
+      "hash": "61ceeaf03ed9d963d7011902",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the cards assigned to a member.",
+        "example": {
+          "args": {
+            "id": "me",
+            "filter": "open"
+          },
+          "read": [
+            "[0].name",
+            "[0].shortUrl"
+          ]
+        }
+      }
+    },
+    "operations/notifications.get": {
+      "hash": "6dc181b736d8ab75c2b13a1f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one notification for the current member.",
+        "example": {
+          "args": {
+            "id": "65d4e5f6a7b8c9d0e1f2a3b4",
+            "display": true
+          },
+          "read": [
+            "type",
+            "unread"
+          ]
+        }
+      }
+    },
+    "operations/notifications.replace": {
+      "hash": "d21459344417985057aded50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a notification as read or unread.",
+        "notes": "Marking notifications read requires the `account` scope.",
+        "example": {
+          "args": {
+            "id": "65d4e5f6a7b8c9d0e1f2a3b4",
+            "unread": false
+          },
+          "read": [
+            "unread",
+            "dateRead"
+          ]
+        }
+      }
+    },
+    "operations/search.list": {
+      "hash": "68deb1875f413bcd2fd0dee3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches Trello for matching cards, boards, members, and other objects.",
+        "notes": "By default words must match exactly. Set `partial` to match word prefixes. At most 10 cards come back unless you raise `cards_limit`.",
+        "example": {
+          "args": {
+            "query": "keynote",
+            "modelTypes": "cards",
+            "idBoards": "mine"
+          },
+          "read": [
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/webhooks.get": {
+      "hash": "1c836f6d3ff1db2507e42fa5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration and delivery status of a webhook.",
+        "notes": "A webhook is only accessible with the same token that created it.",
+        "example": {
+          "args": {
+            "id": "65e1f2a3b4c5d6e7f8a9b0c1"
+          },
+          "read": [
+            "callbackURL",
+            "active"
+          ]
+        }
+      }
+    },
+    "operations/webhooks.replace": {
+      "hash": "3be51b963ebaf20ea694a82e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a webhook's target, callback, or active state.",
+        "notes": "A `callbackURL` must be reachable with both HEAD and POST requests.",
+        "example": {
+          "args": {
+            "id": "65e1f2a3b4c5d6e7f8a9b0c1",
+            "active": false
+          },
+          "read": [
+            "id",
+            "active"
+          ]
+        }
+      }
+    },
+    "operations/webhooks.delete": {
+      "hash": "6a4dc8b47890baf7f243c3ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a webhook and stops its deliveries.",
+        "example": {
+          "args": {
+            "id": "65e1f2a3b4c5d6e7f8a9b0c1"
+          }
+        }
+      }
+    }
+  }
+}

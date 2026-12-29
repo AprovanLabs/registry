@@ -1,0 +1,1973 @@
+{
+  "schemaVersion": 1,
+  "provider": "mercury",
+  "units": {
+    "overview": {
+      "hash": "67b4fb9358e5e571ecd06428",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Mercury API gives programmatic access to a company's Mercury banking: accounts, transactions, payments, cards, invoices, and bookkeeping.",
+        "audience": "Finance and engineering teams automating payouts, expense tracking, invoicing, and cash reporting on Mercury.",
+        "capabilities": [
+          "Check balances and download monthly statements",
+          "Search, categorize, and annotate transactions",
+          "Manage recipients and send ACH, check, or wire payments",
+          "Queue payments for approval in Mercury",
+          "Issue virtual cards and control their spend limits",
+          "Create customers and send invoices",
+          "Track treasury holdings and move money between accounts",
+          "Receive webhook events when transactions and balances change"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "df9eac124253e3f9bdd289ec",
+      "refs": "30f61473f811f1d3b4365232",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create a read-only API token in your Mercury settings and store the full token, including its `secret-token:` prefix, as this provider's bearer credential.",
+        "call": {
+          "operation": "getAccounts",
+          "args": {
+            "limit": 10
+          },
+          "description": "Lists your Mercury accounts.",
+          "read": [
+            "accounts[0].name",
+            "accounts[0].availableBalance"
+          ]
+        },
+        "result": "This prints the name of your first account and its available balance in US dollars."
+      }
+    },
+    "authentication": {
+      "hash": "f4db0903e8c10b270a30426d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Mercury authenticates requests with an API token that starts with `secret-token:`. Tokens are read-only, read and write, or custom. Read and write tokens require an IP allowlist. Mercury deletes tokens left unused for 45 days and downgrades permissions that go unused.",
+        "setup": [
+          "In Mercury, open your organization menu, choose **All Settings**, and go to **Tokens**.",
+          "Click **Create an API Token** and choose the narrowest permission level you need.",
+          "For write access, add the static IP addresses or ranges your servers call from.",
+          "Copy the token before closing the dialog, since it isn't shown again, and store it as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "Read Only",
+            "description": "Read all available account data without an IP allowlist."
+          },
+          {
+            "name": "Read and Write",
+            "description": "Send money without admin approval and manage recipients. Requires an IP allowlist."
+          },
+          {
+            "name": "RequestSendMoney",
+            "description": "Custom scope for queuing payments that need approval, without an IP allowlist."
+          }
+        ],
+        "docsUrl": "https://docs.mercury.com/docs/getting-started"
+      }
+    },
+    "guides": {
+      "hash": "91fc6a90393993d84614e89a",
+      "refs": "6aed7c8de3c5b2eb4e675b69",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "queue-contractor-payment",
+            "title": "Queue a contractor payment for approval",
+            "summary": "Add a contractor as a recipient and request a payment that an admin approves.",
+            "steps": [
+              {
+                "title": "Choose an account",
+                "body": "Find the account that will fund the payment.",
+                "call": {
+                  "operation": "getAccounts",
+                  "as": "bank",
+                  "args": {
+                    "limit": 1
+                  }
+                },
+                "show": [
+                  "bank.accounts[0].availableBalance"
+                ]
+              },
+              {
+                "title": "Add the recipient",
+                "body": "Save the contractor's ACH details with their legal address.",
+                "call": {
+                  "operation": "createRecipient",
+                  "as": "contractor",
+                  "args": {
+                    "name": "Lumen Studio LLC",
+                    "emails": [
+                      "billing@lumenstudio.dev"
+                    ],
+                    "electronicRoutingInfo": {
+                      "accountNumber": "123456789012",
+                      "routingNumber": "121000248",
+                      "electronicAccountType": "businessChecking",
+                      "address": {
+                        "address1": "450 Bryant St",
+                        "city": "San Francisco",
+                        "region": "CA",
+                        "postalCode": "94107",
+                        "country": "US"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Request the payment",
+                "body": "`amount` is in dollars. Reuse the same `idempotencyKey` if you retry.",
+                "call": {
+                  "operation": "requestSendMoney",
+                  "as": "request",
+                  "args": {
+                    "amount": 3200,
+                    "paymentMethod": "ach",
+                    "idempotencyKey": "lumen-2027-01",
+                    "externalMemo": "January design work"
+                  },
+                  "bind": {
+                    "accountId": "bank.accounts[0].id",
+                    "recipientId": "contractor.id"
+                  }
+                }
+              },
+              {
+                "title": "Check approval status",
+                "body": "The request waits until someone approves or rejects it in Mercury.",
+                "call": {
+                  "operation": "getSendMoneyApprovalRequest",
+                  "as": "approval",
+                  "args": {},
+                  "bind": {
+                    "requestId": "request.requestId"
+                  }
+                },
+                "show": [
+                  "approval.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "issue-team-card",
+            "title": "Issue a virtual card to a teammate",
+            "summary": "Find a user and give them a virtual debit card with a monthly limit.",
+            "inputs": {
+              "accountId": "7f3c9a21-5d84-11ef-9b6e-3f1a2c8d4e50"
+            },
+            "steps": [
+              {
+                "title": "Find the cardholder",
+                "body": "List members of the organization.",
+                "call": {
+                  "operation": "getUsers",
+                  "as": "team",
+                  "args": {
+                    "limit": 10
+                  }
+                },
+                "show": [
+                  "team.users[0].email"
+                ]
+              },
+              {
+                "title": "Issue the card",
+                "body": "Card limits are set in cents.",
+                "call": {
+                  "operation": "createCard",
+                  "as": "card",
+                  "args": {
+                    "type": "virtual",
+                    "kind": "debit",
+                    "nickname": "Travel expenses",
+                    "spendLimit": {
+                      "amountCents": 150000,
+                      "interval": "monthly"
+                    }
+                  },
+                  "bind": {
+                    "accountId": "accountId",
+                    "userId": "team.users[0].userId"
+                  }
+                },
+                "show": [
+                  "card.lastFour"
+                ]
+              },
+              {
+                "title": "Raise the limit",
+                "body": "Update the same card's limit before a trip.",
+                "call": {
+                  "operation": "updateCard",
+                  "as": "raised",
+                  "args": {
+                    "nickname": "Travel expenses",
+                    "spendLimit": {
+                      "amountCents": 250000,
+                      "interval": "monthly"
+                    }
+                  },
+                  "bind": {
+                    "cardId": "card.id"
+                  }
+                },
+                "show": [
+                  "raised.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "invoice-customer",
+            "title": "Invoice a new customer",
+            "summary": "Create a customer, send them an invoice, and check on it later.",
+            "inputs": {
+              "accountId": "7f3c9a21-5d84-11ef-9b6e-3f1a2c8d4e50"
+            },
+            "steps": [
+              {
+                "title": "Create the customer",
+                "body": "Add the customer's name and billing email.",
+                "call": {
+                  "operation": "createCustomer",
+                  "as": "customer",
+                  "args": {
+                    "name": "Brightline Health",
+                    "email": "ap@brightlinehealth.dev"
+                  }
+                }
+              },
+              {
+                "title": "Send the invoice",
+                "body": "Setting `useRealAccountNumber` to false puts safer virtual account details on the invoice.",
+                "call": {
+                  "operation": "createInvoice",
+                  "as": "invoice",
+                  "args": {
+                    "invoiceDate": "2027-01-05",
+                    "dueDate": "2027-02-04",
+                    "lineItems": [
+                      {
+                        "name": "Design retainer, January",
+                        "quantity": 1,
+                        "unitPrice": 4500
+                      }
+                    ],
+                    "ccEmails": [],
+                    "achDebitEnabled": true,
+                    "creditCardEnabled": false,
+                    "useRealAccountNumber": false,
+                    "sendEmailOption": "SendNow"
+                  },
+                  "bind": {
+                    "customerId": "customer.id",
+                    "destinationAccountId": "accountId"
+                  }
+                }
+              },
+              {
+                "title": "Check payment status",
+                "body": "Read the invoice again to see whether it's been paid.",
+                "call": {
+                  "operation": "getInvoice",
+                  "as": "latest",
+                  "args": {},
+                  "bind": {
+                    "invoiceId": "invoice.id"
+                  }
+                },
+                "show": [
+                  "latest.invoiceNumber",
+                  "latest.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "categorize-expense",
+            "title": "Categorize an expense",
+            "summary": "Create an expense category and apply it to a recent transaction.",
+            "steps": [
+              {
+                "title": "Create a category",
+                "body": "Make the category available for card spend.",
+                "call": {
+                  "operation": "createCategory",
+                  "as": "category",
+                  "args": {
+                    "name": "Cloud hosting",
+                    "visibleForCardSpend": true,
+                    "visibleForReimbursements": false,
+                    "visibleForOther": true
+                  }
+                }
+              },
+              {
+                "title": "Find the transaction",
+                "body": "Search settled transactions, newest first.",
+                "call": {
+                  "operation": "listTransactions",
+                  "as": "matches",
+                  "args": {
+                    "search": "Amazon Web Services",
+                    "status": [
+                      "sent"
+                    ],
+                    "order": "desc",
+                    "limit": 1
+                  }
+                },
+                "show": [
+                  "matches.transactions[0].amount"
+                ]
+              },
+              {
+                "title": "Apply the category",
+                "body": "Provide both `categoryId` and `note`.",
+                "call": {
+                  "operation": "updateTransaction",
+                  "as": "tagged",
+                  "args": {
+                    "note": "December production hosting"
+                  },
+                  "bind": {
+                    "transactionId": "matches.transactions[0].id",
+                    "categoryId": "category.id"
+                  }
+                },
+                "show": [
+                  "tagged.counterpartyName",
+                  "tagged.note"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "watch-transactions",
+            "title": "Get notified about new transactions",
+            "summary": "Register a webhook endpoint and send it a test event.",
+            "steps": [
+              {
+                "title": "Register the endpoint",
+                "body": "Store the `secret` from the response. You need it to verify signatures.",
+                "call": {
+                  "operation": "createWebhook",
+                  "as": "hook",
+                  "args": {
+                    "url": "https://hooks.northwind.dev/mercury",
+                    "eventTypes": [
+                      "transaction.created",
+                      "transaction.updated"
+                    ]
+                  }
+                }
+              },
+              {
+                "title": "Send a test event",
+                "body": "Confirm your server receives deliveries.",
+                "call": {
+                  "operation": "verifyWebhook",
+                  "as": "probe",
+                  "args": {
+                    "eventType": "transaction.created"
+                  },
+                  "bind": {
+                    "webhookEndpointId": "hook.id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm the endpoint state",
+                "body": "Check that the endpoint is active.",
+                "call": {
+                  "operation": "getWebhook",
+                  "as": "state",
+                  "args": {},
+                  "bind": {
+                    "webhookEndpointId": "hook.id"
+                  }
+                },
+                "show": [
+                  "state.url",
+                  "state.status"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "d8a9302f03e5f0387fdf0847",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most lists take `limit` up to 1000 and an `order`. Pass an ID from `page.nextPage` as `start_after` to move forward. `listAccountTransactions` uses `offset`, `getTreasuryTransactions` uses `cursor`, and Books endpoints use `pageToken` from `nextPageToken`.",
+        "errors": "Mercury uses standard HTTP codes: 400 for invalid input, 401 or 403 for a missing token, insufficient permissions, or an IP outside the allowlist, and 404 for unknown resources. Payment calls require an `idempotencyKey` so retries don't pay twice.",
+        "rateLimits": "Back off and retry if you receive a 429. For the Books endpoints, each organization gets 120 requests per minute per endpoint, with bursts of up to 60.",
+        "webhooks": "Use `createWebhook` to subscribe to transaction and balance events. Verify each delivery's `Mercury-Signature` header with the endpoint secret. Mercury disables endpoints after repeated failures, and webhooks aren't available in the sandbox. `getEvents` offers the same history for polling."
+      }
+    },
+    "groups": {
+      "hash": "0a32a0a6e13ba8579c8bd63f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "accounts",
+            "title": "Accounts",
+            "summary": "Deposit accounts, credit accounts, and statements.",
+            "operations": [
+              "getAccounts",
+              "getAccount",
+              "listCredit",
+              "getAccountStatements",
+              "getStatementPdf",
+              "getAccountCards"
+            ]
+          },
+          {
+            "id": "transactions",
+            "title": "Transactions",
+            "summary": "Review and annotate transactions.",
+            "operations": [
+              "listTransactions",
+              "listAccountTransactions",
+              "getTransactionById",
+              "getTransaction",
+              "updateTransaction",
+              "uploadTransactionAttachment"
+            ]
+          },
+          {
+            "id": "payments",
+            "title": "Payments and transfers",
+            "summary": "Move money out of or between accounts.",
+            "operations": [
+              "createTransaction",
+              "requestSendMoney",
+              "listSendMoneyApprovalRequests",
+              "getSendMoneyApprovalRequest",
+              "createInternalTransfer"
+            ]
+          },
+          {
+            "id": "recipients",
+            "title": "Recipients",
+            "summary": "Payees and their tax forms.",
+            "operations": [
+              "getRecipients",
+              "createRecipient",
+              "getRecipient",
+              "updateRecipient",
+              "uploadRecipientAttachment",
+              "listRecipientsAttachments"
+            ]
+          },
+          {
+            "id": "cards",
+            "title": "Cards",
+            "summary": "Issue and control cards.",
+            "operations": [
+              "listCards",
+              "createCard",
+              "getCard",
+              "updateCard",
+              "freezeCard",
+              "unfreezeCard",
+              "cancelCard"
+            ]
+          },
+          {
+            "id": "categories",
+            "title": "Categories",
+            "summary": "Custom expense categories.",
+            "operations": [
+              "listCategories",
+              "createCategory",
+              "editCategory"
+            ]
+          },
+          {
+            "id": "invoicing",
+            "title": "Invoicing",
+            "summary": "Customers and accounts receivable invoices.",
+            "operations": [
+              "listCustomers",
+              "createCustomer",
+              "getCustomer",
+              "updateCustomer",
+              "deleteCustomer",
+              "listInvoices",
+              "createInvoice",
+              "getInvoice",
+              "updateInvoice",
+              "cancelInvoice",
+              "getInvoicePdf",
+              "listInvoiceAttachments",
+              "getAttachment"
+            ]
+          },
+          {
+            "id": "treasury",
+            "title": "Treasury",
+            "summary": "Treasury accounts, activity, and documents.",
+            "operations": [
+              "getTreasury",
+              "getTreasuryTransactions",
+              "getTreasuryStatements"
+            ]
+          },
+          {
+            "id": "safes",
+            "title": "SAFEs",
+            "summary": "Simple Agreements for Future Equity.",
+            "operations": [
+              "getSafeRequests",
+              "getSafeRequest",
+              "getSafeRequestDocument"
+            ]
+          },
+          {
+            "id": "books",
+            "title": "Books",
+            "summary": "Chart of accounts templates and journal entries.",
+            "operations": [
+              "getBooksAgentCoaTemplates",
+              "postBooksAgentCoaTemplates",
+              "getBooksAgentCoaTemplate",
+              "deleteBooksAgentCoaTemplate",
+              "postBooksAgentLedgerTemplates",
+              "putBooksAgentLedgerTemplate",
+              "deleteBooksAgentLedgerTemplate",
+              "getBooksJournalEntries",
+              "postBooksJournalEntries",
+              "putBooksJournalEntries",
+              "deleteBooksJournalEntries",
+              "getBooksJournalEntry"
+            ]
+          },
+          {
+            "id": "events",
+            "title": "Events and webhooks",
+            "summary": "Change events and webhook endpoints.",
+            "operations": [
+              "getEvents",
+              "getEvent",
+              "getWebhooks",
+              "createWebhook",
+              "getWebhook",
+              "updateWebhook",
+              "verifyWebhook",
+              "deleteWebhook"
+            ]
+          },
+          {
+            "id": "organization",
+            "title": "Organization",
+            "summary": "Company details and team members.",
+            "operations": [
+              "getOrganization",
+              "getUsers",
+              "getUser"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getAccount": {
+      "hash": "34302190984904aab6699f4e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one account's details and balances.",
+        "example": {
+          "args": {
+            "accountId": "7f3c9a21-5d84-11ef-9b6e-3f1a2c8d4e50"
+          },
+          "read": [
+            "name",
+            "currentBalance"
+          ]
+        }
+      }
+    },
+    "operations/getAccountCards": {
+      "hash": "5b1d3f49fea51f844dbfee18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the debit and credit cards tied to one account.",
+        "example": {
+          "args": {
+            "accountId": "7f3c9a21-5d84-11ef-9b6e-3f1a2c8d4e50"
+          },
+          "read": [
+            "cards[0].cardId",
+            "cards[0].lastFourDigits"
+          ]
+        }
+      }
+    },
+    "operations/requestSendMoney": {
+      "hash": "1ba12cbf445e4e686fd68cab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a payment that must be approved under your organization's policies.",
+        "example": {
+          "args": {
+            "accountId": "7f3c9a21-5d84-11ef-9b6e-3f1a2c8d4e50",
+            "recipientId": "2d6f8b34-71a9-11ef-8c05-e4a9d1b3f762",
+            "amount": 12000,
+            "paymentMethod": "ach",
+            "idempotencyKey": "rent-2027-01"
+          },
+          "read": [
+            "requestId",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getAccountStatements": {
+      "hash": "b9cc8f95ea4747131356bde7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists monthly statements for an account.",
+        "example": {
+          "args": {
+            "accountId": "7f3c9a21-5d84-11ef-9b6e-3f1a2c8d4e50",
+            "limit": 3
+          },
+          "read": [
+            "statements[0].id",
+            "statements[0].endDate"
+          ]
+        }
+      }
+    },
+    "operations/getTransaction": {
+      "hash": "710a6440d09a27cd9159f198",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one transaction from a specific account.",
+        "notes": "`getTransactionById` does the same without needing the account ID.",
+        "example": {
+          "args": {
+            "accountId": "7f3c9a21-5d84-11ef-9b6e-3f1a2c8d4e50",
+            "transactionId": "c48a2e96-b1f3-11f1-93d7-5a0c7e9f1b28"
+          },
+          "read": [
+            "amount",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listAccountTransactions": {
+      "hash": "e15f96d93f82ed60ff2cd3f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists transactions for a single account.",
+        "example": {
+          "args": {
+            "accountId": "7f3c9a21-5d84-11ef-9b6e-3f1a2c8d4e50",
+            "status": "pending",
+            "limit": 50
+          },
+          "read": [
+            "total",
+            "transactions[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createTransaction": {
+      "hash": "43fb854737b82a1025d3b9bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends money from an account to a recipient.",
+        "notes": "`amount` is in dollars. Domestic wires also require `purpose`.",
+        "example": {
+          "args": {
+            "accountId": "7f3c9a21-5d84-11ef-9b6e-3f1a2c8d4e50",
+            "recipientId": "2d6f8b34-71a9-11ef-8c05-e4a9d1b3f762",
+            "amount": 850.5,
+            "paymentMethod": "ach",
+            "idempotencyKey": "vendor-bill-7781",
+            "externalMemo": "Bill 7781"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getAccounts": {
+      "hash": "19bf429973d349f0a00db45e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organization's Mercury accounts and balances.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "accounts[0].id",
+            "accounts[0].availableBalance"
+          ]
+        }
+      }
+    },
+    "operations/getAttachment": {
+      "hash": "921802f525ac9d68040ed8be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an invoicing attachment and its download URL.",
+        "example": {
+          "args": {
+            "attachmentId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          },
+          "read": [
+            "fileName",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/listCustomers": {
+      "hash": "4707a3786873120004817c89",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists invoicing customers.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "customers[0].id",
+            "customers[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createCustomer": {
+      "hash": "384dac6c719762486d71c48a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a customer you can invoice.",
+        "example": {
+          "args": {
+            "name": "Brightline Health",
+            "email": "ap@brightlinehealth.dev"
+          },
+          "read": [
+            "id",
+            "email"
+          ]
+        }
+      }
+    },
+    "operations/getCustomer": {
+      "hash": "f040c3f413be471ec98f62ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one invoicing customer.",
+        "example": {
+          "args": {
+            "customerId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          },
+          "read": [
+            "name",
+            "email"
+          ]
+        }
+      }
+    },
+    "operations/updateCustomer": {
+      "hash": "ad3ff438f5e3f2c95b2e2846",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a customer's details.",
+        "example": {
+          "args": {
+            "customerId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57",
+            "name": "Brightline Health",
+            "email": "finance@brightlinehealth.dev",
+            "resendOpenInvoices": true
+          },
+          "read": [
+            "id",
+            "email"
+          ]
+        }
+      }
+    },
+    "operations/deleteCustomer": {
+      "hash": "917a79df5a4aaf7b14ffd0ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes an invoicing customer.",
+        "example": {
+          "args": {
+            "customerId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          }
+        }
+      }
+    },
+    "operations/listInvoices": {
+      "hash": "ac92dcaff7c9ce86dabb5fa5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists invoices.",
+        "example": {
+          "args": {
+            "order": "desc",
+            "limit": 25
+          },
+          "read": [
+            "invoices[0].invoiceNumber",
+            "invoices[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createInvoice": {
+      "hash": "9150aec4d0edd149967e23cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an invoice for a customer.",
+        "notes": "Card payments require Stripe to be set up on the Mercury account.",
+        "example": {
+          "args": {
+            "customerId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57",
+            "destinationAccountId": "7f3c9a21-5d84-11ef-9b6e-3f1a2c8d4e50",
+            "invoiceDate": "2027-01-05",
+            "dueDate": "2027-02-04",
+            "lineItems": [
+              {
+                "name": "Design retainer, January",
+                "quantity": 1,
+                "unitPrice": 4500
+              }
+            ],
+            "ccEmails": [],
+            "achDebitEnabled": true,
+            "creditCardEnabled": false,
+            "useRealAccountNumber": false,
+            "sendEmailOption": "SendNow"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getInvoice": {
+      "hash": "7d6458d76363429a3108c9b5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one invoice.",
+        "example": {
+          "args": {
+            "invoiceId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          },
+          "read": [
+            "status",
+            "amount"
+          ]
+        }
+      }
+    },
+    "operations/updateInvoice": {
+      "hash": "3ee82b61a1768d4ca9222ae3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the details of an existing invoice.",
+        "example": {
+          "args": {
+            "invoiceId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57",
+            "invoiceNumber": "INV-1042",
+            "invoiceDate": "2027-01-05",
+            "dueDate": "2027-02-19",
+            "lineItems": [
+              {
+                "name": "Design retainer, January",
+                "quantity": 1,
+                "unitPrice": 4500
+              }
+            ],
+            "ccEmails": [],
+            "achDebitEnabled": true,
+            "creditCardEnabled": false,
+            "useRealAccountNumber": false
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listInvoiceAttachments": {
+      "hash": "766a2874385e8ab24bddb579",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files attached to an invoice.",
+        "example": {
+          "args": {
+            "invoiceId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          },
+          "read": [
+            "attachments[0].fileName"
+          ]
+        }
+      }
+    },
+    "operations/cancelInvoice": {
+      "hash": "08e961ddf95cd9c335216dc0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels an invoice permanently.",
+        "example": {
+          "args": {
+            "invoiceId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          }
+        }
+      }
+    },
+    "operations/getInvoicePdf": {
+      "hash": "7900c91cab954232b8b5e598",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads an invoice as a PDF.",
+        "example": {
+          "args": {
+            "invoiceId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          }
+        }
+      }
+    },
+    "operations/getBooksAgentCoaTemplate": {
+      "hash": "1fe422b1457f1a6d52941b7a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a chart of accounts template.",
+        "example": {
+          "args": {
+            "coaTemplateId": "7HkQm3TzR9vWb2XcN5pLdA",
+            "expand": "ledgers"
+          },
+          "read": [
+            "coaTemplate.name",
+            "coaTemplate.accountingBasis"
+          ]
+        }
+      }
+    },
+    "operations/deleteBooksAgentCoaTemplate": {
+      "hash": "d8fc23113cad926838b3fc65",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a custom chart of accounts template.",
+        "example": {
+          "args": {
+            "coaTemplateId": "7HkQm3TzR9vWb2XcN5pLdA"
+          },
+          "read": [
+            "length"
+          ]
+        }
+      }
+    },
+    "operations/getBooksAgentCoaTemplates": {
+      "hash": "819d8756f58041c134344c39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists default and custom chart of accounts templates for client books.",
+        "example": {
+          "args": {},
+          "read": [
+            "defaultTemplates[0].name",
+            "agentTemplates[0].name"
+          ]
+        }
+      }
+    },
+    "operations/postBooksAgentCoaTemplates": {
+      "hash": "964773e9a39f60f1729b15b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a chart of accounts template for setting up client books.",
+        "example": {
+          "args": {
+            "name": "SaaS startups",
+            "accountingBasis": "accrual"
+          },
+          "read": [
+            "coaTemplate.id",
+            "coaTemplate.name"
+          ]
+        }
+      }
+    },
+    "operations/putBooksAgentLedgerTemplate": {
+      "hash": "5d6a46c357412bea29d12575",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames or reorders a ledger in a template.",
+        "example": {
+          "args": {
+            "ledgerId": "4tYwE8nBq2KsJ6mRd1FhZc",
+            "sortCode": "2160"
+          },
+          "read": [
+            "ledgerTemplate.sortCode"
+          ]
+        }
+      }
+    },
+    "operations/deleteBooksAgentLedgerTemplate": {
+      "hash": "0d10c7dedf3b418ae928d85c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a ledger from a custom chart of accounts template.",
+        "example": {
+          "args": {
+            "ledgerId": "4tYwE8nBq2KsJ6mRd1FhZc"
+          },
+          "read": [
+            "length"
+          ]
+        }
+      }
+    },
+    "operations/postBooksAgentLedgerTemplates": {
+      "hash": "f22390a93fab9ce3c2129dab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a ledger to a custom chart of accounts template.",
+        "example": {
+          "args": {
+            "coaTemplateId": "7HkQm3TzR9vWb2XcN5pLdA",
+            "name": "Payroll clearing",
+            "ledgerType": "liability",
+            "ledgerSubType": "currentLiabilities",
+            "debitCredit": "credit",
+            "financialAccountType": "payroll",
+            "sortCode": "2150",
+            "editable": true,
+            "reportCashFlow": false
+          },
+          "read": [
+            "ledgerTemplate.id",
+            "ledgerTemplate.name"
+          ]
+        }
+      }
+    },
+    "operations/getBooksJournalEntries": {
+      "hash": "aeb31c9fb50de10dfd6e91fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists journal entries in a set of books.",
+        "example": {
+          "args": {
+            "booksId": "9b1e4d70-5d84-11ef-a237-c6f80e2b7d19",
+            "startDate": "2026-12-01",
+            "endDate": "2026-12-31",
+            "journalEntrySort": "dateTimeDesc"
+          },
+          "read": [
+            "journalEntries[0].description",
+            "nextPageToken"
+          ]
+        }
+      }
+    },
+    "operations/postBooksJournalEntries": {
+      "hash": "b546526fb6e03090575c6c48",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates one or more journal entries.",
+        "example": {
+          "args": {
+            "booksId": "9b1e4d70-5d84-11ef-a237-c6f80e2b7d19",
+            "body": [
+              {
+                "datetime": "2026-12-31T23:00:00Z",
+                "description": "December prepaid insurance amortization",
+                "lineEntries": [
+                  {
+                    "ledgerId": "4tYwE8nBq2KsJ6mRd1FhZc",
+                    "debitCredit": "debit",
+                    "amount": 400,
+                    "description": "Insurance expense"
+                  },
+                  {
+                    "ledgerId": "9pCxV5gLk3WaT7eNu2QyHs",
+                    "debitCredit": "credit",
+                    "amount": 400,
+                    "description": "Prepaid insurance"
+                  }
+                ]
+              }
+            ]
+          },
+          "read": [
+            "journalEntries[0].id"
+          ]
+        }
+      }
+    },
+    "operations/putBooksJournalEntries": {
+      "hash": "da32e4ad2837ede6bceca5fa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates several journal entries at once.",
+        "example": {
+          "args": {
+            "booksId": "9b1e4d70-5d84-11ef-a237-c6f80e2b7d19",
+            "updates": [
+              {
+                "journalEntryId": "2mRfJ7zDb4XkP8cGv6SnTe",
+                "description": "December insurance amortization (adjusted)"
+              }
+            ]
+          },
+          "read": [
+            "length"
+          ]
+        }
+      }
+    },
+    "operations/deleteBooksJournalEntries": {
+      "hash": "5f8ef0199b5972693c0a98a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes several journal entries at once.",
+        "example": {
+          "args": {
+            "booksId": "9b1e4d70-5d84-11ef-a237-c6f80e2b7d19",
+            "journalEntryIds": [
+              "2mRfJ7zDb4XkP8cGv6SnTe"
+            ]
+          },
+          "read": [
+            "length"
+          ]
+        }
+      }
+    },
+    "operations/getBooksJournalEntry": {
+      "hash": "ce19ceacd500d5d8a222b4e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one journal entry.",
+        "example": {
+          "args": {
+            "booksId": "9b1e4d70-5d84-11ef-a237-c6f80e2b7d19",
+            "journalEntryId": "2mRfJ7zDb4XkP8cGv6SnTe",
+            "expand": "lineEntries"
+          },
+          "read": [
+            "journalEntry.description",
+            "journalEntry.datetime"
+          ]
+        }
+      }
+    },
+    "operations/listCards": {
+      "hash": "22441038320a031588906315",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organization's cards.",
+        "example": {
+          "args": {
+            "status": [
+              "active"
+            ],
+            "type": [
+              "virtual"
+            ],
+            "limit": 25
+          },
+          "read": [
+            "cards[0].nickname",
+            "cards[0].lastFour"
+          ]
+        }
+      }
+    },
+    "operations/createCard": {
+      "hash": "a7cf9cf1605af639fc90dd6b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues a new virtual card to a team member.",
+        "notes": "Spend limits are in cents.",
+        "example": {
+          "args": {
+            "accountId": "7f3c9a21-5d84-11ef-9b6e-3f1a2c8d4e50",
+            "userId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57",
+            "type": "virtual",
+            "kind": "debit",
+            "nickname": "SaaS subscriptions",
+            "spendLimit": {
+              "amountCents": 50000,
+              "interval": "monthly"
+            }
+          },
+          "read": [
+            "id",
+            "lastFour"
+          ]
+        }
+      }
+    },
+    "operations/getCard": {
+      "hash": "0b85e62d5dd8562eabbd3051",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one card's details and limits.",
+        "example": {
+          "args": {
+            "cardId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          },
+          "read": [
+            "nickname",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateCard": {
+      "hash": "63fd7c32fd4d0c15d402f17b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a card's nickname or spending limit.",
+        "example": {
+          "args": {
+            "cardId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57",
+            "nickname": "SaaS subscriptions",
+            "spendLimit": {
+              "amountCents": 80000,
+              "interval": "monthly"
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/cancelCard": {
+      "hash": "acde6cb0cd40c8304e633bee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently cancels a card.",
+        "notes": "This can't be undone. Use `freezeCard` for a temporary hold.",
+        "example": {
+          "args": {
+            "cardId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/freezeCard": {
+      "hash": "dc003628ec7cd9eec3fe1022",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Temporarily freezes an active card.",
+        "example": {
+          "args": {
+            "cardId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/unfreezeCard": {
+      "hash": "e41d1cbabca61a25872e8d0c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reactivates a frozen card.",
+        "example": {
+          "args": {
+            "cardId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listCategories": {
+      "hash": "b3fc09f0945ba87aaae5c8a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists custom expense categories.",
+        "example": {
+          "args": {
+            "limit": 100
+          },
+          "read": [
+            "categories[0].id",
+            "categories[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createCategory": {
+      "hash": "bcc429a81a859ceed5a06181",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a custom expense category.",
+        "example": {
+          "args": {
+            "name": "Conference travel",
+            "visibleForCardSpend": true,
+            "visibleForReimbursements": true,
+            "visibleForOther": false
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/editCategory": {
+      "hash": "a3828cf16c96ec15873ceb9a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a category or changes where it can be used.",
+        "example": {
+          "args": {
+            "expenseCategoryId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57",
+            "name": "Events and conferences"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listCredit": {
+      "hash": "a6cb3734054a96e77c4e557c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organization's credit accounts.",
+        "example": {
+          "args": {},
+          "read": [
+            "accounts[0].id",
+            "accounts[0].currentBalance"
+          ]
+        }
+      }
+    },
+    "operations/getEvents": {
+      "hash": "e460b773b2d29aa8c6bf463f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists change events for transactions and accounts.",
+        "example": {
+          "args": {
+            "resourceType": "transaction",
+            "limit": 50
+          },
+          "read": [
+            "events[0].operationType",
+            "events[0].resourceId"
+          ]
+        }
+      }
+    },
+    "operations/getEvent": {
+      "hash": "8f2ba0727e676e1f3719944e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one change event with the fields that changed.",
+        "example": {
+          "args": {
+            "eventId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          },
+          "read": [
+            "resourceType",
+            "changedPaths"
+          ]
+        }
+      }
+    },
+    "operations/getOrganization": {
+      "hash": "5b165a61daff53cbdc94aff0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the organization's legal name, EIN, and DBAs.",
+        "example": {
+          "args": {},
+          "read": [
+            "organization.legalBusinessName",
+            "organization.id"
+          ]
+        }
+      }
+    },
+    "operations/getRecipient": {
+      "hash": "6a8996903721ed2346d14dc6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a recipient's contact and payment details.",
+        "example": {
+          "args": {
+            "recipientId": "2d6f8b34-71a9-11ef-8c05-e4a9d1b3f762"
+          },
+          "read": [
+            "name",
+            "defaultPaymentMethod"
+          ]
+        }
+      }
+    },
+    "operations/updateRecipient": {
+      "hash": "5cb7d2c781db119cb13c6a61",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits an existing recipient.",
+        "example": {
+          "args": {
+            "recipientId": "2d6f8b34-71a9-11ef-8c05-e4a9d1b3f762",
+            "nickname": "Lumen (design)"
+          },
+          "read": [
+            "id",
+            "nickname"
+          ]
+        }
+      }
+    },
+    "operations/uploadRecipientAttachment": {
+      "hash": "c2333b91a6b39abcbdefc3c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a tax form, such as a W-9, for a recipient.",
+        "example": {
+          "args": {
+            "recipientId": "2d6f8b34-71a9-11ef-8c05-e4a9d1b3f762",
+            "file": "Form W-9 for Lumen Studio LLC"
+          }
+        }
+      }
+    },
+    "operations/getRecipients": {
+      "hash": "b94f7134c555e5a2d0d545b5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists saved payment recipients.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "recipients[0].id",
+            "recipients[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createRecipient": {
+      "hash": "639fd741da1ae3f465880d04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a recipient with the details needed to pay them.",
+        "example": {
+          "args": {
+            "name": "Lumen Studio LLC",
+            "emails": [
+              "billing@lumenstudio.dev"
+            ],
+            "electronicRoutingInfo": {
+              "accountNumber": "123456789012",
+              "routingNumber": "121000248",
+              "electronicAccountType": "businessChecking",
+              "address": {
+                "address1": "450 Bryant St",
+                "city": "San Francisco",
+                "region": "CA",
+                "postalCode": "94107",
+                "country": "US"
+              }
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listRecipientsAttachments": {
+      "hash": "a7c2c8e8707e5a391f49417f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists tax form attachments across all recipients.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "attachments[0].fileName",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/listSendMoneyApprovalRequests": {
+      "hash": "5afad095d26a71c3e448c690",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists payment approval requests.",
+        "example": {
+          "args": {
+            "status": "pendingApproval",
+            "limit": 20
+          },
+          "read": [
+            "requests[0].requestId",
+            "requests[0].amount"
+          ]
+        }
+      }
+    },
+    "operations/getSendMoneyApprovalRequest": {
+      "hash": "f5f9ce5c4dd370e89ba8d00a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status of one payment approval request.",
+        "example": {
+          "args": {
+            "requestId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          },
+          "read": [
+            "status",
+            "amount"
+          ]
+        }
+      }
+    },
+    "operations/getSafeRequests": {
+      "hash": "4edb4f58bc3750fbd12c1904",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organization's SAFE agreements.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].id",
+            "[0].investmentAmount"
+          ]
+        }
+      }
+    },
+    "operations/getSafeRequest": {
+      "hash": "1869507aeea9700031c40a3c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the terms and signing status of one SAFE.",
+        "example": {
+          "args": {
+            "safeRequestId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          },
+          "read": [
+            "investmentAmount",
+            "signedByInvestorAt"
+          ]
+        }
+      }
+    },
+    "operations/getSafeRequestDocument": {
+      "hash": "3271ace74a3544929ef82ba1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads a SAFE agreement as a PDF.",
+        "example": {
+          "args": {
+            "safeRequestId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          }
+        }
+      }
+    },
+    "operations/getStatementPdf": {
+      "hash": "1d97a96453d7329c5e182905",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads an account statement as a PDF.",
+        "example": {
+          "args": {
+            "statementId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          }
+        }
+      }
+    },
+    "operations/getTransactionById": {
+      "hash": "1c94e985311ec05199b50d45",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns full details of a transaction, including attachments.",
+        "example": {
+          "args": {
+            "transactionId": "c48a2e96-b1f3-11f1-93d7-5a0c7e9f1b28"
+          },
+          "read": [
+            "amount",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateTransaction": {
+      "hash": "9d2029c9466b0b3b49cb6676",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the note and custom category on a transaction.",
+        "notes": "Pass null to clear an existing value.",
+        "example": {
+          "args": {
+            "transactionId": "c48a2e96-b1f3-11f1-93d7-5a0c7e9f1b28",
+            "note": "Team offsite dinner",
+            "categoryId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          },
+          "read": [
+            "id",
+            "note"
+          ]
+        }
+      }
+    },
+    "operations/uploadTransactionAttachment": {
+      "hash": "86bd0b8ecc47b9cd719a428d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches a receipt or bill to a transaction.",
+        "example": {
+          "args": {
+            "transactionId": "c48a2e96-b1f3-11f1-93d7-5a0c7e9f1b28",
+            "attachmentType": "receipt",
+            "file": "Receipt 10482: Team offsite dinner, total $486.20"
+          }
+        }
+      }
+    },
+    "operations/listTransactions": {
+      "hash": "9046b25252bdfb2a9d65b9ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches transactions across all accounts.",
+        "example": {
+          "args": {
+            "status": [
+              "sent"
+            ],
+            "start": "2026-12-01",
+            "order": "desc",
+            "limit": 50
+          },
+          "read": [
+            "transactions[0].amount",
+            "transactions[0].counterpartyName"
+          ]
+        }
+      }
+    },
+    "operations/createInternalTransfer": {
+      "hash": "fde28da439d76c9b18e782ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves money between two accounts in the same organization.",
+        "notes": "Works between deposit accounts and between a deposit account and a treasury or investment account.",
+        "example": {
+          "args": {
+            "sourceAccountId": "7f3c9a21-5d84-11ef-9b6e-3f1a2c8d4e50",
+            "destinationAccountId": "9b1e4d70-5d84-11ef-a237-c6f80e2b7d19",
+            "amount": 25000,
+            "idempotencyKey": "sweep-2027-01-08"
+          },
+          "read": [
+            "debitTransaction.id",
+            "creditTransaction.id"
+          ]
+        }
+      }
+    },
+    "operations/getTreasury": {
+      "hash": "539b007dab46f3ddcf7ae8fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organization's treasury accounts.",
+        "example": {
+          "args": {},
+          "read": [
+            "accounts[0].id",
+            "accounts[0].currentBalance"
+          ]
+        }
+      }
+    },
+    "operations/getTreasuryStatements": {
+      "hash": "83388b6f1cd8fdfccb52adce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists statements and tax documents for a treasury account.",
+        "example": {
+          "args": {
+            "treasuryId": "9b1e4d70-5d84-11ef-a237-c6f80e2b7d19",
+            "documentType": "MonthlyStatement",
+            "order": "desc"
+          },
+          "read": [
+            "statements[0].description",
+            "statements[0].downloadUrl"
+          ]
+        }
+      }
+    },
+    "operations/getTreasuryTransactions": {
+      "hash": "6fb2c08b10bc34c9882dd2a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists activity in a treasury account.",
+        "example": {
+          "args": {
+            "treasuryId": "9b1e4d70-5d84-11ef-a237-c6f80e2b7d19",
+            "limit": 50
+          },
+          "read": [
+            "transactions[0].description",
+            "transactions[0].amount"
+          ]
+        }
+      }
+    },
+    "operations/getUsers": {
+      "hash": "763b524e77f698424fe53ee6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the users in the organization.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "users[0].userId",
+            "users[0].email"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "5c706cc877d4cb2ce72b5d2f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one organization user and their role.",
+        "example": {
+          "args": {
+            "userId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          },
+          "read": [
+            "email",
+            "organizationRole"
+          ]
+        }
+      }
+    },
+    "operations/getWebhooks": {
+      "hash": "5cb53fad4c89e4f4eb13f9cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists registered webhook endpoints.",
+        "example": {
+          "args": {
+            "status": [
+              "active"
+            ]
+          },
+          "read": [
+            "webhooks[0].url"
+          ]
+        }
+      }
+    },
+    "operations/createWebhook": {
+      "hash": "f25c8aeb3a48b50e6f049fd9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a webhook endpoint for event notifications.",
+        "example": {
+          "args": {
+            "url": "https://hooks.northwind.dev/mercury",
+            "eventTypes": [
+              "transaction.created",
+              "checkingAccount.balance.updated"
+            ]
+          },
+          "read": [
+            "id",
+            "secret"
+          ]
+        }
+      }
+    },
+    "operations/getWebhook": {
+      "hash": "542d60a9ce980d9ebe1888e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one webhook endpoint's configuration.",
+        "example": {
+          "args": {
+            "webhookEndpointId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          },
+          "read": [
+            "url",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhook": {
+      "hash": "061eae25b5ab3aff855ed3b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a webhook endpoint's URL, events, or status.",
+        "notes": "Set `status` to `active` to revive an endpoint disabled after repeated failures.",
+        "example": {
+          "args": {
+            "webhookEndpointId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57",
+            "status": "active"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "78ff26f21cbbcaca02c5c531",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a webhook endpoint.",
+        "example": {
+          "args": {
+            "webhookEndpointId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57"
+          }
+        }
+      }
+    },
+    "operations/verifyWebhook": {
+      "hash": "724c32b9ba8b8982f730ce24",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a sample event to check that a webhook endpoint is reachable.",
+        "example": {
+          "args": {
+            "webhookEndpointId": "e5b70c13-8a46-4d2f-9e1b-0f6a3c8d2b57",
+            "eventType": "transaction.created"
+          }
+        }
+      }
+    }
+  }
+}

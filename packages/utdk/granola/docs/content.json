@@ -1,0 +1,882 @@
+{
+  "schemaVersion": 1,
+  "provider": "granola",
+  "units": {
+    "overview": {
+      "hash": "df25c0ad395607d537da4c35",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Granola API gives your software access to the meeting notes, AI summaries, and transcripts captured in Granola, along with webhook notifications and tools for governing an Enterprise workspace.",
+        "audience": "Developers and operations teams who sync meeting content into CRMs, wikis, and AI agents, and administrators who handle auditing, reporting, and eDiscovery.",
+        "capabilities": [
+          "List and read meeting notes with summaries, attendees, and calendar details",
+          "Read full transcripts or find the moment a topic came up",
+          "Search notes by keyword, participant, folder, or date",
+          "Import transcripts from other tools as private Granola notes",
+          "Receive webhooks when notes are generated, edited, or shared",
+          "Delete notes and transcripts when a key has that permission",
+          "Export audit events and workspace usage analytics on Enterprise plans",
+          "Preserve members' meeting data with legal holds on Enterprise plans"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "db95837c5cb98bdf07c89375",
+      "refs": "85fc4f9ca87e3296283edd20",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In the Granola desktop app on a Business or Enterprise plan, open **Connect → Personal API keys** and create a key with **Personal notes** or **Public notes** access. Connect that key as this provider's credential.",
+        "call": {
+          "operation": "listNotes",
+          "args": {
+            "page_size": 5
+          },
+          "description": "Lists your five most recent notes.",
+          "read": [
+            "notes[0].title",
+            "notes[0].id"
+          ]
+        },
+        "result": "This prints the title and ID of the newest note your key can read. Keep the ID to fetch the full note with `getNote`. An empty list usually means no summarized notes fall within the key's access scopes."
+      }
+    },
+    "authentication": {
+      "hash": "4d24cd3bb364abef808a841a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Granola authenticates requests with an API key sent as a bearer token in the `Authorization` header. The API is available on Business and Enterprise plans. Personal keys act for one member, while workspace keys belong to the workspace and keep working after their creator leaves. On Enterprise plans, admins decide which scopes members may use, and the audit, analytics, and legal hold endpoints each take their own dedicated key type.",
+        "setup": [
+          "Open the Granola desktop app and go to **Connect → Personal API keys**, or **Connect → Workspace API keys** if you are an admin building a team integration.",
+          "Click **Create new key**.",
+          "For a personal key, choose **Personal notes**, **Public notes**, or both. For a workspace key, keep **All spaces** or pick specific spaces.",
+          "If a personal key must delete content, select **Personal notes** and turn on **Delete notes and transcripts** now, because it can't be added later.",
+          "Click **Generate API Key** and copy the key.",
+          "Store the key as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "Personal notes",
+            "description": "Notes you own, notes shared directly with you, and notes in private folders shared with you. Required for transcript imports."
+          },
+          {
+            "name": "Public notes",
+            "description": "Notes visible to everyone in the workspace, including notes in the Team space."
+          },
+          {
+            "name": "Delete notes and transcripts",
+            "description": "Optional permission, chosen at creation, to delete notes and transcripts. Personal keys are limited to notes their owner created."
+          },
+          {
+            "name": "Workspace API key",
+            "description": "Admin-managed key for public notes and spaces with API access enabled, optionally limited to selected spaces."
+          },
+          {
+            "name": "Notes by ID",
+            "description": "A workspace key scope that fetches notes by ID only. List and search calls return nothing."
+          },
+          {
+            "name": "Audit API key",
+            "description": "Enterprise key that reads only the workspace audit log."
+          },
+          {
+            "name": "Analytics API key",
+            "description": "Key for enabled Enterprise workspaces that reads only usage analytics."
+          },
+          {
+            "name": "Legal hold API key",
+            "description": "Enterprise key that manages only legal holds and their custodians."
+          }
+        ],
+        "docsUrl": "https://docs.granola.ai/introduction"
+      }
+    },
+    "guides": {
+      "hash": "acf58f331380c316175ceb69",
+      "refs": "13e141cb5dfdea345279d5db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "read-folder-note",
+            "title": "Read the latest note in a folder",
+            "summary": "Find a folder, pick its newest meeting, and read that meeting's summary.",
+            "steps": [
+              {
+                "title": "Find a folder",
+                "body": "List the folders your key can see. They come back in alphabetical order.",
+                "call": {
+                  "operation": "listFolders",
+                  "as": "directory",
+                  "args": {
+                    "page_size": 10
+                  }
+                },
+                "show": [
+                  "directory.folders[0].name"
+                ]
+              },
+              {
+                "title": "List its newest note",
+                "body": "Filter `listNotes` by the folder ID. The newest note comes first.",
+                "call": {
+                  "operation": "listNotes",
+                  "as": "recent",
+                  "args": {
+                    "page_size": 1
+                  },
+                  "bind": {
+                    "folder_id": "directory.folders[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Read the summary",
+                "body": "The list holds only metadata, so fetch the full note to get its summary and link.",
+                "call": {
+                  "operation": "getNote",
+                  "as": "note",
+                  "args": {},
+                  "bind": {
+                    "note_id": "recent.notes[0].id"
+                  }
+                },
+                "show": [
+                  "note.summary_text",
+                  "note.web_url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "find-quoted-topic",
+            "title": "Find where a topic came up",
+            "summary": "Search transcripts for a topic and read the conversation from the matching moment.",
+            "steps": [
+              {
+                "title": "Search transcripts",
+                "body": "Add alternate phrasings as separate keywords, since Granola doesn't match synonyms.",
+                "call": {
+                  "operation": "searchTranscripts",
+                  "as": "matches",
+                  "args": {
+                    "keywords": [
+                      "pricing",
+                      "price increase"
+                    ],
+                    "page_size": 5
+                  }
+                },
+                "show": [
+                  "matches.notes[0].title"
+                ]
+              },
+              {
+                "title": "Read on from the excerpt",
+                "body": "Start the transcript at the excerpt's `start_time` to see who spoke and what followed. Excerpts from most phone recordings have no start time.",
+                "call": {
+                  "operation": "getTranscript",
+                  "as": "conversation",
+                  "args": {
+                    "page_size": 20
+                  },
+                  "bind": {
+                    "note_id": "matches.notes[0].id",
+                    "from_time": "matches.notes[0].passages[0].start_time"
+                  }
+                },
+                "show": [
+                  "conversation.transcript[0].text"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "watch-folder",
+            "title": "Watch a folder with a webhook",
+            "summary": "Subscribe an HTTPS endpoint to new and edited notes in one folder.",
+            "steps": [
+              {
+                "title": "Pick the folder",
+                "body": "Look up the ID of the folder you want to follow.",
+                "call": {
+                  "operation": "listFolders",
+                  "as": "directory",
+                  "args": {
+                    "page_size": 10
+                  }
+                },
+                "show": [
+                  "directory.folders[0].name"
+                ]
+              },
+              {
+                "title": "Register the endpoint",
+                "body": "Match `scopes` to the folder's visibility. The filter also covers subfolders. Store the signing secret now, because it is shown only once.",
+                "call": {
+                  "operation": "createWebhookEndpoint",
+                  "as": "endpoint",
+                  "args": {
+                    "url": "https://hooks.example.com/granola",
+                    "scopes": [
+                      "personal",
+                      "public"
+                    ],
+                    "events": [
+                      "note.generated"
+                    ]
+                  },
+                  "bind": {
+                    "folder_ids[0]": "directory.folders[0].id"
+                  }
+                },
+                "show": [
+                  "endpoint.signing_secret"
+                ]
+              },
+              {
+                "title": "Add more events",
+                "body": "Include edits and newly shared notes so your copy of the folder stays current. `events` replaces the previous list.",
+                "call": {
+                  "operation": "updateWebhookEndpoint",
+                  "as": "updated",
+                  "args": {
+                    "events": [
+                      "note.generated",
+                      "note.access_granted",
+                      "note.edited"
+                    ]
+                  },
+                  "bind": {
+                    "webhook_endpoint_id": "endpoint.id"
+                  }
+                },
+                "show": [
+                  "updated.events"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "import-transcript",
+            "title": "Import a transcript from another tool",
+            "summary": "Save a past meeting's transcript to Granola and read the summary it generates.",
+            "steps": [
+              {
+                "title": "Submit the transcript",
+                "body": "Use a personal key with **Personal notes** access. The `source` makes retries safe.",
+                "call": {
+                  "operation": "createTranscriptImport",
+                  "as": "job",
+                  "args": {
+                    "title": "Northwind renewal call",
+                    "meeting_started_at": "2026-11-17T16:00:00Z",
+                    "transcript": "Maya Chen [00:00:04]: Let's go over the renewal for next year.\nLuis Ortega [00:00:11]: We'd like to add twenty seats in January. Can you send revised pricing by Friday?",
+                    "source": {
+                      "app": "zoom",
+                      "meeting_id": "83821047619"
+                    },
+                    "on_duplicate": "allow"
+                  }
+                }
+              },
+              {
+                "title": "Check progress",
+                "body": "Granola writes the summary in the background. Repeat this call until `status` is `completed` before moving on.",
+                "call": {
+                  "operation": "getTranscriptImport",
+                  "as": "progress",
+                  "args": {},
+                  "bind": {
+                    "note_id": "job.note_id"
+                  }
+                },
+                "show": [
+                  "progress.status"
+                ]
+              },
+              {
+                "title": "Read the generated note",
+                "body": "Once the import completes, the note is available like any other.",
+                "call": {
+                  "operation": "getNote",
+                  "as": "note",
+                  "args": {},
+                  "bind": {
+                    "note_id": "progress.note_id"
+                  }
+                },
+                "show": [
+                  "note.summary_text"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "676815b4c67af5a4b17c66c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List calls page with a cursor. While `hasMore` is `true`, send the returned `cursor` in the next request. Most lists accept a `page_size` of up to 30, and `getTranscript` accepts up to 100. A page can be short or empty before the end, so rely on `hasMore`. For `searchNotes` and `searchTranscripts`, send only the cursor on later pages; search cursors expire after 15 minutes and work only with the key that created them.",
+        "errors": "Errors carry a stable `code`, a `message`, and a `requestId` to quote to support. Validation failures add a `details` list. A 401 means the key is missing, unknown, revoked, or expired. A 403 with `FORBIDDEN` means the key lacks permission, for example when an admin has disabled transcript access. `NOTE_NOT_FOUND` (404) covers missing notes, notes the key can't read, and notes that have no summary yet. A 413 with `TRANSCRIPT_TOO_LARGE` from `getNote` means you should use `getTranscript`.",
+        "rateLimits": "Granola allows bursts of 25 requests in a 5-second window and a sustained rate of 5 requests per second (300 per minute). Limits apply per user or per workspace depending on the key's access scope, and audit keys share the workspace's limit. Excess requests get a 429 with the code `RATE_LIMITED`, so pace bulk reads and back off before retrying.",
+        "webhooks": "On Business and Enterprise plans, `createWebhookEndpoint` subscribes an HTTPS URL to `note.generated`, `note.edited`, and `note.access_granted`, optionally filtered by folder. Each payload holds an `event_id` and a `note_id`, and you fetch the content with `getNote`. Deliveries are signed per the Standard Webhooks spec with the `signing_secret` shown once at creation. Reply with a 2xx within 15 seconds. Retryable failures are retried for up to four days, after which Granola disables an endpoint that never succeeded. Deduplicate on `event_id`."
+      }
+    },
+    "groups": {
+      "hash": "2504e345f81a7cedca52fb55",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "notes",
+            "title": "Notes",
+            "summary": "List, search, read, and delete meeting notes.",
+            "operations": [
+              "listNotes",
+              "getNote",
+              "searchNotes",
+              "deleteNote"
+            ]
+          },
+          {
+            "id": "transcripts",
+            "title": "Transcripts",
+            "summary": "Read, search, import, and delete meeting transcripts.",
+            "operations": [
+              "getTranscript",
+              "searchTranscripts",
+              "deleteTranscript",
+              "createTranscriptImport",
+              "getTranscriptImport"
+            ]
+          },
+          {
+            "id": "folders-and-spaces",
+            "title": "Folders and spaces",
+            "summary": "Browse the folders and spaces that organize notes.",
+            "operations": [
+              "listFolders",
+              "listSpaces"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Manage endpoints that receive note events.",
+            "operations": [
+              "listWebhookEndpoints",
+              "createWebhookEndpoint",
+              "updateWebhookEndpoint",
+              "deleteWebhookEndpoint"
+            ]
+          },
+          {
+            "id": "workspace-reporting",
+            "title": "Audit and analytics",
+            "summary": "Read the workspace audit log and usage reports with dedicated Enterprise keys.",
+            "operations": [
+              "listAuditEvents",
+              "getV1Analytics"
+            ]
+          },
+          {
+            "id": "legal-holds",
+            "title": "Legal holds",
+            "summary": "Preserve meeting data for investigations and manage the custodians covered.",
+            "operations": [
+              "listLegalHolds",
+              "createLegalHold",
+              "getLegalHold",
+              "updateLegalHold",
+              "releaseLegalHold",
+              "listLegalHoldCustodians",
+              "addLegalHoldCustodians",
+              "removeLegalHoldCustodian"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getV1Analytics": {
+      "hash": "459de864bf2b26c8b255c379",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a rolling snapshot of workspace usage, such as meetings recorded and notes viewed.",
+        "notes": "Requires an Analytics API key. Snapshots refresh about every six hours.",
+        "example": {
+          "args": {
+            "days": "30",
+            "include_users": "true"
+          },
+          "read": [
+            "summary.meetings.count",
+            "users[0].email"
+          ]
+        }
+      }
+    },
+    "operations/listNotes": {
+      "hash": "4947e9b56e5b4ef3349d2ee8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the meeting notes your key can read, newest first.",
+        "notes": "Notes appear only after Granola has generated their summary.",
+        "example": {
+          "args": {
+            "created_after": "2026-11-01",
+            "page_size": 20
+          },
+          "read": [
+            "notes[0].id",
+            "notes[0].title"
+          ]
+        }
+      }
+    },
+    "operations/getNote": {
+      "hash": "5d541afea57ce1a1451388d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one meeting note with its summary, attendees, and calendar event.",
+        "notes": "If the transcript is too large to include, Granola returns `TRANSCRIPT_TOO_LARGE`. Read it in pages with `getTranscript`.",
+        "example": {
+          "args": {
+            "note_id": "not_1d3tmYTlCICgjy",
+            "include": "transcript"
+          },
+          "read": [
+            "title",
+            "summary_text"
+          ]
+        }
+      }
+    },
+    "operations/deleteNote": {
+      "hash": "fb6760d1d7c1825ebd909514",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a meeting note to the trash, or erases it immediately with `permanent`.",
+        "notes": "The key must have been created with the **Delete notes and transcripts** permission. Personal keys can delete only notes their owner created.",
+        "example": {
+          "args": {
+            "note_id": "not_1d3tmYTlCICgjy"
+          },
+          "read": [
+            "deleted",
+            "permanent"
+          ]
+        }
+      }
+    },
+    "operations/getTranscript": {
+      "hash": "4ac86030d9ca599fd125900d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads a meeting's transcript in pages of timestamped speaker turns.",
+        "example": {
+          "args": {
+            "note_id": "not_1d3tmYTlCICgjy",
+            "page_size": 50
+          },
+          "read": [
+            "transcript[0].text",
+            "transcript[0].start_time"
+          ]
+        }
+      }
+    },
+    "operations/deleteTranscript": {
+      "hash": "b95031b7850fdf504c6bd4b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a note's transcript while keeping the note and its summary.",
+        "notes": "A deleted transcript can't be restored. The key needs the **Delete notes and transcripts** permission.",
+        "example": {
+          "args": {
+            "note_id": "not_1d3tmYTlCICgjy"
+          },
+          "read": [
+            "transcript_deleted"
+          ]
+        }
+      }
+    },
+    "operations/createTranscriptImport": {
+      "hash": "1e42efce1e907f2ee5d93976",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns an outside meeting transcript into a private Granola note and starts generating its summary.",
+        "notes": "Requires a personal API key with **Personal notes** access. Pass `source` so retries don't create duplicates, then poll `getTranscriptImport`.",
+        "example": {
+          "args": {
+            "title": "Northwind renewal call",
+            "meeting_started_at": "2026-11-17T16:00:00Z",
+            "meeting_ended_at": "2026-11-17T16:30:00Z",
+            "transcript": "Maya Chen [00:00:04]: Let's go over the renewal for next year.\nLuis Ortega [00:00:11]: We'd like to add twenty seats in January.",
+            "source": {
+              "app": "zoom",
+              "meeting_id": "83821047619"
+            }
+          },
+          "read": [
+            "note_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getTranscriptImport": {
+      "hash": "6ebbb6325f80aaef7b40830e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether an imported transcript has finished processing into a note.",
+        "notes": "Poll until `status` is `completed` or `failed`, then read the note with `getNote`.",
+        "example": {
+          "args": {
+            "note_id": "not_7Hq2vLx9Rb4NpW"
+          },
+          "read": [
+            "status",
+            "error"
+          ]
+        }
+      }
+    },
+    "operations/listFolders": {
+      "hash": "fe683848f06bb4d9ae003811",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the note folders your key can read, in alphabetical order.",
+        "example": {
+          "args": {
+            "page_size": 20
+          },
+          "read": [
+            "folders[0].id",
+            "folders[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listSpaces": {
+      "hash": "104e5bf6ebc52d8073b1bd14",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the spaces your key has access to, in alphabetical order.",
+        "example": {
+          "args": {
+            "page_size": 10
+          },
+          "read": [
+            "spaces[0].id",
+            "spaces[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listAuditEvents": {
+      "hash": "5314deb57e924845678fc83d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists entries from the workspace audit log, newest first.",
+        "notes": "Requires an Audit API key. `action` accepts an exact action or a prefix such as `auth`, and events older than a year are unavailable.",
+        "example": {
+          "args": {
+            "action": "auth.login",
+            "page_size": 30
+          },
+          "read": [
+            "events[0].action",
+            "events[0].occurred_at"
+          ]
+        }
+      }
+    },
+    "operations/listWebhookEndpoints": {
+      "hash": "a0b7680674b62660713869a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the webhook endpoints your key is allowed to manage.",
+        "example": {
+          "args": {},
+          "read": [
+            "webhook_endpoints[0].url",
+            "webhook_endpoints[0].enabled"
+          ]
+        }
+      }
+    },
+    "operations/createWebhookEndpoint": {
+      "hash": "1a9811c18f522d702392aac7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers an HTTPS URL to be notified when notes are generated, edited, or shared.",
+        "notes": "Granola returns `signing_secret` only once. With a workspace API key, set `scopes` to `[\"workspace\"]`.",
+        "example": {
+          "args": {
+            "url": "https://hooks.example.com/granola",
+            "scopes": [
+              "public"
+            ],
+            "events": [
+              "note.generated",
+              "note.access_granted"
+            ]
+          },
+          "read": [
+            "id",
+            "signing_secret"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhookEndpoint": {
+      "hash": "4ef1899570bf79b56ea92ece",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a webhook endpoint's URL, events, filters, or enabled state.",
+        "example": {
+          "args": {
+            "webhook_endpoint_id": "whe_2mKr8fQxLp7Ta3",
+            "enabled": false
+          },
+          "read": [
+            "id",
+            "enabled"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhookEndpoint": {
+      "hash": "6a398c87e7ffe2187b26d63f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a webhook endpoint and stops further deliveries to it.",
+        "example": {
+          "args": {
+            "webhook_endpoint_id": "whe_2mKr8fQxLp7Ta3"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/listLegalHolds": {
+      "hash": "d185546313ebf04f02d53110",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every legal hold in the workspace, including released ones.",
+        "example": {
+          "args": {
+            "page_size": 20
+          },
+          "read": [
+            "legal_holds[0].name",
+            "legal_holds[0].released_at"
+          ]
+        }
+      }
+    },
+    "operations/createLegalHold": {
+      "hash": "ee95a0bf652f8d88e6e5f13d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Places a legal hold that preserves the notes of named custodians or the whole workspace.",
+        "notes": "Legal hold operations require a Legal hold API key. Custodians see no change in Granola.",
+        "example": {
+          "args": {
+            "name": "Northwind contract dispute",
+            "covers_entire_workspace": false,
+            "custodians": [
+              {
+                "email": "maya.chen@example.com"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "custodian_count"
+          ]
+        }
+      }
+    },
+    "operations/getLegalHold": {
+      "hash": "4e94ddbc205d5ce332100ed2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the details and coverage of one legal hold.",
+        "example": {
+          "args": {
+            "hold_id": "lgh_5Tn8wQc3Zb1YmK"
+          },
+          "read": [
+            "name",
+            "custodian_count"
+          ]
+        }
+      }
+    },
+    "operations/updateLegalHold": {
+      "hash": "958fa7b00eedcb31a21479ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a live hold's name or description, or changes whether it covers the whole workspace.",
+        "example": {
+          "args": {
+            "hold_id": "lgh_5Tn8wQc3Zb1YmK",
+            "description": "Preserve sales calls about the 2026 Northwind renewal."
+          },
+          "read": [
+            "name",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/releaseLegalHold": {
+      "hash": "f00b73398e8378f7ccb7a091",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Ends a legal hold while keeping its record.",
+        "notes": "A released hold can't be reactivated. Create a new hold if the matter reopens.",
+        "example": {
+          "args": {
+            "hold_id": "lgh_5Tn8wQc3Zb1YmK"
+          },
+          "read": [
+            "released",
+            "released_at"
+          ]
+        }
+      }
+    },
+    "operations/listLegalHoldCustodians": {
+      "hash": "e6a59171506e026727a55d1f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the people named on a legal hold, oldest entry first.",
+        "example": {
+          "args": {
+            "hold_id": "lgh_5Tn8wQc3Zb1YmK"
+          },
+          "read": [
+            "custodians[0].id",
+            "custodians[0].user.email"
+          ]
+        }
+      }
+    },
+    "operations/addLegalHoldCustodians": {
+      "hash": "e77b490c57c7ad9034ee38b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds workspace members to a legal hold by email or Granola user ID.",
+        "notes": "If any entry doesn't match an active or deactivated member, the whole request is rejected.",
+        "example": {
+          "args": {
+            "hold_id": "lgh_5Tn8wQc3Zb1YmK",
+            "custodians": [
+              {
+                "email": "luis.ortega@example.com"
+              }
+            ]
+          },
+          "read": [
+            "custodians[0].id"
+          ]
+        }
+      }
+    },
+    "operations/removeLegalHoldCustodian": {
+      "hash": "dd4b3164d38f940f90bac4d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes a custodian off a legal hold and keeps the entry with a removal time.",
+        "example": {
+          "args": {
+            "hold_id": "lgh_5Tn8wQc3Zb1YmK",
+            "custodian_id": "lhc_9Jd4sVf6Ga2XeR"
+          },
+          "read": [
+            "removed_at"
+          ]
+        }
+      }
+    },
+    "operations/searchNotes": {
+      "hash": "9fd9ac8d0e7092d3912e3078",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds notes whose titles or summaries match your keywords or meeting filters.",
+        "notes": "Any entry in `keywords` can match, but every word within an entry must appear. If `completion_status` is `incomplete`, narrow the search.",
+        "example": {
+          "args": {
+            "keywords": [
+              "renewal",
+              "contract extension"
+            ],
+            "participant": "northwind.example.com"
+          },
+          "read": [
+            "notes[0].title",
+            "completion_status"
+          ]
+        }
+      }
+    },
+    "operations/searchTranscripts": {
+      "hash": "1eafb05c0a87bb87083fc886",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds meetings where your keywords were spoken and returns short excerpts.",
+        "notes": "Pass an excerpt's `start_time` to `getTranscript` as `from_time` to read on from that point.",
+        "example": {
+          "args": {
+            "keywords": [
+              "pricing"
+            ],
+            "from_date": "2026-10-01"
+          },
+          "read": [
+            "notes[0].id",
+            "notes[0].passages[0].text"
+          ]
+        }
+      }
+    }
+  }
+}

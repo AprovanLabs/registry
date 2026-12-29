@@ -1,0 +1,3097 @@
+{
+  "schemaVersion": 1,
+  "provider": "render",
+  "units": {
+    "overview": {
+      "hash": "24327b25e918e6e8412bf3ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Render API controls cloud infrastructure hosted on Render. It covers services and deploys, managed Postgres and Key Value databases, configuration, networking, logs, and workspace administration.",
+        "audience": "Backend and platform engineers who automate deployments, provision infrastructure from internal tools, or connect Render to their incident and monitoring systems.",
+        "capabilities": [
+          "Create, scale, restart, and suspend web services, workers, and cron jobs",
+          "Trigger, track, and roll back deploys",
+          "Provision Postgres and Key Value instances and retrieve their connection strings",
+          "Manage environment variables, secret files, and shared environment groups",
+          "Attach custom domains and verify their DNS",
+          "Run one-off jobs from an existing service",
+          "Search logs and forward them to an external logging provider",
+          "Receive service events through webhooks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "a58a137bb24ec94d2ea93042",
+      "refs": "cde5b102fa32aa95488b084a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In the Render Dashboard, open **Account Settings** and create an API key for your workspace with at least **Read** access to services. Connect that key as this provider's credential.",
+        "call": {
+          "operation": "listServices",
+          "args": {
+            "limit": 5
+          },
+          "description": "Fetches a few services in the key's workspace.",
+          "read": [
+            "[0].service.id",
+            "[0].service.name"
+          ]
+        },
+        "result": "You see the ID and name of the first service in the workspace. If the workspace has no services yet, the list is empty."
+      }
+    },
+    "authentication": {
+      "hash": "48ed05c1270d77c9524f9519",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Render authenticates requests with an API key sent as a bearer token. A scoped key works in one workspace and only with the permissions you grant it, and it can never exceed your own member role. Older classic keys still carry all of your permissions across every workspace you belong to.",
+        "setup": [
+          "Open **Account Settings** in the Render Dashboard and click **Create API key**.",
+          "Name the key and choose the workspace it can access.",
+          "Grant each resource type the access level your integration needs, or choose **Read only** or **All** for every resource.",
+          "Click **Generate API key** and copy the key right away, because Render shows it in full only once.",
+          "Connect the key as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "Services",
+            "description": "Read service configuration, or create, update, and delete services and run one-off jobs with Read & write."
+          },
+          {
+            "name": "Environment variables and secret files",
+            "description": "Read or write values set directly on services."
+          },
+          {
+            "name": "Deploys",
+            "description": "View deploy history with Read, or trigger, cancel, and roll back deploys with Run."
+          },
+          {
+            "name": "Monitoring",
+            "description": "Read logs, events, and log forwarding settings."
+          },
+          {
+            "name": "Postgres instances",
+            "description": "View or manage Postgres databases. Credentials and exports have their own permissions."
+          },
+          {
+            "name": "Key Value instances",
+            "description": "View or manage Key Value instances. Connection details need a separate read permission."
+          },
+          {
+            "name": "Projects and environments",
+            "description": "View or manage projects and move resources between environments."
+          },
+          {
+            "name": "Workspaces",
+            "description": "View or manage members, webhooks, and log streams."
+          }
+        ],
+        "docsUrl": "https://render.com/docs/api-keys"
+      }
+    },
+    "guides": {
+      "hash": "35724f90b8f103a4eea1bfd0",
+      "refs": "2e7b6d2040f33ccce6648540",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "deploy-and-track",
+            "title": "Deploy a service from CI",
+            "summary": "Find a service by name, start a deploy, and check its progress.",
+            "inputs": {
+              "serviceName": "harbor-api"
+            },
+            "steps": [
+              {
+                "title": "Find the service",
+                "body": "Look up the service by its name so your pipeline doesn't need to store its ID.",
+                "call": {
+                  "as": "services",
+                  "operation": "listServices",
+                  "args": {},
+                  "bind": {
+                    "name[0]": "serviceName"
+                  }
+                }
+              },
+              {
+                "title": "Start the deploy",
+                "body": "Render builds the latest commit on the linked branch and returns immediately.",
+                "call": {
+                  "as": "deploy",
+                  "operation": "createDeploy",
+                  "args": {
+                    "deployMode": "build_and_deploy"
+                  },
+                  "bind": {
+                    "serviceId": "services[0].service.id"
+                  }
+                }
+              },
+              {
+                "title": "Check progress",
+                "body": "Repeat this call until `status` reaches `live` or a failure state such as `build_failed`.",
+                "call": {
+                  "as": "progress",
+                  "operation": "retrieveDeploy",
+                  "args": {},
+                  "bind": {
+                    "serviceId": "services[0].service.id",
+                    "deployId": "deploy.id"
+                  }
+                },
+                "show": [
+                  "progress.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "roll-back-release",
+            "title": "Roll back a bad release",
+            "summary": "Stop automatic deploys and return a service to the release that ran before the current one.",
+            "inputs": {
+              "serviceId": "srv-d4kr2p5lc2js73b9g4c0"
+            },
+            "steps": [
+              {
+                "title": "Turn off autodeploy",
+                "body": "A rollback through the API leaves autodeploy on, so disable it to keep a later push from restoring the broken change.",
+                "call": {
+                  "as": "service",
+                  "operation": "updateService",
+                  "args": {
+                    "autoDeployTrigger": "off"
+                  },
+                  "bind": {
+                    "serviceId": "serviceId"
+                  }
+                }
+              },
+              {
+                "title": "Find the previous release",
+                "body": "A successful deploy that has since been replaced has the status `deactivated`.",
+                "call": {
+                  "as": "previous",
+                  "operation": "listDeploys",
+                  "args": {
+                    "status": [
+                      "deactivated"
+                    ],
+                    "limit": 1
+                  },
+                  "bind": {
+                    "serviceId": "service.id"
+                  }
+                }
+              },
+              {
+                "title": "Roll back",
+                "body": "This starts a new deploy from that earlier release.",
+                "call": {
+                  "as": "rollback",
+                  "operation": "rollbackDeploy",
+                  "args": {},
+                  "bind": {
+                    "serviceId": "service.id",
+                    "deployId": "previous[0].deploy.id"
+                  }
+                },
+                "show": [
+                  "rollback.id",
+                  "rollback.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "investigate-failures",
+            "title": "Investigate server errors",
+            "summary": "Pull recent error responses and failure events for a service, then restart it.",
+            "inputs": {
+              "serviceId": "srv-d4kr2p5lc2js73b9g4c0"
+            },
+            "steps": [
+              {
+                "title": "Load the service",
+                "body": "The service record includes the workspace ID that log queries require.",
+                "call": {
+                  "as": "service",
+                  "operation": "retrieveService",
+                  "args": {},
+                  "bind": {
+                    "serviceId": "serviceId"
+                  }
+                }
+              },
+              {
+                "title": "Search error logs",
+                "body": "Without a time range, this covers the last hour of request logs.",
+                "call": {
+                  "as": "errors",
+                  "operation": "listLogs",
+                  "args": {
+                    "type": [
+                      "request"
+                    ],
+                    "statusCode": [
+                      "500",
+                      "502",
+                      "503"
+                    ],
+                    "limit": 20
+                  },
+                  "bind": {
+                    "ownerId": "service.ownerId",
+                    "resource[0]": "service.id"
+                  }
+                }
+              },
+              {
+                "title": "Look for crash events",
+                "body": "Check whether Render recorded the service failing.",
+                "call": {
+                  "as": "failures",
+                  "operation": "listEvents",
+                  "args": {
+                    "type": "server_failed",
+                    "limit": 5
+                  },
+                  "bind": {
+                    "serviceId": "service.id"
+                  }
+                }
+              },
+              {
+                "title": "Restart the service",
+                "body": "Restart the instances once you have captured the evidence.",
+                "call": {
+                  "as": "restart",
+                  "operation": "restartService",
+                  "args": {},
+                  "bind": {
+                    "serviceId": "service.id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm the instances",
+                "body": "List the instances to confirm they are ready after the restart.",
+                "call": {
+                  "as": "instances",
+                  "operation": "listInstances",
+                  "args": {},
+                  "bind": {
+                    "serviceId": "service.id"
+                  }
+                },
+                "show": [
+                  "errors.logs[0].message",
+                  "failures[0].event.id",
+                  "instances[0].ready"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "attach-custom-domain",
+            "title": "Attach a custom domain",
+            "summary": "Connect a domain to a service and verify its DNS configuration.",
+            "inputs": {
+              "serviceName": "harbor-api"
+            },
+            "steps": [
+              {
+                "title": "Find the service",
+                "body": "Resolve the web service that will answer on the domain.",
+                "call": {
+                  "as": "services",
+                  "operation": "listServices",
+                  "args": {
+                    "type": [
+                      "web_service"
+                    ]
+                  },
+                  "bind": {
+                    "name[0]": "serviceName"
+                  }
+                }
+              },
+              {
+                "title": "Add the domain",
+                "body": "The new domain starts unverified.",
+                "call": {
+                  "as": "domains",
+                  "operation": "createCustomDomain",
+                  "args": {
+                    "name": "api.harborlabs.dev"
+                  },
+                  "bind": {
+                    "serviceId": "services[0].service.id"
+                  }
+                },
+                "show": [
+                  "domains[0].verificationStatus"
+                ]
+              },
+              {
+                "title": "Verify DNS",
+                "body": "After you point the domain's DNS records at Render, ask Render to check them.",
+                "call": {
+                  "as": "verification",
+                  "operation": "refreshCustomDomain",
+                  "args": {},
+                  "bind": {
+                    "serviceId": "services[0].service.id",
+                    "customDomainNameOrID": "domains[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Review verification",
+                "body": "Read back the status. DNS changes can take time to propagate.",
+                "call": {
+                  "as": "checked",
+                  "operation": "listCustomDomains",
+                  "args": {},
+                  "bind": {
+                    "serviceId": "services[0].service.id",
+                    "name[0]": "domains[0].name"
+                  }
+                },
+                "show": [
+                  "checked[0].customDomain.verificationStatus"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "6cc674d4858dff0fdb7859bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most list calls return an array in which each item wraps the resource, such as `service`, beside a `cursor`. Pass the last item's `cursor` to get the next page. `limit` defaults to 20 and accepts up to 100. `listLogs` pages by time. while `hasMore` is true, send `nextStartTime` and `nextEndTime` as the next range.",
+        "errors": "Failed requests use standard HTTP status codes with a message. A 401 means the key is missing or invalid, and a 402 means payment information is needed. When a scoped key lacks a permission, the 403 has the code `insufficient_token_scope` and lists what is required. A 409 signals that the resource's current state blocks the action.",
+        "rateLimits": "Limits apply per user and are shared within groups of endpoints. Most reads allow 400 requests per minute and most writes 30. Log queries allow 30 per minute, creating services 20 per hour, and deploys and updates 10 per minute for each service. Responses include `RateLimit-Remaining` and `RateLimit-Reset`. After a 429, retry with exponential backoff and jitter.",
+        "webhooks": "Workspace admins on a Pro plan or higher can register an HTTPS endpoint with `createWebhook`. Render signs each notification following the Standard Webhooks specification, so verify it with the webhook's `secret`. The payload is small; pass its `data.id` to `retrieveEvent` for details. Respond with a 2xx status within 15 seconds. Render retries failures and disables a webhook once all retries for a notification fail."
+      }
+    },
+    "groups": {
+      "hash": "50a9578cba6cc2d606a7d15c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "workspaces",
+            "title": "Workspaces and members",
+            "summary": "Inspect workspaces, manage members, and read audit logs.",
+            "operations": [
+              "getUser",
+              "listOwners",
+              "retrieveOwner",
+              "retrieveOwnerMembers",
+              "updateWorkspaceMember",
+              "removeWorkspaceMember",
+              "listOwnerAuditLogs"
+            ]
+          },
+          {
+            "id": "services",
+            "title": "Services",
+            "summary": "Create and operate web services, static sites, workers, and cron jobs.",
+            "operations": [
+              "listServices",
+              "createService",
+              "retrieveService",
+              "updateService",
+              "deleteService",
+              "suspendService",
+              "resumeService",
+              "restartService",
+              "previewService",
+              "purgeCache",
+              "listInstances",
+              "retrieveServiceOutboundIps"
+            ]
+          },
+          {
+            "id": "scaling",
+            "title": "Scaling",
+            "summary": "Set instance counts and autoscaling rules.",
+            "operations": [
+              "scaleService",
+              "autoscaleService",
+              "deleteAutoscalingConfig"
+            ]
+          },
+          {
+            "id": "deploys",
+            "title": "Deploys",
+            "summary": "Trigger, inspect, cancel, and roll back deploys.",
+            "operations": [
+              "listDeploys",
+              "createDeploy",
+              "retrieveDeploy",
+              "cancelDeploy",
+              "rollbackDeploy"
+            ]
+          },
+          {
+            "id": "jobs",
+            "title": "One-off jobs",
+            "summary": "Run one-time commands from an existing service.",
+            "operations": [
+              "listJob",
+              "postJob",
+              "retrieveJob",
+              "cancelJob"
+            ]
+          },
+          {
+            "id": "environment-variables",
+            "title": "Environment variables",
+            "summary": "Read and write variables set directly on a service.",
+            "operations": [
+              "getEnvVarsForService",
+              "updateEnvVarsForService",
+              "retrieveEnvVar",
+              "updateEnvVar",
+              "deleteEnvVar"
+            ]
+          },
+          {
+            "id": "secret-files",
+            "title": "Secret files",
+            "summary": "Manage secret files mounted on a service.",
+            "operations": [
+              "listSecretFilesForService",
+              "updateSecretFilesForService",
+              "retrieveSecretFile",
+              "addOrUpdateSecretFile",
+              "deleteSecretFile"
+            ]
+          },
+          {
+            "id": "environment-groups",
+            "title": "Environment groups",
+            "summary": "Share configuration across services.",
+            "operations": [
+              "listEnvGroups",
+              "createEnvGroup",
+              "retrieveEnvGroup",
+              "updateEnvGroup",
+              "deleteEnvGroup",
+              "linkServiceToEnvGroup",
+              "unlinkServiceFromEnvGroup",
+              "retrieveEnvGroupEnvVar",
+              "updateEnvGroupEnvVar",
+              "deleteEnvGroupEnvVar",
+              "retrieveEnvGroupSecretFile",
+              "updateEnvGroupSecretFile",
+              "deleteEnvGroupSecretFile"
+            ]
+          },
+          {
+            "id": "postgres",
+            "title": "Postgres",
+            "summary": "Provision and operate managed Postgres databases.",
+            "operations": [
+              "listPostgres",
+              "createPostgres",
+              "retrievePostgres",
+              "updatePostgres",
+              "deletePostgres",
+              "retrievePostgresConnectionInfo",
+              "suspendPostgres",
+              "resumePostgres",
+              "restartPostgres",
+              "failoverPostgres",
+              "listPostgresUsers",
+              "createPostgresUser",
+              "deletePostgresUser"
+            ]
+          },
+          {
+            "id": "postgres-backups",
+            "title": "Postgres recovery and exports",
+            "summary": "Restore a database to an earlier point or export its data.",
+            "operations": [
+              "retrievePostgresRecoveryInfo",
+              "recoverPostgres",
+              "listPostgresExport",
+              "createPostgresExport"
+            ]
+          },
+          {
+            "id": "postgres-diagnostics",
+            "title": "Postgres diagnostics",
+            "summary": "Inspect queries, storage use, and table scans.",
+            "operations": [
+              "listPostgresProcesses",
+              "listPostgresTopQueries",
+              "listPostgresSizes",
+              "listPostgresTableScans"
+            ]
+          },
+          {
+            "id": "key-value",
+            "title": "Key Value",
+            "summary": "Manage Key Value instances and their connections.",
+            "operations": [
+              "listKeyValue",
+              "createKeyValue",
+              "retrieveKeyValue",
+              "updateKeyValue",
+              "deleteKeyValue",
+              "retrieveKeyValueConnectionInfo",
+              "suspendKeyValue",
+              "resumeKeyValue"
+            ]
+          },
+          {
+            "id": "disks",
+            "title": "Disks",
+            "summary": "Attach persistent storage and restore snapshots.",
+            "operations": [
+              "listDisks",
+              "addDisk",
+              "retrieveDisk",
+              "updateDisk",
+              "deleteDisk",
+              "listSnapshots",
+              "restoreSnapshot"
+            ]
+          },
+          {
+            "id": "custom-domains",
+            "title": "Custom domains",
+            "summary": "Connect and verify custom domains.",
+            "operations": [
+              "listCustomDomains",
+              "createCustomDomain",
+              "retrieveCustomDomain",
+              "refreshCustomDomain",
+              "deleteCustomDomain"
+            ]
+          },
+          {
+            "id": "static-site-rules",
+            "title": "Static site rules",
+            "summary": "Configure response headers, redirects, and rewrites for static sites.",
+            "operations": [
+              "listHeaders",
+              "addHeaders",
+              "updateHeaders",
+              "deleteHeader",
+              "listRoutes",
+              "addRoute",
+              "putRoutes",
+              "patchRoute",
+              "deleteRoute"
+            ]
+          },
+          {
+            "id": "projects",
+            "title": "Projects and environments",
+            "summary": "Organize resources into projects and environments.",
+            "operations": [
+              "listProjects",
+              "createProject",
+              "retrieveProject",
+              "updateProject",
+              "deleteProject",
+              "listEnvironments",
+              "createEnvironment",
+              "retrieveEnvironment",
+              "updateEnvironment",
+              "deleteEnvironment",
+              "addResourcesToEnvironment",
+              "removeResourcesFromEnvironment"
+            ]
+          },
+          {
+            "id": "logs",
+            "title": "Logs",
+            "summary": "Search and stream resource logs.",
+            "operations": [
+              "listLogs",
+              "subscribeLogs",
+              "listLogsValues"
+            ]
+          },
+          {
+            "id": "log-streams",
+            "title": "Log streams",
+            "summary": "Forward logs to an external provider.",
+            "operations": [
+              "getOwnerLogStream",
+              "updateOwnerLogStream",
+              "deleteOwnerLogStream",
+              "listResourceLogStreams",
+              "getResourceLogStream",
+              "updateResourceLogStream",
+              "deleteResourceLogStream"
+            ]
+          },
+          {
+            "id": "events",
+            "title": "Events and webhooks",
+            "summary": "Review service events and deliver them to other systems.",
+            "operations": [
+              "listEvents",
+              "retrieveEvent",
+              "listWebhooks",
+              "createWebhook",
+              "retrieveWebhook",
+              "updateWebhook",
+              "deleteWebhook",
+              "listWebhookEvents"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/updateWorkspaceMember": {
+      "hash": "f13ce6f3cf227ff0bd4788ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the role an existing member holds in a workspace.",
+        "example": {
+          "args": {
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "userId": "usr-d4kq9n1lc2js73b9f2b0",
+            "role": "DEVELOPER"
+          },
+          "read": [
+            "email",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/removeWorkspaceMember": {
+      "hash": "ce73c1e65d6814f6f6422c29",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a user's membership in a workspace.",
+        "notes": "Pass the member's `usr-` ID from `retrieveOwnerMembers`.",
+        "example": {
+          "args": {
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "userId": "usr-d4kq9n1lc2js73b9f2b0"
+          }
+        }
+      }
+    },
+    "operations/listDisks": {
+      "hash": "6b67601e7d4a4f7518ff487d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists persistent disks across your services, with optional filters.",
+        "example": {
+          "args": {
+            "ownerId": [
+              "tea-d4kq8m3lc2js73b9f1a0"
+            ],
+            "limit": 10
+          },
+          "read": [
+            "[0].disk.id",
+            "[0].disk.sizeGB"
+          ]
+        }
+      }
+    },
+    "operations/addDisk": {
+      "hash": "48d9641b850e74661ffc06ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a persistent disk to a web service, private service, or background worker.",
+        "notes": "The disk is attached only after the service is redeployed, for example with `createDeploy`.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "name": "uploads",
+            "sizeGB": 10,
+            "mountPath": "/var/data"
+          },
+          "read": [
+            "id",
+            "mountPath"
+          ]
+        }
+      }
+    },
+    "operations/retrieveDisk": {
+      "hash": "d8c0ece605bd681d704765bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the size, mount path, and owning service of a persistent disk.",
+        "example": {
+          "args": {
+            "diskId": "dsk-d4kr7t1lc2js73b9h0d0"
+          },
+          "read": [
+            "sizeGB",
+            "serviceId"
+          ]
+        }
+      }
+    },
+    "operations/updateDisk": {
+      "hash": "d479b1646981857862ade45b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a persistent disk's name, mount path, or size.",
+        "notes": "`sizeGB` can only increase. The attached service must be deployed and active for updates to take effect.",
+        "example": {
+          "args": {
+            "diskId": "dsk-d4kr7t1lc2js73b9h0d0",
+            "sizeGB": 20
+          },
+          "read": [
+            "sizeGB",
+            "updatedAt"
+          ]
+        }
+      }
+    },
+    "operations/deleteDisk": {
+      "hash": "f4ab08bd5bd42f0233c1c072",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a persistent disk and its contents.",
+        "notes": "All data on the disk is lost, and the attached service loses access immediately.",
+        "example": {
+          "args": {
+            "diskId": "dsk-d4kr7t1lc2js73b9h0d0"
+          }
+        }
+      }
+    },
+    "operations/listSnapshots": {
+      "hash": "6bcd0e787f4b66c9f5cd79a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the point-in-time snapshots available for a persistent disk.",
+        "notes": "Each `snapshotKey` expires after 24 hours.",
+        "example": {
+          "args": {
+            "diskId": "dsk-d4kr7t1lc2js73b9h0d0"
+          },
+          "read": [
+            "[0].createdAt",
+            "[0].snapshotKey"
+          ]
+        }
+      }
+    },
+    "operations/restoreSnapshot": {
+      "hash": "c6dfb7f4616ad8f78930ef13",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Overwrites a persistent disk with the contents of one of its snapshots.",
+        "notes": "The restore is irreversible and can trigger a deploy. If the `snapshotKey` has expired, fetch a fresh one with `listSnapshots`.",
+        "example": {
+          "args": {
+            "diskId": "dsk-d4kr7t1lc2js73b9h0d0",
+            "snapshotKey": "example-snapshot-key-2026-12-27"
+          },
+          "read": [
+            "id",
+            "updatedAt"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "c596176ecb52d8a10c6d870f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the Render user who owns the API key.",
+        "example": {
+          "args": {},
+          "read": [
+            "name",
+            "email"
+          ]
+        }
+      }
+    },
+    "operations/listOwners": {
+      "hash": "0c103a0df1b1f6ec9920f59d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the workspaces the API key can reach.",
+        "notes": "Render calls workspaces owners throughout the API, so other operations expect `ownerId`.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "[0].owner.id",
+            "[0].owner.name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveOwner": {
+      "hash": "7a3925f18ebe633d0d4c289b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of one workspace.",
+        "notes": "Workspace IDs start with `tea-`. An `own-` user ID returns that user's default workspace.",
+        "example": {
+          "args": {
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0"
+          },
+          "read": [
+            "name",
+            "twoFactorAuthEnabled"
+          ]
+        }
+      }
+    },
+    "operations/retrieveOwnerMembers": {
+      "hash": "0690bb5bd6deeb43d683bfe4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every user in a workspace along with their role and MFA status.",
+        "example": {
+          "args": {
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0"
+          },
+          "read": [
+            "[0].userId",
+            "[0].role"
+          ]
+        }
+      }
+    },
+    "operations/listOwnerAuditLogs": {
+      "hash": "0450ec0fd7860d5e696e8a1b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns audit log entries for actions taken in a workspace.",
+        "notes": "Entries come back newest first unless `direction` is `forward`.",
+        "example": {
+          "args": {
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "startTime": "2026-12-01T00:00:00Z",
+            "endTime": "2026-12-28T00:00:00Z"
+          },
+          "read": [
+            "[0].auditLog.event",
+            "[0].auditLog.timestamp"
+          ]
+        }
+      }
+    },
+    "operations/listServices": {
+      "hash": "8b487a1dcceba129a69b0ac3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists services you can view, optionally filtered by name, type, region, or workspace.",
+        "example": {
+          "args": {
+            "type": [
+              "web_service"
+            ],
+            "suspended": [
+              "not_suspended"
+            ]
+          },
+          "read": [
+            "[0].service.id",
+            "[0].service.name"
+          ]
+        }
+      }
+    },
+    "operations/createService": {
+      "hash": "7ac8bab7f1eb4a0f6d726a6e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Provisions a new service in a workspace and starts its first deploy.",
+        "notes": "The service name must be unique in the workspace. Keep the branch out of `repo` and set `branch` separately. Choose `serviceDetails` fields that match the service `type`.",
+        "example": {
+          "args": {
+            "type": "web_service",
+            "name": "harbor-api",
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "repo": "https://github.com/harbor-labs/harbor-api",
+            "branch": "main",
+            "serviceDetails": {
+              "runtime": "node",
+              "plan": "1c-2g",
+              "region": "oregon",
+              "envSpecificDetails": {
+                "buildCommand": "npm ci && npm run build",
+                "startCommand": "npm start"
+              }
+            }
+          },
+          "read": [
+            "service.id",
+            "deployId"
+          ]
+        }
+      }
+    },
+    "operations/retrieveService": {
+      "hash": "6889609e2dfeb91abef5eee2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration and suspension state of a service.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0"
+          },
+          "read": [
+            "name",
+            "suspended"
+          ]
+        }
+      }
+    },
+    "operations/updateService": {
+      "hash": "73e2a840d62873409a2fb1c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Modifies settings on an existing service, such as its branch or compute plan.",
+        "notes": "`autoDeploy` is deprecated in favor of `autoDeployTrigger`.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "autoDeployTrigger": "checksPass",
+            "serviceDetails": {
+              "healthCheckPath": "/healthz"
+            }
+          },
+          "read": [
+            "autoDeployTrigger",
+            "updatedAt"
+          ]
+        }
+      }
+    },
+    "operations/deleteService": {
+      "hash": "43fcafe3b05e63ec20c0b451",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes a service from its workspace.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0"
+          }
+        }
+      }
+    },
+    "operations/purgeCache": {
+      "hash": "f3e06c8a3b74e1c864dd6484",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears the cached responses of a web service.",
+        "notes": "Applies only when caching is enabled on the web service.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0"
+          }
+        }
+      }
+    },
+    "operations/listDeploys": {
+      "hash": "5846b9b5bac30a37f017ad8b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a service's deploy history, with filters for status and time.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "status": [
+              "build_failed"
+            ],
+            "limit": 5
+          },
+          "read": [
+            "[0].deploy.id",
+            "[0].deploy.status"
+          ]
+        }
+      }
+    },
+    "operations/createDeploy": {
+      "hash": "cd0a0202b98bb15befe029e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a new deploy for a service.",
+        "notes": "The response returns before the deploy finishes, so poll `retrieveDeploy` for its status. `commitId` can't be combined with `buildId`, `imageUrl`, or `deployMode` set to `deploy_only`.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "clearCache": "clear"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/retrieveDeploy": {
+      "hash": "c62fae0af1824b9cc0e80e71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status, trigger, and source of one deploy.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "deployId": "dep-d4m2a8qlc2js73ba1e50"
+          },
+          "read": [
+            "status",
+            "finishedAt"
+          ]
+        }
+      }
+    },
+    "operations/cancelDeploy": {
+      "hash": "2a13617e400440873bbab459",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a deploy that is still in progress.",
+        "notes": "Cron job deploys can't be canceled.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "deployId": "dep-d4m2a8qlc2js73ba1e50"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/rollbackDeploy": {
+      "hash": "d51c535afdb63dbed6523c95",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Redeploys a service from one of its earlier deploys.",
+        "notes": "Autodeploy stays on, so the next push can undo the rollback. Turn it off first with `updateService`.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "deployId": "dep-d4lv6s2lc2js73b9k8m0"
+          },
+          "read": [
+            "id",
+            "trigger"
+          ]
+        }
+      }
+    },
+    "operations/getEnvVarsForService": {
+      "hash": "bbb1223e7c0718e72f927438",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the environment variables set on a service.",
+        "notes": "The response includes each variable's value.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "limit": 50
+          },
+          "read": [
+            "[0].envVar.key"
+          ]
+        }
+      }
+    },
+    "operations/updateEnvVarsForService": {
+      "hash": "c95e29700fa5b1edb990664f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces a service's entire set of environment variables.",
+        "notes": "Variables omitted from `body` are removed. Use `updateEnvVar` to change a single variable.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "body": [
+              {
+                "key": "NODE_ENV",
+                "value": "production"
+              },
+              {
+                "key": "LOG_LEVEL",
+                "value": "info"
+              }
+            ]
+          },
+          "read": [
+            "[0].envVar.key"
+          ]
+        }
+      }
+    },
+    "operations/retrieveEnvVar": {
+      "hash": "85edd7b8e5a47d6ddf5efae8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads one environment variable set directly on a service.",
+        "notes": "Variables inherited from a linked group are read with `retrieveEnvGroupEnvVar`.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "envVarKey": "LOG_LEVEL"
+          },
+          "read": [
+            "value"
+          ]
+        }
+      }
+    },
+    "operations/updateEnvVar": {
+      "hash": "9376efd6bb6508cba911242e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets one environment variable on a service, creating it if needed.",
+        "notes": "Send `generateValue` in `body` to have Render generate a random value.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "envVarKey": "LOG_LEVEL",
+            "body": {
+              "value": "debug"
+            }
+          },
+          "read": [
+            "key",
+            "value"
+          ]
+        }
+      }
+    },
+    "operations/deleteEnvVar": {
+      "hash": "8a97ee0241acbaee84ed2be4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one environment variable set directly on a service.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "envVarKey": "LEGACY_BILLING_ENABLED"
+          }
+        }
+      }
+    },
+    "operations/listSecretFilesForService": {
+      "hash": "843d2f1e299ad68fcc56a181",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the secret files attached to a service.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "limit": 10
+          },
+          "read": [
+            "[0].secretFile.name"
+          ]
+        }
+      }
+    },
+    "operations/updateSecretFilesForService": {
+      "hash": "4a5d140153216278c3d22669",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces every secret file set directly on a service.",
+        "notes": "Existing secret files left out of `body` are deleted.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "body": [
+              {
+                "name": "carrier-credentials.json",
+                "content": "{\"apiKey\":\"example-api-key-0000\"}"
+              }
+            ]
+          },
+          "read": [
+            "[0].secretFile.name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveSecretFile": {
+      "hash": "cc8f1622b053b3a7552e96da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the contents of a service's secret file.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "envVarKey": "carrier-credentials.json"
+          },
+          "read": [
+            "name",
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/addOrUpdateSecretFile": {
+      "hash": "cb943c1fbdb599c861e887d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Writes a secret file on a service, overwriting any file with the same name.",
+        "notes": "At runtime the file is mounted in `/etc/secrets`.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "envVarKey": "carrier-credentials.json",
+            "content": "{\"apiKey\":\"example-api-key-0000\"}"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteSecretFile": {
+      "hash": "6a68365e69cd4c67d03e4e84",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one secret file set directly on a service.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "envVarKey": "legacy-carrier.json"
+          }
+        }
+      }
+    },
+    "operations/listEvents": {
+      "hash": "d5160d824c9d9206e203b0a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent activity on a service, such as deploys and failures.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "type": "deploy_ended",
+            "limit": 10
+          },
+          "read": [
+            "[0].event.id",
+            "[0].event.timestamp"
+          ]
+        }
+      }
+    },
+    "operations/listHeaders": {
+      "hash": "c6b341eea7044e03d09f595c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom response header rules on a static site.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr4b7lc2js73b9g7f0",
+            "name": [
+              "Cache-Control"
+            ]
+          },
+          "read": [
+            "[0].header.id",
+            "[0].header.value"
+          ]
+        }
+      }
+    },
+    "operations/addHeaders": {
+      "hash": "1383d76e21443f83eb57eb48",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a response header to matching paths on a static site.",
+        "notes": "A wildcard in `path` applies the header to every matching path.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr4b7lc2js73b9g7f0",
+            "path": "/assets/*",
+            "name": "Cache-Control",
+            "value": "public, max-age=86400"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/updateHeaders": {
+      "hash": "5ef45c9d1568745b38ab2ce8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Swaps in a complete new set of response header rules for a static site.",
+        "notes": "Any existing rule missing from `body` is deleted.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr4b7lc2js73b9g7f0",
+            "body": [
+              {
+                "path": "/*",
+                "name": "X-Frame-Options",
+                "value": "DENY"
+              },
+              {
+                "path": "/assets/*",
+                "name": "Cache-Control",
+                "value": "public, max-age=86400"
+              }
+            ]
+          },
+          "read": [
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/deleteHeader": {
+      "hash": "55de0a5c49815bc34a6ac776",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one response header rule from a static site.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr4b7lc2js73b9g7f0",
+            "headerId": "hdr-d4ks1c9lc2js73b9i3a0"
+          }
+        }
+      }
+    },
+    "operations/listRoutes": {
+      "hash": "61a19d24567d60817e755e33",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the redirect and rewrite rules on a static site.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr4b7lc2js73b9g7f0",
+            "type": [
+              "redirect"
+            ]
+          },
+          "read": [
+            "[0].route.source",
+            "[0].route.destination"
+          ]
+        }
+      }
+    },
+    "operations/addRoute": {
+      "hash": "0e28d7744c076edba4e6b426",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a redirect or rewrite rule to a static site.",
+        "notes": "Rules are evaluated from priority `0` upward. Without `priority`, the new rule goes last.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr4b7lc2js73b9g7f0",
+            "type": "redirect",
+            "source": "/pricing-2026",
+            "destination": "/pricing"
+          },
+          "read": [
+            "id",
+            "priority"
+          ]
+        }
+      }
+    },
+    "operations/putRoutes": {
+      "hash": "8bd1169718e4443a3c71c6a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces all redirect and rewrite rules on a static site.",
+        "notes": "Rules omitted from `body` are deleted. Priority follows list order, with the first rule applied first.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr4b7lc2js73b9g7f0",
+            "body": [
+              {
+                "type": "redirect",
+                "source": "/pricing-2026",
+                "destination": "/pricing"
+              },
+              {
+                "type": "rewrite",
+                "source": "/*",
+                "destination": "/index.html"
+              }
+            ]
+          },
+          "read": [
+            "[0].id",
+            "[0].priority"
+          ]
+        }
+      }
+    },
+    "operations/patchRoute": {
+      "hash": "3d189994bfe579a984b0d3ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a redirect or rewrite rule to a different position in the evaluation order.",
+        "notes": "Render applies the first matching rule starting at `0` and shifts other rules to make room.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr4b7lc2js73b9g7f0",
+            "routeId": "rdr-d4ks3e2lc2js73b9i6b0",
+            "priority": 0
+          },
+          "read": [
+            "source",
+            "priority"
+          ]
+        }
+      }
+    },
+    "operations/deleteRoute": {
+      "hash": "c24ade7468ea4d675765960f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Drops one redirect or rewrite rule from a static site.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr4b7lc2js73b9g7f0",
+            "routeId": "rdr-d4ks3e2lc2js73b9i6b0"
+          }
+        }
+      }
+    },
+    "operations/listCustomDomains": {
+      "hash": "5a31692f2555a14eb8716f3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom domains connected to a service.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "verificationStatus": "unverified"
+          },
+          "read": [
+            "[0].customDomain.name",
+            "[0].customDomain.verificationStatus"
+          ]
+        }
+      }
+    },
+    "operations/createCustomDomain": {
+      "hash": "0b4298251564ae24c9f09c02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Connects a custom domain to a service.",
+        "notes": "The result is an array because Render can add a paired redirecting domain. After updating DNS, call `refreshCustomDomain`.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "name": "api.harborlabs.dev"
+          },
+          "read": [
+            "[0].id",
+            "[0].verificationStatus"
+          ]
+        }
+      }
+    },
+    "operations/retrieveCustomDomain": {
+      "hash": "e8f72c2697954c5bab4c6927",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a custom domain's type and verification status.",
+        "notes": "`customDomainNameOrID` accepts either the domain name or its ID.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "customDomainNameOrID": "api.harborlabs.dev"
+          },
+          "read": [
+            "verificationStatus",
+            "domainType"
+          ]
+        }
+      }
+    },
+    "operations/deleteCustomDomain": {
+      "hash": "8716e58539fa26f96b5c22c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Disconnects a custom domain from a service.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "customDomainNameOrID": "api.harborlabs.dev"
+          }
+        }
+      }
+    },
+    "operations/refreshCustomDomain": {
+      "hash": "36992d30089faa48cf0f0df2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Asks Render to recheck the DNS records for a custom domain.",
+        "notes": "Call `retrieveCustomDomain` afterward to read the updated `verificationStatus`.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "customDomainNameOrID": "api.harborlabs.dev"
+          }
+        }
+      }
+    },
+    "operations/suspendService": {
+      "hash": "013206b767e4607991adaa13",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a service from running while keeping its configuration.",
+        "notes": "Bring it back with `resumeService`.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0"
+          }
+        }
+      }
+    },
+    "operations/resumeService": {
+      "hash": "967036beac1a008197013c00",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a suspended service again.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0"
+          }
+        }
+      }
+    },
+    "operations/restartService": {
+      "hash": "a50edd2f15f901a2d5b798b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restarts the running instances of a service.",
+        "notes": "Cron jobs can't be restarted this way.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0"
+          }
+        }
+      }
+    },
+    "operations/scaleService": {
+      "hash": "d41ce2f49cc8402f72864503",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets a fixed number of instances for a service.",
+        "notes": "Render ignores this count while autoscaling is enabled.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "numInstances": 3
+          }
+        }
+      }
+    },
+    "operations/autoscaleService": {
+      "hash": "8519347669938cfc3dd70ff5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Configures CPU- and memory-based autoscaling for a service.",
+        "notes": "Both `cpu` and `memory` criteria are required, even when one is disabled.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "enabled": true,
+            "min": 2,
+            "max": 6,
+            "criteria": {
+              "cpu": {
+                "enabled": true,
+                "percentage": 70
+              },
+              "memory": {
+                "enabled": false,
+                "percentage": 80
+              }
+            }
+          },
+          "read": [
+            "enabled",
+            "criteria.cpu.percentage"
+          ]
+        }
+      }
+    },
+    "operations/deleteAutoscalingConfig": {
+      "hash": "18469e9f44e141eb47bbbc90",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the autoscaling configuration from a service.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0"
+          }
+        }
+      }
+    },
+    "operations/previewService": {
+      "hash": "0151a65af84f4246fc0fb196",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Launches a preview of an image-backed service with a different image.",
+        "notes": "Git-backed services can't create previews through the API. A preview of a paid service can't use the `free` plan.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kt0f4lc2js73b9j2c0",
+            "imagePath": "ghcr.io/harbor-labs/track-worker:pr-482",
+            "name": "track-worker-pr-482"
+          },
+          "read": [
+            "service.id",
+            "deployId"
+          ]
+        }
+      }
+    },
+    "operations/listJob": {
+      "hash": "81d872c420621d219ef703d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the one-off jobs created from a service.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "status": [
+              "failed"
+            ],
+            "createdAfter": "2026-12-20T00:00:00Z"
+          },
+          "read": [
+            "[0].job.id",
+            "[0].job.startCommand"
+          ]
+        }
+      }
+    },
+    "operations/postJob": {
+      "hash": "8eed5a8d2b124163c5252978",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a command once in a separate instance built from a service.",
+        "notes": "The job returns while still pending. Without `planId` it uses the base service's compute plan, billed per second while it runs.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "startCommand": "npm run backfill-shipments"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/retrieveJob": {
+      "hash": "fe1249c387a8bf04841dc95b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports the progress and timing of a one-off job.",
+        "notes": "To read the job's output, pass its ID as `resource` to `listLogs`.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "jobId": "job-d4m3c6rlc2js73ba4f10"
+          },
+          "read": [
+            "status",
+            "finishedAt"
+          ]
+        }
+      }
+    },
+    "operations/cancelJob": {
+      "hash": "ef8785f66a70bb09cd97de5f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Terminates a one-off job before it finishes.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "jobId": "job-d4m3c6rlc2js73ba4f10"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listInstances": {
+      "hash": "04733935dbb3b22a33c5a1f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the instances currently running for a service.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0"
+          },
+          "read": [
+            "[0].id",
+            "[0].ready"
+          ]
+        }
+      }
+    },
+    "operations/retrieveServiceOutboundIps": {
+      "hash": "b0b591c77272ed9374c35ead",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the IP addresses a service's outbound traffic comes from.",
+        "notes": "`type` indicates whether these are dedicated IPs or the shared addresses for the region.",
+        "example": {
+          "args": {
+            "serviceId": "srv-d4kr2p5lc2js73b9g4c0"
+          },
+          "read": [
+            "type",
+            "ips[0]"
+          ]
+        }
+      }
+    },
+    "operations/retrieveEvent": {
+      "hash": "052a30288760691087724952",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the full details of a single service event.",
+        "notes": "Webhook notifications carry this event ID in `data.id`.",
+        "example": {
+          "args": {
+            "eventId": "evt-d4m2b1qlc2js73ba2c70"
+          },
+          "read": [
+            "type",
+            "details"
+          ]
+        }
+      }
+    },
+    "operations/listLogs": {
+      "hash": "82feceee0b54c91b8e2eb03e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches historical logs for one or more resources in a workspace.",
+        "notes": "`resource` is required unless you give `project`, and all resources must share a region. The default window is the last hour. While `hasMore` is true, reuse `nextStartTime` and `nextEndTime` for the next page.",
+        "example": {
+          "args": {
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "resource": [
+              "srv-d4kr2p5lc2js73b9g4c0"
+            ],
+            "type": [
+              "request"
+            ],
+            "statusCode": [
+              "500"
+            ]
+          },
+          "read": [
+            "logs[0].message",
+            "hasMore"
+          ]
+        }
+      }
+    },
+    "operations/subscribeLogs": {
+      "hash": "036064476dd587668e9dd23d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a live stream of new log entries matching a filter.",
+        "notes": "This endpoint is a WebSocket connection. Resources in one subscription must share an owner and a region.",
+        "example": {
+          "args": {
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "resource": [
+              "srv-d4kr2p5lc2js73b9g4c0"
+            ],
+            "level": [
+              "error"
+            ]
+          }
+        }
+      }
+    },
+    "operations/listLogsValues": {
+      "hash": "427872a1ce5aba127e1d29e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the distinct values a log label takes within a filtered set of logs.",
+        "notes": "Useful for discovering values to pass as filters to `listLogs`.",
+        "example": {
+          "args": {
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "label": "statusCode",
+            "resource": [
+              "srv-d4kr2p5lc2js73b9g4c0"
+            ]
+          },
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/getOwnerLogStream": {
+      "hash": "baca1e051cd4aed0ea76575f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the workspace's default destination for forwarded logs.",
+        "example": {
+          "args": {
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0"
+          },
+          "read": [
+            "endpoint",
+            "preview"
+          ]
+        }
+      }
+    },
+    "operations/updateOwnerLogStream": {
+      "hash": "8ebe9ad70d00bbf56c3124e4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the default external logging endpoint for a workspace.",
+        "notes": "All resources in the workspace forward here unless one has its own override from `updateResourceLogStream`. Use a `HOST:PORT` pair for syslog or a full URL for HTTPS.",
+        "example": {
+          "args": {
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "preview": "drop",
+            "endpoint": "logs.harborlabs.dev:6514",
+            "token": "example-log-stream-token"
+          },
+          "read": [
+            "endpoint"
+          ]
+        }
+      }
+    },
+    "operations/deleteOwnerLogStream": {
+      "hash": "9b3377adb9ca2fec8e40ffd5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a workspace's default log forwarding configuration.",
+        "example": {
+          "args": {
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0"
+          }
+        }
+      }
+    },
+    "operations/listResourceLogStreams": {
+      "hash": "1df89c29858efff2d8077b04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists per-resource log forwarding settings that override the workspace default.",
+        "example": {
+          "args": {
+            "ownerId": [
+              "tea-d4kq8m3lc2js73b9f1a0"
+            ],
+            "setting": [
+              "send"
+            ]
+          },
+          "read": [
+            "[0].resourceId",
+            "[0].endpoint"
+          ]
+        }
+      }
+    },
+    "operations/getResourceLogStream": {
+      "hash": "56d91a82aaecebce01560834",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the log forwarding override configured on one resource.",
+        "example": {
+          "args": {
+            "resourceId": "srv-d4kr2p5lc2js73b9g4c0"
+          },
+          "read": [
+            "setting",
+            "endpoint"
+          ]
+        }
+      }
+    },
+    "operations/updateResourceLogStream": {
+      "hash": "4d67fc98069ebca764da1295",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Gives a single resource its own log forwarding destination or turns forwarding off for it.",
+        "notes": "This override takes precedence over the workspace stream.",
+        "example": {
+          "args": {
+            "resourceId": "srv-d4kr2p5lc2js73b9g4c0",
+            "setting": "send",
+            "endpoint": "https://ingest.harborlabs.dev/logs"
+          },
+          "read": [
+            "setting",
+            "endpoint"
+          ]
+        }
+      }
+    },
+    "operations/deleteResourceLogStream": {
+      "hash": "f99f5b3ccf8d4bc920a3aa76",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears a resource's log forwarding override so it follows the workspace default again.",
+        "example": {
+          "args": {
+            "resourceId": "srv-d4kr2p5lc2js73b9g4c0"
+          }
+        }
+      }
+    },
+    "operations/listKeyValue": {
+      "hash": "21d13f71eaa14d22ed7f56b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Key Value instances available to you.",
+        "example": {
+          "args": {
+            "region": [
+              "oregon"
+            ],
+            "ownerId": [
+              "tea-d4kq8m3lc2js73b9f1a0"
+            ]
+          },
+          "read": [
+            "[0].keyValue.id",
+            "[0].keyValue.status"
+          ]
+        }
+      }
+    },
+    "operations/createKeyValue": {
+      "hash": "b46e2952c8ef389528e260cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Provisions a managed Key Value instance.",
+        "notes": "Create it in the same region as the services that connect over the private network. Turn `persistenceMode` off only for caches.",
+        "example": {
+          "args": {
+            "name": "harbor-cache",
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "plan": "1g",
+            "region": "oregon",
+            "maxmemoryPolicy": "noeviction"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/retrieveKeyValue": {
+      "hash": "1376e02287f43a977d2a334b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status and settings of a Key Value instance.",
+        "example": {
+          "args": {
+            "redisId": "red-d4kr5h2lc2js73b9g9a0"
+          },
+          "read": [
+            "status",
+            "options.maxmemoryPolicy"
+          ]
+        }
+      }
+    },
+    "operations/updateKeyValue": {
+      "hash": "55e26a0fb53c114438054462",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the plan, eviction policy, persistence, or access settings of a Key Value instance.",
+        "notes": "Changing `plan`, `maxmemoryPolicy`, or `persistenceMode` restarts the instance.",
+        "example": {
+          "args": {
+            "redisId": "red-d4kr5h2lc2js73b9g9a0",
+            "plan": "5g"
+          },
+          "read": [
+            "plan",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deleteKeyValue": {
+      "hash": "02eef624dadc04aea7c504cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a Key Value instance.",
+        "example": {
+          "args": {
+            "redisId": "red-d4kr5h2lc2js73b9g9a0"
+          }
+        }
+      }
+    },
+    "operations/retrieveKeyValueConnectionInfo": {
+      "hash": "5c9fe02dd9eee0a09ced9013",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the internal and external connection strings for a Key Value instance.",
+        "notes": "The response contains credentials, so keep it out of logs.",
+        "example": {
+          "args": {
+            "redisId": "red-d4kr5h2lc2js73b9g9a0"
+          },
+          "read": [
+            "internalConnectionString"
+          ]
+        }
+      }
+    },
+    "operations/suspendKeyValue": {
+      "hash": "d6616078341018ac0bea4db5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes a Key Value instance offline without deleting it.",
+        "example": {
+          "args": {
+            "redisId": "red-d4kr5h2lc2js73b9g9a0"
+          }
+        }
+      }
+    },
+    "operations/resumeKeyValue": {
+      "hash": "7ba10c66f3092325bc0acf31",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Brings a suspended Key Value instance back online.",
+        "example": {
+          "args": {
+            "redisId": "red-d4kr5h2lc2js73b9g9a0"
+          }
+        }
+      }
+    },
+    "operations/listPostgres": {
+      "hash": "1c3768eec3e55a92bca29e66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists Postgres databases, with filters for region, environment, and suspension.",
+        "notes": "Read replicas are included unless `includeReplicas` is false.",
+        "example": {
+          "args": {
+            "ownerId": [
+              "tea-d4kq8m3lc2js73b9f1a0"
+            ],
+            "includeReplicas": false
+          },
+          "read": [
+            "[0].postgres.id",
+            "[0].postgres.name"
+          ]
+        }
+      }
+    },
+    "operations/createPostgres": {
+      "hash": "9ff5f6d767398b5afd9461bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Provisions a managed Postgres database.",
+        "notes": "Provisioning continues after the response. Poll `retrievePostgres` until the status is `available`.",
+        "example": {
+          "args": {
+            "name": "harbor-db",
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "plan": "1c-2g",
+            "version": "17",
+            "region": "oregon",
+            "diskSizeGB": 15
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/retrievePostgres": {
+      "hash": "ff9457160398f1f0fa6f4aa2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration and current status of a Postgres database.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          },
+          "read": [
+            "status",
+            "databaseName"
+          ]
+        }
+      }
+    },
+    "operations/updatePostgres": {
+      "hash": "07c65de43369b69bf2a44526",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a Postgres database's plan, storage, access rules, or replicas.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a",
+            "diskSizeGB": 30,
+            "enableDiskAutoscaling": true
+          },
+          "read": [
+            "diskSizeGB",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deletePostgres": {
+      "hash": "567b7063095da71102bb4f2a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a Postgres database.",
+        "notes": "Deletion can't be undone and all data is lost.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          }
+        }
+      }
+    },
+    "operations/retrievePostgresConnectionInfo": {
+      "hash": "1a3e4396bef627a456f22cd8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the password and connection strings for a Postgres database.",
+        "notes": "The API key needs separate permission to read Postgres credentials. Pooling strings appear only when connection pooling is on.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          },
+          "read": [
+            "internalConnectionString"
+          ]
+        }
+      }
+    },
+    "operations/retrievePostgresRecoveryInfo": {
+      "hash": "7740147c90fec1995a2b699b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports whether point-in-time recovery is available and the earliest restorable time.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          },
+          "read": [
+            "recoveryStatus",
+            "startsAt"
+          ]
+        }
+      }
+    },
+    "operations/recoverPostgres": {
+      "hash": "699b41adae878d3ea51f35bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores a Postgres database as of a chosen moment into a new instance.",
+        "notes": "The original database is untouched. Choose a `restoreTime` after `startsAt` from `retrievePostgresRecoveryInfo`, and a `plan` no lower than the original.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a",
+            "restoreName": "harbor-db-restored",
+            "restoreTime": "2026-12-27T14:30:00Z"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/suspendPostgres": {
+      "hash": "e4e558ae10b38a4a60509aac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Suspends a Postgres database and stops it from accepting connections.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          }
+        }
+      }
+    },
+    "operations/resumePostgres": {
+      "hash": "8c56e091e34cb79c725ddeae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Resumes a Postgres database that was suspended.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          }
+        }
+      }
+    },
+    "operations/restartPostgres": {
+      "hash": "5878e50c05d037dff64b533f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restarts a Postgres database, briefly interrupting its connections.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          }
+        }
+      }
+    },
+    "operations/failoverPostgres": {
+      "hash": "c608fc5d72f9157b1722b0fa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Promotes the standby of a high-availability Postgres database to primary.",
+        "notes": "High availability must be enabled on the database.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          }
+        }
+      }
+    },
+    "operations/listPostgresExport": {
+      "hash": "fc1ac987f2b21f1ca7cc60f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists completed exports of a Postgres database with their download links.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          },
+          "read": [
+            "[0].createdAt",
+            "[0].url"
+          ]
+        }
+      }
+    },
+    "operations/createPostgresExport": {
+      "hash": "4c5ebabc2e2fa9fadffd3863",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an export of a Postgres database.",
+        "notes": "The export runs in the background. Check `listPostgresExport` for its download URL.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          }
+        }
+      }
+    },
+    "operations/listPostgresUsers": {
+      "hash": "4dc54b3e788c5672234804fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the database users on a Postgres instance and their open connections.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          },
+          "read": [
+            "[0].username",
+            "[0].openConnections"
+          ]
+        }
+      }
+    },
+    "operations/createPostgresUser": {
+      "hash": "1a4def92cf82fd64810db68e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a new user to a Postgres database for credential rotation.",
+        "notes": "The new user becomes the database's default user.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a",
+            "username": "harbor_app_2027"
+          }
+        }
+      }
+    },
+    "operations/deletePostgresUser": {
+      "hash": "ec40250ee34a366d3de63710",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a user's credentials on a Postgres database.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a",
+            "username": "harbor_app_2026"
+          }
+        }
+      }
+    },
+    "operations/listPostgresProcesses": {
+      "hash": "9c68b27ebc3d62556a8ca620",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows the queries currently running on a Postgres database.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          },
+          "read": [
+            "processes[0].query",
+            "processes[0].duration"
+          ]
+        }
+      }
+    },
+    "operations/listPostgresTopQueries": {
+      "hash": "e9aa59229231b6257d0e1363",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Ranks the 50 costliest queries on a Postgres database by total execution time.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          },
+          "read": [
+            "topQueries[0].query",
+            "topQueries[0].totalTimeMs"
+          ]
+        }
+      }
+    },
+    "operations/listPostgresSizes": {
+      "hash": "e75a4f7952d39f5739c63c1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports disk usage for each database, table, and index on a Postgres instance.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          },
+          "read": [
+            "sizes[0].Table",
+            "sizes[0].Bytes"
+          ]
+        }
+      }
+    },
+    "operations/listPostgresTableScans": {
+      "hash": "b5b698558d229ef7b057e795",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts the sequential scans performed on each table in a Postgres database.",
+        "example": {
+          "args": {
+            "postgresId": "dpg-d4kr1g8lc2js73b9g2e0-a"
+          },
+          "read": [
+            "tableScans[0].Table",
+            "tableScans[0].Scans"
+          ]
+        }
+      }
+    },
+    "operations/listProjects": {
+      "hash": "d99e5fc48b1b881f1164222a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the projects that organize your resources.",
+        "example": {
+          "args": {
+            "ownerId": [
+              "tea-d4kq8m3lc2js73b9f1a0"
+            ]
+          },
+          "read": [
+            "[0].project.id",
+            "[0].project.name"
+          ]
+        }
+      }
+    },
+    "operations/createProject": {
+      "hash": "769434bd1ea53baf738292e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a project together with its initial environments.",
+        "example": {
+          "args": {
+            "name": "Harbor",
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "environments": [
+              {
+                "name": "Production"
+              },
+              {
+                "name": "Staging"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "environmentIds[0]"
+          ]
+        }
+      }
+    },
+    "operations/retrieveProject": {
+      "hash": "a70ff6c29c7e2e8f98421a57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a project and the IDs of its environments.",
+        "example": {
+          "args": {
+            "projectId": "prj-d4kqcb4lc2js73b9f5d0"
+          },
+          "read": [
+            "name",
+            "environmentIds"
+          ]
+        }
+      }
+    },
+    "operations/updateProject": {
+      "hash": "521ac0738a4d3b6c5d9f723d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a project.",
+        "notes": "Environment settings are changed with `updateEnvironment`.",
+        "example": {
+          "args": {
+            "projectId": "prj-d4kqcb4lc2js73b9f5d0",
+            "name": "Harbor Logistics"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteProject": {
+      "hash": "14d6e9d9b063c89629db5d31",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an empty project.",
+        "notes": "Render returns 409 while any environment in the project still holds resources.",
+        "example": {
+          "args": {
+            "projectId": "prj-d4kqcb4lc2js73b9f5d0"
+          }
+        }
+      }
+    },
+    "operations/listEnvironments": {
+      "hash": "614fdbea3f0deacea8d86176",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the environments inside one or more projects.",
+        "example": {
+          "args": {
+            "projectId": [
+              "prj-d4kqcb4lc2js73b9f5d0"
+            ]
+          },
+          "read": [
+            "[0].environment.id",
+            "[0].environment.name"
+          ]
+        }
+      }
+    },
+    "operations/createEnvironment": {
+      "hash": "0cc4eb30c9f0edc8a4924e4f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds another environment to an existing project.",
+        "example": {
+          "args": {
+            "projectId": "prj-d4kqcb4lc2js73b9f5d0",
+            "name": "QA",
+            "networkIsolationEnabled": true
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveEnvironment": {
+      "hash": "12b93da88c687a4d010f0753",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an environment and the IDs of the services, databases, and groups it contains.",
+        "example": {
+          "args": {
+            "environmentId": "evm-d4kqcb4lc2js73b9f5e0"
+          },
+          "read": [
+            "name",
+            "serviceIds"
+          ]
+        }
+      }
+    },
+    "operations/updateEnvironment": {
+      "hash": "86e9d87b239dc61e227be6c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes an environment's name, protection, or network restrictions.",
+        "notes": "Enabling protection or network isolation requires a Pro plan or higher. In a `protected` environment only admins can take destructive actions.",
+        "example": {
+          "args": {
+            "environmentId": "evm-d4kqcb4lc2js73b9f5e0",
+            "protectedStatus": "protected"
+          },
+          "read": [
+            "protectedStatus",
+            "networkIsolationEnabled"
+          ]
+        }
+      }
+    },
+    "operations/deleteEnvironment": {
+      "hash": "85894fb21f2373a4ee735473",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an empty environment from its project.",
+        "notes": "Fails with 409 if the environment still holds resources or is the project's last environment.",
+        "example": {
+          "args": {
+            "environmentId": "evm-d4m4d0slc2js73ba7g20"
+          }
+        }
+      }
+    },
+    "operations/addResourcesToEnvironment": {
+      "hash": "74ff2ffe6922e1e7f51819fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Places services, databases, or environment groups into an environment.",
+        "example": {
+          "args": {
+            "environmentId": "evm-d4kqcb4lc2js73b9f5e0",
+            "resourceIds": [
+              "srv-d4kr2p5lc2js73b9g4c0",
+              "dpg-d4kr1g8lc2js73b9g2e0-a"
+            ]
+          },
+          "read": [
+            "serviceIds",
+            "databasesIds"
+          ]
+        }
+      }
+    },
+    "operations/removeResourcesFromEnvironment": {
+      "hash": "8452109b968e1859d72598c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes resources out of an environment, leaving them ungrouped in the workspace.",
+        "example": {
+          "args": {
+            "environmentId": "evm-d4kqcb4lc2js73b9f5e0",
+            "resourceIds": [
+              "srv-d4kr2p5lc2js73b9g4c0"
+            ]
+          }
+        }
+      }
+    },
+    "operations/listEnvGroups": {
+      "hash": "96d7075f7f1df6e73f58a133",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists shared environment groups and the services linked to each.",
+        "notes": "Values are omitted here. Use `retrieveEnvGroup` to load a group's variables and files.",
+        "example": {
+          "args": {
+            "ownerId": [
+              "tea-d4kq8m3lc2js73b9f1a0"
+            ]
+          },
+          "read": [
+            "[0].envGroup.id",
+            "[0].envGroup.name"
+          ]
+        }
+      }
+    },
+    "operations/createEnvGroup": {
+      "hash": "2cf232b4a7fce65260cb72c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a reusable set of environment variables and secret files.",
+        "example": {
+          "args": {
+            "name": "harbor-shared",
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "envVars": [
+              {
+                "key": "SENTRY_ENVIRONMENT",
+                "value": "production"
+              },
+              {
+                "key": "SESSION_SIGNING_KEY",
+                "generateValue": true
+              }
+            ],
+            "serviceIds": [
+              "srv-d4kr2p5lc2js73b9g4c0"
+            ]
+          },
+          "read": [
+            "id",
+            "serviceLinks[0].name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveEnvGroup": {
+      "hash": "bff344549d387eb518ca0475",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Loads an environment group with all of its variables and secret files.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0"
+          },
+          "read": [
+            "name",
+            "envVars[0].key"
+          ]
+        }
+      }
+    },
+    "operations/updateEnvGroup": {
+      "hash": "636a097a71b42bcfdc685df0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Gives an environment group a new name.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "name": "harbor-production-shared"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteEnvGroup": {
+      "hash": "34a4a517a1f4082723e9aded",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an environment group along with every variable and secret file in it.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0"
+          }
+        }
+      }
+    },
+    "operations/linkServiceToEnvGroup": {
+      "hash": "ee47653d8b7093cba03650db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants a service access to the contents of an environment group.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "serviceId": "srv-d4kt0f4lc2js73b9j2c0"
+          },
+          "read": [
+            "serviceLinks"
+          ]
+        }
+      }
+    },
+    "operations/unlinkServiceFromEnvGroup": {
+      "hash": "7fc718b004558bff7ba658f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Detaches a service from an environment group so it loses those variables and files.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "serviceId": "srv-d4kt0f4lc2js73b9j2c0"
+          },
+          "read": [
+            "serviceLinks"
+          ]
+        }
+      }
+    },
+    "operations/retrieveEnvGroupEnvVar": {
+      "hash": "0a065a0a7e72b8d53e36766d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads a single shared variable from an environment group.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "envVarKey": "SENTRY_ENVIRONMENT"
+          },
+          "read": [
+            "value"
+          ]
+        }
+      }
+    },
+    "operations/updateEnvGroupEnvVar": {
+      "hash": "0272868d2825e067ea42a044",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets a shared variable in an environment group and returns the updated group.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "envVarKey": "CARRIER_REGION",
+            "body": {
+              "value": "us-west"
+            }
+          },
+          "read": [
+            "updatedAt",
+            "serviceLinks[0].id"
+          ]
+        }
+      }
+    },
+    "operations/deleteEnvGroupEnvVar": {
+      "hash": "d77660749a411155b13cda0e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a shared variable from an environment group.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "envVarKey": "CARRIER_REGION"
+          }
+        }
+      }
+    },
+    "operations/retrieveEnvGroupSecretFile": {
+      "hash": "3c2a76a001f4f88df21a0a06",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads the contents of a secret file stored in an environment group.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "envVarKey": "warehouse.conf"
+          },
+          "read": [
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/updateEnvGroupSecretFile": {
+      "hash": "7cec4dde6665f1c3b7bb2396",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stores or replaces a secret file shared through an environment group.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "envVarKey": "warehouse.conf",
+            "content": "host=wh.harborlabs.dev\ntoken=example-warehouse-token\n"
+          },
+          "read": [
+            "secretFiles[0].name"
+          ]
+        }
+      }
+    },
+    "operations/deleteEnvGroupSecretFile": {
+      "hash": "12a4de1c4a8b52a1ed8bd665",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a shared secret file from an environment group.",
+        "example": {
+          "args": {
+            "envGroupId": "evg-d4kr9k3lc2js73b9h4a0",
+            "envVarKey": "warehouse.conf"
+          }
+        }
+      }
+    },
+    "operations/listWebhooks": {
+      "hash": "dee5990847d10af18c1019fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the webhooks configured for your workspaces.",
+        "example": {
+          "args": {
+            "ownerId": [
+              "tea-d4kq8m3lc2js73b9f1a0"
+            ]
+          },
+          "read": [
+            "[0].webhook.id",
+            "[0].webhook.url"
+          ]
+        }
+      }
+    },
+    "operations/createWebhook": {
+      "hash": "66268c3a976fe28c0d4f4118",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers an HTTPS endpoint to receive workspace event notifications.",
+        "notes": "An empty `eventFilter` subscribes to every event type. Webhooks require a Pro plan or higher and admin access.",
+        "example": {
+          "args": {
+            "ownerId": "tea-d4kq8m3lc2js73b9f1a0",
+            "url": "https://hooks.harborlabs.dev/render",
+            "name": "Deploy notifier",
+            "enabled": true,
+            "eventFilter": [
+              "deploy_ended",
+              "server_failed"
+            ]
+          },
+          "read": [
+            "id",
+            "secret"
+          ]
+        }
+      }
+    },
+    "operations/retrieveWebhook": {
+      "hash": "dd40698ee19bc7e5a227f75c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a webhook's destination, event filter, and signing secret.",
+        "example": {
+          "args": {
+            "webhookId": "whk-d4ku6l8lc2js73b9k1d0"
+          },
+          "read": [
+            "url",
+            "eventFilter"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhook": {
+      "hash": "d68ed21072aaa14665340e15",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a webhook's destination or event filter, or switches it on or off.",
+        "example": {
+          "args": {
+            "webhookId": "whk-d4ku6l8lc2js73b9k1d0",
+            "eventFilter": [
+              "deploy_ended",
+              "server_failed",
+              "postgres_unavailable"
+            ]
+          },
+          "read": [
+            "enabled",
+            "eventFilter"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "4a39c496d2595639b7271dfa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a webhook so Render stops sending its notifications.",
+        "example": {
+          "args": {
+            "webhookId": "whk-d4ku6l8lc2js73b9k1d0"
+          }
+        }
+      }
+    },
+    "operations/listWebhookEvents": {
+      "hash": "79addbeba1a18921888345a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists notifications sent to a webhook and how the endpoint responded.",
+        "example": {
+          "args": {
+            "webhookId": "whk-d4ku6l8lc2js73b9k1d0",
+            "sentAfter": "2026-12-27T00:00:00Z"
+          },
+          "read": [
+            "[0].webhookEvent.eventType",
+            "[0].webhookEvent.statusCode"
+          ]
+        }
+      }
+    }
+  }
+}

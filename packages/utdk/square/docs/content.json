@@ -1,0 +1,2878 @@
+{
+  "schemaVersion": 1,
+  "provider": "square",
+  "units": {
+    "overview": {
+      "hash": "f054c339fdb67ff49d2066f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Square API connects your application to a seller's Square account. It covers taking payments, managing orders and invoices, running subscriptions, and keeping customers, catalog, and inventory in sync.",
+        "audience": "Developers who build commerce integrations, online ordering, and back-office tools for businesses that sell with Square.",
+        "capabilities": [
+          "Charge cards and saved cards on file, and issue full or partial refunds",
+          "Build itemized orders and calculate taxes and totals",
+          "Share hosted payment links and send invoices to customers",
+          "Manage catalog items, variations, modifiers, and taxes",
+          "Track and adjust inventory across locations",
+          "Maintain a customer directory with groups and segments",
+          "Enroll customers in recurring subscriptions"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "2f54e72c291479d0573816d4",
+      "refs": "8efcc60c98bc3b8f19284c24",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Copy the production access token from the **Credentials** page of your application in the Square Developer Console, or authorize with OAuth including `MERCHANT_PROFILE_READ`. Connect it as this provider's credential.",
+        "call": {
+          "operation": "listLocations",
+          "args": {},
+          "description": "Lists the business locations on the seller's account.",
+          "read": [
+            "locations[0].name",
+            "locations[0].id"
+          ]
+        },
+        "result": "This shows the name and ID of the first location on the account. Most payment, order, and invoice calls need a location ID like this one."
+      }
+    },
+    "authentication": {
+      "hash": "3436df76779faad8b4915a80",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Square accepts an access token in the `Authorization` bearer header. A personal access token from the Developer Console has unrestricted access to your own account. Apps that serve other sellers use OAuth to get a token limited to the permissions the seller approves, and OAuth access tokens expire after 30 days unless refreshed. This provider calls Square's production environment.",
+        "setup": [
+          "Sign in to the Square Developer Console and create or open an application.",
+          "Switch the application to the **Production** environment.",
+          "For your own account, copy the production access token from the **Credentials** page.",
+          "For other sellers' accounts, set a redirect URL on the **OAuth** page and request only the permissions your app needs.",
+          "Connect the access token as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "MERCHANT_PROFILE_READ",
+            "description": "Read the seller's locations and their custom attributes."
+          },
+          {
+            "name": "PAYMENTS_READ",
+            "description": "Read payments, refunds, and cards on file."
+          },
+          {
+            "name": "PAYMENTS_WRITE",
+            "description": "Create, complete, cancel, and refund payments."
+          },
+          {
+            "name": "ORDERS_READ",
+            "description": "Read and search orders."
+          },
+          {
+            "name": "ORDERS_WRITE",
+            "description": "Create and update orders. Also needed to publish invoices and create payment links."
+          },
+          {
+            "name": "CUSTOMERS_READ",
+            "description": "Read customer profiles, groups, and segments."
+          },
+          {
+            "name": "CUSTOMERS_WRITE",
+            "description": "Create, update, and delete customer profiles and groups."
+          },
+          {
+            "name": "ITEMS_READ",
+            "description": "Read and search the catalog."
+          },
+          {
+            "name": "ITEMS_WRITE",
+            "description": "Create, update, and delete catalog objects."
+          },
+          {
+            "name": "INVENTORY_WRITE",
+            "description": "Record inventory counts and adjustments."
+          },
+          {
+            "name": "INVOICES_WRITE",
+            "description": "Create and manage invoices, usually together with `ORDERS_WRITE`."
+          },
+          {
+            "name": "SUBSCRIPTIONS_WRITE",
+            "description": "Create and manage subscriptions alongside related payment, order, and invoice permissions."
+          }
+        ],
+        "docsUrl": "https://developer.squareup.com/docs/build-basics/access-tokens"
+      }
+    },
+    "guides": {
+      "hash": "15dd5fff4ede4bb7051fbcab",
+      "refs": "607a879ca6d75111c6a9ff04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "send-payment-link",
+            "title": "Send a payment link",
+            "summary": "Find the seller's main location and create a hosted checkout link for a buyer.",
+            "steps": [
+              {
+                "title": "Find the main location",
+                "body": "Look up the location that will receive the payment.",
+                "call": {
+                  "operation": "retrieveLocation",
+                  "as": "store",
+                  "args": {
+                    "location_id": "main"
+                  }
+                }
+              },
+              {
+                "title": "Create the link",
+                "body": "Set a single $125 charge and prefill the buyer's email address. Send the returned URL to the buyer.",
+                "call": {
+                  "operation": "createPaymentLink",
+                  "as": "checkout",
+                  "args": {
+                    "idempotency_key": "4e1c7b90-2d6a-4f38-b5e1-9a0c3d7f8e21",
+                    "quick_pay": {
+                      "name": "Catering deposit",
+                      "price_money": {
+                        "amount": 12500,
+                        "currency": "USD"
+                      }
+                    },
+                    "pre_populated_data": {
+                      "buyer_email": "amelia.earhart@example.com"
+                    }
+                  },
+                  "bind": {
+                    "quick_pay.location_id": "store.location.id"
+                  }
+                },
+                "show": [
+                  "checkout.payment_link.url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "create-and-pay-order",
+            "title": "Create an order and charge a saved card",
+            "summary": "Pick a customer's card on file, create an order for them, and pay it with that card.",
+            "inputs": {
+              "customerId": "JDKYHBWT1D4F8MFH63DBMEN8Y4",
+              "storeId": "057P5VYJ4A5X1"
+            },
+            "steps": [
+              {
+                "title": "Find a card on file",
+                "body": "List the cards this customer has saved with the seller.",
+                "call": {
+                  "operation": "listCards",
+                  "as": "wallet",
+                  "args": {},
+                  "bind": {
+                    "customer_id": "customerId"
+                  }
+                },
+                "show": [
+                  "wallet.cards[0].last_4"
+                ]
+              },
+              {
+                "title": "Create the order",
+                "body": "Square calculates the order total from its line items.",
+                "call": {
+                  "operation": "createOrder",
+                  "as": "purchase",
+                  "args": {
+                    "idempotency_key": "9c3f5e12-7a4b-4d80-a6c9-1e8b2f0d4a73",
+                    "order": {
+                      "line_items": [
+                        {
+                          "name": "House blend beans, 1 lb",
+                          "quantity": "2",
+                          "base_price_money": {
+                            "amount": 1800,
+                            "currency": "USD"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "bind": {
+                    "order.location_id": "storeId",
+                    "order.customer_id": "customerId"
+                  }
+                }
+              },
+              {
+                "title": "Pay for the order",
+                "body": "Charge the saved card for the full total. Square marks the order as paid when the payment completes.",
+                "call": {
+                  "operation": "createPayment",
+                  "as": "charge",
+                  "args": {
+                    "idempotency_key": "d06b8a34-5f1e-4c27-9b83-7a2e6c1f9d50"
+                  },
+                  "bind": {
+                    "source_id": "wallet.cards[0].id",
+                    "customer_id": "customerId",
+                    "location_id": "storeId",
+                    "order_id": "purchase.order.id",
+                    "amount_money": "purchase.order.total_money"
+                  }
+                },
+                "show": [
+                  "charge.payment.status",
+                  "charge.payment.receipt_url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "invoice-customer",
+            "title": "Invoice a customer",
+            "summary": "Create a customer and an order, then publish an invoice that Square emails to them.",
+            "inputs": {
+              "storeId": "ES0RJRZYEC39A"
+            },
+            "steps": [
+              {
+                "title": "Add the customer",
+                "body": "Email delivery requires an email address on the customer's profile.",
+                "call": {
+                  "operation": "createCustomer",
+                  "as": "client",
+                  "args": {
+                    "given_name": "Maya",
+                    "family_name": "Chen",
+                    "email_address": "maya.chen@example.com"
+                  }
+                }
+              },
+              {
+                "title": "Create the order",
+                "body": "Every invoice bills for an order that belongs to the same customer and location.",
+                "call": {
+                  "operation": "createOrder",
+                  "as": "job",
+                  "args": {
+                    "idempotency_key": "1a7e3c58-b9d2-4f06-8e41-c5b0a9d3f726",
+                    "order": {
+                      "line_items": [
+                        {
+                          "name": "Office catering for 20",
+                          "quantity": "1",
+                          "base_price_money": {
+                            "amount": 48000,
+                            "currency": "USD"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "bind": {
+                    "order.location_id": "storeId",
+                    "order.customer_id": "client.customer.id"
+                  }
+                }
+              },
+              {
+                "title": "Draft the invoice",
+                "body": "A `BALANCE` request asks for the full amount by the due date.",
+                "call": {
+                  "operation": "createInvoice",
+                  "as": "draft",
+                  "args": {
+                    "idempotency_key": "6f2d9b70-4c8e-4a13-b7d5-0e3a8c6f1b94",
+                    "invoice": {
+                      "delivery_method": "EMAIL",
+                      "payment_requests": [
+                        {
+                          "request_type": "BALANCE",
+                          "due_date": "2027-01-31"
+                        }
+                      ],
+                      "accepted_payment_methods": {
+                        "card": true,
+                        "bank_account": true
+                      }
+                    }
+                  },
+                  "bind": {
+                    "invoice.order_id": "job.order.id",
+                    "invoice.location_id": "storeId",
+                    "invoice.primary_recipient.customer_id": "client.customer.id"
+                  }
+                }
+              },
+              {
+                "title": "Publish the invoice",
+                "body": "Publishing requires the draft's current version and triggers the email to the customer.",
+                "call": {
+                  "operation": "publishInvoice",
+                  "as": "published",
+                  "args": {},
+                  "bind": {
+                    "invoice_id": "draft.invoice.id",
+                    "version": "draft.invoice.version"
+                  }
+                },
+                "show": [
+                  "published.invoice.status",
+                  "published.invoice.public_url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "restock-item",
+            "title": "Add a product and stock it",
+            "summary": "Create a catalog item with inventory tracking and record its opening stock.",
+            "inputs": {
+              "storeId": "C6W5YS5QM06F5"
+            },
+            "steps": [
+              {
+                "title": "Create the item",
+                "body": "Temporary IDs begin with `#`, and Square replaces them with permanent ones.",
+                "call": {
+                  "operation": "upsertCatalogObject",
+                  "as": "product",
+                  "args": {
+                    "idempotency_key": "e4b1d7c6-3a9f-4e52-8d07-b6c2f5a0e839",
+                    "object": {
+                      "type": "ITEM",
+                      "id": "#mug",
+                      "item_data": {
+                        "name": "Ceramic mug",
+                        "variations": [
+                          {
+                            "type": "ITEM_VARIATION",
+                            "id": "#mug-regular",
+                            "item_variation_data": {
+                              "item_id": "#mug",
+                              "name": "12 oz",
+                              "pricing_type": "FIXED_PRICING",
+                              "price_money": {
+                                "amount": 1600,
+                                "currency": "USD"
+                              },
+                              "track_inventory": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Record opening stock",
+                "body": "Count 50 units in stock for the new variation at this location.",
+                "call": {
+                  "operation": "batchChangeInventory",
+                  "as": "stock",
+                  "args": {
+                    "idempotency_key": "2c8a0f93-d5e7-4b61-9a34-f1e6b7c4d082",
+                    "changes": [
+                      {
+                        "type": "PHYSICAL_COUNT",
+                        "physical_count": {
+                          "state": "IN_STOCK",
+                          "quantity": "50",
+                          "occurred_at": "2026-12-28T15:00:00Z"
+                        }
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "changes[0].physical_count.catalog_object_id": "product.catalog_object.item_data.variations[0].id",
+                    "changes[0].physical_count.location_id": "storeId"
+                  }
+                },
+                "show": [
+                  "stock.counts[0].quantity"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "12d25ed4f1d57d780845d3c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most list and search operations paginate with a cursor. When a response includes `cursor`, send it in the next request with the same filters. Stop when the cursor is absent. Many operations also accept `limit`, with maximums that vary by endpoint.",
+        "errors": "Failed requests return an `errors` array. Each entry has a `category`, a machine-readable `code`, and often a `detail` message and the `field` at fault. Many writes require an `idempotency_key`, which you reuse when retrying the same request. Updates to orders, invoices, and catalog objects check a `version` field and fail if someone else changed the object first. Money amounts are integers in the smallest currency unit.",
+        "rateLimits": "Square limits request volume but does not publish fixed numeric limits. Throttled requests return HTTP 429 with the `RATE_LIMITED` code. Retry with exponential backoff and jitter, and use batch operations where available.",
+        "webhooks": "Subscribe to events such as `payment.created`, `order.updated`, and `inventory.count.updated` from the **Webhooks** page of your application in the Developer Console or through Square's Webhook Subscriptions API. Verify the `x-square-hmacsha256-signature` header with your subscription's signature key. Square retries failed deliveries, so handle duplicate events safely."
+      }
+    },
+    "groups": {
+      "hash": "2dc60764541ba1e6e1709757",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "payments",
+            "title": "Payments and refunds",
+            "summary": "Take, capture, cancel, and refund payments.",
+            "operations": [
+              "listPayments",
+              "createPayment",
+              "cancelPaymentByIdempotencyKey",
+              "getPayment",
+              "updatePayment",
+              "cancelPayment",
+              "completePayment",
+              "refundPayment",
+              "listPaymentRefunds",
+              "getPaymentRefund"
+            ]
+          },
+          {
+            "id": "orders",
+            "title": "Orders",
+            "summary": "Price, create, search, and settle orders.",
+            "operations": [
+              "createOrder",
+              "batchRetrieveOrders",
+              "calculateOrder",
+              "cloneOrder",
+              "searchOrders",
+              "retrieveOrder",
+              "updateOrder",
+              "payOrder"
+            ]
+          },
+          {
+            "id": "checkout",
+            "title": "Payment links and checkout",
+            "summary": "Share hosted checkout links and configure checkout settings.",
+            "operations": [
+              "listPaymentLinks",
+              "createPaymentLink",
+              "retrievePaymentLink",
+              "updatePaymentLink",
+              "deletePaymentLink",
+              "retrieveMerchantSettings",
+              "updateMerchantSettings",
+              "retrieveLocationSettings",
+              "updateLocationSettings"
+            ]
+          },
+          {
+            "id": "invoices",
+            "title": "Invoices",
+            "summary": "Draft, publish, and manage invoices for orders.",
+            "operations": [
+              "listInvoices",
+              "createInvoice",
+              "searchInvoices",
+              "getInvoice",
+              "updateInvoice",
+              "deleteInvoice",
+              "createInvoiceAttachment",
+              "deleteInvoiceAttachment",
+              "cancelInvoice",
+              "publishInvoice"
+            ]
+          },
+          {
+            "id": "subscriptions",
+            "title": "Subscriptions",
+            "summary": "Enroll customers in recurring plans and manage changes over time.",
+            "operations": [
+              "createSubscription",
+              "searchSubscriptions",
+              "retrieveSubscription",
+              "updateSubscription",
+              "deleteSubscriptionAction",
+              "cancelSubscription",
+              "listSubscriptionEvents",
+              "resumeSubscription",
+              "bulkSwapPlan",
+              "swapPlan",
+              "pauseSubscription",
+              "changeBillingAnchorDate"
+            ]
+          },
+          {
+            "id": "customers",
+            "title": "Customers",
+            "summary": "Manage customer profiles, groups, and segments.",
+            "operations": [
+              "listCustomers",
+              "createCustomer",
+              "bulkCreateCustomers",
+              "bulkDeleteCustomers",
+              "bulkRetrieveCustomers",
+              "bulkUpdateCustomers",
+              "listCustomerGroups",
+              "createCustomerGroup",
+              "retrieveCustomerGroup",
+              "updateCustomerGroup",
+              "deleteCustomerGroup",
+              "searchCustomers",
+              "listCustomerSegments",
+              "retrieveCustomerSegment",
+              "retrieveCustomer",
+              "updateCustomer",
+              "deleteCustomer",
+              "addGroupToCustomer",
+              "removeGroupFromCustomer"
+            ]
+          },
+          {
+            "id": "cards",
+            "title": "Cards on file",
+            "summary": "Save and disable customer cards for later charges.",
+            "operations": [
+              "listCards",
+              "createCard",
+              "retrieveCard",
+              "disableCard"
+            ]
+          },
+          {
+            "id": "catalog",
+            "title": "Catalog",
+            "summary": "Manage items, categories, taxes, modifiers, and images.",
+            "operations": [
+              "batchDeleteCatalogObjects",
+              "batchRetrieveCatalogObjects",
+              "batchUpsertCatalogObjects",
+              "createCatalogImage",
+              "updateCatalogImage",
+              "catalogInfo",
+              "listCatalog",
+              "upsertCatalogObject",
+              "retrieveCatalogObject",
+              "deleteCatalogObject",
+              "searchCatalogObjects",
+              "searchCatalogItems",
+              "updateItemModifierLists",
+              "updateItemTaxes"
+            ]
+          },
+          {
+            "id": "inventory",
+            "title": "Inventory",
+            "summary": "Track stock levels, record adjustments, and define adjustment reasons.",
+            "operations": [
+              "listInventoryAdjustmentReasons",
+              "createInventoryAdjustmentReason",
+              "deleteInventoryAdjustmentReason",
+              "restoreInventoryAdjustmentReason",
+              "retrieveInventoryAdjustmentReason",
+              "updateInventoryAdjustmentReason",
+              "updateInventoryAdjustment",
+              "retrieveInventoryAdjustment",
+              "batchRetrieveInventoryChanges",
+              "batchRetrieveInventoryCounts",
+              "retrieveInventoryPhysicalCount",
+              "retrieveInventoryCount",
+              "batchChangeInventory"
+            ]
+          },
+          {
+            "id": "locations",
+            "title": "Locations",
+            "summary": "Manage business locations and their custom attributes.",
+            "operations": [
+              "listLocations",
+              "createLocation",
+              "listLocationCustomAttributeDefinitions",
+              "createLocationCustomAttributeDefinition",
+              "retrieveLocationCustomAttributeDefinition",
+              "updateLocationCustomAttributeDefinition",
+              "deleteLocationCustomAttributeDefinition",
+              "bulkDeleteLocationCustomAttributes",
+              "bulkUpsertLocationCustomAttributes",
+              "retrieveLocation",
+              "updateLocation"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listCards": {
+      "hash": "6b3083ca412a4cc77885c8fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the cards on file, optionally for one customer.",
+        "example": {
+          "args": {
+            "customer_id": "JDKYHBWT1D4F8MFH63DBMEN8Y4"
+          },
+          "read": [
+            "cards[0].id",
+            "cards[0].last_4"
+          ]
+        }
+      }
+    },
+    "operations/createCard": {
+      "hash": "2df0c31142994ce6fe14681d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a card on file for a customer from a card token or a recent payment.",
+        "notes": "`source_id` accepts a payment token from the Web Payments or In-App Payments SDK, or the ID of a successful payment made in the last 24 hours.",
+        "example": {
+          "args": {
+            "idempotency_key": "4935a656-6258-41d3-9945-46c5dcb16c61",
+            "source_id": "R2B3Z8WMVt3EAmzYWLZvz7Y69EbZY",
+            "card": {
+              "customer_id": "JDKYHBWT1D4F8MFH63DBMEN8Y4",
+              "cardholder_name": "Amelia Earhart"
+            }
+          },
+          "read": [
+            "card.id",
+            "card.last_4"
+          ]
+        }
+      }
+    },
+    "operations/retrieveCard": {
+      "hash": "9a9489e5ef74388e877dc0a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of one card on file.",
+        "example": {
+          "args": {
+            "card_id": "ccof:uIbfJXhXETSP197M3GB"
+          },
+          "read": [
+            "card.card_brand",
+            "card.last_4"
+          ]
+        }
+      }
+    },
+    "operations/disableCard": {
+      "hash": "b48d95b3bfd918783260f88a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Disables a card on file so it can no longer be charged.",
+        "notes": "A disabled card cannot be re-enabled. Save the card again to use it later.",
+        "example": {
+          "args": {
+            "card_id": "ccof:uIbfJXhXETSP197M3GB"
+          },
+          "read": [
+            "card.enabled"
+          ]
+        }
+      }
+    },
+    "operations/batchDeleteCatalogObjects": {
+      "hash": "8fdc9fc745b84b0741169281",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes several catalog objects and their children in one request.",
+        "example": {
+          "args": {
+            "object_ids": [
+              "W62UWFY35CWMYGVWK6TWJDNI",
+              "AA27W3M2GGTF3H6AVPNB77CK"
+            ]
+          },
+          "read": [
+            "deleted_object_ids"
+          ]
+        }
+      }
+    },
+    "operations/batchRetrieveCatalogObjects": {
+      "hash": "7c973d2119f44964415b50f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches several catalog objects by ID in one request.",
+        "example": {
+          "args": {
+            "object_ids": [
+              "W62UWFY35CWMYGVWK6TWJDNI",
+              "AA27W3M2GGTF3H6AVPNB77CK"
+            ],
+            "include_related_objects": true
+          },
+          "read": [
+            "objects[0].id",
+            "related_objects"
+          ]
+        }
+      }
+    },
+    "operations/batchUpsertCatalogObjects": {
+      "hash": "2df9d59b75ec7976759e2c09",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or updates many catalog objects in atomic batches.",
+        "notes": "If one object in a batch fails, none of the objects in that batch are saved.",
+        "example": {
+          "args": {
+            "idempotency_key": "f1709ff5-c842-4dbe-9e98-ac3642494aaf",
+            "batches": [
+              {
+                "objects": [
+                  {
+                    "type": "CATEGORY",
+                    "id": "#coffee",
+                    "category_data": {
+                      "name": "Coffee"
+                    }
+                  },
+                  {
+                    "type": "TAX",
+                    "id": "#sales_tax",
+                    "tax_data": {
+                      "name": "Sales tax",
+                      "calculation_phase": "TAX_SUBTOTAL_PHASE",
+                      "inclusion_type": "ADDITIVE",
+                      "percentage": "8.5"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "read": [
+            "id_mappings[0].object_id",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/createCatalogImage": {
+      "hash": "7eb40cfc51c0dd8f7b81271c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads an image to the catalog and optionally attaches it to an object.",
+        "notes": "Pass the image contents in `image_file`. JPEG, PNG, and GIF files up to 15 MB are accepted.",
+        "example": {
+          "args": {
+            "request": {
+              "idempotency_key": "528dea59-7bfb-43c1-bd48-4a6bba7dd61e",
+              "object_id": "W62UWFY35CWMYGVWK6TWJDNI",
+              "image": {
+                "type": "IMAGE",
+                "id": "#latte_photo",
+                "image_data": {
+                  "caption": "Oat milk latte"
+                }
+              },
+              "is_primary": true
+            },
+            "image_file": "oat-latte.png"
+          },
+          "read": [
+            "image.id",
+            "image.image_data.url"
+          ]
+        }
+      }
+    },
+    "operations/updateCatalogImage": {
+      "hash": "1a80c489866f74d359ad3537",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the file behind an existing catalog image.",
+        "example": {
+          "args": {
+            "image_id": "Z37BA3GLZ4XSLFPCOQNHRWZ3",
+            "request": {
+              "idempotency_key": "9fd153f3-c369-4c28-9d96-38239e3d435f"
+            },
+            "image_file": "oat-latte-winter.png"
+          },
+          "read": [
+            "image.id",
+            "image.image_data.url"
+          ]
+        }
+      }
+    },
+    "operations/catalogInfo": {
+      "hash": "0b3cb5e51005ecf1dada7e66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the batch and page limits that apply to the Catalog API.",
+        "example": {
+          "args": {},
+          "read": [
+            "limits.batch_upsert_max_objects_per_batch",
+            "limits.search_max_page_limit"
+          ]
+        }
+      }
+    },
+    "operations/listCatalog": {
+      "hash": "1e968dbe1e743178259c51d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists catalog objects of the given types.",
+        "notes": "Separate multiple `types` with commas and no spaces.",
+        "example": {
+          "args": {
+            "types": "ITEM,CATEGORY"
+          },
+          "read": [
+            "objects[0].id",
+            "cursor"
+          ]
+        }
+      }
+    },
+    "operations/upsertCatalogObject": {
+      "hash": "62887e8d76a5e885d2501137",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or replaces a single catalog object such as an item, category, or tax.",
+        "notes": "Prefix new IDs with `#`. Updates replace the whole object, so send every field and the current `version`.",
+        "example": {
+          "args": {
+            "idempotency_key": "af3d1afc-7212-4300-b463-0bfc5314a5ae",
+            "object": {
+              "type": "ITEM",
+              "id": "#latte",
+              "item_data": {
+                "name": "Latte",
+                "variations": [
+                  {
+                    "type": "ITEM_VARIATION",
+                    "id": "#small",
+                    "item_variation_data": {
+                      "item_id": "#latte",
+                      "name": "Small",
+                      "pricing_type": "FIXED_PRICING",
+                      "price_money": {
+                        "amount": 450,
+                        "currency": "USD"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "read": [
+            "catalog_object.id",
+            "catalog_object.version"
+          ]
+        }
+      }
+    },
+    "operations/retrieveCatalogObject": {
+      "hash": "897a8a4e0c9a16161210b729",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one catalog object, including its child objects.",
+        "example": {
+          "args": {
+            "object_id": "W62UWFY35CWMYGVWK6TWJDNI",
+            "include_related_objects": true
+          },
+          "read": [
+            "object.type",
+            "object.item_data.name"
+          ]
+        }
+      }
+    },
+    "operations/deleteCatalogObject": {
+      "hash": "36df27cecbb56819bdca3f49",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a catalog object along with its children.",
+        "notes": "Deleting an item also deletes all of its variations.",
+        "example": {
+          "args": {
+            "object_id": "W62UWFY35CWMYGVWK6TWJDNI"
+          },
+          "read": [
+            "deleted_object_ids"
+          ]
+        }
+      }
+    },
+    "operations/searchCatalogObjects": {
+      "hash": "726222d5ad82f58395e211b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches catalog objects of any type with exact, prefix, text, or range queries.",
+        "example": {
+          "args": {
+            "object_types": [
+              "ITEM"
+            ],
+            "query": {
+              "text_query": {
+                "keywords": [
+                  "latte"
+                ]
+              }
+            },
+            "limit": 25
+          },
+          "read": [
+            "objects[0].id",
+            "latest_time"
+          ]
+        }
+      }
+    },
+    "operations/searchCatalogItems": {
+      "hash": "65ecffa3e1562733eb3ab5cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches catalog items by text, category, stock level, or custom attributes.",
+        "example": {
+          "args": {
+            "text_filter": "beans",
+            "stock_levels": [
+              "LOW",
+              "OUT"
+            ],
+            "limit": 20
+          },
+          "read": [
+            "items[0].item_data.name",
+            "matched_variation_ids"
+          ]
+        }
+      }
+    },
+    "operations/updateItemModifierLists": {
+      "hash": "e291432054e74d24bd0cffd8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enables or disables modifier lists on several items at once.",
+        "example": {
+          "args": {
+            "item_ids": [
+              "W62UWFY35CWMYGVWK6TWJDNI"
+            ],
+            "modifier_lists_to_enable": [
+              "H42B3YJO5KFLKGE3LU2MPKQ6"
+            ]
+          },
+          "read": [
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/updateItemTaxes": {
+      "hash": "f4ff960ce2ad4d9d6beff995",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enables or disables taxes on several items at once.",
+        "example": {
+          "args": {
+            "item_ids": [
+              "W62UWFY35CWMYGVWK6TWJDNI",
+              "H42B3YJO5SFYFIEH3RMI7XEO"
+            ],
+            "taxes_to_enable": [
+              "4WRCNHCJZVXMLSXL4V4AU34J"
+            ]
+          },
+          "read": [
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/listCustomers": {
+      "hash": "64ed195d454d597c99e5e234",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists customer profiles in the seller's directory.",
+        "example": {
+          "args": {
+            "limit": 50,
+            "sort_field": "CREATED_AT",
+            "sort_order": "DESC"
+          },
+          "read": [
+            "customers[0].given_name",
+            "cursor"
+          ]
+        }
+      }
+    },
+    "operations/createCustomer": {
+      "hash": "af422efd30d3c20fcf2b06e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a customer profile to the seller's directory.",
+        "notes": "Provide at least one of `given_name`, `family_name`, `company_name`, `email_address`, or `phone_number`.",
+        "example": {
+          "args": {
+            "given_name": "Amelia",
+            "family_name": "Earhart",
+            "email_address": "amelia.earhart@example.com",
+            "phone_number": "+1-212-555-4240"
+          },
+          "read": [
+            "customer.id",
+            "customer.email_address"
+          ]
+        }
+      }
+    },
+    "operations/bulkCreateCustomers": {
+      "hash": "bb28a6520188ca433a9bd474",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates up to 100 customer profiles in one request.",
+        "notes": "Each key in `customers` acts as the idempotency key for that profile, and the same key identifies its result in `responses`.",
+        "example": {
+          "args": {
+            "customers": {
+              "8bb76c4f-e35d-4c5b-90de-1194cd97ddc3": {
+                "given_name": "Maya",
+                "family_name": "Chen",
+                "email_address": "maya.chen@example.com"
+              },
+              "c14c0ba0-c3bb-454d-8e45-9183d2e55f3f": {
+                "given_name": "Luis",
+                "family_name": "Ortega",
+                "email_address": "luis.ortega@example.com"
+              }
+            }
+          },
+          "read": [
+            "responses[\"8bb76c4f-e35d-4c5b-90de-1194cd97ddc3\"].customer.id"
+          ]
+        }
+      }
+    },
+    "operations/bulkDeleteCustomers": {
+      "hash": "63de4dfc80aa6cb395037954",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes several customer profiles in one request.",
+        "example": {
+          "args": {
+            "customer_ids": [
+              "JDKYHBWT1D4F8MFH63DBMEN8Y4",
+              "QPTXM8PQNX3Q726ZYHPMNP46XC"
+            ]
+          },
+          "read": [
+            "responses"
+          ]
+        }
+      }
+    },
+    "operations/bulkRetrieveCustomers": {
+      "hash": "7cc1188b6462541f7f5b65a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches several customer profiles by ID.",
+        "example": {
+          "args": {
+            "customer_ids": [
+              "JDKYHBWT1D4F8MFH63DBMEN8Y4",
+              "QPTXM8PQNX3Q726ZYHPMNP46XC"
+            ]
+          },
+          "read": [
+            "responses[\"JDKYHBWT1D4F8MFH63DBMEN8Y4\"].customer.email_address"
+          ]
+        }
+      }
+    },
+    "operations/bulkUpdateCustomers": {
+      "hash": "3e411ca56660a37d2a8dea6c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates up to 100 customer profiles in one request.",
+        "example": {
+          "args": {
+            "customers": {
+              "JDKYHBWT1D4F8MFH63DBMEN8Y4": {
+                "note": "Prefers oat milk"
+              },
+              "QPTXM8PQNX3Q726ZYHPMNP46XC": {
+                "company_name": "Northwind Studio"
+              }
+            }
+          },
+          "read": [
+            "responses"
+          ]
+        }
+      }
+    },
+    "operations/listCustomerGroups": {
+      "hash": "f3e321830e088db370556ea1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the seller's custom customer groups.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "groups[0].id",
+            "groups[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createCustomerGroup": {
+      "hash": "4cc8976d527b433b712c75e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a named group for organizing customers.",
+        "example": {
+          "args": {
+            "group": {
+              "name": "Wholesale buyers"
+            }
+          },
+          "read": [
+            "group.id"
+          ]
+        }
+      }
+    },
+    "operations/retrieveCustomerGroup": {
+      "hash": "386506523356287ed869cd5a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one customer group.",
+        "example": {
+          "args": {
+            "group_id": "2TAT3CMH4Q0A9M87XJZED0WMR3"
+          },
+          "read": [
+            "group.name"
+          ]
+        }
+      }
+    },
+    "operations/updateCustomerGroup": {
+      "hash": "515c8442fdb330ba622a8163",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a customer group.",
+        "example": {
+          "args": {
+            "group_id": "2TAT3CMH4Q0A9M87XJZED0WMR3",
+            "group": {
+              "name": "Wholesale accounts"
+            }
+          },
+          "read": [
+            "group.name",
+            "group.updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteCustomerGroup": {
+      "hash": "4b07209b1500958ac1ecc14c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a customer group and its memberships.",
+        "example": {
+          "args": {
+            "group_id": "2TAT3CMH4Q0A9M87XJZED0WMR3"
+          },
+          "read": [
+            "errors"
+          ]
+        }
+      }
+    },
+    "operations/searchCustomers": {
+      "hash": "c13e41b512404a90bc58a081",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds customer profiles by email, phone, group, segment, or other filters.",
+        "example": {
+          "args": {
+            "query": {
+              "filter": {
+                "email_address": {
+                  "exact": "amelia.earhart@example.com"
+                }
+              }
+            },
+            "limit": 10
+          },
+          "read": [
+            "customers[0].id",
+            "customers[0].family_name"
+          ]
+        }
+      }
+    },
+    "operations/listCustomerSegments": {
+      "hash": "408ea26ff6c963c16aeba0fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the rule-based customer segments Square maintains for the seller.",
+        "example": {
+          "args": {},
+          "read": [
+            "segments[0].id",
+            "segments[0].name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveCustomerSegment": {
+      "hash": "bb7de17399b4a72f55454153",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one customer segment.",
+        "example": {
+          "args": {
+            "segment_id": "GMNXRZVEXNQDF.CHURN_RISK"
+          },
+          "read": [
+            "segment.name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveCustomer": {
+      "hash": "1f5f77e62fbc0ddca30ab030",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a single customer profile.",
+        "example": {
+          "args": {
+            "customer_id": "JDKYHBWT1D4F8MFH63DBMEN8Y4"
+          },
+          "read": [
+            "customer.given_name",
+            "customer.email_address"
+          ]
+        }
+      }
+    },
+    "operations/updateCustomer": {
+      "hash": "965533e9faab247584571ba4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected fields on a customer profile.",
+        "notes": "Omitted fields keep their values. Set a field to `null` to clear it.",
+        "example": {
+          "args": {
+            "customer_id": "JDKYHBWT1D4F8MFH63DBMEN8Y4",
+            "nickname": "Millie",
+            "note": "Prefers morning pickups"
+          },
+          "read": [
+            "customer.nickname",
+            "customer.version"
+          ]
+        }
+      }
+    },
+    "operations/deleteCustomer": {
+      "hash": "29892cc4fb4413fdf942055b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a customer profile.",
+        "example": {
+          "args": {
+            "customer_id": "JDKYHBWT1D4F8MFH63DBMEN8Y4"
+          },
+          "read": [
+            "errors"
+          ]
+        }
+      }
+    },
+    "operations/addGroupToCustomer": {
+      "hash": "469cb565a7cee73ba120dbda",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a customer to a customer group.",
+        "example": {
+          "args": {
+            "customer_id": "JDKYHBWT1D4F8MFH63DBMEN8Y4",
+            "group_id": "2TAT3CMH4Q0A9M87XJZED0WMR3"
+          },
+          "read": [
+            "errors"
+          ]
+        }
+      }
+    },
+    "operations/removeGroupFromCustomer": {
+      "hash": "185ffb7f2e3105251a7b7aca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a customer from a customer group.",
+        "example": {
+          "args": {
+            "customer_id": "JDKYHBWT1D4F8MFH63DBMEN8Y4",
+            "group_id": "2TAT3CMH4Q0A9M87XJZED0WMR3"
+          },
+          "read": [
+            "errors"
+          ]
+        }
+      }
+    },
+    "operations/listInventoryAdjustmentReasons": {
+      "hash": "63f6f9d170009714d382cc34",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the standard and custom reasons available for inventory adjustments.",
+        "example": {
+          "args": {
+            "include_deleted": false
+          },
+          "read": [
+            "adjustment_reasons[0].name",
+            "adjustment_reasons[0].direction"
+          ]
+        }
+      }
+    },
+    "operations/createInventoryAdjustmentReason": {
+      "hash": "a6564692fff06f929b328adb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a custom reason for inventory adjustments.",
+        "example": {
+          "args": {
+            "idempotency_key": "3e9a7c52-1b84-4d06-9f3e-c2a85b7d1e40",
+            "adjustment_reason": {
+              "id": {
+                "type": "CUSTOM"
+              },
+              "name": "Staff tasting",
+              "direction": "DECREASE"
+            }
+          },
+          "read": [
+            "adjustment_reason.id",
+            "adjustment_reason.name"
+          ]
+        }
+      }
+    },
+    "operations/deleteInventoryAdjustmentReason": {
+      "hash": "f15e42fd2d8817142ba39fb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Soft deletes a custom inventory adjustment reason.",
+        "example": {
+          "args": {
+            "reason_id": {
+              "type": "CUSTOM",
+              "custom_reason_id": "R5BX3PDCZ6KQWMTN4HJV"
+            }
+          },
+          "read": [
+            "adjustment_reason.is_deleted"
+          ]
+        }
+      }
+    },
+    "operations/restoreInventoryAdjustmentReason": {
+      "hash": "68db1fd67030736fca9e477d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Brings back a custom inventory adjustment reason that was deleted.",
+        "example": {
+          "args": {
+            "reason_id": {
+              "type": "CUSTOM",
+              "custom_reason_id": "R5BX3PDCZ6KQWMTN4HJV"
+            }
+          },
+          "read": [
+            "adjustment_reason.name",
+            "adjustment_reason.is_deleted"
+          ]
+        }
+      }
+    },
+    "operations/retrieveInventoryAdjustmentReason": {
+      "hash": "be6ed53c41590de6e95dd854",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one standard or custom inventory adjustment reason.",
+        "example": {
+          "args": {
+            "reason_id": {
+              "type": "DAMAGED"
+            }
+          },
+          "read": [
+            "adjustment_reason.name",
+            "adjustment_reason.direction"
+          ]
+        }
+      }
+    },
+    "operations/updateInventoryAdjustmentReason": {
+      "hash": "4c7da4b2942cb180206de8ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a custom inventory adjustment reason.",
+        "example": {
+          "args": {
+            "reason_id": {
+              "type": "CUSTOM",
+              "custom_reason_id": "R5BX3PDCZ6KQWMTN4HJV"
+            },
+            "adjustment_reason": {
+              "id": {
+                "type": "CUSTOM",
+                "custom_reason_id": "R5BX3PDCZ6KQWMTN4HJV"
+              },
+              "name": "Barista training"
+            }
+          },
+          "read": [
+            "adjustment_reason.name"
+          ]
+        }
+      }
+    },
+    "operations/updateInventoryAdjustment": {
+      "hash": "46e48d2bf5da382c5b3279aa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Corrects an earlier inventory adjustment, such as its quantity, cost, or reason.",
+        "notes": "Always include `quantity`, even when it stays the same. Omitted fields keep their values, and adjustments older than one year cannot be changed.",
+        "example": {
+          "args": {
+            "idempotency_key": "b7d2f4a8-6c13-4e95-a0b7-3f8e1d9c5a62",
+            "adjustment": {
+              "id": "UDMOEO78LH6N5P45X5GEO64G",
+              "quantity": "12"
+            }
+          },
+          "read": [
+            "adjustment.quantity"
+          ]
+        }
+      }
+    },
+    "operations/retrieveInventoryAdjustment": {
+      "hash": "4e1216b49125b2f893267df2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of one inventory adjustment.",
+        "example": {
+          "args": {
+            "adjustment_id": "UDMOEO78LH6N5P45X5GEO64G"
+          },
+          "read": [
+            "adjustment.quantity",
+            "adjustment.to_state"
+          ]
+        }
+      }
+    },
+    "operations/batchChangeInventory": {
+      "hash": "72fdaac6174eac59f0323e34",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records physical counts and stock adjustments for one or more item variations.",
+        "notes": "Inventory is tracked per item variation, so `catalog_object_id` is a variation ID and `quantity` is a decimal string.",
+        "example": {
+          "args": {
+            "idempotency_key": "8e594694-cfde-4388-8ba1-da905e6691ba",
+            "changes": [
+              {
+                "type": "PHYSICAL_COUNT",
+                "physical_count": {
+                  "catalog_object_id": "C6VFY5KZMTCFOQ5IH3LGCTRZ",
+                  "state": "IN_STOCK",
+                  "location_id": "C6W5YS5QM06F5",
+                  "quantity": "40",
+                  "occurred_at": "2026-12-28T14:00:00Z"
+                }
+              }
+            ]
+          },
+          "read": [
+            "counts[0].quantity",
+            "counts[0].state"
+          ]
+        }
+      }
+    },
+    "operations/batchRetrieveInventoryChanges": {
+      "hash": "e53ba7a6b19fddc2eb1bf2b5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the history of inventory adjustments and physical counts.",
+        "example": {
+          "args": {
+            "catalog_object_ids": [
+              "C6VFY5KZMTCFOQ5IH3LGCTRZ"
+            ],
+            "types": [
+              "ADJUSTMENT"
+            ],
+            "updated_after": "2026-12-01T00:00:00Z"
+          },
+          "read": [
+            "changes[0].adjustment.quantity",
+            "cursor"
+          ]
+        }
+      }
+    },
+    "operations/batchRetrieveInventoryCounts": {
+      "hash": "f54148fd080a73a93d633f95",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns current stock counts for several variations across locations.",
+        "example": {
+          "args": {
+            "catalog_object_ids": [
+              "C6VFY5KZMTCFOQ5IH3LGCTRZ",
+              "W62UWFY35CWMYGVWK6TWJDNI"
+            ],
+            "location_ids": [
+              "C6W5YS5QM06F5"
+            ],
+            "states": [
+              "IN_STOCK"
+            ]
+          },
+          "read": [
+            "counts[0].catalog_object_id",
+            "counts[0].quantity"
+          ]
+        }
+      }
+    },
+    "operations/retrieveInventoryPhysicalCount": {
+      "hash": "4f644cb264f4acfdb1e6795a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one recorded physical inventory count.",
+        "example": {
+          "args": {
+            "physical_count_id": "UDMOEO78LH6N5P45X5GEO64W"
+          },
+          "read": [
+            "count.quantity",
+            "count.occurred_at"
+          ]
+        }
+      }
+    },
+    "operations/retrieveInventoryCount": {
+      "hash": "0c30f26c90bd5a2fa6ebc161",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the current stock count of a single item variation.",
+        "example": {
+          "args": {
+            "catalog_object_id": "C6VFY5KZMTCFOQ5IH3LGCTRZ",
+            "location_ids": "C6W5YS5QM06F5"
+          },
+          "read": [
+            "counts[0].quantity",
+            "counts[0].location_id"
+          ]
+        }
+      }
+    },
+    "operations/listInvoices": {
+      "hash": "7e2436eac9cce6846985d477",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the invoices for a location.",
+        "example": {
+          "args": {
+            "location_id": "ES0RJRZYEC39A",
+            "limit": 20
+          },
+          "read": [
+            "invoices[0].id",
+            "invoices[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createInvoice": {
+      "hash": "9d0d4f3273dbd4b7718fe1c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a draft invoice that bills a customer for an existing order.",
+        "notes": "The invoice stays a draft until you call `publishInvoice`. The order must belong to the same customer.",
+        "example": {
+          "args": {
+            "invoice": {
+              "order_id": "CAISENgvlJ6jLWAzERDzjyHVybY",
+              "location_id": "ES0RJRZYEC39A",
+              "title": "December catering",
+              "primary_recipient": {
+                "customer_id": "JDKYHBWT1D4F8MFH63DBMEN8Y4"
+              },
+              "payment_requests": [
+                {
+                  "request_type": "BALANCE",
+                  "due_date": "2027-01-15"
+                }
+              ],
+              "delivery_method": "EMAIL",
+              "accepted_payment_methods": {
+                "card": true,
+                "bank_account": true
+              }
+            }
+          },
+          "read": [
+            "invoice.id",
+            "invoice.version"
+          ]
+        }
+      }
+    },
+    "operations/searchInvoices": {
+      "hash": "cd95c1d7123a190b469c03b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds invoices for one location, optionally narrowed to one customer.",
+        "example": {
+          "args": {
+            "query": {
+              "filter": {
+                "location_ids": [
+                  "ES0RJRZYEC39A"
+                ],
+                "customer_ids": [
+                  "JDKYHBWT1D4F8MFH63DBMEN8Y4"
+                ]
+              }
+            },
+            "limit": 10
+          },
+          "read": [
+            "invoices[0].invoice_number",
+            "invoices[0].status"
+          ]
+        }
+      }
+    },
+    "operations/getInvoice": {
+      "hash": "7119b948047918a9c4920767",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an invoice with its status and payment requests.",
+        "example": {
+          "args": {
+            "invoice_id": "inv:0-ChCHu2mZEabLeeHahQnXDjZQECY"
+          },
+          "read": [
+            "invoice.status",
+            "invoice.version"
+          ]
+        }
+      }
+    },
+    "operations/updateInvoice": {
+      "hash": "3206a9fbf7f44fb942e9dc8e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected fields of an invoice.",
+        "notes": "`invoice.version` must match the invoice's current version.",
+        "example": {
+          "args": {
+            "invoice_id": "inv:0-ChCHu2mZEabLeeHahQnXDjZQECY",
+            "invoice": {
+              "version": 0,
+              "title": "Holiday catering"
+            }
+          },
+          "read": [
+            "invoice.title",
+            "invoice.version"
+          ]
+        }
+      }
+    },
+    "operations/deleteInvoice": {
+      "hash": "24adfa84e3481cf022e469ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a draft invoice and cancels its order.",
+        "notes": "Only drafts can be deleted. Use `cancelInvoice` for an invoice that was already published.",
+        "example": {
+          "args": {
+            "invoice_id": "inv:0-ChCHu2mZEabLeeHahQnXDjZQECY"
+          },
+          "read": [
+            "errors"
+          ]
+        }
+      }
+    },
+    "operations/createInvoiceAttachment": {
+      "hash": "e00bf2744c806648ac71c1c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a file and attaches it to an invoice.",
+        "example": {
+          "args": {
+            "invoice_id": "inv:0-ChCHu2mZEabLeeHahQnXDjZQECY",
+            "request": {
+              "description": "Signed catering agreement"
+            },
+            "image_file": "catering-agreement.pdf"
+          },
+          "read": [
+            "attachment.id",
+            "attachment.filename"
+          ]
+        }
+      }
+    },
+    "operations/deleteInvoiceAttachment": {
+      "hash": "f124265e81a13feb2798ddae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an attachment from an invoice and deletes the file.",
+        "example": {
+          "args": {
+            "invoice_id": "inv:0-ChCHu2mZEabLeeHahQnXDjZQECY",
+            "attachment_id": "inva:0-3bB9ZuDHiziThQhuC4fwWt"
+          },
+          "read": [
+            "errors"
+          ]
+        }
+      }
+    },
+    "operations/cancelInvoice": {
+      "hash": "a02073c2b5839ad374ce3627",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a published invoice so no further payment can be collected.",
+        "example": {
+          "args": {
+            "invoice_id": "inv:0-ChCHu2mZEabLeeHahQnXDjZQECY",
+            "version": 1
+          },
+          "read": [
+            "invoice.status"
+          ]
+        }
+      }
+    },
+    "operations/publishInvoice": {
+      "hash": "fbd4be2e59fa7ffd80bd0cff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Publishes a draft invoice so Square delivers it or charges the customer.",
+        "example": {
+          "args": {
+            "invoice_id": "inv:0-ChCHu2mZEabLeeHahQnXDjZQECY",
+            "version": 0
+          },
+          "read": [
+            "invoice.status",
+            "invoice.public_url"
+          ]
+        }
+      }
+    },
+    "operations/listLocations": {
+      "hash": "732b71fb7521ce800cf10d4a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all of the seller's locations, including inactive ones.",
+        "example": {
+          "args": {},
+          "read": [
+            "locations[0].id",
+            "locations[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createLocation": {
+      "hash": "32ca3e6ad06db13913f40b64",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a business location to the seller's account.",
+        "example": {
+          "args": {
+            "location": {
+              "name": "Midtown",
+              "description": "Midtown Atlanta coffee bar",
+              "timezone": "America/New_York"
+            }
+          },
+          "read": [
+            "location.id",
+            "location.status"
+          ]
+        }
+      }
+    },
+    "operations/listLocationCustomAttributeDefinitions": {
+      "hash": "0932eecae6f635af4a7b7433",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom attribute definitions available for locations.",
+        "example": {
+          "args": {
+            "visibility_filter": "ALL"
+          },
+          "read": [
+            "custom_attribute_definitions[0].key",
+            "custom_attribute_definitions[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createLocationCustomAttributeDefinition": {
+      "hash": "978b1afb274109157b2d50eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a custom field that can be stored on locations.",
+        "example": {
+          "args": {
+            "custom_attribute_definition": {
+              "key": "sales-region",
+              "name": "Sales region",
+              "visibility": "VISIBILITY_READ_ONLY",
+              "schema": {
+                "$ref": "https://developer-production-s.squarecdn.com/schemas/v1/common.json#squareup.common.String"
+              }
+            }
+          },
+          "read": [
+            "custom_attribute_definition.key"
+          ]
+        }
+      }
+    },
+    "operations/retrieveLocationCustomAttributeDefinition": {
+      "hash": "f957b6316f5bdd8fbed7bc33",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one location custom attribute definition by its key.",
+        "example": {
+          "args": {
+            "key": "sales-region"
+          },
+          "read": [
+            "custom_attribute_definition.name",
+            "custom_attribute_definition.visibility"
+          ]
+        }
+      }
+    },
+    "operations/updateLocationCustomAttributeDefinition": {
+      "hash": "7ab5609e0c8a054086b535ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the name, description, or visibility of a location custom attribute definition.",
+        "example": {
+          "args": {
+            "key": "sales-region",
+            "custom_attribute_definition": {
+              "description": "Territory used for quarterly reporting",
+              "version": 1
+            }
+          },
+          "read": [
+            "custom_attribute_definition.description",
+            "custom_attribute_definition.version"
+          ]
+        }
+      }
+    },
+    "operations/deleteLocationCustomAttributeDefinition": {
+      "hash": "857564be705261d3fb2d119e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a custom attribute definition and its values on every location.",
+        "example": {
+          "args": {
+            "key": "sales-region"
+          },
+          "read": [
+            "errors"
+          ]
+        }
+      }
+    },
+    "operations/bulkDeleteLocationCustomAttributes": {
+      "hash": "c89b89955fe2a8313c88014f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes custom attribute values from one or more locations.",
+        "example": {
+          "args": {
+            "values": {
+              "midtown-region": {
+                "location_id": "L0TBCBTB7P8RQ",
+                "key": "sales-region"
+              }
+            }
+          },
+          "read": [
+            "values"
+          ]
+        }
+      }
+    },
+    "operations/bulkUpsertLocationCustomAttributes": {
+      "hash": "816ef01d7f430a3f01010908",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets custom attribute values on one or more locations.",
+        "example": {
+          "args": {
+            "values": {
+              "midtown-region": {
+                "location_id": "L0TBCBTB7P8RQ",
+                "custom_attribute": {
+                  "key": "sales-region",
+                  "value": "Southeast"
+                }
+              }
+            }
+          },
+          "read": [
+            "values"
+          ]
+        }
+      }
+    },
+    "operations/retrieveLocation": {
+      "hash": "ce0c9d670c5369e7fe9daf1b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of one location.",
+        "notes": "Pass `main` as `location_id` to get the seller's main location.",
+        "example": {
+          "args": {
+            "location_id": "main"
+          },
+          "read": [
+            "location.id",
+            "location.address"
+          ]
+        }
+      }
+    },
+    "operations/updateLocation": {
+      "hash": "12868992637e8583150f5fb2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a location's name, contact details, hours, or status.",
+        "example": {
+          "args": {
+            "location_id": "L0TBCBTB7P8RQ",
+            "location": {
+              "business_email": "midtown@example.com",
+              "website_url": "https://example.com/midtown"
+            }
+          },
+          "read": [
+            "location.business_email"
+          ]
+        }
+      }
+    },
+    "operations/retrieveLocationSettings": {
+      "hash": "8d92b998a7f8e7f1b2220417",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the checkout page settings for one location.",
+        "example": {
+          "args": {
+            "location_id": "L0TBCBTB7P8RQ"
+          },
+          "read": [
+            "location_settings.customer_notes_enabled",
+            "location_settings.coupons"
+          ]
+        }
+      }
+    },
+    "operations/updateLocationSettings": {
+      "hash": "a62f4960a4a2b2edf5f0a718",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the checkout page settings for one location, such as tipping or coupons.",
+        "example": {
+          "args": {
+            "location_id": "L0TBCBTB7P8RQ",
+            "location_settings": {
+              "customer_notes_enabled": true,
+              "coupons": {
+                "enabled": true
+              }
+            }
+          },
+          "read": [
+            "location_settings.customer_notes_enabled"
+          ]
+        }
+      }
+    },
+    "operations/retrieveMerchantSettings": {
+      "hash": "0fa105d578be25b7a2a4f927",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns which payment methods are enabled on the seller's checkout pages.",
+        "example": {
+          "args": {},
+          "read": [
+            "merchant_settings.payment_methods"
+          ]
+        }
+      }
+    },
+    "operations/updateMerchantSettings": {
+      "hash": "db509e15975a29cd606ddc7e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enables or disables payment methods on the seller's checkout pages.",
+        "example": {
+          "args": {
+            "merchant_settings": {
+              "payment_methods": {
+                "apple_pay": {
+                  "enabled": true
+                },
+                "cash_app": {
+                  "enabled": false
+                }
+              }
+            }
+          },
+          "read": [
+            "merchant_settings.payment_methods"
+          ]
+        }
+      }
+    },
+    "operations/listPaymentLinks": {
+      "hash": "d46daf7c509fa6fb175882f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the seller's payment links.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "payment_links[0].id",
+            "payment_links[0].url"
+          ]
+        }
+      }
+    },
+    "operations/createPaymentLink": {
+      "hash": "aa8f03255cfd683213a82fad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a link to a Square-hosted checkout page for a quick payment or a full order.",
+        "notes": "Provide either `quick_pay` for a single charge or `order` for an itemized purchase.",
+        "example": {
+          "args": {
+            "idempotency_key": "cd9e25dc-d9f2-4430-aedb-61605070e95f",
+            "quick_pay": {
+              "name": "Auto detailing",
+              "price_money": {
+                "amount": 12500,
+                "currency": "USD"
+              },
+              "location_id": "A9Y43N9ABXZ3H"
+            },
+            "checkout_options": {
+              "allow_tipping": true
+            }
+          },
+          "read": [
+            "payment_link.id",
+            "payment_link.url"
+          ]
+        }
+      }
+    },
+    "operations/retrievePaymentLink": {
+      "hash": "dba4b21e361d328c84f4b9de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one payment link.",
+        "example": {
+          "args": {
+            "id": "MQYTA6H3GYMEVCHD"
+          },
+          "read": [
+            "payment_link.url",
+            "payment_link.order_id"
+          ]
+        }
+      }
+    },
+    "operations/updatePaymentLink": {
+      "hash": "199a8896f443acdf74ccdcc9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the description, checkout options, or prefilled buyer details of a payment link.",
+        "example": {
+          "args": {
+            "id": "MQYTA6H3GYMEVCHD",
+            "payment_link": {
+              "version": 1,
+              "description": "Full interior and exterior detail",
+              "checkout_options": {
+                "redirect_url": "https://example.com/booking-confirmed"
+              }
+            }
+          },
+          "read": [
+            "payment_link.description",
+            "payment_link.version"
+          ]
+        }
+      }
+    },
+    "operations/deletePaymentLink": {
+      "hash": "865301443f6f4349963e205c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a payment link.",
+        "example": {
+          "args": {
+            "id": "MQYTA6H3GYMEVCHD"
+          },
+          "read": [
+            "id",
+            "cancelled_order_id"
+          ]
+        }
+      }
+    },
+    "operations/createOrder": {
+      "hash": "2d635d5d5325437cd9b6390a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an order with line items, taxes, and discounts at a location.",
+        "example": {
+          "args": {
+            "idempotency_key": "8193148c-9586-11e6-99f9-28cfe92138cf",
+            "order": {
+              "location_id": "057P5VYJ4A5X1",
+              "reference_id": "web-1009726",
+              "line_items": [
+                {
+                  "name": "New York strip steak",
+                  "quantity": "1",
+                  "base_price_money": {
+                    "amount": 1599,
+                    "currency": "USD"
+                  }
+                }
+              ]
+            }
+          },
+          "read": [
+            "order.id",
+            "order.total_money"
+          ]
+        }
+      }
+    },
+    "operations/batchRetrieveOrders": {
+      "hash": "87968ad07bf686a16a5aed7a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches up to 100 orders by ID, skipping any that do not exist.",
+        "example": {
+          "args": {
+            "order_ids": [
+              "CAISENgvlJ6jLWAzERDzjyHVybY",
+              "CAISEM82RcpmcFBM0TfOyiHV3es"
+            ]
+          },
+          "read": [
+            "orders[0].state"
+          ]
+        }
+      }
+    },
+    "operations/calculateOrder": {
+      "hash": "e4f8c558ea57b2abc17ac6a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Previews an order's totals, taxes, and discounts without saving it.",
+        "example": {
+          "args": {
+            "order": {
+              "location_id": "057P5VYJ4A5X1",
+              "line_items": [
+                {
+                  "name": "Bagel",
+                  "quantity": "3",
+                  "base_price_money": {
+                    "amount": 350,
+                    "currency": "USD"
+                  }
+                }
+              ],
+              "taxes": [
+                {
+                  "uid": "sales-tax",
+                  "name": "Sales tax",
+                  "percentage": "8.5",
+                  "scope": "ORDER"
+                }
+              ]
+            }
+          },
+          "read": [
+            "order.total_money",
+            "order.total_tax_money"
+          ]
+        }
+      }
+    },
+    "operations/cloneOrder": {
+      "hash": "39e06c8e2788eb524fd95467",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Copies the core contents of an existing order into a new draft order.",
+        "example": {
+          "args": {
+            "order_id": "CAISENgvlJ6jLWAzERDzjyHVybY"
+          },
+          "read": [
+            "order.id",
+            "order.state"
+          ]
+        }
+      }
+    },
+    "operations/searchOrders": {
+      "hash": "44171248d4e5b85d5ef6fd04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches orders at one or more locations by state, date, customer, or fulfillment.",
+        "notes": "When you filter by a date field, `sort_field` must refer to that same field.",
+        "example": {
+          "args": {
+            "location_ids": [
+              "057P5VYJ4A5X1"
+            ],
+            "query": {
+              "filter": {
+                "state_filter": {
+                  "states": [
+                    "COMPLETED"
+                  ]
+                },
+                "date_time_filter": {
+                  "closed_at": {
+                    "start_at": "2026-12-01T00:00:00Z"
+                  }
+                }
+              },
+              "sort": {
+                "sort_field": "CLOSED_AT",
+                "sort_order": "DESC"
+              }
+            },
+            "limit": 25
+          },
+          "read": [
+            "orders[0].id",
+            "orders[0].total_money"
+          ]
+        }
+      }
+    },
+    "operations/retrieveOrder": {
+      "hash": "7f3926514e70e537cf271f4c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one order.",
+        "example": {
+          "args": {
+            "order_id": "CAISENgvlJ6jLWAzERDzjyHVybY"
+          },
+          "read": [
+            "order.state",
+            "order.total_money"
+          ]
+        }
+      }
+    },
+    "operations/updateOrder": {
+      "hash": "367ab5026a6a785df7dd6980",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds, changes, or removes fields on an open order.",
+        "notes": "Include the current `order.version`. Completed and canceled orders cannot be updated.",
+        "example": {
+          "args": {
+            "order_id": "CAISENgvlJ6jLWAzERDzjyHVybY",
+            "order": {
+              "location_id": "057P5VYJ4A5X1",
+              "version": 1,
+              "ticket_name": "Table 12"
+            }
+          },
+          "read": [
+            "order.ticket_name",
+            "order.version"
+          ]
+        }
+      }
+    },
+    "operations/payOrder": {
+      "hash": "1e90a27dc870d3c8dfe4824e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Settles an order with one or more approved payments that add up to its total.",
+        "notes": "Authorize the payments first with `createPayment` and `autocomplete` set to `false`.",
+        "example": {
+          "args": {
+            "order_id": "CAISENgvlJ6jLWAzERDzjyHVybY",
+            "idempotency_key": "c043a359-7ad9-4136-82a9-c3f1d66dcb9e",
+            "payment_ids": [
+              "EnZdNAlWCmfh6Mt5FMNST1o7taB"
+            ]
+          },
+          "read": [
+            "order.state",
+            "order.tenders"
+          ]
+        }
+      }
+    },
+    "operations/listPayments": {
+      "hash": "e91e3f51dfd1d883c8f3bb5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists payments taken at a location within a time range.",
+        "notes": "Without filters, results cover the seller's main location over the past year.",
+        "example": {
+          "args": {
+            "begin_time": "2026-12-01T00:00:00Z",
+            "location_id": "L88917AVBK2S5",
+            "limit": 50
+          },
+          "read": [
+            "payments[0].id",
+            "payments[0].amount_money"
+          ]
+        }
+      }
+    },
+    "operations/createPayment": {
+      "hash": "09485bf6098337b6db3b6105",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Charges a card or gift card, or records a cash or external payment.",
+        "notes": "Set `autocomplete` to `false` to authorize now and capture later with `completePayment`. Reuse the same `idempotency_key` when retrying.",
+        "example": {
+          "args": {
+            "source_id": "ccof:uIbfJXhXETSP197M3GB",
+            "customer_id": "JDKYHBWT1D4F8MFH63DBMEN8Y4",
+            "idempotency_key": "7b0f3ec5-086a-4871-8f13-3c81b3875218",
+            "amount_money": {
+              "amount": 2000,
+              "currency": "USD"
+            },
+            "autocomplete": true
+          },
+          "read": [
+            "payment.id",
+            "payment.status"
+          ]
+        }
+      }
+    },
+    "operations/cancelPaymentByIdempotencyKey": {
+      "hash": "843b48156b19b53530ed5612",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Voids a payment using the idempotency key that created it.",
+        "notes": "Use this when a `createPayment` call timed out and you do not know whether it succeeded.",
+        "example": {
+          "args": {
+            "idempotency_key": "a65ec88d-2e06-4a01-A209-3d2a846ec2f5"
+          },
+          "read": [
+            "errors"
+          ]
+        }
+      }
+    },
+    "operations/getPayment": {
+      "hash": "012f5f31aa829882f8b1b159",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of one payment.",
+        "example": {
+          "args": {
+            "payment_id": "R2B3Z8WMVt3EAmzYWLZvz7Y69EbZY"
+          },
+          "read": [
+            "payment.status",
+            "payment.receipt_url"
+          ]
+        }
+      }
+    },
+    "operations/updatePayment": {
+      "hash": "44c71e68b53d6661e342a22c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adjusts the amount or tip of an authorized payment before capture.",
+        "example": {
+          "args": {
+            "payment_id": "bP9mAsEMYPUGjjGNaNO5ZDVyLhSZY",
+            "idempotency_key": "956cc151-761a-45aa-96b3-66704a9e91a6",
+            "payment": {
+              "tip_money": {
+                "amount": 300,
+                "currency": "USD"
+              }
+            }
+          },
+          "read": [
+            "payment.tip_money",
+            "payment.total_money"
+          ]
+        }
+      }
+    },
+    "operations/cancelPayment": {
+      "hash": "5c5652661db46f1f2e1602c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Voids an authorized payment that has not been captured.",
+        "example": {
+          "args": {
+            "payment_id": "bP9mAsEMYPUGjjGNaNO5ZDVyLhSZY"
+          },
+          "read": [
+            "payment.status"
+          ]
+        }
+      }
+    },
+    "operations/completePayment": {
+      "hash": "48d468d4d1cfe91070e2716f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Captures the funds of a previously authorized payment.",
+        "example": {
+          "args": {
+            "payment_id": "bP9mAsEMYPUGjjGNaNO5ZDVyLhSZY"
+          },
+          "read": [
+            "payment.status",
+            "payment.total_money"
+          ]
+        }
+      }
+    },
+    "operations/listPaymentRefunds": {
+      "hash": "8f17f843fb4ce7c0b8b2ad36",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists refunds issued within a time range.",
+        "example": {
+          "args": {
+            "status": "PENDING",
+            "limit": 25
+          },
+          "read": [
+            "refunds[0].id",
+            "refunds[0].amount_money"
+          ]
+        }
+      }
+    },
+    "operations/refundPayment": {
+      "hash": "2bd11b44f3ca62afe0afcfbe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Refunds all or part of a completed payment.",
+        "example": {
+          "args": {
+            "idempotency_key": "9b7f0d20-b481-4e10-81d2-1b8779b19f73",
+            "payment_id": "R2B3Z8WMVt3EAmzYWLZvz7Y69EbZY",
+            "amount_money": {
+              "amount": 500,
+              "currency": "USD"
+            },
+            "reason": "Order arrived late"
+          },
+          "read": [
+            "refund.id",
+            "refund.status"
+          ]
+        }
+      }
+    },
+    "operations/getPaymentRefund": {
+      "hash": "c85f832a8fa607b82415b4cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details and status of one refund.",
+        "example": {
+          "args": {
+            "refund_id": "R2B3Z8WMVt3EAmzYWLZvz7Y69EbZY_KlWP8IC1557ddwc9QMD2VBzm0xcQ1DKg"
+          },
+          "read": [
+            "refund.status",
+            "refund.amount_money"
+          ]
+        }
+      }
+    },
+    "operations/createSubscription": {
+      "hash": "8da346da5df86188c4a7760e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enrolls a customer in a subscription plan variation.",
+        "notes": "Square charges `card_id` when given and otherwise emails the customer an invoice.",
+        "example": {
+          "args": {
+            "location_id": "S8GWD5R9QB376",
+            "customer_id": "CHFGVKYY8RSV93M5KCYTG4PN0G",
+            "plan_variation_id": "6JHXF3B2CW3YKHDV4XEM674H",
+            "card_id": "ccof:qy5x8hHGYsgLrp4Q4GB"
+          },
+          "read": [
+            "subscription.id",
+            "subscription.status"
+          ]
+        }
+      }
+    },
+    "operations/bulkSwapPlan": {
+      "hash": "b76bd761ddc2c2e032cc9403",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules every active subscription on one plan variation to move to another.",
+        "example": {
+          "args": {
+            "old_plan_variation_id": "6JHXF3B2CW3YKHDV4XEM674H",
+            "new_plan_variation_id": "FQ7CDXXWSLUJRPM3GFJSJGZ7",
+            "location_id": "S8GWD5R9QB376"
+          },
+          "read": [
+            "affected_subscriptions"
+          ]
+        }
+      }
+    },
+    "operations/searchSubscriptions": {
+      "hash": "ac74a525d4c1c358fc485257",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches subscriptions by customer, location, or source.",
+        "example": {
+          "args": {
+            "query": {
+              "filter": {
+                "customer_ids": [
+                  "CHFGVKYY8RSV93M5KCYTG4PN0G"
+                ]
+              }
+            },
+            "limit": 10
+          },
+          "read": [
+            "subscriptions[0].id",
+            "subscriptions[0].status"
+          ]
+        }
+      }
+    },
+    "operations/retrieveSubscription": {
+      "hash": "bc1006b076416d5d500427df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one subscription, optionally with its scheduled actions.",
+        "example": {
+          "args": {
+            "subscription_id": "910afd30-464a-4e55-aa81-4f869b168784",
+            "include": "actions"
+          },
+          "read": [
+            "subscription.status",
+            "subscription.charged_through_date"
+          ]
+        }
+      }
+    },
+    "operations/updateSubscription": {
+      "hash": "60000164fbaca672702afc52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates settings on a subscription, such as its card on file or tax percentage.",
+        "example": {
+          "args": {
+            "subscription_id": "910afd30-464a-4e55-aa81-4f869b168784",
+            "subscription": {
+              "card_id": "ccof:qy5x8hHGYsgLrp4Q4GB",
+              "tax_percentage": "5"
+            }
+          },
+          "read": [
+            "subscription.card_id",
+            "subscription.version"
+          ]
+        }
+      }
+    },
+    "operations/deleteSubscriptionAction": {
+      "hash": "a2ae0c18602285c93e4d44ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a pending scheduled action, such as a planned cancellation.",
+        "example": {
+          "args": {
+            "subscription_id": "910afd30-464a-4e55-aa81-4f869b168784",
+            "action_id": "20348184-5589-56de-bae3-a040b9b8cf5b"
+          },
+          "read": [
+            "subscription.status"
+          ]
+        }
+      }
+    },
+    "operations/changeBillingAnchorDate": {
+      "hash": "2ca0047ab461179d07ab7d51",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a monthly subscription's billing to a different day of the month.",
+        "example": {
+          "args": {
+            "subscription_id": "910afd30-464a-4e55-aa81-4f869b168784",
+            "monthly_billing_anchor_date": 15
+          },
+          "read": [
+            "actions[0].type",
+            "actions[0].effective_date"
+          ]
+        }
+      }
+    },
+    "operations/cancelSubscription": {
+      "hash": "cd887eed1b847ffee287aecf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules a subscription to end after its current billing period.",
+        "example": {
+          "args": {
+            "subscription_id": "910afd30-464a-4e55-aa81-4f869b168784"
+          },
+          "read": [
+            "subscription.canceled_date"
+          ]
+        }
+      }
+    },
+    "operations/listSubscriptionEvents": {
+      "hash": "36d250421b9929106c1ab135",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the history of events for a subscription.",
+        "example": {
+          "args": {
+            "subscription_id": "910afd30-464a-4e55-aa81-4f869b168784",
+            "limit": 20
+          },
+          "read": [
+            "subscription_events[0].subscription_event_type",
+            "subscription_events[0].effective_date"
+          ]
+        }
+      }
+    },
+    "operations/pauseSubscription": {
+      "hash": "13fa36ce30011df603ab4524",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules a pause for an active subscription.",
+        "example": {
+          "args": {
+            "subscription_id": "910afd30-464a-4e55-aa81-4f869b168784",
+            "pause_cycle_duration": 2,
+            "pause_reason": "Customer is traveling"
+          },
+          "read": [
+            "actions[0].type",
+            "actions[0].effective_date"
+          ]
+        }
+      }
+    },
+    "operations/resumeSubscription": {
+      "hash": "6656ef39f7a5bfdf9a50f339",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Resumes a paused or deactivated subscription.",
+        "example": {
+          "args": {
+            "subscription_id": "910afd30-464a-4e55-aa81-4f869b168784",
+            "resume_change_timing": "IMMEDIATE"
+          },
+          "read": [
+            "subscription.status",
+            "actions[0].effective_date"
+          ]
+        }
+      }
+    },
+    "operations/swapPlan": {
+      "hash": "2d056f36470c1f77f405b4ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules one subscription to switch to a different plan variation.",
+        "example": {
+          "args": {
+            "subscription_id": "910afd30-464a-4e55-aa81-4f869b168784",
+            "new_plan_variation_id": "FQ7CDXXWSLUJRPM3GFJSJGZ7"
+          },
+          "read": [
+            "actions[0].type",
+            "actions[0].effective_date"
+          ]
+        }
+      }
+    }
+  }
+}

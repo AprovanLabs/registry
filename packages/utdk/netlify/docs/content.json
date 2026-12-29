@@ -1,0 +1,2811 @@
+{
+  "schemaVersion": 1,
+  "provider": "netlify",
+  "units": {
+    "overview": {
+      "hash": "27362dd6557dcf0e0bf2760d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Netlify API manages hosted websites and web apps, from creating a site and deploying its files to handling DNS, forms, notifications, and managed databases. What the API calls sites and accounts appear as projects and teams in the Netlify UI.",
+        "audience": "Web developers, platform teams, and agencies who automate deployments and site operations, as well as tools that publish sites on behalf of their users.",
+        "capabilities": [
+          "Create, configure, disable, and delete sites",
+          "Deploy files atomically and upload only the files Netlify lacks",
+          "Queue builds and add build hooks for external triggers",
+          "Roll back, lock, cancel, and inspect deploys",
+          "Read form submissions and send event notifications to webhooks or email",
+          "Manage Netlify DNS zones and records",
+          "Provision a Postgres database with branches, migrations, and snapshots",
+          "Start AI agent runs and inspect teams and environment variables"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "128e5014a8044d68000b8885",
+      "refs": "fd68bcb2e1f5507b9bc3982b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In your Netlify user settings, open **Applications > Personal access tokens** and select **New access token**. Copy the generated token and connect it as this provider's credential.",
+        "call": {
+          "operation": "getCurrentUser",
+          "args": {},
+          "description": "Fetches the Netlify user behind the token.",
+          "read": [
+            "email",
+            "site_count"
+          ]
+        },
+        "result": "The output shows the email address of the authenticated user and the number of sites counted for that user, confirming that Netlify accepts the token."
+      }
+    },
+    "authentication": {
+      "hash": "2ef135e1515ff3c9d8175478",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Netlify authenticates requests with an access token sent as a Bearer token in the `Authorization` header. Scripts use a personal access token, while integrations for other users go through OAuth2. Tokens have no granular scopes and act with the permissions of the user who issued them. Resetting your Netlify password invalidates every token created before the reset.",
+        "setup": [
+          "Open **Applications > Personal access tokens** in your Netlify user settings.",
+          "Select **New access token**, give it a descriptive name, and choose an expiration date.",
+          "If your team requires SAML single sign-on, sign in through SSO first and allow the token to access that team.",
+          "Select **Generate token** and copy the value before leaving the page.",
+          "Store the token as this provider's credential.",
+          "For a public integration, register an OAuth application under **Applications** and obtain tokens through the OAuth2 flow."
+        ],
+        "scopes": [],
+        "docsUrl": "https://docs.netlify.com/api-and-cli-guides/api-guides/get-started-with-api/#authentication"
+      }
+    },
+    "guides": {
+      "hash": "c459c10d3189d4ec7154848e",
+      "refs": "a7f55530dd7adadf519b1cfc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "deploy-new-site",
+            "title": "Create and deploy a new site",
+            "summary": "Create a site, declare its files, upload the one it needs, and check that the deploy is live.",
+            "steps": [
+              {
+                "title": "Create the site",
+                "body": "Pick a unique name. Keep the returned `id` for later calls.",
+                "call": {
+                  "operation": "createSite",
+                  "as": "site",
+                  "args": {
+                    "name": "harbor-coffee"
+                  }
+                }
+              },
+              {
+                "title": "Declare the deploy's files",
+                "body": "Map each path to the SHA1 digest of its contents. `required` lists the digests Netlify still needs.",
+                "call": {
+                  "operation": "createSiteDeploy",
+                  "as": "deploy",
+                  "args": {
+                    "title": "First launch",
+                    "files": {
+                      "/index.html": "30ed7dafda5b58ef514c27fb94466b819673e8c1"
+                    }
+                  },
+                  "bind": {
+                    "site_id": "site.id"
+                  }
+                },
+                "show": [
+                  "deploy.required"
+                ]
+              },
+              {
+                "title": "Upload the file",
+                "body": "Send the exact contents behind the digest. Skip this step in your own code when the digest is absent from `required`.",
+                "call": {
+                  "operation": "uploadDeployFile",
+                  "as": "upload",
+                  "args": {
+                    "path": "index.html",
+                    "body": "<h1>Harbor Coffee</h1>"
+                  },
+                  "bind": {
+                    "deploy_id": "deploy.id"
+                  }
+                }
+              },
+              {
+                "title": "Check the deploy state",
+                "body": "Repeat this call until `state` is `ready`, then open the site's URL.",
+                "call": {
+                  "operation": "getDeploy",
+                  "as": "status",
+                  "args": {},
+                  "bind": {
+                    "deploy_id": "deploy.id"
+                  }
+                },
+                "show": [
+                  "status.state",
+                  "site.ssl_url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "rollback-and-freeze",
+            "title": "Roll back a release and pause publishing",
+            "summary": "Put the previous production deploy back online and stop new builds from replacing it.",
+            "inputs": {
+              "domain": "harbor-coffee.netlify.app"
+            },
+            "steps": [
+              {
+                "title": "Resolve the site",
+                "body": "Look up the site by its domain to get its ID.",
+                "call": {
+                  "operation": "getSite",
+                  "as": "site",
+                  "args": {},
+                  "bind": {
+                    "site_id": "domain"
+                  }
+                }
+              },
+              {
+                "title": "Find the last two production deploys",
+                "body": "The newest successful production deploy is listed first, followed by the one before it.",
+                "call": {
+                  "operation": "listSiteDeploys",
+                  "as": "history",
+                  "args": {
+                    "production": true,
+                    "state": "ready",
+                    "per_page": 2
+                  },
+                  "bind": {
+                    "site_id": "site.id"
+                  }
+                },
+                "show": [
+                  "history[1].commit_ref"
+                ]
+              },
+              {
+                "title": "Publish the earlier deploy",
+                "body": "Netlify switches traffic to that deploy immediately without rebuilding.",
+                "call": {
+                  "operation": "restoreSiteDeploy",
+                  "as": "restored",
+                  "args": {},
+                  "bind": {
+                    "site_id": "site.id",
+                    "deploy_id": "history[1].id"
+                  }
+                }
+              },
+              {
+                "title": "Lock it in place",
+                "body": "Later commits still build but stay unpublished until you call `unlockDeploy`.",
+                "call": {
+                  "operation": "lockDeploy",
+                  "as": "pinned",
+                  "args": {},
+                  "bind": {
+                    "deploy_id": "restored.id"
+                  }
+                },
+                "show": [
+                  "pinned.id",
+                  "pinned.locked"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sync-form-submissions",
+            "title": "Sync form submissions to another service",
+            "summary": "Read recent submissions from a form, then subscribe a webhook to new ones.",
+            "inputs": {
+              "siteId": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+            },
+            "steps": [
+              {
+                "title": "List the site's forms",
+                "body": "Find the form whose responses you want to import.",
+                "call": {
+                  "operation": "listSiteForms",
+                  "as": "forms",
+                  "args": {},
+                  "bind": {
+                    "site_id": "siteId"
+                  }
+                },
+                "show": [
+                  "forms[0].name",
+                  "forms[0].submission_count"
+                ]
+              },
+              {
+                "title": "Read existing submissions",
+                "body": "Backfill your service with the first page of responses. The `data` object contains the submitted fields.",
+                "call": {
+                  "operation": "listFormSubmissions",
+                  "as": "submissions",
+                  "args": {
+                    "per_page": 50
+                  },
+                  "bind": {
+                    "form_id": "forms[0].id"
+                  }
+                },
+                "show": [
+                  "submissions[0].data"
+                ]
+              },
+              {
+                "title": "Subscribe to new submissions",
+                "body": "Register a webhook on the same site so each new verified submission is posted to your endpoint.",
+                "call": {
+                  "operation": "createHookBySiteId",
+                  "as": "webhook",
+                  "args": {
+                    "type": "url",
+                    "event": "submission_created",
+                    "data": {
+                      "url": "https://hooks.example.com/netlify/leads"
+                    }
+                  },
+                  "bind": {
+                    "querySiteId": "forms[0].site_id"
+                  }
+                },
+                "show": [
+                  "webhook.id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "set-up-dns",
+            "title": "Set up a DNS zone for a domain",
+            "summary": "Create a Netlify DNS zone in your team and add a record pointing a subdomain elsewhere.",
+            "inputs": {
+              "apex": "example.com"
+            },
+            "steps": [
+              {
+                "title": "Choose a team",
+                "body": "List your teams and take the slug of the one that should own the zone.",
+                "call": {
+                  "operation": "listAccountsForUser",
+                  "as": "teams",
+                  "args": {
+                    "minimal": true
+                  }
+                }
+              },
+              {
+                "title": "Create the zone",
+                "body": "Netlify assigns name servers to the new zone.",
+                "call": {
+                  "operation": "createDnsZone",
+                  "as": "zone",
+                  "args": {},
+                  "bind": {
+                    "name": "apex",
+                    "account_slug": "teams[0].slug"
+                  }
+                }
+              },
+              {
+                "title": "Add a record",
+                "body": "Add the records you need before switching name servers, including any MX records for email.",
+                "call": {
+                  "operation": "createDnsRecord",
+                  "as": "record",
+                  "args": {
+                    "type": "CNAME",
+                    "hostname": "help.example.com",
+                    "value": "support.example.net",
+                    "ttl": 3600
+                  },
+                  "bind": {
+                    "zone_id": "zone.id"
+                  }
+                },
+                "show": [
+                  "record.hostname"
+                ]
+              },
+              {
+                "title": "Update your registrar",
+                "body": "Set these as the domain's name servers at your registrar to start serving the zone.",
+                "show": [
+                  "zone.dns_servers"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "35123e9a0e9839d5a8c89016",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Lists return up to 100 items per page. Pass `page`, starting at 1, and optionally `per_page` to choose a smaller size. The `Link` response header points to the `next`, `prev`, and `last` pages. When reading only the result array, increase `page` until a page comes back shorter than the page size.",
+        "errors": "Errors come back as an HTTP status with a JSON body that usually carries `code` and `message`, and sometimes field-level `errors`. A 401 means the token is missing, expired, or revoked. A 403 commonly signals a plan restriction or missing permission, and 422 means Netlify could not process otherwise valid input. Requests that run longer than 30 seconds are terminated.",
+        "rateLimits": "Most operations allow 500 requests per minute. Deploys created through the API are limited to 3 per minute and 100 per day. The `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` headers report your current budget. Agent runs also return 429 when concurrency or AI credit limits are reached.",
+        "webhooks": "Outgoing hooks deliver events such as `deploy_created`, `deploy_failed`, and `submission_created` to a URL, email address, or another integration. Discover events with `listHookTypes` and subscribe with `createHookBySiteId`. When a webhook has a JWS secret, verify the `X-Webhook-Signature` header against the raw body. A 410 response from your endpoint deletes the hook, and `enableHook` revives one disabled after repeated failures. Build hooks run the other way: an external POST to their URL starts a build."
+      }
+    },
+    "groups": {
+      "hash": "730c0df08c3afe774e153c5d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "sites",
+            "title": "Sites",
+            "summary": "Create and manage sites, their metadata, and environment variables.",
+            "operations": [
+              "listSites",
+              "createSite",
+              "getSite",
+              "updateSite",
+              "deleteSite",
+              "getEnvVars",
+              "getEnvVar",
+              "getSiteMetadata",
+              "updateSiteMetadata",
+              "unlinkSiteRepo",
+              "enableSite",
+              "disableSite"
+            ]
+          },
+          {
+            "id": "deploys",
+            "title": "Deploys",
+            "summary": "Create, track, publish, lock, and remove deploys.",
+            "operations": [
+              "listSiteDeploys",
+              "createSiteDeploy",
+              "getSiteDeploy",
+              "updateSiteDeploy",
+              "deleteSiteDeploy",
+              "cancelSiteDeploy",
+              "restoreSiteDeploy",
+              "listSiteDeployedBranches",
+              "rollbackSiteDeploy",
+              "getDeploy",
+              "deleteDeploy",
+              "updateDeployValidations",
+              "lockDeploy",
+              "unlockDeploy"
+            ]
+          },
+          {
+            "id": "files-functions",
+            "title": "Files and functions",
+            "summary": "Inspect deployed files and upload files, functions, and server bundles.",
+            "operations": [
+              "searchSiteFunctions",
+              "listSiteFiles",
+              "getSiteFileByPathName",
+              "listDeployFiles",
+              "getDeployFileByPathName",
+              "uploadDeployFile",
+              "uploadDeployFunction",
+              "uploadDeployServer",
+              "uploadDeployEdgeFunction"
+            ]
+          },
+          {
+            "id": "builds",
+            "title": "Builds",
+            "summary": "Start and monitor builds, manage build hooks, and track build plugins.",
+            "operations": [
+              "listSiteBuildHooks",
+              "createSiteBuildHook",
+              "getSiteBuildHook",
+              "updateSiteBuildHook",
+              "deleteSiteBuildHook",
+              "listSiteBuilds",
+              "createSiteBuild",
+              "getSiteBuild",
+              "updateSiteBuildLog",
+              "notifyBuildStart",
+              "updatePlugin",
+              "getLatestPluginRuns",
+              "createPluginRun"
+            ]
+          },
+          {
+            "id": "forms",
+            "title": "Forms",
+            "summary": "Read forms and manage their submissions.",
+            "operations": [
+              "listSiteForms",
+              "deleteSiteForm",
+              "listSiteSubmissions",
+              "listFormSubmissions",
+              "listFormSubmission",
+              "deleteSubmission"
+            ]
+          },
+          {
+            "id": "notifications",
+            "title": "Notifications and webhooks",
+            "summary": "Send site events to webhooks, email, and other integrations.",
+            "operations": [
+              "listHooksBySiteId",
+              "createHookBySiteId",
+              "getHook",
+              "updateHook",
+              "deleteHook",
+              "enableHook",
+              "listHookTypes"
+            ]
+          },
+          {
+            "id": "dns",
+            "title": "DNS",
+            "summary": "Manage DNS zones, records, and site DNS setup.",
+            "operations": [
+              "getDnsForSite",
+              "configureDnsForSite",
+              "getDnsZones",
+              "createDnsZone",
+              "getDnsZone",
+              "deleteDnsZone",
+              "transferDnsZone",
+              "getDnsRecords",
+              "createDnsRecord",
+              "getIndividualDnsRecord",
+              "deleteDnsRecord"
+            ]
+          },
+          {
+            "id": "database",
+            "title": "Database",
+            "summary": "Manage a site's Postgres database, branches, compute, migrations, and snapshots.",
+            "operations": [
+              "getSiteDatabase",
+              "createSiteDatabase",
+              "deleteSiteDatabase",
+              "createSiteDatabaseBranch",
+              "listSiteDatabaseBranches",
+              "getSiteDatabaseBranch",
+              "deleteSiteDatabaseBranch",
+              "resetSiteDatabaseBranch",
+              "setSiteDatabaseBranchComputeSettings",
+              "getSiteDatabaseComputeSettings",
+              "setSiteDatabaseComputeSettings",
+              "clearSiteDatabaseComputeSettings",
+              "listSiteDatabaseMigrations",
+              "getSiteDatabaseMigration",
+              "runSiteDatabaseMigrations",
+              "createSiteDatabaseSnapshot",
+              "listSiteDatabaseSnapshots",
+              "deleteSiteDatabaseSnapshot",
+              "restoreSiteDatabaseSnapshot"
+            ]
+          },
+          {
+            "id": "ai",
+            "title": "AI agents and gateway",
+            "summary": "Run AI agents on sites and get credentials for AI Gateway.",
+            "operations": [
+              "createSiteAgentRunner",
+              "listSiteAgentRunnerHooks",
+              "createSiteAgentRunnerHook",
+              "getSiteAgentRunnerHook",
+              "updateSiteAgentRunnerHook",
+              "deleteSiteAgentRunnerHook",
+              "getAiGatewayToken",
+              "getAccountAiGatewayToken"
+            ]
+          },
+          {
+            "id": "preview-servers",
+            "title": "Preview Server hooks",
+            "summary": "Manage hooks that start or refresh Preview Servers.",
+            "operations": [
+              "listSiteDevServerHooks",
+              "createSiteDevServerHook",
+              "getSiteDevServerHook",
+              "updateSiteDevServerHook",
+              "deleteSiteDevServerHook"
+            ]
+          },
+          {
+            "id": "snippets",
+            "title": "Snippets",
+            "summary": "Inject code snippets into a site's pages.",
+            "operations": [
+              "listSiteSnippets",
+              "createSiteSnippet",
+              "getSiteSnippet",
+              "updateSiteSnippet",
+              "deleteSiteSnippet"
+            ]
+          },
+          {
+            "id": "assets",
+            "title": "Assets",
+            "summary": "Store and retrieve site assets on supported sites.",
+            "operations": [
+              "listSiteAssets",
+              "createSiteAsset",
+              "getSiteAssetInfo",
+              "updateSiteAsset",
+              "deleteSiteAsset",
+              "getSiteAssetPublicSignature"
+            ]
+          },
+          {
+            "id": "identity-addons",
+            "title": "Identity and add-ons",
+            "summary": "Look up Identity users and manage legacy add-on instances.",
+            "operations": [
+              "createServiceInstance",
+              "showServiceInstance",
+              "updateServiceInstance",
+              "deleteServiceInstance",
+              "getIdentityUser",
+              "lookupIdentityUser"
+            ]
+          },
+          {
+            "id": "teams",
+            "title": "Teams and user",
+            "summary": "Read your user profile, teams, plans, and audit logs.",
+            "operations": [
+              "listAccountTypesForUser",
+              "listAccountsForUser",
+              "getAccount",
+              "listAccountAuditEvents",
+              "getCurrentUser"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listSites": {
+      "hash": "8d1991b3a7e20b4f1cc2a7f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the sites you can access, with optional filters for name and ownership.",
+        "example": {
+          "args": {
+            "filter": "owner",
+            "per_page": 20
+          },
+          "read": [
+            "[0].id",
+            "[0].ssl_url"
+          ]
+        }
+      }
+    },
+    "operations/createSite": {
+      "hash": "bc316a04a391fd0a13e582fe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new Netlify site.",
+        "notes": "By default Netlify creates the site in your personal team. The Netlify UI calls sites projects and labels their ID as the Project ID.",
+        "example": {
+          "args": {
+            "name": "harbor-coffee",
+            "custom_domain": "www.example.com"
+          },
+          "read": [
+            "id",
+            "ssl_url"
+          ]
+        }
+      }
+    },
+    "operations/getSite": {
+      "hash": "b10e7f84b1eb9629746921a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a site's settings, domains, and currently published deploy.",
+        "notes": "Anywhere the API takes `site_id`, you can also pass one of the site's domains, such as `harbor-coffee.netlify.app`.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "ssl_url",
+            "published_deploy.id"
+          ]
+        }
+      }
+    },
+    "operations/updateSite": {
+      "hash": "f7ce61823b998064d06a4a15",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected settings on a site, such as its name or custom domains.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "custom_domain": "www.example.com",
+            "domain_aliases": [
+              "shop.example.com"
+            ]
+          },
+          "read": [
+            "custom_domain",
+            "domain_aliases"
+          ]
+        }
+      }
+    },
+    "operations/deleteSite": {
+      "hash": "6d6dab756ca4f7f25277bd61",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a site.",
+        "notes": "To take a site offline temporarily, use `disableSite`.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          }
+        }
+      }
+    },
+    "operations/getEnvVars": {
+      "hash": "087bb91c4d1941f1ddbf8284",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the environment variables shared across a team or set on one site.",
+        "notes": "Shared team variables are included only when the caller is a Team Owner.",
+        "example": {
+          "args": {
+            "account_id": "67a1f3c09b2d4e0018a7c552",
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "context_name": "production"
+          },
+          "read": [
+            "[0].key",
+            "[0].scopes"
+          ]
+        }
+      }
+    },
+    "operations/getEnvVar": {
+      "hash": "17b48164de05e05615ce41cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one environment variable and its values for each deploy context.",
+        "notes": "`key` is case-sensitive. When `is_secret` is true, the API reveals only local development values.",
+        "example": {
+          "args": {
+            "account_id": "67a1f3c09b2d4e0018a7c552",
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "key": "PUBLIC_API_URL"
+          },
+          "read": [
+            "scopes",
+            "values[0].value"
+          ]
+        }
+      }
+    },
+    "operations/searchSiteFunctions": {
+      "hash": "935398af44e9fe238f360ac7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds the serverless functions deployed for a site, grouped by branch.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "[0].branch",
+            "[0].functions"
+          ]
+        }
+      }
+    },
+    "operations/listSiteForms": {
+      "hash": "05fd17f27e2d85ed436b2e91",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the forms Netlify detected on a site, with their fields and submission counts.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "[0].name",
+            "[0].submission_count"
+          ]
+        }
+      }
+    },
+    "operations/deleteSiteForm": {
+      "hash": "5d297902276b770cf8fa6a02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a form and every submission it has received.",
+        "notes": "After deletion, new submissions to that form fail with a 404.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "form_id": "5d0c7e91ab34f6820c1e9d47b6a3f05812ce7d94"
+          }
+        }
+      }
+    },
+    "operations/listSiteSubmissions": {
+      "hash": "8f13b37b89f58f210419b51b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists verified submissions from all forms on a site.",
+        "notes": "Each entry's `data` object holds the submitted fields under their form names.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "per_page": 25
+          },
+          "read": [
+            "[0].email",
+            "[0].summary"
+          ]
+        }
+      }
+    },
+    "operations/listSiteFiles": {
+      "hash": "3cdba29ae56b7ba88beec586",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files in a site's published deploy with their digests and sizes.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "[0].path",
+            "[0].sha"
+          ]
+        }
+      }
+    },
+    "operations/listSiteAssets": {
+      "hash": "37d445a365bd17d8538da885",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the assets stored for a site.",
+        "notes": "Netlify enables the site asset operations only for certain sites.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "[0].name",
+            "[0].state"
+          ]
+        }
+      }
+    },
+    "operations/createSiteAsset": {
+      "hash": "886aa7578d7e85858ee29099",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a new site asset and returns the form details needed to upload its contents.",
+        "notes": "Post the file with the returned `form.fields` to `form.url`, then call `updateSiteAsset` to mark it uploaded.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "name": "spring-menu.pdf",
+            "size": 482113,
+            "content_type": "application/pdf",
+            "visibility": "private"
+          },
+          "read": [
+            "asset.id",
+            "form.url"
+          ]
+        }
+      }
+    },
+    "operations/getSiteAssetInfo": {
+      "hash": "de06239e54c15723e8e2e84e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the details and upload state of one site asset.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "asset_id": "69b3d820e4f17a00218c9e06"
+          },
+          "read": [
+            "state",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/updateSiteAsset": {
+      "hash": "e16d2ceabc1ac86e160b37db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the upload state of a site asset.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "asset_id": "69b3d820e4f17a00218c9e06",
+            "state": "uploaded"
+          },
+          "read": [
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/deleteSiteAsset": {
+      "hash": "ee681769df755ba408a55d25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a stored asset from a site.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "asset_id": "69b3d820e4f17a00218c9e06"
+          }
+        }
+      }
+    },
+    "operations/getSiteAssetPublicSignature": {
+      "hash": "a58a494a2f31bcc0c29bb576",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a URL for downloading a site asset, signed when the asset is private.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "asset_id": "69b3d820e4f17a00218c9e06"
+          },
+          "read": [
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/getSiteFileByPathName": {
+      "hash": "1e7403e615771db64e7ab81b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the details or raw contents of one file in the published deploy.",
+        "notes": "With `raw` set to `true`, the response is the original uploaded file before any post-processing.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "file_path": "index.html"
+          },
+          "read": [
+            "sha",
+            "size"
+          ]
+        }
+      }
+    },
+    "operations/listSiteSnippets": {
+      "hash": "aa859b4b91951d413849e297",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the code snippets injected into a site's pages.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "[0].title",
+            "[0].general_position"
+          ]
+        }
+      }
+    },
+    "operations/createSiteSnippet": {
+      "hash": "d6aa98a8fce9f59fba035c0a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a code snippet that Netlify injects into every HTML page of a site.",
+        "notes": "Pass the site in `pathSiteId`. `general` runs on every page and `goal` runs on the thank-you page after a form submission. Positions are `head` or `footer`.",
+        "example": {
+          "args": {
+            "pathSiteId": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "title": "Analytics",
+            "general": "<script defer src=\"https://stats.example.com/script.js\"></script>",
+            "general_position": "head"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getSiteSnippet": {
+      "hash": "eaf8e19740f86f687211f000",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one injected snippet from a site.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "snippet_id": "0"
+          },
+          "read": [
+            "general",
+            "general_position"
+          ]
+        }
+      }
+    },
+    "operations/updateSiteSnippet": {
+      "hash": "77bd488cf8ad463cc77be322",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the code and placement of an existing snippet.",
+        "example": {
+          "args": {
+            "pathSiteId": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "snippet_id": "0",
+            "title": "Analytics",
+            "general": "<script defer src=\"https://stats.example.com/script.js\"></script>",
+            "general_position": "footer"
+          }
+        }
+      }
+    },
+    "operations/deleteSiteSnippet": {
+      "hash": "901b0cebcd0be0bec213f9d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an injected snippet from a site.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "snippet_id": "0"
+          }
+        }
+      }
+    },
+    "operations/getSiteMetadata": {
+      "hash": "26937ab77c5045737d7c3e92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the custom metadata object stored on a site.",
+        "notes": "Snippets can insert metadata properties with Liquid template syntax.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          }
+        }
+      }
+    },
+    "operations/updateSiteMetadata": {
+      "hash": "9d3b7415117a1f106eb4a88e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the entire metadata object stored on a site.",
+        "notes": "This is a full replacement, so include every property you want to keep.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "body": {
+              "customer": "harbor-coffee",
+              "theme": "coastal"
+            }
+          }
+        }
+      }
+    },
+    "operations/listSiteBuildHooks": {
+      "hash": "f7088bad37cd73108827c019",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a site's build hooks and the branch each one builds.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "[0].title",
+            "[0].url"
+          ]
+        }
+      }
+    },
+    "operations/createSiteBuildHook": {
+      "hash": "3c3c1ef495c2c0b23d993d95",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a build hook URL that starts a build of a branch when it receives a POST request.",
+        "notes": "Anyone holding the URL can trigger builds. Builds must be active on the site for the hook to work.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "title": "CMS content published",
+            "branch": "main"
+          },
+          "read": [
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/getSiteBuildHook": {
+      "hash": "28363ed22257cf70160f23af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one build hook, including its trigger URL.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "id": "69c0a4f17d2b8e0035f6a913"
+          },
+          "read": [
+            "branch",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/updateSiteBuildHook": {
+      "hash": "87ae2111a04e8b7f7dd4b902",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the title or target branch of a build hook.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "id": "69c0a4f17d2b8e0035f6a913",
+            "title": "CMS staging preview",
+            "branch": "staging"
+          }
+        }
+      }
+    },
+    "operations/deleteSiteBuildHook": {
+      "hash": "6eb65b1e9192dfd990f18d84",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a build hook so its URL stops triggering builds.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "id": "69c0a4f17d2b8e0035f6a913"
+          }
+        }
+      }
+    },
+    "operations/listSiteDeploys": {
+      "hash": "6a5c6c85b5210715d6491125",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a site's deploy history, filterable by state, branch, or deploy context.",
+        "notes": "By default Netlify deletes most deploys after 30 days, or 90 days on paid plans, so older history may be gone.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "production": true,
+            "state": "ready",
+            "per_page": 10
+          },
+          "read": [
+            "[0].id",
+            "[0].deploy_ssl_url"
+          ]
+        }
+      }
+    },
+    "operations/createSiteDeploy": {
+      "hash": "23e6110d842423727fe9b238",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new deploy of a site from a map of file paths to SHA1 digests.",
+        "notes": "Upload each file whose digest appears in `required` with `uploadDeployFile`. Functions use SHA256 digests. Set `async` for large deploys, because requests time out after 30 seconds, and set `draft` to keep the deploy from going live.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "files": {
+              "/index.html": "30ed7dafda5b58ef514c27fb94466b819673e8c1"
+            },
+            "draft": true,
+            "title": "Spring menu preview"
+          },
+          "read": [
+            "id",
+            "required"
+          ]
+        }
+      }
+    },
+    "operations/getSiteDeploy": {
+      "hash": "025f00553a702f6c9ff78be5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the state and details of a deploy within a specific site.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1"
+          },
+          "read": [
+            "state",
+            "error_message"
+          ]
+        }
+      }
+    },
+    "operations/updateSiteDeploy": {
+      "hash": "faf4f27664f9f9fab7bb5c97",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Supplies or replaces the file and function manifest of an existing deploy.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1",
+            "files": {
+              "/index.html": "30ed7dafda5b58ef514c27fb94466b819673e8c1"
+            },
+            "commit_ref": "e83c5163316f89bfbde7d9ab23ca2e25604af290"
+          },
+          "read": [
+            "state",
+            "required"
+          ]
+        }
+      }
+    },
+    "operations/deleteSiteDeploy": {
+      "hash": "cb37d14840ecbc70c3880852",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one deploy from a site's history.",
+        "notes": "Deletion is permanent. You cannot delete the deploy currently live on the main URL or one still in progress.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1"
+          }
+        }
+      }
+    },
+    "operations/cancelSiteDeploy": {
+      "hash": "9284edb8c2d140d9ffc23380",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a deploy that is still in progress.",
+        "example": {
+          "args": {
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1"
+          },
+          "read": [
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/restoreSiteDeploy": {
+      "hash": "cb8a1dca0c609e78b696d397",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Publishes an existing deploy as the live version of a site without rebuilding it.",
+        "notes": "With auto publishing on, the next Git-triggered production deploy replaces this one. Call `lockDeploy` to hold it in place.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1"
+          },
+          "read": [
+            "id",
+            "published_at"
+          ]
+        }
+      }
+    },
+    "operations/listSiteBuilds": {
+      "hash": "986db8d5338716685ac822b7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a site's builds, optionally only those for one commit.",
+        "notes": "The `sha` filter requires the full commit SHA.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "sha": "e83c5163316f89bfbde7d9ab23ca2e25604af290"
+          },
+          "read": [
+            "[0].deploy_id",
+            "[0].done"
+          ]
+        }
+      }
+    },
+    "operations/createSiteBuild": {
+      "hash": "52d657a4d65267cf3b378fde",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a new Netlify build for a site.",
+        "notes": "A build without `branch` targets production, and a non-production `branch` creates a branch deploy. The build waits in the queue when the team has no free build capacity.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "branch": "main",
+            "clear_cache": true,
+            "title": "Nightly rebuild"
+          },
+          "read": [
+            "id",
+            "deploy_id"
+          ]
+        }
+      }
+    },
+    "operations/listSiteDeployedBranches": {
+      "hash": "bd4406e7d7fb3ba9ce24964b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the branches that have been deployed for a site, with their branch URLs.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "[0].name",
+            "[0].ssl_url"
+          ]
+        }
+      }
+    },
+    "operations/unlinkSiteRepo": {
+      "hash": "41e97455caf812b0e9de33f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Disconnects a site from its Git repository.",
+        "notes": "This beta operation also deletes the repository's deploy keys and webhooks, along with the site's build hooks.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "id",
+            "git_provider"
+          ]
+        }
+      }
+    },
+    "operations/enableSite": {
+      "hash": "524bce5b29ae90a092402347",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Puts a site you disabled back online.",
+        "notes": "Sites disabled for exceeding usage or for spam cannot be re-enabled this way.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          }
+        }
+      }
+    },
+    "operations/disableSite": {
+      "hash": "d859cf4afa292211b5ac4ca2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a site from serving content while keeping its configuration.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "reason": "Seasonal campaign ended"
+          }
+        }
+      }
+    },
+    "operations/getSiteBuild": {
+      "hash": "6f2342ea5b09ae71563c048e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the status of one build and the deploy it produces.",
+        "example": {
+          "args": {
+            "build_id": "69c7e1b4a03f5d0042b8e6c0"
+          },
+          "read": [
+            "done",
+            "error"
+          ]
+        }
+      }
+    },
+    "operations/updateSiteBuildLog": {
+      "hash": "f2f448dca35dbd22868dea47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Appends a message to a section of a build's log.",
+        "example": {
+          "args": {
+            "build_id": "69c7e1b4a03f5d0042b8e6c0",
+            "message": "Generated 148 pages",
+            "section": "building",
+            "error": false
+          }
+        }
+      }
+    },
+    "operations/notifyBuildStart": {
+      "hash": "bf93550307878f837f00d263",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a build as started and records the versions of the build tooling.",
+        "example": {
+          "args": {
+            "build_id": "69c7e1b4a03f5d0042b8e6c0",
+            "build_version": "36.2.0"
+          }
+        }
+      }
+    },
+    "operations/getDnsForSite": {
+      "hash": "a822d6be4c5323ee5ca24f6c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the Netlify DNS zones attached to a site.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "[0].name",
+            "[0].dns_servers"
+          ]
+        }
+      }
+    },
+    "operations/configureDnsForSite": {
+      "hash": "7422c0a46ca568bd413c8f97",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates any missing DNS zones and records for a site's custom domain and aliases.",
+        "notes": "Netlify usually does this automatically when the custom domain is set.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "[0].name",
+            "[0].errors"
+          ]
+        }
+      }
+    },
+    "operations/rollbackSiteDeploy": {
+      "hash": "31b41235fb375cba31875a5d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rolls a site back to the earlier deploy recorded on its current production deploy.",
+        "notes": "Nothing changes when the current deploy has no `rollback_id`. To choose a specific deploy, use `restoreSiteDeploy`.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          }
+        }
+      }
+    },
+    "operations/getDeploy": {
+      "hash": "58af3f02db05291ad41e2c8c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a deploy by its ID alone, without needing the site ID.",
+        "notes": "Poll this until `state` is `ready` or `error` to follow an asynchronous deploy.",
+        "example": {
+          "args": {
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1"
+          },
+          "read": [
+            "state",
+            "deploy_ssl_url"
+          ]
+        }
+      }
+    },
+    "operations/deleteDeploy": {
+      "hash": "2aa2ca2e97b134ac1390616b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a deploy for deletion using only its ID.",
+        "notes": "The deploy's permalink, logs, and unique functions become inaccessible.",
+        "example": {
+          "args": {
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1"
+          }
+        }
+      }
+    },
+    "operations/updateDeployValidations": {
+      "hash": "b6d56675cdad8201bae3e62a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records secret-scanning results in a deploy's validation report.",
+        "example": {
+          "args": {
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1",
+            "secrets_scan": {
+              "scannedFilesCount": 148,
+              "secretsScanMatches": []
+            }
+          },
+          "read": [
+            "secret_scan_result.scannedFilesCount"
+          ]
+        }
+      }
+    },
+    "operations/lockDeploy": {
+      "hash": "9e8a6f2e86de047d6e947285",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pins a site to one deploy so that later deploys build without publishing.",
+        "notes": "Locking a deploy that isn't live publishes it first. If publishing is gated, the change is queued and you can follow it with `getDeploy`.",
+        "example": {
+          "args": {
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1"
+          },
+          "read": [
+            "locked",
+            "published_at"
+          ]
+        }
+      }
+    },
+    "operations/unlockDeploy": {
+      "hash": "c58aa2dfd4e8dfb8ba282b70",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unlocks a deploy and resumes automatic publishing for its site.",
+        "example": {
+          "args": {
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1"
+          },
+          "read": [
+            "locked"
+          ]
+        }
+      }
+    },
+    "operations/listDeployFiles": {
+      "hash": "f7e6643a8682a4317d71d56a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files contained in a specific deploy.",
+        "example": {
+          "args": {
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1"
+          },
+          "read": [
+            "[0].path",
+            "[0].size"
+          ]
+        }
+      }
+    },
+    "operations/getDeployFileByPathName": {
+      "hash": "cfa3ce88a9c57601fdc1d137",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the details or raw contents of one file from a specific deploy.",
+        "example": {
+          "args": {
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1",
+            "path": "index.html"
+          },
+          "read": [
+            "sha",
+            "mime_type"
+          ]
+        }
+      }
+    },
+    "operations/uploadDeployFile": {
+      "hash": "700b6078ef4d180501ea0d2a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads the contents of a file that a new deploy is waiting for.",
+        "notes": "The contents must match the SHA1 declared in `createSiteDeploy`. Netlify starts processing once every required file has arrived.",
+        "example": {
+          "args": {
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1",
+            "path": "index.html",
+            "body": "<h1>Harbor Coffee</h1>"
+          },
+          "read": [
+            "path",
+            "sha"
+          ]
+        }
+      }
+    },
+    "operations/uploadDeployFunction": {
+      "hash": "664892f9bb8331e975a86cac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a zipped serverless function bundle for a deploy.",
+        "notes": "Use the bare function name without a directory or extension. Set `runtime` to `js` or `go`.",
+        "example": {
+          "description": "Uploads a function. Replace the sample body with the bytes of the zipped bundle.",
+          "args": {
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1",
+            "name": "send-order",
+            "runtime": "js",
+            "body": "zipped function bundle bytes"
+          },
+          "read": [
+            "name",
+            "region"
+          ]
+        }
+      }
+    },
+    "operations/uploadDeployServer": {
+      "hash": "4f8ea8cd2ff8eecb49398ea6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads the Netlify Server bundle declared for a deploy.",
+        "notes": "Upload only when the deploy's `required_server` holds a SHA256 digest. A deploy has at most one server.",
+        "example": {
+          "description": "Uploads a server. Replace the sample body with the bytes of the server bundle.",
+          "args": {
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1",
+            "code_sha": "9f2c4e7a1b8d3056c9e1f4a7b2d6c8035e9a1f7c4b6d2e8093a5c7f1b4d6e802",
+            "body": "server bundle bytes"
+          }
+        }
+      }
+    },
+    "operations/uploadDeployEdgeFunction": {
+      "hash": "0d0fb8eea6bdf63d0da3a36a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads an edge functions bundle that a deploy is waiting for.",
+        "notes": "Take `code_sha` from the deploy's `required_edge_functions` list.",
+        "example": {
+          "description": "Uploads edge functions. Replace the sample body with the bytes of the bundle.",
+          "args": {
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1",
+            "code_sha": "4b7d1e9c2a6f8035d1c4e7b9a2f6d3085c1e9b7a4d2f6c8013e5a9c7b1d4f602",
+            "body": "edge functions bundle bytes"
+          }
+        }
+      }
+    },
+    "operations/updatePlugin": {
+      "hash": "ab4c3a616b04396fdfe476ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pins the version of a build plugin installed on a site.",
+        "notes": "Netlify marks this and the other build plugin operations as internal only.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "package": "@netlify/plugin-lighthouse",
+            "pinned_version": "6.0.0"
+          },
+          "read": [
+            "pinned_version"
+          ]
+        }
+      }
+    },
+    "operations/getLatestPluginRuns": {
+      "hash": "8c49ba41804a8b480146ddc2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the most recent results for selected build plugins on a site.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "packages": [
+              "@netlify/plugin-lighthouse"
+            ]
+          },
+          "read": [
+            "[0].state",
+            "[0].summary"
+          ]
+        }
+      }
+    },
+    "operations/createPluginRun": {
+      "hash": "9fc052dd5fec4120869482c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports the outcome of a build plugin run for a deploy.",
+        "example": {
+          "args": {
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1",
+            "package": "@netlify/plugin-lighthouse",
+            "version": "6.0.0",
+            "state": "success",
+            "reporting_event": "onPostBuild",
+            "title": "Lighthouse audit",
+            "summary": "Performance score: 96"
+          },
+          "read": [
+            "deploy_id",
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/listFormSubmissions": {
+      "hash": "5c87ffcf5d1b079db7956842",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the verified submissions received by one form.",
+        "example": {
+          "args": {
+            "form_id": "5d0c7e91ab34f6820c1e9d47b6a3f05812ce7d94",
+            "page": 1,
+            "per_page": 50
+          },
+          "read": [
+            "[0].id",
+            "[0].data"
+          ]
+        }
+      }
+    },
+    "operations/listHooksBySiteId": {
+      "hash": "b3cc7b29cbdd9cf2eab17e30",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the outgoing notification hooks on a site, optionally filtered by event or form.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "event": "deploy_failed"
+          },
+          "read": [
+            "[0].type",
+            "[0].disabled"
+          ]
+        }
+      }
+    },
+    "operations/createHookBySiteId": {
+      "hash": "4675003c0d98d94366024984",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a hook that calls a URL or sends a notification when an event occurs on a site.",
+        "notes": "Pass the site in `querySiteId`. The keys inside `data` depend on `type`; `listHookTypes` shows the fields and events each type supports.",
+        "example": {
+          "args": {
+            "querySiteId": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "type": "url",
+            "event": "deploy_failed",
+            "data": {
+              "url": "https://hooks.example.com/netlify/failures"
+            }
+          },
+          "read": [
+            "id",
+            "event"
+          ]
+        }
+      }
+    },
+    "operations/getHook": {
+      "hash": "acb5756cc4fdab669ee2ef5e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the configuration and delivery status of one outgoing hook.",
+        "example": {
+          "args": {
+            "hook_id": "69a8c3e15f0d7b001c4e2d77"
+          },
+          "read": [
+            "event",
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/updateHook": {
+      "hash": "29e1fcced97e365e18061eb3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes an existing outgoing hook's event or destination.",
+        "example": {
+          "args": {
+            "hook_id": "69a8c3e15f0d7b001c4e2d77",
+            "type": "url",
+            "event": "deploy_created",
+            "data": {
+              "url": "https://hooks.example.com/netlify/deploys"
+            }
+          },
+          "read": [
+            "event",
+            "data.url"
+          ]
+        }
+      }
+    },
+    "operations/deleteHook": {
+      "hash": "0b3e4652243ff2b66a02b4fa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes an outgoing hook.",
+        "example": {
+          "args": {
+            "hook_id": "69a8c3e15f0d7b001c4e2d77"
+          }
+        }
+      }
+    },
+    "operations/enableHook": {
+      "hash": "2ca989af6307701842fc2b64",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Re-enables an outgoing hook that Netlify disabled after repeated delivery errors.",
+        "example": {
+          "args": {
+            "hook_id": "69a8c3e15f0d7b001c4e2d77"
+          },
+          "read": [
+            "disabled"
+          ]
+        }
+      }
+    },
+    "operations/listHookTypes": {
+      "hash": "898694da85950c9912f101a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the available outgoing hook types with their supported events and fields.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "[0].name",
+            "[0].events"
+          ]
+        }
+      }
+    },
+    "operations/listAccountTypesForUser": {
+      "hash": "bac82d9d0ecbe75ac3773866",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the plans you can choose from when creating a new team.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].name",
+            "[0].monthly_dollar_price"
+          ]
+        }
+      }
+    },
+    "operations/listAccountsForUser": {
+      "hash": "1616c3f9b101438baab22a53",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teams the current user belongs to.",
+        "notes": "The API calls teams accounts, so an account's `id` is the `account_id` used elsewhere.",
+        "example": {
+          "args": {
+            "minimal": true
+          },
+          "read": [
+            "[0].id",
+            "[0].slug"
+          ]
+        }
+      }
+    },
+    "operations/getAccount": {
+      "hash": "bb75d94e7fc4264ba67fe4df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a team's plan, capabilities, and billing details.",
+        "example": {
+          "args": {
+            "account_id": "67a1f3c09b2d4e0018a7c552"
+          },
+          "read": [
+            "name",
+            "type_name"
+          ]
+        }
+      }
+    },
+    "operations/listAccountAuditEvents": {
+      "hash": "6bb2984f8bb65dd60e1b9a5b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists audit log events showing who changed what in a team.",
+        "notes": "The team audit log is available on Pro and Enterprise plans, and retention varies by plan.",
+        "example": {
+          "args": {
+            "account_id": "67a1f3c09b2d4e0018a7c552",
+            "per_page": 50
+          },
+          "read": [
+            "[0].payload.action",
+            "[0].payload.actor_name"
+          ]
+        }
+      }
+    },
+    "operations/createSiteAgentRunner": {
+      "hash": "1a4b8192ee27138f968cf618",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an AI agent run that works on a site's code from a prompt.",
+        "notes": "The run continues in the background. Use `mode: \"ask\"` for answers without code changes. A 429 means the concurrency or AI credit limit was reached.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "prompt": "Add alt text to every image on the menu page",
+            "agent": "claude",
+            "effort": "medium"
+          },
+          "read": [
+            "id",
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/listFormSubmission": {
+      "hash": "1ebd75ee7531718eda10a099",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a single form submission by its ID.",
+        "notes": "The lookup is for one submission, although the API schema describes the response as an array.",
+        "example": {
+          "args": {
+            "submission_id": "69c5b2d8e17a4f0029d3c810"
+          },
+          "read": [
+            "[0].email",
+            "[0].data"
+          ]
+        }
+      }
+    },
+    "operations/deleteSubmission": {
+      "hash": "83d7796f06e9761864231685",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one form submission.",
+        "example": {
+          "args": {
+            "submission_id": "69c5b2d8e17a4f0029d3c810"
+          }
+        }
+      }
+    },
+    "operations/createServiceInstance": {
+      "hash": "ee8cdc371c3d0b3c8bc6efb2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Provisions an instance of a legacy Netlify add-on for a site.",
+        "notes": "Add-on settings go inside `body.config`. Netlify has removed add-on commands from its CLI, and this example uses the historical `fauna` name.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "addon": "fauna",
+            "body": {
+              "config": {}
+            }
+          },
+          "read": [
+            "id",
+            "service_path"
+          ]
+        }
+      }
+    },
+    "operations/showServiceInstance": {
+      "hash": "f502e89c225f088f0d9532d5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the configuration and URLs of a site's add-on instance.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "addon": "fauna",
+            "instance_id": "5f3a9c1e7b2d408e6a1f3c57"
+          },
+          "read": [
+            "service_name",
+            "config"
+          ]
+        }
+      }
+    },
+    "operations/updateServiceInstance": {
+      "hash": "331f32e04d532e90e4bf3fdf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the configuration of an existing add-on instance.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "addon": "fauna",
+            "instance_id": "5f3a9c1e7b2d408e6a1f3c57",
+            "body": {
+              "config": {}
+            }
+          }
+        }
+      }
+    },
+    "operations/deleteServiceInstance": {
+      "hash": "907146c6661f29558d2d20fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an add-on instance from a site.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "addon": "fauna",
+            "instance_id": "5f3a9c1e7b2d408e6a1f3c57"
+          }
+        }
+      }
+    },
+    "operations/getIdentityUser": {
+      "hash": "8569e53ffd8ce2dbdbc2aafc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one Netlify Identity user of a site by UUID.",
+        "notes": "`identity_id` is the `identity_instance_id` value in the `getSite` response.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "identity_id": "6851e0b37c4a2f0015d9b6e8",
+            "user_id": "d41f7b63-2e98-4c05-b7a1-6f30e9c85d12"
+          },
+          "read": [
+            "email",
+            "last_sign_in_at"
+          ]
+        }
+      }
+    },
+    "operations/lookupIdentityUser": {
+      "hash": "7aef84250065eec2cf8e3238",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds one Netlify Identity user by exact email address.",
+        "notes": "Matching ignores case and trailing spaces but does not support partial addresses. An unknown email returns 404.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "identity_id": "6851e0b37c4a2f0015d9b6e8",
+            "email": "lena.ortiz@example.com"
+          },
+          "read": [
+            "id",
+            "app_metadata.roles"
+          ]
+        }
+      }
+    },
+    "operations/getCurrentUser": {
+      "hash": "22ba7dfc37ddc4d719165c48",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the profile of the Netlify user who owns the access token.",
+        "example": {
+          "args": {},
+          "read": [
+            "email",
+            "site_count"
+          ]
+        }
+      }
+    },
+    "operations/getDnsZones": {
+      "hash": "2a55e1231f19cd792317c7f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Netlify DNS zones you can access, across all teams or within one.",
+        "example": {
+          "args": {
+            "account_slug": "harbor-studio"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createDnsZone": {
+      "hash": "6b7c91cb2789c6ce4f15d3f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Netlify-managed DNS zone for a domain.",
+        "notes": "Point the domain's name servers at the returned `dns_servers` through your registrar or parent zone.",
+        "example": {
+          "args": {
+            "name": "example.com",
+            "account_slug": "harbor-studio"
+          },
+          "read": [
+            "id",
+            "dns_servers"
+          ]
+        }
+      }
+    },
+    "operations/getDnsZone": {
+      "hash": "2be9010027ba81d7e0ecfc7a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one DNS zone with its records and name servers.",
+        "example": {
+          "args": {
+            "zone_id": "68d2f6a0b94c1e0037a5d218"
+          },
+          "read": [
+            "name",
+            "dns_servers"
+          ]
+        }
+      }
+    },
+    "operations/deleteDnsZone": {
+      "hash": "dc2a87203a8fc375896c8239",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a DNS zone and the records in it.",
+        "notes": "Move the domain to another DNS provider first, or the domain and its email stop resolving.",
+        "example": {
+          "args": {
+            "zone_id": "68d2f6a0b94c1e0037a5d218"
+          }
+        }
+      }
+    },
+    "operations/transferDnsZone": {
+      "hash": "dd1e4217d7bbff2b110b4708",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Transfers a DNS zone to another team and owner.",
+        "example": {
+          "args": {
+            "zone_id": "68d2f6a0b94c1e0037a5d218",
+            "account_id": "67a1f3c09b2d4e0018a7c552",
+            "transfer_account_id": "68be4d27a1c093f5e6d20b84",
+            "transfer_user_id": "67a1f3bf5e8c2d0012f4a906"
+          },
+          "read": [
+            "account_slug"
+          ]
+        }
+      }
+    },
+    "operations/getDnsRecords": {
+      "hash": "c8899a45e4dee7c065047c2d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every record in a DNS zone.",
+        "example": {
+          "args": {
+            "zone_id": "68d2f6a0b94c1e0037a5d218"
+          },
+          "read": [
+            "[0].hostname",
+            "[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createDnsRecord": {
+      "hash": "5f923c115a19f3177fbc1218",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a DNS record to a zone.",
+        "notes": "Check `supported_record_types` on the zone. There is no update operation, so changing a record means replacing it.",
+        "example": {
+          "args": {
+            "zone_id": "68d2f6a0b94c1e0037a5d218",
+            "type": "CNAME",
+            "hostname": "help.example.com",
+            "value": "support.example.net",
+            "ttl": 3600
+          },
+          "read": [
+            "id",
+            "hostname"
+          ]
+        }
+      }
+    },
+    "operations/getIndividualDnsRecord": {
+      "hash": "6b97a951175689fbf3f21d66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one record from a DNS zone.",
+        "example": {
+          "args": {
+            "zone_id": "68d2f6a0b94c1e0037a5d218",
+            "dns_record_id": "68d2f71c3e8a5b0041c9f270"
+          },
+          "read": [
+            "value",
+            "ttl"
+          ]
+        }
+      }
+    },
+    "operations/deleteDnsRecord": {
+      "hash": "1b79174ef205b34586f892c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a single record from a DNS zone.",
+        "example": {
+          "args": {
+            "zone_id": "68d2f6a0b94c1e0037a5d218",
+            "dns_record_id": "68d2f71c3e8a5b0041c9f270"
+          }
+        }
+      }
+    },
+    "operations/listSiteDevServerHooks": {
+      "hash": "6b47b592a84dd025e504de1d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the hooks that trigger Preview Server actions for a site.",
+        "notes": "The API keeps the older name dev server for what the Netlify UI calls Preview Servers.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "[0].title",
+            "[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createSiteDevServerHook": {
+      "hash": "ce468129c8bc6343124dc0d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a webhook URL that starts a Preview Server or refreshes its content.",
+        "notes": "Give the URL to your CMS. For content refresh, the site should handle a `POST /__refresh` request in development mode.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "title": "CMS draft updated",
+            "branch": "staging",
+            "type": "content_refresh"
+          },
+          "read": [
+            "id",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/getSiteDevServerHook": {
+      "hash": "07fabbba088dd0675c5ed022",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one Preview Server hook and its trigger URL.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "id": "69b9e47a0c5d1f0026e8a34d"
+          },
+          "read": [
+            "branch",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/updateSiteDevServerHook": {
+      "hash": "ea5543590374d4a3e5aff6ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the title, branch, or action of a Preview Server hook.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "id": "69b9e47a0c5d1f0026e8a34d",
+            "title": "Restart staging preview",
+            "branch": "staging",
+            "type": "new_dev_server"
+          }
+        }
+      }
+    },
+    "operations/deleteSiteDevServerHook": {
+      "hash": "39234154155463e39d819a19",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a Preview Server hook from a site.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "id": "69b9e47a0c5d1f0026e8a34d"
+          }
+        }
+      }
+    },
+    "operations/listSiteAgentRunnerHooks": {
+      "hash": "98861b6140e3a90d93ca3a15",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the saved hooks that launch agent runs on a site.",
+        "notes": "Netlify's public API definition marks the agent runner hook operations as internal.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "[0].title",
+            "[0].prompt"
+          ]
+        }
+      }
+    },
+    "operations/createSiteAgentRunnerHook": {
+      "hash": "d42668f318e6b48261a03a5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a hook that starts an agent run with a saved prompt.",
+        "notes": "Save the returned `secret`, because later reads of the hook leave it out.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "title": "Weekly dependency update",
+            "branch": "main",
+            "prompt": "Update patch versions of npm dependencies and fix any failing tests",
+            "agent": "claude"
+          },
+          "read": [
+            "url",
+            "secret"
+          ]
+        }
+      }
+    },
+    "operations/getSiteAgentRunnerHook": {
+      "hash": "f8fb72f70acaf5fca1f477e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the prompt, branch, and URL of one agent runner hook.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "id": "69cb0d36f82a4c001e7b95a2"
+          },
+          "read": [
+            "prompt",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/updateSiteAgentRunnerHook": {
+      "hash": "bd603dad7ee9d93de02963ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the settings of an existing agent runner hook.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "id": "69cb0d36f82a4c001e7b95a2",
+            "title": "Weekly dependency update",
+            "branch": "main",
+            "prompt": "Update minor and patch versions of npm dependencies",
+            "agent": "codex"
+          }
+        }
+      }
+    },
+    "operations/deleteSiteAgentRunnerHook": {
+      "hash": "7a8ddcee92db4612ca5eabd1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an agent runner hook from a site.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "id": "69cb0d36f82a4c001e7b95a2"
+          }
+        }
+      }
+    },
+    "operations/getAiGatewayToken": {
+      "hash": "d437867b27abe7f5df4245b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues a temporary credential for calling Netlify AI Gateway on behalf of a site.",
+        "notes": "Point your AI client at the returned `url` and request a new token before `expires_at`.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "token",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/getAccountAiGatewayToken": {
+      "hash": "b774d7a08e5b87f1759e12fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues a temporary Netlify AI Gateway credential scoped to a whole team.",
+        "example": {
+          "args": {
+            "account_id": "67a1f3c09b2d4e0018a7c552"
+          },
+          "read": [
+            "token",
+            "expires_at"
+          ]
+        }
+      }
+    },
+    "operations/getSiteDatabase": {
+      "hash": "1f4a4b967b11e72002d28d1b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the connection string for a site's Netlify Database.",
+        "notes": "Without `role`, the connection uses `netlifydb_owner`. Treat the connection string as a secret.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "role": "netlifydb_readonly"
+          },
+          "read": [
+            "connection_string"
+          ]
+        }
+      }
+    },
+    "operations/createSiteDatabase": {
+      "hash": "2dabce2681d89481f3d4d80c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Provisions a managed Postgres database for a site, or returns the existing one.",
+        "notes": "The region defaults to the site's functions region and is fixed after creation. Netlify Database requires a credit-based plan.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "connection_string"
+          ]
+        }
+      }
+    },
+    "operations/deleteSiteDatabase": {
+      "hash": "db18ce4db0be1e8222d44e94",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a site's database with all of its branches and snapshots.",
+        "notes": "This cannot be undone, and snapshots are deleted along with the data.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          }
+        }
+      }
+    },
+    "operations/createSiteDatabaseBranch": {
+      "hash": "326b8f87b85f769eaa9d79ce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Forks an isolated database branch from production or another branch.",
+        "notes": "`branch_id` is usually the Git branch name. If the branch already exists, Netlify returns its current connection string.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "branch_id": "staging",
+            "parent_branch_id": "production"
+          },
+          "read": [
+            "connection_string"
+          ]
+        }
+      }
+    },
+    "operations/listSiteDatabaseBranches": {
+      "hash": "67e17fbc59e9a62d8193dab7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every branch of a site's database with its size, state, and compute status.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "branches[0].branch_id",
+            "branches[0].compute.current_state"
+          ]
+        }
+      }
+    },
+    "operations/getSiteDatabaseBranch": {
+      "hash": "a2fa7b8715203018a5f55e86",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the connection string and metadata for one database branch.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "branch_id": "staging",
+            "role": "netlifydb_readonly"
+          },
+          "read": [
+            "connection_string"
+          ]
+        }
+      }
+    },
+    "operations/deleteSiteDatabaseBranch": {
+      "hash": "cc820484c6e93215c0f02b3b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one branch of a site's database.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "branch_id": "feature-checkout"
+          }
+        }
+      }
+    },
+    "operations/resetSiteDatabaseBranch": {
+      "hash": "791355a29254a34079f431f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Resets a non-production database branch to a fresh copy of its source branch.",
+        "notes": "Changes made on the target branch are discarded. A branch already in sync is skipped unless `force` is set.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "branch_id": "staging",
+            "source_branch_id": "production",
+            "force": true
+          },
+          "read": [
+            "reset"
+          ]
+        }
+      }
+    },
+    "operations/setSiteDatabaseBranchComputeSettings": {
+      "hash": "6ff3be6d957270f8b53c3d45",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Overrides the compute range or idle timeout for one database branch.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "branch_id": "staging",
+            "max_cu": 1,
+            "sleep_timeout_seconds": 300
+          },
+          "read": [
+            "max_cu",
+            "sleep_timeout_seconds"
+          ]
+        }
+      }
+    },
+    "operations/getSiteDatabaseComputeSettings": {
+      "hash": "ddaa5994fa179e2495001eec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the effective compute limits and idle timeout for a site's database.",
+        "notes": "All compute settings operations require the Pro plan or higher.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "max_cu",
+            "sleep_timeout_seconds"
+          ]
+        }
+      }
+    },
+    "operations/setSiteDatabaseComputeSettings": {
+      "hash": "a4812642cfd84c64d5271c1b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the default autoscaling range and idle timeout for a site's database.",
+        "notes": "Compute units range from 0.25 to 16, with at most 8 between `min_cu` and `max_cu`. Set `sleep_timeout_seconds` to `-1` to stay always on. These settings apply to new branches.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "min_cu": 0.5,
+            "max_cu": 4,
+            "sleep_timeout_seconds": 600
+          },
+          "read": [
+            "min_cu",
+            "max_cu"
+          ]
+        }
+      }
+    },
+    "operations/clearSiteDatabaseComputeSettings": {
+      "hash": "06bce21a112a94636ba0f5ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores a database's compute settings to the defaults for its plan.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          }
+        }
+      }
+    },
+    "operations/listSiteDatabaseMigrations": {
+      "hash": "2d307c41b935b78b1eda4667",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the schema migrations available on a database branch and whether each has been applied.",
+        "notes": "A 423 response means the database is disabled.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "branch": "staging"
+          },
+          "read": [
+            "migrations[0].name",
+            "migrations[0].applied"
+          ]
+        }
+      }
+    },
+    "operations/getSiteDatabaseMigration": {
+      "hash": "6be74ccd16f3bd4606657816",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the contents of one named migration file.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "name": "0001_create_orders",
+            "branch": "staging"
+          },
+          "read": [
+            "path",
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/runSiteDatabaseMigrations": {
+      "hash": "93b749f2f863d67936d2b587",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies the pending migrations from a deploy to its database branch.",
+        "notes": "Use `dry_run` to validate without applying. A 409 means an already applied migration was edited or removed.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "deploy_id": "69c7e1b4a03f5d0042b8e6c1",
+            "dry_run": true
+          }
+        }
+      }
+    },
+    "operations/createSiteDatabaseSnapshot": {
+      "hash": "9d50aea596f0127487b616fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes a point-in-time snapshot of a database branch.",
+        "notes": "Snapshots created through the API don't expire by time, but they count against the same per-plan limit as backups taken on publish.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "branch_id": "production",
+            "name": "before-price-update"
+          },
+          "read": [
+            "id",
+            "timestamp"
+          ]
+        }
+      }
+    },
+    "operations/listSiteDatabaseSnapshots": {
+      "hash": "86a41135f81e62d224d98e51",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the snapshots stored for a site's database.",
+        "notes": "`source_branch_id` is an internal provider identifier, so it won't match the branch name you pass to other calls.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945"
+          },
+          "read": [
+            "snapshots[0].id",
+            "snapshots[0].timestamp"
+          ]
+        }
+      }
+    },
+    "operations/deleteSiteDatabaseSnapshot": {
+      "hash": "1afed3168a1c7de98023bdbe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a single database snapshot.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "snapshot_id": "snap-quiet-harbor-8f3a21c6"
+          }
+        }
+      }
+    },
+    "operations/restoreSiteDatabaseSnapshot": {
+      "hash": "734a65f9334def35ed3e958b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces a database branch's contents with those of a snapshot.",
+        "notes": "Omitting `branch_id` overwrites the production branch. Restore into a separate branch to inspect the data first.",
+        "example": {
+          "args": {
+            "site_id": "8c4e2a17-5b9d-4f36-a0e8-3d71c6b2f945",
+            "snapshot_id": "snap-quiet-harbor-8f3a21c6",
+            "branch_id": "staging"
+          }
+        }
+      }
+    }
+  }
+}

@@ -219,6 +219,82 @@ const SCHEMA_KEYS = [
   "nullable",
 ];
 
+const schemaParts = (schema: JsonSchema, key: "allOf" | "anyOf" | "oneOf"): JsonSchema[] => {
+  const parts = schema[key];
+  return Array.isArray(parts) ? parts.filter(isObject) : [];
+};
+const declaredProps = (schema: JsonSchema): Record<string, unknown> =>
+  isObject(schema.properties) ? schema.properties : {};
+const requiredProps = (schema: JsonSchema): string[] =>
+  Array.isArray(schema.required) ? schema.required.map(String) : [];
+const MERGEABLE_KEYS = new Set([
+  "type",
+  "description",
+  "properties",
+  "required",
+  "additionalProperties",
+]);
+
+/**
+ * Some specs write `additionalProperties: false` alongside a composition whose
+ * parts require properties that flag forbids. Read literally, no value is
+ * valid, so the closure moves to where the composition can honor it. Schemas
+ * that some value can satisfy are left alone.
+ */
+function reconcileClosedComposition(schema: JsonSchema): JsonSchema {
+  const forbids = (owner: JsonSchema, other: JsonSchema) =>
+    owner.additionalProperties === false &&
+    [...requiredProps(other), ...schemaParts(other, "allOf").flatMap(requiredProps)].some(
+      (name) => !Object.hasOwn(declaredProps(owner), name)
+    );
+
+  for (const key of ["oneOf", "anyOf"] as const) {
+    const options = schemaParts(schema, key);
+    if (!options.length || !options.every((option) => forbids(schema, option))) continue;
+    delete schema.additionalProperties;
+    if (Object.keys(declaredProps(schema)).length) continue;
+    for (const option of options) {
+      if (option.additionalProperties === undefined && isObject(option.properties))
+        option.additionalProperties = false;
+    }
+  }
+
+  const parts = schemaParts(schema, "allOf");
+  const all = [schema, ...parts];
+  if (!parts.length || !all.some((a) => all.some((b) => a !== b && forbids(a, b)))) return schema;
+  const mergeable =
+    parts.every((part) => Object.keys(part).every((key) => MERGEABLE_KEYS.has(key))) &&
+    all.every(
+      (part) =>
+        (part.type === undefined || part.type === "object") &&
+        (part.additionalProperties === undefined || part.additionalProperties === false)
+    );
+  if (!mergeable) {
+    // Shapes that can't be merged safely only lose the conflicting closure.
+    const conflicting = all.filter((a) => all.some((b) => a !== b && forbids(a, b)));
+    for (const part of conflicting) delete part.additionalProperties;
+    return schema;
+  }
+  const properties: Record<string, unknown> = { ...declaredProps(schema) };
+  for (const part of parts) {
+    for (const [name, value] of Object.entries(declaredProps(part))) {
+      const current = properties[name];
+      properties[name] =
+        current === undefined || JSON.stringify(current) === JSON.stringify(value)
+          ? value
+          : { allOf: [current, value] };
+    }
+  }
+  const { allOf: _allOf, ...rest } = schema;
+  return {
+    type: "object",
+    ...rest,
+    required: [...new Set(all.flatMap(requiredProps))],
+    properties,
+    additionalProperties: false,
+  };
+}
+
 /**
  * Copies a schema into a self-contained JSON Schema. Refs are expanded within a
  * fixed depth and node budget so large, cyclic models stay bounded.
@@ -228,7 +304,8 @@ function compactSchema(
   source: unknown,
   maxDepth: number,
   budgetNodes: number,
-  describe = true
+  describe = true,
+  repairCompositions = false
 ): JsonSchema {
   let budget = budgetNodes;
   const visit = (raw: unknown, depth: number, refs: Set<string>): JsonSchema => {
@@ -278,7 +355,7 @@ function compactSchema(
       if (Array.isArray(node[key]))
         out[key] = node[key].map((v: unknown) => visit(v, depth + 1, seen));
     }
-    return out;
+    return repairCompositions ? reconcileClosedComposition(out) : out;
   };
   return visit(source, 0, new Set());
 }
@@ -363,7 +440,7 @@ function buildDescriptor(
       : {}),
     effect: effectFromHttpMethod(tool.method),
     inputSchema: definition.rawInputSchema
-      ? compactSchema(document, definition.rawInputSchema, 3, 200)
+      ? compactSchema(document, definition.rawInputSchema, 3, 200, true, true)
       : { type: "object", properties: {} },
     ...(outputSchema ? { outputSchema } : {}),
     ...(response.kind === "streaming" ? { streaming: "response" as const } : {}),

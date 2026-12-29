@@ -1,0 +1,1544 @@
+{
+  "schemaVersion": 1,
+  "provider": "loops",
+  "units": {
+    "overview": {
+      "hash": "1e1b24e540efc3bfc3f89cb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Loops API manages an email audience, sends transactional email, triggers automated workflows with product events, and builds campaigns and email content programmatically.",
+        "audience": "SaaS engineers and growth teams who connect product activity to lifecycle and transactional email.",
+        "capabilities": [
+          "Create, update, and find contacts with custom properties",
+          "Send transactional email from published templates",
+          "Trigger workflows by sending events",
+          "Draft, validate, and publish transactional templates",
+          "Build campaigns for mailing lists or audience segments",
+          "Assemble workflow graphs from triggers, timers, and branches",
+          "Manage reusable email themes and components"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "00a97cfce5770d92de8fcf4d",
+      "refs": "b06b827734f397b7080e8f8b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Generate an API key in Loops under **Settings > API** and connect it as this provider's credential.",
+        "call": {
+          "operation": "apiKey",
+          "args": {},
+          "description": "Verifies the API key.",
+          "read": [
+            "success",
+            "teamName"
+          ]
+        },
+        "result": "`success` confirms the key is valid, and `teamName` shows which Loops team it belongs to."
+      }
+    },
+    "authentication": {
+      "hash": "e57cd415ee5a14923196f2ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Loops accepts a team API key as a bearer token. Each key has full access to its team's API.",
+        "setup": [
+          "Open your Loops dashboard and go to **Settings > API**.",
+          "Generate a new API key and give it a name.",
+          "Copy the key and store it as this provider's credential."
+        ],
+        "scopes": [],
+        "docsUrl": "https://loops.so/docs/api-reference/intro"
+      }
+    },
+    "guides": {
+      "hash": "c1166c1666495a528bc742e8",
+      "refs": "04a715d0f6ee564a08073a04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "start-onboarding",
+            "title": "Trigger a workflow for a contact",
+            "summary": "Look up a contact, confirm mail can reach them, and send an event that starts a workflow.",
+            "inputs": {
+              "email": "maya@example.com"
+            },
+            "steps": [
+              {
+                "title": "Find the contact",
+                "body": "Look up the contact by email address. An empty array means nobody matched.",
+                "call": {
+                  "operation": "findContact",
+                  "as": "found",
+                  "args": {},
+                  "bind": {
+                    "email": "email"
+                  }
+                },
+                "show": [
+                  "found[0].firstName"
+                ]
+              },
+              {
+                "title": "Check suppression",
+                "body": "Suppressed contacts do not receive email until they are removed from the suppression list.",
+                "call": {
+                  "operation": "getSuppressionStatusForContact",
+                  "as": "status",
+                  "args": {},
+                  "bind": {
+                    "email": "found[0].email"
+                  }
+                },
+                "show": [
+                  "status.isSuppressed"
+                ]
+              },
+              {
+                "title": "Send the event",
+                "body": "Any workflow listening for `trialStarted` now runs for this contact. Event properties can be used inside the workflow's emails.",
+                "call": {
+                  "operation": "sendEvent",
+                  "as": "event",
+                  "args": {
+                    "body": {
+                      "eventName": "trialStarted",
+                      "eventProperties": {
+                        "plan": "starter"
+                      }
+                    }
+                  },
+                  "bind": {
+                    "body.email": "status.contact.email"
+                  }
+                },
+                "show": [
+                  "event.success"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "publish-template",
+            "title": "Create and publish a transactional template",
+            "summary": "Draft a password reset template and make it available for sending.",
+            "steps": [
+              {
+                "title": "Create the template",
+                "body": "Loops creates an empty draft message with it.",
+                "call": {
+                  "operation": "createTransactionalEmail",
+                  "as": "template",
+                  "args": {
+                    "name": "Password reset"
+                  }
+                }
+              },
+              {
+                "title": "Write the content",
+                "body": "`fromEmail` is only the part before the @ sign. Pass the revision ID so you do not overwrite someone else's edit.",
+                "call": {
+                  "operation": "updateEmailMessage",
+                  "as": "message",
+                  "args": {
+                    "subject": "Reset your password",
+                    "fromName": "Acme",
+                    "fromEmail": "support",
+                    "lmx": "<Paragraph>Follow the link in this email to reset your password.</Paragraph>"
+                  },
+                  "bind": {
+                    "emailMessageId": "template.draftEmailMessageId",
+                    "expectedRevisionId": "template.draftEmailMessageContentRevisionId"
+                  }
+                },
+                "show": [
+                  "message.subject"
+                ]
+              },
+              {
+                "title": "Check for problems",
+                "body": "Guardian errors block publishing. Warnings are advisory.",
+                "call": {
+                  "operation": "runGuardianChecksOnEmailMessage",
+                  "as": "checks",
+                  "args": {},
+                  "bind": {
+                    "emailMessageId": "message.id"
+                  }
+                },
+                "show": [
+                  "checks.errors"
+                ]
+              },
+              {
+                "title": "Publish the draft",
+                "body": "After publishing, send it with `sendTransactionalEmail`.",
+                "call": {
+                  "operation": "publishTransactionalEmailDraft",
+                  "as": "published",
+                  "args": {},
+                  "bind": {
+                    "transactionalId": "template.id"
+                  }
+                },
+                "show": [
+                  "published.publishedEmailMessageId"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "draft-campaign",
+            "title": "Draft a campaign for a segment",
+            "summary": "Save an audience segment and prepare a campaign for it.",
+            "steps": [
+              {
+                "title": "Create a segment",
+                "body": "Segments select contacts by their properties.",
+                "call": {
+                  "operation": "createAudienceSegment",
+                  "as": "segment",
+                  "args": {
+                    "name": "Trial users",
+                    "filter": {
+                      "match": "all",
+                      "conditions": [
+                        {
+                          "type": "property",
+                          "key": "userGroup",
+                          "operator": "equals",
+                          "value": "trial"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Create the campaign draft",
+                "body": "Campaigns created through the API start as drafts.",
+                "call": {
+                  "operation": "createCampaign",
+                  "as": "campaign",
+                  "args": {
+                    "name": "Trial ending offer"
+                  },
+                  "bind": {
+                    "audienceSegmentId": "segment.id"
+                  }
+                },
+                "show": [
+                  "campaign.status"
+                ]
+              },
+              {
+                "title": "Set the subject",
+                "body": "Edit the message Loops created for the campaign.",
+                "call": {
+                  "operation": "updateEmailMessage",
+                  "as": "message",
+                  "args": {
+                    "subject": "Keep your workspace after the trial",
+                    "previewText": "20% off your first year"
+                  },
+                  "bind": {
+                    "emailMessageId": "campaign.emailMessageId",
+                    "expectedRevisionId": "campaign.emailMessageContentRevisionId"
+                  }
+                },
+                "show": [
+                  "message.subject"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "e86686fdc934b643ade5cafc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Paginated lists accept `perPage` and return `pagination.nextCursor`. Pass it as `cursor` to fetch the next page.",
+        "errors": "Failures include a message, often with `success: false`. Creating a duplicate contact returns 409. Edits that carry an outdated `expectedRevisionId` are also rejected with 409, so reload and retry.",
+        "rateLimits": "Most endpoints allow 10 requests per second per team. Content endpoints such as campaigns, themes, and workflows allow 60 requests per rolling minute. Retry with backoff after a 429.",
+        "webhooks": "Webhooks are configured under **Settings > Webhooks** in Loops. They report contact and email events such as deliveries, opens, and bounces. Verify the signature on each request with your signing secret."
+      }
+    },
+    "groups": {
+      "hash": "a868380ee9594de1d20c2ad7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "contacts",
+            "title": "Contacts",
+            "summary": "Manage audience contacts, properties, and suppression.",
+            "operations": [
+              "createContact",
+              "updateContact",
+              "findContact",
+              "deleteContact",
+              "removeContactFromSuppressionList",
+              "listContactProperties",
+              "createContactProperty",
+              "getSuppressionStatusForContact"
+            ]
+          },
+          {
+            "id": "mailing-lists-and-segments",
+            "title": "Mailing lists and segments",
+            "summary": "Read mailing lists and define audience segments.",
+            "operations": [
+              "listMailingLists",
+              "getAudienceSegment",
+              "listAudienceSegments",
+              "createAudienceSegment"
+            ]
+          },
+          {
+            "id": "events",
+            "title": "Events",
+            "summary": "Send events and inspect the event patterns workflows listen for.",
+            "operations": [
+              "sendEvent",
+              "listEventPatterns",
+              "getEventPatternByName",
+              "getEventPatternById"
+            ]
+          },
+          {
+            "id": "transactional-email",
+            "title": "Transactional email",
+            "summary": "Create, publish, and send transactional templates.",
+            "operations": [
+              "sendTransactionalEmail",
+              "listTransactionalEmails",
+              "createTransactionalEmail",
+              "getTransactionalEmail",
+              "updateTransactionalEmail",
+              "publishTransactionalEmailDraft",
+              "listTransactionalGroups",
+              "createTransactionalGroup",
+              "getTransactionalGroup",
+              "updateTransactionalGroup",
+              "ensureDraftEmailMessage"
+            ]
+          },
+          {
+            "id": "campaigns",
+            "title": "Campaigns",
+            "summary": "Draft and organize marketing campaigns.",
+            "operations": [
+              "listCampaigns",
+              "createCampaign",
+              "getCampaign",
+              "updateCampaign",
+              "listCampaignGroups",
+              "createCampaignGroup",
+              "getCampaignGroup",
+              "updateCampaignGroup"
+            ]
+          },
+          {
+            "id": "email-content",
+            "title": "Email content",
+            "summary": "Edit, validate, and preview email messages and images.",
+            "operations": [
+              "getEmailMessage",
+              "updateEmailMessage",
+              "sendPreviewOfEmailMessage",
+              "runGuardianChecksOnEmailMessage",
+              "createUpload",
+              "completeUpload"
+            ]
+          },
+          {
+            "id": "workflows",
+            "title": "Workflows",
+            "summary": "Build automated workflow graphs.",
+            "operations": [
+              "listWorkflows",
+              "createWorkflow",
+              "getWorkflow",
+              "updateWorkflow",
+              "changeWorkflowMailingList",
+              "createWorkflowNode",
+              "getWorkflowNode",
+              "updateWorkflowNode",
+              "deleteWorkflowNode",
+              "deleteWorkflowNodesRecursively",
+              "addBranch"
+            ]
+          },
+          {
+            "id": "themes-and-components",
+            "title": "Themes and components",
+            "summary": "Manage shared styles and reusable email blocks.",
+            "operations": [
+              "getTheme",
+              "updateTheme",
+              "listThemes",
+              "createTheme",
+              "getComponent",
+              "updateComponent",
+              "listComponents",
+              "createComponent"
+            ]
+          },
+          {
+            "id": "account",
+            "title": "Account",
+            "summary": "Check API access and sending infrastructure.",
+            "operations": [
+              "apiKey",
+              "listDedicatedSendingIpAddresses"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/apiKey": {
+      "hash": "634de8fcdacb49da8ec4bbaa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks that the API key works and names its team.",
+        "example": {
+          "args": {},
+          "read": [
+            "teamName"
+          ]
+        }
+      }
+    },
+    "operations/createContact": {
+      "hash": "fb899635e61027bc9d78d5ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a new contact to your audience.",
+        "notes": "Fails with 409 if the contact exists. Use `updateContact` to create or update.",
+        "example": {
+          "args": {
+            "body": {
+              "email": "maya@example.com",
+              "firstName": "Maya",
+              "userId": "usr_48213",
+              "source": "signup"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/updateContact": {
+      "hash": "087f2718c45218f6b5716280",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a contact, or creates one if none matches.",
+        "notes": "To change an email address, identify the contact by `userId`.",
+        "example": {
+          "args": {
+            "body": {
+              "email": "maya@example.com",
+              "userGroup": "customers",
+              "subscribed": true
+            }
+          },
+          "read": [
+            "success",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/findContact": {
+      "hash": "a444dcb52be6c84b8fb2dfd9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds a contact by email address or user ID.",
+        "notes": "Pass only one identifier. No match returns an empty array.",
+        "example": {
+          "args": {
+            "email": "maya@example.com"
+          },
+          "read": [
+            "[0].id",
+            "[0].subscribed"
+          ]
+        }
+      }
+    },
+    "operations/deleteContact": {
+      "hash": "7a4cc0c258700d9eb7c6f19a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes a contact from your audience.",
+        "example": {
+          "args": {
+            "email": "maya@example.com",
+            "userId": "usr_48213"
+          },
+          "read": [
+            "success",
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/getSuppressionStatusForContact": {
+      "hash": "64f1f4838c9095f3c0074e6c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports whether a contact is suppressed and how many removals remain.",
+        "example": {
+          "args": {
+            "email": "maya@example.com"
+          },
+          "read": [
+            "isSuppressed",
+            "removalQuota.remaining"
+          ]
+        }
+      }
+    },
+    "operations/removeContactFromSuppressionList": {
+      "hash": "2cba74db4805a2ff536ed1b0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes a contact off the suppression list.",
+        "notes": "Each removal uses part of your team's removal quota.",
+        "example": {
+          "args": {
+            "email": "maya@example.com"
+          },
+          "read": [
+            "success",
+            "removalQuota.remaining"
+          ]
+        }
+      }
+    },
+    "operations/listContactProperties": {
+      "hash": "5325a9f003df3269ef35ecdd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contact properties defined in your account.",
+        "example": {
+          "args": {
+            "list": "custom"
+          },
+          "read": [
+            "[0].key",
+            "[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createContactProperty": {
+      "hash": "102a5b8ab8345a4f9efd1915",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a new custom contact property.",
+        "notes": "Use a camelCase name.",
+        "example": {
+          "args": {
+            "name": "planName",
+            "type": "string"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/listDedicatedSendingIpAddresses": {
+      "hash": "b5eea831b6c65aa4e552cda6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the dedicated IP addresses Loops sends from.",
+        "notes": "Useful when a recipient needs to allowlist senders.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/listMailingLists": {
+      "hash": "21b02fa0c86b9375592db603",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your team's mailing lists.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/sendEvent": {
+      "hash": "d04421c83ee08abe7c6214d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a product event for a contact to trigger workflows.",
+        "notes": "New contacts are created automatically. `Idempotency-Key` prevents duplicate sends on retry.",
+        "example": {
+          "args": {
+            "body": {
+              "eventName": "signupCompleted",
+              "email": "maya@example.com",
+              "eventProperties": {
+                "plan": "starter"
+              }
+            },
+            "Idempotency-Key": "signup-usr_48213"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/sendTransactionalEmail": {
+      "hash": "8acb22472c50d10d89d2ca67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a published transactional email to one recipient.",
+        "notes": "Every data variable in the template is required. Attachments must be enabled by Loops support.",
+        "example": {
+          "args": {
+            "email": "maya@example.com",
+            "transactionalId": "cll42l54f20i1la0lfooe3z12",
+            "dataVariables": {
+              "resetUrl": "https://example.com/reset/8f2k"
+            }
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/listTransactionalEmails": {
+      "hash": "2f09c218a5d021dad69a1ac7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists transactional templates, newest first.",
+        "example": {
+          "args": {
+            "perPage": "20"
+          },
+          "read": [
+            "data[0].id",
+            "pagination.nextCursor"
+          ]
+        }
+      }
+    },
+    "operations/createTransactionalEmail": {
+      "hash": "1d19eaa8522e90ba73a86ece",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a transactional template with an empty draft message.",
+        "example": {
+          "args": {
+            "name": "Password reset"
+          },
+          "read": [
+            "id",
+            "draftEmailMessageId"
+          ]
+        }
+      }
+    },
+    "operations/getTransactionalEmail": {
+      "hash": "526be9b5dc82a19097686359",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a transactional template and the data variables it expects.",
+        "example": {
+          "args": {
+            "transactionalId": "cll42l54f20i1la0lfooe3z12"
+          },
+          "read": [
+            "name",
+            "dataVariables"
+          ]
+        }
+      }
+    },
+    "operations/updateTransactionalEmail": {
+      "hash": "fa3888dc838d4fdbbf1e40eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a transactional template or moves it to another group.",
+        "example": {
+          "args": {
+            "transactionalId": "cll42l54f20i1la0lfooe3z12",
+            "name": "Account password reset"
+          },
+          "read": [
+            "name",
+            "updatedAt"
+          ]
+        }
+      }
+    },
+    "operations/ensureDraftEmailMessage": {
+      "hash": "07912d8963095fad7a62300b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the draft of a transactional template, creating one from the published version if needed.",
+        "example": {
+          "args": {
+            "transactionalId": "cll42l54f20i1la0lfooe3z12"
+          },
+          "read": [
+            "draftEmailMessageId",
+            "draftEmailMessageContentRevisionId"
+          ]
+        }
+      }
+    },
+    "operations/publishTransactionalEmailDraft": {
+      "hash": "93eccf90e9ae1aa4337dc413",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Makes a template's draft the live version.",
+        "notes": "The draft is cleared once published.",
+        "example": {
+          "args": {
+            "transactionalId": "cll42l54f20i1la0lfooe3z12"
+          },
+          "read": [
+            "publishedEmailMessageId"
+          ]
+        }
+      }
+    },
+    "operations/getTheme": {
+      "hash": "f5eef20b3542b164840efa1a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one email theme and its styles.",
+        "example": {
+          "args": {
+            "themeId": "cll42l54f20i1la0lfooe3z12"
+          },
+          "read": [
+            "name",
+            "styles"
+          ]
+        }
+      }
+    },
+    "operations/updateTheme": {
+      "hash": "f22ddfd0569585e99fa2a6e4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a theme's name or styles.",
+        "notes": "Style changes apply to every email that uses the theme.",
+        "example": {
+          "args": {
+            "themeId": "cll42l54f20i1la0lfooe3z12",
+            "styles": {
+              "buttonBodyColor": "#4f46e5"
+            }
+          },
+          "read": [
+            "affectedEmailCount"
+          ]
+        }
+      }
+    },
+    "operations/listThemes": {
+      "hash": "d62fbfa6dad238cbd151f8df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists email themes, newest first.",
+        "example": {
+          "args": {
+            "perPage": "20"
+          },
+          "read": [
+            "data[0].name",
+            "pagination.totalResults"
+          ]
+        }
+      }
+    },
+    "operations/createTheme": {
+      "hash": "55e288fb47aeb640b14200a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a reusable email theme.",
+        "example": {
+          "args": {
+            "name": "Brand 2027",
+            "styles": {
+              "backgroundColor": "#f3f4f6",
+              "bodyColor": "#ffffff"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getComponent": {
+      "hash": "5cf1141c1a214324b2612b6d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a reusable email component and its LMX body.",
+        "example": {
+          "args": {
+            "componentId": "cm2kae8xq014h0mlfzb8g7wpn"
+          },
+          "read": [
+            "name",
+            "lmx"
+          ]
+        }
+      }
+    },
+    "operations/updateComponent": {
+      "hash": "471c6e173002d77d68cfc2e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a component's name or LMX body.",
+        "notes": "Body changes apply to every email that includes the component.",
+        "example": {
+          "args": {
+            "componentId": "cm2kae8xq014h0mlfzb8g7wpn",
+            "lmx": "<Paragraph>Acme Inc, 500 Market Street</Paragraph>"
+          },
+          "read": [
+            "affectedEmailCount"
+          ]
+        }
+      }
+    },
+    "operations/listComponents": {
+      "hash": "a2f380914ced9a4e8ebde40e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists reusable email components.",
+        "example": {
+          "args": {
+            "perPage": "20"
+          },
+          "read": [
+            "data[0].name",
+            "pagination.nextCursor"
+          ]
+        }
+      }
+    },
+    "operations/createComponent": {
+      "hash": "aa286a0399cac20e77b9a3a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a reusable email component from LMX markup.",
+        "example": {
+          "args": {
+            "name": "Footer",
+            "lmx": "<Paragraph>Thanks for using Acme.</Paragraph>"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getAudienceSegment": {
+      "hash": "e4fc3245fed6aa3ad76b62c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an audience segment and its filter.",
+        "example": {
+          "args": {
+            "audienceSegmentId": "cm4tq9v1d00a80ll5h3k2w8rz"
+          },
+          "read": [
+            "name",
+            "filter"
+          ]
+        }
+      }
+    },
+    "operations/listAudienceSegments": {
+      "hash": "ba5d45c8667603c2d2414cf0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists saved audience segments.",
+        "example": {
+          "args": {
+            "perPage": "20"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createAudienceSegment": {
+      "hash": "07270491495249ab329e88af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a filter over your contacts as an audience segment.",
+        "example": {
+          "args": {
+            "name": "Trial users",
+            "filter": {
+              "match": "all",
+              "conditions": [
+                {
+                  "type": "property",
+                  "key": "userGroup",
+                  "operator": "equals",
+                  "value": "trial"
+                }
+              ]
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listCampaigns": {
+      "hash": "90eb1e65306c704d53a4b53a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists campaigns in your account.",
+        "example": {
+          "args": {
+            "perPage": "20"
+          },
+          "read": [
+            "data[0].name",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createCampaign": {
+      "hash": "e2e05b247d093809aee79020",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a draft campaign with an empty email message.",
+        "example": {
+          "args": {
+            "name": "January product update",
+            "mailingListId": "cm2kae8xq014h0mlfzb8g7wpn"
+          },
+          "read": [
+            "id",
+            "emailMessageId"
+          ]
+        }
+      }
+    },
+    "operations/getCampaign": {
+      "hash": "11d3f71e33b95bb11eaec8f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a campaign's status, audience, and schedule.",
+        "example": {
+          "args": {
+            "campaignId": "cll42l54f20i1la0lfooe3z12"
+          },
+          "read": [
+            "status",
+            "emailMessageId"
+          ]
+        }
+      }
+    },
+    "operations/updateCampaign": {
+      "hash": "c1c7a0407ebeb830141fb76d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a draft campaign's name, group, audience, or schedule.",
+        "example": {
+          "args": {
+            "campaignId": "cll42l54f20i1la0lfooe3z12",
+            "scheduling": {
+              "method": "schedule",
+              "timestamp": "2027-01-12T15:00:00Z"
+            }
+          },
+          "read": [
+            "status",
+            "updatedAt"
+          ]
+        }
+      }
+    },
+    "operations/getEmailMessage": {
+      "hash": "34a3ff7daa61df1959db5ea5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an email message's subject, sender, and LMX content.",
+        "example": {
+          "args": {
+            "emailMessageId": "cm2kae8xq014h0mlfzb8g7wpn"
+          },
+          "read": [
+            "subject",
+            "contentRevisionId"
+          ]
+        }
+      }
+    },
+    "operations/updateEmailMessage": {
+      "hash": "7f4c9a281b77e734a6c8ab07",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the subject, sender, or content of a draft email message.",
+        "notes": "`fromEmail` takes only the username. A stale `expectedRevisionId` returns 409.",
+        "example": {
+          "args": {
+            "emailMessageId": "cm2kae8xq014h0mlfzb8g7wpn",
+            "expectedRevisionId": "rev_7f3a9c21",
+            "subject": "January product update",
+            "fromEmail": "hello"
+          },
+          "read": [
+            "subject",
+            "contentRevisionId"
+          ]
+        }
+      }
+    },
+    "operations/sendPreviewOfEmailMessage": {
+      "hash": "e1eb4d1db2e55959e4e713fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a preview of an email message to selected addresses.",
+        "notes": "Use `dataVariables` for transactional previews and `contactProperties` for campaigns.",
+        "example": {
+          "args": {
+            "emailMessageId": "cm2kae8xq014h0mlfzb8g7wpn",
+            "emails": [
+              "qa@example.com"
+            ],
+            "contactProperties": {
+              "firstName": "Maya"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/runGuardianChecksOnEmailMessage": {
+      "hash": "a0c5da89b6ca75763d3c2866",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Validates an email message against Loops Guardian rules.",
+        "notes": "Errors block publishing.",
+        "example": {
+          "args": {
+            "emailMessageId": "cm2kae8xq014h0mlfzb8g7wpn"
+          },
+          "read": [
+            "errors",
+            "warnings"
+          ]
+        }
+      }
+    },
+    "operations/listWorkflows": {
+      "hash": "6e35542ef09d50ce611b8873",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists automated email workflows.",
+        "example": {
+          "args": {
+            "perPage": "20"
+          },
+          "read": [
+            "data[0].name",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createWorkflow": {
+      "hash": "590f9e5ed79e164149599204",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a draft workflow containing a blank trigger and an exit node.",
+        "example": {
+          "args": {
+            "name": "New user onboarding",
+            "description": "Three emails over the first week."
+          },
+          "read": [
+            "id",
+            "rootNodeId"
+          ]
+        }
+      }
+    },
+    "operations/getWorkflow": {
+      "hash": "f96aed5efdffd1a590f7c1ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a workflow's graph of nodes and connections.",
+        "example": {
+          "args": {
+            "workflowId": "cll42l54f20i1la0lfooe3z12"
+          },
+          "read": [
+            "status",
+            "nodes"
+          ]
+        }
+      }
+    },
+    "operations/updateWorkflow": {
+      "hash": "345762f7703cd1e866d43496",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a workflow or changes its description.",
+        "example": {
+          "args": {
+            "workflowId": "cll42l54f20i1la0lfooe3z12",
+            "body": {
+              "expectedRevisionId": "rev_7f3a9c21",
+              "name": "Trial onboarding"
+            }
+          },
+          "read": [
+            "name",
+            "workflowRevisionId"
+          ]
+        }
+      }
+    },
+    "operations/changeWorkflowMailingList": {
+      "hash": "142fd1c56f7db0b463a0e07d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Previews or applies a change to a workflow's mailing list.",
+        "example": {
+          "args": {
+            "workflowId": "cll42l54f20i1la0lfooe3z12",
+            "expectedRevisionId": "rev_7f3a9c21",
+            "mailingListId": "cm4tq9v1d00a80ll5h3k2w8rz",
+            "dryRun": true
+          },
+          "read": [
+            "status",
+            "queuedContactCount"
+          ]
+        }
+      }
+    },
+    "operations/createWorkflowNode": {
+      "hash": "96e56e5235ea681e02b528c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Inserts a node with default settings into a workflow.",
+        "notes": "Configure the node afterward with `updateWorkflowNode`.",
+        "example": {
+          "args": {
+            "workflowId": "cll42l54f20i1la0lfooe3z12",
+            "body": {
+              "expectedRevisionId": "rev_7f3a9c21",
+              "insertMode": "before",
+              "nodeTypeName": "TimerAction",
+              "beforeNodeId": "cm2kae8xq014h0mlfzb8g7wpn"
+            }
+          },
+          "read": [
+            "node",
+            "workflow.workflowRevisionId"
+          ]
+        }
+      }
+    },
+    "operations/addBranch": {
+      "hash": "062299af70850264f95d2e25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds another branch under a branch or experiment node.",
+        "example": {
+          "args": {
+            "workflowId": "cll42l54f20i1la0lfooe3z12",
+            "nodeId": "cm2kae8xq014h0mlfzb8g7wpn",
+            "expectedRevisionId": "rev_7f3a9c21"
+          },
+          "read": [
+            "node",
+            "workflow.workflowRevisionId"
+          ]
+        }
+      }
+    },
+    "operations/getWorkflowNode": {
+      "hash": "38b3b5387423e889119f2e45",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full settings of one workflow node.",
+        "example": {
+          "args": {
+            "workflowId": "cll42l54f20i1la0lfooe3z12",
+            "nodeId": "cm2kae8xq014h0mlfzb8g7wpn"
+          },
+          "read": [
+            "workflowRevisionId"
+          ]
+        }
+      }
+    },
+    "operations/updateWorkflowNode": {
+      "hash": "6ec99bd98cf206408dedbd54",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the settings owned by one workflow node.",
+        "notes": "The fields in `payload` depend on the node's `typeName`.",
+        "example": {
+          "args": {
+            "workflowId": "cll42l54f20i1la0lfooe3z12",
+            "nodeId": "cm2kae8xq014h0mlfzb8g7wpn",
+            "expectedRevisionId": "rev_7f3a9c21",
+            "payload": {
+              "typeName": "EventTrigger",
+              "eventName": "signupCompleted",
+              "reEligible": false
+            }
+          },
+          "read": [
+            "workflowRevisionId"
+          ]
+        }
+      }
+    },
+    "operations/deleteWorkflowNode": {
+      "hash": "89855bd6a93ab21598bb4726",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one node from a workflow.",
+        "notes": "If contacts are waiting at the node, retry with `queuedContactPolicy` set to `discard` to remove them.",
+        "example": {
+          "args": {
+            "workflowId": "cll42l54f20i1la0lfooe3z12",
+            "nodeId": "cm2kae8xq014h0mlfzb8g7wpn",
+            "expectedRevisionId": "rev_7f3a9c21"
+          },
+          "read": [
+            "status",
+            "nodeIds"
+          ]
+        }
+      }
+    },
+    "operations/deleteWorkflowNodesRecursively": {
+      "hash": "2f48ce2200cd55502ea54016",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a workflow node and everything downstream of it.",
+        "example": {
+          "args": {
+            "workflowId": "cll42l54f20i1la0lfooe3z12",
+            "nodeId": "cm2kae8xq014h0mlfzb8g7wpn",
+            "expectedRevisionId": "rev_7f3a9c21",
+            "dryRun": true
+          },
+          "read": [
+            "nodeIds",
+            "queuedContactCount"
+          ]
+        }
+      }
+    },
+    "operations/listEventPatterns": {
+      "hash": "c29cb808a91c13f78861dc01",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the event patterns that can trigger workflows.",
+        "example": {
+          "args": {
+            "perPage": "20"
+          },
+          "read": [
+            "data[0].eventName",
+            "pagination.nextCursor"
+          ]
+        }
+      }
+    },
+    "operations/getEventPatternByName": {
+      "hash": "491a99fe54fff98c76cfb809",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an event pattern and its properties, found by event name.",
+        "notes": "Event names are case-sensitive.",
+        "example": {
+          "args": {
+            "eventName": "signupCompleted"
+          },
+          "read": [
+            "id",
+            "eventProperties"
+          ]
+        }
+      }
+    },
+    "operations/getEventPatternById": {
+      "hash": "44e4e6d30d34a8ec712f763d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an event pattern by its ID.",
+        "example": {
+          "args": {
+            "eventPatternId": "cm4tq9v1d00a80ll5h3k2w8rz"
+          },
+          "read": [
+            "eventName",
+            "eventProperties"
+          ]
+        }
+      }
+    },
+    "operations/listCampaignGroups": {
+      "hash": "016a585c4237d15715ce5e34",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the groups used to organize campaigns.",
+        "example": {
+          "args": {
+            "perPage": "20"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createCampaignGroup": {
+      "hash": "de27dfa0652d595294429700",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a group for organizing campaigns.",
+        "example": {
+          "args": {
+            "name": "Newsletters"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getCampaignGroup": {
+      "hash": "efcecf7d630d8b89a9162f04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one campaign group.",
+        "example": {
+          "args": {
+            "campaignGroupId": "cm4tq9v1d00a80ll5h3k2w8rz"
+          },
+          "read": [
+            "name",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/updateCampaignGroup": {
+      "hash": "e8c6778139c1975632fed820",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a campaign group's name or description.",
+        "notes": "The reserved Unsorted group cannot be changed.",
+        "example": {
+          "args": {
+            "campaignGroupId": "cm4tq9v1d00a80ll5h3k2w8rz",
+            "description": "Monthly product newsletters."
+          },
+          "read": [
+            "updatedAt"
+          ]
+        }
+      }
+    },
+    "operations/listTransactionalGroups": {
+      "hash": "dfd361aa80421cb2864e5516",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the groups used to organize transactional templates.",
+        "example": {
+          "args": {
+            "perPage": "20"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTransactionalGroup": {
+      "hash": "cfe1df3fca69f5616b4bfb16",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a group for transactional templates.",
+        "example": {
+          "args": {
+            "name": "Account security"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getTransactionalGroup": {
+      "hash": "f208368f33a673ae24ac5494",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one transactional group.",
+        "example": {
+          "args": {
+            "transactionalGroupId": "cm4tq9v1d00a80ll5h3k2w8rz"
+          },
+          "read": [
+            "name",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/updateTransactionalGroup": {
+      "hash": "5de2eb92c85a8f3718f2ca28",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a transactional group's name or description.",
+        "example": {
+          "args": {
+            "transactionalGroupId": "cm4tq9v1d00a80ll5h3k2w8rz",
+            "name": "Security alerts"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/createUpload": {
+      "hash": "af442c7e61e74b449ff83b7c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests a presigned URL for uploading an email image.",
+        "notes": "PUT the file to `presignedUrl`, then call `completeUpload`.",
+        "example": {
+          "args": {
+            "contentType": "image/png",
+            "contentLength": 48213
+          },
+          "read": [
+            "emailAssetId",
+            "presignedUrl"
+          ]
+        }
+      }
+    },
+    "operations/completeUpload": {
+      "hash": "1450bc7709712cd071f6edb8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finalizes an image upload and returns its public URL.",
+        "example": {
+          "args": {
+            "emailAssetId": "cm2kae8xq014h0mlfzb8g7wpn"
+          },
+          "read": [
+            "finalUrl"
+          ]
+        }
+      }
+    }
+  }
+}
