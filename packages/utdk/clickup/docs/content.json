@@ -1,0 +1,3304 @@
+{
+  "schemaVersion": 1,
+  "provider": "clickup",
+  "units": {
+    "overview": {
+      "hash": "e3e120e780d88684399f9a4c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The ClickUp API reads and manages work in ClickUp, from the Spaces, Folders, and Lists that organize a Workspace to the tasks, comments, Goals, and tracked time inside them. Most operation names and parameters call a Workspace a `team`.",
+        "audience": "Developers and operations teams who sync ClickUp with other tools, automate project setup, or report on work across a Workspace.",
+        "capabilities": [
+          "Create and update tasks, and search for them across a Workspace",
+          "Build out Spaces, Folders, and Lists by hand or from templates",
+          "Add comments, checklists, attachments, tags, and dependencies to tasks",
+          "Read Custom Fields and set their values on tasks",
+          "Track time with timers and time entries",
+          "Measure progress with Goals and Targets",
+          "Manage members, guests, and User Groups",
+          "Receive event notifications through webhooks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "5703be8851da4a33bb73bd86",
+      "refs": "1899e1d90d336170d973ba96",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In ClickUp, open **Settings** from your avatar menu, go to **Apps**, and generate a token under **API Token**. Connect it as this provider's credential.",
+        "call": {
+          "operation": "getAuthorizedUser",
+          "args": {},
+          "description": "Fetches the ClickUp account behind the token.",
+          "read": [
+            "user.username",
+            "user.email"
+          ]
+        },
+        "result": "This shows the name and email of the account that owns the token, confirming that the connection works."
+      }
+    },
+    "authentication": {
+      "hash": "0fc4c41c15f44af80281ecf3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "ClickUp accepts a personal API token or an OAuth 2.0 access token in the `Authorization` header. There are no OAuth scopes. A token can reach whatever its user is allowed to see, and OAuth users choose which Workspaces to authorize.",
+        "setup": [
+          "Click your avatar in ClickUp and open **Settings**.",
+          "Select **Apps** in the sidebar.",
+          "Under **API Token**, click **Generate** and copy the token. Personal tokens do not expire and are sent as is, without a `Bearer` prefix.",
+          "For an app other people use, have a Workspace owner or admin create an OAuth app on the same **Apps** page.",
+          "Send users through the OAuth authorization code flow and exchange the code for an access token, which ClickUp expects in the form `Bearer` followed by the token."
+        ],
+        "scopes": [],
+        "docsUrl": "https://developer.clickup.com/docs/authentication"
+      }
+    },
+    "guides": {
+      "hash": "e9b14de46b707c96f21bd8fc",
+      "refs": "affe0f570c5a97d0955763fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "find-a-list",
+            "title": "Find a List and its tasks",
+            "summary": "Walk down the hierarchy from your Workspace to the tasks in a List.",
+            "steps": [
+              {
+                "title": "Find your Workspace",
+                "body": "Start with the Workspaces your token can access. Later calls take this ID as `team_id`.",
+                "call": {
+                  "operation": "getAuthorizedTeams",
+                  "as": "workspaces",
+                  "args": {}
+                },
+                "show": [
+                  "workspaces.teams[0].name"
+                ]
+              },
+              {
+                "title": "List its Spaces",
+                "body": "Spaces are the top level inside a Workspace.",
+                "call": {
+                  "operation": "getSpaces",
+                  "as": "spaces",
+                  "args": {
+                    "archived": false
+                  },
+                  "bind": {
+                    "team_id": "workspaces.teams[0].id"
+                  }
+                },
+                "show": [
+                  "spaces.spaces[0].name"
+                ]
+              },
+              {
+                "title": "Find a List in the Space",
+                "body": "This reads Lists placed directly in the Space. For Lists inside Folders, use `getFolders` followed by `getLists`.",
+                "call": {
+                  "operation": "getFolderlessLists",
+                  "as": "lists",
+                  "args": {},
+                  "bind": {
+                    "space_id": "spaces.spaces[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Read the open tasks",
+                "body": "Fetch the first page of open tasks in that List.",
+                "call": {
+                  "operation": "getTasks",
+                  "as": "page",
+                  "args": {
+                    "page": 0
+                  },
+                  "bind": {
+                    "list_id": "lists.lists[0].id"
+                  }
+                },
+                "show": [
+                  "page.tasks[0].name",
+                  "page.last_page"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "create-task",
+            "title": "Create a task with a checklist",
+            "summary": "Assign yourself a new task, then give it a checklist with a first item.",
+            "inputs": {
+              "listId": 901307845213
+            },
+            "steps": [
+              {
+                "title": "Look up your user ID",
+                "body": "Assignees are set by numeric user ID.",
+                "call": {
+                  "operation": "getAuthorizedUser",
+                  "as": "me",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Create the task",
+                "body": "Dates use Unix time in milliseconds, and priority 2 means high.",
+                "call": {
+                  "operation": "createTask",
+                  "as": "task",
+                  "args": {
+                    "name": "Prepare quarterly review deck",
+                    "markdown_content": "Cover **revenue**, churn, and hiring.",
+                    "priority": 2,
+                    "due_date": 1806512400000
+                  },
+                  "bind": {
+                    "list_id": "listId",
+                    "assignees[0]": "me.user.id"
+                  }
+                },
+                "show": [
+                  "task.url"
+                ]
+              },
+              {
+                "title": "Add a checklist",
+                "body": "Attach an empty checklist to the new task.",
+                "call": {
+                  "operation": "createChecklist",
+                  "as": "created",
+                  "args": {
+                    "name": "Data to collect"
+                  },
+                  "bind": {
+                    "task_id": "task.id"
+                  }
+                }
+              },
+              {
+                "title": "Add a checklist item",
+                "body": "Assign the first item to yourself. The response includes the updated checklist.",
+                "call": {
+                  "operation": "createChecklistItem",
+                  "as": "updated",
+                  "args": {
+                    "name": "Export churn numbers"
+                  },
+                  "bind": {
+                    "checklist_id": "created.checklist.id",
+                    "assignee": "me.user.id"
+                  }
+                },
+                "show": [
+                  "updated.checklist.unresolved"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "review-tracked-time",
+            "title": "Review recently tracked time",
+            "summary": "Find a recent time entry and load the task it was logged against.",
+            "inputs": {
+              "workspaceId": 9013172846
+            },
+            "steps": [
+              {
+                "title": "List recent entries",
+                "body": "Without filters, ClickUp returns your own time entries from the last 30 days.",
+                "call": {
+                  "operation": "gettimeentrieswithinadaterange",
+                  "as": "entries",
+                  "args": {},
+                  "bind": {
+                    "team_Id": "workspaceId"
+                  }
+                },
+                "show": [
+                  "entries.data[0].description"
+                ]
+              },
+              {
+                "title": "Open one entry",
+                "body": "Load a single entry to inspect its duration and whether it is billable.",
+                "call": {
+                  "operation": "getsingulartimeentry",
+                  "as": "entry",
+                  "args": {},
+                  "bind": {
+                    "team_id": "workspaceId",
+                    "timer_id": "entries.data[0].id"
+                  }
+                },
+                "show": [
+                  "entry.data.duration",
+                  "entry.data.billable"
+                ]
+              },
+              {
+                "title": "Load the related task",
+                "body": "Entries logged against a task include that task's ID.",
+                "call": {
+                  "operation": "getTask",
+                  "as": "task",
+                  "args": {},
+                  "bind": {
+                    "task_id": "entries.data[0].task.id"
+                  }
+                },
+                "show": [
+                  "task.name",
+                  "task.status.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "start-list-from-template",
+            "title": "Start a List from a template",
+            "summary": "Pick a Space in your Workspace and create a List there from a saved template.",
+            "inputs": {
+              "templateId": "t-15363293"
+            },
+            "steps": [
+              {
+                "title": "Find your Workspace",
+                "body": "Read the Workspace that owns the template.",
+                "call": {
+                  "operation": "getAuthorizedTeams",
+                  "as": "workspaces",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Choose a Space",
+                "body": "List the active Spaces in that Workspace. Look up saved template IDs, which begin with `t-`, with `getListTemplates`.",
+                "call": {
+                  "operation": "getSpaces",
+                  "as": "spaces",
+                  "args": {
+                    "archived": false
+                  },
+                  "bind": {
+                    "team_id": "workspaces.teams[0].id"
+                  }
+                },
+                "show": [
+                  "spaces.spaces[0].name"
+                ]
+              },
+              {
+                "title": "Create the List",
+                "body": "Turn off `return_immediately` so ClickUp finishes applying the template before it responds.",
+                "call": {
+                  "operation": "createSpaceListFromTemplate",
+                  "as": "project",
+                  "args": {
+                    "name": "Northwind Onboarding",
+                    "options": {
+                      "return_immediately": false
+                    }
+                  },
+                  "bind": {
+                    "space_id": "spaces.spaces[0].id",
+                    "template_id": "templateId"
+                  }
+                },
+                "show": [
+                  "project.id"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "f7bc46c4510dceff02ceeace",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Task lists return at most 100 tasks per page. `page` starts at 0, so keep incrementing it until `last_page` is true or a page comes back empty. Comment lists return the 25 newest comments; pass the `date` of the oldest one as `start` together with its `id` as `start_id` to load older comments.",
+        "errors": "Error responses carry a message in `err` and a machine-readable code in `ECODE`. A 401 can mean an invalid token or missing access to a Workspace or item. Some operations also fail on lower plans or when a required ClickApp is turned off.",
+        "rateLimits": "Limits apply per token, per minute, and depend on the Workspace plan: 100 requests on Free Forever, Unlimited, and Business, 1,000 on Business Plus, and 10,000 on Enterprise. Going over returns a 429. Wait until the Unix time given in the `X-RateLimit-Reset` header before retrying.",
+        "webhooks": "Use `createWebhook` to receive task, List, Folder, Space, and other events at your endpoint, optionally limited to one location. Save the returned `webhook.secret` and check it against the hex HMAC signature in each request's `X-Signature` header. `getWebhooks` reports each webhook's health."
+      }
+    },
+    "groups": {
+      "hash": "b3a01260ddb9f6dbb3e43d93",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "workspaces",
+            "title": "Workspaces",
+            "summary": "Your account, Workspaces, plans, seats, and shared items.",
+            "operations": [
+              "getAuthorizedUser",
+              "getAuthorizedTeams",
+              "getWorkspaceseats",
+              "getWorkspaceplan",
+              "sharedHierarchy"
+            ]
+          },
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "summary": "Tasks, their attachments, custom types, and time in status.",
+            "operations": [
+              "createTaskAttachment",
+              "getTasks",
+              "createTask",
+              "getTask",
+              "updateTask",
+              "deleteTask",
+              "mergeTasks",
+              "getTaskSTimeinStatus",
+              "getBulkTasksTimeinStatus",
+              "getFilteredTeamTasks",
+              "getCustomItems"
+            ]
+          },
+          {
+            "id": "spaces",
+            "title": "Spaces",
+            "summary": "Spaces and the ClickApps enabled in them.",
+            "operations": [
+              "getSpaces",
+              "createSpace",
+              "getSpace",
+              "updateSpace",
+              "deleteSpace"
+            ]
+          },
+          {
+            "id": "folders",
+            "title": "Folders",
+            "summary": "Folders and subfolders inside Spaces.",
+            "operations": [
+              "getFolders",
+              "createFolder",
+              "getFolder",
+              "updateFolder",
+              "deleteFolder",
+              "moveFolder"
+            ]
+          },
+          {
+            "id": "lists",
+            "title": "Lists",
+            "summary": "Lists inside Folders or directly in a Space, and tasks shared across Lists.",
+            "operations": [
+              "addTaskToList",
+              "removeTaskFromList",
+              "getLists",
+              "createList",
+              "getList",
+              "updateList",
+              "deleteList",
+              "getFolderlessLists",
+              "createFolderlessList"
+            ]
+          },
+          {
+            "id": "templates",
+            "title": "Templates",
+            "summary": "Saved templates for creating tasks, Lists, and Folders.",
+            "operations": [
+              "getTaskTemplates",
+              "createTaskFromTemplate",
+              "createSpaceListFromTemplate",
+              "createFolderFromTemplate",
+              "getFolderTemplates",
+              "createFolderListFromTemplate",
+              "getListTemplates"
+            ]
+          },
+          {
+            "id": "comments",
+            "title": "Comments",
+            "summary": "Comments on tasks, Lists, and Chat views, including threaded replies.",
+            "operations": [
+              "getTaskComments",
+              "createTaskComment",
+              "getChatViewComments",
+              "createChatViewComment",
+              "getListComments",
+              "createListComment",
+              "updateComment",
+              "deleteComment",
+              "getThreadedComments",
+              "createThreadedComment"
+            ]
+          },
+          {
+            "id": "checklists",
+            "title": "Checklists",
+            "summary": "Checklists on tasks and the items in them.",
+            "operations": [
+              "createChecklist",
+              "editChecklist",
+              "deleteChecklist",
+              "createChecklistItem",
+              "editChecklistItem",
+              "deleteChecklistItem"
+            ]
+          },
+          {
+            "id": "custom-fields",
+            "title": "Custom Fields",
+            "summary": "Custom Field definitions and their values on tasks.",
+            "operations": [
+              "getSpaceAvailableFields",
+              "getFolderAvailableFields",
+              "getTeamAvailableFields",
+              "getAccessibleCustomFields",
+              "setCustomFieldValue",
+              "removeCustomFieldValue"
+            ]
+          },
+          {
+            "id": "tags",
+            "title": "Tags",
+            "summary": "Task tags defined per Space and applied to tasks.",
+            "operations": [
+              "getSpaceTags",
+              "createSpaceTag",
+              "editSpaceTag",
+              "deleteSpaceTag",
+              "addTagToTask",
+              "removeTagFromTask"
+            ]
+          },
+          {
+            "id": "relationships",
+            "title": "Dependencies and links",
+            "summary": "Blocking relationships and links between tasks.",
+            "operations": [
+              "addTaskLink",
+              "deleteTaskLink",
+              "addDependency",
+              "deleteDependency"
+            ]
+          },
+          {
+            "id": "time-tracking",
+            "title": "Time tracking",
+            "summary": "Timers, time entries, and time entry labels.",
+            "operations": [
+              "gettimeentrieswithinadaterange",
+              "createatimeentry",
+              "getsingulartimeentry",
+              "updateatimeEntry",
+              "deleteatimeEntry",
+              "gettimeentryhistory",
+              "getrunningtimeentry",
+              "getalltagsfromtimeentries",
+              "addtagsfromtimeentries",
+              "changetagnamesfromtimeentries",
+              "removetagsfromtimeentries",
+              "startatimeEntry",
+              "stopatimeEntry",
+              "gettrackedtime",
+              "tracktime",
+              "edittimetracked",
+              "deletetimetracked"
+            ]
+          },
+          {
+            "id": "goals",
+            "title": "Goals",
+            "summary": "Goals and the Targets that measure them.",
+            "operations": [
+              "getGoals",
+              "createGoal",
+              "getGoal",
+              "updateGoal",
+              "deleteGoal",
+              "createKeyResult",
+              "editKeyResult",
+              "deleteKeyResult"
+            ]
+          },
+          {
+            "id": "views",
+            "title": "Views",
+            "summary": "Saved views of work at each level of the hierarchy.",
+            "operations": [
+              "getSpaceViews",
+              "createSpaceView",
+              "getFolderViews",
+              "createFolderView",
+              "getTeamViews",
+              "createTeamView",
+              "getListViews",
+              "createListView",
+              "getView",
+              "updateView",
+              "deleteView",
+              "getViewTasks"
+            ]
+          },
+          {
+            "id": "members",
+            "title": "Members and groups",
+            "summary": "Workspace members, roles, User Groups, and access to items.",
+            "operations": [
+              "getTaskMembers",
+              "createUserGroup",
+              "inviteUserToWorkspace",
+              "getUser",
+              "editUserOnWorkspace",
+              "removeUserFromWorkspace",
+              "updateTeam",
+              "deleteTeam",
+              "getTeams1",
+              "getCustomRoles",
+              "getListMembers"
+            ]
+          },
+          {
+            "id": "guests",
+            "title": "Guests",
+            "summary": "Guest invitations and the items shared with guests.",
+            "operations": [
+              "inviteGuestToWorkspace",
+              "getGuest",
+              "editGuestOnWorkspace",
+              "removeGuestFromWorkspace",
+              "addGuestToTask",
+              "removeGuestFromTask",
+              "addGuestToList",
+              "removeGuestFromList",
+              "addGuestToFolder",
+              "removeGuestFromFolder"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Subscriptions that send ClickUp events to your endpoint.",
+            "operations": [
+              "getWebhooks",
+              "createWebhook",
+              "updateWebhook",
+              "deleteWebhook"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/createTaskAttachment": {
+      "hash": "361812a7a378d223c27cfb8c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a file and attaches it to a task.",
+        "notes": "Send the file contents directly. Links to files in cloud storage are not accepted.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "attachment": [
+              {
+                "content": "Release 4.2: faster search and CSV export.",
+                "filename": "release-notes.txt",
+                "contentType": "text/plain"
+              }
+            ]
+          },
+          "read": [
+            "title",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/getAuthorizedUser": {
+      "hash": "1394928291417a45356e8593",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the ClickUp account that owns the current token.",
+        "example": {
+          "args": {},
+          "read": [
+            "user.id",
+            "user.email"
+          ]
+        }
+      }
+    },
+    "operations/getAuthorizedTeams": {
+      "hash": "bd5c855b707c40e7c8ed15e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Workspaces the authenticated user can access, along with their members.",
+        "notes": "Pass a Workspace `id` wherever other operations ask for `team_id`.",
+        "example": {
+          "args": {},
+          "read": [
+            "teams[0].id",
+            "teams[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createChecklist": {
+      "hash": "209897e6823672a75066d0b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an empty checklist to a task.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "name": "Launch readiness"
+          },
+          "read": [
+            "checklist.id"
+          ]
+        }
+      }
+    },
+    "operations/editChecklist": {
+      "hash": "2fbcc200f86150bb45c63a72",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a checklist or changes its order on the task.",
+        "notes": "A `position` of 0 moves the checklist to the top.",
+        "example": {
+          "args": {
+            "checklist_id": "3f9c1d2e-b8a8-48d8-a0c6-b4200788a683",
+            "name": "Pre-launch checks",
+            "position": 0
+          }
+        }
+      }
+    },
+    "operations/deleteChecklist": {
+      "hash": "666db41a000f5fabf03e3dbd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a checklist and its items from a task.",
+        "example": {
+          "args": {
+            "checklist_id": "3f9c1d2e-b8a8-48d8-a0c6-b4200788a683"
+          }
+        }
+      }
+    },
+    "operations/createChecklistItem": {
+      "hash": "0a10cb46bcce4163a4eaeed3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an item to a checklist and optionally assigns it.",
+        "example": {
+          "args": {
+            "checklist_id": "3f9c1d2e-b8a8-48d8-a0c6-b4200788a683",
+            "name": "Confirm pricing page copy",
+            "assignee": 88423107
+          },
+          "read": [
+            "checklist.items[0].id",
+            "checklist.unresolved"
+          ]
+        }
+      }
+    },
+    "operations/editChecklistItem": {
+      "hash": "e2529c8ec8a83e5b4ecfe79c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a checklist item's text, assignee, completion state, or parent.",
+        "example": {
+          "args": {
+            "checklist_id": "3f9c1d2e-b8a8-48d8-a0c6-b4200788a683",
+            "checklist_item_id": "7a41c0b9-e491-47f5-9fd8-d1dc4cedcc6f",
+            "resolved": true
+          },
+          "read": [
+            "checklist.resolved"
+          ]
+        }
+      }
+    },
+    "operations/deleteChecklistItem": {
+      "hash": "15e777b02189eaeaa11f75ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one item from a checklist.",
+        "example": {
+          "args": {
+            "checklist_id": "3f9c1d2e-b8a8-48d8-a0c6-b4200788a683",
+            "checklist_item_id": "7a41c0b9-e491-47f5-9fd8-d1dc4cedcc6f"
+          }
+        }
+      }
+    },
+    "operations/getTaskComments": {
+      "hash": "706ff3178fc1899ad779fb36",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists comments on a task, newest first.",
+        "notes": "Each page holds 25 comments. For older ones, set `start` to the `date` and `start_id` to the `id` of the last comment you received.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt"
+          },
+          "read": [
+            "comments[0].comment_text",
+            "comments[0].user.username"
+          ]
+        }
+      }
+    },
+    "operations/createTaskComment": {
+      "hash": "40f728050669e89f37d7458f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a plain-text or Markdown comment on a task.",
+        "notes": "Provide either `comment_text` or `comment_markdown`. `notify_all` only controls whether the author is notified; other assignees and watchers always are.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "comment_text": "The revised mockups are ready for review.",
+            "notify_all": false,
+            "assignee": 88423107
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getChatViewComments": {
+      "hash": "a4b31710f3f73990b12f50b5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the messages in a Chat view, 25 at a time.",
+        "example": {
+          "args": {
+            "view_id": "8ckr2qm-1245"
+          },
+          "read": [
+            "comments[0].comment_text"
+          ]
+        }
+      }
+    },
+    "operations/createChatViewComment": {
+      "hash": "68097046c7740bd1929c6abd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a message to a Chat view.",
+        "example": {
+          "args": {
+            "view_id": "8ckr2qm-1245",
+            "comment_text": "Standup moves to 10:30 tomorrow.",
+            "notify_all": false
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getListComments": {
+      "hash": "8190e441fb806e5f782f1d23",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the most recent comments attached to a List.",
+        "example": {
+          "args": {
+            "list_id": 901307845213
+          },
+          "read": [
+            "comments[0].comment_text"
+          ]
+        }
+      }
+    },
+    "operations/createListComment": {
+      "hash": "c3a1d0e393336577dbf67514",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an assigned comment to a List.",
+        "example": {
+          "args": {
+            "list_id": 901307845213,
+            "comment_text": "Please close out the leftover sprint tasks by Friday.",
+            "assignee": 88423107,
+            "notify_all": false
+          },
+          "read": [
+            "id",
+            "date"
+          ]
+        }
+      }
+    },
+    "operations/updateComment": {
+      "hash": "966d25654b058a54be21b384",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rewrites a comment and sets its assignee and resolved state.",
+        "example": {
+          "args": {
+            "comment_id": 90130218457761,
+            "comment_text": "The revised mockups are approved.",
+            "assignee": 88423107,
+            "resolved": true
+          }
+        }
+      }
+    },
+    "operations/deleteComment": {
+      "hash": "65667487066d572740badfa0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a comment.",
+        "example": {
+          "args": {
+            "comment_id": 90130218457761
+          }
+        }
+      }
+    },
+    "operations/getThreadedComments": {
+      "hash": "21caa42ad14aac26fd72047d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the replies in a comment thread.",
+        "notes": "The response leaves out the parent comment.",
+        "example": {
+          "args": {
+            "comment_id": 90130218457761
+          },
+          "read": [
+            "comments[0].comment_text"
+          ]
+        }
+      }
+    },
+    "operations/createThreadedComment": {
+      "hash": "7f8d6e34f71c3e090504afb8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replies to a comment inside its thread.",
+        "example": {
+          "args": {
+            "comment_id": 90130218457761,
+            "comment_text": "Thanks, I'll share these with the client today.",
+            "notify_all": false
+          }
+        }
+      }
+    },
+    "operations/getAccessibleCustomFields": {
+      "hash": "c8c731dd772adaa3d25aeda1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Custom Fields available to tasks in a List.",
+        "example": {
+          "args": {
+            "list_id": 901307845213,
+            "include_applied_objects": true
+          },
+          "read": [
+            "fields[0].id",
+            "fields[0].type"
+          ]
+        }
+      }
+    },
+    "operations/getFolderAvailableFields": {
+      "hash": "b77adfed08de4dfbc31c7977",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Custom Fields defined on a Folder.",
+        "notes": "Fields created on the Folder's Lists are excluded.",
+        "example": {
+          "args": {
+            "folder_id": 90135247118
+          },
+          "read": [
+            "fields[0].name",
+            "fields[0].type"
+          ]
+        }
+      }
+    },
+    "operations/getSpaceAvailableFields": {
+      "hash": "b4c9d38dae5f5a0d7573b8c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Custom Fields defined on a Space.",
+        "example": {
+          "args": {
+            "space_id": 90133458201
+          },
+          "read": [
+            "fields[0].id",
+            "fields[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getTeamAvailableFields": {
+      "hash": "532541bdfa878386228e18f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Custom Fields defined at the Workspace level.",
+        "example": {
+          "args": {
+            "team_id": 9013172846
+          },
+          "read": [
+            "fields[0].name"
+          ]
+        }
+      }
+    },
+    "operations/setCustomFieldValue": {
+      "hash": "9c23d81487f67b268008cb31",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the value of one Custom Field on a task.",
+        "notes": "The shape of `value` depends on the field type. ClickUp returns a 400 when the field does not apply to the task's custom task type.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "field_id": "c5d8a2f1-6b3e-4f90-9a17-2e8d4c6b1a03",
+            "body": {
+              "value": "Northwind Traders"
+            }
+          }
+        }
+      }
+    },
+    "operations/removeCustomFieldValue": {
+      "hash": "62548b453a2b270bc61ac02a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears a Custom Field's value on one task.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "field_id": "c5d8a2f1-6b3e-4f90-9a17-2e8d4c6b1a03"
+          }
+        }
+      }
+    },
+    "operations/addDependency": {
+      "hash": "a89296d020f17a7c4f62a995",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a task as waiting on or blocking another task.",
+        "notes": "Use `depends_on` for the task this one waits on, or `dependency_of` for the task this one blocks.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "depends_on": "86b2xk7qp"
+          }
+        }
+      }
+    },
+    "operations/deleteDependency": {
+      "hash": "7944ac23b324e6bebfc64344",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a dependency between tasks.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "depends_on": "86b2xk7qp",
+            "dependency_of": "86b2xm2vd"
+          }
+        }
+      }
+    },
+    "operations/addTaskLink": {
+      "hash": "c99f9aaf5969846486355f33",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Links two related tasks without creating a dependency.",
+        "notes": "Only links between tasks are supported.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "links_to": "86b2xk7qp"
+          },
+          "read": [
+            "task.linked_tasks"
+          ]
+        }
+      }
+    },
+    "operations/deleteTaskLink": {
+      "hash": "72e6af77ae14680103ed48ce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unlinks two tasks.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "links_to": "86b2xk7qp"
+          },
+          "read": [
+            "task.linked_tasks"
+          ]
+        }
+      }
+    },
+    "operations/getFolders": {
+      "hash": "058d85a0333b8856a6f9170a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Folders and subfolders in a Space.",
+        "notes": "Subfolders appear in the same flat list, with `parent_folder` pointing to their parent.",
+        "example": {
+          "args": {
+            "space_id": 90133458201,
+            "archived": false
+          },
+          "read": [
+            "folders[0].id",
+            "folders[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createFolder": {
+      "hash": "8a02309e3552c016576ad717",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Folder in a Space or inside another Folder.",
+        "example": {
+          "args": {
+            "space_id": 90133458201,
+            "name": "Spring Campaign"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getFolder": {
+      "hash": "d55a007daf3cfbd73a0c0917",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a Folder's details and the Lists it contains.",
+        "example": {
+          "args": {
+            "folder_id": 90135247118,
+            "include_subfolders": true
+          },
+          "read": [
+            "name",
+            "task_count"
+          ]
+        }
+      }
+    },
+    "operations/updateFolder": {
+      "hash": "c65cf2caaf35973e947c98f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a Folder.",
+        "example": {
+          "args": {
+            "folder_id": 90135247118,
+            "name": "Spring 2027 Campaign"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteFolder": {
+      "hash": "acf0f7ad81a75c35c682ee3b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a Folder from the Workspace.",
+        "example": {
+          "args": {
+            "folder_id": 90135247118
+          }
+        }
+      }
+    },
+    "operations/moveFolder": {
+      "hash": "b970f504ddc078b63fe85192",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a Folder and its contents to another Space or under another Folder.",
+        "notes": "When both destinations are given, `parent_folder_id` wins. Nesting requires subfolder support in the Workspace.",
+        "example": {
+          "args": {
+            "folder_id": 90135247118,
+            "space_id": "90133460977",
+            "position": 0
+          }
+        }
+      }
+    },
+    "operations/getGoals": {
+      "hash": "0500ac541a492d1b3718aca0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Goals in a Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "include_completed": false
+          },
+          "read": [
+            "goals[0].id",
+            "goals[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createGoal": {
+      "hash": "f220c19c593478158cb0c270",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Goal with owners and a due date.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "name": "Grow Q1 signups",
+            "due_date": 1806512400000,
+            "description": "Increase self-serve signups in the first quarter.",
+            "multiple_owners": false,
+            "owners": [
+              88423107
+            ],
+            "color": "#32a852"
+          },
+          "read": [
+            "goal.id",
+            "goal.pretty_url"
+          ]
+        }
+      }
+    },
+    "operations/getGoal": {
+      "hash": "dec22ab42f99894e1ceacd14",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a Goal with its Targets and overall progress.",
+        "example": {
+          "args": {
+            "goal_id": "e21b7c64-900e-462d-a849-4a216b06d930"
+          },
+          "read": [
+            "goal.percent_completed",
+            "goal.key_results"
+          ]
+        }
+      }
+    },
+    "operations/updateGoal": {
+      "hash": "3d842a40d915ed0dcea93bd6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a Goal's name, due date, description, color, and owners.",
+        "example": {
+          "args": {
+            "goal_id": "e21b7c64-900e-462d-a849-4a216b06d930",
+            "name": "Grow H1 signups",
+            "due_date": 1814374800000,
+            "description": "Increase self-serve signups through June.",
+            "add_owners": [
+              88423965
+            ],
+            "rem_owners": [],
+            "color": "#4169e1"
+          },
+          "read": [
+            "goal.due_date"
+          ]
+        }
+      }
+    },
+    "operations/deleteGoal": {
+      "hash": "7f824809b9a629c22a9e22bc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a Goal from the Workspace.",
+        "example": {
+          "args": {
+            "goal_id": "e21b7c64-900e-462d-a849-4a216b06d930"
+          }
+        }
+      }
+    },
+    "operations/createKeyResult": {
+      "hash": "4cfe2af7263fb2420ae9b5d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a measurable Target to a Goal.",
+        "notes": "Use the `automatic` type with `task_ids` or `list_ids` to track progress from completed work.",
+        "example": {
+          "args": {
+            "goal_id": "e21b7c64-900e-462d-a849-4a216b06d930",
+            "name": "New signups",
+            "owners": [
+              88423107
+            ],
+            "type": "number",
+            "steps_start": 0,
+            "steps_end": 5000,
+            "unit": "signups",
+            "task_ids": [],
+            "list_ids": []
+          },
+          "read": [
+            "key_result.id"
+          ]
+        }
+      }
+    },
+    "operations/editKeyResult": {
+      "hash": "c7194e3cc331997bf98f8eda",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records new progress on a Target with a note.",
+        "example": {
+          "args": {
+            "key_result_id": "5b0e9d37-8480-49bc-8c57-e569747efe93",
+            "steps_current": 1800,
+            "note": "Webinar campaign brought in 400 signups this week."
+          },
+          "read": [
+            "key_result.percent_completed"
+          ]
+        }
+      }
+    },
+    "operations/deleteKeyResult": {
+      "hash": "764e41bead7f831d2b3f5048",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a Target from its Goal.",
+        "example": {
+          "args": {
+            "key_result_id": "5b0e9d37-8480-49bc-8c57-e569747efe93"
+          }
+        }
+      }
+    },
+    "operations/inviteGuestToWorkspace": {
+      "hash": "41de14dde10a80b6ea643573",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites an outside collaborator to a Workspace as a guest.",
+        "notes": "Guest management requires the Enterprise plan. After inviting, share a Folder, List, or task with the guest.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "email": "lena.ortiz@example.com",
+            "can_see_time_spent": false
+          },
+          "read": [
+            "team.members"
+          ]
+        }
+      }
+    },
+    "operations/getGuest": {
+      "hash": "3d5d8c7d520dadb1cd641d16",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a guest's profile and the items shared with them.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "guest_id": 88425190
+          }
+        }
+      }
+    },
+    "operations/editGuestOnWorkspace": {
+      "hash": "2e1ba8daf016ef6ee78e73cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes what a guest can see and do in a Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "guest_id": 88425190,
+            "can_create_views": true,
+            "can_see_time_estimated": true
+          },
+          "read": [
+            "guest.can_create_views"
+          ]
+        }
+      }
+    },
+    "operations/removeGuestFromWorkspace": {
+      "hash": "5b772836b47faf8ecb50b105",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a guest's access to the whole Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "guest_id": 88425190
+          },
+          "read": [
+            "team.name"
+          ]
+        }
+      }
+    },
+    "operations/addGuestToTask": {
+      "hash": "d8c4ed1b585caa889359a0e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shares a single task with a guest at a chosen permission level.",
+        "notes": "`permission_level` accepts `read`, `comment`, `edit`, or `create`, which grants full access. Requires the Enterprise plan.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "guest_id": 88425190,
+            "permission_level": "comment"
+          },
+          "read": [
+            "guest.shared"
+          ]
+        }
+      }
+    },
+    "operations/removeGuestFromTask": {
+      "hash": "e0cfc9f5cc0d09786d8e35be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops sharing a task with a guest.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "guest_id": 88425190
+          },
+          "read": [
+            "guest.shared"
+          ]
+        }
+      }
+    },
+    "operations/addGuestToList": {
+      "hash": "994be58f37e6e58bcad1551e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Gives a guest access to a List.",
+        "example": {
+          "args": {
+            "list_id": 901307845213,
+            "guest_id": 88425190,
+            "permission_level": "edit"
+          },
+          "read": [
+            "guest.shared"
+          ]
+        }
+      }
+    },
+    "operations/removeGuestFromList": {
+      "hash": "12532db26efeaac2d7cbfe43",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a guest's access to a List.",
+        "example": {
+          "args": {
+            "list_id": 901307845213,
+            "guest_id": 88425190,
+            "include_shared": false
+          },
+          "read": [
+            "guest.user"
+          ]
+        }
+      }
+    },
+    "operations/addGuestToFolder": {
+      "hash": "d888a5bf6de7796b564bbc12",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shares an entire Folder with a guest.",
+        "example": {
+          "args": {
+            "folder_id": 90135247118,
+            "guest_id": 88425190,
+            "permission_level": "read"
+          },
+          "read": [
+            "guest.shared"
+          ]
+        }
+      }
+    },
+    "operations/removeGuestFromFolder": {
+      "hash": "b3a66101b21d5f3104da3f7a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a guest's access to a Folder.",
+        "example": {
+          "args": {
+            "folder_id": 90135247118,
+            "guest_id": 88425190
+          },
+          "read": [
+            "guest.shared"
+          ]
+        }
+      }
+    },
+    "operations/getLists": {
+      "hash": "4ff21840366510996d6e2e05",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Lists inside a Folder.",
+        "example": {
+          "args": {
+            "folder_id": 90135247118,
+            "archived": false
+          },
+          "read": [
+            "lists[0].id",
+            "lists[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createList": {
+      "hash": "e3533933e2c5b89966809d27",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new List inside a Folder.",
+        "example": {
+          "args": {
+            "folder_id": 90135247118,
+            "name": "Email Campaigns",
+            "content": "Newsletters and product announcements.",
+            "assignee": 88423107
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/createFolderFromTemplate": {
+      "hash": "db106d7ebb67f14f4abf0f9b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Folder in a Space from a saved Folder template.",
+        "example": {
+          "args": {
+            "space_id": "90133458201",
+            "template_id": "t-7162342",
+            "name": "Client Onboarding: Northwind",
+            "options": {
+              "return_immediately": true
+            }
+          },
+          "read": [
+            "folder.id"
+          ]
+        }
+      }
+    },
+    "operations/getFolderlessLists": {
+      "hash": "f98627c8aff2a08f36e78504",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Lists that sit directly in a Space outside any Folder.",
+        "example": {
+          "args": {
+            "space_id": 90133458201
+          },
+          "read": [
+            "lists[0].id",
+            "lists[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createFolderlessList": {
+      "hash": "9b9c456b7a16a9c90be346c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a List directly in a Space.",
+        "example": {
+          "args": {
+            "space_id": 90133458201,
+            "name": "Team Backlog",
+            "priority": 3
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getList": {
+      "hash": "14e06483b5bee7f864d2d938",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a List's details, available statuses, and location in the hierarchy.",
+        "example": {
+          "args": {
+            "list_id": 901307845213
+          },
+          "read": [
+            "name",
+            "statuses[0].status"
+          ]
+        }
+      }
+    },
+    "operations/updateList": {
+      "hash": "0d143592a75e4f806375d4a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a List's name, description, schedule, owner, or color.",
+        "notes": "On a List, `status` sets the List color. Use `unset_status` to clear it.",
+        "example": {
+          "args": {
+            "list_id": "901307845213",
+            "name": "Email and Newsletter Campaigns",
+            "due_date": 1806512400000
+          },
+          "read": [
+            "due_date"
+          ]
+        }
+      }
+    },
+    "operations/deleteList": {
+      "hash": "2fb205c61e05ecb9f3ac77a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a List from the Workspace.",
+        "example": {
+          "args": {
+            "list_id": 901307845213
+          }
+        }
+      }
+    },
+    "operations/addTaskToList": {
+      "hash": "3cd567e5037d27b7419ffb0f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an existing task to a second List while keeping its home List.",
+        "notes": "Requires the Tasks in Multiple Lists ClickApp.",
+        "example": {
+          "args": {
+            "list_id": 901307849950,
+            "task_id": "86b2xk4mt"
+          }
+        }
+      }
+    },
+    "operations/removeTaskFromList": {
+      "hash": "f3a622f28df562a2aaa8eeda",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a task from an additional List it was added to.",
+        "notes": "You cannot remove a task from its home List.",
+        "example": {
+          "args": {
+            "list_id": 901307849950,
+            "task_id": "86b2xk4mt"
+          }
+        }
+      }
+    },
+    "operations/getTaskMembers": {
+      "hash": "755aacf48f9b5051643ae6d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members granted direct access to a task.",
+        "notes": "People who inherit access from a Team or a parent location are omitted.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt"
+          },
+          "read": [
+            "members[0].id",
+            "members[0].email"
+          ]
+        }
+      }
+    },
+    "operations/getListMembers": {
+      "hash": "b1c1c9dc9809395539676fa4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members granted direct access to a List.",
+        "example": {
+          "args": {
+            "list_id": 901307845213
+          },
+          "read": [
+            "members[0].username"
+          ]
+        }
+      }
+    },
+    "operations/getCustomRoles": {
+      "hash": "3a1cf733085ad1a08ecf7612",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom permission roles defined in a Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "include_members": true
+          },
+          "read": [
+            "custom_roles[0].id",
+            "custom_roles[0].name"
+          ]
+        }
+      }
+    },
+    "operations/sharedHierarchy": {
+      "hash": "93c75999177b2755e3d62319",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the tasks, Lists, and Folders shared with the current user.",
+        "example": {
+          "args": {
+            "team_id": 9013172846
+          },
+          "read": [
+            "shared.lists",
+            "shared.folders"
+          ]
+        }
+      }
+    },
+    "operations/getSpaces": {
+      "hash": "e1f8d9a2fc6a6d4dd5ba49b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Spaces in a Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "archived": false
+          },
+          "read": [
+            "spaces[0].id",
+            "spaces[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createSpace": {
+      "hash": "a6d3530ac78909bce8d35243",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Space and chooses which ClickApps it uses.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "name": "Marketing",
+            "multiple_assignees": true,
+            "features": {
+              "due_dates": {
+                "enabled": true,
+                "start_date": true,
+                "remap_due_dates": true,
+                "remap_closed_due_date": false
+              },
+              "time_tracking": {
+                "enabled": false
+              },
+              "tags": {
+                "enabled": true
+              },
+              "time_estimates": {
+                "enabled": false
+              },
+              "checklists": {
+                "enabled": true
+              },
+              "custom_fields": {
+                "enabled": true
+              },
+              "remap_dependencies": {
+                "enabled": true
+              },
+              "dependency_warning": {
+                "enabled": true
+              },
+              "portfolios": {
+                "enabled": false
+              }
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getSpace": {
+      "hash": "909b48f23dc6df4d7e7ad148",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one Space's statuses and enabled ClickApps.",
+        "example": {
+          "args": {
+            "space_id": 90133458201
+          },
+          "read": [
+            "name",
+            "statuses[0].status"
+          ]
+        }
+      }
+    },
+    "operations/updateSpace": {
+      "hash": "80d4f6142659e071ea0710c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a Space's name, color, privacy, and ClickApps.",
+        "notes": "Controlling admin access to private Spaces with `admin_can_manage` is an Enterprise plan feature.",
+        "example": {
+          "args": {
+            "space_id": 90133458201,
+            "name": "Growth Marketing",
+            "color": "#7b68ee",
+            "private": false,
+            "admin_can_manage": true,
+            "multiple_assignees": true,
+            "features": {
+              "due_dates": {
+                "enabled": true,
+                "start_date": true,
+                "remap_due_dates": true,
+                "remap_closed_due_date": false
+              },
+              "time_tracking": {
+                "enabled": true
+              },
+              "tags": {
+                "enabled": true
+              },
+              "time_estimates": {
+                "enabled": true
+              },
+              "checklists": {
+                "enabled": true
+              },
+              "custom_fields": {
+                "enabled": true
+              },
+              "remap_dependencies": {
+                "enabled": true
+              },
+              "dependency_warning": {
+                "enabled": true
+              },
+              "portfolios": {
+                "enabled": false
+              }
+            }
+          },
+          "read": [
+            "name",
+            "features.time_tracking"
+          ]
+        }
+      }
+    },
+    "operations/deleteSpace": {
+      "hash": "2c69d9c7f70bb81407a316c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a Space from the Workspace.",
+        "example": {
+          "args": {
+            "space_id": 90133458201
+          }
+        }
+      }
+    },
+    "operations/getSpaceTags": {
+      "hash": "2fa06afaff08118cd4e35042",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the task tags defined in a Space.",
+        "example": {
+          "args": {
+            "space_id": 90133458201
+          },
+          "read": [
+            "tags[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createSpaceTag": {
+      "hash": "07f7c1dc55ec70edb8c9973c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a new task tag for a Space.",
+        "example": {
+          "args": {
+            "space_id": 90133458201,
+            "tag": {
+              "name": "blocked",
+              "tag_fg": "#ffffff",
+              "tag_bg": "#e50000"
+            }
+          }
+        }
+      }
+    },
+    "operations/editSpaceTag": {
+      "hash": "682e2be5041f365b5799eff6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames or recolors a tag in a Space.",
+        "example": {
+          "args": {
+            "space_id": 90133458201,
+            "tag_name": "blocked",
+            "tag": {
+              "name": "on-hold",
+              "fg_color": "#ffffff",
+              "bg_color": "#ff7800"
+            }
+          },
+          "read": [
+            "tag.name"
+          ]
+        }
+      }
+    },
+    "operations/deleteSpaceTag": {
+      "hash": "98660ea28e0f1f1ee2ac6549",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a tag from a Space.",
+        "example": {
+          "args": {
+            "space_id": 90133458201,
+            "tag_name": "blocked",
+            "tag": {
+              "name": "blocked",
+              "tag_fg": "#ffffff",
+              "tag_bg": "#e50000"
+            }
+          }
+        }
+      }
+    },
+    "operations/addTagToTask": {
+      "hash": "898d944512202672f3a39d61",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies a tag to a task by name.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "tag_name": "blocked"
+          }
+        }
+      }
+    },
+    "operations/removeTagFromTask": {
+      "hash": "59b0f08a5f0b278dee78a21a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes a tag off a task and leaves the tag available in the Space.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "tag_name": "blocked"
+          }
+        }
+      }
+    },
+    "operations/getTasks": {
+      "hash": "f783e8565505813daf88eddc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists and filters the tasks in a List.",
+        "notes": "Subtasks, closed tasks, and tasks whose home is another List are left out unless you enable `subtasks`, `include_closed`, or `include_timl`.",
+        "example": {
+          "args": {
+            "list_id": 901307845213,
+            "page": 0,
+            "order_by": "due_date",
+            "subtasks": true
+          },
+          "read": [
+            "tasks[0].name",
+            "last_page"
+          ]
+        }
+      }
+    },
+    "operations/createTask": {
+      "hash": "c3c4e78b9f6258bdcda664fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a task or subtask in a List.",
+        "notes": "Set `parent` to a task in the same List to create a subtask. Required Custom Fields are enforced only when `check_required_custom_fields` is true.",
+        "example": {
+          "args": {
+            "list_id": 901307845213,
+            "name": "Draft January newsletter",
+            "assignees": [
+              88423107
+            ],
+            "priority": 2,
+            "due_date": 1800000000000
+          },
+          "read": [
+            "id",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/getTask": {
+      "hash": "3a991262c6cbeebab67f3b9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full details of one task.",
+        "notes": "To look up a task by its custom ID, set `custom_task_ids` to true and pass the Workspace ID in `team_id`.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "include_subtasks": true
+          },
+          "read": [
+            "name",
+            "status.status"
+          ]
+        }
+      }
+    },
+    "operations/updateTask": {
+      "hash": "eac67fb2a96818b104abf92f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected properties of a task.",
+        "notes": "Change assignees with `add` and `rem` lists. Use `setCustomFieldValue` to change Custom Fields.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "status": "in progress",
+            "assignees": {
+              "add": [
+                88423965
+              ],
+              "rem": []
+            }
+          },
+          "read": [
+            "status.status"
+          ]
+        }
+      }
+    },
+    "operations/deleteTask": {
+      "hash": "9104e59dfb5e07bb24715bc9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a task from the Workspace.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt"
+          }
+        }
+      }
+    },
+    "operations/getFilteredTeamTasks": {
+      "hash": "a176883e35be6e0211b18d21",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds tasks across a Workspace that match your filters.",
+        "notes": "Filter by Folder with `project_ids[]`.",
+        "example": {
+          "args": {
+            "team_Id": 9013172846,
+            "assignees[]": [
+              "88423107"
+            ],
+            "due_date_lt": 1800000000000,
+            "order_by": "due_date"
+          },
+          "read": [
+            "tasks[0].id",
+            "tasks[0].name"
+          ]
+        }
+      }
+    },
+    "operations/mergeTasks": {
+      "hash": "a9e24ca14e67f3150a983502",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Merges one or more source tasks into a target task.",
+        "notes": "Custom task IDs are not supported here.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "source_task_ids": [
+              "86b2xk7qp"
+            ]
+          }
+        }
+      }
+    },
+    "operations/getTaskSTimeinStatus": {
+      "hash": "8646b082cb198456202fd12d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns how long a task has spent in each status.",
+        "notes": "A Workspace owner or admin must enable the Total time in Status ClickApp first.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt"
+          },
+          "read": [
+            "current_status.status",
+            "current_status.total_time.by_minute"
+          ]
+        }
+      }
+    },
+    "operations/getBulkTasksTimeinStatus": {
+      "hash": "d81b6589751fc56217b5a9ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns time-in-status data for several tasks at once, keyed by task ID.",
+        "notes": "Accepts up to 100 task IDs and needs the Total time in Status ClickApp.",
+        "example": {
+          "args": {
+            "task_ids": "27075wz"
+          },
+          "read": [
+            "[\"27075wz\"].current_status"
+          ]
+        }
+      }
+    },
+    "operations/getTaskTemplates": {
+      "hash": "4bf19bcf8e499cc2057364e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a page of the task templates in a Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "page": 0
+          },
+          "read": [
+            "templates"
+          ]
+        }
+      }
+    },
+    "operations/getListTemplates": {
+      "hash": "a1b1e2bb03ace6582b565827",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the List templates saved in a Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846
+          },
+          "read": [
+            "templates[0].id",
+            "templates[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getFolderTemplates": {
+      "hash": "a610f2b96611f2d7c07231b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Folder templates saved in a Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846
+          },
+          "read": [
+            "templates[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createTaskFromTemplate": {
+      "hash": "b533dcc38d4a1f9e0e503a31",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a task in a List from a task template.",
+        "notes": "Add publicly shared templates to your Workspace before using them through the API.",
+        "example": {
+          "args": {
+            "list_id": 901307845213,
+            "template_id": "t-15364002",
+            "name": "Weekly metrics review"
+          }
+        }
+      }
+    },
+    "operations/createFolderListFromTemplate": {
+      "hash": "522908d0f34b0cc1ad56803f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a List inside a Folder from a List template.",
+        "notes": "Use `options.return_immediately` to choose between getting the new List ID right away and waiting for its contents.",
+        "example": {
+          "args": {
+            "folder_id": "90135247118",
+            "template_id": "t-15363293",
+            "name": "Sprint 14"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/createSpaceListFromTemplate": {
+      "hash": "8554158f0c0c67d185b45fb3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a List directly in a Space from a List template.",
+        "example": {
+          "args": {
+            "space_id": "90133458201",
+            "template_id": "t-15363293",
+            "name": "Q1 Planning"
+          },
+          "read": [
+            "id",
+            "list.name"
+          ]
+        }
+      }
+    },
+    "operations/getWorkspaceseats": {
+      "hash": "ed3205029dca4b77632d864d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns seat usage for members and guests in a Workspace.",
+        "example": {
+          "args": {
+            "team_id": "9013172846"
+          },
+          "read": [
+            "members.empty_member_seats",
+            "guests.filled_guest_seats"
+          ]
+        }
+      }
+    },
+    "operations/getWorkspaceplan": {
+      "hash": "a5da556ecf267e97d6c91739",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the ClickUp plan a Workspace is on.",
+        "example": {
+          "args": {
+            "team_id": "9013172846"
+          },
+          "read": [
+            "plan_name"
+          ]
+        }
+      }
+    },
+    "operations/createUserGroup": {
+      "hash": "d9c1238be7ec5de5b103292d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a User Group, which ClickUp calls a Team, from a set of members.",
+        "notes": "Adding a view-only guest converts them to a paid guest and can add a prorated charge.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "name": "Design Team",
+            "handle": "design",
+            "members": [
+              88423107,
+              88423965
+            ]
+          },
+          "read": [
+            "id",
+            "handle"
+          ]
+        }
+      }
+    },
+    "operations/getCustomItems": {
+      "hash": "428a7fd6c26b8add80554025",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom task types available in a Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846
+          },
+          "read": [
+            "custom_items[0].id",
+            "custom_items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/updateTeam": {
+      "hash": "f0a29bcad8e7a42de61f4a17",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a User Group or changes its membership.",
+        "example": {
+          "args": {
+            "group_id": "c9acb1a4-52ab-4384-9033-2124673f3330",
+            "members": {
+              "add": [
+                88424611
+              ],
+              "rem": []
+            }
+          },
+          "read": [
+            "members[0].username"
+          ]
+        }
+      }
+    },
+    "operations/deleteTeam": {
+      "hash": "2753d82bae3fb7d8719f7bc3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a User Group from the Workspace.",
+        "example": {
+          "args": {
+            "group_id": "c9acb1a4-52ab-4384-9033-2124673f3330"
+          }
+        }
+      }
+    },
+    "operations/getTeams1": {
+      "hash": "a2c0362800dc1af3aaf29c2a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the User Groups in a Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846
+          },
+          "read": [
+            "groups[0].id",
+            "groups[0].name"
+          ]
+        }
+      }
+    },
+    "operations/gettrackedtime": {
+      "hash": "1302abe2cb23f6696d462435",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns each user's tracked intervals on a task through the legacy time tracking API.",
+        "notes": "ClickUp recommends `gettimeentrieswithinadaterange` with a `task_id` filter for new integrations.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt"
+          },
+          "read": [
+            "data[0].time"
+          ]
+        }
+      }
+    },
+    "operations/tracktime": {
+      "hash": "446747283c362f17ce66f4de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Logs a legacy time interval on a task.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "start": 1797865200000,
+            "end": 1797870600000,
+            "time": 5400000
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/edittimetracked": {
+      "hash": "cb8f52ecdb19adf2b675ddb1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the bounds and length of a legacy time interval.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "interval_id": "4318770592817463",
+            "start": 1797865200000,
+            "end": 1797872400000,
+            "time": 7200000
+          }
+        }
+      }
+    },
+    "operations/deletetimetracked": {
+      "hash": "dd84c88f21e27c1db9cc20e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a legacy time interval from a task.",
+        "example": {
+          "args": {
+            "task_id": "86b2xk4mt",
+            "interval_id": "4318770592817463"
+          }
+        }
+      }
+    },
+    "operations/gettimeentrieswithinadaterange": {
+      "hash": "428195ac8d3e5af10f1cb9b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists time entries in a Workspace over a date range.",
+        "notes": "Defaults to your own entries from the last 30 days. Only owners and admins can query others with `assignee`.",
+        "example": {
+          "args": {
+            "team_Id": 9013172846,
+            "start_date": 1797865200000,
+            "end_date": 1798470000000,
+            "is_billable": true
+          },
+          "read": [
+            "data[0].id",
+            "data[0].duration"
+          ]
+        }
+      }
+    },
+    "operations/createatimeentry": {
+      "hash": "2e38575fcb71c561a9a00a93",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a completed block of time in a Workspace.",
+        "notes": "`start` and `duration` are in milliseconds, and `tid` is the ID of the related task.",
+        "example": {
+          "args": {
+            "team_Id": 9013172846,
+            "tid": "86b2xk4mt",
+            "start": 1797865200000,
+            "duration": 5400000,
+            "description": "Wrote the first draft",
+            "billable": true
+          },
+          "read": [
+            "tid",
+            "duration"
+          ]
+        }
+      }
+    },
+    "operations/getsingulartimeentry": {
+      "hash": "4b6381ccabecae7d045ceb73",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of one time entry.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "timer_id": "4318770592817463",
+            "include_location_names": true
+          },
+          "read": [
+            "data.description",
+            "data.duration"
+          ]
+        }
+      }
+    },
+    "operations/updateatimeEntry": {
+      "hash": "18d9c08f85eae63400760a5a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a time entry's details, timing, or labels.",
+        "notes": "Set `tag_action` to `replace`, `add`, or `remove` to control how `tags` applies.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "timer_id": 4318770592817463,
+            "duration": 7200000,
+            "tag_action": "add",
+            "tags": [
+              {
+                "name": "Client work",
+                "tag_fg": "#ffffff",
+                "tag_bg": "#1090e0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/deleteatimeEntry": {
+      "hash": "b8c7f22f80588ed9a2dc7129",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a time entry from the Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "timer_id": 4318770592817463
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/gettimeentryhistory": {
+      "hash": "f7cee0af60065641bfe24b98",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the history of edits made to a time entry.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "timer_id": "4318770592817463"
+          }
+        }
+      }
+    },
+    "operations/getrunningtimeentry": {
+      "hash": "79d8c15648444407b1ab1eab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the timer that is currently running for a user.",
+        "notes": "A running timer reports a negative `duration`.",
+        "example": {
+          "args": {
+            "team_id": 9013172846
+          },
+          "read": [
+            "data.task.name",
+            "data.start"
+          ]
+        }
+      }
+    },
+    "operations/getalltagsfromtimeentries": {
+      "hash": "afadac02db9984c4a8802ba6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the labels used on time entries in a Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addtagsfromtimeentries": {
+      "hash": "b3dee5c48bce32fcc95483d7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies labels to one or more time entries.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "time_entry_ids": [
+              "4318770592817463"
+            ],
+            "tags": [
+              {
+                "name": "Client work",
+                "tag_fg": "#ffffff",
+                "tag_bg": "#1090e0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/changetagnamesfromtimeentries": {
+      "hash": "2938250f120ed2494ebe5433",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames and recolors a time entry label.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "name": "Client work",
+            "new_name": "Billable client work",
+            "tag_fg": "#ffffff",
+            "tag_bg": "#0f9d9f"
+          }
+        }
+      }
+    },
+    "operations/removetagsfromtimeentries": {
+      "hash": "dab685e8606cc1c8446f61a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes labels off time entries while keeping them in the Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "time_entry_ids": [
+              "4318770592817463"
+            ],
+            "tags": [
+              {
+                "name": "Client work"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/startatimeEntry": {
+      "hash": "7096b7eeaf46263371d82ffe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a timer for the current user.",
+        "example": {
+          "args": {
+            "team_Id": 9013172846,
+            "tid": "86b2xk4mt",
+            "description": "Design review",
+            "billable": false
+          },
+          "read": [
+            "data.id",
+            "data.start"
+          ]
+        }
+      }
+    },
+    "operations/stopatimeEntry": {
+      "hash": "7a6bebb89a88c36d1bdcb743",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops the current user's running timer.",
+        "example": {
+          "args": {
+            "team_id": 9013172846
+          },
+          "read": [
+            "data.id",
+            "data.duration"
+          ]
+        }
+      }
+    },
+    "operations/inviteUserToWorkspace": {
+      "hash": "cf1615453291480120b9c024",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites someone to join a Workspace as a member.",
+        "notes": "Member invitation and management operations require the Enterprise plan.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "email": "daniel.reyes@example.com",
+            "admin": false
+          },
+          "read": [
+            "team.members"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "3dd228ee630962602c9fc66c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a member's role and membership details in a Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "user_id": 88423965,
+            "include_shared": false
+          },
+          "read": [
+            "member.user.username",
+            "member.user.role"
+          ]
+        }
+      }
+    },
+    "operations/editUserOnWorkspace": {
+      "hash": "8f33bde2f48d06a05928ba97",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a Workspace member's name and role.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "user_id": 88423965,
+            "username": "Daniel Reyes",
+            "admin": false,
+            "custom_role_id": 4547089
+          },
+          "read": [
+            "member.user"
+          ]
+        }
+      }
+    },
+    "operations/removeUserFromWorkspace": {
+      "hash": "367df704c3e8e9488e3abde1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deactivates a member in a Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "user_id": 88423965
+          },
+          "read": [
+            "team.name"
+          ]
+        }
+      }
+    },
+    "operations/getTeamViews": {
+      "hash": "7de7b68c6067156f4cbe8f8b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the views at the Everything level of a Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846
+          },
+          "read": [
+            "views[0].id",
+            "views[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeamView": {
+      "hash": "216a31eefd6fc5d43eca6325",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a cross-Workspace view at the Everything level.",
+        "notes": "Adding a Custom Field to a view at this level adds that field to every task in the Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "name": "All open work",
+            "type": "list",
+            "grouping": {
+              "field": "priority",
+              "dir": 1,
+              "collapsed": [],
+              "ignore": false
+            },
+            "divide": {
+              "field": null,
+              "dir": null,
+              "collapsed": []
+            },
+            "sorting": {
+              "fields": []
+            },
+            "filters": {
+              "op": "AND",
+              "fields": [],
+              "search": "",
+              "show_closed": false
+            },
+            "columns": {
+              "fields": [
+                "assignee",
+                "dueDate"
+              ]
+            },
+            "team_sidebar": {
+              "assignees": [],
+              "assigned_comments": false,
+              "unassigned_tasks": true
+            },
+            "settings": {
+              "show_task_locations": true,
+              "show_subtasks": 3,
+              "show_subtask_parent_names": false,
+              "show_closed_subtasks": false,
+              "show_assignees": true,
+              "show_images": true,
+              "collapse_empty_columns": null,
+              "me_comments": true,
+              "me_subtasks": true,
+              "me_checklists": true
+            }
+          },
+          "read": [
+            "view.id"
+          ]
+        }
+      }
+    },
+    "operations/getSpaceViews": {
+      "hash": "1ab81575d6a64e873618b7fa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the task and page views in a Space.",
+        "example": {
+          "args": {
+            "space_id": 90133458201
+          },
+          "read": [
+            "views[0].name",
+            "views[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createSpaceView": {
+      "hash": "566d5a6fa7212ac4dcb78075",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a view on a Space.",
+        "example": {
+          "args": {
+            "space_id": 90133458201,
+            "name": "Team workload",
+            "type": "board",
+            "grouping": {
+              "field": "assignee",
+              "dir": 1,
+              "collapsed": [],
+              "ignore": false
+            },
+            "divide": {
+              "collapsed": []
+            },
+            "sorting": {
+              "fields": []
+            },
+            "filters": {
+              "op": "AND",
+              "fields": [],
+              "search": "",
+              "show_closed": false
+            },
+            "columns": {
+              "fields": [
+                "dueDate"
+              ]
+            },
+            "team_sidebar": {
+              "assignees": [],
+              "assigned_comments": false,
+              "unassigned_tasks": false
+            },
+            "settings": {
+              "show_task_locations": false,
+              "show_subtasks": 2,
+              "show_subtask_parent_names": true,
+              "show_closed_subtasks": false,
+              "show_assignees": true,
+              "show_images": false,
+              "collapse_empty_columns": null,
+              "me_comments": true,
+              "me_subtasks": true,
+              "me_checklists": false
+            }
+          },
+          "read": [
+            "view.id"
+          ]
+        }
+      }
+    },
+    "operations/getFolderViews": {
+      "hash": "bbfd2478c87992db819a73ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the views attached to a Folder.",
+        "example": {
+          "args": {
+            "folder_id": 90135247118
+          },
+          "read": [
+            "views[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createFolderView": {
+      "hash": "6bd740537617c52eec20eabf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a view that spans the Lists in a Folder.",
+        "example": {
+          "args": {
+            "folder_id": 90135247118,
+            "name": "Campaign timeline",
+            "type": "gantt",
+            "grouping": {
+              "field": "none",
+              "dir": 1,
+              "collapsed": [],
+              "ignore": true
+            },
+            "divide": {
+              "collapsed": []
+            },
+            "sorting": {
+              "fields": []
+            },
+            "filters": {
+              "op": "AND",
+              "fields": [],
+              "search": "",
+              "show_closed": true
+            },
+            "columns": {
+              "fields": []
+            },
+            "team_sidebar": {
+              "assignees": [],
+              "assigned_comments": false,
+              "unassigned_tasks": true
+            },
+            "settings": {
+              "show_task_locations": true,
+              "show_subtasks": 2,
+              "show_subtask_parent_names": false,
+              "show_closed_subtasks": true,
+              "show_assignees": true,
+              "show_images": false,
+              "collapse_empty_columns": null,
+              "me_comments": false,
+              "me_subtasks": true,
+              "me_checklists": false
+            }
+          },
+          "read": [
+            "view.id"
+          ]
+        }
+      }
+    },
+    "operations/getListViews": {
+      "hash": "b3ef44948bf3afadd3f3164a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the views configured for a List.",
+        "example": {
+          "args": {
+            "list_id": 901307845213
+          },
+          "read": [
+            "views[0].id",
+            "views[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createListView": {
+      "hash": "4a523734b608f8df447dbdf1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a view on a List with its own grouping and filters.",
+        "notes": "Use the `conversation` type to create a Chat view.",
+        "example": {
+          "args": {
+            "list_id": 901307845213,
+            "name": "Newsletter board",
+            "type": "board",
+            "grouping": {
+              "field": "status",
+              "dir": 1,
+              "collapsed": [],
+              "ignore": false
+            },
+            "divide": {
+              "collapsed": []
+            },
+            "sorting": {
+              "fields": []
+            },
+            "filters": {
+              "op": "AND",
+              "fields": [],
+              "search": "newsletter",
+              "show_closed": false
+            },
+            "columns": {
+              "fields": [
+                "assignee"
+              ]
+            },
+            "team_sidebar": {
+              "assignees": [],
+              "assigned_comments": false,
+              "unassigned_tasks": true
+            },
+            "settings": {
+              "show_task_locations": false,
+              "show_subtasks": 3,
+              "show_subtask_parent_names": false,
+              "show_closed_subtasks": false,
+              "show_assignees": true,
+              "show_images": true,
+              "collapse_empty_columns": null,
+              "me_comments": true,
+              "me_subtasks": true,
+              "me_checklists": true
+            }
+          },
+          "read": [
+            "view.id"
+          ]
+        }
+      }
+    },
+    "operations/getView": {
+      "hash": "1e16d351bb57258d4c87dd6e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration of a single view.",
+        "example": {
+          "args": {
+            "view_id": "8ckr2qm-1180"
+          },
+          "read": [
+            "view.name",
+            "view.filters"
+          ]
+        }
+      }
+    },
+    "operations/updateView": {
+      "hash": "b450f4ca4ef94af272f59078",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces a view's name, grouping, filters, columns, and settings.",
+        "notes": "`parent.type` identifies the level: 7 for a Workspace, 4 for a Space, 5 for a Folder, and 6 for a List.",
+        "example": {
+          "args": {
+            "view_id": "8ckr2qm-1180",
+            "parent": {
+              "id": "901307845213",
+              "type": 6
+            },
+            "name": "Newsletter calendar",
+            "type": "calendar",
+            "grouping": {
+              "field": "dueDate",
+              "dir": 1,
+              "collapsed": [],
+              "ignore": false
+            },
+            "divide": {
+              "collapsed": []
+            },
+            "sorting": {
+              "fields": []
+            },
+            "filters": {
+              "op": "OR",
+              "fields": [],
+              "search": "newsletter",
+              "show_closed": true
+            },
+            "columns": {
+              "fields": [
+                "assignee",
+                "priority"
+              ]
+            },
+            "team_sidebar": {
+              "assignees": [],
+              "assigned_comments": false,
+              "unassigned_tasks": true
+            },
+            "settings": {
+              "show_task_locations": false,
+              "show_subtasks": 1,
+              "show_subtask_parent_names": true,
+              "show_closed_subtasks": true,
+              "show_assignees": true,
+              "show_images": false,
+              "collapse_empty_columns": null,
+              "me_comments": true,
+              "me_subtasks": true,
+              "me_checklists": true
+            }
+          },
+          "read": [
+            "view.name"
+          ]
+        }
+      }
+    },
+    "operations/deleteView": {
+      "hash": "286e1cdf64d42809c79fb74e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a view and its saved configuration.",
+        "example": {
+          "args": {
+            "view_id": "8ckr2qm-1180"
+          }
+        }
+      }
+    },
+    "operations/getViewTasks": {
+      "hash": "9e784de36591460a70ed303a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tasks visible in a view after its filters apply.",
+        "example": {
+          "args": {
+            "view_id": "8ckr2qm-1180",
+            "page": 0
+          },
+          "read": [
+            "tasks[0].name",
+            "last_page"
+          ]
+        }
+      }
+    },
+    "operations/getWebhooks": {
+      "hash": "71ab18196331ea8c2c06d91b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the webhooks you created through the API in a Workspace.",
+        "example": {
+          "args": {
+            "team_id": 9013172846
+          },
+          "read": [
+            "webhooks[0].endpoint",
+            "webhooks[0].health.status"
+          ]
+        }
+      }
+    },
+    "operations/createWebhook": {
+      "hash": "36ad357cddcaad530e75cef6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes an endpoint to events in a Workspace or one location within it.",
+        "notes": "Use `*` in `events` to receive every event. Keep `webhook.secret` to verify incoming payloads.",
+        "example": {
+          "args": {
+            "team_id": 9013172846,
+            "endpoint": "https://hooks.example.com/clickup",
+            "events": [
+              "taskCreated",
+              "taskStatusUpdated"
+            ],
+            "list_id": 901307845213
+          },
+          "read": [
+            "id",
+            "webhook.health.status"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhook": {
+      "hash": "c9e366eb9edd8c4eb1f77f01",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a webhook's endpoint, events, or status.",
+        "example": {
+          "args": {
+            "webhook_id": "9d3f6a28-e506-4a29-9d42-26e504e3435e",
+            "endpoint": "https://hooks.example.com/clickup",
+            "events": "taskUpdated",
+            "status": "active"
+          },
+          "read": [
+            "webhook.health.status"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "69b4ec47129171d937f0f06e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a webhook so ClickUp stops sending its events.",
+        "example": {
+          "args": {
+            "webhook_id": "9d3f6a28-e506-4a29-9d42-26e504e3435e"
+          }
+        }
+      }
+    }
+  }
+}
