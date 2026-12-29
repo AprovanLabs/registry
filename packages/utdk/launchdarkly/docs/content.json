@@ -2090,14 +2090,20 @@
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Updates a flag trigger, for example to enable or disable it.",
-        "notes": "This endpoint expects semantic patch instructions.",
+        "summary": "Enables or disables a flag trigger.",
+        "notes": "Send `enableTrigger` or `disableTrigger` as the instruction `kind`.",
         "example": {
           "args": {
             "id": "5f1e2d3c4b5a69788796a5b4",
             "featureFlagKey": "new-checkout",
             "environmentKey": "production",
-            "projectKey": "storefront"
+            "projectKey": "storefront",
+            "instructions": [
+              {
+                "kind": "disableTrigger"
+              }
+            ],
+            "comment": "Mute automatic rollback while the new alert is tuned"
           },
           "read": [
             "enabled"
@@ -2428,12 +2434,19 @@
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Sets up importing flags from another provider.",
-        "notes": "The `config` fields depend on the provider.",
+        "notes": "The `config` fields come from the `formVariables` in that provider's integration manifest.",
         "example": {
           "args": {
             "integrationKey": "split",
             "projectKey": "storefront",
-            "config": {}
+            "config": {
+              "workspaceApiKey": "example-api-key-not-real",
+              "workspaceId": "8a2f6c10-4d3b-11ee-9c51-6e1f0b7d2a94",
+              "environmentId": "3c7e9b20-4d3b-11ee-a1f4-0a6d5e8c9b13",
+              "ldApiKey": "example-launchdarkly-key-not-real",
+              "ldTag": "imported-from-split"
+            },
+            "name": "Split migration"
           },
           "read": [
             "config"
@@ -2522,7 +2535,7 @@
         "summary": "Lists saved configurations for an integration.",
         "example": {
           "args": {
-            "integrationKey": "slack"
+            "integrationKey": "custom-approvals"
           },
           "read": [
             "items"
@@ -2535,17 +2548,21 @@
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Saves a configuration for an integration.",
+        "summary": "Saves an account-level configuration for an integration, such as a custom approval system.",
         "example": {
           "args": {
-            "integrationKey": "slack",
-            "name": "Release alerts",
-            "configValues": {}
+            "integrationKey": "custom-approvals",
+            "name": "Change approvals",
+            "configValues": {
+              "apiKey": "example-api-key-not-real",
+              "baseURL": "https://approvals.example.com/api"
+            }
           },
           "read": [
             "name"
           ]
-        }
+        },
+        "notes": "The required `configValues` fields are the `formVariables` in that integration's manifest."
       }
     },
     "operations/getIntegrationConfiguration": {

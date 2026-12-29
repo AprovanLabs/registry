@@ -156,7 +156,7 @@
             "steps": [
               {
                 "title": "Create the cluster",
-                "body": "Check the database options endpoint for available sizes and regions. Wait for the cluster to come online before continuing.",
+                "body": "Check the database options endpoint for available sizes and regions. The cluster starts as `creating`, so poll `databasesGetCluster` until `database.status` is `online` before continuing.",
                 "call": {
                   "operation": "databasesCreateCluster",
                   "as": "cluster",

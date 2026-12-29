@@ -146,7 +146,7 @@
             "title": "Sync transactions incrementally",
             "summary": "Pull transaction changes for an Item and continue until you are caught up.",
             "inputs": {
-              "accessToken": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+              "accessToken": "example-access-token-not-real"
             },
             "steps": [
               {
@@ -192,7 +192,7 @@
             "title": "Collect an ACH payment",
             "summary": "Choose an account, request authorization, and create the transfer.",
             "inputs": {
-              "accessToken": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+              "accessToken": "example-access-token-not-real"
             },
             "steps": [
               {
@@ -742,7 +742,7 @@
         "example": {
           "args": {
             "access_tokens": [
-              "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+              "example-access-token-not-real"
             ],
             "days_requested": 60
           },
@@ -761,7 +761,7 @@
         "summary": "Returns a generated asset report.",
         "example": {
           "args": {
-            "asset_report_token": "assets-production-6f12f5bb-22dd-4855-b918-f47ec439198a"
+            "asset_report_token": "example-assets-token-not-real"
           },
           "read": [
             "report"
@@ -777,7 +777,7 @@
         "summary": "Downloads an asset report as a PDF.",
         "example": {
           "args": {
-            "asset_report_token": "assets-production-6f12f5bb-22dd-4855-b918-f47ec439198a"
+            "asset_report_token": "example-assets-token-not-real"
           }
         }
       }
@@ -790,7 +790,7 @@
         "summary": "Creates a fresh copy of an asset report with current data.",
         "example": {
           "args": {
-            "asset_report_token": "assets-production-6f12f5bb-22dd-4855-b918-f47ec439198a",
+            "asset_report_token": "example-assets-token-not-real",
             "days_requested": 90
           },
           "read": [
@@ -808,7 +808,7 @@
         "summary": "Creates a copy of an asset report without selected accounts.",
         "example": {
           "args": {
-            "asset_report_token": "assets-production-6f12f5bb-22dd-4855-b918-f47ec439198a",
+            "asset_report_token": "example-assets-token-not-real",
             "account_ids_to_exclude": [
               "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr"
             ]
@@ -828,7 +828,7 @@
         "summary": "Invalidates an asset report.",
         "example": {
           "args": {
-            "asset_report_token": "assets-production-6f12f5bb-22dd-4855-b918-f47ec439198a"
+            "asset_report_token": "example-assets-token-not-real"
           },
           "read": [
             "removed"
@@ -844,7 +844,7 @@
         "summary": "Shares an asset report with an auditor such as Fannie Mae.",
         "example": {
           "args": {
-            "asset_report_token": "assets-production-6f12f5bb-22dd-4855-b918-f47ec439198a",
+            "asset_report_token": "example-assets-token-not-real",
             "auditor_id": "fannie_mae"
           },
           "read": [
@@ -861,7 +861,7 @@
         "summary": "Returns an audit copy of an asset report.",
         "example": {
           "args": {
-            "audit_copy_token": "a-production-3tauj7cog3bladqnjddho6ecjc"
+            "audit_copy_token": "example-a-token-not-real"
           },
           "read": [
             "report"
@@ -877,7 +877,7 @@
         "summary": "Downloads an audit copy as a PDF.",
         "example": {
           "args": {
-            "audit_copy_token": "a-production-3tauj7cog3bladqnjddho6ecjc"
+            "audit_copy_token": "example-a-token-not-real"
           }
         }
       }
@@ -890,7 +890,7 @@
         "summary": "Removes an audit copy.",
         "example": {
           "args": {
-            "audit_copy_token": "a-production-3tauj7cog3bladqnjddho6ecjc"
+            "audit_copy_token": "example-a-token-not-real"
           },
           "read": [
             "removed"
@@ -957,9 +957,9 @@
         "example": {
           "args": {
             "report_tokens": [
-              "report-production-sandcrab"
+              "example-report-token-not-real"
             ],
-            "audit_copy_token": "a-production-3tauj7cog3bladqnjddho6ecjc"
+            "audit_copy_token": "example-a-token-not-real"
           },
           "read": [
             "updated"
@@ -975,7 +975,7 @@
         "summary": "Returns partner cash flow insights for a user.",
         "example": {
           "args": {
-            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+            "user_token": "example-user-token-not-real"
           },
           "read": [
             "report"
@@ -1154,7 +1154,7 @@
           "args": {
             "applications": [
               {
-                "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1",
+                "user_token": "example-user-token-not-real",
                 "application_id": "app-5521",
                 "type": "PERSONAL",
                 "decision": "APPROVED"
@@ -1177,7 +1177,7 @@
           "args": {
             "loans": [
               {
-                "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1",
+                "user_token": "example-user-token-not-real",
                 "loan_id": "loan-5521",
                 "type": "PERSONAL",
                 "payment_schedule": "MONTHLY",
@@ -1274,7 +1274,7 @@
         "summary": "Downloads a legacy consumer report PDF.",
         "example": {
           "args": {
-            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+            "user_token": "example-user-token-not-real"
           }
         }
       }
@@ -1336,7 +1336,7 @@
         "summary": "Lists bank statements available for an Item.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "accounts"
@@ -1352,7 +1352,7 @@
         "summary": "Downloads one bank statement as a PDF.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "statement_id": "8H7Zb6xqrqS3mD1yQ3jzrFK1RhQ2jK6"
           }
         }
@@ -1368,7 +1368,7 @@
           "args": {
             "end_date": "2026-11-30",
             "start_date": "2026-11-01",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "request_id"
@@ -1384,7 +1384,7 @@
         "summary": "Lists consent events recorded for an Item.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "consent_events"
@@ -1400,7 +1400,7 @@
         "summary": "Lists data access activity on an Item.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "activities",
@@ -1417,7 +1417,7 @@
         "summary": "Lists applications connected to an Item.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "applications"
@@ -1433,7 +1433,7 @@
         "summary": "Disconnects an application from an Item.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "application_id": "0e38e1de-91b4-4910-9d46-009b625e13eb"
           },
           "read": [
@@ -1450,7 +1450,7 @@
         "summary": "Changes which products and accounts an application can access.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "application_id": "0e38e1de-91b4-4910-9d46-009b625e13eb",
             "scopes": {
               "new_accounts": false
@@ -1489,7 +1489,7 @@
         "summary": "Returns an Item and the freshness of its data.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "item.item_id",
@@ -1506,7 +1506,7 @@
         "summary": "Returns identity and account data from a Layer session.",
         "example": {
           "args": {
-            "public_token": "public-production-b0e2c4ee-a763-4df5-bfe9-46a46bce993d"
+            "public_token": "example-public-token-not-real"
           },
           "read": [
             "identity",
@@ -1580,7 +1580,7 @@
         "summary": "Returns account and routing numbers for an Item.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "numbers"
@@ -1620,7 +1620,7 @@
           "args": {
             "end_date": "2026-11-30",
             "start_date": "2026-11-01",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "transactions[0].amount",
@@ -1637,7 +1637,7 @@
         "summary": "Requests an on-demand transaction update.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "request_id"
@@ -1653,7 +1653,7 @@
         "summary": "Adds custom transactions to a Sandbox Item.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "transactions": [
               {
                 "date_transacted": "2026-12-20",
@@ -1677,7 +1677,7 @@
         "summary": "Refreshes cash flow report data for an Item.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "days_requested": 90
           },
           "read": [
@@ -1694,7 +1694,7 @@
         "summary": "Returns a cash flow report with transactions.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "days_requested": 90
           },
           "read": [
@@ -1712,7 +1712,7 @@
         "summary": "Pages through transactions in a cash flow report.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "count": 100
           },
           "read": [
@@ -1730,7 +1730,7 @@
         "summary": "Returns cash flow insights for each account.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "account_insights"
@@ -1746,7 +1746,7 @@
         "summary": "Returns recurring income and expense streams.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "inflow_streams",
@@ -1764,7 +1764,7 @@
         "notes": "Persist `next_cursor` only after `has_more` is false.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "count": 100
           },
           "read": [
@@ -1905,7 +1905,7 @@
         "notes": "Removing Items stops subscription billing for them.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "request_id"
@@ -1921,7 +1921,7 @@
         "summary": "Terminates products on an Item and invalidates access.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "reason_code": "OTHER",
             "reason_note": "Customer closed account"
           },
@@ -1942,7 +1942,7 @@
             "report_source": "INTERNAL_REVIEW",
             "report_type": "USER_ACCOUNT_TAKEOVER",
             "report_confidence": "SUSPECTED",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "report_id"
@@ -1958,7 +1958,7 @@
         "summary": "Lists the accounts on an Item with cached balances.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "accounts[0].name",
@@ -2026,7 +2026,7 @@
         "summary": "Fires a test webhook for a Sandbox Item.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "webhook_code": "DEFAULT_UPDATE"
           },
           "read": [
@@ -2043,7 +2043,7 @@
         "summary": "Returns real-time balances for an Item's accounts.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "accounts[0].balances.available"
@@ -2059,7 +2059,7 @@
         "summary": "Returns account holder names and contact details from the bank.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "accounts[0].owners"
@@ -2075,7 +2075,7 @@
         "summary": "Returns identity data from uploaded documents.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "accounts[0].account_id"
@@ -2091,7 +2091,7 @@
         "summary": "Scores how well supplied identity data matches the bank's records.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "user": {
               "legal_name": "Maya Chen",
               "email_address": "maya@example.com"
@@ -2111,7 +2111,7 @@
         "summary": "Refreshes identity data for an Item.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "request_id"
@@ -2570,7 +2570,7 @@
         "summary": "Evaluates fraud risk for bank accounts.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "evaluation_reason": "ONBOARDING"
           },
           "read": [
@@ -2798,7 +2798,7 @@
         "summary": "Returns bank account insights for a Beacon user.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "beacon_user_id": "becusr_42cF1MNo42r9Xj"
           },
           "read": [
@@ -2947,7 +2947,7 @@
         "summary": "Returns routing numbers through a processor token.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "numbers"
@@ -2963,7 +2963,7 @@
         "summary": "Returns account details through a processor token.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "account.account_id"
@@ -2979,7 +2979,7 @@
         "summary": "Returns investment holdings through a processor token.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "holdings",
@@ -2996,7 +2996,7 @@
         "summary": "Returns brokerage transfer details through a processor token.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "numbers",
@@ -3015,7 +3015,7 @@
           "args": {
             "end_date": "2026-11-30",
             "start_date": "2026-11-01",
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "investment_transactions"
@@ -3033,7 +3033,7 @@
           "args": {
             "end_date": "2026-11-30",
             "start_date": "2026-11-01",
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "transactions",
@@ -3050,7 +3050,7 @@
         "summary": "Syncs transaction changes through a processor token.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5",
+            "processor_token": "example-processor-token-not-real",
             "count": 100
           },
           "read": [
@@ -3068,7 +3068,7 @@
         "summary": "Refreshes transactions behind a processor token.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "request_id"
@@ -3084,7 +3084,7 @@
         "summary": "Returns recurring streams through a processor token.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "inflow_streams",
@@ -3103,7 +3103,7 @@
           "args": {
             "amount": 120,
             "client_transaction_id": "txn-90421",
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "scores"
@@ -3121,7 +3121,7 @@
           "args": {
             "initiated": true,
             "client_transaction_id": "txn-90421",
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "request_id"
@@ -3139,7 +3139,7 @@
           "args": {
             "return_code": "R01",
             "client_transaction_id": "txn-90421",
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "request_id"
@@ -3155,7 +3155,7 @@
         "summary": "Opts a processor token into Signal data collection.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "request_id"
@@ -3171,7 +3171,7 @@
         "summary": "Creates a legacy bank transfer with a processor token.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5",
+            "processor_token": "example-processor-token-not-real",
             "idempotency_key": "6a3f1c2e-9b7d-4e5f-8a1b-2c3d4e5f6a7b",
             "type": "credit",
             "network": "ach",
@@ -3197,7 +3197,7 @@
         "summary": "Returns liabilities through a processor token.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "liabilities"
@@ -3213,7 +3213,7 @@
         "summary": "Returns account owner identity through a processor token.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "account.owners"
@@ -3229,7 +3229,7 @@
         "summary": "Matches identity through a processor token.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5",
+            "processor_token": "example-processor-token-not-real",
             "user": {
               "legal_name": "Maya Chen"
             }
@@ -3248,7 +3248,7 @@
         "summary": "Returns a real-time balance through a processor token.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "account.balances.available"
@@ -3264,7 +3264,7 @@
         "summary": "Changes the webhook URL for an Item.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "webhook": "https://example.com/plaid/webhooks"
           },
           "read": [
@@ -3282,7 +3282,7 @@
         "notes": "The previous token stops working immediately.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "new_access_token"
@@ -3314,7 +3314,7 @@
         "summary": "Returns credit card, mortgage, and student loan details.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "liabilities"
@@ -3528,7 +3528,7 @@
         "summary": "Forces a Sandbox Item into the login-required state.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "reset_login"
@@ -3545,7 +3545,7 @@
         "example": {
           "args": {
             "application_id": "0e38e1de-91b4-4910-9d46-009b625e13eb",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "item_id"
@@ -3562,7 +3562,7 @@
         "example": {
           "args": {
             "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "verification_status": "automatically_verified"
           },
           "read": [
@@ -3595,7 +3595,7 @@
         "summary": "Exchanges a Link public token for a permanent access token.",
         "example": {
           "args": {
-            "public_token": "public-production-b0e2c4ee-a763-4df5-bfe9-46a46bce993d"
+            "public_token": "example-public-token-not-real"
           },
           "read": [
             "access_token",
@@ -3613,7 +3613,7 @@
         "notes": "Use `linkTokenCreate` with an `access_token`.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "public_token"
@@ -3796,7 +3796,7 @@
         "summary": "Grants another Plaid client temporary access to a user's reports.",
         "example": {
           "args": {
-            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1",
+            "user_token": "example-user-token-not-real",
             "third_party_client_id": "61e3cb03dd38ce0012cdee3f"
           },
           "read": [
@@ -3813,7 +3813,7 @@
         "summary": "Revokes a third-party user token.",
         "example": {
           "args": {
-            "third_party_user_token": "third-party-user-production-b3ac6f3a"
+            "third_party_user_token": "example-third-party-user-token-not-real"
           },
           "read": [
             "removed"
@@ -3829,7 +3829,7 @@
         "summary": "Lists a user's credit-related Link sessions.",
         "example": {
           "args": {
-            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+            "user_token": "example-user-token-not-real"
           },
           "read": [
             "sessions"
@@ -3878,7 +3878,7 @@
         "summary": "Returns investment holdings and their securities.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "holdings",
@@ -3897,7 +3897,7 @@
           "args": {
             "end_date": "2026-11-30",
             "start_date": "2026-11-01",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "investment_transactions",
@@ -3914,7 +3914,7 @@
         "summary": "Requests fresh investment data.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "request_id"
@@ -3930,7 +3930,7 @@
         "summary": "Returns the data needed to transfer brokerage assets.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "numbers",
@@ -3948,7 +3948,7 @@
         "example": {
           "args": {
             "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "processor": "dwolla"
           },
           "read": [
@@ -3965,7 +3965,7 @@
         "summary": "Sets which products a processor token can use.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5",
+            "processor_token": "example-processor-token-not-real",
             "products": [
               "auth",
               "identity"
@@ -3985,7 +3985,7 @@
         "summary": "Returns the products allowed for a processor token.",
         "example": {
           "args": {
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "products"
@@ -4002,7 +4002,7 @@
         "example": {
           "args": {
             "webhook": "https://example.com/plaid/webhooks",
-            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+            "processor_token": "example-processor-token-not-real"
           },
           "read": [
             "request_id"
@@ -4019,7 +4019,7 @@
         "example": {
           "args": {
             "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "stripe_bank_account_token"
@@ -4036,7 +4036,7 @@
         "example": {
           "args": {
             "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "processor_token"
@@ -4104,7 +4104,7 @@
         "summary": "Returns details and sessions for a Link token.",
         "example": {
           "args": {
-            "link_token": "link-production-435beced-94e8-4df3-a181-1d4911aaf1a9"
+            "link_token": "example-link-token-not-real"
           },
           "read": [
             "link_sessions"
@@ -4201,7 +4201,7 @@
         "example": {
           "args": {
             "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "amount": "25.00",
             "type": "debit",
             "network": "ach",
@@ -4256,7 +4256,7 @@
         "example": {
           "args": {
             "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "institution_supported_networks"
@@ -4357,7 +4357,7 @@
           "args": {
             "originator_client_id": "61e3cb03dd38ce0012cdee3f",
             "funding_account": {
-              "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+              "access_token": "example-access-token-not-real",
               "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr"
             }
           },
@@ -4377,7 +4377,7 @@
           "args": {
             "originator_client_id": "61e3cb03dd38ce0012cdee3f",
             "funding_account": {
-              "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+              "access_token": "example-access-token-not-real",
               "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr"
             }
           },
@@ -4412,7 +4412,7 @@
             "description": "Payment",
             "authorization_id": "460cbe92-2dcc-8eae-5ad6-b37d0ec90fd9",
             "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "transfer.id",
@@ -4433,7 +4433,7 @@
             "amount": "25.00",
             "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
             "idempotency_key": "6a3f1c2e-9b7d-4e5f-8a1b-2c3d4e5f6a7b",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "type": "debit",
             "network": "ach",
             "ach_class": "ppd",
@@ -4463,7 +4463,7 @@
         "example": {
           "args": {
             "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "idempotency_key": "6a3f1c2e-9b7d-4e5f-8a1b-2c3d4e5f6a7b",
             "type": "credit",
             "network": "ach",
@@ -4907,7 +4907,7 @@
               "website": "northwind.example.com",
               "naics_code": "513210",
               "funding_account": {
-                "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+                "access_token": "example-access-token-not-real",
                 "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr"
               }
             }
@@ -5275,7 +5275,7 @@
         "summary": "Simulates an expired login on a payment profile.",
         "example": {
           "args": {
-            "payment_profile_token": "profile-production-80e49b8e-b0eb-4412-9267-c411763b4249"
+            "payment_profile_token": "example-profile-token-not-real"
           },
           "read": [
             "reset_login"
@@ -5408,7 +5408,7 @@
         "summary": "Returns legacy employment verification results.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "employments"
@@ -5425,7 +5425,7 @@
         "example": {
           "args": {
             "report_tokens": [
-              "report-production-sandcrab"
+              "example-report-token-not-real"
             ]
           },
           "read": [
@@ -5442,7 +5442,7 @@
         "summary": "Removes a credit audit copy.",
         "example": {
           "args": {
-            "audit_copy_token": "a-production-3tauj7cog3bladqnjddho6ecjc"
+            "audit_copy_token": "example-a-token-not-real"
           },
           "read": [
             "removed"
@@ -5458,7 +5458,7 @@
         "summary": "Returns an asset report in Freddie Mac format.",
         "example": {
           "args": {
-            "audit_copy_token": "a-production-3tauj7cog3bladqnjddho6ecjc"
+            "audit_copy_token": "example-a-token-not-real"
           },
           "read": [
             "DEAL"
@@ -5474,7 +5474,7 @@
         "summary": "Returns asset and employment verification in Freddie Mac format.",
         "example": {
           "args": {
-            "audit_copy_token": "a-production-3tauj7cog3bladqnjddho6ecjc"
+            "audit_copy_token": "example-a-token-not-real"
           },
           "read": [
             "DEAL"
@@ -5490,7 +5490,7 @@
         "summary": "Returns employment inferred from bank data.",
         "example": {
           "args": {
-            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+            "user_token": "example-user-token-not-real"
           },
           "read": [
             "bank_employment_reports"
@@ -5522,7 +5522,7 @@
         "summary": "Downloads a bank income report as a PDF.",
         "example": {
           "args": {
-            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+            "user_token": "example-user-token-not-real"
           }
         }
       }
@@ -5535,7 +5535,7 @@
         "summary": "Refreshes a bank income report.",
         "example": {
           "args": {
-            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+            "user_token": "example-user-token-not-real"
           },
           "read": [
             "request_id"
@@ -5551,7 +5551,7 @@
         "summary": "Turns bank income refresh webhooks on or off.",
         "example": {
           "args": {
-            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1",
+            "user_token": "example-user-token-not-real",
             "enable_webhooks": true
           },
           "read": [
@@ -5568,7 +5568,7 @@
         "summary": "Chooses how uploaded payroll documents are parsed.",
         "example": {
           "args": {
-            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1",
+            "user_token": "example-user-token-not-real",
             "parsing_config": [
               "ocr",
               "risk_signals"
@@ -5588,7 +5588,7 @@
         "summary": "Returns parsed data from uploaded bank statements.",
         "example": {
           "args": {
-            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+            "user_token": "example-user-token-not-real"
           },
           "read": [
             "items"
@@ -5652,7 +5652,7 @@
         "summary": "Returns employment verification results.",
         "example": {
           "args": {
-            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+            "user_token": "example-user-token-not-real"
           },
           "read": [
             "items"
@@ -5668,7 +5668,7 @@
         "summary": "Refreshes digital payroll income data.",
         "example": {
           "args": {
-            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+            "user_token": "example-user-token-not-real"
           },
           "read": [
             "verification_refresh_status"
@@ -5685,7 +5685,7 @@
         "example": {
           "args": {
             "report_tokens": [
-              "report-production-sandcrab"
+              "example-report-token-not-real"
             ],
             "secondary_client_id": "61e3cb03dd38ce0012cdee3f"
           },
@@ -5704,7 +5704,7 @@
         "example": {
           "args": {
             "report_type": "asset",
-            "relay_token": "relay-production-208409e7-5f00-422a-a6ae-6fbaef8e39a4"
+            "relay_token": "example-relay-token-not-real"
           },
           "read": [
             "report"
@@ -5721,7 +5721,7 @@
         "example": {
           "args": {
             "report_type": "asset",
-            "relay_token": "relay-production-208409e7-5f00-422a-a6ae-6fbaef8e39a4"
+            "relay_token": "example-relay-token-not-real"
           }
         }
       }
@@ -5735,7 +5735,7 @@
         "example": {
           "args": {
             "report_type": "asset",
-            "relay_token": "relay-production-208409e7-5f00-422a-a6ae-6fbaef8e39a4"
+            "relay_token": "example-relay-token-not-real"
           },
           "read": [
             "asset_report_id"
@@ -5751,7 +5751,7 @@
         "summary": "Revokes a relay token.",
         "example": {
           "args": {
-            "relay_token": "relay-production-208409e7-5f00-422a-a6ae-6fbaef8e39a4"
+            "relay_token": "example-relay-token-not-real"
           },
           "read": [
             "removed"
@@ -5820,7 +5820,7 @@
         "summary": "Simulates cash flow updates for monitoring in Sandbox.",
         "example": {
           "args": {
-            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+            "user_token": "example-user-token-not-real"
           },
           "read": [
             "request_id"
@@ -5855,7 +5855,7 @@
             "amount": 120,
             "client_transaction_id": "txn-90421",
             "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "access_token": "example-access-token-not-real",
             "user_present": true
           },
           "read": [
@@ -5875,7 +5875,7 @@
             "amount": 120,
             "client_transaction_id": "txn-90421",
             "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "optimal_date"
@@ -5926,7 +5926,7 @@
         "summary": "Opts an existing Item into Signal data collection.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "request_id"
@@ -6152,7 +6152,7 @@
         "summary": "Returns an earned wage access risk report.",
         "example": {
           "args": {
-            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            "access_token": "example-access-token-not-real"
           },
           "read": [
             "ewa_scores"
@@ -6231,7 +6231,7 @@
         "summary": "Returns a legacy payment profile.",
         "example": {
           "args": {
-            "payment_profile_token": "profile-production-80e49b8e-b0eb-4412-9267-c411763b4249"
+            "payment_profile_token": "example-profile-token-not-real"
           },
           "read": [
             "updated_at"
@@ -6247,7 +6247,7 @@
         "summary": "Removes a legacy payment profile.",
         "example": {
           "args": {
-            "payment_profile_token": "profile-production-80e49b8e-b0eb-4412-9267-c411763b4249"
+            "payment_profile_token": "example-profile-token-not-real"
           },
           "read": [
             "request_id"
@@ -6433,7 +6433,7 @@
         "summary": "Creates a hosted Link delivery session.",
         "example": {
           "args": {
-            "link_token": "link-production-435beced-94e8-4df3-a181-1d4911aaf1a9"
+            "link_token": "example-link-token-not-real"
           },
           "read": [
             "link_delivery_url"
@@ -6516,7 +6516,7 @@
         "example": {
           "args": {
             "access_tokens": [
-              "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+              "example-access-token-not-real"
             ]
           },
           "read": [
