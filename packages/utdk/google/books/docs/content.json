@@ -1,0 +1,1233 @@
+{
+  "schemaVersion": 1,
+  "provider": "google/books",
+  "units": {
+    "overview": {
+      "hash": "86a1dd0cb411f9e6d9c90172",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Google Books API searches Google's book catalog and manages a signed-in user's personal library.",
+        "audience": "Developers of reading apps, library tools, book discovery sites, and catalog lookup features.",
+        "capabilities": [
+          "Search books by keyword, title, author, subject, or ISBN",
+          "Read bibliographic, pricing, and preview details for a volume",
+          "Browse public bookshelves and manage the user's own shelves",
+          "Get recommendations and related titles",
+          "Read and write the user's annotations and reading positions",
+          "Explore shared annotation layers attached to a volume"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "ec9f421be04f8e4de5343e3d",
+      "refs": "42c9f0b67cf2e48395abe133",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Enable the Books API in a Google Cloud project, authorize with the `https://www.googleapis.com/auth/books` scope, and connect the OAuth credential.",
+        "call": {
+          "operation": "booksVolumesList",
+          "args": {
+            "q": "isbn:9780141439518",
+            "maxResults": 1
+          },
+          "description": "Looks up a book by ISBN.",
+          "read": [
+            "items[0].id",
+            "items[0].volumeInfo.title"
+          ]
+        },
+        "result": "This prints the Google Books volume ID and the title of the matching edition. Use the ID in later calls to that volume."
+      }
+    },
+    "authentication": {
+      "hash": "16a90490a9ecd25d1a8dbc2e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Google allows public catalog searches with an API key, while anything in a user's library needs OAuth 2.0. This client connects with an OAuth access token, which covers both. Many operations beyond search and bookshelves exist mainly for Google Play Books clients and may be restricted.",
+        "setup": [
+          "Create or select a project in the Google Cloud console and enable the Books API.",
+          "Set up the OAuth consent screen and add the Books scope.",
+          "Create an OAuth 2.0 client ID.",
+          "Have the user grant consent and connect the resulting credential."
+        ],
+        "scopes": [
+          {
+            "name": "https://www.googleapis.com/auth/books",
+            "description": "Read and manage the user's books and bookshelves."
+          }
+        ],
+        "docsUrl": "https://developers.google.com/books/docs/v1/using#auth"
+      }
+    },
+    "guides": {
+      "hash": "d39075dcff164a087edd7840",
+      "refs": "f201d9fea74a82b549c17e94",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "find-book-details",
+            "title": "Look up a book's details",
+            "summary": "Search for a title and read the full record for the best match.",
+            "steps": [
+              {
+                "title": "Search the catalog",
+                "body": "Keywords narrow the search, and `LITE` keeps the result list small.",
+                "call": {
+                  "as": "matches",
+                  "operation": "booksVolumesList",
+                  "args": {
+                    "q": "intitle:piranesi inauthor:clarke",
+                    "projection": "LITE",
+                    "maxResults": 5
+                  }
+                },
+                "show": [
+                  "matches.items[0].volumeInfo.title"
+                ]
+              },
+              {
+                "title": "Load the full volume",
+                "body": "The full record includes the description, page count, and access information.",
+                "call": {
+                  "as": "volume",
+                  "operation": "booksVolumesGet",
+                  "args": {},
+                  "bind": {
+                    "volumeId": "matches.items[0].id"
+                  }
+                },
+                "show": [
+                  "volume.volumeInfo.pageCount",
+                  "volume.accessInfo.accessViewStatus"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "save-to-reading-list",
+            "title": "Save a book to the reading list",
+            "summary": "Find a book and add it to the user's To read shelf.",
+            "steps": [
+              {
+                "title": "Find the book",
+                "body": "An ISBN lookup targets one specific edition.",
+                "call": {
+                  "as": "matches",
+                  "operation": "booksVolumesList",
+                  "args": {
+                    "q": "isbn:9780593135204"
+                  }
+                }
+              },
+              {
+                "title": "Add it to the shelf",
+                "body": "Shelf `2` is the built-in To read shelf. The call returns nothing on success.",
+                "call": {
+                  "as": "added",
+                  "operation": "booksMylibraryBookshelvesAddVolume",
+                  "args": {
+                    "shelf": "2"
+                  },
+                  "bind": {
+                    "volumeId": "matches.items[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm it with your library status",
+                "body": "Reload the volume. A consistent read makes sure the response reflects the change you just made.",
+                "call": {
+                  "as": "saved",
+                  "operation": "booksVolumesGet",
+                  "args": {
+                    "user_library_consistent_read": true
+                  },
+                  "bind": {
+                    "volumeId": "matches.items[0].id"
+                  }
+                },
+                "show": [
+                  "saved.volumeInfo.title",
+                  "saved.userInfo"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "discover-related-books",
+            "title": "Discover books like a favorite",
+            "summary": "Pick a volume from the Favorites shelf and find related titles.",
+            "steps": [
+              {
+                "title": "Open Favorites",
+                "body": "Shelf `0` holds the user's favorites.",
+                "call": {
+                  "as": "favorites",
+                  "operation": "booksMylibraryBookshelvesVolumesList",
+                  "args": {
+                    "shelf": "0",
+                    "maxResults": 1
+                  }
+                },
+                "show": [
+                  "favorites.items[0].volumeInfo.title"
+                ]
+              },
+              {
+                "title": "Find related volumes",
+                "body": "Ask for suggestions of the kind shown at the end of a book.",
+                "call": {
+                  "as": "related",
+                  "operation": "booksVolumesAssociatedList",
+                  "args": {
+                    "association": "end-of-volume"
+                  },
+                  "bind": {
+                    "volumeId": "favorites.items[0].id"
+                  }
+                },
+                "show": [
+                  "related.items[0].volumeInfo.title"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "fc7aaecad976894385cb398b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Volume searches and shelf listings page by offset: advance `startIndex` by `maxResults`, which is capped at 40. `totalItems` is often an estimate, so stop when a page comes back empty. Annotation and onboarding lists use `pageToken` with the returned `nextPageToken`.",
+        "errors": "Errors include an HTTP code, a message, and a reason. A search with no matches is not an error; the `items` field is missing. A 401 points to an expired token and a 403 to a disabled API or missing permission.",
+        "rateLimits": "Each Google Cloud project has a daily request quota and a per-minute limit per user, both visible in the Cloud console. Exceeding them returns 429 or 403 with a rate limit reason. Cache catalog lookups and back off on per-minute limits.",
+        "webhooks": "The Books API has no webhooks. To follow changes, poll a shelf's `volumesLastUpdated` value or filter annotations with `updatedMin`."
+      }
+    },
+    "groups": {
+      "hash": "c6e79a820ae1773dbfd20137",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "volumes",
+            "title": "Volumes",
+            "summary": "Search the catalog and read details about books and series.",
+            "operations": [
+              "booksVolumesList",
+              "booksVolumesMybooksList",
+              "booksVolumesGet",
+              "booksSeriesGet",
+              "booksSeriesMembershipGet"
+            ]
+          },
+          {
+            "id": "public-bookshelves",
+            "title": "Public bookshelves",
+            "summary": "Browse bookshelves other users share publicly.",
+            "operations": [
+              "booksBookshelvesList",
+              "booksBookshelvesGet",
+              "booksBookshelvesVolumesList"
+            ]
+          },
+          {
+            "id": "my-bookshelves",
+            "title": "My bookshelves",
+            "summary": "Organize volumes on the signed-in user's shelves.",
+            "operations": [
+              "booksMylibraryBookshelvesList",
+              "booksMylibraryBookshelvesGet",
+              "booksMylibraryBookshelvesAddVolume",
+              "booksMylibraryBookshelvesClearVolumes",
+              "booksMylibraryBookshelvesMoveVolume",
+              "booksMylibraryBookshelvesRemoveVolume",
+              "booksMylibraryBookshelvesVolumesList"
+            ]
+          },
+          {
+            "id": "annotations",
+            "title": "Annotations and reading progress",
+            "summary": "Manage the user's notes, highlights, and reading positions.",
+            "operations": [
+              "booksMylibraryAnnotationsList",
+              "booksMylibraryAnnotationsInsert",
+              "booksMylibraryAnnotationsSummary",
+              "booksMylibraryAnnotationsUpdate",
+              "booksMylibraryAnnotationsDelete",
+              "booksMylibraryReadingpositionsGet",
+              "booksMylibraryReadingpositionsSetPosition"
+            ]
+          },
+          {
+            "id": "layers",
+            "title": "Layers",
+            "summary": "Explore shared annotations attached to a volume.",
+            "operations": [
+              "booksLayersVolumeAnnotationsList",
+              "booksLayersVolumeAnnotationsGet",
+              "booksLayersAnnotationDataList",
+              "booksLayersAnnotationDataGet",
+              "booksLayersList",
+              "booksLayersGet",
+              "booksDictionaryListOfflineMetadata"
+            ]
+          },
+          {
+            "id": "recommendations",
+            "title": "Recommendations and offers",
+            "summary": "Discover suggested books and handle promotional offers.",
+            "operations": [
+              "booksVolumesRecommendedList",
+              "booksVolumesRecommendedRate",
+              "booksVolumesAssociatedList",
+              "booksOnboardingListCategories",
+              "booksOnboardingListCategoryVolumes",
+              "booksPersonalizedstreamGet",
+              "booksPromoofferAccept",
+              "booksPromoofferDismiss",
+              "booksPromoofferGet",
+              "booksNotificationGet"
+            ]
+          },
+          {
+            "id": "uploads",
+            "title": "Uploaded books",
+            "summary": "Import and manage the user's own book files.",
+            "operations": [
+              "booksVolumesUseruploadedList",
+              "booksCloudloadingAddBook",
+              "booksCloudloadingDeleteBook",
+              "booksCloudloadingUpdateBook"
+            ]
+          },
+          {
+            "id": "settings",
+            "title": "Settings and access",
+            "summary": "Manage preferences, family sharing, and device licenses.",
+            "operations": [
+              "booksMyconfigGetUserSettings",
+              "booksMyconfigReleaseDownloadAccess",
+              "booksMyconfigRequestAccess",
+              "booksMyconfigSyncVolumeLicenses",
+              "booksMyconfigUpdateUserSettings",
+              "booksFamilysharingGetFamilyInfo",
+              "booksFamilysharingShare",
+              "booksFamilysharingUnshare"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/booksCloudloadingAddBook": {
+      "hash": "f3955b6a9d582977c05721b0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports a document from Google Drive as an uploaded book and starts processing it.",
+        "example": {
+          "args": {
+            "drive_document_id": "1aBcD3fGh1jKlMn0pQrStUvWxYz",
+            "mime_type": "application/epub+zip",
+            "name": "field-notes.epub"
+          },
+          "read": [
+            "volumeId",
+            "processingState"
+          ]
+        }
+      }
+    },
+    "operations/booksCloudloadingDeleteBook": {
+      "hash": "e5aa39d675421472ecbaba54",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes an uploaded book and its contents.",
+        "example": {
+          "args": {
+            "volumeId": "ZyXw4v9UTSR"
+          }
+        }
+      }
+    },
+    "operations/booksCloudloadingUpdateBook": {
+      "hash": "efff68773cff699f4f1323bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the title or author of an uploaded book.",
+        "example": {
+          "args": {
+            "volumeId": "ZyXw4v9UTSR",
+            "title": "Field Notes from the Cascades",
+            "author": "Mara Lindqvist"
+          },
+          "read": [
+            "title",
+            "author"
+          ]
+        }
+      }
+    },
+    "operations/booksDictionaryListOfflineMetadata": {
+      "hash": "3c8ba108e9cbd2b2e5c057d4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the dictionaries available for offline use on a reading device.",
+        "example": {
+          "args": {
+            "cpksver": "1"
+          },
+          "read": [
+            "items"
+          ]
+        }
+      }
+    },
+    "operations/booksFamilysharingGetFamilyInfo": {
+      "hash": "5a878d1cbd125a6a73e82b41",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports whether the user belongs to a family group and what their role allows.",
+        "example": {
+          "args": {
+            "source": "web"
+          },
+          "read": [
+            "membership.isInFamily",
+            "membership.role"
+          ]
+        }
+      }
+    },
+    "operations/booksFamilysharingShare": {
+      "hash": "c19732a9b3a7a8238740a9b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shares one of the user's books with their family library.",
+        "notes": "An empty response means the request was accepted.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ"
+          }
+        }
+      }
+    },
+    "operations/booksFamilysharingUnshare": {
+      "hash": "d48c0f09c25b3a620a047949",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Withdraws a book from the family library.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ"
+          }
+        }
+      }
+    },
+    "operations/booksMyconfigGetUserSettings": {
+      "hash": "ab9558d83075c6ffcf492396",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads the user's notification and notes export settings.",
+        "example": {
+          "args": {
+            "country": "US"
+          },
+          "read": [
+            "notesExport.isEnabled",
+            "notesExport.folderName"
+          ]
+        }
+      }
+    },
+    "operations/booksMyconfigReleaseDownloadAccess": {
+      "hash": "f04724856dacae81dc1ba293",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Frees the download slots a device holds for the given volumes.",
+        "notes": "`cpksver` identifies the reading device and is supplied by the reading client.",
+        "example": {
+          "args": {
+            "cpksver": "1",
+            "volumeIds": [
+              "s1gVAAAAYAAJ"
+            ]
+          },
+          "read": [
+            "downloadAccessList"
+          ]
+        }
+      }
+    },
+    "operations/booksMyconfigRequestAccess": {
+      "hash": "e231be998794242d0912c07a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Asks whether a device may open or download a volume under its license limits.",
+        "example": {
+          "args": {
+            "cpksver": "1",
+            "nonce": "8f3a1c9e72",
+            "source": "reader",
+            "volumeId": "s1gVAAAAYAAJ",
+            "licenseTypes": "DOWNLOAD"
+          },
+          "read": [
+            "downloadAccess.deviceAllowed",
+            "downloadAccess.reasonCode"
+          ]
+        }
+      }
+    },
+    "operations/booksMyconfigSyncVolumeLicenses": {
+      "hash": "1be8cc87dcb34dd5eea71f1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reconciles download access for volumes on the My eBooks shelf.",
+        "example": {
+          "args": {
+            "cpksver": "1",
+            "nonce": "8f3a1c9e72",
+            "source": "reader",
+            "volumeIds": [
+              "s1gVAAAAYAAJ"
+            ],
+            "features": [
+              "RENTALS"
+            ]
+          },
+          "read": [
+            "totalItems"
+          ]
+        }
+      }
+    },
+    "operations/booksMyconfigUpdateUserSettings": {
+      "hash": "2ad3725d9bf537bdeefd09b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the user's book settings, one settings group at a time.",
+        "notes": "Each settings group you send replaces the stored one entirely.",
+        "example": {
+          "args": {
+            "notesExport": {
+              "isEnabled": true,
+              "folderName": "Reading notes"
+            }
+          },
+          "read": [
+            "notesExport.folderName"
+          ]
+        }
+      }
+    },
+    "operations/booksMylibraryAnnotationsList": {
+      "hash": "1464d59a3f37249f8c3b1d3f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user's highlights, notes, and bookmarks.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ",
+            "maxResults": 20
+          },
+          "read": [
+            "items[0].selectedText",
+            "totalItems"
+          ]
+        }
+      }
+    },
+    "operations/booksMylibraryAnnotationsInsert": {
+      "hash": "ab40e0a44a77bb528251e545",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a highlight or note to a volume in the user's library.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ",
+            "layerId": "pg",
+            "selectedText": "Call me Ishmael.",
+            "data": "A famously direct opening.",
+            "clientVersionRanges": {
+              "contentVersion": "1.2.3.0.preview.3",
+              "gbTextRange": {
+                "startPosition": "GBS.PA1",
+                "startOffset": "0",
+                "endPosition": "GBS.PA1",
+                "endOffset": "16"
+              }
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/booksMylibraryAnnotationsSummary": {
+      "hash": "c8d3a683d43ba2cd2f73cb35",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes annotation limits and usage for annotation layers of a volume.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ",
+            "layerIds": [
+              "pg"
+            ]
+          },
+          "read": [
+            "layers"
+          ]
+        }
+      }
+    },
+    "operations/booksMylibraryAnnotationsUpdate": {
+      "hash": "4414ee71a4e5657e7bac809b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the contents of one of the user's annotations.",
+        "notes": "This is a full replacement, so include the existing range and layer fields.",
+        "example": {
+          "args": {
+            "annotationId": "5f2c9a1e-7b3d-4e68-a0c4-91d6e2b8f735",
+            "volumeId": "s1gVAAAAYAAJ",
+            "layerId": "pg",
+            "data": "Compare this with the epilogue."
+          },
+          "read": [
+            "id",
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/booksMylibraryAnnotationsDelete": {
+      "hash": "f02b7d07e88ee11700f75af9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one of the user's annotations.",
+        "example": {
+          "args": {
+            "annotationId": "5f2c9a1e-7b3d-4e68-a0c4-91d6e2b8f735"
+          }
+        }
+      }
+    },
+    "operations/booksMylibraryBookshelvesList": {
+      "hash": "7656fa8a6f91cd48de1db2e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all bookshelves in the signed-in user's library.",
+        "example": {
+          "args": {},
+          "read": [
+            "items[0].title",
+            "items[0].volumeCount"
+          ]
+        }
+      }
+    },
+    "operations/booksMylibraryBookshelvesGet": {
+      "hash": "c3e36232dcf6b7ed8d14012a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the title, visibility, and volume count of one of the user's shelves.",
+        "notes": "Built-in shelf IDs include `0` for Favorites, `2` for To read, `3` for Reading now, and `4` for Have read.",
+        "example": {
+          "args": {
+            "shelf": "0"
+          },
+          "read": [
+            "title",
+            "volumeCount"
+          ]
+        }
+      }
+    },
+    "operations/booksMylibraryBookshelvesAddVolume": {
+      "hash": "49d0a91a5f320d3a644d6daa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Places a volume on one of the user's bookshelves.",
+        "example": {
+          "args": {
+            "shelf": "2",
+            "volumeId": "s1gVAAAAYAAJ"
+          }
+        }
+      }
+    },
+    "operations/booksMylibraryBookshelvesClearVolumes": {
+      "hash": "a713b8625b85a7c3592d749c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Empties a bookshelf of every volume.",
+        "notes": "There is no undo for this call.",
+        "example": {
+          "args": {
+            "shelf": "2"
+          }
+        }
+      }
+    },
+    "operations/booksMylibraryBookshelvesMoveVolume": {
+      "hash": "6f536db9760ad11550ce2e1d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reorders a volume within a bookshelf.",
+        "notes": "Position `0` puts the volume first.",
+        "example": {
+          "args": {
+            "shelf": "3",
+            "volumeId": "s1gVAAAAYAAJ",
+            "volumePosition": 0
+          }
+        }
+      }
+    },
+    "operations/booksMylibraryBookshelvesRemoveVolume": {
+      "hash": "f6f331558e66386d0b6f6d63",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes one volume off a bookshelf.",
+        "example": {
+          "args": {
+            "shelf": "3",
+            "volumeId": "s1gVAAAAYAAJ"
+          }
+        }
+      }
+    },
+    "operations/booksMylibraryBookshelvesVolumesList": {
+      "hash": "94307514829a07229aa930fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the volumes on one of the user's bookshelves.",
+        "example": {
+          "args": {
+            "shelf": "0",
+            "maxResults": 20,
+            "projection": "LITE"
+          },
+          "read": [
+            "items[0].volumeInfo.title",
+            "totalItems"
+          ]
+        }
+      }
+    },
+    "operations/booksMylibraryReadingpositionsGet": {
+      "hash": "6248dc0ba4ac24bd92a55fd5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns where the user stopped reading in a volume.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ"
+          },
+          "read": [
+            "gbTextPosition",
+            "updated"
+          ]
+        }
+      }
+    },
+    "operations/booksMylibraryReadingpositionsSetPosition": {
+      "hash": "2c528a1d0677bc45f19f3846",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves the user's current reading position in a volume.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ",
+            "position": "GBS.PA12",
+            "timestamp": "2026-12-20T21:15:00Z",
+            "action": "next-page"
+          }
+        }
+      }
+    },
+    "operations/booksNotificationGet": {
+      "hash": "e6a994709303b5366d847205",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the title and body of a book-related notification.",
+        "example": {
+          "args": {
+            "notification_id": "n7Kq2mX9",
+            "locale": "en-US"
+          },
+          "read": [
+            "title",
+            "body"
+          ]
+        }
+      }
+    },
+    "operations/booksOnboardingListCategories": {
+      "hash": "bbc81305f4fc96342122b6ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists interest categories for a new reader's onboarding.",
+        "example": {
+          "args": {
+            "locale": "en-US"
+          },
+          "read": [
+            "items"
+          ]
+        }
+      }
+    },
+    "operations/booksOnboardingListCategoryVolumes": {
+      "hash": "874dbb778d2be8a7ea6fe4eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists starter books for chosen onboarding categories.",
+        "example": {
+          "args": {
+            "categoryId": [
+              "fiction"
+            ],
+            "maxAllowedMaturityRating": "not-mature",
+            "pageSize": 10
+          },
+          "read": [
+            "items",
+            "nextPageToken"
+          ]
+        }
+      }
+    },
+    "operations/booksPersonalizedstreamGet": {
+      "hash": "c4c19f71a71d6366a63dccf1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns themed clusters of books picked for the user.",
+        "example": {
+          "args": {
+            "locale": "en-US"
+          },
+          "read": [
+            "totalClusters",
+            "clusters"
+          ]
+        }
+      }
+    },
+    "operations/booksPromoofferAccept": {
+      "hash": "17e56837013eda1b893ccba3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Redeems a promotional offer, such as a free ebook.",
+        "example": {
+          "args": {
+            "offerId": "welcome-ebook-2026",
+            "volumeId": "s1gVAAAAYAAJ"
+          }
+        }
+      }
+    },
+    "operations/booksPromoofferDismiss": {
+      "hash": "448ac1ff2dda309d408bbda5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Hides a promotional offer the user declined.",
+        "example": {
+          "args": {
+            "offerId": "welcome-ebook-2026"
+          }
+        }
+      }
+    },
+    "operations/booksPromoofferGet": {
+      "hash": "bd223cf67963a85992497eae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists promotional offers open to the user.",
+        "example": {
+          "args": {
+            "manufacturer": "Google",
+            "model": "Pixel 9"
+          },
+          "read": [
+            "items"
+          ]
+        }
+      }
+    },
+    "operations/booksSeriesGet": {
+      "hash": "c3266c09e7a370df6664e67a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns metadata for one or more book series.",
+        "example": {
+          "args": {
+            "series_id": [
+              "kF3xHQEACAAJ"
+            ]
+          },
+          "read": [
+            "series"
+          ]
+        }
+      }
+    },
+    "operations/booksSeriesMembershipGet": {
+      "hash": "1374dc777cbaad5c0969f41e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the volumes that belong to a series.",
+        "notes": "Unlike most calls here, paging arguments use snake case.",
+        "example": {
+          "args": {
+            "series_id": "kF3xHQEACAAJ",
+            "page_size": 20
+          },
+          "read": [
+            "member",
+            "nextPageToken"
+          ]
+        }
+      }
+    },
+    "operations/booksBookshelvesList": {
+      "hash": "963fe4744a058dc088b2dd3b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the public bookshelves of another user.",
+        "example": {
+          "args": {
+            "userId": "11122233344455566778"
+          },
+          "read": [
+            "items[0].title"
+          ]
+        }
+      }
+    },
+    "operations/booksBookshelvesGet": {
+      "hash": "a9d125158c09837cbc367b4f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns metadata for one public bookshelf of another user.",
+        "example": {
+          "args": {
+            "userId": "11122233344455566778",
+            "shelf": "0"
+          },
+          "read": [
+            "title",
+            "access"
+          ]
+        }
+      }
+    },
+    "operations/booksBookshelvesVolumesList": {
+      "hash": "61cd22094a1616021b04da70",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the volumes on another user's public bookshelf.",
+        "example": {
+          "args": {
+            "userId": "11122233344455566778",
+            "shelf": "0",
+            "maxResults": 10
+          },
+          "read": [
+            "items[0].volumeInfo.title"
+          ]
+        }
+      }
+    },
+    "operations/booksVolumesList": {
+      "hash": "9af96aac4ba24a6ecb3e6ac3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the Google Books catalog.",
+        "notes": "`q` supports keywords such as `intitle:`, `inauthor:`, `subject:`, and `isbn:`. `maxResults` tops out at 40, and `items` is absent when nothing matches.",
+        "example": {
+          "args": {
+            "q": "inauthor:\"ursula k le guin\"",
+            "printType": "BOOKS",
+            "langRestrict": "en",
+            "maxResults": 10
+          },
+          "read": [
+            "items[0].volumeInfo.title",
+            "totalItems"
+          ]
+        }
+      }
+    },
+    "operations/booksVolumesMybooksList": {
+      "hash": "64f5b0f7c96e1e4ade931aa7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the books the user owns or has acquired.",
+        "example": {
+          "args": {
+            "acquireMethod": [
+              "PURCHASED"
+            ],
+            "maxResults": 20
+          },
+          "read": [
+            "items[0].id",
+            "totalItems"
+          ]
+        }
+      }
+    },
+    "operations/booksVolumesRecommendedList": {
+      "hash": "e5f873d2157dc55b3c7c63bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns books recommended for the signed-in user.",
+        "example": {
+          "args": {
+            "locale": "en-US"
+          },
+          "read": [
+            "items[0].volumeInfo.title"
+          ]
+        }
+      }
+    },
+    "operations/booksVolumesRecommendedRate": {
+      "hash": "bbb36edd8228bbc69cfe81cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Tells Google the user already has a recommended book or is not interested.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ",
+            "rating": "NOT_INTERESTED"
+          },
+          "read": [
+            "consistency_token"
+          ]
+        }
+      }
+    },
+    "operations/booksVolumesUseruploadedList": {
+      "hash": "41137cd69ba295effbb6e071",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists books the user uploaded, with optional filtering by processing state.",
+        "example": {
+          "args": {
+            "processingState": [
+              "COMPLETED_SUCCESS"
+            ],
+            "maxResults": 20
+          },
+          "read": [
+            "items[0].volumeInfo.title"
+          ]
+        }
+      }
+    },
+    "operations/booksVolumesGet": {
+      "hash": "222bcecd0c0e60bd0b8b9e60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns bibliographic, sales, and access details for one volume.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ",
+            "country": "US"
+          },
+          "read": [
+            "volumeInfo.title",
+            "accessInfo.accessViewStatus"
+          ]
+        }
+      }
+    },
+    "operations/booksVolumesAssociatedList": {
+      "hash": "192abcc34bbc0282c6531107",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds books related to a given volume.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ",
+            "association": "end-of-volume"
+          },
+          "read": [
+            "items[0].volumeInfo.title"
+          ]
+        }
+      }
+    },
+    "operations/booksLayersVolumeAnnotationsList": {
+      "hash": "d58b50aad04369e5b1d1f7d4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists shared annotations, such as places or dictionary terms, in a layer of a volume.",
+        "notes": "Use a `layerId` and `contentVersion` from `booksLayersList`.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ",
+            "layerId": "geo",
+            "contentVersion": "1.2.3.0.preview.3",
+            "maxResults": 20
+          },
+          "read": [
+            "items[0].selectedText",
+            "items[0].annotationDataId"
+          ]
+        }
+      }
+    },
+    "operations/booksLayersVolumeAnnotationsGet": {
+      "hash": "ff7762105d2ccc1ec7bc0c8d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one shared annotation from a volume layer.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ",
+            "layerId": "geo",
+            "annotationId": "geo-1123.120.266"
+          },
+          "read": [
+            "selectedText",
+            "annotationType"
+          ]
+        }
+      }
+    },
+    "operations/booksLayersAnnotationDataList": {
+      "hash": "106f6158a605aca032144a2f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the supporting data behind annotations in a volume layer.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ",
+            "layerId": "geo",
+            "contentVersion": "1.2.3.0.preview.3",
+            "locale": "en"
+          },
+          "read": [
+            "items[0].id"
+          ]
+        }
+      }
+    },
+    "operations/booksLayersAnnotationDataGet": {
+      "hash": "c22824c4468440b748368030",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the supporting content for one layer annotation.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ",
+            "layerId": "geo",
+            "annotationDataId": "new-bedford",
+            "contentVersion": "1.2.3.0.preview.3"
+          },
+          "read": [
+            "annotationType",
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/booksLayersList": {
+      "hash": "1ae064e14fb26e31f043d6e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes the annotation layers available on a volume.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ"
+          },
+          "read": [
+            "items[0].layerId",
+            "totalItems"
+          ]
+        }
+      }
+    },
+    "operations/booksLayersGet": {
+      "hash": "0ca1f08d87a0d39c199f24f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the summary of one annotation layer on a volume.",
+        "example": {
+          "args": {
+            "volumeId": "s1gVAAAAYAAJ",
+            "summaryId": "geo-1.2.3.0.preview.3"
+          },
+          "read": [
+            "layerId",
+            "annotationCount"
+          ]
+        }
+      }
+    }
+  }
+}
