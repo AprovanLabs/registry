@@ -1,0 +1,820 @@
+{
+  "schemaVersion": 1,
+  "provider": "itglue",
+  "units": {
+    "overview": {
+      "hash": "bd38f8c8b0e56832a2d99433",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "IT Glue stores IT documentation for managed service providers. This API reads organizations and syncs their contacts, device configurations, password records, and documents.",
+        "audience": "MSP technicians and automation engineers who keep IT documentation in sync with PSA, RMM, and onboarding tools.",
+        "capabilities": [
+          "Look up client organizations",
+          "Add and update contacts for a client",
+          "Record devices and other assets as configurations",
+          "Store and update password records",
+          "Create and archive client documentation"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "21fefa2f0c436ebff6771ac4",
+      "refs": "54c74b501b15e346a08b5827",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Generate a custom API key in IT Glue under **Admin > Settings > API Keys** and connect it as this provider's credential.",
+        "call": {
+          "operation": "listOrganizations",
+          "args": {
+            "page[size]": 10
+          },
+          "description": "Lists the first page of organizations.",
+          "read": [
+            "data[0].attributes.name",
+            "meta[\"total-count\"]"
+          ]
+        },
+        "result": "This prints the name of the first organization in your account and the total number of organizations."
+      }
+    },
+    "authentication": {
+      "hash": "d88ec1233920ee5e79f18702",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "IT Glue accepts an API key in the `x-api-key` header. Password values are available only to keys created with password access.",
+        "setup": [
+          "Sign in to IT Glue as an administrator and open **Admin > Settings > API Keys**.",
+          "Add a custom API key and name it after the integration.",
+          "Enable password access only if the integration must read password values.",
+          "Copy the key before leaving the page and store it as this provider's credential."
+        ],
+        "scopes": [],
+        "docsUrl": "https://api.itglue.com/developer/"
+      }
+    },
+    "guides": {
+      "hash": "9288ff1c3337581e14b781ff",
+      "refs": "0d36ef828c105007ffc25967",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "rotate-login",
+            "title": "Record a rotated login",
+            "summary": "Look up a stored login record and save its new password.",
+            "inputs": {
+              "loginId": 3349182
+            },
+            "steps": [
+              {
+                "title": "Load the record",
+                "body": "Check which account and client this login belongs to.",
+                "call": {
+                  "operation": "getPassword",
+                  "as": "login",
+                  "args": {},
+                  "bind": {
+                    "id": "loginId"
+                  }
+                },
+                "show": [
+                  "login.data.attributes.name",
+                  "login.data.attributes.username"
+                ]
+              },
+              {
+                "title": "Save the new password",
+                "body": "Keep the record attached to the same organization. Replace the sample password with the rotated secret.",
+                "call": {
+                  "operation": "updatePassword",
+                  "as": "updated",
+                  "args": {
+                    "data": {
+                      "type": "passwords",
+                      "attributes": {
+                        "password": "example-password-not-real",
+                        "notes": "Rotated after quarterly audit."
+                      }
+                    }
+                  },
+                  "bind": {
+                    "id": "loginId",
+                    "data.id": "login.data.id",
+                    "data.attributes[\"organization-id\"]": "login.data.attributes[\"organization-id\"]"
+                  }
+                },
+                "show": [
+                  "updated.data.attributes[\"updated-at\"]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "find-owner-contacts",
+            "title": "Find contacts for a device's owner",
+            "summary": "Look up a device and list the contacts at the client that owns it.",
+            "inputs": {
+              "deviceId": 61207734
+            },
+            "steps": [
+              {
+                "title": "Load the device",
+                "body": "Read the configuration to learn which organization owns it.",
+                "call": {
+                  "operation": "getConfiguration",
+                  "as": "device",
+                  "args": {},
+                  "bind": {
+                    "id": "deviceId"
+                  }
+                },
+                "show": [
+                  "device.data.attributes.name"
+                ]
+              },
+              {
+                "title": "List the client's contacts",
+                "body": "Use the organization ID from the device record.",
+                "call": {
+                  "operation": "listOrganizationContacts",
+                  "as": "contacts",
+                  "args": {
+                    "page[size]": 25
+                  },
+                  "bind": {
+                    "organization_id": "device.data.attributes[\"organization-id\"]"
+                  }
+                },
+                "show": [
+                  "contacts.data[0].attributes.name",
+                  "contacts.data[0].attributes.title"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "archive-document",
+            "title": "Retire an outdated document",
+            "summary": "Find a client's runbook by name and mark it archived.",
+            "inputs": {
+              "orgId": 4829137
+            },
+            "steps": [
+              {
+                "title": "Find the document",
+                "body": "Filter the client's documents by name.",
+                "call": {
+                  "operation": "listOrganizationDocuments",
+                  "as": "docs",
+                  "args": {
+                    "filter[name]": "VPN setup guide"
+                  },
+                  "bind": {
+                    "organization_id": "orgId"
+                  }
+                },
+                "show": [
+                  "docs.data[0].attributes.name"
+                ]
+              },
+              {
+                "title": "Archive it",
+                "body": "Archiving keeps the document available for later reference.",
+                "call": {
+                  "operation": "updateDocument",
+                  "as": "archived",
+                  "args": {
+                    "data": {
+                      "type": "documents",
+                      "attributes": {
+                        "archived": true
+                      }
+                    }
+                  },
+                  "bind": {
+                    "id": "docs.data[0].id",
+                    "data.id": "docs.data[0].id"
+                  }
+                },
+                "show": [
+                  "archived.data.attributes.archived"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "b25112e7503c8f3c3cd8b38f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Lists use page numbers. Set `page[number]` and `page[size]`, up to 1000 records, and stop when `meta[\"next-page\"]` is empty.",
+        "errors": "IT Glue follows JSON:API, so failures include an `errors` array with a status, title, and detail. A 401 means the key is invalid or revoked, and a 422 points to invalid attributes.",
+        "rateLimits": "IT Glue allows about 3,000 requests in a rolling five-minute window. Over the limit it returns 429; wait and retry.",
+        "webhooks": "This API exposes no webhook management. IT Glue workflows can send webhook notifications configured in the app. For polling, sort lists by `-updated_at` and compare the `updated-at` attribute."
+      }
+    },
+    "groups": {
+      "hash": "4ed6a7a3dabd0b6732d5ce57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "organizations",
+            "title": "Organizations",
+            "summary": "Find and inspect client organizations.",
+            "operations": [
+              "listOrganizations",
+              "getOrganization"
+            ]
+          },
+          {
+            "id": "contacts",
+            "title": "Contacts",
+            "summary": "Manage the people associated with each client.",
+            "operations": [
+              "listContacts",
+              "createContact",
+              "getContact",
+              "updateContact",
+              "listOrganizationContacts",
+              "createOrganizationContact",
+              "updateOrganizationContact"
+            ]
+          },
+          {
+            "id": "configurations",
+            "title": "Configurations",
+            "summary": "Track devices and other IT assets.",
+            "operations": [
+              "listConfigurations",
+              "createConfiguration",
+              "getConfiguration",
+              "updateConfiguration",
+              "listOrganizationConfigurations",
+              "createOrganizationConfiguration"
+            ]
+          },
+          {
+            "id": "passwords",
+            "title": "Passwords",
+            "summary": "Manage stored password records.",
+            "operations": [
+              "listPasswords",
+              "createPassword",
+              "getPassword",
+              "updatePassword"
+            ]
+          },
+          {
+            "id": "documents",
+            "title": "Documents",
+            "summary": "Read and write client documentation.",
+            "operations": [
+              "listDocuments",
+              "createDocument",
+              "getDocument",
+              "updateDocument",
+              "listOrganizationDocuments",
+              "createOrganizationDocument"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listOrganizations": {
+      "hash": "645e82db18b67ce4d12f53a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organizations in your IT Glue account.",
+        "example": {
+          "args": {
+            "page[size]": 50,
+            "sort": "name"
+          },
+          "read": [
+            "data[0].attributes.name",
+            "meta[\"total-count\"]"
+          ]
+        }
+      }
+    },
+    "operations/getOrganization": {
+      "hash": "8a2e3e2df44589e550e183f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one organization by ID.",
+        "example": {
+          "args": {
+            "id": 4829137
+          },
+          "read": [
+            "data.attributes.name",
+            "data.attributes[\"short-name\"]"
+          ]
+        }
+      }
+    },
+    "operations/listContacts": {
+      "hash": "c9a29f9a4bb444e19ddaf36f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists contacts across organizations.",
+        "notes": "Filter by organization or email before creating a contact to avoid duplicates.",
+        "example": {
+          "args": {
+            "filter[email]": "priya.raman@northwind.example"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].attributes.name"
+          ]
+        }
+      }
+    },
+    "operations/createContact": {
+      "hash": "ae7afa930898cd9f1650746f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a contact in the organization named in the attributes.",
+        "example": {
+          "args": {
+            "data": {
+              "type": "contacts",
+              "attributes": {
+                "organization-id": 4829137,
+                "name": "Priya Raman",
+                "first-name": "Priya",
+                "last-name": "Raman",
+                "title": "Office Manager"
+              }
+            }
+          },
+          "read": [
+            "data.id",
+            "data.attributes.name"
+          ]
+        }
+      }
+    },
+    "operations/getContact": {
+      "hash": "c5da4f1a8ec8f5b17a2c289f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one contact by ID.",
+        "example": {
+          "args": {
+            "id": 7712045
+          },
+          "read": [
+            "data.attributes.name",
+            "data.attributes.title"
+          ]
+        }
+      }
+    },
+    "operations/updateContact": {
+      "hash": "36207b505a5bd419a9b2acdd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected attributes of a contact.",
+        "notes": "Set `archived` to deactivate a contact.",
+        "example": {
+          "args": {
+            "id": 7712045,
+            "data": {
+              "type": "contacts",
+              "id": "7712045",
+              "attributes": {
+                "title": "Operations Director"
+              }
+            }
+          },
+          "read": [
+            "data.attributes.title"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationContacts": {
+      "hash": "0e614f7c90d0e222c0960012",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contacts that belong to one organization.",
+        "example": {
+          "args": {
+            "organization_id": 4829137,
+            "page[size]": 50
+          },
+          "read": [
+            "data[0].attributes.name",
+            "meta[\"total-count\"]"
+          ]
+        }
+      }
+    },
+    "operations/createOrganizationContact": {
+      "hash": "7da2f30fa62cbbfe36b39468",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a contact directly under an organization.",
+        "example": {
+          "args": {
+            "organization_id": 4829137,
+            "data": {
+              "type": "contacts",
+              "attributes": {
+                "name": "Daniel Okafor",
+                "first-name": "Daniel",
+                "last-name": "Okafor",
+                "important": true
+              }
+            }
+          },
+          "read": [
+            "data.id",
+            "data.attributes.name"
+          ]
+        }
+      }
+    },
+    "operations/updateOrganizationContact": {
+      "hash": "42995e01058e14f60c65c6af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a contact within a specific organization.",
+        "example": {
+          "args": {
+            "organization_id": 4829137,
+            "id": 7712045,
+            "data": {
+              "type": "contacts",
+              "id": "7712045",
+              "attributes": {
+                "notes": "Primary approver for hardware purchases."
+              }
+            }
+          },
+          "read": [
+            "data.attributes.notes",
+            "data.attributes[\"updated-at\"]"
+          ]
+        }
+      }
+    },
+    "operations/listPasswords": {
+      "hash": "f29953400d54fd4c82acd737",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists password records without their secret values.",
+        "example": {
+          "args": {
+            "filter[organization_id]": 4829137,
+            "filter[name]": "Firewall admin"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].attributes.username"
+          ]
+        }
+      }
+    },
+    "operations/createPassword": {
+      "hash": "6667b4321efd38b7abb73ef8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stores a new password record for an organization.",
+        "notes": "Add `resource-id` and `resource-type` to embed the record in another asset.",
+        "example": {
+          "args": {
+            "data": {
+              "type": "passwords",
+              "attributes": {
+                "organization-id": 4829137,
+                "name": "Firewall admin",
+                "username": "fwadmin",
+                "password": "example-password-not-real",
+                "url": "https://10.20.0.1"
+              }
+            }
+          },
+          "read": [
+            "data.id",
+            "data.attributes.name"
+          ]
+        }
+      }
+    },
+    "operations/getPassword": {
+      "hash": "983d1dc62d6594458a566d72",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the metadata of one password record.",
+        "example": {
+          "args": {
+            "id": 3349182
+          },
+          "read": [
+            "data.attributes.name",
+            "data.attributes.username"
+          ]
+        }
+      }
+    },
+    "operations/updatePassword": {
+      "hash": "cb9dfe4db8daa4f63a5ea141",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a password record, for example after a rotation.",
+        "example": {
+          "args": {
+            "id": 3349182,
+            "data": {
+              "type": "passwords",
+              "id": "3349182",
+              "attributes": {
+                "password": "example-password-not-real",
+                "notes": "Rotated after quarterly audit."
+              }
+            }
+          },
+          "read": [
+            "data.id",
+            "data.attributes[\"updated-at\"]"
+          ]
+        }
+      }
+    },
+    "operations/listConfigurations": {
+      "hash": "7b04f4ae13038e42e52ebfe3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists configurations, optionally matched by serial number, asset tag, or hostname.",
+        "example": {
+          "args": {
+            "filter[serial_number]": "5CD1234KQT"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].attributes.name"
+          ]
+        }
+      }
+    },
+    "operations/createConfiguration": {
+      "hash": "161b96842de5b379410284e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a configuration in the organization named in the attributes.",
+        "notes": "IT Glue requires a `configuration-type-id` from your account.",
+        "example": {
+          "args": {
+            "data": {
+              "type": "configurations",
+              "attributes": {
+                "organization-id": 4829137,
+                "name": "NW-FW-01",
+                "configuration-type-id": 18210,
+                "primary-ip": "10.20.0.1"
+              }
+            }
+          },
+          "read": [
+            "data.id",
+            "data.attributes.name"
+          ]
+        }
+      }
+    },
+    "operations/getConfiguration": {
+      "hash": "2572911b3ce1c71e6df36e98",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one configuration by ID.",
+        "example": {
+          "args": {
+            "id": 61207734
+          },
+          "read": [
+            "data.attributes.name",
+            "data.attributes[\"serial-number\"]"
+          ]
+        }
+      }
+    },
+    "operations/updateConfiguration": {
+      "hash": "a65f5d572e8a6495a2b6443b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected attributes of a configuration.",
+        "example": {
+          "args": {
+            "id": 61207734,
+            "data": {
+              "type": "configurations",
+              "id": "61207734",
+              "attributes": {
+                "asset-tag": "NW-0042",
+                "primary-ip": "10.20.1.15"
+              }
+            }
+          },
+          "read": [
+            "data.attributes[\"primary-ip\"]"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationConfigurations": {
+      "hash": "c5c28c932e2b821ebd0c6d24",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the configurations owned by one organization.",
+        "example": {
+          "args": {
+            "organization_id": 4829137,
+            "filter[name]": "NW-FW-01"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].attributes.hostname"
+          ]
+        }
+      }
+    },
+    "operations/createOrganizationConfiguration": {
+      "hash": "348f9a185e8237f986b3113b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a configuration directly under an organization.",
+        "example": {
+          "args": {
+            "organization_id": 4829137,
+            "data": {
+              "type": "configurations",
+              "attributes": {
+                "name": "NW-LAPTOP-042",
+                "configuration-type-id": 18204,
+                "hostname": "nw-laptop-042"
+              }
+            }
+          },
+          "read": [
+            "data.id",
+            "data.attributes.name"
+          ]
+        }
+      }
+    },
+    "operations/listDocuments": {
+      "hash": "4ae4530c396d7beca86f227b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists documents across organizations.",
+        "example": {
+          "args": {
+            "filter[organization_id]": 4829137,
+            "page[size]": 25
+          },
+          "read": [
+            "data[0].id",
+            "data[0].attributes.name"
+          ]
+        }
+      }
+    },
+    "operations/createDocument": {
+      "hash": "c326094157a78d2f71e7797a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a document for an organization.",
+        "example": {
+          "args": {
+            "data": {
+              "type": "documents",
+              "attributes": {
+                "organization-id": 4829137,
+                "name": "New hire onboarding checklist"
+              }
+            }
+          },
+          "read": [
+            "data.id",
+            "data.attributes.name"
+          ]
+        }
+      }
+    },
+    "operations/getDocument": {
+      "hash": "b50b2f100b85e7223655b8b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one document by ID.",
+        "example": {
+          "args": {
+            "id": 9054127
+          },
+          "read": [
+            "data.attributes.name",
+            "data.attributes[\"resource-url\"]"
+          ]
+        }
+      }
+    },
+    "operations/updateDocument": {
+      "hash": "571365da1f135a87b552f2a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames, restricts, or archives a document.",
+        "example": {
+          "args": {
+            "id": 9054127,
+            "data": {
+              "type": "documents",
+              "id": "9054127",
+              "attributes": {
+                "archived": true
+              }
+            }
+          },
+          "read": [
+            "data.attributes.archived"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationDocuments": {
+      "hash": "d58d13d9facbd88cd737050a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the documents that belong to one organization.",
+        "example": {
+          "args": {
+            "organization_id": 4829137,
+            "page[number]": 1,
+            "page[size]": 25
+          },
+          "read": [
+            "data[0].attributes.name",
+            "meta[\"total-count\"]"
+          ]
+        }
+      }
+    },
+    "operations/createOrganizationDocument": {
+      "hash": "3ad10981a0d654d227307cdd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a document directly under an organization.",
+        "example": {
+          "args": {
+            "organization_id": 4829137,
+            "data": {
+              "type": "documents",
+              "attributes": {
+                "name": "Disaster recovery plan",
+                "restricted": true
+              }
+            }
+          },
+          "read": [
+            "data.id",
+            "data.attributes.restricted"
+          ]
+        }
+      }
+    }
+  }
+}

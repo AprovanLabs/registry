@@ -1,0 +1,655 @@
+{
+  "schemaVersion": 1,
+  "provider": "google-cloud-run",
+  "units": {
+    "overview": {
+      "hash": "8dbd1435d4fc37370bb22375",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Cloud Run Admin API v2 deploys and manages serverless container services and batch jobs on Google Cloud. Most changes run as long-running operations.",
+        "audience": "Platform engineers and DevOps teams who automate deployments, run batch workloads, and audit Cloud Run resources.",
+        "capabilities": [
+          "Deploy a container image as a Cloud Run service",
+          "List, inspect, and delete service revisions",
+          "Create and run batch jobs",
+          "Track job executions and their individual tasks",
+          "Read and change IAM policies on services",
+          "Wait for long-running operations to finish"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "83593584fd106a5192c2a573",
+      "refs": "66b84f616085573ebd2a4f7e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Get an OAuth 2.0 access token with the `cloud-platform` scope for an identity that can view Cloud Run resources, and connect it as this provider's credential.",
+        "call": {
+          "operation": "runProjectsLocationsServicesList",
+          "args": {
+            "parent": "projects/acme-prod-4821/locations/us-central1",
+            "pageSize": 10
+          },
+          "description": "Lists Cloud Run services in one project and region.",
+          "read": [
+            "services[0].name",
+            "services[0].uri"
+          ]
+        },
+        "result": "This prints the resource name and URL of the first service in the region. Use your own project ID and region in `parent`. If the region has no services, `services` is absent."
+      }
+    },
+    "authentication": {
+      "hash": "73e11e4fae3d343b492f5da8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cloud Run accepts Google OAuth 2.0 access tokens. IAM roles on the project or service decide what the caller may do.",
+        "setup": [
+          "Enable the Cloud Run Admin API in your Google Cloud project.",
+          "Create a service account for automation, or an OAuth 2.0 client for user access.",
+          "Grant a Cloud Run IAM role such as `roles/run.viewer` or `roles/run.developer`. Deploying also needs permission to act as the runtime service account.",
+          "Obtain an access token with the `https://www.googleapis.com/auth/cloud-platform` scope and connect it."
+        ],
+        "scopes": [
+          {
+            "name": "https://www.googleapis.com/auth/cloud-platform",
+            "description": "Access Google Cloud resources, limited by the caller's IAM permissions."
+          }
+        ],
+        "docsUrl": "https://cloud.google.com/docs/authentication"
+      }
+    },
+    "guides": {
+      "hash": "9977b47d744f1a9c95345766",
+      "refs": "ff16f7ab85ee84a278558ee5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "deploy-service",
+            "title": "Deploy a container service",
+            "summary": "Create a Cloud Run service and wait for it to become ready.",
+            "inputs": {
+              "location": "projects/acme-prod-4821/locations/us-central1"
+            },
+            "steps": [
+              {
+                "title": "Create the service",
+                "body": "`serviceId` becomes the last part of the service's resource name. Cloud Run answers at once with a long-running operation.",
+                "call": {
+                  "operation": "runProjectsLocationsServicesCreate",
+                  "as": "op",
+                  "args": {
+                    "serviceId": "checkout-api",
+                    "ingress": "INGRESS_TRAFFIC_ALL",
+                    "template": {
+                      "containers": [
+                        {
+                          "image": "us-docker.pkg.dev/cloudrun/container/hello"
+                        }
+                      ]
+                    }
+                  },
+                  "bind": {
+                    "parent": "location"
+                  }
+                },
+                "show": [
+                  "op.name"
+                ]
+              },
+              {
+                "title": "Wait for the deployment",
+                "body": "If `done` is still false after the timeout, wait again. A failed deployment reports its cause in `error`.",
+                "call": {
+                  "operation": "runProjectsLocationsOperationsWait",
+                  "as": "deployed",
+                  "args": {
+                    "timeout": "60s"
+                  },
+                  "bind": {
+                    "name": "op.name"
+                  }
+                },
+                "show": [
+                  "deployed.done",
+                  "deployed.response.uri"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "run-batch-job",
+            "title": "Run a job and inspect its tasks",
+            "summary": "Start an existing Cloud Run job, then look at its executions and tasks.",
+            "inputs": {
+              "job": "projects/acme-prod-4821/locations/us-central1/jobs/nightly-export"
+            },
+            "steps": [
+              {
+                "title": "Start the job",
+                "body": "Each run creates a new execution.",
+                "call": {
+                  "operation": "runProjectsLocationsJobsRun",
+                  "as": "run",
+                  "args": {},
+                  "bind": {
+                    "name": "job"
+                  }
+                },
+                "show": [
+                  "run.name"
+                ]
+              },
+              {
+                "title": "Wait briefly",
+                "body": "This returns when the execution finishes or the timeout passes. The execution object is available in `metadata`.",
+                "call": {
+                  "operation": "runProjectsLocationsOperationsWait",
+                  "as": "progress",
+                  "args": {
+                    "timeout": "30s"
+                  },
+                  "bind": {
+                    "name": "run.name"
+                  }
+                },
+                "show": [
+                  "progress.done"
+                ]
+              },
+              {
+                "title": "Inspect the tasks",
+                "body": "See the state of each task in the execution.",
+                "call": {
+                  "operation": "runProjectsLocationsJobsExecutionsTasksList",
+                  "as": "tasks",
+                  "args": {
+                    "pageSize": 20
+                  },
+                  "bind": {
+                    "parent": "progress.metadata.name"
+                  }
+                },
+                "show": [
+                  "tasks.tasks[0].name",
+                  "tasks.tasks[0].retried"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "audit-access",
+            "title": "Check access to a service",
+            "summary": "Find a service, confirm you may change its policy, and read the current bindings.",
+            "inputs": {
+              "location": "projects/acme-prod-4821/locations/us-central1"
+            },
+            "steps": [
+              {
+                "title": "Find a service",
+                "body": "List the services in the region.",
+                "call": {
+                  "operation": "runProjectsLocationsServicesList",
+                  "as": "found",
+                  "args": {
+                    "pageSize": 1
+                  },
+                  "bind": {
+                    "parent": "location"
+                  }
+                },
+                "show": [
+                  "found.services[0].name"
+                ]
+              },
+              {
+                "title": "Test your permissions",
+                "body": "The result lists only the permissions you hold.",
+                "call": {
+                  "operation": "runProjectsLocationsServicesTestIamPermissions",
+                  "as": "allowed",
+                  "args": {
+                    "permissions": [
+                      "run.services.getIamPolicy",
+                      "run.services.setIamPolicy"
+                    ]
+                  },
+                  "bind": {
+                    "resource": "found.services[0].name"
+                  }
+                },
+                "show": [
+                  "allowed.permissions"
+                ]
+              },
+              {
+                "title": "Read the policy",
+                "body": "Bindings granted higher up, on the project or folder, do not appear here.",
+                "call": {
+                  "operation": "runProjectsLocationsServicesGetIamPolicy",
+                  "as": "policy",
+                  "args": {},
+                  "bind": {
+                    "resource": "found.services[0].name"
+                  }
+                },
+                "show": [
+                  "policy.bindings",
+                  "policy.etag"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "865fdfeae0755add5a3f5d19",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List operations take `pageSize` and return `nextPageToken` while more results remain. Pass that token as `pageToken` on the next call.",
+        "errors": "Request failures use the standard Google error format with an HTTP code and a status such as `NOT_FOUND` or `PERMISSION_DENIED`. Failures inside a long-running operation appear later in that operation's `error` field.",
+        "rateLimits": "Cloud Run applies per-minute read and write quotas to the Admin API for each project. Exceeding one returns 429, so retry with exponential backoff and space out deployments.",
+        "webhooks": "The Admin API has no built-in webhooks. Use `runProjectsLocationsOperationsWait` to follow a change, or route Cloud Run audit log events through Eventarc."
+      }
+    },
+    "groups": {
+      "hash": "af1b0683128dc90812ee1984",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "services",
+            "title": "Services",
+            "summary": "Deploy and manage Cloud Run services.",
+            "operations": [
+              "runProjectsLocationsServicesPatch",
+              "runProjectsLocationsServicesList",
+              "runProjectsLocationsServicesCreate"
+            ]
+          },
+          {
+            "id": "revisions",
+            "title": "Revisions",
+            "summary": "Inspect and delete immutable service revisions.",
+            "operations": [
+              "runProjectsLocationsServicesRevisionsGet",
+              "runProjectsLocationsServicesRevisionsDelete",
+              "runProjectsLocationsServicesRevisionsList"
+            ]
+          },
+          {
+            "id": "access-control",
+            "title": "Access control",
+            "summary": "Read, test, and replace IAM policies on services.",
+            "operations": [
+              "runProjectsLocationsServicesGetIamPolicy",
+              "runProjectsLocationsServicesSetIamPolicy",
+              "runProjectsLocationsServicesTestIamPermissions"
+            ]
+          },
+          {
+            "id": "jobs",
+            "title": "Jobs",
+            "summary": "Define and run batch jobs and follow their executions.",
+            "operations": [
+              "runProjectsLocationsJobsRun",
+              "runProjectsLocationsJobsExecutionsList",
+              "runProjectsLocationsJobsList",
+              "runProjectsLocationsJobsCreate",
+              "runProjectsLocationsJobsExecutionsTasksList"
+            ]
+          },
+          {
+            "id": "operations",
+            "title": "Operations",
+            "summary": "Follow long-running Cloud Run operations.",
+            "operations": [
+              "runProjectsLocationsOperationsList",
+              "runProjectsLocationsOperationsWait"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/runProjectsLocationsServicesRevisionsGet": {
+      "hash": "fcbfbbb6ccf2fbcf65d34704",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration and status of one service revision.",
+        "example": {
+          "args": {
+            "name": "projects/acme-prod-4821/locations/us-central1/services/checkout-api/revisions/checkout-api-00012-xob"
+          },
+          "read": [
+            "name",
+            "containers[0].image"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsServicesPatch": {
+      "hash": "34807ca4b9f534a53d918c9b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a Cloud Run service and starts a long-running operation.",
+        "notes": "Send the complete service configuration. This call has no `updateMask`, so fields you leave out can be reset.",
+        "example": {
+          "args": {
+            "pathName": "projects/acme-prod-4821/locations/us-central1/services/checkout-api",
+            "template": {
+              "containers": [
+                {
+                  "image": "us-docker.pkg.dev/cloudrun/container/hello"
+                }
+              ]
+            },
+            "traffic": [
+              {
+                "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST",
+                "percent": 100
+              }
+            ]
+          },
+          "read": [
+            "name",
+            "done"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsServicesRevisionsDelete": {
+      "hash": "ad67fd6a8a1823f400e71405",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a service revision.",
+        "notes": "Move traffic off the revision before deleting it.",
+        "example": {
+          "args": {
+            "name": "projects/acme-prod-4821/locations/us-central1/services/checkout-api/revisions/checkout-api-00012-xob"
+          },
+          "read": [
+            "name",
+            "done"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsOperationsList": {
+      "hash": "3277854a3f4f55b6580e31aa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists long-running operations in a region.",
+        "example": {
+          "args": {
+            "name": "projects/acme-prod-4821/locations/us-central1",
+            "pageSize": 20
+          },
+          "read": [
+            "operations[0].name",
+            "nextPageToken"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsJobsRun": {
+      "hash": "922c5ee8d74c58f44f484786",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a new execution of a job.",
+        "notes": "The execution details are in `metadata` while it runs.",
+        "example": {
+          "args": {
+            "name": "projects/acme-prod-4821/locations/us-central1/jobs/nightly-export"
+          },
+          "read": [
+            "name",
+            "metadata.name"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsOperationsWait": {
+      "hash": "27dba97435513c58f7191502",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Waits for a long-running operation to finish or for the timeout to pass.",
+        "notes": "Check `done`, because the call can return before the operation completes.",
+        "example": {
+          "args": {
+            "name": "projects/acme-prod-4821/locations/us-central1/operations/7c1d2e4f-9a3b-4c5d-8e6f-0a1b2c3d4e5f",
+            "timeout": "30s"
+          },
+          "read": [
+            "done",
+            "response"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsJobsExecutionsList": {
+      "hash": "7788e34dc45d9e0b69181d95",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the executions of a job.",
+        "example": {
+          "args": {
+            "parent": "projects/acme-prod-4821/locations/us-central1/jobs/nightly-export",
+            "pageSize": 10
+          },
+          "read": [
+            "executions[0].name",
+            "executions[0].completionTime"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsJobsList": {
+      "hash": "3e358bfe7780e20edb65dbdc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the jobs in a project and region.",
+        "example": {
+          "args": {
+            "parent": "projects/acme-prod-4821/locations/us-central1",
+            "pageSize": 20
+          },
+          "read": [
+            "jobs[0].name",
+            "nextPageToken"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsJobsCreate": {
+      "hash": "59daa0805e95fe43eb0aa854",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a batch job definition in a region.",
+        "notes": "Creating a job does not run it. Start an execution with `runProjectsLocationsJobsRun`.",
+        "example": {
+          "args": {
+            "parent": "projects/acme-prod-4821/locations/us-central1",
+            "jobId": "nightly-export",
+            "template": {
+              "taskCount": 3,
+              "template": {
+                "containers": [
+                  {
+                    "image": "us-docker.pkg.dev/cloudrun/container/job"
+                  }
+                ]
+              }
+            }
+          },
+          "read": [
+            "name",
+            "done"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsServicesRevisionsList": {
+      "hash": "ca2ce0650e362f94995200ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists revisions of a service, or of every service in a region.",
+        "notes": "Use `-` as the service ID to list all revisions in the region.",
+        "example": {
+          "args": {
+            "parent": "projects/acme-prod-4821/locations/us-central1/services/checkout-api",
+            "pageSize": 10
+          },
+          "read": [
+            "revisions[0].name",
+            "nextPageToken"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsServicesList": {
+      "hash": "8e6e24bc39975da4cb4f7515",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the services in a project and region.",
+        "example": {
+          "args": {
+            "parent": "projects/acme-prod-4821/locations/us-central1",
+            "pageSize": 20
+          },
+          "read": [
+            "services[0].name",
+            "services[0].uri"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsServicesCreate": {
+      "hash": "f8b65ff80c0552d3eeaed7d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deploys a new container service in a region.",
+        "notes": "Set `validateOnly` to check the request without deploying.",
+        "example": {
+          "args": {
+            "parent": "projects/acme-prod-4821/locations/us-central1",
+            "serviceId": "checkout-api",
+            "template": {
+              "containers": [
+                {
+                  "image": "us-docker.pkg.dev/cloudrun/container/hello"
+                }
+              ]
+            }
+          },
+          "read": [
+            "name",
+            "done"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsJobsExecutionsTasksList": {
+      "hash": "95c7f853a5a6ffcfa1af70d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tasks that make up a job execution.",
+        "example": {
+          "args": {
+            "parent": "projects/acme-prod-4821/locations/us-central1/jobs/nightly-export/executions/nightly-export-k8x2p"
+          },
+          "read": [
+            "tasks[0].name",
+            "tasks[0].completionTime"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsServicesGetIamPolicy": {
+      "hash": "376a28f0edcb991997fd7060",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the IAM policy set directly on a service.",
+        "notes": "Inherited policies are not included.",
+        "example": {
+          "args": {
+            "resource": "projects/acme-prod-4821/locations/us-central1/services/checkout-api"
+          },
+          "read": [
+            "bindings",
+            "etag"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsServicesSetIamPolicy": {
+      "hash": "14965bca2748789fdd69125d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the IAM policy of a service.",
+        "notes": "This overwrites the whole policy. Read it first and send back its `etag` to avoid losing concurrent changes.",
+        "example": {
+          "args": {
+            "resource": "projects/acme-prod-4821/locations/us-central1/services/checkout-api",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/run.invoker",
+                  "members": [
+                    "serviceAccount:frontend-run@acme-prod-4821.iam.gserviceaccount.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "read": [
+            "bindings",
+            "etag"
+          ]
+        }
+      }
+    },
+    "operations/runProjectsLocationsServicesTestIamPermissions": {
+      "hash": "cb49beaa7093224ecd050b15",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns which of the requested IAM permissions the caller holds on a service.",
+        "example": {
+          "args": {
+            "resource": "projects/acme-prod-4821/locations/us-central1/services/checkout-api",
+            "permissions": [
+              "run.services.get",
+              "run.services.update"
+            ]
+          },
+          "read": [
+            "permissions"
+          ]
+        }
+      }
+    }
+  }
+}
