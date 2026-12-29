@@ -1,0 +1,2267 @@
+{
+  "schemaVersion": 1,
+  "provider": "clerk",
+  "units": {
+    "overview": {
+      "hash": "96418e6388fabd7a8b64b38c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Clerk Backend API lets your server administer the users, sessions, and organizations of a Clerk application. Most operations here change real sign-in state, so call them only from trusted code.",
+        "audience": "Backend engineers building admin tools, onboarding and provisioning flows, support tooling, and data syncs on top of Clerk authentication.",
+        "capabilities": [
+          "Create, search, update, and merge user accounts",
+          "Ban or lock users and revoke their sessions",
+          "Store custom metadata on users, organizations, and memberships",
+          "Invite people to your application and control sign-ups with allowlists and blocklists",
+          "Manage organizations, their members, roles, invitations, and email domains",
+          "Reset multi-factor authentication and other sign-in credentials",
+          "Read billing subscriptions and adjust credit balances"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "c1578919b20e249ee7809475",
+      "refs": "0d6e2cb493d6aee199b2f778",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Copy the secret key from the **API keys** page of your application in the Clerk Dashboard and connect it as this provider's credential. A development instance key is a safe place to start.",
+        "call": {
+          "operation": "getUserList",
+          "args": {
+            "limit": 5,
+            "order_by": "-created_at"
+          },
+          "description": "Lists the five newest users in the instance.",
+          "read": [
+            "[0].id",
+            "[0].first_name"
+          ]
+        },
+        "result": "This prints the ID and first name of the most recently created user in your instance."
+      }
+    },
+    "authentication": {
+      "hash": "c80f486939b3940758b22631",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Backend API authenticates with your instance's secret key, sent as a bearer token. The key has full administrative access to that instance and no scopes, so keep it on the server. Development keys start with `sk_test_` and production keys with `sk_live_`; the publishable key used in browsers will not work.",
+        "setup": [
+          "Sign in to the Clerk Dashboard and select your application.",
+          "Switch to the development or production instance you want to manage.",
+          "Open the **API keys** page and copy the secret key.",
+          "Store the secret key as this provider's credential."
+        ],
+        "scopes": [],
+        "docsUrl": "https://clerk.com/docs/reference/backend-api"
+      }
+    },
+    "guides": {
+      "hash": "55b81ca3765b1e0527685490",
+      "refs": "a5606bc1a8e06916b5d885da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "onboard-customer",
+            "title": "Onboard a new customer team",
+            "summary": "Provision an admin user and an organization, then invite a teammate.",
+            "steps": [
+              {
+                "title": "Create the admin user",
+                "body": "Create the account without a password so the person can sign in another way.",
+                "call": {
+                  "as": "admin",
+                  "operation": "createUser",
+                  "args": {
+                    "email_address": [
+                      "maya.chen@example.com"
+                    ],
+                    "first_name": "Maya",
+                    "last_name": "Chen",
+                    "skip_password_requirement": true
+                  }
+                },
+                "show": [
+                  "admin.id"
+                ]
+              },
+              {
+                "title": "Create the organization",
+                "body": "Name the new user as `created_by` to make them the organization's administrator.",
+                "call": {
+                  "as": "org",
+                  "operation": "createOrganization",
+                  "args": {
+                    "name": "Northwind Traders",
+                    "public_metadata": {
+                      "plan": "team"
+                    }
+                  },
+                  "bind": {
+                    "created_by": "admin.id"
+                  }
+                }
+              },
+              {
+                "title": "Invite a teammate",
+                "body": "Send an invitation on the admin's behalf.",
+                "call": {
+                  "as": "invite",
+                  "operation": "createOrganizationInvitation",
+                  "args": {
+                    "email_address": "jordan.reyes@example.com",
+                    "role": "org:member"
+                  },
+                  "bind": {
+                    "organization_id": "org.id",
+                    "inviter_user_id": "admin.id"
+                  }
+                },
+                "show": [
+                  "org.id",
+                  "invite.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tag-user",
+            "title": "Find a user and tag their metadata",
+            "summary": "Look up an account by email and record an onboarding flag on it.",
+            "steps": [
+              {
+                "title": "Find the user",
+                "body": "`email_address` filters on an exact match.",
+                "call": {
+                  "as": "users",
+                  "operation": "getUserList",
+                  "args": {
+                    "email_address": [
+                      "maya.chen@example.com"
+                    ],
+                    "limit": 1
+                  }
+                }
+              },
+              {
+                "title": "Merge in metadata",
+                "body": "Public metadata is readable from your frontend. Other keys on the user are preserved.",
+                "call": {
+                  "as": "user",
+                  "operation": "updateUserMetadata",
+                  "args": {
+                    "public_metadata": {
+                      "onboarding_complete": true
+                    }
+                  },
+                  "bind": {
+                    "user_id": "users[0].id"
+                  }
+                },
+                "show": [
+                  "user.id",
+                  "user.public_metadata"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "end-session",
+            "title": "End a user's latest session",
+            "summary": "Find a user's most recent active session and revoke it.",
+            "steps": [
+              {
+                "title": "List active sessions",
+                "body": "Sessions come back newest first.",
+                "call": {
+                  "as": "sessions",
+                  "operation": "getSessionList",
+                  "args": {
+                    "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+                    "status": "active"
+                  }
+                }
+              },
+              {
+                "title": "Inspect the newest one",
+                "body": "Check the device and location recorded for the session.",
+                "call": {
+                  "as": "session",
+                  "operation": "getSession",
+                  "args": {},
+                  "bind": {
+                    "session_id": "sessions[0].id"
+                  }
+                },
+                "show": [
+                  "session.latest_activity.browser_name",
+                  "session.latest_activity.city"
+                ]
+              },
+              {
+                "title": "Revoke it",
+                "body": "End the session. The user will need to sign in again on that device.",
+                "call": {
+                  "as": "revoked",
+                  "operation": "revokeSession",
+                  "args": {},
+                  "bind": {
+                    "session_id": "session.id"
+                  }
+                },
+                "show": [
+                  "revoked.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "review-team-access",
+            "title": "Review access to an organization",
+            "summary": "Look up an organization by slug, then list its admins and pending invitations.",
+            "steps": [
+              {
+                "title": "Resolve the organization",
+                "body": "Look up the organization by slug and include its member count.",
+                "call": {
+                  "as": "org",
+                  "operation": "getOrganization",
+                  "args": {
+                    "organization_id": "northwind-traders",
+                    "include_members_count": true
+                  }
+                },
+                "show": [
+                  "org.name",
+                  "org.members_count"
+                ]
+              },
+              {
+                "title": "List its admins",
+                "body": "Filter memberships to those holding the `org:admin` role.",
+                "call": {
+                  "as": "admins",
+                  "operation": "listOrganizationMemberships",
+                  "args": {
+                    "role": [
+                      "org:admin"
+                    ]
+                  },
+                  "bind": {
+                    "organization_id": "org.id"
+                  }
+                },
+                "show": [
+                  "admins.total_count"
+                ]
+              },
+              {
+                "title": "Check pending invitations",
+                "body": "See who has been invited but has not joined yet.",
+                "call": {
+                  "as": "invites",
+                  "operation": "listOrganizationInvitations",
+                  "args": {
+                    "status": "pending"
+                  },
+                  "bind": {
+                    "organization_id": "org.id"
+                  }
+                },
+                "show": [
+                  "invites.total_count",
+                  "invites.data"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "8a02eb994fdb0cc81be51d22",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most lists take `limit` and `offset`. `limit` defaults to 10 and goes up to 500. Organization lists return `{ data, total_count }`, while `getUserList` and `getSessionList` return a plain array by default. For large scans, `getUserList` and `listOrganizations` accept `pagination` set to `cursor`; pass the returned `cursor.starting_after` as `starting_after` until `has_next_page` is false.",
+        "errors": "Errors come back as an `errors` array in which each entry has a machine-readable `code`, a `message`, and a longer `long_message`. Common statuses are 400 for a bad request, 401 for an invalid secret key, 403 when the action or plan is not allowed, 404 for a missing resource, and 422 for invalid parameters.",
+        "rateLimits": "Limits apply per instance: 2,000 requests per 10 seconds in production and 100 per 10 seconds in development. Invitation endpoints have much lower hourly limits. After a 429, wait for the number of seconds given in the `Retry-After` header.",
+        "webhooks": "Clerk delivers events such as `user.created` and `organizationMembership.created` through Svix. Add endpoints and choose events on the **Webhooks** page of the Clerk Dashboard; `createSvixApp` and `generateSvixAuthUrl` set up and open that Svix integration. Verify each delivery with the endpoint's signing secret. Events can arrive more than once and out of order, so deduplicate on the `svix-id` header and fetch current state when order matters."
+      }
+    },
+    "groups": {
+      "hash": "eefa0fc094430262b3fef9b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "users",
+            "title": "Users",
+            "summary": "Create, find, and manage user accounts, profiles, and metadata.",
+            "operations": [
+              "getUserList",
+              "createUser",
+              "getUsersCount",
+              "getUser",
+              "updateUser",
+              "deleteUser",
+              "mergeUser",
+              "setUserProfileImage",
+              "deleteUserProfileImage",
+              "replaceUserMetadata",
+              "updateUserMetadata"
+            ]
+          },
+          {
+            "id": "user-restrictions",
+            "title": "Bans and locks",
+            "summary": "Block or restore a user's ability to sign in.",
+            "operations": [
+              "banUser",
+              "unbanUser",
+              "usersBan",
+              "usersUnban",
+              "lockUser",
+              "unlockUser"
+            ]
+          },
+          {
+            "id": "contact-identifiers",
+            "title": "Emails and phone numbers",
+            "summary": "Add, verify, and replace users' contact identifiers.",
+            "operations": [
+              "createEmailAddress",
+              "getEmailAddress",
+              "updateEmailAddress",
+              "deleteEmailAddress",
+              "prepareEmailAddressVerification",
+              "attemptEmailAddressVerification",
+              "replaceUserEmailAddress",
+              "replaceUserPhoneNumber"
+            ]
+          },
+          {
+            "id": "credentials",
+            "title": "Sign-in methods",
+            "summary": "Check or remove passwords, MFA factors, passkeys, wallets, and connected accounts.",
+            "operations": [
+              "removeUserPassword",
+              "verifyPassword",
+              "verifyTotp",
+              "disableMfa",
+              "deleteBackupCode",
+              "deleteTotp",
+              "userPasskeyDelete",
+              "userWeb3WalletDelete",
+              "deleteExternalAccount",
+              "getOAuthAccessToken"
+            ]
+          },
+          {
+            "id": "sessions",
+            "title": "Sessions and tokens",
+            "summary": "Inspect and revoke sessions and clients, and issue or verify tokens.",
+            "operations": [
+              "getSessionList",
+              "createSession",
+              "getSession",
+              "updateSession",
+              "refreshSession",
+              "getReverification",
+              "revokeSession",
+              "createSessionToken",
+              "createSessionTokenFromTemplate",
+              "verifyClient",
+              "getClient",
+              "revokeClient",
+              "getJwks"
+            ]
+          },
+          {
+            "id": "invitations",
+            "title": "Invitations",
+            "summary": "Invite people to sign up for your application.",
+            "operations": [
+              "listInvitations",
+              "createInvitation",
+              "createBulkInvitations",
+              "deleteInvitation",
+              "revokeInvitation"
+            ]
+          },
+          {
+            "id": "access-lists",
+            "title": "Allowlist and blocklist",
+            "summary": "Control which identifiers can sign up or get access.",
+            "operations": [
+              "listAllowlistIdentifiers",
+              "createAllowlistIdentifier",
+              "deleteAllowlistIdentifier",
+              "listBlocklistIdentifiers",
+              "createBlocklistIdentifier",
+              "deleteBlocklistIdentifier"
+            ]
+          },
+          {
+            "id": "organizations",
+            "title": "Organizations",
+            "summary": "Create and configure organizations.",
+            "operations": [
+              "listOrganizations",
+              "createOrganization",
+              "getOrganization",
+              "updateOrganization",
+              "deleteOrganization",
+              "replaceOrganizationMetadata",
+              "mergeOrganizationMetadata",
+              "uploadOrganizationLogo",
+              "deleteOrganizationLogo"
+            ]
+          },
+          {
+            "id": "memberships",
+            "title": "Organization memberships",
+            "summary": "Manage who belongs to an organization and in what role.",
+            "operations": [
+              "listOrganizationMemberships",
+              "createOrganizationMembership",
+              "updateOrganizationMembership",
+              "deleteOrganizationMembership",
+              "updateOrganizationMembershipMetadata",
+              "usersGetOrganizationMemberships",
+              "instanceGetOrganizationMemberships"
+            ]
+          },
+          {
+            "id": "organization-invitations",
+            "title": "Organization invitations",
+            "summary": "Send and track invitations to join an organization.",
+            "operations": [
+              "listOrganizationInvitations",
+              "createOrganizationInvitation",
+              "createOrganizationInvitationBulk",
+              "getOrganizationInvitation",
+              "revokeOrganizationInvitation",
+              "usersGetOrganizationInvitations",
+              "listInstanceOrganizationInvitations"
+            ]
+          },
+          {
+            "id": "organization-domains",
+            "title": "Organization domains",
+            "summary": "Attach email domains that bring people into an organization.",
+            "operations": [
+              "listOrganizationDomains",
+              "createOrganizationDomain",
+              "updateOrganizationDomain",
+              "deleteOrganizationDomain",
+              "verifyOrganizationDomainOwnership"
+            ]
+          },
+          {
+            "id": "billing",
+            "title": "Billing",
+            "summary": "Read subscriptions and manage credits for users and organizations.",
+            "operations": [
+              "getUserBillingSubscription",
+              "getUserBillingCreditBalance",
+              "adjustUserBillingCreditBalance",
+              "getOrganizationBillingSubscription",
+              "getOrganizationBillingCreditBalance",
+              "adjustOrganizationBillingCreditBalance"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Set up and open the Svix integration that delivers webhooks.",
+            "operations": [
+              "createSvixApp",
+              "deleteSvixApp",
+              "generateSvixAuthUrl"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getJwks": {
+      "hash": "961e603106c7fdbfe1d49fed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the public JSON Web Key Set that verifies tokens signed by the instance.",
+        "example": {
+          "args": {},
+          "read": [
+            "keys[0].kid"
+          ]
+        }
+      }
+    },
+    "operations/verifyClient": {
+      "hash": "693a6740de75a714c2f2037d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Validates a client JWT and returns the browser or device client it represents.",
+        "example": {
+          "args": {
+            "token": "example-client-jwt-0000"
+          },
+          "read": [
+            "id",
+            "last_active_session_id"
+          ]
+        }
+      }
+    },
+    "operations/getClient": {
+      "hash": "83a950dcaddce35fa121afd2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a client and the sessions attached to it.",
+        "example": {
+          "args": {
+            "client_id": "client_2xP1gH6uP4mB8vD0qX3lZ7jC5tS"
+          },
+          "read": [
+            "session_ids",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/revokeClient": {
+      "hash": "eadc812ab76901a6f029bb9e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently revokes a client along with its active and pending sessions.",
+        "notes": "Session JWTs issued before revocation stay valid until they expire. Repeating the request is safe.",
+        "example": {
+          "args": {
+            "client_id": "client_2xP1gH6uP4mB8vD0qX3lZ7jC5tS"
+          },
+          "read": [
+            "id",
+            "revoked_at"
+          ]
+        }
+      }
+    },
+    "operations/createEmailAddress": {
+      "hash": "65c6d17921211f77c0544c57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds another email address to an existing user.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "email_address": "maya.chen@work.example.com",
+            "verified": true
+          },
+          "read": [
+            "id",
+            "email_address"
+          ]
+        }
+      }
+    },
+    "operations/getEmailAddress": {
+      "hash": "b89152596771ab8bc7e3ff16",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an email address with its verification state and linked accounts.",
+        "example": {
+          "args": {
+            "email_address_id": "idn_2xK9nRb7VcX3zA6mP1qJ4fH8gSt"
+          },
+          "read": [
+            "email_address",
+            "verification.status"
+          ]
+        }
+      }
+    },
+    "operations/updateEmailAddress": {
+      "hash": "eed8206368788bb6cb62ec36",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks an email address as verified or makes it the user's primary address.",
+        "example": {
+          "args": {
+            "email_address_id": "idn_2xN5cW1rD8kL4yU7oB3sG6tF9jM",
+            "primary": true,
+            "notify_primary_email_address_changed": true
+          },
+          "read": [
+            "email_address",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteEmailAddress": {
+      "hash": "c7ffe2eccb7cc4e81bca1468",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one email address from its user.",
+        "example": {
+          "args": {
+            "email_address_id": "idn_2xN5cW1rD8kL4yU7oB3sG6tF9jM"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/prepareEmailAddressVerification": {
+      "hash": "1c590cbe868ca0382ad05b16",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails a one-time code to an address so your backend can confirm the user controls it.",
+        "notes": "Keep the returned `id`. `attemptEmailAddressVerification` needs it as `verification_id`.",
+        "example": {
+          "args": {
+            "email_address_id": "idn_2xN5cW1rD8kL4yU7oB3sG6tF9jM"
+          },
+          "read": [
+            "id",
+            "expire_at"
+          ]
+        }
+      }
+    },
+    "operations/attemptEmailAddressVerification": {
+      "hash": "759a52c3ae027e8a690143af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks a one-time code against a pending email verification.",
+        "notes": "A wrong or expired code comes back as a `status` value, so check for `verified` on every response. A correct code also verifies the address, but no session is created.",
+        "example": {
+          "args": {
+            "email_address_id": "idn_2xN5cW1rD8kL4yU7oB3sG6tF9jM",
+            "verification_id": "ver_2xS7wB4kR1nF9cT6yJ3gM5pA8eL",
+            "code": "482913"
+          },
+          "read": [
+            "status",
+            "attempts"
+          ]
+        }
+      }
+    },
+    "operations/replaceUserEmailAddress": {
+      "hash": "1a9d46ae41935945f689d195",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes all of a user's email addresses and sets a single new primary address.",
+        "notes": "The request fails if an existing address is linked to a connected account. Choosing `unverified` can lock the user out when they have no other way to sign in.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "email_address": "maya@newco.example.com",
+            "identification_status": "verified"
+          },
+          "read": [
+            "id",
+            "email_address"
+          ]
+        }
+      }
+    },
+    "operations/replaceUserPhoneNumber": {
+      "hash": "c9cefcf2cceb86f1f1711420",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes all of a user's phone numbers and sets a single new primary number.",
+        "notes": "Replacing a number that serves as a second factor disables the user's MFA.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "phone_number": "+13125550147"
+          },
+          "read": [
+            "id",
+            "phone_number"
+          ]
+        }
+      }
+    },
+    "operations/getSessionList": {
+      "hash": "76860210c8722086eecb122f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists sessions for a user or client, newest first.",
+        "notes": "Provide `user_id` or `client_id`. Clerk periodically cleans up old sessions, so the list is incomplete history.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "status": "active",
+            "limit": 20
+          },
+          "read": [
+            "[0].id",
+            "[0].last_active_at"
+          ]
+        }
+      }
+    },
+    "operations/createSession": {
+      "hash": "033c1f3087eb49abc1405221",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an active session for a user in a development instance.",
+        "notes": "Intended for testing only. Production instances do not support it.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "active_organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getSession": {
+      "hash": "4e2e5e662bba60da0b1b1c89",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a session's status, expiry, and latest device activity.",
+        "example": {
+          "args": {
+            "session_id": "sess_2xP2hJ7vQ5nC9wE1rY4mA8kD6uT"
+          },
+          "read": [
+            "status",
+            "latest_activity.browser_name"
+          ]
+        }
+      }
+    },
+    "operations/updateSession": {
+      "hash": "e0da4ab4e192f1ac7b82156a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the time at which one session expires.",
+        "notes": "Requires a plan with custom session duration and works only on active or pending sessions. Any inactivity timeout still applies.",
+        "example": {
+          "args": {
+            "session_id": "sess_2xP2hJ7vQ5nC9wE1rY4mA8kD6uT",
+            "expire_at": "2026-12-31T23:00:00Z"
+          },
+          "read": [
+            "expire_at",
+            "abandon_at"
+          ]
+        }
+      }
+    },
+    "operations/refreshSession": {
+      "hash": "623674835a0e3c25debbcecc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exchanges an expired session token and a refresh token for a fresh session token.",
+        "notes": "Supports Clerk's server-side handshake. The tokens come from the `__session` and `__refresh` cookies, and a 401 signals that the handshake flow must run again.",
+        "example": {
+          "args": {
+            "session_id": "sess_2xP2hJ7vQ5nC9wE1rY4mA8kD6uT",
+            "expired_token": "example-expired-jwt-0000",
+            "refresh_token": "example-refresh-token-0000",
+            "request_origin": "https://app.example.com",
+            "format": "token"
+          },
+          "read": [
+            "jwt"
+          ]
+        }
+      }
+    },
+    "operations/getReverification": {
+      "hash": "b167594236a92d2ffe2009d7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status and factor timestamps of a reverification performed in a session.",
+        "notes": "Clerk does not consume the reverification. Record used IDs yourself if each one should authorize a single action.",
+        "example": {
+          "args": {
+            "session_id": "sess_2xP2hJ7vQ5nC9wE1rY4mA8kD6uT",
+            "reverification_id": "svr_2xT3nC8mW5qH1dV7zL4jR6sB9fP"
+          },
+          "read": [
+            "status",
+            "first_factor_verified_at"
+          ]
+        }
+      }
+    },
+    "operations/revokeSession": {
+      "hash": "a6ca9cc5924d7eacd15bb53d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a session so the user has to sign in again.",
+        "example": {
+          "args": {
+            "session_id": "sess_2xP2hJ7vQ5nC9wE1rY4mA8kD6uT",
+            "reset_device_trust": true
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/createSessionToken": {
+      "hash": "98e4a714922eea2f26da274e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues a session JWT for an existing session.",
+        "example": {
+          "args": {
+            "session_id": "sess_2xP2hJ7vQ5nC9wE1rY4mA8kD6uT",
+            "expires_in_seconds": 120
+          },
+          "read": [
+            "jwt"
+          ]
+        }
+      }
+    },
+    "operations/createSessionTokenFromTemplate": {
+      "hash": "81c3d7241e6e865f148f142e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues a JWT for a session using the claims defined in one of the instance's JWT templates.",
+        "example": {
+          "args": {
+            "session_id": "sess_2xP2hJ7vQ5nC9wE1rY4mA8kD6uT",
+            "template_name": "analytics_api",
+            "expires_in_seconds": 300
+          },
+          "read": [
+            "jwt"
+          ]
+        }
+      }
+    },
+    "operations/getUserList": {
+      "hash": "9e00ccd49ae09de678733841",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches and lists the users in the instance.",
+        "notes": "For long exports, set `pagination` to `cursor`. The response then wraps users in `data` and provides `cursor.starting_after` for the next page. Those results can lag slightly behind recent writes.",
+        "example": {
+          "args": {
+            "email_address_query": "example.com",
+            "order_by": "-created_at",
+            "limit": 25
+          },
+          "read": [
+            "[0].id",
+            "[0].created_at"
+          ]
+        }
+      }
+    },
+    "operations/createUser": {
+      "hash": "a1d8c85574e9b6534753c77c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a user account directly from your backend.",
+        "notes": "The identifiers you must supply depend on the instance's sign-up settings. Email addresses and phone numbers added here are marked verified by default.",
+        "example": {
+          "args": {
+            "email_address": [
+              "maya.chen@example.com"
+            ],
+            "first_name": "Maya",
+            "last_name": "Chen",
+            "external_id": "crm-48213",
+            "skip_password_requirement": true
+          },
+          "read": [
+            "id",
+            "primary_email_address_id"
+          ]
+        }
+      }
+    },
+    "operations/getUsersCount": {
+      "hash": "5f588efbae38809b649358c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts the users that match a set of filters.",
+        "example": {
+          "args": {
+            "created_at_after": 1767225600000
+          },
+          "read": [
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "83689bb770762b2baba8e701",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full profile of one user.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa"
+          },
+          "read": [
+            "first_name",
+            "primary_email_address_id"
+          ]
+        }
+      }
+    },
+    "operations/updateUser": {
+      "hash": "23c323fcc2b0ff11a49f50bc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a user's profile attributes, primary identifiers, or password.",
+        "notes": "Metadata passed here replaces the existing value. Use `updateUserMetadata` to merge keys. When changing `password`, `sign_out_of_other_sessions` ends the user's active sessions.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "timezone": "America/Chicago",
+            "locale": "en-US"
+          },
+          "read": [
+            "id",
+            "timezone"
+          ]
+        }
+      }
+    },
+    "operations/deleteUser": {
+      "hash": "6682fba287844a62a4612b88",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a user from the instance.",
+        "notes": "Deletion is permanent. Consider `banUser` if you may need to restore access.",
+        "example": {
+          "args": {
+            "user_id": "user_2xM8dF2jS5aX0gT6uY9eL4oW7iN"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/banUser": {
+      "hash": "3395606219160c1b026a10ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Bans a user, revoking their sessions and OAuth grants and blocking future sign-ins.",
+        "notes": "OAuth grants revoked by the ban stay revoked after you unban the user.",
+        "example": {
+          "args": {
+            "user_id": "user_2xM8dF2jS5aX0gT6uY9eL4oW7iN"
+          },
+          "read": [
+            "id",
+            "banned"
+          ]
+        }
+      }
+    },
+    "operations/unbanUser": {
+      "hash": "f7d52c44a476e76513007f73",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lifts the ban on a user so they can sign in again.",
+        "example": {
+          "args": {
+            "user_id": "user_2xM8dF2jS5aX0gT6uY9eL4oW7iN"
+          },
+          "read": [
+            "id",
+            "banned"
+          ]
+        }
+      }
+    },
+    "operations/usersBan": {
+      "hash": "2550fbba0414da170c83392e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Bans several users in one request.",
+        "notes": "Accepts up to 50 user IDs per call.",
+        "example": {
+          "args": {
+            "user_ids": [
+              "user_2xL3tG6sW9yB2nQ4kM7pC1vE5hR",
+              "user_2xM8dF2jS5aX0gT6uY9eL4oW7iN"
+            ]
+          },
+          "read": [
+            "[0].id",
+            "[0].banned"
+          ]
+        }
+      }
+    },
+    "operations/usersUnban": {
+      "hash": "951bda750f1b78ccc5133504",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lifts the ban on several users in one request.",
+        "example": {
+          "args": {
+            "user_ids": [
+              "user_2xL3tG6sW9yB2nQ4kM7pC1vE5hR",
+              "user_2xM8dF2jS5aX0gT6uY9eL4oW7iN"
+            ]
+          },
+          "read": [
+            "[0].id",
+            "[0].banned"
+          ]
+        }
+      }
+    },
+    "operations/lockUser": {
+      "hash": "a6483158ec4f3ef2c66881e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Locks a user out of signing in until the lock expires.",
+        "notes": "The lock duration comes from the instance's restriction settings.",
+        "example": {
+          "args": {
+            "user_id": "user_2xL3tG6sW9yB2nQ4kM7pC1vE5hR"
+          },
+          "read": [
+            "locked",
+            "lockout_expires_in_seconds"
+          ]
+        }
+      }
+    },
+    "operations/unlockUser": {
+      "hash": "a71eed3f0f4e033c0fd1a86f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the lock on a user before it expires.",
+        "example": {
+          "args": {
+            "user_id": "user_2xL3tG6sW9yB2nQ4kM7pC1vE5hR"
+          },
+          "read": [
+            "id",
+            "locked"
+          ]
+        }
+      }
+    },
+    "operations/mergeUser": {
+      "hash": "6560ccc3319b788ad3f42672",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Folds a second user account into this one and deletes the second account.",
+        "notes": "A committed merge cannot be undone, so preview it with `dry_run` first. Where both accounts have a value, the surviving user keeps its own. Banned users and some managed accounts are rejected with a 409 `user_merge_not_allowed` error.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "from_user_id": "user_2xM8dF2jS5aX0gT6uY9eL4oW7iN",
+            "dry_run": true
+          },
+          "read": [
+            "user.id",
+            "user.email_addresses"
+          ]
+        }
+      }
+    },
+    "operations/setUserProfileImage": {
+      "hash": "dde19e55b1b424e5c6e5d2c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a new profile image for a user.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "file": "R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBAAA7"
+          },
+          "read": [
+            "image_url",
+            "has_image"
+          ]
+        }
+      }
+    },
+    "operations/deleteUserProfileImage": {
+      "hash": "7a3c734c71a2ea262526c61b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user's profile image.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa"
+          },
+          "read": [
+            "has_image",
+            "image_url"
+          ]
+        }
+      }
+    },
+    "operations/replaceUserMetadata": {
+      "hash": "c2624ea30092c9c7d1a03e7f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Overwrites each supplied metadata object on a user in full.",
+        "notes": "Keys you leave out of a supplied metadata object are discarded. Metadata objects you omit from the request stay as they are.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "public_metadata": {
+              "tier": "pro"
+            }
+          },
+          "read": [
+            "public_metadata"
+          ]
+        }
+      }
+    },
+    "operations/updateUserMetadata": {
+      "hash": "1b17500f0df1f98d9481e249",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deep-merges new values into a user's metadata.",
+        "notes": "Nested objects are merged too. Set a key to `null` to remove it.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "public_metadata": {
+              "onboarding_complete": true,
+              "trial_ends": null
+            }
+          },
+          "read": [
+            "public_metadata"
+          ]
+        }
+      }
+    },
+    "operations/getUserBillingSubscription": {
+      "hash": "8306968166ae194e2abed89e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a user's Clerk Billing subscription and its plan items.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa"
+          },
+          "read": [
+            "status",
+            "subscription_items[0].plan.slug"
+          ]
+        }
+      }
+    },
+    "operations/getUserBillingCreditBalance": {
+      "hash": "1f72702e88342dd9361904e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the billing credit available to a user.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa"
+          },
+          "read": [
+            "balance"
+          ]
+        }
+      }
+    },
+    "operations/adjustUserBillingCreditBalance": {
+      "hash": "8ea078bd623e26581efca830",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds or removes billing credit for a user and records a ledger entry.",
+        "notes": "`amount` is in cents. Reusing an `idempotency_key` returns the original ledger entry.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "action": "increase",
+            "amount": 1500,
+            "idempotency_key": "support-ticket-8821-credit",
+            "note": "Goodwill credit for the March outage"
+          },
+          "read": [
+            "id",
+            "amount.amount_formatted"
+          ]
+        }
+      }
+    },
+    "operations/getOAuthAccessToken": {
+      "hash": "c77555cca67082b6e117d5d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the OAuth access token Clerk holds for a user's connected social provider.",
+        "notes": "Clerk refreshes an expired OAuth 2.0 token when it has a refresh token. Retry after a short delay on a 409 `resource_locked` error.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "provider": "oauth_google"
+          },
+          "read": [
+            "[0].token",
+            "[0].expires_at"
+          ]
+        }
+      }
+    },
+    "operations/usersGetOrganizationMemberships": {
+      "hash": "a119e99f9ee723877c426479",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organizations a user belongs to and their role in each.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "limit": 20
+          },
+          "read": [
+            "data[0].organization.name",
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/usersGetOrganizationInvitations": {
+      "hash": "83db819fb8cb089e33501331",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organization invitations addressed to a user.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "status": "pending"
+          },
+          "read": [
+            "data[0].id",
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/removeUserPassword": {
+      "hash": "887fe8aab966577c8df46191",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user's password without asking for the current one.",
+        "notes": "Clerk allows removal even when the user has no other sign-in method. Existing sessions stay active unless `sign_out_of_other_sessions` is true.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "sign_out_of_other_sessions": true
+          },
+          "read": [
+            "id",
+            "password_enabled"
+          ]
+        }
+      }
+    },
+    "operations/verifyPassword": {
+      "hash": "fad87e5bb386dd847972a221",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether a supplied password matches the user's current password.",
+        "notes": "Failed attempts count toward account lockout only when `honor_lockout` is true.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "password": "example-passphrase-4821",
+            "honor_lockout": true
+          },
+          "read": [
+            "verified"
+          ]
+        }
+      }
+    },
+    "operations/verifyTotp": {
+      "hash": "c1a255882f07b5f889b9944b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks an authenticator app code or a backup code for a user.",
+        "notes": "Verifying a backup code uses it up.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "code": "307914"
+          },
+          "read": [
+            "verified",
+            "code_type"
+          ]
+        }
+      }
+    },
+    "operations/disableMfa": {
+      "hash": "090d8beeea32bc79d0ecba80",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns off all of a user's multi-factor authentication methods at once.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteBackupCode": {
+      "hash": "524ce4c1b628c408e3116d35",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invalidates every backup code a user holds.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/userPasskeyDelete": {
+      "hash": "c6adb72833be87c6dbc7627e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one of a user's passkeys.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "passkey_identification_id": "idn_2xU8pD2vL6hQ4zW9bN1eK5rC7mF"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/userWeb3WalletDelete": {
+      "hash": "541a06ceffd40e45dc5cfdc2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a web3 wallet from a user's account.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "web3_wallet_identification_id": "idn_2xV3kE9tG7mS2xA5cP8fJ1wH6nR"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/deleteTotp": {
+      "hash": "ad28320d3a25c56a7453d341",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a user's authenticator app setup.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteExternalAccount": {
+      "hash": "89ab1066171c279f97151a69",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Disconnects a social or OAuth account from a user.",
+        "example": {
+          "args": {
+            "user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "external_account_id": "eac_2xW6rF1yN4qT8jB3dM7hL2sG9vC"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listInvitations": {
+      "hash": "178d5ea5860b12d5ab1bfde1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists invitations to sign up for your application.",
+        "example": {
+          "args": {
+            "status": "pending",
+            "limit": 50
+          },
+          "read": [
+            "[0].email_address",
+            "[0].expires_at"
+          ]
+        }
+      }
+    },
+    "operations/createInvitation": {
+      "hash": "84b986fdf5887b95f7410198",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites an email address to sign up for your application.",
+        "notes": "Fails when the address already has an invitation or belongs to a user, unless `ignore_existing` is set. Invitations last 30 days by default, and `public_metadata` carries over to the new user.",
+        "example": {
+          "args": {
+            "email_address": "jordan.reyes@example.com",
+            "public_metadata": {
+              "cohort": "spring-2026"
+            },
+            "expires_in_days": 14
+          },
+          "read": [
+            "id",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/createBulkInvitations": {
+      "hash": "69bfaa16f6aa2084c2429bf6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates invitations for several email addresses in one call.",
+        "notes": "Send at most 10 invitations per call. None of the addresses may belong to an existing user.",
+        "example": {
+          "args": {
+            "body": [
+              {
+                "email_address": "priya.nair@example.com"
+              },
+              {
+                "email_address": "sam.okafor@example.com"
+              }
+            ]
+          },
+          "read": [
+            "[0].id",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/deleteInvitation": {
+      "hash": "1ac937ae1d17589e0f122a5b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently erases an invitation and the stored copies of its email.",
+        "notes": "Useful for data erasure requests. Use `revokeInvitation` when you only want to disable the link.",
+        "example": {
+          "args": {
+            "invitation_id": "inv_2xX2sH5wK8cV1nE6fR4jP9tL3yB"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/revokeInvitation": {
+      "hash": "519336f07832d3ce72ab6067",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invalidates an active invitation link while keeping the invitation record.",
+        "notes": "The recipient can still sign up through the normal flow if your application allows it.",
+        "example": {
+          "args": {
+            "invitation_id": "inv_2xX2sH5wK8cV1nE6fR4jP9tL3yB"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listInstanceOrganizationInvitations": {
+      "hash": "589e28077c0281d6ed59cda7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists organization invitations across every organization in the instance.",
+        "example": {
+          "args": {
+            "status": "pending",
+            "limit": 50
+          },
+          "read": [
+            "data[0].email_address",
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/listAllowlistIdentifiers": {
+      "hash": "f3f8ce02210ce05173900aff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the identifiers allowed to sign up when the allowlist is enforced.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].id",
+            "[0].identifier"
+          ]
+        }
+      }
+    },
+    "operations/createAllowlistIdentifier": {
+      "hash": "f07c511c6acc6ab3654df21d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an email address, phone number, or web3 wallet to the sign-up allowlist.",
+        "example": {
+          "args": {
+            "identifier": "alex.kim@example.com",
+            "notify": true
+          },
+          "read": [
+            "id",
+            "identifier"
+          ]
+        }
+      }
+    },
+    "operations/deleteAllowlistIdentifier": {
+      "hash": "a0251c4494cefa430413cb43",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an identifier from the allowlist.",
+        "example": {
+          "args": {
+            "identifier_id": "alid_2xY7mJ3qF6wN9gD2hT5kS8uC1zE"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listBlocklistIdentifiers": {
+      "hash": "5aa85041456673be0e37a7ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the identifiers blocked from accessing the instance.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].identifier",
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/createBlocklistIdentifier": {
+      "hash": "4c9832524ee251e9143c01fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Blocks an email address, phone number, or web3 wallet from the instance.",
+        "example": {
+          "args": {
+            "identifier": "*@spam.example.net"
+          },
+          "read": [
+            "id",
+            "identifier_type"
+          ]
+        }
+      }
+    },
+    "operations/deleteBlocklistIdentifier": {
+      "hash": "8eeb1bd398910d02b2bce646",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an identifier from the blocklist.",
+        "example": {
+          "args": {
+            "identifier_id": "blid_2xZ4bL8xR2yM6nG1pW7cV3eK9sH"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/createSvixApp": {
+      "hash": "25a1fbc679d76d6bafb4d2ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Provisions the Svix app that delivers webhooks for the instance.",
+        "example": {
+          "args": {},
+          "read": [
+            "svix_url"
+          ]
+        }
+      }
+    },
+    "operations/deleteSvixApp": {
+      "hash": "c84d86edb05b9193d84c4779",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes the instance's Svix app and disconnects webhook delivery.",
+        "example": {
+          "args": {}
+        }
+      }
+    },
+    "operations/generateSvixAuthUrl": {
+      "hash": "5b4dbd577a584060f8b7520f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates an authenticated link to the instance's Svix webhook dashboard.",
+        "notes": "The link grants access to webhook configuration, so treat it as a secret.",
+        "example": {
+          "args": {},
+          "read": [
+            "svix_url"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizations": {
+      "hash": "0ddcb3bef90150bc3c8dfa1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organizations in the instance, with filters for name, slug, member, or metadata.",
+        "notes": "Use `pagination` set to `cursor` to page through a large number of organizations.",
+        "example": {
+          "args": {
+            "query": "northwind",
+            "include_members_count": true,
+            "limit": 20
+          },
+          "read": [
+            "data[0].id",
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/createOrganization": {
+      "hash": "ca8917116c5e0794f8870b2f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an organization and optionally assigns its first administrator.",
+        "example": {
+          "args": {
+            "name": "Northwind Traders",
+            "created_by": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "public_metadata": {
+              "plan": "team"
+            }
+          },
+          "read": [
+            "id",
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/getOrganization": {
+      "hash": "cd82340f93a802569d9e21cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches an organization by its ID or slug.",
+        "example": {
+          "args": {
+            "organization_id": "northwind-traders",
+            "include_members_count": true
+          },
+          "read": [
+            "id",
+            "members_count"
+          ]
+        }
+      }
+    },
+    "operations/updateOrganization": {
+      "hash": "116d6cf22c402a02bb64e388",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an organization's name, settings, or role set.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "name": "Northwind Group",
+            "admin_delete_enabled": false
+          },
+          "read": [
+            "name",
+            "admin_delete_enabled"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrganization": {
+      "hash": "4626701e07f1ae48a1909f0a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an organization together with its memberships and invitations.",
+        "notes": "This cannot be undone.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xR4lY7jM2eB6tG9sU3aF8wK1qD"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/replaceOrganizationMetadata": {
+      "hash": "cc38c541217e263df88fd68e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Overwrites each supplied metadata object on an organization in full.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "public_metadata": {
+              "plan": "enterprise"
+            }
+          },
+          "read": [
+            "public_metadata"
+          ]
+        }
+      }
+    },
+    "operations/mergeOrganizationMetadata": {
+      "hash": "31a90db4467752d194bd65b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deep-merges new values into an organization's metadata.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "public_metadata": {
+              "features": {
+                "sso": true
+              }
+            }
+          },
+          "read": [
+            "public_metadata"
+          ]
+        }
+      }
+    },
+    "operations/uploadOrganizationLogo": {
+      "hash": "f44eec782687b9699b8d584f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads an image to use as the organization's logo.",
+        "notes": "Accepts JPEG, PNG, GIF, or WebP images up to 10 MB.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "uploader_user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa",
+            "file": "R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBAAA7"
+          },
+          "read": [
+            "image_url",
+            "has_image"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrganizationLogo": {
+      "hash": "549e2f2408805a89c4f27aec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an organization's logo.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV"
+          },
+          "read": [
+            "id",
+            "has_image"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationBillingSubscription": {
+      "hash": "c5e1118defe4b5c274579c1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an organization's Clerk Billing subscription and its plan items.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV"
+          },
+          "read": [
+            "status",
+            "next_payment.amount.amount_formatted"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationBillingCreditBalance": {
+      "hash": "68cb3f44db57952ad436d2ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the billing credit available to an organization.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV"
+          },
+          "read": [
+            "balance"
+          ]
+        }
+      }
+    },
+    "operations/adjustOrganizationBillingCreditBalance": {
+      "hash": "f58141f575a48606f3d1bc8a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds or removes billing credit for an organization and records a ledger entry.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "action": "increase",
+            "amount": 10000,
+            "currency": "USD",
+            "idempotency_key": "annual-prepay-bonus-2026"
+          },
+          "read": [
+            "id",
+            "amount.amount_formatted"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationInvitations": {
+      "hash": "398da42a9f44e251aa4426db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the invitations issued for one organization.",
+        "notes": "Invitations generated automatically by an organization domain are excluded.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "status": "pending"
+          },
+          "read": [
+            "data[0].email_address",
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/createOrganizationInvitation": {
+      "hash": "15a8a8b7218b166d29193c14",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites someone by email to join an organization with a given role.",
+        "notes": "If you set `inviter_user_id`, that user must be an admin of the organization. Metadata on the invitation moves to the membership once accepted.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "email_address": "jordan.reyes@example.com",
+            "role": "org:member",
+            "inviter_user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/createOrganizationInvitationBulk": {
+      "hash": "c4ddba1e6e14699b15d33ae9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends invitations to several people for the same organization.",
+        "notes": "Each call accepts up to 10 invitations.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "body": [
+              {
+                "email_address": "priya.nair@example.com",
+                "role": "org:member"
+              },
+              {
+                "email_address": "sam.okafor@example.com",
+                "role": "org:admin"
+              }
+            ]
+          },
+          "read": [
+            "data[0].id",
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationInvitation": {
+      "hash": "a69877172b61e8a10ace6df4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one organization invitation.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "invitation_id": "orginv_2xa9cN6dW3tK7rH4vQ1gY8mE5pJ"
+          },
+          "read": [
+            "email_address",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/revokeOrganizationInvitation": {
+      "hash": "68ac25b755817da053f135b5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a pending invitation to join an organization.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "invitation_id": "orginv_2xa9cN6dW3tK7rH4vQ1gY8mE5pJ",
+            "requesting_user_id": "user_2xK9mPq4RtV7wZ1bN5cH8dJ3fLa"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationMemberships": {
+      "hash": "81a6c979c4a97ccb636c423d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists and filters the members of an organization.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "role": [
+              "org:admin"
+            ],
+            "limit": 25
+          },
+          "read": [
+            "data[0].public_user_data.user_id",
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/createOrganizationMembership": {
+      "hash": "4084fd9f83fbf544f37f4416",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an existing user to an organization without sending an invitation.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "user_id": "user_2xL3tG6sW9yB2nQ4kM7pC1vE5hR",
+            "role": "org:member"
+          },
+          "read": [
+            "id",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/updateOrganizationMembership": {
+      "hash": "49cd013e72d70c7e9a347fe1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a member's role in an organization.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "user_id": "user_2xL3tG6sW9yB2nQ4kM7pC1vE5hR",
+            "role": "org:admin"
+          },
+          "read": [
+            "role",
+            "permissions"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrganizationMembership": {
+      "hash": "6de05edf9758ddee44f29337",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a member from an organization and returns the removed membership.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "user_id": "user_2xL3tG6sW9yB2nQ4kM7pC1vE5hR"
+          },
+          "read": [
+            "id",
+            "public_user_data.user_id"
+          ]
+        }
+      }
+    },
+    "operations/updateOrganizationMembershipMetadata": {
+      "hash": "7772cea70cf52397885350dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deep-merges new values into the metadata of one organization membership.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "user_id": "user_2xL3tG6sW9yB2nQ4kM7pC1vE5hR",
+            "public_metadata": {
+              "department": "finance"
+            }
+          },
+          "read": [
+            "id",
+            "public_metadata"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationDomains": {
+      "hash": "b0ddbc79d38c83d623ad4d5d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the email domains associated with an organization.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "verified": "true"
+          },
+          "read": [
+            "data[0].name",
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/createOrganizationDomain": {
+      "hash": "70231e0dc4af308183020f7d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Associates an email domain with an organization and sets how people on it join.",
+        "notes": "Domains created through the API are verified by default.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "name": "northwind.example.com",
+            "enrollment_mode": "automatic_invitation"
+          },
+          "read": [
+            "id",
+            "enrollment_mode"
+          ]
+        }
+      }
+    },
+    "operations/updateOrganizationDomain": {
+      "hash": "39de2019659cb08ac8ffd906",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the enrollment mode or verification status of an organization domain.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "domain_id": "orgdmn_2xb5eP1hX8uL3sM9wR6jZ2nF7qG",
+            "enrollment_mode": "automatic_suggestion"
+          },
+          "read": [
+            "name",
+            "enrollment_mode"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrganizationDomain": {
+      "hash": "87edd4b577b1e29c07a6174b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an email domain from an organization.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "domain_id": "orgdmn_2xb5eP1hX8uL3sM9wR6jZ2nF7qG"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/verifyOrganizationDomainOwnership": {
+      "hash": "554784a22623249456bd7e8e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Manually marks an organization domain's ownership as verified, skipping the DNS challenge.",
+        "notes": "The override is recorded with the `manual_override` strategy and an audit event. Calling it again on a verified domain has no further effect.",
+        "example": {
+          "args": {
+            "organization_id": "org_2xQ6fT3bZ8mK1xH5pW2gS9dN4cV",
+            "domain_id": "orgdmn_2xb5eP1hX8uL3sM9wR6jZ2nF7qG"
+          },
+          "read": [
+            "name",
+            "ownership_verification"
+          ]
+        }
+      }
+    },
+    "operations/instanceGetOrganizationMemberships": {
+      "hash": "53d0ea0a9e44d26f6ba88df6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists memberships across all organizations in the instance.",
+        "example": {
+          "args": {
+            "order_by": "-created_at",
+            "limit": 100
+          },
+          "read": [
+            "data[0].id",
+            "total_count"
+          ]
+        }
+      }
+    }
+  }
+}

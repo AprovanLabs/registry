@@ -629,7 +629,6 @@
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Reports the rows read and written, storage, and synced bytes for a database over a time range.",
-        "notes": "Without `from` and `to`, the range defaults to the current calendar month.",
         "example": {
           "args": {
             "organizationSlug": "northwind-labs",
@@ -772,8 +771,7 @@
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
-        "summary": "Turns delete protection for a group on or off.",
-        "notes": "While protection is on, neither the group nor any database in it can be deleted.",
+        "summary": "Turns delete protection on or off for a group and all of its databases.",
         "example": {
           "args": {
             "organizationSlug": "northwind-labs",
@@ -1106,7 +1104,6 @@
       "promptVersion": "2.68be95a5d8",
       "content": {
         "summary": "Changes an organization member's role to admin, member, or viewer.",
-        "notes": "Requires an admin or owner. The `owner` role cannot be assigned here.",
         "example": {
           "args": {
             "organizationSlug": "northwind-labs",

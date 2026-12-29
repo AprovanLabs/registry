@@ -1,0 +1,4303 @@
+{
+  "schemaVersion": 1,
+  "provider": "twilio",
+  "units": {
+    "overview": {
+      "hash": "ad9cf9eb0d36760f4033ed8a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Twilio REST API (version 2010-04-01) sends text messages, places and controls voice calls, and manages the phone numbers, recordings, and subaccounts behind them.",
+        "audience": "Application developers and operations teams who add SMS, voice, or SIP calling to their products, and platforms that provision phone numbers or subaccounts for their customers.",
+        "capabilities": [
+          "Send SMS and MMS messages and inspect their delivery status and media",
+          "Place outbound calls and redirect or end calls in progress",
+          "Search for available phone numbers, buy them, and configure their webhooks",
+          "Record calls, stream live audio, and start real-time transcription",
+          "Manage conference participants and callers waiting in queues",
+          "Set up SIP domains with credential and IP-based access control",
+          "Create subaccounts and API keys for separate tenants and services",
+          "Track usage and spend and fire webhooks when thresholds are crossed"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "6714da0fe917f97613de643b",
+      "refs": "11cb3fbe854942801cc7bd9a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Find your Account SID and Auth Token in the **Account Info** panel of the Twilio Console, or create a Standard API key there. Connect the Account SID as the username and the Auth Token as the password, or use the API key SID and its secret. Most operations also take the Account SID as the `AccountSid` argument.",
+        "call": {
+          "operation": "listAvailablePhoneNumberCountry",
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada"
+          },
+          "description": "Lists the countries where Twilio sells phone numbers.",
+          "read": [
+            "countries[0].country",
+            "countries[0].country_code"
+          ]
+        },
+        "result": "This shows the name of the first supported country and its two-letter ISO code. The call works even on a new account with no numbers or messages, and it incurs no charges."
+      }
+    },
+    "authentication": {
+      "hash": "3991e2353f3fcac7f8427b85",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Twilio uses HTTP Basic authentication. The username is your Account SID and the password is your Auth Token, or the username is an API key SID (starting with `SK`) and the password is its secret. Twilio recommends API keys for production because you can revoke them individually.\n\nThe `AccountSid` argument on each operation is always the Account SID that starts with `AC`, even when you authenticate with an API key. Twilio has no OAuth-style scopes on this API. Access depends on the key type: Main keys have full access, Standard keys cannot reach the `/Accounts` or `/Keys` resources, and Restricted keys hold only the permissions you select.",
+        "setup": [
+          "Sign in to the Twilio Console and copy the Account SID of the account or subaccount you want to use.",
+          "Open **API keys & tokens** in the account management settings and create an API key.",
+          "Choose a Standard key, or a Restricted key with only the permissions your integration needs. Use a Main key only when you must manage accounts or keys.",
+          "Copy the key SID and secret. Twilio shows the secret only once.",
+          "Connect the key SID as the username and the secret as the password."
+        ],
+        "scopes": [
+          {
+            "name": "/twilio/messaging/messages/read",
+            "description": "Restricted key permission to fetch a message."
+          },
+          {
+            "name": "/twilio/messaging/messages/update",
+            "description": "Restricted key permission to update a message."
+          },
+          {
+            "name": "/twilio/iam/api-keys/create",
+            "description": "Restricted key permission that lets the key create other API keys."
+          }
+        ],
+        "docsUrl": "https://www.twilio.com/docs/iam/api-keys"
+      }
+    },
+    "guides": {
+      "hash": "cb1e2deda327ba47edecc37d",
+      "refs": "ff3c9e03ee022e57dc380c66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "send-sms",
+            "title": "Send an SMS and check delivery",
+            "summary": "Pick one of your Twilio numbers, text a customer from it, and look up the result.",
+            "inputs": {
+              "accountSid": "ACc8a1547609decec974fcedc91f264ada"
+            },
+            "steps": [
+              {
+                "title": "Choose a sender",
+                "body": "List the numbers on the account. Confirm the one you use supports SMS.",
+                "call": {
+                  "operation": "listIncomingPhoneNumber",
+                  "as": "senders",
+                  "args": {
+                    "PageSize": 5
+                  },
+                  "bind": {
+                    "AccountSid": "accountSid"
+                  }
+                },
+                "show": [
+                  "senders.incoming_phone_numbers[0].phone_number"
+                ]
+              },
+              {
+                "title": "Send the message",
+                "body": "Twilio accepts the message immediately and delivers it asynchronously.",
+                "call": {
+                  "operation": "createMessage",
+                  "as": "message",
+                  "args": {
+                    "To": "+14155550142",
+                    "Body": "Reminder: your appointment is tomorrow at 9:30 AM."
+                  },
+                  "bind": {
+                    "AccountSid": "accountSid",
+                    "From": "senders.incoming_phone_numbers[0].phone_number"
+                  }
+                }
+              },
+              {
+                "title": "Check the status",
+                "body": "Fetch the message again later. In production, set `StatusCallback` when sending so Twilio pushes each status change to you.",
+                "call": {
+                  "operation": "fetchMessage",
+                  "as": "delivery",
+                  "args": {},
+                  "bind": {
+                    "AccountSid": "accountSid",
+                    "Sid": "message.sid"
+                  }
+                },
+                "show": [
+                  "delivery.status",
+                  "delivery.error_code"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "buy-number",
+            "title": "Provision a support number",
+            "summary": "Create a TwiML application, find a local number, and buy it with that application attached.",
+            "inputs": {
+              "accountSid": "ACc8a1547609decec974fcedc91f264ada"
+            },
+            "steps": [
+              {
+                "title": "Define shared webhooks",
+                "body": "A TwiML application keeps routing in one place, so later changes reach every number attached to it.",
+                "call": {
+                  "operation": "createApplication",
+                  "as": "app",
+                  "args": {
+                    "FriendlyName": "Clinic front desk",
+                    "VoiceUrl": "https://api.northwindclinics.com/voice/answer",
+                    "SmsUrl": "https://api.northwindclinics.com/sms/inbound"
+                  },
+                  "bind": {
+                    "AccountSid": "accountSid"
+                  }
+                }
+              },
+              {
+                "title": "Search for a number",
+                "body": "Look for a local number that handles both voice and SMS.",
+                "call": {
+                  "operation": "listAvailablePhoneNumberLocal",
+                  "as": "options",
+                  "args": {
+                    "CountryCode": "US",
+                    "AreaCode": 415,
+                    "VoiceEnabled": true,
+                    "SmsEnabled": true
+                  },
+                  "bind": {
+                    "AccountSid": "accountSid"
+                  }
+                },
+                "show": [
+                  "options.available_phone_numbers[0].locality"
+                ]
+              },
+              {
+                "title": "Buy and connect the number",
+                "body": "This purchase starts monthly billing. Attaching the application overrides the number's own webhook URLs.",
+                "call": {
+                  "operation": "createIncomingPhoneNumber",
+                  "as": "line",
+                  "args": {
+                    "FriendlyName": "Main support line"
+                  },
+                  "bind": {
+                    "AccountSid": "accountSid",
+                    "PhoneNumber": "options.available_phone_numbers[0].phone_number",
+                    "VoiceApplicationSid": "app.sid",
+                    "SmsApplicationSid": "app.sid"
+                  }
+                },
+                "show": [
+                  "line.sid",
+                  "line.phone_number"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "control-conference",
+            "title": "Put a conference guest on hold",
+            "summary": "Find an active conference, locate a participant, and place them on hold with custom audio.",
+            "inputs": {
+              "accountSid": "ACc8a1547609decec974fcedc91f264ada"
+            },
+            "steps": [
+              {
+                "title": "Find the live conference",
+                "body": "Filter by the name the conference was given and limit the search to conferences in progress.",
+                "call": {
+                  "operation": "listConference",
+                  "as": "sessions",
+                  "args": {
+                    "FriendlyName": "care-team-huddle",
+                    "Status": "in-progress"
+                  },
+                  "bind": {
+                    "AccountSid": "accountSid"
+                  }
+                },
+                "show": [
+                  "sessions.conferences[0].sid"
+                ]
+              },
+              {
+                "title": "See who is on the call",
+                "body": "List the participants who are not on hold.",
+                "call": {
+                  "operation": "listParticipant",
+                  "as": "attendees",
+                  "args": {
+                    "Hold": false
+                  },
+                  "bind": {
+                    "AccountSid": "accountSid",
+                    "ConferenceSid": "sessions.conferences[0].sid"
+                  }
+                }
+              },
+              {
+                "title": "Place the participant on hold",
+                "body": "While on hold, the participant hears only the audio from `HoldUrl`. Set `Hold` back to false to bring them back.",
+                "call": {
+                  "operation": "updateParticipant",
+                  "as": "attendee",
+                  "args": {
+                    "Hold": true,
+                    "HoldUrl": "https://api.northwindclinics.com/voice/hold-music"
+                  },
+                  "bind": {
+                    "AccountSid": "accountSid",
+                    "ConferenceSid": "sessions.conferences[0].sid",
+                    "CallSid": "attendees.participants[0].call_sid"
+                  }
+                },
+                "show": [
+                  "attendee.label",
+                  "attendee.hold"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sip-registration",
+            "title": "Set up a SIP domain for desk phones",
+            "summary": "Create a SIP domain and a credential list, then allow those credentials to register phones.",
+            "inputs": {
+              "accountSid": "ACc8a1547609decec974fcedc91f264ada"
+            },
+            "steps": [
+              {
+                "title": "Create the domain",
+                "body": "Pick a globally unique name ending in `sip.twilio.com` and turn on registration.",
+                "call": {
+                  "operation": "createSipDomain",
+                  "as": "domain",
+                  "args": {
+                    "DomainName": "northwind-clinics.sip.twilio.com",
+                    "VoiceUrl": "https://api.northwindclinics.com/voice/sip",
+                    "SipRegistration": true
+                  },
+                  "bind": {
+                    "AccountSid": "accountSid"
+                  }
+                }
+              },
+              {
+                "title": "Create a credential list",
+                "body": "The list groups the SIP users you will allow on the domain.",
+                "call": {
+                  "operation": "createSipCredentialList",
+                  "as": "staff",
+                  "args": {
+                    "FriendlyName": "Front desk phones"
+                  },
+                  "bind": {
+                    "AccountSid": "domain.account_sid"
+                  }
+                }
+              },
+              {
+                "title": "Add a user",
+                "body": "Enter these same credentials on the desk phone. Use a strong password of at least 12 characters with mixed case and a digit.",
+                "call": {
+                  "operation": "createSipCredential",
+                  "as": "phone",
+                  "args": {
+                    "Username": "frontdesk-01",
+                    "Password": "Example-sip-pass-0000"
+                  },
+                  "bind": {
+                    "AccountSid": "accountSid",
+                    "CredentialListSid": "staff.sid"
+                  }
+                },
+                "show": [
+                  "phone.username"
+                ]
+              },
+              {
+                "title": "Allow registration",
+                "body": "Map the list to the domain's registration settings. To let the same users place calls, also map it with `createSipAuthCallsCredentialListMapping`.",
+                "call": {
+                  "operation": "createSipAuthRegistrationsCredentialListMapping",
+                  "as": "mapping",
+                  "args": {},
+                  "bind": {
+                    "AccountSid": "accountSid",
+                    "DomainSid": "domain.sid",
+                    "CredentialListSid": "staff.sid"
+                  }
+                },
+                "show": [
+                  "mapping.friendly_name"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "4443013268e4f5eaa8ca5a33",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List responses include `next_page_uri`, a relative link to the following page, or `null` on the last page. To follow it, pass along the `Page`, `PageToken`, and `PageSize` values from that link and keep your original filters. `PageSize` defaults to 50 and accepts up to 1000. A few lists, such as available phone numbers, return a single page.\n\nResponses express timestamps in RFC 2822 format, and many numeric values such as `price` and `duration` arrive as strings.",
+        "errors": "Errors carry an HTTP `status`, a numeric Twilio `code`, a `message`, and a `more_info` link to the error's documentation. Common codes include 20003 for failed authentication and 21211 for an invalid `To` number. A 204 with no body confirms a delete.\n\nMessages and calls are accepted before delivery, so later failures appear on the resource itself in fields such as `status` and `error_code`. Use a status callback or fetch the resource again to learn the outcome.",
+        "rateLimits": "Twilio limits how many requests an account can have in flight. Requests over that limit fail with HTTP 429 and error 20429. They were not processed, so retry them with exponential backoff. The `Twilio-Concurrent-Requests` response header reports current concurrency, counted separately for each subaccount. Outbound messages and calls also have their own throughput limits, and Twilio queues traffic above them.",
+        "webhooks": "Twilio calls your server when a call or message arrives at one of your numbers. Set `VoiceUrl` and `SmsUrl` with `updateIncomingPhoneNumber`, or share them across numbers with `createApplication`. Your handler responds with TwiML instructions. For delivery and progress updates, pass `StatusCallback` to `createMessage` or `createCall`, and use `createUsageTrigger` for spend alerts.\n\nTwilio signs each webhook in the `X-Twilio-Signature` header. Validate it with your Auth Token, even if your API requests use an API key."
+      }
+    },
+    "groups": {
+      "hash": "6ff2a5fcdd8f4ebaeea2ade9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "messages",
+            "title": "Messages",
+            "summary": "Send messages, track delivery, and manage media attachments and feedback.",
+            "operations": [
+              "listMessage",
+              "createMessage",
+              "fetchMessage",
+              "updateMessage",
+              "deleteMessage",
+              "createMessageFeedback",
+              "fetchMedia",
+              "deleteMedia",
+              "listMedia"
+            ]
+          },
+          {
+            "id": "calls",
+            "title": "Calls",
+            "summary": "Place, inspect, control, and debug voice calls.",
+            "operations": [
+              "listCall",
+              "createCall",
+              "fetchCall",
+              "updateCall",
+              "deleteCall",
+              "listCallEvent",
+              "fetchCallNotification",
+              "listCallNotification",
+              "createUserDefinedMessage",
+              "createUserDefinedMessageSubscription",
+              "deleteUserDefinedMessageSubscription"
+            ]
+          },
+          {
+            "id": "live-call-media",
+            "title": "Live call media and payments",
+            "summary": "Stream, transcribe, or fork audio from a live call and collect payments during it.",
+            "operations": [
+              "createStream",
+              "updateStream",
+              "createRealtimeTranscription",
+              "updateRealtimeTranscription",
+              "createSiprec",
+              "updateSiprec",
+              "createPayments",
+              "updatePayments"
+            ]
+          },
+          {
+            "id": "recordings",
+            "title": "Recordings and transcriptions",
+            "summary": "Control call and conference recordings and retrieve stored recordings and transcripts.",
+            "operations": [
+              "listCallRecording",
+              "createCallRecording",
+              "fetchCallRecording",
+              "updateCallRecording",
+              "deleteCallRecording",
+              "listConferenceRecording",
+              "fetchConferenceRecording",
+              "updateConferenceRecording",
+              "deleteConferenceRecording",
+              "fetchRecording",
+              "deleteRecording",
+              "listRecording",
+              "fetchRecordingTranscription",
+              "deleteRecordingTranscription",
+              "listRecordingTranscription",
+              "fetchTranscription",
+              "deleteTranscription",
+              "listTranscription"
+            ]
+          },
+          {
+            "id": "conferences",
+            "title": "Conferences",
+            "summary": "Manage conference calls and their participants.",
+            "operations": [
+              "fetchConference",
+              "updateConference",
+              "listConference",
+              "fetchParticipant",
+              "updateParticipant",
+              "deleteParticipant",
+              "listParticipant",
+              "createParticipant"
+            ]
+          },
+          {
+            "id": "queues",
+            "title": "Call queues",
+            "summary": "Create queues for waiting callers and move callers out of them.",
+            "operations": [
+              "fetchQueue",
+              "updateQueue",
+              "deleteQueue",
+              "listQueue",
+              "createQueue",
+              "fetchMember",
+              "updateMember",
+              "listMember"
+            ]
+          },
+          {
+            "id": "available-numbers",
+            "title": "Available numbers",
+            "summary": "Search Twilio's inventory of phone numbers by country and type.",
+            "operations": [
+              "listAvailablePhoneNumberCountry",
+              "fetchAvailablePhoneNumberCountry",
+              "listAvailablePhoneNumberLocal",
+              "listAvailablePhoneNumberMachineToMachine",
+              "listAvailablePhoneNumberMobile",
+              "listAvailablePhoneNumberNational",
+              "listAvailablePhoneNumberSharedCost",
+              "listAvailablePhoneNumberTollFree",
+              "listAvailablePhoneNumberVoip"
+            ]
+          },
+          {
+            "id": "phone-numbers",
+            "title": "Phone numbers",
+            "summary": "Buy, configure, and release the phone numbers and short codes on the account.",
+            "operations": [
+              "fetchIncomingPhoneNumber",
+              "updateIncomingPhoneNumber",
+              "deleteIncomingPhoneNumber",
+              "listIncomingPhoneNumber",
+              "createIncomingPhoneNumber",
+              "listIncomingPhoneNumberLocal",
+              "createIncomingPhoneNumberLocal",
+              "listIncomingPhoneNumberMobile",
+              "createIncomingPhoneNumberMobile",
+              "listIncomingPhoneNumberTollFree",
+              "createIncomingPhoneNumberTollFree",
+              "fetchShortCode",
+              "updateShortCode",
+              "listShortCode"
+            ]
+          },
+          {
+            "id": "addresses",
+            "title": "Addresses",
+            "summary": "Manage addresses used for number regulation and emergency calling.",
+            "operations": [
+              "listAddress",
+              "createAddress",
+              "fetchAddress",
+              "updateAddress",
+              "deleteAddress",
+              "listDependentPhoneNumber"
+            ]
+          },
+          {
+            "id": "caller-ids",
+            "title": "Caller IDs",
+            "summary": "Verify and manage external numbers used as outbound caller ID.",
+            "operations": [
+              "fetchOutgoingCallerId",
+              "updateOutgoingCallerId",
+              "deleteOutgoingCallerId",
+              "listOutgoingCallerId",
+              "createValidationRequest"
+            ]
+          },
+          {
+            "id": "applications",
+            "title": "TwiML applications",
+            "summary": "Manage reusable sets of voice and messaging webhooks.",
+            "operations": [
+              "listApplication",
+              "createApplication",
+              "fetchApplication",
+              "updateApplication",
+              "deleteApplication"
+            ]
+          },
+          {
+            "id": "addons",
+            "title": "Add-ons",
+            "summary": "Assign Marketplace add-ons to numbers and read their results on recordings.",
+            "operations": [
+              "fetchIncomingPhoneNumberAssignedAddOn",
+              "deleteIncomingPhoneNumberAssignedAddOn",
+              "listIncomingPhoneNumberAssignedAddOn",
+              "createIncomingPhoneNumberAssignedAddOn",
+              "fetchIncomingPhoneNumberAssignedAddOnExtension",
+              "listIncomingPhoneNumberAssignedAddOnExtension",
+              "fetchRecordingAddOnResult",
+              "deleteRecordingAddOnResult",
+              "listRecordingAddOnResult",
+              "fetchRecordingAddOnResultPayload",
+              "deleteRecordingAddOnResultPayload",
+              "listRecordingAddOnResultPayload",
+              "fetchRecordingAddOnResultPayloadData"
+            ]
+          },
+          {
+            "id": "sip-domains",
+            "title": "SIP domains",
+            "summary": "Create SIP domains and decide who can call or register on them.",
+            "operations": [
+              "listSipDomain",
+              "createSipDomain",
+              "fetchSipDomain",
+              "updateSipDomain",
+              "deleteSipDomain",
+              "listSipAuthCallsCredentialListMapping",
+              "createSipAuthCallsCredentialListMapping",
+              "fetchSipAuthCallsCredentialListMapping",
+              "deleteSipAuthCallsCredentialListMapping",
+              "listSipAuthCallsIpAccessControlListMapping",
+              "createSipAuthCallsIpAccessControlListMapping",
+              "fetchSipAuthCallsIpAccessControlListMapping",
+              "deleteSipAuthCallsIpAccessControlListMapping",
+              "listSipAuthRegistrationsCredentialListMapping",
+              "createSipAuthRegistrationsCredentialListMapping",
+              "fetchSipAuthRegistrationsCredentialListMapping",
+              "deleteSipAuthRegistrationsCredentialListMapping",
+              "listSipCredentialListMapping",
+              "createSipCredentialListMapping",
+              "fetchSipCredentialListMapping",
+              "deleteSipCredentialListMapping",
+              "fetchSipIpAccessControlListMapping",
+              "deleteSipIpAccessControlListMapping",
+              "listSipIpAccessControlListMapping",
+              "createSipIpAccessControlListMapping"
+            ]
+          },
+          {
+            "id": "sip-access",
+            "title": "SIP credentials and IP lists",
+            "summary": "Maintain the credential lists and IP access control lists used by SIP domains.",
+            "operations": [
+              "listSipCredential",
+              "createSipCredential",
+              "fetchSipCredential",
+              "updateSipCredential",
+              "deleteSipCredential",
+              "listSipCredentialList",
+              "createSipCredentialList",
+              "fetchSipCredentialList",
+              "updateSipCredentialList",
+              "deleteSipCredentialList",
+              "listSipIpAccessControlList",
+              "createSipIpAccessControlList",
+              "fetchSipIpAccessControlList",
+              "updateSipIpAccessControlList",
+              "deleteSipIpAccessControlList",
+              "listSipIpAddress",
+              "createSipIpAddress",
+              "fetchSipIpAddress",
+              "updateSipIpAddress",
+              "deleteSipIpAddress"
+            ]
+          },
+          {
+            "id": "accounts",
+            "title": "Accounts and keys",
+            "summary": "Manage subaccounts, API keys, and WebRTC network traversal tokens.",
+            "operations": [
+              "listAccount",
+              "createAccount",
+              "fetchAccount",
+              "updateAccount",
+              "fetchKey",
+              "updateKey",
+              "deleteKey",
+              "listKey",
+              "createNewKey",
+              "listSigningKey",
+              "createNewSigningKey",
+              "fetchSigningKey",
+              "updateSigningKey",
+              "deleteSigningKey",
+              "createToken"
+            ]
+          },
+          {
+            "id": "connect-apps",
+            "title": "Connect Apps",
+            "summary": "Manage Connect Apps you own and review those your account has authorized.",
+            "operations": [
+              "fetchConnectApp",
+              "updateConnectApp",
+              "deleteConnectApp",
+              "listConnectApp",
+              "fetchAuthorizedConnectApp",
+              "listAuthorizedConnectApp"
+            ]
+          },
+          {
+            "id": "usage",
+            "title": "Usage and monitoring",
+            "summary": "Track balance, usage, spend alerts, and logged errors.",
+            "operations": [
+              "fetchBalance",
+              "listUsageRecord",
+              "listUsageRecordAllTime",
+              "listUsageRecordDaily",
+              "listUsageRecordLastMonth",
+              "listUsageRecordMonthly",
+              "listUsageRecordThisMonth",
+              "listUsageRecordToday",
+              "listUsageRecordYearly",
+              "listUsageRecordYesterday",
+              "fetchUsageTrigger",
+              "updateUsageTrigger",
+              "deleteUsageTrigger",
+              "listUsageTrigger",
+              "createUsageTrigger",
+              "fetchNotification",
+              "listNotification"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listAccount": {
+      "hash": "e2294acad6610bbed074bce4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the primary account and the subaccounts that belong to it.",
+        "notes": "A Standard API key cannot access account resources. Use the Account SID and Auth Token or a Main API key.",
+        "example": {
+          "args": {
+            "Status": "active"
+          },
+          "read": [
+            "accounts[0].sid",
+            "accounts[0].friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/createAccount": {
+      "hash": "1794442065c19efd09b4b42c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a subaccount under the primary account making the request.",
+        "notes": "By default, a primary account can have up to 1,000 subaccounts.",
+        "example": {
+          "args": {
+            "FriendlyName": "Harbor Dental tenant"
+          },
+          "read": [
+            "sid",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/fetchAccount": {
+      "hash": "dbcdc4a3888bd9859d5bf23e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the details of one account or subaccount.",
+        "notes": "The response includes the account's `auth_token`, so keep full responses out of logs.",
+        "example": {
+          "args": {
+            "Sid": "AC7e6a3c8d6a354cea0a191d26ec0e0ce8"
+          },
+          "read": [
+            "friendly_name",
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/updateAccount": {
+      "hash": "b288a6a83b4aa73f82c503ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a subaccount or changes its status to active, suspended, or closed.",
+        "notes": "A suspended subaccount can be reactivated, but closing one is permanent. Twilio deletes closed subaccounts 30 days after closure by default.",
+        "example": {
+          "args": {
+            "Sid": "AC7e6a3c8d6a354cea0a191d26ec0e0ce8",
+            "Status": "suspended"
+          },
+          "read": [
+            "status",
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/listAddress": {
+      "hash": "c2cd62d8d998cfcc50229feb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the mailing addresses stored on the account for regulatory and emergency use.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "IsoCountry": "US"
+          },
+          "read": [
+            "addresses[0].sid",
+            "addresses[0].street"
+          ]
+        }
+      }
+    },
+    "operations/createAddress": {
+      "hash": "33ab201992def2e5189708c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a mailing address that can satisfy phone number regulations or enable emergency calling.",
+        "notes": "Twilio corrects the address automatically by default. Set `AutoCorrectAddress` to false to keep it exactly as entered.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CustomerName": "Northwind Clinics LLC",
+            "Street": "101 Spear Street",
+            "StreetSecondary": "Suite 500",
+            "City": "San Francisco",
+            "Region": "CA",
+            "PostalCode": "94105",
+            "IsoCountry": "US"
+          },
+          "read": [
+            "sid",
+            "validated"
+          ]
+        }
+      }
+    },
+    "operations/fetchAddress": {
+      "hash": "02b9cbd0dd1ec36d536df68a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one stored address and its validation state.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "AD95a023b08f9020055848e8e05642515c"
+          },
+          "read": [
+            "street",
+            "verified"
+          ]
+        }
+      }
+    },
+    "operations/updateAddress": {
+      "hash": "fbb55c5d4d7a5eeac0e542bc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the details or emergency-calling setting of a stored address.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "AD95a023b08f9020055848e8e05642515c",
+            "StreetSecondary": "Suite 620",
+            "EmergencyEnabled": true
+          },
+          "read": [
+            "street_secondary",
+            "emergency_enabled"
+          ]
+        }
+      }
+    },
+    "operations/deleteAddress": {
+      "hash": "66f841ebf5b31a6765f72806",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a stored address from the account.",
+        "notes": "Twilio refuses with error 21625 when an active phone number requires the address. Check with `listDependentPhoneNumber` first.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "AD95a023b08f9020055848e8e05642515c"
+          }
+        }
+      }
+    },
+    "operations/listApplication": {
+      "hash": "d523cd65012721a312f8a195",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the TwiML applications configured on the account.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "FriendlyName": "Clinic front desk"
+          },
+          "read": [
+            "applications[0].sid",
+            "applications[0].voice_url"
+          ]
+        }
+      }
+    },
+    "operations/createApplication": {
+      "hash": "2e6a9beb7a3a53435b09c83d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a TwiML application, a reusable set of voice and messaging webhook URLs.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "FriendlyName": "Clinic front desk",
+            "VoiceUrl": "https://api.northwindclinics.com/voice/answer",
+            "SmsUrl": "https://api.northwindclinics.com/sms/inbound"
+          },
+          "read": [
+            "sid",
+            "voice_url"
+          ]
+        }
+      }
+    },
+    "operations/fetchApplication": {
+      "hash": "4cff66fba1d3970f7969319b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the webhook configuration of one TwiML application.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "APd068ac913729efdb32843e29767e761e"
+          },
+          "read": [
+            "friendly_name",
+            "sms_url"
+          ]
+        }
+      }
+    },
+    "operations/updateApplication": {
+      "hash": "337d27b1bdacca96b749d11e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the webhook URLs or settings of a TwiML application.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "APd068ac913729efdb32843e29767e761e",
+            "VoiceFallbackUrl": "https://backup.northwindclinics.com/voice/fallback"
+          },
+          "read": [
+            "voice_fallback_url",
+            "date_updated"
+          ]
+        }
+      }
+    },
+    "operations/deleteApplication": {
+      "hash": "b4fafdbe02cde57667b7b136",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a TwiML application.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "APd068ac913729efdb32843e29767e761e"
+          }
+        }
+      }
+    },
+    "operations/fetchAuthorizedConnectApp": {
+      "hash": "493db2ae6695d8ec882dc513",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one third-party Connect App that this account has authorized.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ConnectAppSid": "CNafd1a5931aa0d4c95cd7218ed402922a"
+          },
+          "read": [
+            "connect_app_friendly_name",
+            "permissions"
+          ]
+        }
+      }
+    },
+    "operations/listAuthorizedConnectApp": {
+      "hash": "6df00c208bbb082aa154dff6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the third-party Connect Apps this account has granted access to.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "PageSize": 20
+          },
+          "read": [
+            "authorized_connect_apps[0].connect_app_sid",
+            "authorized_connect_apps[0].connect_app_company_name"
+          ]
+        }
+      }
+    },
+    "operations/listAvailablePhoneNumberCountry": {
+      "hash": "4966180704542e75c5c879ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the countries where Twilio offers phone numbers for purchase.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada"
+          },
+          "read": [
+            "countries[0].country_code",
+            "countries[0].country"
+          ]
+        }
+      }
+    },
+    "operations/fetchAvailablePhoneNumberCountry": {
+      "hash": "239e1272552fed0d57183a25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one supported country and the number types available there.",
+        "notes": "`subresource_uris` shows which number types, such as local or mobile, exist for that country.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CountryCode": "GB"
+          },
+          "read": [
+            "country",
+            "subresource_uris"
+          ]
+        }
+      }
+    },
+    "operations/listAvailablePhoneNumberLocal": {
+      "hash": "7a5281be9948d6af34f75b5f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches for local phone numbers available to buy in a country.",
+        "notes": "Geographic filters such as `AreaCode` and `Distance` apply only to US and Canadian numbers.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CountryCode": "US",
+            "AreaCode": 415,
+            "SmsEnabled": true
+          },
+          "read": [
+            "available_phone_numbers[0].phone_number",
+            "available_phone_numbers[0].locality"
+          ]
+        }
+      }
+    },
+    "operations/listAvailablePhoneNumberMachineToMachine": {
+      "hash": "0b64033e677bd63090379a58",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches for available machine-to-machine numbers in a country.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CountryCode": "ES",
+            "SmsEnabled": true
+          },
+          "read": [
+            "available_phone_numbers[0].phone_number",
+            "available_phone_numbers[0].address_requirements"
+          ]
+        }
+      }
+    },
+    "operations/listAvailablePhoneNumberMobile": {
+      "hash": "f0d51b7e85ae618c80430ab2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches for mobile numbers available to buy in a country.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CountryCode": "GB",
+            "SmsEnabled": true,
+            "VoiceEnabled": true
+          },
+          "read": [
+            "available_phone_numbers[0].phone_number",
+            "available_phone_numbers[0].capabilities"
+          ]
+        }
+      }
+    },
+    "operations/listAvailablePhoneNumberNational": {
+      "hash": "374cd5e45c69f1e4f688cc97",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches for non-geographic national numbers available in a country.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CountryCode": "GB",
+            "VoiceEnabled": true
+          },
+          "read": [
+            "available_phone_numbers[0].phone_number",
+            "available_phone_numbers[0].address_requirements"
+          ]
+        }
+      }
+    },
+    "operations/listAvailablePhoneNumberSharedCost": {
+      "hash": "39d8f9ae972b286ae7b2688a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches for available shared-cost numbers, where caller and recipient split the charge.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CountryCode": "DE"
+          },
+          "read": [
+            "available_phone_numbers[0].phone_number",
+            "available_phone_numbers[0].beta"
+          ]
+        }
+      }
+    },
+    "operations/listAvailablePhoneNumberTollFree": {
+      "hash": "df35a5f9a3d8ab55ab3b8e47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches for toll-free numbers available to buy in a country.",
+        "notes": "`Contains` accepts 2 to 16 letters or digits, with `*` matching one character and `%` matching a sequence.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CountryCode": "US",
+            "Contains": "CARE"
+          },
+          "read": [
+            "available_phone_numbers[0].phone_number",
+            "available_phone_numbers[0].friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/listAvailablePhoneNumberVoip": {
+      "hash": "5ebeec5e8580599d1a87cea4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches for VoIP numbers available to buy in a country.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CountryCode": "NO",
+            "ExcludeAllAddressRequired": true
+          },
+          "read": [
+            "available_phone_numbers[0].phone_number"
+          ]
+        }
+      }
+    },
+    "operations/fetchBalance": {
+      "hash": "be0d0920f80a9be20b2f1160",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the current prepaid balance of the account.",
+        "notes": "Recent charges may take time to appear, and subaccounts have no balance of their own.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada"
+          },
+          "read": [
+            "balance",
+            "currency"
+          ]
+        }
+      }
+    },
+    "operations/listCall": {
+      "hash": "210d45ba7600071ade6edd35",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists inbound and outbound calls on the account, with filters for status, numbers, and time.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Status": "completed",
+            "StartTime>": "2026-06-01T00:00:00Z"
+          },
+          "read": [
+            "calls[0].sid",
+            "calls[0].duration"
+          ]
+        }
+      }
+    },
+    "operations/createCall": {
+      "hash": "212e5e372e1560b457c5df76",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Places an outbound call to a phone number, SIP address, or Twilio client.",
+        "notes": "Provide `Url`, `Twiml`, or `ApplicationSid` to tell Twilio what to do when the call connects. If both `Url` and `Twiml` are set, `Twiml` is ignored.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "To": "+14155550142",
+            "From": "+14155550100",
+            "Url": "https://api.northwindclinics.com/voice/reminder"
+          },
+          "read": [
+            "sid",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/fetchCall": {
+      "hash": "700eab3e69704bf4ed0463e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the status, duration, and cost of one call.",
+        "notes": "`price` can stay empty for a short while after the call ends.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "CA18bfdce54cff11f56cb90c53e43919e0"
+          },
+          "read": [
+            "status",
+            "price"
+          ]
+        }
+      }
+    },
+    "operations/updateCall": {
+      "hash": "3d6ec75bbd944b2f3e696672",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Redirects a live call to new TwiML or ends it.",
+        "notes": "Use `canceled` for a queued or ringing call and `completed` to hang up a call in progress.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Status": "completed"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deleteCall": {
+      "hash": "9115a58cb53954aec36bb98d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes a call record from the account's logs.",
+        "notes": "Deleted records disappear from both the API and Console logs. To hang up a live call, use `updateCall`.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "CA18bfdce54cff11f56cb90c53e43919e0"
+          }
+        }
+      }
+    },
+    "operations/listCallEvent": {
+      "hash": "4d29ba8b2eb5265f017ad0e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the webhook requests Twilio sent during a call and the responses your app returned.",
+        "notes": "Events become available 15 minutes after the call ends.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0"
+          },
+          "read": [
+            "events[0].request",
+            "events[0].response"
+          ]
+        }
+      }
+    },
+    "operations/fetchCallNotification": {
+      "hash": "8d84d0a9c0916ae9aa79e93e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the full details of one error or warning logged for a call.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Sid": "NOfa9dd7e7098e13b4da9fc3eef6cf077a"
+          },
+          "read": [
+            "error_code",
+            "response_body"
+          ]
+        }
+      }
+    },
+    "operations/listCallNotification": {
+      "hash": "d18b94cc7848514ed628888c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the errors and warnings logged for a specific call.",
+        "notes": "Set `Log` to 0 for errors only or 1 for warnings only.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Log": 0
+          },
+          "read": [
+            "notifications[0].error_code",
+            "notifications[0].message_text"
+          ]
+        }
+      }
+    },
+    "operations/listCallRecording": {
+      "hash": "c2ba4d1748fd53ffe6c8944a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the recordings made during one call.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0"
+          },
+          "read": [
+            "recordings[0].sid",
+            "recordings[0].duration"
+          ]
+        }
+      }
+    },
+    "operations/createCallRecording": {
+      "hash": "51a8adbd67e7ad165db6794e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts recording a call that is already in progress.",
+        "notes": "Recordings are mono by default. `dual` puts each party of a two-party call on its own channel.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "RecordingChannels": "dual"
+          },
+          "read": [
+            "sid",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/fetchCallRecording": {
+      "hash": "e88a5b86937eb7f0558bdc34",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one recording associated with a specific call.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Sid": "RE230245788f21632a28d46d5ac4097b6d"
+          },
+          "read": [
+            "status",
+            "track"
+          ]
+        }
+      }
+    },
+    "operations/updateCallRecording": {
+      "hash": "66930dc9f03f683edd123961",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pauses, resumes, or stops an active call recording.",
+        "notes": "Pass `Twilio.CURRENT` as `Sid` to target the active recording. A stopped recording cannot be resumed.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Sid": "Twilio.CURRENT",
+            "Status": "paused",
+            "PauseBehavior": "skip"
+          },
+          "read": [
+            "sid",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deleteCallRecording": {
+      "hash": "d721d12be744cd3e2c12fc9b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one recording through its parent call.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Sid": "RE230245788f21632a28d46d5ac4097b6d"
+          }
+        }
+      }
+    },
+    "operations/fetchConference": {
+      "hash": "daedebf9c13204ef6613b21d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the status and end reason of one conference call.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "CF4ea3ffcde375b89dde16c5209d23a472"
+          },
+          "read": [
+            "status",
+            "reason_conference_ended"
+          ]
+        }
+      }
+    },
+    "operations/updateConference": {
+      "hash": "bca2a749a03813d40c3cc452",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Ends a conference or plays an announcement to everyone in it.",
+        "notes": "`AnnounceUrl` can return MP3 or WAV audio, or TwiML containing `Play`, `Say`, `Pause`, or `Redirect`.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "CF4ea3ffcde375b89dde16c5209d23a472",
+            "AnnounceUrl": "https://api.northwindclinics.com/voice/hold-notice"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listConference": {
+      "hash": "2f9bcc4d954563232267340e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists conferences on the account, filtered by name, status, or date.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Status": "in-progress"
+          },
+          "read": [
+            "conferences[0].sid",
+            "conferences[0].friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/listConferenceRecording": {
+      "hash": "793590f6e96acbc7cad347ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the recordings of one conference.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ConferenceSid": "CF4ea3ffcde375b89dde16c5209d23a472"
+          },
+          "read": [
+            "recordings[0].sid",
+            "recordings[0].status"
+          ]
+        }
+      }
+    },
+    "operations/fetchConferenceRecording": {
+      "hash": "951da132bd288f8f45cd8a34",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a single recording of a conference.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ConferenceSid": "CF4ea3ffcde375b89dde16c5209d23a472",
+            "Sid": "RE72a9044d13328ae6589d8a8b9bab67ab"
+          },
+          "read": [
+            "duration",
+            "channels"
+          ]
+        }
+      }
+    },
+    "operations/updateConferenceRecording": {
+      "hash": "20a1b684caf900565852a5d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pauses, resumes, or stops a conference recording in progress.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ConferenceSid": "CF4ea3ffcde375b89dde16c5209d23a472",
+            "Sid": "RE72a9044d13328ae6589d8a8b9bab67ab",
+            "Status": "stopped"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deleteConferenceRecording": {
+      "hash": "78bf7379532ff1e88a0df996",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a recording that belongs to a conference.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ConferenceSid": "CF4ea3ffcde375b89dde16c5209d23a472",
+            "Sid": "RE72a9044d13328ae6589d8a8b9bab67ab"
+          }
+        }
+      }
+    },
+    "operations/fetchConnectApp": {
+      "hash": "c5a3959d8debb03bdf40ba32",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the configuration of a Connect App that this account owns.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "CNe10cf63785d38f357e4ee10f1b5a73fd"
+          },
+          "read": [
+            "friendly_name",
+            "authorize_redirect_url"
+          ]
+        }
+      }
+    },
+    "operations/updateConnectApp": {
+      "hash": "91afd53afc2b13ab3faa4521",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the details, callback URLs, or requested permissions of an owned Connect App.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "CNe10cf63785d38f357e4ee10f1b5a73fd",
+            "AuthorizeRedirectUrl": "https://app.northwindclinics.com/connect/authorized",
+            "Permissions": [
+              "get-all"
+            ]
+          },
+          "read": [
+            "authorize_redirect_url",
+            "permissions"
+          ]
+        }
+      }
+    },
+    "operations/deleteConnectApp": {
+      "hash": "9208bac9915936a06bd9386d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a Connect App owned by this account.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "CNe10cf63785d38f357e4ee10f1b5a73fd"
+          }
+        }
+      }
+    },
+    "operations/listConnectApp": {
+      "hash": "999b59d07399a555c6a6335c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Connect Apps this account has created for other Twilio users to authorize.",
+        "notes": "New Connect Apps are created in the Twilio Console. For apps others built that you authorized, use `listAuthorizedConnectApp`.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada"
+          },
+          "read": [
+            "connect_apps[0].sid",
+            "connect_apps[0].friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/listDependentPhoneNumber": {
+      "hash": "373245a08227b4d8b71b326a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the phone numbers that rely on a stored address.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "AddressSid": "AD95a023b08f9020055848e8e05642515c"
+          },
+          "read": [
+            "dependent_phone_numbers[0].phone_number",
+            "dependent_phone_numbers[0].address_requirements"
+          ]
+        }
+      }
+    },
+    "operations/fetchIncomingPhoneNumber": {
+      "hash": "fd4e7560311ec3dad95726a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one phone number on the account and its routing configuration.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "PN93a3496d899f777f87279ed8f6d65617"
+          },
+          "read": [
+            "phone_number",
+            "voice_url"
+          ]
+        }
+      }
+    },
+    "operations/updateIncomingPhoneNumber": {
+      "hash": "0f04da5cdf6503d25961102a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes how a phone number on the account handles calls and messages, or moves it to a subaccount.",
+        "notes": "Here `pathAccountSid` identifies the current owner. The optional `AccountSid` field transfers the number to another subaccount.",
+        "example": {
+          "args": {
+            "pathAccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "PN93a3496d899f777f87279ed8f6d65617",
+            "SmsUrl": "https://api.northwindclinics.com/sms/inbound"
+          },
+          "read": [
+            "sms_url",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deleteIncomingPhoneNumber": {
+      "hash": "46d7667b517a425f404e7de7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Releases a phone number from the account.",
+        "notes": "Twilio stops answering calls to the number and stops charging its monthly fee, and you may not be able to get the same number back.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "PN93a3496d899f777f87279ed8f6d65617"
+          }
+        }
+      }
+    },
+    "operations/listIncomingPhoneNumber": {
+      "hash": "77e442941a583cac51f4f237",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists phone numbers of every type on the account.",
+        "notes": "The `PhoneNumber` filter accepts partial numbers and `*` as a wildcard for any digit.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "PhoneNumber": "+1415*"
+          },
+          "read": [
+            "incoming_phone_numbers[0].sid",
+            "incoming_phone_numbers[0].phone_number"
+          ]
+        }
+      }
+    },
+    "operations/createIncomingPhoneNumber": {
+      "hash": "774404bf0372ec6925084123",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Buys a specific phone number, or any available number in a US or Canadian area code.",
+        "notes": "Purchases incur charges. Supply either `PhoneNumber` or `AreaCode`, and add `BundleSid` or `AddressSid` where local regulations require them.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "PhoneNumber": "+14155550100",
+            "FriendlyName": "Main support line"
+          },
+          "read": [
+            "sid",
+            "phone_number"
+          ]
+        }
+      }
+    },
+    "operations/fetchIncomingPhoneNumberAssignedAddOn": {
+      "hash": "423b57ec0e3e58a5fec4b68e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one Marketplace add-on assignment on a phone number.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ResourceSid": "PN93a3496d899f777f87279ed8f6d65617",
+            "Sid": "XE73c80514555fa7413f27c1c7adb7e4c0"
+          },
+          "read": [
+            "friendly_name",
+            "configuration"
+          ]
+        }
+      }
+    },
+    "operations/deleteIncomingPhoneNumberAssignedAddOn": {
+      "hash": "86120b72cf980d4a78f2dc8f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an add-on assignment from a phone number.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ResourceSid": "PN93a3496d899f777f87279ed8f6d65617",
+            "Sid": "XE73c80514555fa7413f27c1c7adb7e4c0"
+          }
+        }
+      }
+    },
+    "operations/listIncomingPhoneNumberAssignedAddOn": {
+      "hash": "ee0f04fb899fa7b9a6af9b5b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the installed add-ons assigned to a phone number.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ResourceSid": "PN93a3496d899f777f87279ed8f6d65617"
+          },
+          "read": [
+            "assigned_add_ons[0].sid",
+            "assigned_add_ons[0].unique_name"
+          ]
+        }
+      }
+    },
+    "operations/createIncomingPhoneNumberAssignedAddOn": {
+      "hash": "5f8653e30935009e46f595c3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assigns an add-on already installed on the account to a phone number.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ResourceSid": "PN93a3496d899f777f87279ed8f6d65617",
+            "InstalledAddOnSid": "XE73c80514555fa7413f27c1c7adb7e4c0"
+          },
+          "read": [
+            "sid",
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/fetchIncomingPhoneNumberAssignedAddOnExtension": {
+      "hash": "0d6b8a81a174ac0c72f4593b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one extension point of an add-on assigned to a phone number.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ResourceSid": "PN93a3496d899f777f87279ed8f6d65617",
+            "AssignedAddOnSid": "XE73c80514555fa7413f27c1c7adb7e4c0",
+            "Sid": "XF74f64a5403ea3d057355e71ae594afad"
+          },
+          "read": [
+            "product_name",
+            "enabled"
+          ]
+        }
+      }
+    },
+    "operations/listIncomingPhoneNumberAssignedAddOnExtension": {
+      "hash": "c1dc858b9f3df652eea7bddb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the extension points of an assigned add-on and whether each is enabled.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ResourceSid": "PN93a3496d899f777f87279ed8f6d65617",
+            "AssignedAddOnSid": "XE73c80514555fa7413f27c1c7adb7e4c0"
+          },
+          "read": [
+            "extensions[0].unique_name",
+            "extensions[0].enabled"
+          ]
+        }
+      }
+    },
+    "operations/listIncomingPhoneNumberLocal": {
+      "hash": "b0a16556f7a63c5d777a6859",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists only the local phone numbers on the account.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Origin": "twilio"
+          },
+          "read": [
+            "incoming_phone_numbers[0].phone_number"
+          ]
+        }
+      }
+    },
+    "operations/createIncomingPhoneNumberLocal": {
+      "hash": "c90aeb69889ca15a9c969c5e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Buys a chosen local phone number and configures its webhooks.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "PhoneNumber": "+14155550100",
+            "VoiceUrl": "https://api.northwindclinics.com/voice/answer"
+          },
+          "read": [
+            "sid",
+            "voice_url"
+          ]
+        }
+      }
+    },
+    "operations/listIncomingPhoneNumberMobile": {
+      "hash": "3b35d252f36456e97be7c9da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists only the mobile numbers on the account.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "PageSize": 20
+          },
+          "read": [
+            "incoming_phone_numbers[0].phone_number",
+            "incoming_phone_numbers[0].capabilities"
+          ]
+        }
+      }
+    },
+    "operations/createIncomingPhoneNumberMobile": {
+      "hash": "13373f269aba0dc303bf02c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Buys a chosen mobile number, attaching any required compliance documents.",
+        "notes": "Many countries require an approved regulatory bundle (`BundleSid`) and an address before a mobile number can be bought.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "PhoneNumber": "+447700900123",
+            "BundleSid": "BUa5546616bea416cc16a3c3dba666aa91",
+            "AddressSid": "AD95b6c8b5a3283c8c03d13bb756cbfc6e"
+          },
+          "read": [
+            "sid",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listIncomingPhoneNumberTollFree": {
+      "hash": "3ffe6fea6729506aea4b366f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists only the toll-free numbers on the account.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada"
+          },
+          "read": [
+            "incoming_phone_numbers[0].phone_number",
+            "incoming_phone_numbers[0].friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/createIncomingPhoneNumberTollFree": {
+      "hash": "04b97f8dce517f313edc284d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Buys a chosen toll-free number for the account.",
+        "notes": "US and Canadian toll-free numbers need toll-free verification before they can send messages.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "PhoneNumber": "+18885550123",
+            "FriendlyName": "National intake line"
+          },
+          "read": [
+            "sid",
+            "phone_number"
+          ]
+        }
+      }
+    },
+    "operations/fetchKey": {
+      "hash": "0c04e93440c4f02ef16794d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the name and timestamps of one API key.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "SK6619c2865198220184c8b27a8e1f0f61"
+          },
+          "read": [
+            "friendly_name",
+            "date_created"
+          ]
+        }
+      }
+    },
+    "operations/updateKey": {
+      "hash": "4792129310c7b04dcfd4a91c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames an existing API key.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "SK6619c2865198220184c8b27a8e1f0f61",
+            "FriendlyName": "Reminders service (production)"
+          },
+          "read": [
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/deleteKey": {
+      "hash": "59fc76a7d3ade4892b9d0265",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes an API key so requests that use it stop working.",
+        "notes": "Any service still using the key loses access immediately, and a deleted key cannot be restored.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "SK6619c2865198220184c8b27a8e1f0f61"
+          }
+        }
+      }
+    },
+    "operations/listKey": {
+      "hash": "f779baab2bb08326646252d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the API keys on the account, without their secrets.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada"
+          },
+          "read": [
+            "keys[0].sid",
+            "keys[0].friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/createNewKey": {
+      "hash": "09cc2efbab0cf690966849a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Standard API key and returns its SID and secret.",
+        "notes": "The `secret` is returned only in this response. Creating keys requires the Auth Token, a Main key, or a Restricted key with permission to create keys.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "FriendlyName": "Reminders service"
+          },
+          "read": [
+            "sid",
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/fetchMedia": {
+      "hash": "8df089893348e83f2096ae14",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves metadata, such as content type, for one media attachment on a message.",
+        "notes": "This returns metadata only. Request the `uri` without its `.json` suffix to download the file itself.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "MessageSid": "MMdbbe7663849c46ab563ae64e68b74681",
+            "Sid": "MEc3d28168846a1b73a797bf3d49fbbefb"
+          },
+          "read": [
+            "content_type",
+            "uri"
+          ]
+        }
+      }
+    },
+    "operations/deleteMedia": {
+      "hash": "5a7ee11ff22f5a8412e4216c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a stored media attachment from a message.",
+        "notes": "Twilio keeps media indefinitely until you delete it.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "MessageSid": "MMdbbe7663849c46ab563ae64e68b74681",
+            "Sid": "MEc3d28168846a1b73a797bf3d49fbbefb"
+          }
+        }
+      }
+    },
+    "operations/listMedia": {
+      "hash": "1cadde544498a1a6314be238",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the media attachments associated with a message.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "MessageSid": "MMdbbe7663849c46ab563ae64e68b74681"
+          },
+          "read": [
+            "media_list[0].sid",
+            "media_list[0].content_type"
+          ]
+        }
+      }
+    },
+    "operations/fetchMember": {
+      "hash": "cd0b185cdeff50b669747e24",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the position and wait time of one caller in a queue.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "QueueSid": "QU8f7e63639eb95fbd7e3cb47a9632fd93",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0"
+          },
+          "read": [
+            "position",
+            "wait_time"
+          ]
+        }
+      }
+    },
+    "operations/updateMember": {
+      "hash": "dc61446de4d6575850a603d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes a caller out of a queue and sends the call to new TwiML.",
+        "notes": "Pass `Front` as `CallSid` to dequeue the caller at the head of the queue.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "QueueSid": "QU8f7e63639eb95fbd7e3cb47a9632fd93",
+            "CallSid": "Front",
+            "Url": "https://api.northwindclinics.com/voice/connect-agent"
+          },
+          "read": [
+            "call_sid",
+            "wait_time"
+          ]
+        }
+      }
+    },
+    "operations/listMember": {
+      "hash": "4a597dcca68215e5f9621f27",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the callers currently waiting in a queue.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "QueueSid": "QU8f7e63639eb95fbd7e3cb47a9632fd93"
+          },
+          "read": [
+            "queue_members[0].call_sid",
+            "queue_members[0].position"
+          ]
+        }
+      }
+    },
+    "operations/listMessage": {
+      "hash": "b5e52d015586c87d098297a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists messages sent and received by the account, filtered by sender, recipient, or date.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "To": "+14155550142",
+            "DateSent>": "2026-06-01T00:00:00Z"
+          },
+          "read": [
+            "messages[0].sid",
+            "messages[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createMessage": {
+      "hash": "f4fbdbaef49140f430d8668e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an SMS, MMS, or channel message such as WhatsApp.",
+        "notes": "Supply `From` or `MessagingServiceSid`. `Body` allows up to 1,600 characters, and SMS longer than 160 GSM-7 or 70 UCS-2 characters is split into separately billed segments.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "To": "+14155550142",
+            "From": "+14155550100",
+            "Body": "Reminder: your appointment at Northwind Clinics is tomorrow at 9:30 AM."
+          },
+          "read": [
+            "sid",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/fetchMessage": {
+      "hash": "fd2f34f16cbabca93110a65a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the delivery status and details of one message.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "SM2a4baf98907cec05381bc37af9a92d67"
+          },
+          "read": [
+            "status",
+            "error_code"
+          ]
+        }
+      }
+    },
+    "operations/updateMessage": {
+      "hash": "6d11794d39d85c8a2fbaa9b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Redacts the body of a message or cancels a scheduled one.",
+        "notes": "An empty `Body` permanently erases the text. Set `Status` to `canceled` to cancel a message that is still scheduled.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "SM2a4baf98907cec05381bc37af9a92d67",
+            "Body": ""
+          },
+          "read": [
+            "body",
+            "date_updated"
+          ]
+        }
+      }
+    },
+    "operations/deleteMessage": {
+      "hash": "47c995eb7e1386bd9f1bc7f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a message record from the account.",
+        "notes": "Deletion also removes the message's associated media and feedback, and cannot be undone.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "SM2a4baf98907cec05381bc37af9a92d67"
+          }
+        }
+      }
+    },
+    "operations/createMessageFeedback": {
+      "hash": "43c86d9ca94c71a2d354f20d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports to Twilio that the recipient acted on a message, such as by entering a one-time code.",
+        "notes": "The original message must have been sent with `ProvideFeedback` set to true.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "MessageSid": "SM2a4baf98907cec05381bc37af9a92d67",
+            "Outcome": "confirmed"
+          },
+          "read": [
+            "outcome"
+          ]
+        }
+      }
+    },
+    "operations/listSigningKey": {
+      "hash": "ca1a84586e801af3cb5da159",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists API keys through the legacy SigningKeys endpoint.",
+        "notes": "SigningKeys is an older name for the same API keys served by `listKey`.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada"
+          },
+          "read": [
+            "signing_keys[0].sid",
+            "signing_keys[0].friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/createNewSigningKey": {
+      "hash": "9e2d4cbd6836bd43f9f5b135",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an API key through the legacy SigningKeys endpoint.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "FriendlyName": "Softphone backend"
+          },
+          "read": [
+            "sid",
+            "date_created"
+          ]
+        }
+      }
+    },
+    "operations/fetchNotification": {
+      "hash": "02b803da448fdb928949e3b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one logged error or warning, including the request and response details.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "NOfa9dd7e7098e13b4da9fc3eef6cf077a"
+          },
+          "read": [
+            "message_text",
+            "more_info"
+          ]
+        }
+      }
+    },
+    "operations/listNotification": {
+      "hash": "8bc2dcd40bfa52acba43a706",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists errors and warnings logged across the account.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Log": 1,
+            "MessageDate>": "2026-06-01"
+          },
+          "read": [
+            "notifications[0].error_code",
+            "notifications[0].request_url"
+          ]
+        }
+      }
+    },
+    "operations/fetchOutgoingCallerId": {
+      "hash": "01b5a30a4dcb2067a634439c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one verified caller ID.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "PN72456cec3ec6e26cc1502bce665786c4"
+          },
+          "read": [
+            "phone_number",
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/updateOutgoingCallerId": {
+      "hash": "c2f37cab03557548e5776b98",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a verified caller ID.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "PN72456cec3ec6e26cc1502bce665786c4",
+            "FriendlyName": "Dr. Patel mobile"
+          },
+          "read": [
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/deleteOutgoingCallerId": {
+      "hash": "28fdba1eb51d402bbd3b0d78",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a verified caller ID from the account.",
+        "notes": "You can no longer use the number as `From` on outbound calls until it is verified again.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "PN72456cec3ec6e26cc1502bce665786c4"
+          }
+        }
+      }
+    },
+    "operations/listOutgoingCallerId": {
+      "hash": "08c65849241531d1247dcc9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists external phone numbers verified for use as caller ID.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "PhoneNumber": "+14155550177"
+          },
+          "read": [
+            "outgoing_caller_ids[0].sid",
+            "outgoing_caller_ids[0].phone_number"
+          ]
+        }
+      }
+    },
+    "operations/createValidationRequest": {
+      "hash": "c7baba501c7ae35d2ce1706d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts caller ID verification by calling an external number and asking for a code.",
+        "notes": "Show `validation_code` to the person answering the call. The number appears in `listOutgoingCallerId` only after they enter it.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "PhoneNumber": "+14155550177",
+            "FriendlyName": "Dr. Patel",
+            "CallDelay": 10
+          },
+          "read": [
+            "validation_code",
+            "call_sid"
+          ]
+        }
+      }
+    },
+    "operations/fetchParticipant": {
+      "hash": "b3396e44a24d97a5525f69f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one active participant in a conference.",
+        "notes": "`CallSid` also accepts the participant's label.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ConferenceSid": "CF4ea3ffcde375b89dde16c5209d23a472",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0"
+          },
+          "read": [
+            "status",
+            "muted"
+          ]
+        }
+      }
+    },
+    "operations/updateParticipant": {
+      "hash": "60031659c0ab22aca8018fa0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a participant's state in a conference, such as muting them or putting them on hold.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ConferenceSid": "CF4ea3ffcde375b89dde16c5209d23a472",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Hold": true
+          },
+          "read": [
+            "hold",
+            "muted"
+          ]
+        }
+      }
+    },
+    "operations/deleteParticipant": {
+      "hash": "cb16f8194ca30cf136afa41b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a participant from a conference.",
+        "notes": "If that participant has `end_conference_on_exit` enabled, removing them ends the conference for everyone.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ConferenceSid": "CF4ea3ffcde375b89dde16c5209d23a472",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0"
+          }
+        }
+      }
+    },
+    "operations/listParticipant": {
+      "hash": "f138279c7e5225bfa4af46ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the active participants in a conference.",
+        "notes": "Participant data exists only while the conference is in progress.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ConferenceSid": "CF4ea3ffcde375b89dde16c5209d23a472",
+            "Hold": false
+          },
+          "read": [
+            "participants[0].call_sid",
+            "participants[0].label"
+          ]
+        }
+      }
+    },
+    "operations/createParticipant": {
+      "hash": "cc705c3757414de61e168054",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Calls a new participant and adds them to a conference.",
+        "notes": "`ConferenceSid` accepts a conference name. If no active conference has that name, Twilio creates one.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ConferenceSid": "care-team-huddle",
+            "From": "+14155550100",
+            "To": "+14155550142",
+            "Label": "on-call-nurse"
+          },
+          "read": [
+            "conference_sid",
+            "call_sid"
+          ]
+        }
+      }
+    },
+    "operations/createPayments": {
+      "hash": "e528c58ce9546285987444ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a payment session on a live call to collect card or bank details securely.",
+        "notes": "Digits captured during the session are redacted from logs. Leave `ChargeAmount` empty to tokenize instead of charging. A Pay connector must be configured on the account.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "IdempotencyKey": "pay-inv-4821-start",
+            "StatusCallback": "https://api.northwindclinics.com/pay/status",
+            "ChargeAmount": 45.5,
+            "Currency": "usd"
+          },
+          "read": [
+            "sid",
+            "call_sid"
+          ]
+        }
+      }
+    },
+    "operations/updatePayments": {
+      "hash": "42976a605cd31f7858aaef84",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Captures the next payment field, or completes or cancels a payment session.",
+        "notes": "Each step needs its own `IdempotencyKey`. Setting `Status` to `complete` submits the collected details to the Pay connector.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Sid": "PK76e2e6d096bc99f850ca2063fc942916",
+            "IdempotencyKey": "pay-inv-4821-card",
+            "StatusCallback": "https://api.northwindclinics.com/pay/status",
+            "Capture": "payment-card-number"
+          },
+          "read": [
+            "sid",
+            "date_updated"
+          ]
+        }
+      }
+    },
+    "operations/fetchQueue": {
+      "hash": "c8e0d370199fd5bb922f06e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the current size and average wait time of a call queue.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "QU8f7e63639eb95fbd7e3cb47a9632fd93"
+          },
+          "read": [
+            "current_size",
+            "average_wait_time"
+          ]
+        }
+      }
+    },
+    "operations/updateQueue": {
+      "hash": "bdbbaad6199166c3c0162275",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a call queue or changes its capacity.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "QU8f7e63639eb95fbd7e3cb47a9632fd93",
+            "MaxSize": 200
+          },
+          "read": [
+            "max_size"
+          ]
+        }
+      }
+    },
+    "operations/deleteQueue": {
+      "hash": "5bc420a6bd0037a68b634733",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an empty call queue.",
+        "notes": "Dequeue every waiting caller before deleting the queue.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "QU8f7e63639eb95fbd7e3cb47a9632fd93"
+          }
+        }
+      }
+    },
+    "operations/listQueue": {
+      "hash": "7ec2e39d4ee825c465ef5528",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the call queues on the account.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada"
+          },
+          "read": [
+            "queues[0].sid",
+            "queues[0].current_size"
+          ]
+        }
+      }
+    },
+    "operations/createQueue": {
+      "hash": "a23d50c4a13b9170161a6177",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a queue that holds callers until they are dequeued.",
+        "notes": "`MaxSize` defaults to 1,000 callers and cannot exceed 5,000. Callers join through the `Enqueue` TwiML verb.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "FriendlyName": "billing-support",
+            "MaxSize": 100
+          },
+          "read": [
+            "sid",
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/createRealtimeTranscription": {
+      "hash": "5f89b151a27e6b0449425bae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts live transcription of an in-progress call.",
+        "notes": "Transcript text arrives at `StatusCallbackUrl` during the call and is not part of this response.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Track": "both_tracks",
+            "LanguageCode": "en-US",
+            "StatusCallbackUrl": "https://api.northwindclinics.com/voice/transcripts"
+          },
+          "read": [
+            "sid",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateRealtimeTranscription": {
+      "hash": "11e39187054b74acc07e3c15",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a live transcription on a call.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Sid": "GT05f00e56db95a376884748748c56ea2e",
+            "Status": "stopped"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/fetchRecording": {
+      "hash": "e570275062fd8cb4ad1b70ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves metadata and the media URL for any recording on the account.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "RE230245788f21632a28d46d5ac4097b6d"
+          },
+          "read": [
+            "media_url",
+            "duration"
+          ]
+        }
+      }
+    },
+    "operations/deleteRecording": {
+      "hash": "409f643174d2a2d21c7b9360",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes the audio of a recording.",
+        "notes": "The audio cannot be recovered. Metadata remains for 40 days and is visible with `IncludeSoftDeleted`.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "RE230245788f21632a28d46d5ac4097b6d"
+          }
+        }
+      }
+    },
+    "operations/listRecording": {
+      "hash": "fa736f18defac23dfc08b0b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recordings across all calls and conferences on the account.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DateCreated>": "2026-06-01T00:00:00Z"
+          },
+          "read": [
+            "recordings[0].sid",
+            "recordings[0].call_sid"
+          ]
+        }
+      }
+    },
+    "operations/fetchRecordingAddOnResult": {
+      "hash": "993236a61e8f6d4f436fd05e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the status of one add-on run against a recording.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ReferenceSid": "RE230245788f21632a28d46d5ac4097b6d",
+            "Sid": "XR19a54c0fa7c89ff4c9480413431d1272"
+          },
+          "read": [
+            "status",
+            "date_completed"
+          ]
+        }
+      }
+    },
+    "operations/deleteRecordingAddOnResult": {
+      "hash": "6cea1fcfcab3b22d1a1f848d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an add-on result and purges all of its payloads.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ReferenceSid": "RE230245788f21632a28d46d5ac4097b6d",
+            "Sid": "XR19a54c0fa7c89ff4c9480413431d1272"
+          }
+        }
+      }
+    },
+    "operations/listRecordingAddOnResult": {
+      "hash": "11ba40bca9c78361d693e9ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the results add-ons produced for a recording.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ReferenceSid": "RE230245788f21632a28d46d5ac4097b6d"
+          },
+          "read": [
+            "add_on_results[0].sid",
+            "add_on_results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/fetchRecordingAddOnResultPayload": {
+      "hash": "b4bc9a5922861a92e40f6a67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves metadata for one payload of an add-on result.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ReferenceSid": "RE230245788f21632a28d46d5ac4097b6d",
+            "AddOnResultSid": "XR19a54c0fa7c89ff4c9480413431d1272",
+            "Sid": "XHb0ca0a6e67077f946b72bf8cedc2b590"
+          },
+          "read": [
+            "label",
+            "content_type"
+          ]
+        }
+      }
+    },
+    "operations/deleteRecordingAddOnResultPayload": {
+      "hash": "153977c6feb714f6f340e948",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a single add-on payload along with its data.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ReferenceSid": "RE230245788f21632a28d46d5ac4097b6d",
+            "AddOnResultSid": "XR19a54c0fa7c89ff4c9480413431d1272",
+            "Sid": "XHb0ca0a6e67077f946b72bf8cedc2b590"
+          }
+        }
+      }
+    },
+    "operations/listRecordingAddOnResultPayload": {
+      "hash": "7936f13f1fc5327c423881a6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the payloads produced by an add-on result.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ReferenceSid": "RE230245788f21632a28d46d5ac4097b6d",
+            "AddOnResultSid": "XR19a54c0fa7c89ff4c9480413431d1272"
+          },
+          "read": [
+            "payloads[0].sid",
+            "payloads[0].label"
+          ]
+        }
+      }
+    },
+    "operations/fetchRecordingAddOnResultPayloadData": {
+      "hash": "5b06ee9ff0ae2b932833ffa5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the actual data stored for an add-on payload.",
+        "notes": "Twilio answers with a 307 redirect to the stored data, whose format matches the payload's `content_type`.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "ReferenceSid": "RE230245788f21632a28d46d5ac4097b6d",
+            "AddOnResultSid": "XR19a54c0fa7c89ff4c9480413431d1272",
+            "PayloadSid": "XHb0ca0a6e67077f946b72bf8cedc2b590"
+          }
+        }
+      }
+    },
+    "operations/fetchRecordingTranscription": {
+      "hash": "e4cebca2f46242008457aa4e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one stored transcription of a specific recording.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "RecordingSid": "RE230245788f21632a28d46d5ac4097b6d",
+            "Sid": "TRd0e36ea1193ed90c74a9d4108f73e9f6"
+          },
+          "read": [
+            "status",
+            "transcription_text"
+          ]
+        }
+      }
+    },
+    "operations/deleteRecordingTranscription": {
+      "hash": "15bfee93880fbd1e31c48e6c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one stored transcription from its recording.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "RecordingSid": "RE230245788f21632a28d46d5ac4097b6d",
+            "Sid": "TRd0e36ea1193ed90c74a9d4108f73e9f6"
+          }
+        }
+      }
+    },
+    "operations/listRecordingTranscription": {
+      "hash": "74757dfb88b0b74231c42e8c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the stored transcriptions generated for one recording.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "RecordingSid": "RE230245788f21632a28d46d5ac4097b6d"
+          },
+          "read": [
+            "transcriptions[0].sid",
+            "transcriptions[0].transcription_text"
+          ]
+        }
+      }
+    },
+    "operations/fetchShortCode": {
+      "hash": "6e6246b9fc7ca7d8ff6b6acf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one SMS short code and its webhook settings.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "SCd9834d5cc26cabd50c3287c20b97ca20"
+          },
+          "read": [
+            "short_code",
+            "sms_url"
+          ]
+        }
+      }
+    },
+    "operations/updateShortCode": {
+      "hash": "0c8d317cf5073a0e5125b278",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the name or inbound SMS webhooks of a short code.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "SCd9834d5cc26cabd50c3287c20b97ca20",
+            "SmsUrl": "https://api.northwindclinics.com/sms/shortcode"
+          },
+          "read": [
+            "sms_url",
+            "sms_method"
+          ]
+        }
+      }
+    },
+    "operations/listShortCode": {
+      "hash": "78e53582b107ab6ead191d91",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the SMS short codes provisioned on the account.",
+        "notes": "Short codes are provisioned by Twilio outside this API, which can only read and configure them.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada"
+          },
+          "read": [
+            "short_codes[0].sid",
+            "short_codes[0].short_code"
+          ]
+        }
+      }
+    },
+    "operations/fetchSigningKey": {
+      "hash": "1c3244b145e665213da603af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one API key through the legacy SigningKeys endpoint.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "SK6619c2865198220184c8b27a8e1f0f61"
+          },
+          "read": [
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/updateSigningKey": {
+      "hash": "5ca19d33df17af5568a32849",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames an API key through the legacy SigningKeys endpoint.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "SK6619c2865198220184c8b27a8e1f0f61",
+            "FriendlyName": "Softphone backend v2"
+          },
+          "read": [
+            "date_updated"
+          ]
+        }
+      }
+    },
+    "operations/deleteSigningKey": {
+      "hash": "cd418694f00dd09b8c876b89",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes an API key through the legacy SigningKeys endpoint.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "SK6619c2865198220184c8b27a8e1f0f61"
+          }
+        }
+      }
+    },
+    "operations/listSipAuthCallsCredentialListMapping": {
+      "hash": "747d6da196e42c5c35c22bfd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the credential lists used to authenticate calls to a SIP domain.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56"
+          },
+          "read": [
+            "contents[0].sid",
+            "contents[0].friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/createSipAuthCallsCredentialListMapping": {
+      "hash": "cf5de54252cc3da326ec9a46",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Accepts usernames and passwords from a credential list for calls to a SIP domain.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "CredentialListSid": "CLa29cdad1c6bdc254a12a642874a6a7ec"
+          },
+          "read": [
+            "sid",
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/fetchSipAuthCallsCredentialListMapping": {
+      "hash": "8cb5cf9f30de1fe77fea9ef5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Confirms that a credential list is mapped for call authentication on a SIP domain.",
+        "notes": "The mapping's `Sid` is the SID of the mapped credential list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "Sid": "CLa29cdad1c6bdc254a12a642874a6a7ec"
+          },
+          "read": [
+            "friendly_name",
+            "date_created"
+          ]
+        }
+      }
+    },
+    "operations/deleteSipAuthCallsCredentialListMapping": {
+      "hash": "c92445fe29bd1f858c065e5d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops accepting a credential list for calls to a SIP domain.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "Sid": "CLa29cdad1c6bdc254a12a642874a6a7ec"
+          }
+        }
+      }
+    },
+    "operations/listSipAuthCallsIpAccessControlListMapping": {
+      "hash": "4687125a1eb3573ca63eab13",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the IP access control lists that allow calls to a SIP domain.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56"
+          },
+          "read": [
+            "contents[0].sid",
+            "contents[0].friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/createSipAuthCallsIpAccessControlListMapping": {
+      "hash": "5bf8275a5d3099de8534f701",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Allows calls to a SIP domain from the addresses in an IP access control list.",
+        "notes": "Twilio accepts a call only when its source IP matches an entry in one of the mapped lists.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "IpAccessControlListSid": "ALc6e26aac1ac9630781b46a8109868c15"
+          },
+          "read": [
+            "sid",
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/fetchSipAuthCallsIpAccessControlListMapping": {
+      "hash": "a22e2a5b125d9c766a1bce4b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Confirms that an IP access control list is mapped for calls on a SIP domain.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "Sid": "ALc6e26aac1ac9630781b46a8109868c15"
+          },
+          "read": [
+            "friendly_name",
+            "date_created"
+          ]
+        }
+      }
+    },
+    "operations/deleteSipAuthCallsIpAccessControlListMapping": {
+      "hash": "825869274421cede192d0790",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an IP access control list from a SIP domain's call authentication.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "Sid": "ALc6e26aac1ac9630781b46a8109868c15"
+          }
+        }
+      }
+    },
+    "operations/listSipAuthRegistrationsCredentialListMapping": {
+      "hash": "bb04e399a6da7bc77a055c63",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the credential lists allowed to register endpoints on a SIP domain.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56"
+          },
+          "read": [
+            "contents[0].sid",
+            "contents[0].friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/createSipAuthRegistrationsCredentialListMapping": {
+      "hash": "81231c7ac897f621c50c7eff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lets users in a credential list register SIP endpoints on a domain.",
+        "notes": "The domain also needs `SipRegistration` enabled.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "CredentialListSid": "CLa29cdad1c6bdc254a12a642874a6a7ec"
+          },
+          "read": [
+            "sid",
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/fetchSipAuthRegistrationsCredentialListMapping": {
+      "hash": "fbffb66894296077f48cabc7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Confirms that a credential list is mapped for registration on a SIP domain.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "Sid": "CLa29cdad1c6bdc254a12a642874a6a7ec"
+          },
+          "read": [
+            "friendly_name",
+            "date_created"
+          ]
+        }
+      }
+    },
+    "operations/deleteSipAuthRegistrationsCredentialListMapping": {
+      "hash": "51edfcf1271ca4e1feed07d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes registration access to a SIP domain for a credential list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "Sid": "CLa29cdad1c6bdc254a12a642874a6a7ec"
+          }
+        }
+      }
+    },
+    "operations/listSipCredential": {
+      "hash": "87bfa99305a23c5f104a9c89",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the SIP usernames in a credential list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CredentialListSid": "CLa29cdad1c6bdc254a12a642874a6a7ec"
+          },
+          "read": [
+            "credentials[0].sid",
+            "credentials[0].username"
+          ]
+        }
+      }
+    },
+    "operations/createSipCredential": {
+      "hash": "bf4ddf83115d260ce9583523",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a SIP username and password to a credential list.",
+        "notes": "Usernames can be up to 32 characters. Passwords need at least 12 characters with mixed case and a digit.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CredentialListSid": "CLa29cdad1c6bdc254a12a642874a6a7ec",
+            "Username": "frontdesk-01",
+            "Password": "Example-sip-pass-0000"
+          },
+          "read": [
+            "sid",
+            "username"
+          ]
+        }
+      }
+    },
+    "operations/fetchSipCredential": {
+      "hash": "666c799dbd2bce7043522842",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one SIP credential, excluding its password.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CredentialListSid": "CLa29cdad1c6bdc254a12a642874a6a7ec",
+            "Sid": "CR033a5adf697370d340f936a86372e010"
+          },
+          "read": [
+            "username",
+            "date_updated"
+          ]
+        }
+      }
+    },
+    "operations/updateSipCredential": {
+      "hash": "9d42785539673e1705b3465b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the password of an existing SIP credential.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CredentialListSid": "CLa29cdad1c6bdc254a12a642874a6a7ec",
+            "Sid": "CR033a5adf697370d340f936a86372e010",
+            "Password": "Example-sip-pass-0001"
+          },
+          "read": [
+            "username",
+            "date_updated"
+          ]
+        }
+      }
+    },
+    "operations/deleteSipCredential": {
+      "hash": "d0f8e397523d632fb39c0dfe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a SIP user from a credential list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CredentialListSid": "CLa29cdad1c6bdc254a12a642874a6a7ec",
+            "Sid": "CR033a5adf697370d340f936a86372e010"
+          }
+        }
+      }
+    },
+    "operations/listSipCredentialList": {
+      "hash": "31d887298f2da5c8c4f4fbbf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the SIP credential lists on the account.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada"
+          },
+          "read": [
+            "credential_lists[0].sid",
+            "credential_lists[0].friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/createSipCredentialList": {
+      "hash": "c3403b1adbb7550fb5501c1a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty list for holding SIP credentials.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "FriendlyName": "Front desk phones"
+          },
+          "read": [
+            "sid",
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/fetchSipCredentialList": {
+      "hash": "b25d3b507ff9383a8044fd12",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one SIP credential list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "CLa29cdad1c6bdc254a12a642874a6a7ec"
+          },
+          "read": [
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/updateSipCredentialList": {
+      "hash": "ea97d6204d2a9b628d2c70fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a SIP credential list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "CLa29cdad1c6bdc254a12a642874a6a7ec",
+            "FriendlyName": "Reception desk phones"
+          },
+          "read": [
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/deleteSipCredentialList": {
+      "hash": "8057c89f2831d6c6d6d10dac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a SIP credential list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "CLa29cdad1c6bdc254a12a642874a6a7ec"
+          }
+        }
+      }
+    },
+    "operations/listSipCredentialListMapping": {
+      "hash": "4d64508e7451e19224955cb2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists credential lists attached to a SIP domain through the domain-level mapping endpoint.",
+        "notes": "These domain-level mappings apply to calls. To control registration, use the separate registration mappings.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56"
+          },
+          "read": [
+            "credential_list_mappings[0].sid",
+            "credential_list_mappings[0].friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/createSipCredentialListMapping": {
+      "hash": "cef607cdcaef89f94b83e51c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requires callers of a SIP domain to authenticate with a credential from the given list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "CredentialListSid": "CLa29cdad1c6bdc254a12a642874a6a7ec"
+          },
+          "read": [
+            "sid",
+            "domain_sid"
+          ]
+        }
+      }
+    },
+    "operations/fetchSipCredentialListMapping": {
+      "hash": "2abb4ba5a9e98464882dad86",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one domain-level credential list mapping.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "Sid": "CLa29cdad1c6bdc254a12a642874a6a7ec"
+          },
+          "read": [
+            "friendly_name",
+            "domain_sid"
+          ]
+        }
+      }
+    },
+    "operations/deleteSipCredentialListMapping": {
+      "hash": "326ffff1613262512a027195",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Detaches a credential list from a SIP domain without deleting the list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "Sid": "CLa29cdad1c6bdc254a12a642874a6a7ec"
+          }
+        }
+      }
+    },
+    "operations/listSipDomain": {
+      "hash": "f0eba7646a544b63d5893c66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the SIP domains on the account.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada"
+          },
+          "read": [
+            "domains[0].sid",
+            "domains[0].domain_name"
+          ]
+        }
+      }
+    },
+    "operations/createSipDomain": {
+      "hash": "0465e696233648b1e9d32f56",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a SIP domain that routes incoming SIP traffic to your TwiML.",
+        "notes": "The name must be globally unique and end in `sip.twilio.com`. Map a credential list or IP access control list so Twilio accepts traffic.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainName": "northwind-clinics.sip.twilio.com",
+            "FriendlyName": "Clinic PBX",
+            "VoiceUrl": "https://api.northwindclinics.com/voice/sip",
+            "SipRegistration": true
+          },
+          "read": [
+            "sid",
+            "domain_name"
+          ]
+        }
+      }
+    },
+    "operations/fetchSipDomain": {
+      "hash": "8f6501670bbd6b1e4b06ac7b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the routing and security settings of one SIP domain.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "SD2a11a7831de2980842138aec6f2d4b56"
+          },
+          "read": [
+            "domain_name",
+            "auth_type"
+          ]
+        }
+      }
+    },
+    "operations/updateSipDomain": {
+      "hash": "4bfa991cf7402da2414644b7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the routing, registration, or security settings of a SIP domain.",
+        "notes": "Enabling `Secure` enforces TLS and negotiates SRTP for all incoming calls.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "Secure": true
+          },
+          "read": [
+            "secure",
+            "date_updated"
+          ]
+        }
+      }
+    },
+    "operations/deleteSipDomain": {
+      "hash": "27bffe07c3805cc3470764fa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a SIP domain.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "SD2a11a7831de2980842138aec6f2d4b56"
+          }
+        }
+      }
+    },
+    "operations/listSipIpAccessControlList": {
+      "hash": "9e6cb3b407e2d9f8482efe2a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the IP access control lists on the account.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada"
+          },
+          "read": [
+            "ip_access_control_lists[0].sid",
+            "ip_access_control_lists[0].friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/createSipIpAccessControlList": {
+      "hash": "c5a70dade123eaa9cf1565f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty IP access control list for allowing SIP traffic.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "FriendlyName": "Downtown office PBX"
+          },
+          "read": [
+            "sid",
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/fetchSipIpAccessControlList": {
+      "hash": "7fac8099b109b8a91922ed6d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one IP access control list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "ALc6e26aac1ac9630781b46a8109868c15"
+          },
+          "read": [
+            "friendly_name",
+            "date_created"
+          ]
+        }
+      }
+    },
+    "operations/updateSipIpAccessControlList": {
+      "hash": "57de39a0be4dffb8ea48db4c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames an IP access control list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "ALc6e26aac1ac9630781b46a8109868c15",
+            "FriendlyName": "Downtown office SBC"
+          },
+          "read": [
+            "friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/deleteSipIpAccessControlList": {
+      "hash": "fd944aa867a632babe52c6c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an IP access control list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "ALc6e26aac1ac9630781b46a8109868c15"
+          }
+        }
+      }
+    },
+    "operations/fetchSipIpAccessControlListMapping": {
+      "hash": "f3cc44765b1767055d6db9f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one domain-level IP access control list mapping.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "Sid": "ALc6e26aac1ac9630781b46a8109868c15"
+          },
+          "read": [
+            "friendly_name",
+            "domain_sid"
+          ]
+        }
+      }
+    },
+    "operations/deleteSipIpAccessControlListMapping": {
+      "hash": "cbc725577a3365ad7780a79c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Detaches an IP access control list from a SIP domain.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "Sid": "ALc6e26aac1ac9630781b46a8109868c15"
+          }
+        }
+      }
+    },
+    "operations/listSipIpAccessControlListMapping": {
+      "hash": "93da1fc7c895a2f2af6b0117",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists IP access control lists attached to a SIP domain through the domain-level mapping endpoint.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56"
+          },
+          "read": [
+            "ip_access_control_list_mappings[0].sid",
+            "ip_access_control_list_mappings[0].friendly_name"
+          ]
+        }
+      }
+    },
+    "operations/createSipIpAccessControlListMapping": {
+      "hash": "66b6860a4f9f80ee5ddeaf11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restricts a SIP domain to traffic from the addresses in an IP access control list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "DomainSid": "SD2a11a7831de2980842138aec6f2d4b56",
+            "IpAccessControlListSid": "ALc6e26aac1ac9630781b46a8109868c15"
+          },
+          "read": [
+            "sid",
+            "domain_sid"
+          ]
+        }
+      }
+    },
+    "operations/listSipIpAddress": {
+      "hash": "5b4c6a9e062835d18e7dd900",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the IP addresses and ranges in an access control list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "IpAccessControlListSid": "ALc6e26aac1ac9630781b46a8109868c15"
+          },
+          "read": [
+            "ip_addresses[0].ip_address",
+            "ip_addresses[0].cidr_prefix_length"
+          ]
+        }
+      }
+    },
+    "operations/createSipIpAddress": {
+      "hash": "7d1388bdbdf2af8b3eca3432",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an allowed IPv4 address or CIDR range to an access control list.",
+        "notes": "Only IPv4 is supported. Without `CidrPrefixLength`, the entry matches a single address.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "IpAccessControlListSid": "ALc6e26aac1ac9630781b46a8109868c15",
+            "FriendlyName": "Primary SBC",
+            "IpAddress": "203.0.113.0",
+            "CidrPrefixLength": 28
+          },
+          "read": [
+            "sid",
+            "ip_address"
+          ]
+        }
+      }
+    },
+    "operations/fetchSipIpAddress": {
+      "hash": "a37766a5b8d5daba2cda6245",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one entry in an IP access control list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "IpAccessControlListSid": "ALc6e26aac1ac9630781b46a8109868c15",
+            "Sid": "IPb70f0d8405184a8c36f524357e8ab6c2"
+          },
+          "read": [
+            "friendly_name",
+            "ip_address"
+          ]
+        }
+      }
+    },
+    "operations/updateSipIpAddress": {
+      "hash": "f0004c0bf2ab463a0f460e40",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the address, range, or name of an IP access control list entry.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "IpAccessControlListSid": "ALc6e26aac1ac9630781b46a8109868c15",
+            "Sid": "IPb70f0d8405184a8c36f524357e8ab6c2",
+            "IpAddress": "203.0.113.24",
+            "CidrPrefixLength": 32
+          },
+          "read": [
+            "ip_address",
+            "cidr_prefix_length"
+          ]
+        }
+      }
+    },
+    "operations/deleteSipIpAddress": {
+      "hash": "269b29aae854978c11500edf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an address from an IP access control list.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "IpAccessControlListSid": "ALc6e26aac1ac9630781b46a8109868c15",
+            "Sid": "IPb70f0d8405184a8c36f524357e8ab6c2"
+          }
+        }
+      }
+    },
+    "operations/createSiprec": {
+      "hash": "c53bcdf1b00a2b3e0c371c53",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts forking a live call's audio to an external recorder over SIPREC.",
+        "notes": "`ConnectorName` is the unique name of a SIPREC connector installed from the Twilio Marketplace.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "ConnectorName": "compliance-recorder",
+            "Track": "both_tracks"
+          },
+          "read": [
+            "sid",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateSiprec": {
+      "hash": "4216ee0cdfc7b2f85018a763",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops an active SIPREC session on a call.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Sid": "SRa4629d8685229880bcdd6e3823a53cdf",
+            "Status": "stopped"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/createStream": {
+      "hash": "b2183b08915acf01ff28a9dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts streaming a live call's audio one way to a WebSocket server.",
+        "notes": "Streams started through the API are unidirectional and carry only the inbound track unless you set `Track`.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Url": "wss://media.northwindclinics.com/stream",
+            "Name": "assist-stream",
+            "Track": "both_tracks"
+          },
+          "read": [
+            "sid",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateStream": {
+      "hash": "ec1357ea5709b1bc3b7edf93",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a one-way media stream on a call.",
+        "notes": "`Sid` accepts either the stream SID or the `Name` given when it started.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Sid": "assist-stream",
+            "Status": "stopped"
+          },
+          "read": [
+            "sid",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/createToken": {
+      "hash": "0302dc6b216e083734cf7c79",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates short-lived STUN and TURN credentials for a WebRTC client.",
+        "notes": "Credentials last 24 hours by default. Call this from your server and pass only `ice_servers` to the client.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Ttl": 3600
+          },
+          "read": [
+            "ice_servers[0].urls",
+            "ttl"
+          ]
+        }
+      }
+    },
+    "operations/fetchTranscription": {
+      "hash": "4e0bd7ffb3c69f90c9849e04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the text and status of one recording transcription.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "TRd0e36ea1193ed90c74a9d4108f73e9f6"
+          },
+          "read": [
+            "transcription_text",
+            "recording_sid"
+          ]
+        }
+      }
+    },
+    "operations/deleteTranscription": {
+      "hash": "781ea7fa4cf7c007b96083af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a recording transcription from the account.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "TRd0e36ea1193ed90c74a9d4108f73e9f6"
+          }
+        }
+      }
+    },
+    "operations/listTranscription": {
+      "hash": "f6074107d3b135657f34a553",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all recording transcriptions on the account.",
+        "notes": "Twilio has deprecated the Recording Transcriptions API in favor of its Batch Transcription API.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "PageSize": 20
+          },
+          "read": [
+            "transcriptions[0].sid",
+            "transcriptions[0].status"
+          ]
+        }
+      }
+    },
+    "operations/listUsageRecord": {
+      "hash": "f7a8a857ec8f7e2092b734f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns usage and spend totals by category for a chosen date range.",
+        "notes": "Totals include subaccount usage by default. Set `IncludeSubaccounts` to false for this account alone.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Category": "sms",
+            "StartDate": "2026-06-01",
+            "EndDate": "2026-06-30"
+          },
+          "read": [
+            "usage_records[0].usage",
+            "usage_records[0].price"
+          ]
+        }
+      }
+    },
+    "operations/listUsageRecordAllTime": {
+      "hash": "8c10cdca1867a9eb6d8a0a39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one usage total per category covering the account's entire history.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Category": "totalprice"
+          },
+          "read": [
+            "usage_records[0].price",
+            "usage_records[0].as_of"
+          ]
+        }
+      }
+    },
+    "operations/listUsageRecordDaily": {
+      "hash": "58fce256b7ff5102be55b801",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Breaks usage down into one record per day.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Category": "calls",
+            "StartDate": "2026-06-01",
+            "EndDate": "2026-06-07"
+          },
+          "read": [
+            "usage_records[0].start_date",
+            "usage_records[0].count"
+          ]
+        }
+      }
+    },
+    "operations/listUsageRecordLastMonth": {
+      "hash": "605440c227c1d8641037f974",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns usage totals for the previous calendar month.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Category": "totalprice"
+          },
+          "read": [
+            "usage_records[0].price",
+            "usage_records[0].price_unit"
+          ]
+        }
+      }
+    },
+    "operations/listUsageRecordMonthly": {
+      "hash": "6026a13385868ef933360c0c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Breaks usage down into one record per month.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Category": "sms",
+            "StartDate": "2026-01-01",
+            "EndDate": "2026-06-30"
+          },
+          "read": [
+            "usage_records[0].start_date",
+            "usage_records[0].usage"
+          ]
+        }
+      }
+    },
+    "operations/listUsageRecordThisMonth": {
+      "hash": "90d63622b3326a2ff46f550e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns usage totals for the current calendar month so far.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Category": "recordings"
+          },
+          "read": [
+            "usage_records[0].usage",
+            "usage_records[0].usage_unit"
+          ]
+        }
+      }
+    },
+    "operations/listUsageRecordToday": {
+      "hash": "e0fd7cbb7dca63cdcfd8d88b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns usage totals recorded so far today.",
+        "notes": "Fixed periods such as today and this month follow GMT.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Category": "calls-outbound"
+          },
+          "read": [
+            "usage_records[0].count",
+            "usage_records[0].price"
+          ]
+        }
+      }
+    },
+    "operations/listUsageRecordYearly": {
+      "hash": "a94c568af3fb7394a65f7bc2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Breaks usage down into one record per year.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Category": "phonenumbers",
+            "IncludeSubaccounts": false
+          },
+          "read": [
+            "usage_records[0].start_date",
+            "usage_records[0].price"
+          ]
+        }
+      }
+    },
+    "operations/listUsageRecordYesterday": {
+      "hash": "8bde2c5fac68d9c21c7212aa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns usage totals for the previous day.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Category": "sms-outbound"
+          },
+          "read": [
+            "usage_records[0].count",
+            "usage_records[0].usage"
+          ]
+        }
+      }
+    },
+    "operations/fetchUsageTrigger": {
+      "hash": "ea7276df974eb752585ad107",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a usage trigger, including its current value and when it last fired.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "UTfd6ac5f6bf85978e2193d0c454144b31"
+          },
+          "read": [
+            "current_value",
+            "date_fired"
+          ]
+        }
+      }
+    },
+    "operations/updateUsageTrigger": {
+      "hash": "1457dab71f47138330865dfc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the callback or name of a usage trigger.",
+        "notes": "The threshold, category, and recurrence are fixed. Create a new trigger to change them.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "UTfd6ac5f6bf85978e2193d0c454144b31",
+            "CallbackUrl": "https://ops.northwindclinics.com/alerts/twilio"
+          },
+          "read": [
+            "callback_url"
+          ]
+        }
+      }
+    },
+    "operations/deleteUsageTrigger": {
+      "hash": "617bbdef39de34ebe53f39e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a usage trigger.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Sid": "UTfd6ac5f6bf85978e2193d0c454144b31"
+          }
+        }
+      }
+    },
+    "operations/listUsageTrigger": {
+      "hash": "9bc248989f72a15d95f433b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists usage triggers, optionally filtered by category, metric, or recurrence.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "Recurring": "monthly"
+          },
+          "read": [
+            "usage_triggers[0].sid",
+            "usage_triggers[0].trigger_value"
+          ]
+        }
+      }
+    },
+    "operations/createUsageTrigger": {
+      "hash": "9e6307b4e1a9f0984d9b59ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a trigger that calls a webhook when usage crosses a threshold.",
+        "notes": "A trigger fires once per period and only notifies you. It does not cap spending. Recurring periods reset on GMT.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "FriendlyName": "Monthly spend alert",
+            "UsageCategory": "totalprice",
+            "TriggerBy": "price",
+            "TriggerValue": "500",
+            "Recurring": "monthly",
+            "CallbackUrl": "https://api.northwindclinics.com/alerts/usage"
+          },
+          "read": [
+            "sid",
+            "current_value"
+          ]
+        }
+      }
+    },
+    "operations/createUserDefinedMessage": {
+      "hash": "02bc9b500e19456764c92fe2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a custom message from your server to the Voice SDK client on an active call.",
+        "notes": "`Content` must be a JSON-encoded string, and the call must be an active Voice SDK call.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Content": "{\"event\":\"transfer-ready\",\"department\":\"billing\"}"
+          },
+          "read": [
+            "sid",
+            "date_created"
+          ]
+        }
+      }
+    },
+    "operations/createUserDefinedMessageSubscription": {
+      "hash": "3817046c3c4c855129a26db4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes a webhook to custom messages the Voice SDK client sends during a call.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Callback": "https://api.northwindclinics.com/voice/client-events"
+          },
+          "read": [
+            "sid",
+            "uri"
+          ]
+        }
+      }
+    },
+    "operations/deleteUserDefinedMessageSubscription": {
+      "hash": "7927144b8a3b1b9b69b0e04d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a subscription to custom messages on a call.",
+        "example": {
+          "args": {
+            "AccountSid": "ACc8a1547609decec974fcedc91f264ada",
+            "CallSid": "CA18bfdce54cff11f56cb90c53e43919e0",
+            "Sid": "ZY21a5d993069e376edb59bec7ef37a9bc"
+          }
+        }
+      }
+    }
+  }
+}
