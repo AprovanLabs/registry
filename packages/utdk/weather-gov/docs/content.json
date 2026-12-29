@@ -1,0 +1,1564 @@
+{
+  "schemaVersion": 1,
+  "provider": "weather-gov",
+  "units": {
+    "overview": {
+      "hash": "8dc3185fc3de07dd5df7f148",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The National Weather Service API provides forecasts, active alerts, observations, and other weather data for the United States.",
+        "audience": "Developers of weather apps, emergency notification services, logistics and agriculture tools, and aviation planning software.",
+        "capabilities": [
+          "Get seven-day and hourly forecasts for any US location",
+          "Search active watches, warnings, and advisories",
+          "Read current and recent observations from weather stations",
+          "Fetch text products such as forecast discussions",
+          "Look up forecast zones and NWS offices",
+          "Retrieve aviation advisories and airport forecasts",
+          "Find NOAA Weather Radio transmitters"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "492fc7a3bdb3fec91a9b7f3e",
+      "refs": "6c658c7d2d78e85e87f8b08a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "The API is free and needs no credential. The client already sends the `User-Agent` header that the National Weather Service requires.",
+        "call": {
+          "operation": "alertsActiveCount",
+          "args": {},
+          "description": "Counts the alerts active across the country.",
+          "read": [
+            "total",
+            "land"
+          ]
+        },
+        "result": "`total` is the number of alerts active right now, and `land` is how many of them affect land areas."
+      }
+    },
+    "authentication": {
+      "hash": "3935f49ad7111acbb800c4fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The weather.gov API is open and doesn't require an API key. Every request must include a `User-Agent` header, which this client supplies by default.",
+        "setup": [
+          "Start calling operations directly. No registration is needed.",
+          "The National Weather Service recommends a `User-Agent` that names your application and includes contact details, so they can reach you about unusual traffic."
+        ],
+        "scopes": [],
+        "docsUrl": "https://www.weather.gov/documentation/services-web-api"
+      }
+    },
+    "guides": {
+      "hash": "a90c7c096601f85e75cfa143",
+      "refs": "1dd28a63ec0becf178045112",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "forecast-for-location",
+            "title": "Get the forecast for a location",
+            "summary": "Map coordinates to a forecast grid cell and read its forecast.",
+            "steps": [
+              {
+                "title": "Resolve the location",
+                "body": "`point` returns the forecast office and grid coordinates for a latitude and longitude. The mapping rarely changes, so you can cache it.",
+                "call": {
+                  "operation": "point",
+                  "as": "loc",
+                  "args": {
+                    "latitude": 39.7392,
+                    "longitude": -104.9903
+                  }
+                }
+              },
+              {
+                "title": "Read the forecast",
+                "body": "Get the forecast in 12-hour periods.",
+                "call": {
+                  "operation": "gridpointForecast",
+                  "as": "forecast",
+                  "args": {
+                    "units": "us"
+                  },
+                  "bind": {
+                    "wfo": "loc.properties.gridId",
+                    "x": "loc.properties.gridX",
+                    "y": "loc.properties.gridY"
+                  }
+                },
+                "show": [
+                  "forecast.properties.periods[0].name",
+                  "forecast.properties.periods[0].detailedForecast"
+                ]
+              },
+              {
+                "title": "Read the next hours",
+                "body": "Get hour-by-hour conditions for the same cell.",
+                "call": {
+                  "operation": "gridpointForecastHourly",
+                  "as": "hourly",
+                  "args": {},
+                  "bind": {
+                    "wfo": "loc.properties.gridId",
+                    "x": "loc.properties.gridX",
+                    "y": "loc.properties.gridY"
+                  }
+                },
+                "show": [
+                  "hourly.properties.periods[0].temperature",
+                  "hourly.properties.periods[0].shortForecast"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "current-conditions",
+            "title": "Find current conditions nearby",
+            "summary": "Locate the nearest observation station to a place and read its latest report.",
+            "steps": [
+              {
+                "title": "Resolve the location",
+                "body": "Find the grid cell for Seattle.",
+                "call": {
+                  "operation": "point",
+                  "as": "loc",
+                  "args": {
+                    "latitude": 47.6062,
+                    "longitude": -122.3321
+                  }
+                }
+              },
+              {
+                "title": "Find nearby stations",
+                "body": "Stations come back with the most relevant ones first.",
+                "call": {
+                  "operation": "gridpointStations",
+                  "as": "stations",
+                  "args": {
+                    "limit": 3
+                  },
+                  "bind": {
+                    "wfo": "loc.properties.gridId",
+                    "x": "loc.properties.gridX",
+                    "y": "loc.properties.gridY"
+                  }
+                },
+                "show": [
+                  "stations.features[0].properties.name"
+                ]
+              },
+              {
+                "title": "Read the latest observation",
+                "body": "Measurements are objects with `value` and `unitCode`. Temperatures are in Celsius.",
+                "call": {
+                  "operation": "stationObservationLatest",
+                  "as": "obs",
+                  "args": {},
+                  "bind": {
+                    "stationId": "stations.features[0].properties.stationIdentifier"
+                  }
+                },
+                "show": [
+                  "obs.properties.textDescription",
+                  "obs.properties.temperature.value"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inspect-alert",
+            "title": "Inspect a severe alert",
+            "summary": "Find severe alerts in a state and open the full message for one.",
+            "steps": [
+              {
+                "title": "Search active alerts",
+                "body": "Filter to severe or extreme alerts in Texas.",
+                "call": {
+                  "operation": "alertsActive",
+                  "as": "alerts",
+                  "args": {
+                    "area": [
+                      "TX"
+                    ],
+                    "severity": [
+                      "Severe",
+                      "Extreme"
+                    ]
+                  }
+                },
+                "show": [
+                  "alerts.features.length"
+                ]
+              },
+              {
+                "title": "Open the first alert",
+                "body": "The full alert includes its description and protective instructions.",
+                "call": {
+                  "operation": "alertsSingle",
+                  "as": "alert",
+                  "args": {},
+                  "bind": {
+                    "id": "alerts.features[0].properties.id"
+                  }
+                },
+                "show": [
+                  "alert.properties.headline",
+                  "alert.properties.instruction"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "office-discussion",
+            "title": "Read the local forecaster's discussion",
+            "summary": "Find the office responsible for a place and read its latest forecast discussion.",
+            "steps": [
+              {
+                "title": "Find the office",
+                "body": "`cwa` is the ID of the responsible forecast office.",
+                "call": {
+                  "operation": "point",
+                  "as": "loc",
+                  "args": {
+                    "latitude": 41.8781,
+                    "longitude": -87.6298
+                  }
+                }
+              },
+              {
+                "title": "Load office details",
+                "body": "Get the office's name.",
+                "call": {
+                  "operation": "office",
+                  "as": "officeInfo",
+                  "args": {},
+                  "bind": {
+                    "officeId": "loc.properties.cwa"
+                  }
+                },
+                "show": [
+                  "officeInfo.name"
+                ]
+              },
+              {
+                "title": "Read the discussion",
+                "body": "The `AFD` product explains the reasoning behind the forecast.",
+                "call": {
+                  "operation": "latestProductTypeLocation",
+                  "as": "discussion",
+                  "args": {
+                    "typeId": "AFD"
+                  },
+                  "bind": {
+                    "locationId": "officeInfo.id"
+                  }
+                },
+                "show": [
+                  "discussion.issuanceTime",
+                  "discussion.productText"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "6ddc04601f21727ad1e0034e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Some lists, such as `alertsQuery`, `obsStations`, and `stationObservationList`, return `pagination.next`, a full URL for the next page. To continue, take the `cursor` value from that URL and pass it as `cursor`. Limit page size with `limit`.",
+        "errors": "Errors follow the problem details format with `title`, `status`, `detail`, and a `correlationId`. Unknown query parameters cause a 400. Coordinates outside NWS coverage return 404. Occasional 5xx errors on forecasts usually clear on retry.",
+        "rateLimits": "The rate limit isn't published but is generous for typical use. When you exceed it, wait before retrying, since the limit typically clears within about five seconds. Cache grid mappings and forecasts.",
+        "webhooks": "The weather.gov API has no webhooks. Poll `alertsActive` at a modest interval to detect new alerts, and deduplicate them by alert ID."
+      }
+    },
+    "groups": {
+      "hash": "0cf8e2556de75a104430de72",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "forecasts",
+            "title": "Forecasts",
+            "summary": "Map locations to grid cells and get forecasts.",
+            "operations": [
+              "point",
+              "gridpointForecast",
+              "gridpointForecastHourly",
+              "gridpoint",
+              "gridpointStations",
+              "gridpointStationsMarine"
+            ]
+          },
+          {
+            "id": "alerts",
+            "title": "Alerts",
+            "summary": "Watches, warnings, and advisories.",
+            "operations": [
+              "alertsActive",
+              "alertsActiveArea",
+              "alertsActiveZone",
+              "alertsActiveRegion",
+              "alertsActiveCount",
+              "alertsQuery",
+              "alertsSingle",
+              "alertsTypes"
+            ]
+          },
+          {
+            "id": "observations",
+            "title": "Stations and observations",
+            "summary": "Weather stations and their readings.",
+            "operations": [
+              "obsStations",
+              "obsStation",
+              "stationObservationLatest",
+              "stationObservationList",
+              "stationObservationTime"
+            ]
+          },
+          {
+            "id": "products",
+            "title": "Text products",
+            "summary": "Bulletins and discussions issued by NWS offices.",
+            "operations": [
+              "productsQuery",
+              "productsType",
+              "productsTypeLocation",
+              "latestProductTypeLocation",
+              "product",
+              "productTypes",
+              "productLocations",
+              "productsTypeLocations",
+              "locationProducts"
+            ]
+          },
+          {
+            "id": "zones",
+            "title": "Zones",
+            "summary": "Forecast zones and counties.",
+            "operations": [
+              "zoneList",
+              "zoneListType",
+              "zone",
+              "zoneForecast",
+              "zoneObs",
+              "zoneStations",
+              "zoneStationsMarine"
+            ]
+          },
+          {
+            "id": "offices",
+            "title": "Offices",
+            "summary": "NWS offices, headlines, briefings, and reference terms.",
+            "operations": [
+              "office",
+              "officeHeadlines",
+              "officeHeadline",
+              "officeBriefing",
+              "officeBriefingDownloadLatest",
+              "officeBriefingDownload",
+              "officeWeatherstory",
+              "officeWeatherstoryImage",
+              "glossary"
+            ]
+          },
+          {
+            "id": "aviation",
+            "title": "Aviation",
+            "summary": "Advisories and forecasts for aviation.",
+            "operations": [
+              "tafs",
+              "taf",
+              "sigmetQuery",
+              "sigmetsByAtsu",
+              "sigmetsByAtsuByDate",
+              "sigmet",
+              "cwsu",
+              "cwas",
+              "cwa"
+            ]
+          },
+          {
+            "id": "radar",
+            "title": "Radar",
+            "summary": "Radar stations and data systems.",
+            "operations": [
+              "radarStations",
+              "radarStation",
+              "radarStationAlarms",
+              "radarProfiler",
+              "radarServers",
+              "radarServer",
+              "radarSpgds",
+              "radarQueue"
+            ]
+          },
+          {
+            "id": "radio",
+            "title": "Weather radio",
+            "summary": "NOAA Weather Radio transmitters and scripts.",
+            "operations": [
+              "transmitters",
+              "transmitter",
+              "transmitterZone",
+              "areaRadio",
+              "pointRadio"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/alertsQuery": {
+      "hash": "28e144451ba29ebb347c7780",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches alerts issued over the past seven days.",
+        "example": {
+          "args": {
+            "area": [
+              "KS"
+            ],
+            "event": [
+              "Winter Storm Warning"
+            ],
+            "limit": 20
+          },
+          "read": [
+            "features[0].properties.headline",
+            "pagination.next"
+          ]
+        }
+      }
+    },
+    "operations/alertsActive": {
+      "hash": "3c2c41aa379796ab0216b8c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists alerts that are currently in effect.",
+        "notes": "Only one of `area`, `point`, `zone`, `region`, or `region_type` can be used at a time.",
+        "example": {
+          "args": {
+            "area": [
+              "FL"
+            ],
+            "severity": [
+              "Severe",
+              "Extreme"
+            ]
+          },
+          "read": [
+            "features[0].properties.event",
+            "updated"
+          ]
+        }
+      }
+    },
+    "operations/alertsActiveCount": {
+      "hash": "eed2247b39d0f31850e4df11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts active alerts overall and by area, region, and zone.",
+        "example": {
+          "args": {},
+          "read": [
+            "total",
+            "areas"
+          ]
+        }
+      }
+    },
+    "operations/alertsActiveZone": {
+      "hash": "f7148d1166f7a21f2bc633d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists active alerts for one forecast zone or county.",
+        "example": {
+          "args": {
+            "zoneId": "ILC031"
+          },
+          "read": [
+            "features[0].properties.headline"
+          ]
+        }
+      }
+    },
+    "operations/alertsActiveArea": {
+      "hash": "569b2ba35833a37f1c1d61b0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists active alerts for a state, territory, or marine area.",
+        "example": {
+          "args": {
+            "area": "OK"
+          },
+          "read": [
+            "features[0].properties.headline"
+          ]
+        }
+      }
+    },
+    "operations/alertsActiveRegion": {
+      "hash": "c615e5212022cb4f1cdcf04f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists active alerts for a marine region.",
+        "notes": "Region codes include `AT` for Atlantic, `PA` for Pacific, and `GL` for the Great Lakes.",
+        "example": {
+          "args": {
+            "region": "AT"
+          },
+          "read": [
+            "features[0].properties.event"
+          ]
+        }
+      }
+    },
+    "operations/alertsTypes": {
+      "hash": "0c3dfc474d046d80c012209a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every alert event type the NWS issues.",
+        "example": {
+          "args": {},
+          "read": [
+            "eventTypes"
+          ]
+        }
+      }
+    },
+    "operations/alertsSingle": {
+      "hash": "d2dd851d3632c585f1418743",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full content of one alert.",
+        "example": {
+          "args": {
+            "id": "urn:oid:2.49.0.1.840.0.fae344551098132a3b4370c92b3302c3b2e90e9e.001.1"
+          },
+          "read": [
+            "properties.headline",
+            "properties.description"
+          ]
+        }
+      }
+    },
+    "operations/cwsu": {
+      "hash": "074accf2be7f9bbb3e7bd68b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns metadata about a Center Weather Service Unit.",
+        "example": {
+          "args": {
+            "cwsuId": "ZAU"
+          },
+          "read": [
+            "name",
+            "nwsRegion"
+          ]
+        }
+      }
+    },
+    "operations/cwas": {
+      "hash": "3e261af0cc5956e8a6578852",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists Center Weather Advisories from a Center Weather Service Unit.",
+        "example": {
+          "args": {
+            "cwsuId": "ZAU"
+          },
+          "read": [
+            "features[0].properties.sequence",
+            "features[0].properties.end"
+          ]
+        }
+      }
+    },
+    "operations/cwa": {
+      "hash": "ad5119bbfd0410c9d1c5fca7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one Center Weather Advisory by date and sequence number.",
+        "example": {
+          "args": {
+            "cwsuId": "ZAU",
+            "date": "2026-12-27",
+            "sequence": 201
+          },
+          "read": [
+            "properties.text",
+            "properties.end"
+          ]
+        }
+      }
+    },
+    "operations/sigmetQuery": {
+      "hash": "7c9a7157e9497c7cecafaf5a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches SIGMET and AIRMET aviation advisories.",
+        "example": {
+          "args": {
+            "date": "2026-12-28"
+          },
+          "read": [
+            "features[0].properties.atsu",
+            "features[0].properties.phenomenon"
+          ]
+        }
+      }
+    },
+    "operations/sigmetsByAtsu": {
+      "hash": "83756bb7a93c365db56677fa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists SIGMET and AIRMET advisories from one air traffic service unit.",
+        "example": {
+          "args": {
+            "atsu": "KKCI"
+          },
+          "read": [
+            "features[0].properties.issueTime"
+          ]
+        }
+      }
+    },
+    "operations/sigmetsByAtsuByDate": {
+      "hash": "fb20efec3e9f4e9ba1f5e51f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists an air traffic service unit's advisories for one day.",
+        "example": {
+          "args": {
+            "atsu": "HNL",
+            "date": "2026-12-29"
+          },
+          "read": [
+            "features[0].properties.start",
+            "features[0].properties.end"
+          ]
+        }
+      }
+    },
+    "operations/sigmet": {
+      "hash": "cfb4575466c0eaccbf4e87ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a single SIGMET or AIRMET.",
+        "example": {
+          "args": {
+            "atsu": "HNL",
+            "date": "2026-12-29",
+            "time": "0342"
+          },
+          "read": [
+            "properties.phenomenon",
+            "geometry"
+          ]
+        }
+      }
+    },
+    "operations/glossary": {
+      "hash": "0c0d4c8f2a79cc62953b3e6d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the NWS glossary of weather terms.",
+        "example": {
+          "args": {},
+          "read": [
+            "glossary[0].term",
+            "glossary[0].definition"
+          ]
+        }
+      }
+    },
+    "operations/gridpoint": {
+      "hash": "ac1a1ef744b2f1be7e3e616f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the raw numerical forecast layers for a grid cell.",
+        "notes": "Each layer holds time-stamped values in SI units.",
+        "example": {
+          "args": {
+            "wfo": "LOT",
+            "x": 76,
+            "y": 73
+          },
+          "read": [
+            "properties.updateTime",
+            "properties.temperature"
+          ]
+        }
+      }
+    },
+    "operations/gridpointForecast": {
+      "hash": "78579250a652140935c0a5e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the seven-day forecast for a grid cell in 12-hour periods.",
+        "example": {
+          "args": {
+            "wfo": "LOT",
+            "x": 76,
+            "y": 73,
+            "units": "us"
+          },
+          "read": [
+            "properties.periods[0].name",
+            "properties.periods[0].shortForecast"
+          ]
+        }
+      }
+    },
+    "operations/gridpointForecastHourly": {
+      "hash": "58eeae1213397bec8efd4597",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the hour-by-hour forecast for a grid cell.",
+        "example": {
+          "args": {
+            "wfo": "LOT",
+            "x": 76,
+            "y": 73,
+            "units": "si"
+          },
+          "read": [
+            "properties.periods[0].temperature",
+            "properties.periods[0].shortForecast"
+          ]
+        }
+      }
+    },
+    "operations/gridpointStations": {
+      "hash": "ef9a780f1358e0cc12bdb5dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the observation stations usable for a grid cell.",
+        "example": {
+          "args": {
+            "wfo": "LOT",
+            "x": 76,
+            "y": 73,
+            "limit": 5
+          },
+          "read": [
+            "features[0].properties.stationIdentifier",
+            "features[0].properties.name"
+          ]
+        }
+      }
+    },
+    "operations/gridpointStationsMarine": {
+      "hash": "dad0caebe2b271e24745a086",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists marine observation stations within 1,000 nautical miles of a grid cell.",
+        "example": {
+          "args": {
+            "wfo": "MFL",
+            "x": 114,
+            "y": 43,
+            "limit": 5
+          },
+          "read": [
+            "features[0].properties.stationIdentifier"
+          ]
+        }
+      }
+    },
+    "operations/stationObservationList": {
+      "hash": "35a213b518e11d4057f33469",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent observations from a station.",
+        "example": {
+          "args": {
+            "stationId": "KORD",
+            "start": "2026-12-28T00:00:00Z",
+            "limit": 24
+          },
+          "read": [
+            "features[0].properties.timestamp",
+            "features[0].properties.textDescription"
+          ]
+        }
+      }
+    },
+    "operations/stationObservationLatest": {
+      "hash": "f2ffee8c21c42a0c7eb46c03",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the most recent observation from a station.",
+        "example": {
+          "args": {
+            "stationId": "KORD",
+            "require_qc": true
+          },
+          "read": [
+            "properties.timestamp",
+            "properties.temperature.value"
+          ]
+        }
+      }
+    },
+    "operations/stationObservationTime": {
+      "hash": "4cbdedd1f464f8c83079cabe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the observation a station recorded at an exact time.",
+        "notes": "The timestamp must match a recorded observation.",
+        "example": {
+          "args": {
+            "stationId": "KORD",
+            "time": "2026-12-29T03:05:00+00:00"
+          },
+          "read": [
+            "properties.textDescription"
+          ]
+        }
+      }
+    },
+    "operations/tafs": {
+      "hash": "873f46a25c50fa569bd9a2a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent Terminal Aerodrome Forecasts for an airport.",
+        "example": {
+          "args": {
+            "stationId": "KORD"
+          },
+          "read": [
+            "[\"@graph\"][0].issueTime",
+            "[\"@graph\"][0].end"
+          ]
+        }
+      }
+    },
+    "operations/taf": {
+      "hash": "68919162d128683df1ba581f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one Terminal Aerodrome Forecast for an airport.",
+        "notes": "`time` is the issue time in UTC as HHMM.",
+        "example": {
+          "args": {
+            "stationId": "KORD",
+            "date": "2026-12-29",
+            "time": "0200"
+          }
+        }
+      }
+    },
+    "operations/obsStations": {
+      "hash": "328bca86b53b8a9b539b8191",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists observation stations.",
+        "example": {
+          "args": {
+            "state": [
+              "CO"
+            ],
+            "limit": 10
+          },
+          "read": [
+            "features[0].properties.stationIdentifier",
+            "features[0].properties.name"
+          ]
+        }
+      }
+    },
+    "operations/obsStation": {
+      "hash": "32003a3b54399dc1fb6e5b98",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns metadata for an observation station.",
+        "example": {
+          "args": {
+            "stationId": "KORD"
+          },
+          "read": [
+            "properties.name",
+            "geometry.coordinates"
+          ]
+        }
+      }
+    },
+    "operations/office": {
+      "hash": "fa0472ad8848b5df4bc8407a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns contact details and coverage for an NWS office.",
+        "example": {
+          "args": {
+            "officeId": "LOT"
+          },
+          "read": [
+            "name",
+            "telephone"
+          ]
+        }
+      }
+    },
+    "operations/officeBriefing": {
+      "hash": "a0aab0380aad048a5c209fe5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns metadata for an NWS office's active briefing.",
+        "notes": "The live API nests these fields under a `briefing` key, which is null when no briefing is active.",
+        "example": {
+          "args": {
+            "officeId": "OKX"
+          },
+          "read": [
+            "id",
+            "title"
+          ]
+        }
+      }
+    },
+    "operations/officeBriefingDownloadLatest": {
+      "hash": "61a7ca092924823977ee3a50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the document for an office's latest briefing.",
+        "example": {
+          "args": {
+            "officeId": "OKX"
+          }
+        }
+      }
+    },
+    "operations/officeBriefingDownload": {
+      "hash": "f598150136e6dbeb145c99b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads a specific briefing document from an office.",
+        "example": {
+          "args": {
+            "officeId": "OKX",
+            "briefingId": "8e146bc3-7045-405d-8e3b-005fbbcf2c49"
+          }
+        }
+      }
+    },
+    "operations/officeHeadline": {
+      "hash": "d72d64cab696e020e20b205e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one news headline from an NWS office.",
+        "example": {
+          "args": {
+            "officeId": "LOT",
+            "headlineId": "fe3e81f14a54a3d3156975bf49b8d246"
+          },
+          "read": [
+            "title",
+            "link"
+          ]
+        }
+      }
+    },
+    "operations/officeHeadlines": {
+      "hash": "42cf2486d9a1243a1b15b29c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists news headlines published by an NWS office.",
+        "example": {
+          "args": {
+            "officeId": "LOT"
+          },
+          "read": [
+            "[\"@graph\"][0].title",
+            "[\"@graph\"][0].link"
+          ]
+        }
+      }
+    },
+    "operations/officeWeatherstory": {
+      "hash": "e2984e3004b9a41bce9b7ba7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the weather story graphics an office is currently showing.",
+        "notes": "The live API wraps this list in a `stories` key.",
+        "example": {
+          "args": {
+            "officeId": "LOT"
+          },
+          "read": [
+            "[0].title"
+          ]
+        }
+      }
+    },
+    "operations/officeWeatherstoryImage": {
+      "hash": "772be220209626616209c472",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the image for a weather story.",
+        "example": {
+          "args": {
+            "officeId": "LOT",
+            "imageId": "0186d327-fbd8-4e75-9843-c99ae40ca733"
+          }
+        }
+      }
+    },
+    "operations/point": {
+      "hash": "45654bd658ffa6ee2b04ae66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Maps a latitude and longitude to its NWS office, grid cell, and zones.",
+        "notes": "Round coordinates to four decimal places or fewer.",
+        "example": {
+          "args": {
+            "latitude": 41.8781,
+            "longitude": -87.6298
+          },
+          "read": [
+            "properties.gridId",
+            "properties.gridX"
+          ]
+        }
+      }
+    },
+    "operations/pointRadio": {
+      "hash": "d7e9bf7b9d2e2960ae66fcb7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a NOAA Weather Radio broadcast script for a location.",
+        "notes": "The script is returned as SSML markup.",
+        "example": {
+          "args": {
+            "latitude": 41.8781,
+            "longitude": -87.6298
+          }
+        }
+      }
+    },
+    "operations/radarServers": {
+      "hash": "ac63bdcfa8f32a8270c29f34",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the servers that distribute radar data.",
+        "example": {
+          "args": {},
+          "read": [
+            "[\"@graph\"][0].id",
+            "[\"@graph\"][0].active"
+          ]
+        }
+      }
+    },
+    "operations/radarServer": {
+      "hash": "2d7c48fc4f4b28e6cd053db5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status of one radar server.",
+        "example": {
+          "args": {
+            "id": "ldm3"
+          },
+          "read": [
+            "id",
+            "active"
+          ]
+        }
+      }
+    },
+    "operations/radarSpgds": {
+      "hash": "93f3f9014b133b7a3b433fa6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the status of Supplemental Product Generator Data Servers in the radar network.",
+        "example": {
+          "args": {},
+          "read": [
+            "[\"@graph\"][0].id",
+            "[\"@graph\"][0].timestamp"
+          ]
+        }
+      }
+    },
+    "operations/radarStations": {
+      "hash": "76fd398c95fd62a6732db916",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists radar stations.",
+        "example": {
+          "args": {
+            "stationType": [
+              "WSR-88D"
+            ]
+          },
+          "read": [
+            "features[0].properties.id",
+            "features[0].properties.name"
+          ]
+        }
+      }
+    },
+    "operations/radarStation": {
+      "hash": "b0dcfda22f9dca34a269774f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns metadata and status for a radar station.",
+        "example": {
+          "args": {
+            "stationId": "KLOT"
+          },
+          "read": [
+            "properties.name",
+            "properties.stationType"
+          ]
+        }
+      }
+    },
+    "operations/radarStationAlarms": {
+      "hash": "5469c89826db56620b36f088",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent equipment alarms for a radar station.",
+        "example": {
+          "args": {
+            "stationId": "KLOT"
+          },
+          "read": [
+            "[\"@graph\"][0].message",
+            "[\"@graph\"][0].status"
+          ]
+        }
+      }
+    },
+    "operations/radarQueue": {
+      "hash": "2ca4ff0be4615eceeb46bcd2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent radar data entries in an LDM host's queue.",
+        "example": {
+          "args": {
+            "host": "rds",
+            "limit": 10
+          },
+          "read": [
+            "[\"@graph\"][0].stationId",
+            "[\"@graph\"][0].arrivalTime"
+          ]
+        }
+      }
+    },
+    "operations/radarProfiler": {
+      "hash": "48531cde93f329d72e63c66f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns information for a radar wind profiler over a time window.",
+        "example": {
+          "args": {
+            "stationId": "AWPA2",
+            "interval": "PT6H"
+          }
+        }
+      }
+    },
+    "operations/transmitters": {
+      "hash": "9e37062416690b2ff6cb6578",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists NOAA Weather Radio transmitters.",
+        "example": {
+          "args": {},
+          "read": [
+            "[\"@graph\"][0].callSign",
+            "[\"@graph\"][0].siteName"
+          ]
+        }
+      }
+    },
+    "operations/transmitter": {
+      "hash": "1dc190d78e64b52ad9266868",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details for one NOAA Weather Radio transmitter.",
+        "example": {
+          "args": {
+            "callSign": "KWO39"
+          },
+          "read": [
+            "siteName",
+            "transmitterFrequency"
+          ]
+        }
+      }
+    },
+    "operations/areaRadio": {
+      "hash": "2ba2675cdc6eca20019d35f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the broadcast script for a NOAA Weather Radio transmitter.",
+        "notes": "The script is returned as SSML markup.",
+        "example": {
+          "args": {
+            "callSign": "KWO39"
+          }
+        }
+      }
+    },
+    "operations/productsQuery": {
+      "hash": "799f42238aa0857ce923934c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches NWS text products.",
+        "notes": "List results omit the text. Call `product` to read it.",
+        "example": {
+          "args": {
+            "location": [
+              "OKX"
+            ],
+            "type": [
+              "AFD"
+            ],
+            "limit": 5
+          },
+          "read": [
+            "[\"@graph\"][0].id",
+            "[\"@graph\"][0].issuanceTime"
+          ]
+        }
+      }
+    },
+    "operations/productLocations": {
+      "hash": "912a1ee0ddc9688c0a8ff182",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the locations that issue text products.",
+        "example": {
+          "args": {},
+          "read": [
+            "locations"
+          ]
+        }
+      }
+    },
+    "operations/productTypes": {
+      "hash": "14dee8937fcb752ac8815788",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the available text product types and their codes.",
+        "example": {
+          "args": {},
+          "read": [
+            "[\"@graph\"][0].productCode",
+            "[\"@graph\"][0].productName"
+          ]
+        }
+      }
+    },
+    "operations/product": {
+      "hash": "76f8bc7813b77eb173fe5732",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one text product with its full text.",
+        "example": {
+          "args": {
+            "productId": "b1326664-997b-43ab-8fa5-014a425dcae5"
+          },
+          "read": [
+            "productName",
+            "productText"
+          ]
+        }
+      }
+    },
+    "operations/productsType": {
+      "hash": "d1a14ef51e07f72672eaa682",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent text products of one type from all locations.",
+        "example": {
+          "args": {
+            "typeId": "HWO"
+          },
+          "read": [
+            "[\"@graph\"][0].issuingOffice"
+          ]
+        }
+      }
+    },
+    "operations/productsTypeLocations": {
+      "hash": "497e1871c5a9dd8df07c2035",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the locations that issue a given product type.",
+        "example": {
+          "args": {
+            "typeId": "AFD"
+          },
+          "read": [
+            "locations"
+          ]
+        }
+      }
+    },
+    "operations/locationProducts": {
+      "hash": "92616b5c319ed37bf230f4ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the text product types issued for a location.",
+        "example": {
+          "args": {
+            "locationId": "LOT"
+          },
+          "read": [
+            "[\"@graph\"][0].productCode"
+          ]
+        }
+      }
+    },
+    "operations/productsTypeLocation": {
+      "hash": "8a21cded40c2ce900b7256c4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent text products of one type for a location.",
+        "example": {
+          "args": {
+            "typeId": "AFD",
+            "locationId": "LOT"
+          },
+          "read": [
+            "[\"@graph\"][0].id",
+            "[\"@graph\"][0].issuanceTime"
+          ]
+        }
+      }
+    },
+    "operations/latestProductTypeLocation": {
+      "hash": "732dee7a03a1e39385f0775c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the latest text product of a type for a location, including its text.",
+        "example": {
+          "args": {
+            "typeId": "AFD",
+            "locationId": "LOT"
+          },
+          "read": [
+            "issuanceTime",
+            "productText"
+          ]
+        }
+      }
+    },
+    "operations/zoneList": {
+      "hash": "4c48ffc319a02ee56fc493ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists NWS zones that match the given filters.",
+        "example": {
+          "args": {
+            "area": [
+              "IL"
+            ],
+            "limit": 20
+          },
+          "read": [
+            "features[0].properties.id",
+            "features[0].properties.name"
+          ]
+        }
+      }
+    },
+    "operations/zoneListType": {
+      "hash": "28cd78b35cb0bb57a6202d8b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists zones of one type, such as counties or fire zones.",
+        "example": {
+          "args": {
+            "type": "county",
+            "area": [
+              "WI"
+            ]
+          },
+          "read": [
+            "features[0].properties.id",
+            "features[0].properties.name"
+          ]
+        }
+      }
+    },
+    "operations/zone": {
+      "hash": "17d679eec2f791d7adeaf2a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns metadata and geometry for one zone.",
+        "example": {
+          "args": {
+            "type": "forecast",
+            "zoneId": "ILZ104"
+          },
+          "read": [
+            "properties.name",
+            "properties.state"
+          ]
+        }
+      }
+    },
+    "operations/zoneForecast": {
+      "hash": "0f79f6bdee166707832c0675",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the forecast for a forecast zone.",
+        "example": {
+          "args": {
+            "type": "forecast",
+            "zoneId": "ILZ104"
+          },
+          "read": [
+            "properties.periods[0].name",
+            "properties.periods[0].detailedForecast"
+          ]
+        }
+      }
+    },
+    "operations/transmitterZone": {
+      "hash": "0c70c1af3c4a307d382e5e00",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the NOAA Weather Radio transmitters that serve a county.",
+        "example": {
+          "args": {
+            "type": "county",
+            "zoneId": "ILC031"
+          },
+          "read": [
+            "[\"@graph\"][0].callSign",
+            "[\"@graph\"][0].transmitterFrequency"
+          ]
+        }
+      }
+    },
+    "operations/zoneObs": {
+      "hash": "7c039ed16ebbd2e1d2a89edc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent observations from stations in a forecast zone.",
+        "example": {
+          "args": {
+            "zoneId": "ILZ104",
+            "limit": 10
+          },
+          "read": [
+            "features[0].properties.stationName",
+            "features[0].properties.temperature.value"
+          ]
+        }
+      }
+    },
+    "operations/zoneStations": {
+      "hash": "c58d1efc693f4c3c24aab0c3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists observation stations in a forecast zone.",
+        "example": {
+          "args": {
+            "zoneId": "ILZ104"
+          },
+          "read": [
+            "features[0].properties.stationIdentifier"
+          ]
+        }
+      }
+    },
+    "operations/zoneStationsMarine": {
+      "hash": "ee8d9f0a98e502bf8c781298",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists marine observation stations for a forecast zone.",
+        "example": {
+          "args": {
+            "zoneId": "AMZ651"
+          },
+          "read": [
+            "features[0].properties.stationIdentifier"
+          ]
+        }
+      }
+    }
+  }
+}

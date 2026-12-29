@@ -1,0 +1,493 @@
+{
+  "schemaVersion": 1,
+  "provider": "linear",
+  "units": {
+    "overview": {
+      "hash": "c5c69714f6567bc51162388a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Linear API works with the issues, projects, cycles, and teams in a Linear workspace. Almost everything runs through one GraphQL endpoint, exposed here as `executeGraphQl`.",
+        "audience": "Engineering teams and integration developers who automate triage, sync work between tools, or report on progress in Linear.",
+        "capabilities": [
+          "Query and filter issues, projects, cycles, and teams with GraphQL",
+          "Create and update issues and post comments",
+          "Link external resources to issues as attachments",
+          "Subscribe to workspace changes with webhooks",
+          "Exchange and revoke OAuth 2.0 tokens"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "e233a033efdddd4573a04f6f",
+      "refs": "dec776cd6a73aa4444a6fcc2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Obtain an OAuth 2.0 access token for a Linear OAuth application and connect it as this provider's credential. The default `read` scope is enough for this query.",
+        "call": {
+          "operation": "executeGraphQl",
+          "args": {
+            "query": "query Me { viewer { id name email } }",
+            "operationName": "Me"
+          },
+          "description": "Asks Linear who the token belongs to.",
+          "read": [
+            "data.viewer.name",
+            "data.viewer.email"
+          ]
+        },
+        "result": "This prints the name and email of the user behind the token. GraphQL results sit under `data`, shaped by the fields you selected."
+      }
+    },
+    "authentication": {
+      "hash": "1e6f2d94157d2d62049bcdb7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "This client sends credentials as a bearer token, the form Linear documents for OAuth 2.0 access tokens. Tokens from the authorization code flow last 24 hours and come with a refresh token. Linear recommends OAuth for integrations that other people use. Personal API keys live under **Security & access** in Linear settings, and Linear documents sending them without the `Bearer` prefix. In the authorization URL, separate scopes with commas.",
+        "setup": [
+          "Create an OAuth2 application in Linear's API settings and register a redirect callback URL.",
+          "Send the user to `https://linear.app/oauth/authorize` with your client ID, redirect URI, scopes, and a `state` value.",
+          "Exchange the returned code for an access token with `exchangeOAuthToken`.",
+          "Connect the access token as this provider's credential and refresh it before it expires."
+        ],
+        "scopes": [
+          {
+            "name": "read",
+            "description": "Read access for the user's account. Always present."
+          },
+          {
+            "name": "write",
+            "description": "General write access for the user's account."
+          },
+          {
+            "name": "issues:create",
+            "description": "Create and update issues and add attachments to them."
+          },
+          {
+            "name": "comments:create",
+            "description": "Create new issue comments."
+          },
+          {
+            "name": "admin",
+            "description": "Admin-level access, such as managing webhooks. User actor only."
+          }
+        ],
+        "docsUrl": "https://linear.app/developers/oauth-2-0-authentication"
+      }
+    },
+    "guides": {
+      "hash": "e6d01d2185886f84250c8ef6",
+      "refs": "dec776cd6a73aa4444a6fcc2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "file-an-issue",
+            "title": "File an issue in a team",
+            "summary": "Find a team, open an issue in it, and add a comment.",
+            "steps": [
+              {
+                "title": "Find a team",
+                "body": "Every issue belongs to a team, so look up a team ID first.",
+                "call": {
+                  "as": "teams",
+                  "operation": "executeGraphQl",
+                  "args": {
+                    "query": "query { teams(first: 1) { nodes { id name } } }"
+                  }
+                },
+                "show": [
+                  "teams.data.teams.nodes[0].name"
+                ]
+              },
+              {
+                "title": "Create the issue",
+                "body": "Pass the team ID as a GraphQL variable. Descriptions accept Markdown.",
+                "call": {
+                  "as": "created",
+                  "operation": "executeGraphQl",
+                  "args": {
+                    "query": "mutation($teamId: String!, $title: String!) { issueCreate(input: { teamId: $teamId, title: $title }) { success issue { id identifier url } } }",
+                    "variables": {
+                      "title": "Checkout button is unresponsive on Safari"
+                    }
+                  },
+                  "bind": {
+                    "variables.teamId": "teams.data.teams.nodes[0].id"
+                  }
+                },
+                "show": [
+                  "created.data.issueCreate.issue.identifier"
+                ]
+              },
+              {
+                "title": "Add a comment",
+                "body": "Comment on the issue you just created.",
+                "call": {
+                  "as": "comment",
+                  "operation": "executeGraphQl",
+                  "args": {
+                    "query": "mutation($issueId: String!, $body: String!) { commentCreate(input: { issueId: $issueId, body: $body }) { success comment { id } } }",
+                    "variables": {
+                      "body": "Reproduced on Safari 18. Three customers reported it today."
+                    }
+                  },
+                  "bind": {
+                    "variables.issueId": "created.data.issueCreate.issue.id"
+                  }
+                },
+                "show": [
+                  "comment.data.commentCreate.success"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "review-assigned-work",
+            "title": "Review your assigned work",
+            "summary": "List the open issues assigned to you and inspect the first one.",
+            "steps": [
+              {
+                "title": "List open issues",
+                "body": "Filtering in GraphQL keeps the response small and cheap.",
+                "call": {
+                  "as": "mine",
+                  "operation": "executeGraphQl",
+                  "args": {
+                    "query": "query { viewer { assignedIssues(first: 10, filter: { state: { type: { nin: [\"completed\", \"canceled\"] } } }) { nodes { id identifier title } } } }"
+                  }
+                },
+                "show": [
+                  "mine.data.viewer.assignedIssues.nodes[0].title"
+                ]
+              },
+              {
+                "title": "Inspect the first issue",
+                "body": "Load the status and project of the issue you found.",
+                "call": {
+                  "as": "detail",
+                  "operation": "executeGraphQl",
+                  "args": {
+                    "query": "query($id: String!) { issue(id: $id) { identifier priorityLabel state { name } project { name } } }"
+                  },
+                  "bind": {
+                    "variables.id": "mine.data.viewer.assignedIssues.nodes[0].id"
+                  }
+                },
+                "show": [
+                  "detail.data.issue.state.name",
+                  "detail.data.issue.priorityLabel"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "link-external-ticket",
+            "title": "Link a support ticket to an issue",
+            "summary": "Find an issue and attach a link to the related support ticket.",
+            "steps": [
+              {
+                "title": "Look up the issue",
+                "body": "The `issue` query accepts the short identifier as well as the UUID.",
+                "call": {
+                  "as": "found",
+                  "operation": "executeGraphQl",
+                  "args": {
+                    "query": "query($id: String!) { issue(id: $id) { id title } }",
+                    "variables": {
+                      "id": "ENG-142"
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Attach the link",
+                "body": "Attachments appear on the issue so engineers can jump back to the source.",
+                "call": {
+                  "as": "linked",
+                  "operation": "executeGraphQl",
+                  "args": {
+                    "query": "mutation($issueId: String!, $url: String!, $title: String!) { attachmentCreate(input: { issueId: $issueId, url: $url, title: $title }) { success attachment { id title } } }",
+                    "variables": {
+                      "url": "https://support.example.com/tickets/4821",
+                      "title": "Support ticket 4821"
+                    }
+                  },
+                  "bind": {
+                    "variables.issueId": "found.data.issue.id"
+                  }
+                },
+                "show": [
+                  "linked.data.attachmentCreate.attachment.title"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "watch-team-issues",
+            "title": "Watch a team's issues",
+            "summary": "Register a webhook for issue changes in one team. Requires an admin token.",
+            "steps": [
+              {
+                "title": "Pick the team",
+                "body": "Fetch the team whose issues you want to follow.",
+                "call": {
+                  "as": "teams",
+                  "operation": "executeGraphQl",
+                  "args": {
+                    "query": "query { teams(first: 1) { nodes { id key } } }"
+                  }
+                }
+              },
+              {
+                "title": "Register the webhook",
+                "body": "Linear posts each issue event to your HTTPS endpoint. Keep the signing secret private and use it to verify deliveries.",
+                "call": {
+                  "as": "hook",
+                  "operation": "executeGraphQl",
+                  "args": {
+                    "query": "mutation($teamId: String!, $url: String!) { webhookCreate(input: { teamId: $teamId, url: $url, resourceTypes: [\"Issue\", \"Comment\"] }) { success webhook { id enabled } } }",
+                    "variables": {
+                      "url": "https://hooks.example.com/linear"
+                    }
+                  },
+                  "bind": {
+                    "variables.teamId": "teams.data.teams.nodes[0].id"
+                  }
+                },
+                "show": [
+                  "hook.data.webhookCreate.webhook.enabled"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "f23374a3b1563d861b47171b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "GraphQL connections use Relay-style cursors and return up to 50 nodes by default. Request `nodes` and `pageInfo { hasNextPage endCursor }`, then pass `endCursor` as `after` while `hasNextPage` is true. Archived items are hidden unless you set `includeArchived: true`.",
+        "errors": "GraphQL errors arrive in an `errors` array with a message, a path, and often an `extensions.code`. A 200 response can hold both data and errors, so check `errors` every time.",
+        "rateLimits": "Linear limits both requests and query complexity per hour. The standard OAuth allowance is 5,000 requests and 2,000,000 complexity points per user, and a single query may cost at most 10,000 points. Set a small `first` on nested connections to lower cost. A limited request returns 429 with the `RATELIMITED` code, and the `Retry-After` header says how long to wait.",
+        "webhooks": "Webhooks deliver changes to issues, comments, projects, and other resources. Only workspace admins, or OAuth apps with the `admin` scope, can manage them, using the `webhookCreate` mutation. Verify the HMAC signature in the `Linear-Signature` header. Linear advises against polling."
+      }
+    },
+    "groups": {
+      "hash": "60512a59f3a49e06a7db7a91",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "graphql",
+            "title": "GraphQL",
+            "summary": "Run queries and mutations against the Linear workspace.",
+            "operations": [
+              "executeGraphQl"
+            ]
+          },
+          {
+            "id": "oauth",
+            "title": "OAuth",
+            "summary": "Exchange authorization codes and revoke tokens.",
+            "operations": [
+              "exchangeOAuthToken",
+              "revokeOAuthToken"
+            ]
+          },
+          {
+            "id": "rest-endpoints",
+            "title": "REST webhooks and attachments",
+            "summary": "REST-style routes from this provider's definition. Linear's public API handles these through GraphQL.",
+            "operations": [
+              "listWebhooks",
+              "createWebhook",
+              "getWebhook",
+              "updateWebhook",
+              "deleteWebhook",
+              "createAttachment"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/executeGraphQl": {
+      "hash": "57c18e90a47387067e41f64f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a GraphQL query or mutation against the Linear workspace.",
+        "notes": "Pass dynamic values in `variables` and inspect `errors` even when the call succeeds.",
+        "example": {
+          "args": {
+            "query": "query TeamIssues($key: String!) { issues(first: 10, filter: { team: { key: { eq: $key } } }) { nodes { identifier title } } }",
+            "variables": {
+              "key": "ENG"
+            },
+            "operationName": "TeamIssues"
+          },
+          "read": [
+            "data.issues.nodes[0].title"
+          ]
+        }
+      }
+    },
+    "operations/exchangeOAuthToken": {
+      "hash": "20b055bfd0840a13d0e50f04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Trades an OAuth authorization code for an access token and a refresh token.",
+        "notes": "Access tokens from this flow expire after 24 hours. This operation supports only the authorization code grant.",
+        "example": {
+          "args": {
+            "code": "example-authorization-code",
+            "redirect_uri": "https://app.example.com/oauth/linear/callback",
+            "client_id": "example-client-id",
+            "client_secret": "example-client-secret",
+            "grant_type": "authorization_code"
+          },
+          "read": [
+            "scope",
+            "expires_in"
+          ]
+        }
+      }
+    },
+    "operations/revokeOAuthToken": {
+      "hash": "0a2b5c509db74b9c5e94dd9e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invalidates an OAuth access token when a user disconnects Linear.",
+        "notes": "Uses the legacy `access_token` form field, which Linear still accepts. A token that was already revoked produces a 400.",
+        "example": {
+          "args": {
+            "access_token": "example-access-token"
+          }
+        }
+      }
+    },
+    "operations/listWebhooks": {
+      "hash": "edefe03cec9a40bd7dfec26f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Describes a REST call that lists the workspace's webhooks.",
+        "notes": "Linear's public API does not expose this REST route. Query `webhooks` with `executeGraphQl`.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "nodes[0].url",
+            "pageInfo.hasNextPage"
+          ]
+        }
+      }
+    },
+    "operations/createWebhook": {
+      "hash": "c0f395e51e12b9795318a5a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Describes a REST call that subscribes an endpoint to Linear events.",
+        "notes": "Linear's public API does not expose this REST route. Use the `webhookCreate` mutation with `executeGraphQl`.",
+        "example": {
+          "args": {
+            "url": "https://hooks.example.com/linear",
+            "resourceTypes": [
+              "Issue",
+              "Comment"
+            ],
+            "teamId": "9cfb482a-81e3-4154-b5b9-2c805e70a02d"
+          },
+          "read": [
+            "id",
+            "enabled"
+          ]
+        }
+      }
+    },
+    "operations/getWebhook": {
+      "hash": "7e4d1794279e7aa54cabcdac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Describes a REST call that reads one webhook's configuration.",
+        "notes": "Linear's public API does not expose this REST route. Query `webhook(id: ...)` with `executeGraphQl`.",
+        "example": {
+          "args": {
+            "webhookId": "f21a64b7-3c9e-4d58-a1f0-6b2d8e7c5a93"
+          },
+          "read": [
+            "url",
+            "enabled"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhook": {
+      "hash": "4208d1c9337419b14d97d0ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Describes a REST call that changes a webhook's endpoint, events, or enabled state.",
+        "notes": "Linear's public API does not expose this REST route. Use the `webhookUpdate` mutation with `executeGraphQl`.",
+        "example": {
+          "args": {
+            "webhookId": "f21a64b7-3c9e-4d58-a1f0-6b2d8e7c5a93",
+            "enabled": false
+          },
+          "read": [
+            "id",
+            "enabled"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "dd9d42d39a573a28b7b57922",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Describes a REST call that permanently removes a webhook.",
+        "notes": "Linear's public API does not expose this REST route. Use the `webhookDelete` mutation with `executeGraphQl`.",
+        "example": {
+          "args": {
+            "webhookId": "f21a64b7-3c9e-4d58-a1f0-6b2d8e7c5a93"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/createAttachment": {
+      "hash": "7f91f7151b3942bb84ac4ad2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Describes a REST call that links an external resource to an issue.",
+        "notes": "Linear's public API does not expose this REST route. Use the `attachmentCreate` mutation with `executeGraphQl`.",
+        "example": {
+          "args": {
+            "issueId": "c7d4e1a2-5b68-4f39-8e0c-2a9b7d6f1e34",
+            "url": "https://support.example.com/tickets/4821",
+            "title": "Support ticket 4821",
+            "subtitle": "Reported by a customer"
+          },
+          "read": [
+            "attachment.id"
+          ]
+        }
+      }
+    }
+  }
+}

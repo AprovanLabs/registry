@@ -1,0 +1,1770 @@
+{
+  "schemaVersion": 1,
+  "provider": "telegram",
+  "units": {
+    "overview": {
+      "hash": "f777d4ce671b041a859e6fcc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Telegram Bot API lets a bot exchange messages with users, groups, and channels, receive updates, moderate chats, and accept payments. This client covers the Bot API 5.0 method set.",
+        "audience": "Developers building chatbots, notification services, community moderators, and commerce bots on Telegram.",
+        "capabilities": [
+          "Send text, media, locations, contacts, and polls",
+          "Receive incoming updates by long polling or webhook",
+          "Edit, pin, forward, and delete messages",
+          "Respond to inline queries and keyboard callbacks",
+          "Moderate group members and administer chats",
+          "Manage sticker sets",
+          "Send invoices and handle payment checks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "74de0f32e2b262801808e670",
+      "refs": "3484fb73c91697c2174414c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create a bot with @BotFather in Telegram and connect its HTTP API token as this provider's credential.",
+        "call": {
+          "operation": "postGetme",
+          "args": {},
+          "description": "Fetches the identity of the bot.",
+          "read": [
+            "result.username",
+            "result.can_join_groups"
+          ]
+        },
+        "result": "This prints your bot's username and whether it can be added to groups, which confirms the token works."
+      }
+    },
+    "authentication": {
+      "hash": "aeb862940ee1aa94916a7466",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Every request carries the bot token in the URL path. Anyone holding the token controls the bot.",
+        "setup": [
+          "Open a chat with @BotFather in Telegram.",
+          "Send `/newbot` and choose a display name and a username.",
+          "Copy the HTTP API token that BotFather returns.",
+          "Store the token as this provider's credential. Revoke it with `/revoke` in BotFather if it leaks."
+        ],
+        "scopes": [],
+        "docsUrl": "https://core.telegram.org/bots/api#authorizing-your-bot"
+      }
+    },
+    "guides": {
+      "hash": "c9eda668245364d8843272b1",
+      "refs": "938276686b59496fdcf61b1d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "reply-to-update",
+            "title": "Reply to an incoming message",
+            "summary": "Fetch pending updates and answer the first message in the same chat.",
+            "steps": [
+              {
+                "title": "Fetch updates",
+                "body": "`timeout` keeps the request open while waiting. Polling works only when no webhook is set.",
+                "call": {
+                  "operation": "postGetupdates",
+                  "as": "updates",
+                  "args": {
+                    "limit": 10,
+                    "timeout": 20,
+                    "allowed_updates": [
+                      "message"
+                    ]
+                  }
+                },
+                "show": [
+                  "updates.result[0].message.text"
+                ]
+              },
+              {
+                "title": "Send a reply",
+                "body": "Address the chat the message came from and quote the original.",
+                "call": {
+                  "operation": "postSendmessage",
+                  "as": "reply",
+                  "args": {
+                    "text": "Thanks, we received your message."
+                  },
+                  "bind": {
+                    "chat_id": "updates.result[0].message.chat.id",
+                    "reply_to_message_id": "updates.result[0].message.message_id"
+                  }
+                },
+                "show": [
+                  "reply.result.message_id"
+                ]
+              },
+              {
+                "title": "Confirm handled updates",
+                "body": "On the next poll, set `offset` to one more than the highest `update_id` you processed.",
+                "show": [
+                  "updates.result[0].update_id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pinned-announcement",
+            "title": "Post and pin an announcement",
+            "summary": "Check a group, post an announcement, and pin it.",
+            "inputs": {
+              "chatId": -1001482937605
+            },
+            "steps": [
+              {
+                "title": "Check the group",
+                "body": "Make sure the bot can see the chat.",
+                "call": {
+                  "operation": "postGetchat",
+                  "as": "group",
+                  "args": {},
+                  "bind": {
+                    "chat_id": "chatId"
+                  }
+                },
+                "show": [
+                  "group.result.title"
+                ]
+              },
+              {
+                "title": "Post the announcement",
+                "body": "Publish the notice in the group.",
+                "call": {
+                  "operation": "postSendmessage",
+                  "as": "notice",
+                  "args": {
+                    "text": "*Maintenance tonight* from 22:00 UTC.",
+                    "parse_mode": "Markdown"
+                  },
+                  "bind": {
+                    "chat_id": "group.result.id"
+                  }
+                }
+              },
+              {
+                "title": "Pin it",
+                "body": "The bot needs the right to pin messages.",
+                "call": {
+                  "operation": "postPinchatmessage",
+                  "as": "pinned",
+                  "args": {
+                    "disable_notification": true
+                  },
+                  "bind": {
+                    "chat_id": "notice.result.chat.id",
+                    "message_id": "notice.result.message_id"
+                  }
+                },
+                "show": [
+                  "pinned.result"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "share-live-location",
+            "title": "Share a delivery's live location",
+            "summary": "Start sharing a live location, move it, and stop sharing on arrival.",
+            "inputs": {
+              "chatId": 482910374
+            },
+            "steps": [
+              {
+                "title": "Start sharing",
+                "body": "`live_period` sets how many seconds the location stays live.",
+                "call": {
+                  "operation": "postSendlocation",
+                  "as": "live",
+                  "args": {
+                    "latitude": 52.52,
+                    "longitude": 13.405,
+                    "live_period": 1800
+                  },
+                  "bind": {
+                    "chat_id": "chatId"
+                  }
+                }
+              },
+              {
+                "title": "Move the location",
+                "body": "Send the courier's new coordinates.",
+                "call": {
+                  "operation": "postEditmessagelivelocation",
+                  "as": "moved",
+                  "args": {
+                    "latitude": 52.5235,
+                    "longitude": 13.4112,
+                    "heading": 60
+                  },
+                  "bind": {
+                    "chat_id": "live.result.chat.id",
+                    "message_id": "live.result.message_id"
+                  }
+                },
+                "show": [
+                  "moved.result.location"
+                ]
+              },
+              {
+                "title": "Stop sharing",
+                "body": "End live updates when the delivery arrives.",
+                "call": {
+                  "operation": "postStopmessagelivelocation",
+                  "as": "stopped",
+                  "args": {},
+                  "bind": {
+                    "chat_id": "live.result.chat.id",
+                    "message_id": "live.result.message_id"
+                  }
+                },
+                "show": [
+                  "stopped.ok"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "336207effd6e027f87714365",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most methods return a single result. Page through updates with `offset` and `limit` on `postGetupdates`, and answer long inline queries in pages with `next_offset`.",
+        "errors": "Responses include an `ok` flag. Failures carry `error_code` and `description`. A 403 often means the user blocked the bot, and a 409 means polling conflicts with an active webhook.",
+        "rateLimits": "Telegram advises at most about one message per second in a chat, 20 per minute in a group, and 30 per second overall. On a 429, wait the number of seconds in `parameters.retry_after`.",
+        "webhooks": "Register an HTTPS endpoint with `postSetwebhook` to receive each update as a POST. Inspect delivery problems with `postGetwebhookinfo` and return to polling with `postDeletewebhook`."
+      }
+    },
+    "groups": {
+      "hash": "68c03db440d7b8faf89b6968",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "bot-and-updates",
+            "title": "Bot and updates",
+            "summary": "Identify the bot, manage commands, and receive updates.",
+            "operations": [
+              "postClose",
+              "postDeletewebhook",
+              "postGetme",
+              "postGetmycommands",
+              "postGetupdates",
+              "postGetwebhookinfo",
+              "postLogout",
+              "postSetmycommands",
+              "postSetwebhook"
+            ]
+          },
+          {
+            "id": "messages",
+            "title": "Messages",
+            "summary": "Send, edit, forward, pin, and delete messages.",
+            "operations": [
+              "postCopymessage",
+              "postDeletemessage",
+              "postEditmessagecaption",
+              "postEditmessagelivelocation",
+              "postEditmessagemedia",
+              "postEditmessagereplymarkup",
+              "postEditmessagetext",
+              "postForwardmessage",
+              "postPinchatmessage",
+              "postSendchataction",
+              "postSendmessage",
+              "postUnpinchatmessage"
+            ]
+          },
+          {
+            "id": "games-payments-and-interactions",
+            "title": "Games, payments, and interactions",
+            "summary": "Handle callbacks, inline queries, payments, games, and Passport.",
+            "operations": [
+              "postAnswercallbackquery",
+              "postAnswerinlinequery",
+              "postAnswerprecheckoutquery",
+              "postAnswershippingquery",
+              "postGetgamehighscores",
+              "postSenddice",
+              "postSendgame",
+              "postSendinvoice",
+              "postSendpoll",
+              "postSetgamescore",
+              "postSetpassportdataerrors",
+              "postStoppoll"
+            ]
+          },
+          {
+            "id": "stickers",
+            "title": "Stickers",
+            "summary": "Send stickers and manage sticker sets.",
+            "operations": [
+              "postAddstickertoset",
+              "postCreatenewstickerset",
+              "postDeletechatstickerset",
+              "postDeletestickerfromset",
+              "postGetstickerset",
+              "postSendsticker",
+              "postSetchatstickerset",
+              "postSetstickerpositioninset",
+              "postSetstickersetthumb",
+              "postUploadstickerfile"
+            ]
+          },
+          {
+            "id": "media-and-locations",
+            "title": "Media and locations",
+            "summary": "Send media, files, contacts, and locations.",
+            "operations": [
+              "postGetfile",
+              "postGetuserprofilephotos",
+              "postSendanimation",
+              "postSendaudio",
+              "postSendcontact",
+              "postSenddocument",
+              "postSendlocation",
+              "postSendmediagroup",
+              "postSendphoto",
+              "postSendvenue",
+              "postSendvideo",
+              "postSendvideonote",
+              "postSendvoice",
+              "postStopmessagelivelocation"
+            ]
+          },
+          {
+            "id": "moderation",
+            "title": "Moderation",
+            "summary": "Manage chat members and their rights.",
+            "operations": [
+              "postGetchatadministrators",
+              "postGetchatmember",
+              "postGetchatmemberscount",
+              "postKickchatmember",
+              "postPromotechatmember",
+              "postRestrictchatmember",
+              "postSetchatadministratorcustomtitle",
+              "postUnbanchatmember"
+            ]
+          },
+          {
+            "id": "chats",
+            "title": "Chats",
+            "summary": "Inspect and administer groups and channels.",
+            "operations": [
+              "postDeletechatphoto",
+              "postExportchatinvitelink",
+              "postGetchat",
+              "postLeavechat",
+              "postSetchatdescription",
+              "postSetchatpermissions",
+              "postSetchatphoto",
+              "postSetchattitle",
+              "postUnpinallchatmessages"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/postAddstickertoset": {
+      "hash": "8e9847706d79e9215f0bd0b5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a sticker to a set the bot created.",
+        "example": {
+          "args": {
+            "name": "team_cats_by_acme_alerts_bot",
+            "user_id": 482910374,
+            "emojis": "😺",
+            "png_sticker": "CAACAgIAAxkBAAIBY2V"
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postAnswercallbackquery": {
+      "hash": "aa3a56ac3063fcb623d231e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Responds to a tap on an inline keyboard button.",
+        "notes": "Always answer callback queries so the button stops showing progress.",
+        "example": {
+          "args": {
+            "callback_query_id": "4382bfdwdsb323b2d9",
+            "text": "Saved!"
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postAnswerinlinequery": {
+      "hash": "73c9f6b46447707bf7954ee8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns up to 50 results for an inline query.",
+        "example": {
+          "args": {
+            "inline_query_id": "9281726354123",
+            "results": [
+              {
+                "type": "article",
+                "id": "1",
+                "title": "Shipping FAQ",
+                "input_message_content": {
+                  "message_text": "Orders ship within two business days."
+                }
+              }
+            ]
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postAnswerprecheckoutquery": {
+      "hash": "4d098497b818617ac03e13fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Approves or rejects a payment just before it is charged.",
+        "notes": "Respond within 10 seconds.",
+        "example": {
+          "args": {
+            "pre_checkout_query_id": "3872145690",
+            "ok": true
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postAnswershippingquery": {
+      "hash": "61a0c7190c0ec761d05505a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Offers shipping options for an invoice with flexible shipping.",
+        "example": {
+          "args": {
+            "shipping_query_id": "3872145691",
+            "ok": true,
+            "shipping_options": [
+              {
+                "id": "std",
+                "title": "Standard",
+                "prices": [
+                  {
+                    "label": "Shipping",
+                    "amount": 500
+                  }
+                ]
+              }
+            ]
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postClose": {
+      "hash": "eb66ac476ff332384d363749",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Closes the bot instance before moving it to another local Bot API server.",
+        "notes": "Returns 429 during the first 10 minutes after launch.",
+        "example": {
+          "args": {},
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postCopymessage": {
+      "hash": "d909ccb30859783ad25e9cd0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Copies a message to another chat without a link to the original.",
+        "example": {
+          "args": {
+            "chat_id": 482910374,
+            "from_chat_id": -1001482937605,
+            "message_id": 1842
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postCreatenewstickerset": {
+      "hash": "695b2c9efe6893873aa0e5a0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a sticker set owned by a user.",
+        "notes": "`name` must end in `_by_` followed by the bot's username.",
+        "example": {
+          "args": {
+            "name": "team_cats_by_acme_alerts_bot",
+            "user_id": 482910374,
+            "title": "Team Cats",
+            "emojis": "😺",
+            "png_sticker": "CAACAgIAAxkBAAIBY2V"
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postDeletechatphoto": {
+      "hash": "e86b4f028eb4b66039095455",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the profile photo of a group or channel.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postDeletechatstickerset": {
+      "hash": "7f0a6f8619ee1e65c486dbc6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the group sticker set from a supergroup.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postDeletemessage": {
+      "hash": "e42cd40b243aa1bcb79acb56",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a message from a chat.",
+        "notes": "Messages can generally be deleted only within 48 hours.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "message_id": 1842
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postDeletestickerfromset": {
+      "hash": "7171b1437d8ef40146bd94b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a sticker from a set created by the bot.",
+        "example": {
+          "args": {
+            "sticker": "CAACAgIAAxkBAAIBY2V"
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postDeletewebhook": {
+      "hash": "eb8536c63e0748e9b8003e4d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the webhook so the bot can poll for updates again.",
+        "example": {
+          "args": {
+            "drop_pending_updates": true
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postEditmessagecaption": {
+      "hash": "3edc96ea6ae3e971bc77fa78",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the caption of a media message.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "message_id": 1842,
+            "caption": "Updated agenda"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/postEditmessagelivelocation": {
+      "hash": "7c4f3bcf1a1a334f11823815",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves the point shown in a live location message.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "message_id": 1842,
+            "latitude": 52.5235,
+            "longitude": 13.4112,
+            "heading": 90
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/postEditmessagemedia": {
+      "hash": "9f15afed81e3b7099192c240",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the media in an existing message.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "message_id": 1842,
+            "media": {
+              "type": "photo",
+              "media": "https://example.com/images/launch.jpg"
+            }
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/postEditmessagereplymarkup": {
+      "hash": "3c121508e63534c5ba9565bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the inline keyboard attached to a message.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "message_id": 1842,
+            "reply_markup": {
+              "inline_keyboard": [
+                [
+                  {
+                    "text": "Open status page",
+                    "url": "https://status.example.com"
+                  }
+                ]
+              ]
+            }
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/postEditmessagetext": {
+      "hash": "3e980f5d728305ba6fc4d053",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the text of a message the bot sent.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "message_id": 1842,
+            "text": "Deployment finished successfully."
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/postExportchatinvitelink": {
+      "hash": "00bfa43a00677c4ad8ad2230",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a new primary invite link and revokes the previous one.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postForwardmessage": {
+      "hash": "cc04be69e9fe3c14f6b0ea63",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Forwards a message to another chat with attribution.",
+        "example": {
+          "args": {
+            "chat_id": 482910374,
+            "from_chat_id": -1001482937605,
+            "message_id": 1842
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postGetchat": {
+      "hash": "45f5247fbdea969525b594c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns current details about a chat.",
+        "notes": "Accepts a numeric ID or a public `@username`.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605
+          },
+          "read": [
+            "result.type",
+            "result.title"
+          ]
+        }
+      }
+    },
+    "operations/postGetchatadministrators": {
+      "hash": "7211ff084183c624a986ce12",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the administrators of a chat.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605
+          },
+          "read": [
+            "result[0].user.username"
+          ]
+        }
+      }
+    },
+    "operations/postGetchatmember": {
+      "hash": "67af23a53aa5d38635a612fe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a user's membership status and rights in a chat.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "user_id": 482910374
+          },
+          "read": [
+            "result.status"
+          ]
+        }
+      }
+    },
+    "operations/postGetchatmemberscount": {
+      "hash": "40df66b3f9c4c9919c98aade",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the number of members in a chat.",
+        "notes": "Telegram now calls this method `getChatMemberCount`.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postGetfile": {
+      "hash": "e497336a17300347d73d9d07",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Prepares a file for download and returns its path.",
+        "notes": "Download from `https://api.telegram.org/file/bot` followed by the token and path. Files are limited to 20 MB.",
+        "example": {
+          "args": {
+            "file_id": "AgACAgIAAxkBAAIBZGV"
+          },
+          "read": [
+            "result.file_path",
+            "result.file_size"
+          ]
+        }
+      }
+    },
+    "operations/postGetgamehighscores": {
+      "hash": "2e63a06c076e41e25ae487dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns high scores for a game around a given user.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "message_id": 1842,
+            "user_id": 482910374
+          },
+          "read": [
+            "result[0].score"
+          ]
+        }
+      }
+    },
+    "operations/postGetme": {
+      "hash": "70815a8232ea1dd01e2362a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns basic information about the bot.",
+        "example": {
+          "args": {},
+          "read": [
+            "result.id",
+            "result.username"
+          ]
+        }
+      }
+    },
+    "operations/postGetmycommands": {
+      "hash": "066308e829e12aafc5980d51",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the commands currently configured for the bot.",
+        "example": {
+          "args": {},
+          "read": [
+            "result[0].command"
+          ]
+        }
+      }
+    },
+    "operations/postGetstickerset": {
+      "hash": "09e655908f82a02b1711e0c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a sticker set and its stickers.",
+        "example": {
+          "args": {
+            "name": "team_cats_by_acme_alerts_bot"
+          },
+          "read": [
+            "result.title",
+            "result.stickers[0].file_id"
+          ]
+        }
+      }
+    },
+    "operations/postGetupdates": {
+      "hash": "2740ec6c6a3c729e1435f202",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Receives incoming updates with long polling.",
+        "notes": "Set `offset` to the last `update_id` plus one to confirm updates. Telegram keeps updates for up to 24 hours.",
+        "example": {
+          "args": {
+            "offset": 872634101,
+            "timeout": 30
+          },
+          "read": [
+            "result[0].update_id",
+            "result[0].message"
+          ]
+        }
+      }
+    },
+    "operations/postGetuserprofilephotos": {
+      "hash": "ba2ac6ea80c6a31b0d67e738",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a user's profile photos.",
+        "example": {
+          "args": {
+            "user_id": 482910374,
+            "limit": 5
+          },
+          "read": [
+            "result.total_count",
+            "result.photos[0][0].file_id"
+          ]
+        }
+      }
+    },
+    "operations/postGetwebhookinfo": {
+      "hash": "86918800f9f9026f4da798c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status of the bot's webhook.",
+        "example": {
+          "args": {},
+          "read": [
+            "result.url",
+            "result.pending_update_count"
+          ]
+        }
+      }
+    },
+    "operations/postKickchatmember": {
+      "hash": "f952841daaba4ef69a0fffc3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Bans a user from a group or channel.",
+        "notes": "Telegram now calls this method `banChatMember`. `until_date` sets a temporary ban.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "user_id": 482910374
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postLeavechat": {
+      "hash": "d4cb86a8f2c73aeffa6137e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Makes the bot leave a group or channel.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postLogout": {
+      "hash": "c198e0023550549f526f0e01",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Logs the bot out of the cloud Bot API before using a local server.",
+        "notes": "The bot cannot log back in to the cloud server for 10 minutes.",
+        "example": {
+          "args": {},
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postPinchatmessage": {
+      "hash": "c885389f27d51ae5c2160177",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pins a message in a chat.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "message_id": 1842,
+            "disable_notification": true
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postPromotechatmember": {
+      "hash": "31dd8968fba4235802a92e2f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants or removes administrator rights for a member.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "user_id": 482910374,
+            "can_delete_messages": true,
+            "can_pin_messages": true
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postRestrictchatmember": {
+      "hash": "dfb392ac300228c2797d5f01",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restricts what one member can do in a supergroup.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "user_id": 482910374,
+            "permissions": {
+              "can_send_messages": false
+            },
+            "until_date": 1798761600
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postSendanimation": {
+      "hash": "785fba74e875c6a452bd76f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a GIF or a silent looping video.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "animation": "https://example.com/celebrate.gif",
+            "caption": "We shipped!"
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postSendaudio": {
+      "hash": "bc796a26db21385f3eb19848",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an audio track for the Telegram music player.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "audio": "https://example.com/episode-12.mp3",
+            "title": "Episode 12"
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postSendchataction": {
+      "hash": "328e01c2100da216fc538d9e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows a short status such as typing in the chat.",
+        "notes": "The status lasts about five seconds.",
+        "example": {
+          "args": {
+            "chat_id": 482910374,
+            "action": "typing"
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postSendcontact": {
+      "hash": "a0300a091e5808dd1e8c2ea2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a phone contact card.",
+        "example": {
+          "args": {
+            "chat_id": 482910374,
+            "phone_number": "+14155550123",
+            "first_name": "Ana",
+            "last_name": "Silva"
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postSenddice": {
+      "hash": "48a4a66f914f223958064232",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an animated die or similar emoji with a random value.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "emoji": "🎲"
+          },
+          "read": [
+            "result.message_id",
+            "result.dice.value"
+          ]
+        }
+      }
+    },
+    "operations/postSenddocument": {
+      "hash": "ea291090d7fd5d675aeeaecc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a general file such as a PDF.",
+        "notes": "Bots can upload files up to 50 MB.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "document": "https://example.com/report.pdf",
+            "caption": "December report"
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postSendgame": {
+      "hash": "0c503a0de0a44533c6d97373",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a game registered with BotFather.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "game_short_name": "quizrun"
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postSendinvoice": {
+      "hash": "68dc552ad0dd92a55ae79dc1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an invoice for a purchase.",
+        "notes": "Amounts are in the currency's smallest unit.",
+        "example": {
+          "args": {
+            "chat_id": 482910374,
+            "title": "Pro plan",
+            "description": "One month of Pro access",
+            "payload": "order-5521",
+            "provider_token": "example-provider-token-not-real",
+            "start_parameter": "pro",
+            "currency": "USD",
+            "prices": [
+              {
+                "label": "Pro monthly",
+                "amount": 999
+              }
+            ]
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postSendlocation": {
+      "hash": "be0925a471a31b3b0aae1c61",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a point on the map, optionally as a live location.",
+        "example": {
+          "args": {
+            "chat_id": 482910374,
+            "latitude": 48.8584,
+            "longitude": 2.2945
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postSendmediagroup": {
+      "hash": "e579f1567608b9cdf1554fac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an album of 2 to 10 media items.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "media": [
+              {
+                "type": "photo",
+                "media": "https://example.com/images/launch.jpg"
+              },
+              {
+                "type": "photo",
+                "media": "https://example.com/images/team.jpg"
+              }
+            ]
+          },
+          "read": [
+            "result[0].message_id"
+          ]
+        }
+      }
+    },
+    "operations/postSendmessage": {
+      "hash": "382a9e6f9510861f70c61702",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a text message to a chat.",
+        "notes": "Text is limited to 4096 characters. Users must start a private chat with the bot first.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "text": "Build 418 passed.",
+            "reply_markup": {
+              "inline_keyboard": [
+                [
+                  {
+                    "text": "Open status page",
+                    "url": "https://status.example.com"
+                  }
+                ]
+              ]
+            }
+          },
+          "read": [
+            "result.message_id",
+            "result.date"
+          ]
+        }
+      }
+    },
+    "operations/postSendphoto": {
+      "hash": "69f1716eaf5bd47af118527f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a photo by URL or file ID.",
+        "notes": "Reuse a returned `file_id` to resend the same file.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "photo": "https://example.com/images/launch.jpg",
+            "caption": "Launch day"
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postSendpoll": {
+      "hash": "bdca9cb34136fa3ae61f12ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a poll or quiz.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "question": "Where should we hold the offsite?",
+            "options": [
+              "Lisbon",
+              "Berlin"
+            ],
+            "is_anonymous": false
+          },
+          "read": [
+            "result.message_id",
+            "result.poll.id"
+          ]
+        }
+      }
+    },
+    "operations/postSendsticker": {
+      "hash": "b49e7135b636ad6a591fe549",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a sticker.",
+        "example": {
+          "args": {
+            "chat_id": 482910374,
+            "sticker": "CAACAgIAAxkBAAIBY2V"
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postSendvenue": {
+      "hash": "6eefda50d20913591b5a8c1f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a named venue with its address.",
+        "example": {
+          "args": {
+            "chat_id": 482910374,
+            "latitude": 40.7527,
+            "longitude": -73.9772,
+            "title": "Grand Central Terminal",
+            "address": "89 E 42nd St, New York"
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postSendvideo": {
+      "hash": "490a2394cd7df8339fa1787f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a video file.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "video": "https://example.com/demo.mp4",
+            "duration": 45
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postSendvideonote": {
+      "hash": "cd5c3f9888ee4e04099a0d80",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a round video message of up to one minute.",
+        "example": {
+          "args": {
+            "chat_id": 482910374,
+            "video_note": "DQACAgIAAxkBAAIBbGV",
+            "duration": 20
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postSendvoice": {
+      "hash": "056e8969d48c7e675828e7d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an audio clip shown as a voice message.",
+        "example": {
+          "args": {
+            "chat_id": 482910374,
+            "voice": "AwACAgIAAxkBAAIBcGV"
+          },
+          "read": [
+            "result.message_id"
+          ]
+        }
+      }
+    },
+    "operations/postSetchatadministratorcustomtitle": {
+      "hash": "9f089eaac15ca0f7d9cbe83e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets a custom title for an administrator the bot promoted.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "user_id": 482910374,
+            "custom_title": "Moderator"
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postSetchatdescription": {
+      "hash": "9defc09389aa9fa3fedce65a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the description of a group or channel.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "description": "Release announcements for Acme customers."
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postSetchatpermissions": {
+      "hash": "27f93dad4663e998f86968a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the default permissions for all members of a group.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "permissions": {
+              "can_send_messages": true,
+              "can_send_polls": false
+            }
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postSetchatphoto": {
+      "hash": "15ff19b50449c151d1baa3c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a new profile photo for a chat.",
+        "notes": "Requires a multipart file upload.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "photo": "group-logo.png"
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postSetchatstickerset": {
+      "hash": "3edae46c90f6389a27a65930",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assigns a group sticker set to a supergroup.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "sticker_set_name": "team_cats_by_acme_alerts_bot"
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postSetchattitle": {
+      "hash": "314491ddf196c7fcf77833c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a group or channel.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "title": "Acme Release Updates"
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postSetgamescore": {
+      "hash": "85dde2ab3093fac7c43a9178",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a user's score in a game.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "message_id": 1842,
+            "user_id": 482910374,
+            "score": 1250
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/postSetmycommands": {
+      "hash": "884c618da7ffc95e329e474e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the list of commands shown for the bot.",
+        "example": {
+          "args": {
+            "commands": [
+              {
+                "command": "start",
+                "description": "Begin using the bot"
+              },
+              {
+                "command": "status",
+                "description": "Show service status"
+              }
+            ]
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postSetpassportdataerrors": {
+      "hash": "bd28995ec4ec4114792a7ebc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Tells a user that some Telegram Passport data they shared is invalid.",
+        "example": {
+          "args": {
+            "user_id": 482910374,
+            "errors": [
+              {
+                "source": "unspecified",
+                "type": "passport",
+                "element_hash": "ZXhhbXBsZQ==",
+                "message": "Please upload a clearer scan."
+              }
+            ]
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postSetstickerpositioninset": {
+      "hash": "79c1837ce24a57f78f3a5b66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a sticker to another position in its set.",
+        "example": {
+          "args": {
+            "sticker": "CAACAgIAAxkBAAIBY2V",
+            "position": 0
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postSetstickersetthumb": {
+      "hash": "387bdf154a29463302881f2e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the thumbnail of a sticker set.",
+        "example": {
+          "args": {
+            "name": "team_cats_by_acme_alerts_bot",
+            "user_id": 482910374,
+            "thumb": "CAACAgIAAxkBAAIBY2V"
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postSetwebhook": {
+      "hash": "38ceaaddbc41702b64b329af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers an HTTPS URL where Telegram delivers updates.",
+        "notes": "Supported ports are 443, 80, 88, and 8443.",
+        "example": {
+          "args": {
+            "url": "https://bot.example.com/telegram",
+            "allowed_updates": [
+              "message",
+              "callback_query"
+            ]
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postStopmessagelivelocation": {
+      "hash": "83671f44a88ae8612e3ee44e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Ends updates to a live location early.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "message_id": 1842
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/postStoppoll": {
+      "hash": "8e37ef23f358723de1b77292",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Closes a poll the bot sent and returns the final results.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "message_id": 1842
+          },
+          "read": [
+            "result.total_voter_count",
+            "result.options"
+          ]
+        }
+      }
+    },
+    "operations/postUnbanchatmember": {
+      "hash": "bf0d4f2aa52e30b96e7b9bea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lifts a user's ban in a supergroup or channel.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "user_id": 482910374,
+            "only_if_banned": true
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postUnpinallchatmessages": {
+      "hash": "9e322f1059b0ee65b4878a96",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unpins every pinned message in a chat.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postUnpinchatmessage": {
+      "hash": "f065a48697500c482ccc9ee1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unpins one message, or the latest pinned message if none is given.",
+        "example": {
+          "args": {
+            "chat_id": -1001482937605,
+            "message_id": 1842
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/postUploadstickerfile": {
+      "hash": "7a2e9167ef0c21edebecc6a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a PNG for later use in a sticker set.",
+        "example": {
+          "args": {
+            "user_id": 482910374,
+            "png_sticker": "cat.png"
+          },
+          "read": [
+            "result.file_id"
+          ]
+        }
+      }
+    }
+  }
+}

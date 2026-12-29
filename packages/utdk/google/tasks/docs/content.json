@@ -1,0 +1,547 @@
+{
+  "schemaVersion": 1,
+  "provider": "google/tasks",
+  "units": {
+    "overview": {
+      "hash": "92fd7134887460680265ed2b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Google Tasks API reads and manages the task lists and to-do items in a signed-in user's Google Tasks account.",
+        "audience": "Developers building productivity apps, personal assistants, and integrations that sync to-dos between Google Tasks and other tools.",
+        "capabilities": [
+          "List and create task lists",
+          "Add tasks with notes and due dates",
+          "Mark tasks complete or reopen them",
+          "Organize subtasks and reorder tasks within a list",
+          "Find tasks changed since a given time",
+          "Hide completed tasks by clearing a list"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "d32ccefec13d2bc2347e9cd5",
+      "refs": "791d22c64b4a7c9da6c6f3fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Enable the Google Tasks API in a Google Cloud project, have the user grant OAuth 2.0 access, and connect the credential. The `tasks.readonly` scope is enough for this first call.",
+        "call": {
+          "operation": "tasksTasklistsList",
+          "args": {
+            "maxResults": 10
+          },
+          "description": "Lists the signed-in user's task lists.",
+          "read": [
+            "items[0].title",
+            "items[0].id"
+          ]
+        },
+        "result": "This prints the title and ID of the first task list. Pass that ID as `tasklist` to read or add tasks."
+      }
+    },
+    "authentication": {
+      "hash": "7eeed71883d23141b775e8b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Google Tasks requires an OAuth 2.0 access token from the user whose tasks you manage. Calls act only on that user's lists.",
+        "setup": [
+          "Create or select a project in the Google Cloud console and enable the Google Tasks API.",
+          "Configure the OAuth consent screen and add the Tasks scope you need.",
+          "Create an OAuth 2.0 client ID for your application.",
+          "Send the user through the consent flow and connect the resulting credential."
+        ],
+        "scopes": [
+          {
+            "name": "https://www.googleapis.com/auth/tasks",
+            "description": "Create, edit, organize, and delete all of the user's tasks."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/tasks.readonly",
+            "description": "View the user's tasks and task lists."
+          }
+        ],
+        "docsUrl": "https://developers.google.com/workspace/tasks/auth"
+      }
+    },
+    "guides": {
+      "hash": "de2f1d45911e43a0c021c77f",
+      "refs": "5b785b78c77f36419c80149d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "create-list-with-task",
+            "title": "Start a new list with a task",
+            "summary": "Create a task list, add a dated task, and nest a subtask under it.",
+            "steps": [
+              {
+                "title": "Create the list",
+                "body": "Give the new list a title. Google returns its ID.",
+                "call": {
+                  "operation": "tasksTasklistsInsert",
+                  "as": "list",
+                  "args": {
+                    "title": "Spring product launch"
+                  }
+                }
+              },
+              {
+                "title": "Add a task",
+                "body": "Only the date part of `due` is stored.",
+                "call": {
+                  "operation": "tasksTasksInsert",
+                  "as": "task",
+                  "args": {
+                    "title": "Finalize launch announcement",
+                    "notes": "Get sign-off from marketing before sending.",
+                    "due": "2027-02-12T00:00:00Z"
+                  },
+                  "bind": {
+                    "tasklist": "list.id"
+                  }
+                }
+              },
+              {
+                "title": "Add a subtask",
+                "body": "Use `queryParent` to nest the new task. The `parent` field in the body is read-only.",
+                "call": {
+                  "operation": "tasksTasksInsert",
+                  "as": "subtask",
+                  "args": {
+                    "title": "Collect product screenshots"
+                  },
+                  "bind": {
+                    "tasklist": "list.id",
+                    "queryParent": "task.id"
+                  }
+                },
+                "show": [
+                  "subtask.id",
+                  "subtask.parent"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "complete-a-task",
+            "title": "Review and complete an open task",
+            "summary": "Find an open task in the user's first list and mark it complete.",
+            "steps": [
+              {
+                "title": "Find a list",
+                "body": "List the user's task lists and take the first one.",
+                "call": {
+                  "operation": "tasksTasklistsList",
+                  "as": "lists",
+                  "args": {
+                    "maxResults": 10
+                  }
+                },
+                "show": [
+                  "lists.items[0].title"
+                ]
+              },
+              {
+                "title": "Load open tasks",
+                "body": "Exclude completed tasks so only outstanding work comes back.",
+                "call": {
+                  "operation": "tasksTasksList",
+                  "as": "openTasks",
+                  "args": {
+                    "showCompleted": false
+                  },
+                  "bind": {
+                    "tasklist": "lists.items[0].id"
+                  }
+                },
+                "show": [
+                  "openTasks.items[0].title"
+                ]
+              },
+              {
+                "title": "Mark it complete",
+                "body": "Patch the status to `completed`. Google fills in the `completed` timestamp.",
+                "call": {
+                  "operation": "tasksTasksPatch",
+                  "as": "done",
+                  "args": {
+                    "status": "completed"
+                  },
+                  "bind": {
+                    "tasklist": "lists.items[0].id",
+                    "task": "openTasks.items[0].id"
+                  }
+                },
+                "show": [
+                  "done.status",
+                  "done.completed"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reorder-tasks",
+            "title": "Move a task below a new one",
+            "summary": "Add a high-priority task to a list and place an existing task right after it.",
+            "inputs": {
+              "listId": "@default"
+            },
+            "steps": [
+              {
+                "title": "Read the current tasks",
+                "body": "Load the open tasks before inserting anything, so the first item is an existing task.",
+                "call": {
+                  "operation": "tasksTasksList",
+                  "as": "existing",
+                  "args": {
+                    "showCompleted": false
+                  },
+                  "bind": {
+                    "tasklist": "listId"
+                  }
+                },
+                "show": [
+                  "existing.items[0].title"
+                ]
+              },
+              {
+                "title": "Insert the urgent task",
+                "body": "Without `previous`, the new task goes first among its siblings.",
+                "call": {
+                  "operation": "tasksTasksInsert",
+                  "as": "urgent",
+                  "args": {
+                    "title": "Reply to the security review"
+                  },
+                  "bind": {
+                    "tasklist": "listId"
+                  }
+                }
+              },
+              {
+                "title": "Move the older task after it",
+                "body": "Ordering changes go through `tasksTasksMove`. Leaving out `parent` keeps the task at the top level.",
+                "call": {
+                  "operation": "tasksTasksMove",
+                  "as": "moved",
+                  "args": {},
+                  "bind": {
+                    "tasklist": "listId",
+                    "task": "existing.items[0].id",
+                    "previous": "urgent.id"
+                  }
+                },
+                "show": [
+                  "moved.title",
+                  "moved.position"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "935c692efe4a48d69a44ecf1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "`tasksTasklistsList` and `tasksTasksList` return `nextPageToken` while more results remain. Send it back as `pageToken`. `maxResults` defaults to 20 and accepts up to 100.",
+        "errors": "Google returns an HTTP status with an `error` object holding `code`, `message`, and `status`. A 401 means the access token is missing or expired, a 403 usually points to a missing scope, a disabled API, or an exceeded quota, and a 404 means the list or task was not found for this user.",
+        "rateLimits": "Google documents a courtesy limit of 50,000 queries per day. Requests above your project's quota fail with a quota error. Retry with exponential backoff when the limit is short-lived, and request a quota increase in the Google Cloud console if you need more capacity.",
+        "webhooks": "The Tasks API has no webhooks. Poll `tasksTasksList` with `updatedMin` set to the time of your last sync, and set `showDeleted` and `showHidden` to `true` so you also see removed and cleared tasks."
+      }
+    },
+    "groups": {
+      "hash": "e3432bba6432561722f95956",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "task-lists",
+            "title": "Task lists",
+            "summary": "List, create, rename, and delete the user's task lists.",
+            "operations": [
+              "tasksTasklistsList",
+              "tasksTasklistsInsert",
+              "tasksTasklistsGet",
+              "tasksTasklistsUpdate",
+              "tasksTasklistsPatch",
+              "tasksTasklistsDelete"
+            ]
+          },
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "summary": "Manage the tasks inside a list, including their order and completion.",
+            "operations": [
+              "tasksTasksList",
+              "tasksTasksInsert",
+              "tasksTasksGet",
+              "tasksTasksUpdate",
+              "tasksTasksPatch",
+              "tasksTasksDelete",
+              "tasksTasksMove",
+              "tasksTasksClear"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/tasksTasksClear": {
+      "hash": "e6b2d00e486664ca792eb7ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Hides every completed task in a list.",
+        "notes": "Cleared tasks stay in the account with `hidden` set. Include them again with `showHidden` on `tasksTasksList`.",
+        "example": {
+          "args": {
+            "tasklist": "@default"
+          }
+        }
+      }
+    },
+    "operations/tasksTasksList": {
+      "hash": "a9d323d8153bd558a5aeb4bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one page of tasks from a list, with optional date and status filters.",
+        "notes": "To see tasks completed in Google's own apps, set both `showCompleted` and `showHidden` to `true`.",
+        "example": {
+          "args": {
+            "tasklist": "@default",
+            "showCompleted": false,
+            "maxResults": 50
+          },
+          "read": [
+            "items[0].title",
+            "items[0].due"
+          ]
+        }
+      }
+    },
+    "operations/tasksTasksInsert": {
+      "hash": "09ac80ea3949279c61fc1eaf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a task to a list.",
+        "notes": "Google discards the time portion of `due`. Set `queryParent` to create a subtask.",
+        "example": {
+          "args": {
+            "tasklist": "@default",
+            "title": "Send invoice to Northwind",
+            "notes": "Attach the signed purchase order.",
+            "due": "2027-01-15T00:00:00Z"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/tasksTasksGet": {
+      "hash": "81434c99e96d370342e64189",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a single task by its ID.",
+        "example": {
+          "args": {
+            "tasklist": "@default",
+            "task": "dGFzay1pZC1leGFtcGxlMQ"
+          },
+          "read": [
+            "title",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/tasksTasksUpdate": {
+      "hash": "a46f6610d867d83d3ecc90d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the writable fields of a task.",
+        "notes": "This is a full update, so omitted fields such as `notes` or `due` can be lost. Use `tasksTasksPatch` to change only some fields.",
+        "example": {
+          "args": {
+            "tasklist": "@default",
+            "task": "dGFzay1pZC1leGFtcGxlMQ",
+            "id": "dGFzay1pZC1leGFtcGxlMQ",
+            "title": "Send revised invoice to Northwind",
+            "status": "needsAction"
+          },
+          "read": [
+            "title",
+            "updated"
+          ]
+        }
+      }
+    },
+    "operations/tasksTasksPatch": {
+      "hash": "637dc85e21c4579ea55b4897",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected fields of a task and keeps the rest.",
+        "notes": "The task's parent and position cannot be changed here. Use `tasksTasksMove`.",
+        "example": {
+          "args": {
+            "tasklist": "@default",
+            "task": "dGFzay1pZC1leGFtcGxlMQ",
+            "status": "completed"
+          },
+          "read": [
+            "status",
+            "completed"
+          ]
+        }
+      }
+    },
+    "operations/tasksTasksDelete": {
+      "hash": "1e055d9794492045cb9b4426",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one task from a list.",
+        "example": {
+          "args": {
+            "tasklist": "@default",
+            "task": "dGFzay1pZC1leGFtcGxlMQ"
+          }
+        }
+      }
+    },
+    "operations/tasksTasksMove": {
+      "hash": "1451c9cb089f3e21dd2ce953",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a task to a new position or under a different parent in the same list.",
+        "notes": "Omit `parent` to move the task to the top level and omit `previous` to put it first.",
+        "example": {
+          "args": {
+            "tasklist": "@default",
+            "task": "dGFzay1pZC1leGFtcGxlMg",
+            "parent": "dGFzay1pZC1leGFtcGxlMQ"
+          },
+          "read": [
+            "parent",
+            "position"
+          ]
+        }
+      }
+    },
+    "operations/tasksTasklistsList": {
+      "hash": "7e8bab4c9b250b6ae9289598",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the signed-in user's task lists.",
+        "example": {
+          "args": {
+            "maxResults": 50
+          },
+          "read": [
+            "items[0].id",
+            "items[0].title"
+          ]
+        }
+      }
+    },
+    "operations/tasksTasklistsInsert": {
+      "hash": "0e7e928e2af8a23a544795d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty task list for the user.",
+        "example": {
+          "args": {
+            "title": "Apartment move"
+          },
+          "read": [
+            "id",
+            "title"
+          ]
+        }
+      }
+    },
+    "operations/tasksTasklistsGet": {
+      "hash": "08c2c91425125599c83369f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the title and metadata of one task list.",
+        "notes": "Use `tasksTasksList` to read the tasks inside it.",
+        "example": {
+          "args": {
+            "tasklist": "MTIzNDU2Nzg5MDoxMjM6MA"
+          },
+          "read": [
+            "title",
+            "updated"
+          ]
+        }
+      }
+    },
+    "operations/tasksTasklistsUpdate": {
+      "hash": "ef0fb17dd014e7ea421a502b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces a task list's details with the ones you send.",
+        "example": {
+          "args": {
+            "tasklist": "MTIzNDU2Nzg5MDoxMjM6MA",
+            "id": "MTIzNDU2Nzg5MDoxMjM6MA",
+            "title": "Moving checklist"
+          },
+          "read": [
+            "title"
+          ]
+        }
+      }
+    },
+    "operations/tasksTasklistsPatch": {
+      "hash": "4fb3b2f4e0a9201ceeb2b992",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a task list with a partial update.",
+        "example": {
+          "args": {
+            "tasklist": "MTIzNDU2Nzg5MDoxMjM6MA",
+            "title": "Moving checklist"
+          },
+          "read": [
+            "title",
+            "updated"
+          ]
+        }
+      }
+    },
+    "operations/tasksTasklistsDelete": {
+      "hash": "bbd63b6e336e9dc2d89d878a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a task list and the tasks in it.",
+        "notes": "The user's default list cannot be deleted.",
+        "example": {
+          "args": {
+            "tasklist": "MTIzNDU2Nzg5MDoxMjM6MA"
+          }
+        }
+      }
+    }
+  }
+}

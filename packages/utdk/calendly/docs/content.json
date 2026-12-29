@@ -1,0 +1,2300 @@
+{
+  "schemaVersion": 1,
+  "provider": "calendly",
+  "units": {
+    "overview": {
+      "hash": "0b96dc760c340c9e467a41b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Calendly API lets applications book meetings, look up availability, and read and manage scheduling, contact, and meeting recap data in a Calendly account.",
+        "audience": "Developers who sync meetings into a CRM, embed custom scheduling in their product, or automate administration of a Calendly organization.",
+        "capabilities": [
+          "Find open time slots and book an invitee without a hosted scheduling page",
+          "List, inspect, and cancel scheduled events and view their invitees",
+          "Create and configure event types, availability schedules, and meeting limits",
+          "Generate single-use scheduling links for individual invitees",
+          "Manage contacts, contact lists, and private notes with reminders",
+          "Read Notetaker meeting recaps and transcripts",
+          "Invite and remove organization members and inspect groups and teams",
+          "Receive booking and other events through webhook subscriptions"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "1a9e3fa321ae362eadbf25b0",
+      "refs": "375c99ecd12f1616bd02dfc5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In Calendly, open the profile menu, go to **Developer**, and create a personal access token under **Personal access tokens**. Grant the `users:read` scope, then connect the token as this provider's credential.",
+        "call": {
+          "operation": "getCurrentUser",
+          "args": {},
+          "description": "Fetches the Calendly user behind the token.",
+          "read": [
+            "resource.name",
+            "resource.scheduling_url"
+          ]
+        },
+        "result": "You see the name and public scheduling page of the user who owns the token. The same `resource` also holds the user `uri` and `current_organization`, which most other calls ask for."
+      }
+    },
+    "authentication": {
+      "hash": "37ef327aef9155e25e08c69d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Calendly accepts a bearer token in the `Authorization` header. Use a personal access token for a private integration with one account, or OAuth 2.1 when other Calendly users will connect your app. Access depends on the scopes granted to the token and on the user's role in their organization.",
+        "setup": [
+          "Open your profile menu in Calendly, choose **Developer**, and open the **Personal access tokens** tab. Some accounts still manage tokens from the Integrations page.",
+          "Select **Create personal access token**, name the token, and select **Next**.",
+          "Choose at least one scope, then select **Create** and enter the verification code Calendly emails you.",
+          "Copy the token right away, because Calendly shows it only once.",
+          "Store the token as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "users:read",
+            "description": "Read user profiles, including the current user's URI and organization."
+          },
+          {
+            "name": "event_types:read",
+            "description": "Read event types and their available times."
+          },
+          {
+            "name": "event_types:write",
+            "description": "Create and update event types. Includes read access, as every write scope does."
+          },
+          {
+            "name": "scheduled_events:read",
+            "description": "Read scheduled events and their invitees, and receive invitee webhook events."
+          },
+          {
+            "name": "scheduled_events:write",
+            "description": "Book invitees, cancel events, and manage no-shows."
+          },
+          {
+            "name": "availability:read",
+            "description": "Read availability schedules, busy times, holidays, and meeting limits."
+          },
+          {
+            "name": "availability:write",
+            "description": "Change availability schedules, holidays, and meeting limits."
+          },
+          {
+            "name": "organizations:read",
+            "description": "Read organization details, memberships, invitations, and teams."
+          },
+          {
+            "name": "contacts:write",
+            "description": "Read and manage contacts, lists, custom fields, and notes."
+          },
+          {
+            "name": "meeting_recaps:read",
+            "description": "Read meeting recaps and transcripts."
+          },
+          {
+            "name": "scheduling_links:write",
+            "description": "Create single-use scheduling links."
+          },
+          {
+            "name": "webhooks:write",
+            "description": "Create, view, and delete webhook subscriptions. Also grant the read scopes for the events you subscribe to."
+          }
+        ],
+        "docsUrl": "https://developer.calendly.com/docs/authentication/overview"
+      }
+    },
+    "guides": {
+      "hash": "5a010215f354487a9c8d972d",
+      "refs": "05d6a823f858cb49469eeacf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "book-meeting",
+            "title": "Book the next open slot",
+            "summary": "Find one of your event types, look up its availability, and book a prospect into the first open slot.",
+            "steps": [
+              {
+                "title": "Identify yourself",
+                "body": "Calendly refers to resources by URI, so start by reading your user URI.",
+                "call": {
+                  "as": "me",
+                  "operation": "getCurrentUser",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Pick an active event type",
+                "body": "List the event types you can currently be booked for and inspect the first one.",
+                "call": {
+                  "as": "eventTypes",
+                  "operation": "listEventTypes",
+                  "args": {
+                    "active": true
+                  },
+                  "bind": {
+                    "user": "me.resource.uri"
+                  }
+                },
+                "show": [
+                  "eventTypes.collection[0].name"
+                ]
+              },
+              {
+                "title": "Look up open times",
+                "body": "Choose a future window of 31 days or less.",
+                "call": {
+                  "as": "slots",
+                  "operation": "listEventTypeAvailableTimes",
+                  "args": {
+                    "start_time": "2027-03-01T06:00:00Z",
+                    "end_time": "2027-03-06T06:00:00Z"
+                  },
+                  "bind": {
+                    "event_type": "eventTypes.collection[0].uri"
+                  }
+                }
+              },
+              {
+                "title": "Book the invitee",
+                "body": "Calendly sends the usual confirmation and calendar invite. If the event type requires a location, add a matching `location`.",
+                "call": {
+                  "as": "booking",
+                  "operation": "createEventInvitee",
+                  "args": {
+                    "invitee": {
+                      "name": "Marcus Bell",
+                      "email": "marcus.bell@brightline.example",
+                      "timezone": "America/New_York"
+                    }
+                  },
+                  "bind": {
+                    "event_type": "eventTypes.collection[0].uri",
+                    "start_time": "slots.collection[0].start_time"
+                  }
+                },
+                "show": [
+                  "booking.resource.event",
+                  "booking.resource.reschedule_url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "watch-bookings",
+            "title": "Get notified about new bookings",
+            "summary": "Preview a webhook payload, subscribe your server to new bookings, and confirm the subscription is active.",
+            "steps": [
+              {
+                "title": "Find your user and organization",
+                "body": "A user-scoped subscription needs both your user URI and your organization URI.",
+                "call": {
+                  "as": "me",
+                  "operation": "getCurrentUser",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Preview a payload",
+                "body": "See what an `invitee.created` delivery looks like using data from your account. Nothing is sent to your server yet.",
+                "call": {
+                  "as": "sample",
+                  "operation": "getSampleWebhookData",
+                  "args": {
+                    "event": "invitee.created",
+                    "scope": "user"
+                  },
+                  "bind": {
+                    "organization": "me.resource.current_organization",
+                    "user": "me.resource.uri"
+                  }
+                },
+                "show": [
+                  "sample.payload"
+                ]
+              },
+              {
+                "title": "Create the subscription",
+                "body": "Subscribe to the event you just previewed. Replace the signing key with a secret you generate and keep it on your server to verify deliveries.",
+                "call": {
+                  "as": "subscription",
+                  "operation": "createWebhookSubscription",
+                  "args": {
+                    "url": "https://hooks.northwind.example/calendly",
+                    "scope": "user",
+                    "signing_key": "example-webhook-secret"
+                  },
+                  "bind": {
+                    "events[0]": "sample.event",
+                    "organization": "me.resource.current_organization",
+                    "user": "me.resource.uri"
+                  }
+                }
+              },
+              {
+                "title": "Check your subscriptions",
+                "body": "Confirm that the subscription appears among your user-scoped webhooks.",
+                "call": {
+                  "as": "subscriptions",
+                  "operation": "listWebhookSubscriptions",
+                  "args": {
+                    "scope": "user"
+                  },
+                  "bind": {
+                    "organization": "subscription.resource.organization",
+                    "user": "me.resource.uri"
+                  }
+                },
+                "show": [
+                  "subscription.resource.state",
+                  "subscriptions.collection[0].callback_url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "follow-up-contact",
+            "title": "Organize a contact and schedule a follow-up",
+            "summary": "Find a contact by email, place them in a new list, and leave yourself a reminder to follow up.",
+            "steps": [
+              {
+                "title": "Find the contact",
+                "body": "Look up the contact by their exact email address.",
+                "call": {
+                  "as": "matches",
+                  "operation": "listContacts",
+                  "args": {
+                    "email": "marcus.bell@brightline.example"
+                  }
+                },
+                "show": [
+                  "matches.collection[0].name"
+                ]
+              },
+              {
+                "title": "Add them to a new list",
+                "body": "Create a static list with this contact as its first member.",
+                "call": {
+                  "as": "prospects",
+                  "operation": "createContactList",
+                  "args": {
+                    "name": "Q1 prospects"
+                  },
+                  "bind": {
+                    "contacts[0]": "matches.collection[0].uri"
+                  }
+                },
+                "show": [
+                  "prospects.resource.contact_count"
+                ]
+              },
+              {
+                "title": "Write a follow-up note",
+                "body": "Attach a private note with a reminder. Drop `remind_at` if your account does not include reminders.",
+                "call": {
+                  "as": "note",
+                  "operation": "createNote",
+                  "args": {
+                    "title": "Send proposal",
+                    "body": "Follow up with the onboarding proposal.",
+                    "remind_at": "2027-03-08T15:00:00Z"
+                  },
+                  "bind": {
+                    "contact": "matches.collection[0].uri"
+                  }
+                }
+              },
+              {
+                "title": "Review open reminders",
+                "body": "List the unfinished reminders for that contact.",
+                "call": {
+                  "as": "reminders",
+                  "operation": "listNotes",
+                  "args": {
+                    "completed": false
+                  },
+                  "bind": {
+                    "contact[0]": "note.resource.contact"
+                  }
+                },
+                "show": [
+                  "reminders.collection[0].title",
+                  "reminders.collection[0].remind_at"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "control-availability",
+            "title": "Set working hours and a booking cap",
+            "summary": "Apply one of your availability schedules to an event type and limit how often it can be booked.",
+            "steps": [
+              {
+                "title": "Load your profile",
+                "body": "Get the user URI that the next calls filter on.",
+                "call": {
+                  "as": "me",
+                  "operation": "getCurrentUser",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Find your event types",
+                "body": "List your active event types. Continue with the first one.",
+                "call": {
+                  "as": "eventTypes",
+                  "operation": "listEventTypes",
+                  "args": {
+                    "active": true
+                  },
+                  "bind": {
+                    "user": "me.resource.uri"
+                  }
+                },
+                "show": [
+                  "eventTypes.collection[0].name"
+                ]
+              },
+              {
+                "title": "Find your schedules",
+                "body": "Read the named availability schedules on your account.",
+                "call": {
+                  "as": "schedules",
+                  "operation": "listUserAvailabilitySchedules",
+                  "args": {},
+                  "bind": {
+                    "user": "me.resource.uri"
+                  }
+                },
+                "show": [
+                  "schedules.collection[0].name"
+                ]
+              },
+              {
+                "title": "Apply the schedule",
+                "body": "Attach that schedule to the event type. This works for event types that let each host use their own schedule.",
+                "call": {
+                  "as": "availability",
+                  "operation": "updateEventTypeAvailability",
+                  "args": {},
+                  "bind": {
+                    "event_type": "eventTypes.collection[0].uri",
+                    "availability_rule.user_availability_schedule": "schedules.collection[0].uri"
+                  }
+                }
+              },
+              {
+                "title": "Cap daily bookings",
+                "body": "Allow no more than three bookings a day for the same event type.",
+                "call": {
+                  "as": "limits",
+                  "operation": "updateEventTypeMeetingLimits",
+                  "args": {
+                    "daily_limit": 3
+                  },
+                  "bind": {
+                    "event_type": "availability.resource.event_type"
+                  }
+                },
+                "show": [
+                  "limits.resource.daily_limit"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "cc3046255e038e7c839cb9ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most list operations page with a cursor and default to 20 items. Set `count` to change the page size, up to 100 on most lists. Pass `pagination.next_page_token` back as `page_token` with the same filters, and stop when the token is `null`. Some collections, such as `listEventTypeAvailableTimes` and `listUserBusyTimes`, return everything at once.",
+        "errors": "Error bodies carry a `title` and a `message`, and validation errors can add a `details` array naming each bad parameter. A 400 points to invalid arguments, 401 to a bad or revoked token, 403 to a missing scope, role, or plan feature, and 404 to a resource that does not exist or is hidden from you. Conflicts such as duplicate names return 409. Filters and body fields that reference a resource take its full URI, while operations that address one resource take the UUID at the end of that URI.",
+        "rateLimits": "Calendly allows 500 requests per user per minute on paid plans and 50 on the Free plan. `createEventInvitee` has stricter limits that depend on the plan, and `deleteContact` allows 20 per minute. On a 429, wait the number of seconds in `X-RateLimit-Reset`, or use `Retry-After` when that header is present.",
+        "webhooks": "Call `createWebhookSubscription` to receive booking, no-show, event type, contact, routing form, and recap events at a public HTTPS URL. Organization scope requires an admin or owner, and each event also requires its related read scope. Verify signed deliveries with the HMAC-SHA256 value in the `Calendly-Webhook-Signature` header. Respond with 2xx and handle duplicates; Calendly retries failures for up to 24 hours and then disables the subscription."
+      }
+    },
+    "groups": {
+      "hash": "dcc8123e650396c937125398",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "scheduled-events",
+            "title": "Scheduled events and invitees",
+            "summary": "Book, view, and cancel meetings, and manage their invitees and no-shows.",
+            "operations": [
+              "listScheduledEvents",
+              "getScheduledEvent",
+              "createEventInvitee",
+              "createScheduledEventCancellation",
+              "listEventInvitees",
+              "getEventInvitee",
+              "createInviteeNoShow",
+              "getInviteeNoShow",
+              "deleteInviteeNoShow"
+            ]
+          },
+          {
+            "id": "event-types",
+            "title": "Event types",
+            "summary": "Create and configure event types and check their open time slots.",
+            "operations": [
+              "listEventTypes",
+              "getEventType",
+              "createEventType",
+              "createOneOffEventType",
+              "updateEventType",
+              "listEventTypeAvailableTimes",
+              "listEventTypeMemberships",
+              "listEventTypeNotificationSettings",
+              "updateEventTypeNotificationSettings"
+            ]
+          },
+          {
+            "id": "availability",
+            "title": "Availability",
+            "summary": "Manage working hours, busy times, and holidays.",
+            "operations": [
+              "listUserAvailabilitySchedules",
+              "getUserAvailabilitySchedule",
+              "createUserAvailabilitySchedule",
+              "updateUserAvailabilitySchedule",
+              "getEventTypeAvailability",
+              "updateEventTypeAvailability",
+              "listUserBusyTimes",
+              "listUserHolidays",
+              "updateUserHoliday"
+            ]
+          },
+          {
+            "id": "meeting-limits",
+            "title": "Meeting limits",
+            "summary": "Cap the number of meetings per user or per event type.",
+            "operations": [
+              "listUserMeetingLimits",
+              "updateUserMeetingLimits",
+              "listEventTypeMeetingLimits",
+              "updateEventTypeMeetingLimits"
+            ]
+          },
+          {
+            "id": "single-use-links",
+            "title": "Single-use links",
+            "summary": "Create standard or customized links that can be booked once.",
+            "operations": [
+              "createSchedulingLink",
+              "listShares",
+              "createShare",
+              "updateShare",
+              "deleteShare"
+            ]
+          },
+          {
+            "id": "contacts",
+            "title": "Contacts",
+            "summary": "Manage contacts, their custom fields, and the private notes attached to them.",
+            "operations": [
+              "listContacts",
+              "getContact",
+              "createContact",
+              "updateContact",
+              "deleteContact",
+              "listContactCustomFieldDefinitions",
+              "getContactCustomFieldDefinition",
+              "createContactCustomFieldDefinition",
+              "listNotes",
+              "getNote",
+              "createNote"
+            ]
+          },
+          {
+            "id": "contact-lists",
+            "title": "Contact lists",
+            "summary": "Organize contacts into lists and read saved views.",
+            "operations": [
+              "listContactLists",
+              "getContactList",
+              "createContactList",
+              "updateContactList",
+              "addContactsToStaticList",
+              "removeContactsFromStaticList"
+            ]
+          },
+          {
+            "id": "meeting-recaps",
+            "title": "Meeting recaps",
+            "summary": "Read and edit Notetaker recaps and transcripts.",
+            "operations": [
+              "listMeetingRecaps",
+              "getMeetingRecap",
+              "updateMeetingRecap",
+              "deleteMeetingRecap",
+              "getMeetingRecapTranscript"
+            ]
+          },
+          {
+            "id": "routing-forms",
+            "title": "Routing forms",
+            "summary": "Read routing forms and the responses submitted through them.",
+            "operations": [
+              "listRoutingForms",
+              "getRoutingForm",
+              "listRoutingFormSubmissions",
+              "getRoutingFormSubmission"
+            ]
+          },
+          {
+            "id": "users",
+            "title": "Users",
+            "summary": "Read user profiles and configured meeting locations.",
+            "operations": [
+              "getCurrentUser",
+              "getUser",
+              "listUserLocations"
+            ]
+          },
+          {
+            "id": "organizations",
+            "title": "Organizations, teams, and groups",
+            "summary": "Administer organization membership and inspect teams and groups.",
+            "operations": [
+              "getOrganization",
+              "listOrganizationMemberships",
+              "getOrganizationMembership",
+              "deleteOrganizationMembership",
+              "listOrganizationInvitations",
+              "getOrganizationInvitation",
+              "createOrganizationInvitation",
+              "revokeOrganizationInvitation",
+              "listTeams",
+              "getTeam",
+              "listGroups",
+              "getGroup",
+              "listGroupRelationships",
+              "getGroupRelationship"
+            ]
+          },
+          {
+            "id": "compliance",
+            "title": "Audit and compliance",
+            "summary": "Review activity and outgoing messages and request data deletion on Enterprise plans.",
+            "operations": [
+              "listActivityLogEntries",
+              "listOutgoingCommunications",
+              "deleteInviteeData",
+              "deleteScheduledEventData"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Subscribe to Calendly events and preview their payloads.",
+            "operations": [
+              "listWebhookSubscriptions",
+              "getWebhookSubscription",
+              "createWebhookSubscription",
+              "deleteWebhookSubscription",
+              "getSampleWebhookData"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listActivityLogEntries": {
+      "hash": "3419961a83a094653adc61aa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an organization's audit trail of actions taken by its members.",
+        "notes": "Requires an Enterprise subscription and the `activity_log:read` scope. Express `min_occurred_at` and `max_occurred_at` in UTC.",
+        "example": {
+          "args": {
+            "organization": "https://api.calendly.com/organizations/7c1e4b2a-9d3f-4e8a-b6c5-1f2a3d4e5b6c",
+            "min_occurred_at": "2027-01-01T00:00:00Z",
+            "count": 50
+          },
+          "read": [
+            "collection[0].action",
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/listUserAvailabilitySchedules": {
+      "hash": "c1b08265aca41d90d0015b89",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the named weekly availability schedules that belong to a user.",
+        "example": {
+          "args": {
+            "user": "https://api.calendly.com/users/3a9f6c1d-2e7b-4c5a-8d1e-6b4f9a2c7e10"
+          },
+          "read": [
+            "collection[0].name",
+            "collection[0].timezone"
+          ]
+        }
+      }
+    },
+    "operations/createUserAvailabilitySchedule": {
+      "hash": "dc0697017a37395d34fabbb5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a named availability schedule to the authenticated user's account.",
+        "notes": "Include exactly one `wday` rule for each of the seven weekdays, using an empty `intervals` array for days off. The schedule has no effect until you apply it to an event type, for example with `updateEventTypeAvailability`.",
+        "example": {
+          "args": {
+            "name": "Client hours",
+            "timezone": "America/Chicago",
+            "rules": [
+              {
+                "type": "wday",
+                "wday": "sunday",
+                "intervals": []
+              },
+              {
+                "type": "wday",
+                "wday": "monday",
+                "intervals": [
+                  {
+                    "from": "09:00",
+                    "to": "17:00"
+                  }
+                ]
+              },
+              {
+                "type": "wday",
+                "wday": "tuesday",
+                "intervals": [
+                  {
+                    "from": "09:00",
+                    "to": "17:00"
+                  }
+                ]
+              },
+              {
+                "type": "wday",
+                "wday": "wednesday",
+                "intervals": [
+                  {
+                    "from": "09:00",
+                    "to": "17:00"
+                  }
+                ]
+              },
+              {
+                "type": "wday",
+                "wday": "thursday",
+                "intervals": [
+                  {
+                    "from": "09:00",
+                    "to": "17:00"
+                  }
+                ]
+              },
+              {
+                "type": "wday",
+                "wday": "friday",
+                "intervals": [
+                  {
+                    "from": "10:00",
+                    "to": "14:00"
+                  }
+                ]
+              },
+              {
+                "type": "wday",
+                "wday": "saturday",
+                "intervals": []
+              }
+            ]
+          },
+          "read": [
+            "resource.uri",
+            "resource.default"
+          ]
+        }
+      }
+    },
+    "operations/getUserAvailabilitySchedule": {
+      "hash": "ba67552cc7a74e1337e13c8a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one availability schedule with its weekday rules and date overrides.",
+        "example": {
+          "args": {
+            "uuid": "5d2b8e4f-1a6c-4f9b-a3e7-8c5d1b6e2f40"
+          },
+          "read": [
+            "resource.name",
+            "resource.rules"
+          ]
+        }
+      }
+    },
+    "operations/updateUserAvailabilitySchedule": {
+      "hash": "a3b94446666dc713725713c3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames an availability schedule, adjusts its hours or time zone, or makes it the user's default.",
+        "notes": "Sending `rules` replaces the whole rule set, so read the schedule first and send back every rule. Edits apply to every event type that uses the schedule. Setting `default` to `false` is rejected.",
+        "example": {
+          "args": {
+            "uuid": "5d2b8e4f-1a6c-4f9b-a3e7-8c5d1b6e2f40",
+            "default": true
+          },
+          "read": [
+            "resource.default",
+            "resource.name"
+          ]
+        }
+      }
+    },
+    "operations/getEventTypeAvailability": {
+      "hash": "dda2b3932fc2d43fad7936e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows the hours during which an event type accepts bookings.",
+        "example": {
+          "args": {
+            "event_type": "https://api.calendly.com/event_types/9e4c7a1b-6f2d-4b8e-9a1c-3d7e5f8b2a60"
+          },
+          "read": [
+            "collection[0].availability_setting",
+            "collection[0].availability_rule.timezone"
+          ]
+        }
+      }
+    },
+    "operations/updateEventTypeAvailability": {
+      "hash": "f5d8b8a3b1726f1bbb50d90d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes when an event type can be booked by attaching a named schedule or setting custom hours.",
+        "notes": "Use one mode per call: `user_availability_schedule` for a named schedule, or `timezone` with optional `rules` for custom hours. Event types whose `availability_setting` is `all` reject named schedules.",
+        "example": {
+          "args": {
+            "event_type": "https://api.calendly.com/event_types/9e4c7a1b-6f2d-4b8e-9a1c-3d7e5f8b2a60",
+            "availability_rule": {
+              "user_availability_schedule": "https://api.calendly.com/user_availability_schedules/5d2b8e4f-1a6c-4f9b-a3e7-8c5d1b6e2f40"
+            }
+          },
+          "read": [
+            "resource.availability_setting",
+            "resource.availability_rule.name"
+          ]
+        }
+      }
+    },
+    "operations/listEventTypeMeetingLimits": {
+      "hash": "bf3d76b866653f018a7e4398",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the daily, weekly, and monthly booking caps on a single event type.",
+        "notes": "The result always holds one item, with `null` for each cap that is unset. Round robin hosts share one set of caps. Managed event type templates are not supported.",
+        "example": {
+          "args": {
+            "event_type": "https://api.calendly.com/event_types/9e4c7a1b-6f2d-4b8e-9a1c-3d7e5f8b2a60"
+          },
+          "read": [
+            "collection[0].daily_limit",
+            "collection[0].weekly_limit"
+          ]
+        }
+      }
+    },
+    "operations/updateEventTypeMeetingLimits": {
+      "hash": "882d8e957c4b88bb0e634371",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets or clears the maximum number of bookings an event type accepts per day, week, or month.",
+        "notes": "Send at least one cap between 1 and 9999, or `null` to remove it. If an admin locked the limits on a managed event type, the change fails with a `field_locked` error.",
+        "example": {
+          "args": {
+            "event_type": "https://api.calendly.com/event_types/9e4c7a1b-6f2d-4b8e-9a1c-3d7e5f8b2a60",
+            "daily_limit": 3,
+            "weekly_limit": 10
+          },
+          "read": [
+            "resource.daily_limit",
+            "resource.weekly_limit"
+          ]
+        }
+      }
+    },
+    "operations/listUserBusyTimes": {
+      "hash": "13fd0bf3c2564964ce1b7581",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the time blocks a user has already committed, in chronological order.",
+        "notes": "The range can span at most seven days and cannot start in the past. Events from connected calendars appear only when those calendars are set to check for conflicts.",
+        "example": {
+          "args": {
+            "user": "https://api.calendly.com/users/3a9f6c1d-2e7b-4c5a-8d1e-6b4f9a2c7e10",
+            "start_time": "2027-03-01T06:00:00Z",
+            "end_time": "2027-03-06T06:00:00Z"
+          },
+          "read": [
+            "collection[0].start_time",
+            "collection[0].end_time"
+          ]
+        }
+      }
+    },
+    "operations/listUserHolidays": {
+      "hash": "d69aa0b30e1ba3b3d1ee08ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every predefined holiday for the user's country and whether the user takes it off.",
+        "notes": "Works only for the authenticated user. Holidays the user works through are included with `enabled` set to `false`.",
+        "example": {
+          "args": {
+            "user": "https://api.calendly.com/users/3a9f6c1d-2e7b-4c5a-8d1e-6b4f9a2c7e10"
+          },
+          "read": [
+            "collection[0].name",
+            "collection[0].enabled"
+          ]
+        }
+      }
+    },
+    "operations/listUserMeetingLimits": {
+      "hash": "bc09dee6fb1be81e537652bc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the caps on how many meetings the authenticated user hosts across all event types.",
+        "notes": "Only the authenticated user can read these limits, even for organization admins. Meetings from connected calendars do not count toward them.",
+        "example": {
+          "args": {
+            "user": "https://api.calendly.com/users/3a9f6c1d-2e7b-4c5a-8d1e-6b4f9a2c7e10"
+          },
+          "read": [
+            "collection[0].daily_limit",
+            "collection[0].weekly_limit"
+          ]
+        }
+      }
+    },
+    "operations/updateUserMeetingLimits": {
+      "hash": "c07cfb999ec3493e663f4314",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes how many meetings the authenticated user can host in a day, week, or month.",
+        "notes": "Provide at least one limit from 1 to 9999. Pass `null` to clear a limit; limits on individual event types stay as they are.",
+        "example": {
+          "args": {
+            "user": "https://api.calendly.com/users/3a9f6c1d-2e7b-4c5a-8d1e-6b4f9a2c7e10",
+            "daily_limit": 6
+          },
+          "read": [
+            "resource.daily_limit"
+          ]
+        }
+      }
+    },
+    "operations/updateUserHoliday": {
+      "hash": "cf27c49fc7021d0c886af6c3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Chooses whether the authenticated user blocks their availability on a given holiday.",
+        "notes": "The setting covers every schedule and event type and repeats each year the holiday occurs. Take `key` from `listUserHolidays`.",
+        "example": {
+          "args": {
+            "key": "US.IND",
+            "user": "https://api.calendly.com/users/3a9f6c1d-2e7b-4c5a-8d1e-6b4f9a2c7e10",
+            "enabled": true
+          },
+          "read": [
+            "resource.enabled",
+            "resource.next_date"
+          ]
+        }
+      }
+    },
+    "operations/addContactsToStaticList": {
+      "hash": "e0826f760addfac4903bae30",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Puts up to 500 contacts into a static contact list.",
+        "notes": "Safe to retry, since contacts already in the list are skipped. Unknown or inaccessible contacts are reported in `invalid_contacts` while the rest are added. Views reject this call because their filters decide membership.",
+        "example": {
+          "args": {
+            "uuid": "c4a7d2e9-8b1f-4d6a-9e3c-2b5f7a1d8e90",
+            "contacts": [
+              "https://api.calendly.com/contacts/e8b3f1a6-4c9d-4a2e-b7f5-0d6c8e3a1b20"
+            ]
+          },
+          "read": [
+            "resource.added",
+            "resource.invalid"
+          ]
+        }
+      }
+    },
+    "operations/listContacts": {
+      "hash": "586192f946909c47ecfc69fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds contacts by attributes such as email, company, location, meeting dates, or list membership.",
+        "notes": "Meeting date filters leave out contacts that have no recorded date for that field.",
+        "example": {
+          "args": {
+            "company": "Brightline Partners",
+            "sort": "updated_at:desc"
+          },
+          "read": [
+            "collection[0].name",
+            "collection[0].uri"
+          ]
+        }
+      }
+    },
+    "operations/createContact": {
+      "hash": "f208819734b0250f0c9c82f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a new person to the user's Calendly contacts.",
+        "notes": "A contact can have up to 10 email addresses and 10 phone numbers.",
+        "example": {
+          "args": {
+            "name": "Marcus Bell",
+            "emails": [
+              {
+                "email": "marcus.bell@brightline.example",
+                "is_primary": true
+              }
+            ],
+            "company": "Brightline Partners",
+            "job_title": "Head of Operations"
+          },
+          "read": [
+            "resource.uri",
+            "resource.app_url"
+          ]
+        }
+      }
+    },
+    "operations/listContactCustomFieldDefinitions": {
+      "hash": "40df8f4575cfbe421bbe8d87",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns every custom field defined for the contacts of the user or their organization.",
+        "example": {
+          "args": {},
+          "read": [
+            "collection[0].label",
+            "collection[0].field_type"
+          ]
+        }
+      }
+    },
+    "operations/createContactCustomFieldDefinition": {
+      "hash": "24ef0efafd6d334656b79ac4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a new custom field that can store extra data on contacts.",
+        "notes": "`currency` fields require a `currency` code and `single_select` fields require 1 to 10 `options`. A label that already exists, ignoring case, returns 409.",
+        "example": {
+          "args": {
+            "label": "Deal stage",
+            "field_type": "single_select",
+            "options": [
+              {
+                "label": "Discovery"
+              },
+              {
+                "label": "Proposal"
+              },
+              {
+                "label": "Won"
+              }
+            ]
+          },
+          "read": [
+            "resource.uri",
+            "resource.field_type"
+          ]
+        }
+      }
+    },
+    "operations/listContactLists": {
+      "hash": "d9b2e498815a69e0f0f20c91",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the user's static contact lists and filter-based views.",
+        "notes": "All groupings come back in one response. Views created by CSV imports are hidden. To see the contacts inside one, pass its URI as `contact_list` to `listContacts`.",
+        "example": {
+          "args": {
+            "type": "static_list"
+          },
+          "read": [
+            "collection[0].name",
+            "collection[0].contact_count"
+          ]
+        }
+      }
+    },
+    "operations/createContactList": {
+      "hash": "49f8d2859e39334a3ec21ffe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a static contact list and can add an initial set of members.",
+        "notes": "Initial contacts are added after the list exists, so check `membership_result` for failures and retry them with `addContactsToStaticList`. Each user can have at most 25 lists and views combined.",
+        "example": {
+          "args": {
+            "name": "Q1 prospects",
+            "contacts": [
+              "https://api.calendly.com/contacts/e8b3f1a6-4c9d-4a2e-b7f5-0d6c8e3a1b20"
+            ]
+          },
+          "read": [
+            "resource.uri",
+            "resource.contact_count"
+          ]
+        }
+      }
+    },
+    "operations/listNotes": {
+      "hash": "550340acc0b30b73286fb2b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the private notes the authenticated user has written, optionally filtered by contact or reminder.",
+        "notes": "Filtering on `completed` excludes notes that have no reminder. `contact` accepts up to 10 comma-separated URIs.",
+        "example": {
+          "args": {
+            "contact": [
+              "https://api.calendly.com/contacts/e8b3f1a6-4c9d-4a2e-b7f5-0d6c8e3a1b20"
+            ],
+            "completed": false
+          },
+          "read": [
+            "collection[0].title",
+            "collection[0].remind_at"
+          ]
+        }
+      }
+    },
+    "operations/createNote": {
+      "hash": "2791542768a8f36f55bae4e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches a private note, with an optional reminder, to a contact.",
+        "notes": "Include a `title`, a `body`, or both. Each call creates another note, so check `listNotes` before retrying after a timeout. Setting `remind_at` fails when the account lacks reminders.",
+        "example": {
+          "args": {
+            "contact": "https://api.calendly.com/contacts/e8b3f1a6-4c9d-4a2e-b7f5-0d6c8e3a1b20",
+            "title": "Send proposal",
+            "body": "Follow up with the onboarding proposal discussed on our call.",
+            "remind_at": "2027-03-08T15:00:00Z"
+          },
+          "read": [
+            "resource.uri",
+            "resource.remind_at"
+          ]
+        }
+      }
+    },
+    "operations/getContact": {
+      "hash": "413a5056e07a6bcd728e1709",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a contact's profile, contact details, and meeting history dates.",
+        "example": {
+          "args": {
+            "uuid": "e8b3f1a6-4c9d-4a2e-b7f5-0d6c8e3a1b20"
+          },
+          "read": [
+            "resource.name",
+            "resource.next_meeting_date"
+          ]
+        }
+      }
+    },
+    "operations/updateContact": {
+      "hash": "80260058dd0d0df9251f2326",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the profile fields stored on an existing contact.",
+        "notes": "Sending `emails` or `phone_numbers` replaces the entire existing set, so include every entry you want to keep.",
+        "example": {
+          "args": {
+            "uuid": "e8b3f1a6-4c9d-4a2e-b7f5-0d6c8e3a1b20",
+            "job_title": "VP of Operations"
+          },
+          "read": [
+            "resource.job_title",
+            "resource.updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteContact": {
+      "hash": "ffde14e514aaad12d3247346",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a contact from Calendly.",
+        "notes": "Each user can delete at most 20 contacts per minute across the API and the Calendly app.",
+        "example": {
+          "args": {
+            "uuid": "e8b3f1a6-4c9d-4a2e-b7f5-0d6c8e3a1b20"
+          }
+        }
+      }
+    },
+    "operations/getContactCustomFieldDefinition": {
+      "hash": "31d59d0c841143f084e03ad0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the label, type, and options of one contact custom field.",
+        "example": {
+          "args": {
+            "uuid": "1f6d9b3c-7e2a-4c8d-a5b1-9f3e6c2d4a80"
+          },
+          "read": [
+            "resource.label",
+            "resource.field_type"
+          ]
+        }
+      }
+    },
+    "operations/getContactList": {
+      "hash": "34d8865493bdf4400b307ee8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the name, type, and size of one contact list or view.",
+        "notes": "The contacts themselves come from `listContacts` with the `contact_list` filter.",
+        "example": {
+          "args": {
+            "uuid": "c4a7d2e9-8b1f-4d6a-9e3c-2b5f7a1d8e90"
+          },
+          "read": [
+            "resource.name",
+            "resource.contact_count"
+          ]
+        }
+      }
+    },
+    "operations/updateContactList": {
+      "hash": "3a4af38943af442c9fc3db95",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a contact list or view.",
+        "notes": "The name is the only editable field. List names must be unique, and the built-in All Contacts view cannot be renamed.",
+        "example": {
+          "args": {
+            "uuid": "c4a7d2e9-8b1f-4d6a-9e3c-2b5f7a1d8e90",
+            "name": "Q1 qualified prospects"
+          },
+          "read": [
+            "resource.name"
+          ]
+        }
+      }
+    },
+    "operations/getNote": {
+      "hash": "3c6895368215699e92582036",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a single note written by the authenticated user.",
+        "notes": "A note owned by someone else returns 404, the same as a missing note.",
+        "example": {
+          "args": {
+            "uuid": "6b5e2d8a-3f1c-4e7b-8a9d-4c2f6b1e9d30"
+          },
+          "read": [
+            "resource.body",
+            "resource.contact"
+          ]
+        }
+      }
+    },
+    "operations/removeContactsFromStaticList": {
+      "hash": "41a648cb85e1ef7dff0bce57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes up to 500 contacts out of a static list while leaving the contacts themselves intact.",
+        "notes": "Contacts missing from the list are ignored, so retries are safe. Views return 409 because membership follows their saved filters.",
+        "example": {
+          "args": {
+            "uuid": "c4a7d2e9-8b1f-4d6a-9e3c-2b5f7a1d8e90",
+            "contacts": [
+              "https://api.calendly.com/contacts/e8b3f1a6-4c9d-4a2e-b7f5-0d6c8e3a1b20"
+            ]
+          },
+          "read": [
+            "resource.removed",
+            "resource.not_present"
+          ]
+        }
+      }
+    },
+    "operations/deleteInviteeData": {
+      "hash": "7916404bdd55aa9fecbd92d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests erasure of invitee data tied to the given email addresses across the organization's past bookings.",
+        "notes": "Requires an Enterprise subscription. The deletion runs asynchronously and can take up to seven days.",
+        "example": {
+          "args": {
+            "emails": [
+              "marcus.bell@brightline.example"
+            ]
+          }
+        }
+      }
+    },
+    "operations/deleteScheduledEventData": {
+      "hash": "ed269b507e5e08adac6c4d50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests erasure of the organization's scheduled event data within a past time window.",
+        "notes": "Requires an Enterprise subscription. The window must lie in the past and cover no more than 24 months, and processing can take up to seven days.",
+        "example": {
+          "args": {
+            "start_time": "2026-01-01T00:00:00Z",
+            "end_time": "2026-04-01T00:00:00Z"
+          }
+        }
+      }
+    },
+    "operations/listEventTypes": {
+      "hash": "9488bc2bd4d8bf4a77dd33d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Browses the event types available to a user or across an organization.",
+        "notes": "Pass `user` or `organization`; at least one is required.",
+        "example": {
+          "args": {
+            "user": "https://api.calendly.com/users/3a9f6c1d-2e7b-4c5a-8d1e-6b4f9a2c7e10",
+            "active": true
+          },
+          "read": [
+            "collection[0].name",
+            "collection[0].scheduling_url"
+          ]
+        }
+      }
+    },
+    "operations/createEventType": {
+      "hash": "98689d36aa39fdd735d0582f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets up a new bookable event type hosted by one person.",
+        "notes": "`duration` is in minutes. When you supply `duration_options`, `duration` must match one of them.",
+        "example": {
+          "args": {
+            "owner": "https://api.calendly.com/users/3a9f6c1d-2e7b-4c5a-8d1e-6b4f9a2c7e10",
+            "name": "Discovery call",
+            "duration": 30,
+            "active": true
+          },
+          "read": [
+            "resource.uri",
+            "resource.scheduling_url"
+          ]
+        }
+      }
+    },
+    "operations/createOneOffEventType": {
+      "hash": "5ef21448a8ceb42e9549ad28",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a single-use event type offering a date range, a rolling window, or specific time slots.",
+        "notes": "`date_setting.type` selects the mode: `date_range`, `days_in_future`, or `spots`. Without a `timezone`, the host's time zone applies.",
+        "example": {
+          "args": {
+            "name": "Proposal review with Brightline",
+            "host": "https://api.calendly.com/users/3a9f6c1d-2e7b-4c5a-8d1e-6b4f9a2c7e10",
+            "duration": 45,
+            "date_setting": {
+              "type": "days_in_future",
+              "days": 10,
+              "only_weekdays": true
+            },
+            "location": {
+              "kind": "google_conference"
+            }
+          },
+          "read": [
+            "resource.scheduling_url"
+          ]
+        }
+      }
+    },
+    "operations/getEventType": {
+      "hash": "11708f8d1bef80e1572f5edd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration of one event type, including its duration, locations, and booking questions.",
+        "example": {
+          "args": {
+            "uuid": "9e4c7a1b-6f2d-4b8e-9a1c-3d7e5f8b2a60"
+          },
+          "read": [
+            "resource.name",
+            "resource.duration"
+          ]
+        }
+      }
+    },
+    "operations/updateEventType": {
+      "hash": "dc59c21dcf8f1bcb0f480d8a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Modifies settings on an existing event type, such as its length, buffers, or booking window.",
+        "notes": "Hosts can only be changed in the Calendly app. Changing a field an admin has locked returns 403. `max_booking_time` is in minutes while `min_booking_time` is in seconds.",
+        "example": {
+          "args": {
+            "uuid": "9e4c7a1b-6f2d-4b8e-9a1c-3d7e5f8b2a60",
+            "duration": 45,
+            "min_booking_time": 14400
+          },
+          "read": [
+            "resource.duration",
+            "resource.updated_at"
+          ]
+        }
+      }
+    },
+    "operations/listEventTypeAvailableTimes": {
+      "hash": "bd0d5688599939b34d0e7de2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds the open start times an invitee can book for an event type.",
+        "notes": "`start_time` must not be in the past and the range is capped at 31 days. Set `include_unavailable` to also see blocked slots and the reasons they are blocked.",
+        "example": {
+          "args": {
+            "event_type": "https://api.calendly.com/event_types/9e4c7a1b-6f2d-4b8e-9a1c-3d7e5f8b2a60",
+            "start_time": "2027-03-01T06:00:00Z",
+            "end_time": "2027-03-06T06:00:00Z"
+          },
+          "read": [
+            "collection[0].start_time",
+            "collection[0].scheduling_url"
+          ]
+        }
+      }
+    },
+    "operations/listEventTypeMemberships": {
+      "hash": "32cc50f3a2faa3856756e60b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the people who host a given event type.",
+        "example": {
+          "args": {
+            "event_type": "https://api.calendly.com/event_types/9e4c7a1b-6f2d-4b8e-9a1c-3d7e5f8b2a60"
+          },
+          "read": [
+            "collection[0].member.name",
+            "collection[0].member.email"
+          ]
+        }
+      }
+    },
+    "operations/listEventTypeNotificationSettings": {
+      "hash": "982bfd7a4d01bd683c84aa18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows the confirmation, reminder, follow-up, and cancellation messages configured for an event type.",
+        "notes": "An event type that has never been customized returns Calendly's defaults, with reminders and follow-ups turned off.",
+        "example": {
+          "args": {
+            "event_type": "https://api.calendly.com/event_types/9e4c7a1b-6f2d-4b8e-9a1c-3d7e5f8b2a60"
+          },
+          "read": [
+            "collection[0].confirmation_type",
+            "collection[0].email_reminder.enabled"
+          ]
+        }
+      }
+    },
+    "operations/updateEventTypeNotificationSettings": {
+      "hash": "65369a9682bf1429a66714f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adjusts how and when Calendly notifies invitees about bookings of an event type.",
+        "notes": "Nested properties you omit keep their values, but `timings` replaces the full list. Enabling a reminder or changing its timing affects only new bookings, whereas disabling one also stops reminders already scheduled.",
+        "example": {
+          "args": {
+            "event_type": "https://api.calendly.com/event_types/9e4c7a1b-6f2d-4b8e-9a1c-3d7e5f8b2a60",
+            "email_reminder": {
+              "enabled": true,
+              "timings": [
+                {
+                  "interval": 24,
+                  "unit": "hours"
+                }
+              ]
+            }
+          },
+          "read": [
+            "resource.email_reminder"
+          ]
+        }
+      }
+    },
+    "operations/getGroup": {
+      "hash": "1816c82e025c17d30a315cec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the name and member count of one group in an organization.",
+        "example": {
+          "args": {
+            "uuid": "4e1b7f9d-2c6a-4d8e-a9f3-5b8c1e4d7a20"
+          },
+          "read": [
+            "resource.name",
+            "resource.member_count"
+          ]
+        }
+      }
+    },
+    "operations/getGroupRelationship": {
+      "hash": "b232f27ef0989a5e39c33a8d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a single link between a person and a group, including their role.",
+        "example": {
+          "args": {
+            "uuid": "b9c2e5f8-6a3d-4b1e-9c7f-8d2a5e1b4c60"
+          },
+          "read": [
+            "resource.role",
+            "resource.group"
+          ]
+        }
+      }
+    },
+    "operations/listGroupRelationships": {
+      "hash": "cfb68667089c76a5c38640f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the member and admin roles that connect people to groups.",
+        "notes": "A person can be a member of only one group but can administer several. `owner` takes an organization membership or invitation URI.",
+        "example": {
+          "args": {
+            "group": "https://api.calendly.com/groups/4e1b7f9d-2c6a-4d8e-a9f3-5b8c1e4d7a20"
+          },
+          "read": [
+            "collection[0].role",
+            "collection[0].owner"
+          ]
+        }
+      }
+    },
+    "operations/listGroups": {
+      "hash": "f3595960ceb7f6f3e7987898",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the groups defined inside an organization.",
+        "example": {
+          "args": {
+            "organization": "https://api.calendly.com/organizations/7c1e4b2a-9d3f-4e8a-b6c5-1f2a3d4e5b6c"
+          },
+          "read": [
+            "collection[0].name",
+            "collection[0].uri"
+          ]
+        }
+      }
+    },
+    "operations/listUserLocations": {
+      "hash": "f56ff98c6f87aff4013fead4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows which meeting location options a user has configured.",
+        "example": {
+          "args": {
+            "user": "https://api.calendly.com/users/3a9f6c1d-2e7b-4c5a-8d1e-6b4f9a2c7e10"
+          },
+          "read": [
+            "collection[0].kind",
+            "collection[0].connected"
+          ]
+        }
+      }
+    },
+    "operations/getMeetingRecap": {
+      "hash": "2744ae9a6328af8082f83d60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the Notetaker summary, action items, and discussion notes for a meeting.",
+        "notes": "Your plan must include Notetaker.",
+        "example": {
+          "args": {
+            "uuid": "f1a6d3b9-7c4e-4d2a-8b5f-6e9c3a1d7b80"
+          },
+          "read": [
+            "resource.summary_md",
+            "resource.action_items_md"
+          ]
+        }
+      }
+    },
+    "operations/updateMeetingRecap": {
+      "hash": "81025b26fa788a1e96dff019",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rewrites the Markdown summary, action items, or discussion notes of a meeting recap.",
+        "notes": "Available only on plans with Notetaker.",
+        "example": {
+          "args": {
+            "uuid": "f1a6d3b9-7c4e-4d2a-8b5f-6e9c3a1d7b80",
+            "action_items_md": "- Priya sends the onboarding proposal by Friday."
+          },
+          "read": [
+            "resource.action_items_md"
+          ]
+        }
+      }
+    },
+    "operations/deleteMeetingRecap": {
+      "hash": "e631c858a1c14a151e6a76a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a Notetaker recap for a meeting.",
+        "notes": "This needs Notetaker on the plan and the `meeting_recaps:write` scope.",
+        "example": {
+          "args": {
+            "uuid": "f1a6d3b9-7c4e-4d2a-8b5f-6e9c3a1d7b80"
+          }
+        }
+      }
+    },
+    "operations/getMeetingRecapTranscript": {
+      "hash": "d42edc10229467c69dffbbc9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full transcript text captured for a meeting recap.",
+        "notes": "Use the recap's UUID. The plan must include Notetaker.",
+        "example": {
+          "args": {
+            "uuid": "f1a6d3b9-7c4e-4d2a-8b5f-6e9c3a1d7b80"
+          },
+          "read": [
+            "resource.text"
+          ]
+        }
+      }
+    },
+    "operations/listMeetingRecaps": {
+      "hash": "4da3ff3cf6937fbb20734233",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the meeting recaps the authenticated user can access by attendee, event, or time.",
+        "notes": "Only available recaps are returned unless you set `status`. Recaps of meetings booked outside Calendly have a `null` `event`. Requires Notetaker.",
+        "example": {
+          "args": {
+            "attendee": "marcus.bell@brightline.example",
+            "start_time": "2027-02-01T00:00:00Z"
+          },
+          "read": [
+            "collection[0].name",
+            "collection[0].uri"
+          ]
+        }
+      }
+    },
+    "operations/getOrganization": {
+      "hash": "2ffb530ccb840abeb2d8f2b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an organization's name, plan, and subscription stage.",
+        "example": {
+          "args": {
+            "uuid": "7c1e4b2a-9d3f-4e8a-b6c5-1f2a3d4e5b6c"
+          },
+          "read": [
+            "resource.name",
+            "resource.plan"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationInvitation": {
+      "hash": "4474bde9648280212dff4ad9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up the status of an invitation to join an organization.",
+        "example": {
+          "args": {
+            "org_uuid": "7c1e4b2a-9d3f-4e8a-b6c5-1f2a3d4e5b6c",
+            "uuid": "8d3e6b1f-4a7c-4f9e-b1d5-3a7c2e8f6b10"
+          },
+          "read": [
+            "resource.email",
+            "resource.status"
+          ]
+        }
+      }
+    },
+    "operations/revokeOrganizationInvitation": {
+      "hash": "fa6324642c8d22f6fd165289",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Withdraws an invitation to join an organization.",
+        "notes": "The link already sent to the invitee stops working.",
+        "example": {
+          "args": {
+            "org_uuid": "7c1e4b2a-9d3f-4e8a-b6c5-1f2a3d4e5b6c",
+            "uuid": "8d3e6b1f-4a7c-4f9e-b1d5-3a7c2e8f6b10"
+          }
+        }
+      }
+    },
+    "operations/getOrganizationMembership": {
+      "hash": "8adb45a68a95c792b8f627f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one user's membership record and role in an organization.",
+        "example": {
+          "args": {
+            "uuid": "0e7a2c5d-8f3b-4a6e-9d1f-7b4c8e2a5d90"
+          },
+          "read": [
+            "resource.user.email",
+            "resource.role"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrganizationMembership": {
+      "hash": "b71afc3ac5e5d84414a74a3b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a member from their organization.",
+        "notes": "Only organization admins can remove members, and the owner cannot be removed. `uuid` identifies the membership record.",
+        "example": {
+          "args": {
+            "uuid": "0e7a2c5d-8f3b-4a6e-9d1f-7b4c8e2a5d90"
+          }
+        }
+      }
+    },
+    "operations/getTeam": {
+      "hash": "d80fdb407193749176f437d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a team and its public scheduling page.",
+        "example": {
+          "args": {
+            "team_uuid": "b5d8a2f6-1c9e-4d7a-8b3f-4e6c2a9d1f50"
+          },
+          "read": [
+            "resource.name",
+            "resource.scheduling_url"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationInvitations": {
+      "hash": "c3e65b57d903e5f5e89f16c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the invitations an organization has sent, with filters for email and status.",
+        "example": {
+          "args": {
+            "uuid": "7c1e4b2a-9d3f-4e8a-b6c5-1f2a3d4e5b6c",
+            "status": "pending"
+          },
+          "read": [
+            "collection[0].email",
+            "collection[0].last_sent_at"
+          ]
+        }
+      }
+    },
+    "operations/createOrganizationInvitation": {
+      "hash": "9bc4842cef9ab0be0439c9fe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an email invitation for someone to join the organization.",
+        "example": {
+          "args": {
+            "uuid": "7c1e4b2a-9d3f-4e8a-b6c5-1f2a3d4e5b6c",
+            "email": "dana.kim@northwind.example"
+          },
+          "read": [
+            "resource.status",
+            "resource.uri"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationMemberships": {
+      "hash": "619b523cbcc40a755b3a8336",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the memberships that place users in an organization, along with each user's role.",
+        "notes": "Filter by `organization` to list everyone in it, or by `user` to find that user's membership and organization URI.",
+        "example": {
+          "args": {
+            "organization": "https://api.calendly.com/organizations/7c1e4b2a-9d3f-4e8a-b6c5-1f2a3d4e5b6c",
+            "role": "admin"
+          },
+          "read": [
+            "collection[0].user.email",
+            "collection[0].role"
+          ]
+        }
+      }
+    },
+    "operations/listTeams": {
+      "hash": "341e43707a9e66497a1ff097",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teams associated with a user.",
+        "example": {
+          "args": {
+            "user": "https://api.calendly.com/users/3a9f6c1d-2e7b-4c5a-8d1e-6b4f9a2c7e10"
+          },
+          "read": [
+            "collection[0].name",
+            "collection[0].scheduling_url"
+          ]
+        }
+      }
+    },
+    "operations/listOutgoingCommunications": {
+      "hash": "b7f46977ff4d4683cb76d1d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the emails and text messages Calendly sent on behalf of an organization.",
+        "notes": "Available only with an Enterprise subscription.",
+        "example": {
+          "args": {
+            "organization": "https://api.calendly.com/organizations/7c1e4b2a-9d3f-4e8a-b6c5-1f2a3d4e5b6c",
+            "min_created_at": "2027-02-01T00:00:00Z"
+          },
+          "read": [
+            "collection[0].subject",
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/getRoutingForm": {
+      "hash": "dab36946cf54c2697586e03b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Loads one routing form with its questions and publication status.",
+        "example": {
+          "args": {
+            "uuid": "a8c1f4d7-3e9b-4c2a-8f6d-2e5b9a7c1d40"
+          },
+          "read": [
+            "resource.name",
+            "resource.questions"
+          ]
+        }
+      }
+    },
+    "operations/getRoutingFormSubmission": {
+      "hash": "13d5b5a39425eb382461f37d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the answers a visitor gave on a routing form and where they were routed.",
+        "example": {
+          "args": {
+            "uuid": "c2f9e6b3-5d8a-4e1c-a7b4-6f3d1c8e5a70"
+          },
+          "read": [
+            "resource.questions_and_answers",
+            "resource.result"
+          ]
+        }
+      }
+    },
+    "operations/listRoutingFormSubmissions": {
+      "hash": "49ace9d6626c2db90be4ff0d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the responses submitted through a particular routing form.",
+        "example": {
+          "args": {
+            "form": "https://api.calendly.com/routing_forms/a8c1f4d7-3e9b-4c2a-8f6d-2e5b9a7c1d40",
+            "sort": "created_at:desc"
+          },
+          "read": [
+            "collection[0].uri",
+            "collection[0].created_at"
+          ]
+        }
+      }
+    },
+    "operations/listRoutingForms": {
+      "hash": "53814a9329aeb36e2b5224ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the forms an organization uses to route visitors to the right booking page.",
+        "example": {
+          "args": {
+            "organization": "https://api.calendly.com/organizations/7c1e4b2a-9d3f-4e8a-b6c5-1f2a3d4e5b6c"
+          },
+          "read": [
+            "collection[0].name",
+            "collection[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createScheduledEventCancellation": {
+      "hash": "b26d63da75b876d96fc8b46a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a booked meeting and records an optional reason.",
+        "example": {
+          "args": {
+            "uuid": "a2d8c6e1-5b9f-4a3d-8e2b-7f1c4d9a6e50",
+            "reason": "Our team needs to postpone this call."
+          },
+          "read": [
+            "resource.canceled_by",
+            "resource.created_at"
+          ]
+        }
+      }
+    },
+    "operations/createEventInvitee": {
+      "hash": "e3802ea17a3ea3be30418e7b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Books a meeting for an invitee directly, skipping Calendly's hosted scheduling page.",
+        "notes": "The booking triggers the usual notifications, calendar invites, and workflows. `location` must match the event type's configured location; leave it out for round robin event types.",
+        "example": {
+          "args": {
+            "event_type": "https://api.calendly.com/event_types/9e4c7a1b-6f2d-4b8e-9a1c-3d7e5f8b2a60",
+            "start_time": "2027-03-02T16:00:00Z",
+            "invitee": {
+              "name": "Marcus Bell",
+              "email": "marcus.bell@brightline.example",
+              "timezone": "America/New_York"
+            }
+          },
+          "read": [
+            "resource.event",
+            "resource.reschedule_url"
+          ]
+        }
+      }
+    },
+    "operations/createInviteeNoShow": {
+      "hash": "73bfffe6da7416d90fa7af52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records that an invitee did not attend their meeting.",
+        "example": {
+          "args": {
+            "invitee": "https://api.calendly.com/scheduled_events/a2d8c6e1-5b9f-4a3d-8e2b-7f1c4d9a6e50/invitees/d7f3a9c2-1e8b-4f5a-b2c6-9e4d7a1c3f80"
+          },
+          "read": [
+            "resource.uri",
+            "resource.created_at"
+          ]
+        }
+      }
+    },
+    "operations/getInviteeNoShow": {
+      "hash": "ce06b11dc2c634a2ee0c68f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows when a no-show was recorded and which invitee it concerns.",
+        "example": {
+          "args": {
+            "uuid": "2c8f4e6a-9b1d-4e3c-a6f8-1d5b9c7e2a40"
+          },
+          "read": [
+            "resource.invitee",
+            "resource.created_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteInviteeNoShow": {
+      "hash": "0161b62bb4066ade5031333f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears a no-show mark from an invitee.",
+        "example": {
+          "args": {
+            "uuid": "2c8f4e6a-9b1d-4e3c-a6f8-1d5b9c7e2a40"
+          }
+        }
+      }
+    },
+    "operations/getScheduledEvent": {
+      "hash": "6af9ebca4212231e5c1b06c3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the timing, hosts, location, and status of a booked meeting.",
+        "example": {
+          "args": {
+            "uuid": "a2d8c6e1-5b9f-4a3d-8e2b-7f1c4d9a6e50"
+          },
+          "read": [
+            "resource.name",
+            "resource.start_time"
+          ]
+        }
+      }
+    },
+    "operations/getEventInvitee": {
+      "hash": "9ecd5616ad9a31754e3b8ece",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one invitee's details and booking answers for a scheduled event.",
+        "example": {
+          "args": {
+            "event_uuid": "a2d8c6e1-5b9f-4a3d-8e2b-7f1c4d9a6e50",
+            "invitee_uuid": "d7f3a9c2-1e8b-4f5a-b2c6-9e4d7a1c3f80"
+          },
+          "read": [
+            "resource.email",
+            "resource.questions_and_answers"
+          ]
+        }
+      }
+    },
+    "operations/listEventInvitees": {
+      "hash": "32ce602184f2eacdcfe2010a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the people who booked or were invited to a scheduled event.",
+        "example": {
+          "args": {
+            "uuid": "a2d8c6e1-5b9f-4a3d-8e2b-7f1c4d9a6e50",
+            "status": "active"
+          },
+          "read": [
+            "collection[0].name",
+            "collection[0].email"
+          ]
+        }
+      }
+    },
+    "operations/listScheduledEvents": {
+      "hash": "443d8bdf15acd641c7a821b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds booked meetings for a user, group, or whole organization.",
+        "notes": "Organization-wide queries require admin or owner rights. Using `user` alone works only for your own events.",
+        "example": {
+          "args": {
+            "user": "https://api.calendly.com/users/3a9f6c1d-2e7b-4c5a-8d1e-6b4f9a2c7e10",
+            "status": "active",
+            "min_start_time": "2027-03-01T00:00:00Z"
+          },
+          "read": [
+            "collection[0].name",
+            "collection[0].start_time"
+          ]
+        }
+      }
+    },
+    "operations/createSchedulingLink": {
+      "hash": "7fd65dcdc35e09686c636ddd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a booking link for an event type that can be used once.",
+        "notes": "`owner` is always an event type URI, `owner_type` is always `EventType`, and the event limit is fixed at one.",
+        "example": {
+          "args": {
+            "max_event_count": "1",
+            "owner": "https://api.calendly.com/event_types/9e4c7a1b-6f2d-4b8e-9a1c-3d7e5f8b2a60",
+            "owner_type": "EventType"
+          },
+          "read": [
+            "resource.booking_url"
+          ]
+        }
+      }
+    },
+    "operations/listShares": {
+      "hash": "9dd3581c5301f6378438a324",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the authenticated user's single-use shares, newest first by default.",
+        "notes": "Disabled shares and shares from meeting polls are left out. The `user` must be the caller.",
+        "example": {
+          "args": {
+            "user": "https://api.calendly.com/users/3a9f6c1d-2e7b-4c5a-8d1e-6b4f9a2c7e10",
+            "event_type": "https://api.calendly.com/event_types/9e4c7a1b-6f2d-4b8e-9a1c-3d7e5f8b2a60"
+          },
+          "read": [
+            "collection[0].status",
+            "collection[0].uri"
+          ]
+        }
+      }
+    },
+    "operations/createShare": {
+      "hash": "ad2cd3d0efef9194df9ce79f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Produces a customized single-use version of a one-on-one event type for a particular invitee.",
+        "notes": "Any setting you leave out is inherited from the event type. A custom `duration` must be one of the provided or inherited `duration_options`.",
+        "example": {
+          "args": {
+            "event_type": "https://api.calendly.com/event_types/9e4c7a1b-6f2d-4b8e-9a1c-3d7e5f8b2a60",
+            "name": "Brightline follow-up",
+            "duration": 45,
+            "duration_options": [
+              45
+            ]
+          },
+          "read": [
+            "resource.uri",
+            "resource.scheduling_links[0].booking_url"
+          ]
+        }
+      }
+    },
+    "operations/updateShare": {
+      "hash": "d122cfaf49155f7211e2b67d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the overrides or linked contact on a single-use share.",
+        "notes": "Only active, unbooked shares can change. Setting an override to `null` falls back to the parent event type, which is never altered.",
+        "example": {
+          "args": {
+            "uuid": "7f4b1d9e-2a5c-4b8f-9e6a-0c3d7f1b8e20",
+            "contact": "https://api.calendly.com/contacts/e8b3f1a6-4c9d-4a2e-b7f5-0d6c8e3a1b20"
+          },
+          "read": [
+            "resource.contact",
+            "resource.status"
+          ]
+        }
+      }
+    },
+    "operations/deleteShare": {
+      "hash": "68ce3eada480c820375cfe4f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a single-use share so its link can no longer be used.",
+        "notes": "Shares that have already been booked cannot be deleted.",
+        "example": {
+          "args": {
+            "uuid": "7f4b1d9e-2a5c-4b8f-9e6a-0c3d7f1b8e20"
+          }
+        }
+      }
+    },
+    "operations/getCurrentUser": {
+      "hash": "97a3bbbada1d8992288da053",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the profile of the user who owns the access token.",
+        "notes": "Other operations usually need the `uri` and `current_organization` values from this result.",
+        "example": {
+          "args": {},
+          "read": [
+            "resource.uri",
+            "resource.current_organization"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "65c006916d44deb223e08f8c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a Calendly user's profile and scheduling page by UUID.",
+        "notes": "Pass `me` as the `uuid` to get the authenticated user.",
+        "example": {
+          "args": {
+            "uuid": "9a2e7c4b-8d1f-4e6a-b5c3-7f9d2b6e4a10"
+          },
+          "read": [
+            "resource.name",
+            "resource.timezone"
+          ]
+        }
+      }
+    },
+    "operations/listWebhookSubscriptions": {
+      "hash": "04d6ef52e7765b1ca85c374c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the webhook subscriptions registered for an organization, user, or group.",
+        "notes": "Add `user` when `scope` is `user` and `group` when `scope` is `group`. `organization` is always required.",
+        "example": {
+          "args": {
+            "organization": "https://api.calendly.com/organizations/7c1e4b2a-9d3f-4e8a-b6c5-1f2a3d4e5b6c",
+            "scope": "organization"
+          },
+          "read": [
+            "collection[0].callback_url",
+            "collection[0].state"
+          ]
+        }
+      }
+    },
+    "operations/createWebhookSubscription": {
+      "hash": "2824a435d53e47ef20c71292",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a public callback URL that Calendly posts to when chosen events occur.",
+        "notes": "Each event requires its matching read scope, such as `scheduled_events:read` for `invitee.created`, and some events allow only certain `scope` values. The URL cannot be changed later. Set `signing_key` so your endpoint can verify deliveries.",
+        "example": {
+          "args": {
+            "url": "https://hooks.northwind.example/calendly",
+            "events": [
+              "invitee.created",
+              "invitee.canceled"
+            ],
+            "organization": "https://api.calendly.com/organizations/7c1e4b2a-9d3f-4e8a-b6c5-1f2a3d4e5b6c",
+            "scope": "organization",
+            "signing_key": "example-webhook-secret"
+          },
+          "read": [
+            "resource.uri",
+            "resource.state"
+          ]
+        }
+      }
+    },
+    "operations/getWebhookSubscription": {
+      "hash": "143bb421a30818733a2ee73d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Inspects the events, callback URL, and delivery state of one webhook subscription.",
+        "example": {
+          "args": {
+            "webhook_uuid": "e3c7b9d1-6f4a-4c8b-a2e5-8d1f5b3c7a60"
+          },
+          "read": [
+            "resource.state",
+            "resource.events"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhookSubscription": {
+      "hash": "ade255bcbbcb93637d0cbdf6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a webhook subscription and stops further deliveries to its URL.",
+        "example": {
+          "args": {
+            "webhook_uuid": "e3c7b9d1-6f4a-4c8b-a2e5-8d1f5b3c7a60"
+          }
+        }
+      }
+    },
+    "operations/getSampleWebhookData": {
+      "hash": "526303535c6b5c3bfb8d4c3c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Builds an example webhook payload from data already in your account.",
+        "notes": "Nothing is delivered to a callback URL. The sample may include real email addresses and meeting links.",
+        "example": {
+          "args": {
+            "event": "invitee.created",
+            "organization": "https://api.calendly.com/organizations/7c1e4b2a-9d3f-4e8a-b6c5-1f2a3d4e5b6c",
+            "scope": "organization"
+          },
+          "read": [
+            "event",
+            "payload"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1730 @@
+{
+  "schemaVersion": 1,
+  "provider": "modern-treasury",
+  "units": {
+    "overview": {
+      "hash": "a8a45259c3e32bafe53cc3b5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Modern Treasury is a payment operations platform. Its API sends and receives money through your bank accounts, reconciles bank transactions, and keeps double-entry ledgers.",
+        "audience": "Engineering and finance teams at marketplaces, lenders, and other businesses that automate payouts, collections, and money tracking.",
+        "capabilities": [
+          "Send ACH, wire, and other payments as payment orders",
+          "Store counterparties and their bank accounts, and verify those accounts",
+          "Read balances and transactions for your internal accounts",
+          "Reconcile incoming funds with expected payments",
+          "Track returns and issue reversals",
+          "Record double-entry ledger transactions",
+          "Review the history of events on any object"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "55a5c8bb2b203838282b7513",
+      "refs": "39e9b3b54b59fd18e75823a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create a sandbox API key under **Developers** in Modern Treasury. Store your organization ID as the username and the API key as the password.",
+        "call": {
+          "operation": "listInternalAccounts",
+          "args": {
+            "per_page": 5
+          },
+          "description": "Lists up to five of your internal accounts.",
+          "read": [
+            "[0].name",
+            "[0].id"
+          ]
+        },
+        "result": "This prints the name and ID of your first internal account. Use that ID as `originating_account_id` when you create payment orders."
+      }
+    },
+    "authentication": {
+      "hash": "42323ecef9149de9599cdd67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Modern Treasury uses HTTP basic authentication with your organization ID as the username and an API key as the password. The key decides whether requests run in sandbox or live mode, and its permissions are fixed when you create it.",
+        "setup": [
+          "Sign in to Modern Treasury and confirm you're in the intended environment.",
+          "Open **Developers**, go to **API Keys**, and select **Create API Key**.",
+          "Name the key, optionally restrict it to allowed IP addresses, and choose its permissions.",
+          "Create the key and note your organization ID shown in the same section.",
+          "Store the organization ID and key as this provider's credential, then call `pingApi` to confirm."
+        ],
+        "scopes": [],
+        "docsUrl": "https://docs.moderntreasury.com/platform/reference/authentication"
+      }
+    },
+    "guides": {
+      "hash": "d235e0a71d06a31719998e0a",
+      "refs": "d9cbcd22b64039787d02a35c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "pay-vendor",
+            "title": "Onboard and pay a vendor",
+            "summary": "Add a vendor with their bank account and send them an ACH payment.",
+            "steps": [
+              {
+                "title": "Find a funding account",
+                "body": "Pick an active internal account.",
+                "call": {
+                  "operation": "listInternalAccounts",
+                  "as": "accounts",
+                  "args": {
+                    "status": "active",
+                    "per_page": 1
+                  }
+                }
+              },
+              {
+                "title": "Create the counterparty",
+                "body": "Include the bank details so Modern Treasury creates the external account in the same call.",
+                "call": {
+                  "operation": "createCounterparty",
+                  "as": "vendor",
+                  "args": {
+                    "name": "Harbor Print Co.",
+                    "email": "billing@harborprint.dev",
+                    "accounts": [
+                      {
+                        "account_type": "checking",
+                        "account_details": [
+                          {
+                            "account_number": "123456789"
+                          }
+                        ],
+                        "routing_details": [
+                          {
+                            "routing_number": "121141822",
+                            "routing_number_type": "aba"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "title": "Send the payment",
+                "body": "`amount` is in cents and `credit` sends money out. `Idempotency-Key` prevents a duplicate payment if you retry.",
+                "call": {
+                  "operation": "createPaymentOrder",
+                  "as": "payment",
+                  "args": {
+                    "type": "ach",
+                    "amount": 125000,
+                    "direction": "credit",
+                    "description": "Invoice HP-2291",
+                    "Idempotency-Key": "payout-HP-2291"
+                  },
+                  "bind": {
+                    "originating_account_id": "accounts[0].id",
+                    "receiving_account_id": "vendor.accounts[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Check its status",
+                "body": "Payment orders move through several states before funds settle.",
+                "call": {
+                  "operation": "getPaymentOrder",
+                  "as": "latest",
+                  "args": {},
+                  "bind": {
+                    "id": "payment.id"
+                  }
+                },
+                "show": [
+                  "latest.status",
+                  "latest.effective_date"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "record-ledger-entry",
+            "title": "Record a deposit in a ledger",
+            "summary": "Create a ledger with two accounts and post a balanced transaction.",
+            "inputs": {
+              "cents": 5000
+            },
+            "steps": [
+              {
+                "title": "Create the ledger",
+                "body": "A ledger groups related accounts.",
+                "call": {
+                  "operation": "createLedger",
+                  "as": "ledger",
+                  "args": {
+                    "name": "Wallet balances"
+                  }
+                }
+              },
+              {
+                "title": "Add a cash account",
+                "body": "Cash is an asset, so its normal balance is debit.",
+                "call": {
+                  "operation": "createLedgerAccount",
+                  "as": "cash",
+                  "args": {
+                    "name": "Operating cash",
+                    "currency": "USD",
+                    "normal_balance": "debit"
+                  },
+                  "bind": {
+                    "ledger_id": "ledger.id"
+                  }
+                }
+              },
+              {
+                "title": "Add a customer account",
+                "body": "Money owed to a customer is a liability with a normal credit balance.",
+                "call": {
+                  "operation": "createLedgerAccount",
+                  "as": "wallet",
+                  "args": {
+                    "name": "Maya Chen wallet",
+                    "currency": "USD",
+                    "normal_balance": "credit"
+                  },
+                  "bind": {
+                    "ledger_id": "ledger.id"
+                  }
+                }
+              },
+              {
+                "title": "Post the deposit",
+                "body": "Debits and credits must balance.",
+                "call": {
+                  "operation": "createLedgerTransaction",
+                  "as": "deposit",
+                  "args": {
+                    "description": "Customer deposit",
+                    "status": "posted",
+                    "ledger_entries": [
+                      {
+                        "direction": "debit"
+                      },
+                      {
+                        "direction": "credit"
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "ledger_entries[0].ledger_account_id": "cash.id",
+                    "ledger_entries[0].amount": "cents",
+                    "ledger_entries[1].ledger_account_id": "wallet.id",
+                    "ledger_entries[1].amount": "cents"
+                  }
+                }
+              },
+              {
+                "title": "Read the balance",
+                "body": "Fetch the customer wallet to see its posted balance.",
+                "call": {
+                  "operation": "getLedgerAccount",
+                  "as": "updated",
+                  "args": {},
+                  "bind": {
+                    "id": "wallet.id"
+                  }
+                },
+                "show": [
+                  "updated.balances.posted_balance.amount"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "investigate-return",
+            "title": "Investigate a returned payment",
+            "summary": "Find a recent returned payment order and see why it came back.",
+            "steps": [
+              {
+                "title": "List returned payments",
+                "body": "Filter payment orders to those with the `returned` status.",
+                "call": {
+                  "operation": "listPaymentOrders",
+                  "as": "returned",
+                  "args": {
+                    "status": "returned",
+                    "per_page": 1
+                  }
+                }
+              },
+              {
+                "title": "Look up the return",
+                "body": "The return carries the bank's code and reason.",
+                "call": {
+                  "operation": "listReturns",
+                  "as": "returns",
+                  "args": {
+                    "returnable_type": "payment_order"
+                  },
+                  "bind": {
+                    "returnable_id": "returned[0].id"
+                  }
+                },
+                "show": [
+                  "returns[0].code",
+                  "returns[0].reason"
+                ]
+              },
+              {
+                "title": "Find the counterparty",
+                "body": "Load the counterparty so your team can follow up.",
+                "call": {
+                  "operation": "getCounterparty",
+                  "as": "party",
+                  "args": {},
+                  "bind": {
+                    "id": "returned[0].counterparty_id"
+                  }
+                },
+                "show": [
+                  "party.name",
+                  "party.email"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "expect-incoming-payment",
+            "title": "Track an expected customer payment",
+            "summary": "Tell Modern Treasury about an invoice payment you expect and check whether it reconciled.",
+            "inputs": {
+              "accountId": "0f8e14db-3d26-4a15-9b3e-9d9fe2c373e0"
+            },
+            "steps": [
+              {
+                "title": "Record the expectation",
+                "body": "Describe the amount and date window that an incoming bank transaction should match.",
+                "call": {
+                  "operation": "createExpectedPayment",
+                  "as": "expected",
+                  "args": {
+                    "description": "Invoice INV-4471",
+                    "external_id": "INV-4471",
+                    "reconciliation_rule_variables": [
+                      {
+                        "direction": "credit",
+                        "amount_lower_bound": 250000,
+                        "amount_upper_bound": 250000,
+                        "date_lower_bound": "2027-01-10",
+                        "date_upper_bound": "2027-01-20"
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "reconciliation_rule_variables[0].internal_account_id": "accountId"
+                  }
+                },
+                "show": [
+                  "expected.status"
+                ]
+              },
+              {
+                "title": "Review what happened",
+                "body": "List the events recorded for this expected payment.",
+                "call": {
+                  "operation": "listEvents",
+                  "as": "history",
+                  "args": {
+                    "resource": "expected_payment"
+                  },
+                  "bind": {
+                    "entity_id": "expected.id"
+                  }
+                },
+                "show": [
+                  "history[0].event_name"
+                ]
+              },
+              {
+                "title": "Check reconciliation",
+                "body": "Later, read the expected payment again to see how much has reconciled.",
+                "call": {
+                  "operation": "getExpectedPayment",
+                  "as": "current",
+                  "args": {},
+                  "bind": {
+                    "id": "expected.id"
+                  }
+                },
+                "show": [
+                  "current.status",
+                  "current.amount_reconciled"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "af4860acdaa9a688082a97cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List endpoints return 25 items by default and up to 100 with `per_page`. Modern Treasury sends the next cursor in the `X-After-Cursor` response header, which you pass as `after_cursor`. The tool result contains only the array, so narrow large lists with filters such as dates or account IDs when you can't read that header.",
+        "errors": "Errors include an `errors` object with `code`, `message`, and `parameter`, and an `error_list` with every validation failure. Send `Idempotency-Key` on POST and PATCH calls. Successful results are replayed for 24 hours when the same key is reused.",
+        "rateLimits": "By default, production allows 100 requests per second and sandbox 25, shared across all keys. List endpoints have a lower shared limit of 20 per second in production and 5 in sandbox. Exceeding either returns 429.",
+        "webhooks": "Configure webhook endpoints in the Modern Treasury dashboard to receive status changes. Verify each delivery's `X-Signature` header with HMAC-SHA256 and respond within five seconds. `listEvents` lets you catch up on missed events."
+      }
+    },
+    "groups": {
+      "hash": "a6b065f776840c78e55369be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "payment-orders",
+            "title": "Payment orders",
+            "summary": "Initiate payments and reverse them.",
+            "operations": [
+              "createPaymentOrder",
+              "createAsyncPaymentOrder",
+              "listPaymentOrders",
+              "getPaymentOrder",
+              "updatePaymentOrder",
+              "createReversal",
+              "listReversals",
+              "getReversal"
+            ]
+          },
+          {
+            "id": "returns",
+            "title": "Returns",
+            "summary": "Returned payments.",
+            "operations": [
+              "listReturns",
+              "getReturn",
+              "createReturn"
+            ]
+          },
+          {
+            "id": "counterparties",
+            "title": "Counterparties",
+            "summary": "People and businesses you transact with.",
+            "operations": [
+              "listCounterparties",
+              "createCounterparty",
+              "getCounterparty",
+              "updateCounterparty",
+              "deleteCounterparty",
+              "collectAccountDetails"
+            ]
+          },
+          {
+            "id": "external-accounts",
+            "title": "External accounts",
+            "summary": "Counterparty bank accounts and verification.",
+            "operations": [
+              "listExternalAccounts",
+              "createExternalAccount",
+              "getExternalAccount",
+              "updateExternalAccount",
+              "deleteExternalAccount",
+              "verifyExternalAccount",
+              "completeVerificationExternalAccount"
+            ]
+          },
+          {
+            "id": "internal-accounts",
+            "title": "Internal accounts",
+            "summary": "Your own bank accounts and their balances.",
+            "operations": [
+              "listInternalAccounts",
+              "createInternalAccount",
+              "getInternalAccount",
+              "updateInternalAccount",
+              "updateAccountCapability",
+              "listBalanceReports",
+              "getBalanceReport",
+              "createBalanceReport",
+              "deleteBalanceReport"
+            ]
+          },
+          {
+            "id": "reconciliation",
+            "title": "Transactions and reconciliation",
+            "summary": "Bank transactions and the payments you expect.",
+            "operations": [
+              "listTransactions",
+              "getTransaction",
+              "createTransaction",
+              "updateTransaction",
+              "deleteTransaction",
+              "listExpectedPayments",
+              "createExpectedPayment",
+              "getExpectedPayment",
+              "updateExpectedPayment",
+              "deleteExpectedPayment"
+            ]
+          },
+          {
+            "id": "ledgers",
+            "title": "Ledgers",
+            "summary": "Ledgers and ledger accounts.",
+            "operations": [
+              "listLedgers",
+              "createLedger",
+              "getLedger",
+              "updateLedger",
+              "deleteLedger",
+              "listLedgerAccounts",
+              "createLedgerAccount",
+              "getLedgerAccount",
+              "updateLedgerAccount",
+              "deleteLedgerAccount"
+            ]
+          },
+          {
+            "id": "ledger-transactions",
+            "title": "Ledger transactions",
+            "summary": "Double-entry transactions on a ledger.",
+            "operations": [
+              "listLedgerTransactions",
+              "createLedgerTransaction",
+              "getLedgerTransaction",
+              "updateLedgerTransaction",
+              "createLedgerTransactionPartialPost",
+              "createLedgerTransactionReversal",
+              "listLedgerTransactionVersionsNested"
+            ]
+          },
+          {
+            "id": "events",
+            "title": "Events and utilities",
+            "summary": "Event history and connectivity checks.",
+            "operations": [
+              "listEvents",
+              "getEvent",
+              "pingApi"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listCounterparties": {
+      "hash": "9269186dc3a60a0f9c41b9f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists counterparties, optionally filtered by name, email, or external ID.",
+        "example": {
+          "args": {
+            "name": "Harbor Print Co.",
+            "per_page": 10
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createCounterparty": {
+      "hash": "cb2cdb7b391d675609811d17",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a counterparty, optionally with their bank accounts.",
+        "example": {
+          "args": {
+            "name": "Harbor Print Co.",
+            "email": "billing@harborprint.dev",
+            "accounts": [
+              {
+                "account_type": "checking",
+                "account_details": [
+                  {
+                    "account_number": "123456789"
+                  }
+                ],
+                "routing_details": [
+                  {
+                    "routing_number": "121141822",
+                    "routing_number_type": "aba"
+                  }
+                ]
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "accounts[0].id"
+          ]
+        }
+      }
+    },
+    "operations/getCounterparty": {
+      "hash": "58219310a96a873f3bcf4c33",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a counterparty and their accounts.",
+        "example": {
+          "args": {
+            "id": "3c7a91e2-6b4d-4f18-a2c5-8e0d1f7b9a64"
+          },
+          "read": [
+            "name",
+            "accounts"
+          ]
+        }
+      }
+    },
+    "operations/updateCounterparty": {
+      "hash": "1bb0b9db029cbd83ec458f04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a counterparty's details.",
+        "example": {
+          "args": {
+            "id": "3c7a91e2-6b4d-4f18-a2c5-8e0d1f7b9a64",
+            "email": "ap@harborprint.dev",
+            "send_remittance_advice": true
+          },
+          "read": [
+            "id",
+            "email"
+          ]
+        }
+      }
+    },
+    "operations/deleteCounterparty": {
+      "hash": "8a7e0e818c4018705baf5e03",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a counterparty.",
+        "example": {
+          "args": {
+            "id": "3c7a91e2-6b4d-4f18-a2c5-8e0d1f7b9a64"
+          }
+        }
+      }
+    },
+    "operations/collectAccountDetails": {
+      "hash": "49fd8509736c3a310b9e0894",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Asks a counterparty to enter their own bank details through a hosted form.",
+        "notes": "Use `credit` when you'll pay them and `debit` when you'll charge them.",
+        "example": {
+          "args": {
+            "id": "3c7a91e2-6b4d-4f18-a2c5-8e0d1f7b9a64",
+            "direction": "credit",
+            "fields": [
+              "name",
+              "accountType",
+              "accountNumber",
+              "routingNumber"
+            ],
+            "send_email": true
+          },
+          "read": [
+            "form_link",
+            "is_resend"
+          ]
+        }
+      }
+    },
+    "operations/listEvents": {
+      "hash": "f6e26eaa915c4c69b151322a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists events, such as the status history of one object.",
+        "example": {
+          "args": {
+            "resource": "payment_order",
+            "entity_id": "c5f4009c-bdd6-4cc1-84b2-17974ac9e77a"
+          },
+          "read": [
+            "[0].event_name",
+            "[0].event_time"
+          ]
+        }
+      }
+    },
+    "operations/getEvent": {
+      "hash": "e16ca71cc7ee20a6c9e06772",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a single event and its payload.",
+        "example": {
+          "args": {
+            "id": "7e1d4a93-2c6b-4f85-9a0e-3b8c5d2f1e47"
+          },
+          "read": [
+            "event_name",
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/listExpectedPayments": {
+      "hash": "9196a04723a71203a25eb730",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists expected payments.",
+        "example": {
+          "args": {
+            "counterparty_id": "3c7a91e2-6b4d-4f18-a2c5-8e0d1f7b9a64",
+            "per_page": 25
+          },
+          "read": [
+            "[0].id",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createExpectedPayment": {
+      "hash": "1e2eae65aefae2da3d69cca9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a payment you expect so Modern Treasury can match it to a bank transaction.",
+        "example": {
+          "args": {
+            "description": "Invoice INV-4471",
+            "reconciliation_rule_variables": [
+              {
+                "internal_account_id": "0f8e14db-3d26-4a15-9b3e-9d9fe2c373e0",
+                "direction": "credit",
+                "amount_lower_bound": 250000,
+                "amount_upper_bound": 250000,
+                "date_lower_bound": "2027-01-10",
+                "date_upper_bound": "2027-01-20"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getExpectedPayment": {
+      "hash": "ad6ed3abdd6230eca577aa6d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an expected payment and its reconciliation state.",
+        "example": {
+          "args": {
+            "id": "7e1d4a93-2c6b-4f85-9a0e-3b8c5d2f1e47"
+          },
+          "read": [
+            "status",
+            "amount_reconciled"
+          ]
+        }
+      }
+    },
+    "operations/updateExpectedPayment": {
+      "hash": "73212d51230ebd91554ec346",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an expected payment.",
+        "notes": "Set `status` to `reconciled` to close out a partially reconciled expected payment.",
+        "example": {
+          "args": {
+            "id": "7e1d4a93-2c6b-4f85-9a0e-3b8c5d2f1e47",
+            "remittance_information": "INV-4471 final"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deleteExpectedPayment": {
+      "hash": "6929cfe9dba9fd6f553cc4d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an expected payment.",
+        "example": {
+          "args": {
+            "id": "7e1d4a93-2c6b-4f85-9a0e-3b8c5d2f1e47"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listExternalAccounts": {
+      "hash": "1c07e1e71b7a1f9531362936",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists external bank accounts.",
+        "example": {
+          "args": {
+            "counterparty_id": "3c7a91e2-6b4d-4f18-a2c5-8e0d1f7b9a64"
+          },
+          "read": [
+            "[0].id",
+            "[0].verification_status"
+          ]
+        }
+      }
+    },
+    "operations/createExternalAccount": {
+      "hash": "5736aec6142e26c4571ba04c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a bank account to an existing counterparty.",
+        "example": {
+          "args": {
+            "counterparty_id": "3c7a91e2-6b4d-4f18-a2c5-8e0d1f7b9a64",
+            "name": "Harbor savings",
+            "account_type": "savings",
+            "account_details": [
+              {
+                "account_number": "123456789"
+              }
+            ],
+            "routing_details": [
+              {
+                "routing_number": "121141822",
+                "routing_number_type": "aba"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "verification_status"
+          ]
+        }
+      }
+    },
+    "operations/getExternalAccount": {
+      "hash": "94d863b41ea452cb33692c4a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one external account.",
+        "example": {
+          "args": {
+            "id": "5b2f8c14-9d3e-4a76-b1f0-6c8e2a4d7b39"
+          },
+          "read": [
+            "party_name",
+            "verification_status"
+          ]
+        }
+      }
+    },
+    "operations/updateExternalAccount": {
+      "hash": "81c53d7cc4fbc8b5bdbf7aac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the label or holder details of an external account.",
+        "notes": "Account and routing numbers can't be changed here. Create a new external account for those.",
+        "example": {
+          "args": {
+            "id": "5b2f8c14-9d3e-4a76-b1f0-6c8e2a4d7b39",
+            "name": "Harbor operating account"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteExternalAccount": {
+      "hash": "e1ae167f9c78615923baff39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an external account.",
+        "example": {
+          "args": {
+            "id": "5b2f8c14-9d3e-4a76-b1f0-6c8e2a4d7b39"
+          }
+        }
+      }
+    },
+    "operations/completeVerificationExternalAccount": {
+      "hash": "bb99cd32ed069b8e35b92ca5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Completes verification by confirming the microdeposit amounts.",
+        "example": {
+          "args": {
+            "id": "5b2f8c14-9d3e-4a76-b1f0-6c8e2a4d7b39",
+            "amounts": [
+              2,
+              4
+            ]
+          },
+          "read": [
+            "verification_status"
+          ]
+        }
+      }
+    },
+    "operations/verifyExternalAccount": {
+      "hash": "c2781de3c8b82b627d505e0f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts microdeposit verification of an external account.",
+        "notes": "`payment_type` can be `ach`, `eft`, or `rtp`.",
+        "example": {
+          "args": {
+            "id": "5b2f8c14-9d3e-4a76-b1f0-6c8e2a4d7b39",
+            "originating_account_id": "0f8e14db-3d26-4a15-9b3e-9d9fe2c373e0",
+            "payment_type": "ach"
+          },
+          "read": [
+            "id",
+            "verification_status"
+          ]
+        }
+      }
+    },
+    "operations/listInternalAccounts": {
+      "hash": "607af19cbdb5233400ed8f15",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your organization's internal accounts.",
+        "example": {
+          "args": {
+            "currency": "USD",
+            "status": "active"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createInternalAccount": {
+      "hash": "b0f7e8b47d71d2c02cc06fbd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a new internal account, such as a bank sub-account or wallet.",
+        "example": {
+          "args": {
+            "name": "Customer payouts",
+            "currency": "USD",
+            "party_name": "Northwind Marketplace LLC"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getInternalAccount": {
+      "hash": "785678681a776634326363fe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one internal account.",
+        "example": {
+          "args": {
+            "id": "0f8e14db-3d26-4a15-9b3e-9d9fe2c373e0"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateInternalAccount": {
+      "hash": "f3f8ba312d8f6317f6f62105",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an internal account's settings.",
+        "notes": "Setting `status` to `pending_closure` requests that the account be closed.",
+        "example": {
+          "args": {
+            "id": "0f8e14db-3d26-4a15-9b3e-9d9fe2c373e0",
+            "name": "Customer payouts US"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateAccountCapability": {
+      "hash": "2dcc479f5bb1da3ff8a56ff3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the bank-assigned identifier on an internal account's payment capability.",
+        "example": {
+          "args": {
+            "internal_account_id": "0f8e14db-3d26-4a15-9b3e-9d9fe2c373e0",
+            "id": "7e1d4a93-2c6b-4f85-9a0e-3b8c5d2f1e47",
+            "identifier": "1234567890"
+          },
+          "read": [
+            "payment_type",
+            "identifier"
+          ]
+        }
+      }
+    },
+    "operations/listBalanceReports": {
+      "hash": "f3a284affb3238bac0ac2b9d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists balance reports for an internal account.",
+        "example": {
+          "args": {
+            "internal_account_id": "0f8e14db-3d26-4a15-9b3e-9d9fe2c373e0",
+            "balance_report_type": "previous_day"
+          },
+          "read": [
+            "[0].as_of_date",
+            "[0].balances[0].amount"
+          ]
+        }
+      }
+    },
+    "operations/createBalanceReport": {
+      "hash": "241e4109bda949900055b11a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a balance report for an internal account.",
+        "notes": "Available in sandbox and as an early access feature in production.",
+        "example": {
+          "args": {
+            "internal_account_id": "0f8e14db-3d26-4a15-9b3e-9d9fe2c373e0",
+            "as_of_date": "2026-12-22",
+            "as_of_time": "23:59",
+            "balance_report_type": "previous_day",
+            "balances": [
+              {
+                "balance_type": "closing_ledger",
+                "amount": 18450000,
+                "vendor_code": "015",
+                "vendor_code_type": "bai2"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "as_of_date"
+          ]
+        }
+      }
+    },
+    "operations/getBalanceReport": {
+      "hash": "4ac2074739d3afd955471b59",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one balance report, or the latest one.",
+        "example": {
+          "args": {
+            "internal_account_id": "0f8e14db-3d26-4a15-9b3e-9d9fe2c373e0",
+            "id": "latest"
+          },
+          "read": [
+            "as_of_date",
+            "balances"
+          ]
+        }
+      }
+    },
+    "operations/deleteBalanceReport": {
+      "hash": "13b7cbb686cac5a5d58aff66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a balance report.",
+        "example": {
+          "args": {
+            "internal_account_id": "0f8e14db-3d26-4a15-9b3e-9d9fe2c373e0",
+            "id": "7e1d4a93-2c6b-4f85-9a0e-3b8c5d2f1e47"
+          }
+        }
+      }
+    },
+    "operations/listLedgerAccounts": {
+      "hash": "31cedd1f9068af265119555d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists ledger accounts with their balances.",
+        "example": {
+          "args": {
+            "ledger_id": "89c8bd30-e06a-4a79-b396-e6c7e13e7a12",
+            "per_page": 25
+          },
+          "read": [
+            "[0].name",
+            "[0].balances"
+          ]
+        }
+      }
+    },
+    "operations/createLedgerAccount": {
+      "hash": "df2cd0abe464453dc28be173",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an account in a ledger.",
+        "example": {
+          "args": {
+            "ledger_id": "89c8bd30-e06a-4a79-b396-e6c7e13e7a12",
+            "name": "Maya Chen wallet",
+            "currency": "USD",
+            "normal_balance": "credit"
+          },
+          "read": [
+            "id",
+            "balances"
+          ]
+        }
+      }
+    },
+    "operations/getLedgerAccount": {
+      "hash": "cd813713efae020139b7a1b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a ledger account and its balances.",
+        "notes": "`id` accepts a UUID or your `external_id`.",
+        "example": {
+          "args": {
+            "id": "a4f1eab6-c632-47e3-a130-5fa868d7743f"
+          },
+          "read": [
+            "name",
+            "balances"
+          ]
+        }
+      }
+    },
+    "operations/updateLedgerAccount": {
+      "hash": "e3915cfc04efd40ed36385a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a ledger account's name, description, or metadata.",
+        "example": {
+          "args": {
+            "id": "a4f1eab6-c632-47e3-a130-5fa868d7743f",
+            "external_id": "customer-8812"
+          },
+          "read": [
+            "id",
+            "external_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteLedgerAccount": {
+      "hash": "fd0924e8db3ab8c714912a8e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a ledger account.",
+        "example": {
+          "args": {
+            "id": "a4f1eab6-c632-47e3-a130-5fa868d7743f"
+          },
+          "read": [
+            "id",
+            "discarded_at"
+          ]
+        }
+      }
+    },
+    "operations/listLedgerTransactions": {
+      "hash": "5a5bcc69936d2c8e302b76d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists ledger transactions.",
+        "example": {
+          "args": {
+            "ledger_account_id": "a4f1eab6-c632-47e3-a130-5fa868d7743f",
+            "status": "posted",
+            "per_page": 25
+          },
+          "read": [
+            "[0].id",
+            "[0].description"
+          ]
+        }
+      }
+    },
+    "operations/createLedgerTransaction": {
+      "hash": "6443170a8986f38f3744b48f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a balanced double-entry transaction.",
+        "notes": "Total debits must equal total credits.",
+        "example": {
+          "args": {
+            "description": "Customer deposit",
+            "status": "pending",
+            "ledger_entries": [
+              {
+                "amount": 5000,
+                "direction": "debit",
+                "ledger_account_id": "f1c7e474-e6d5-4741-9f76-04510c8b6d7a"
+              },
+              {
+                "amount": 5000,
+                "direction": "credit",
+                "ledger_account_id": "a4f1eab6-c632-47e3-a130-5fa868d7743f"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getLedgerTransaction": {
+      "hash": "aa54f1e2c1aa33d7dcf645a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a ledger transaction and its entries.",
+        "notes": "`id` accepts a UUID or your `external_id`.",
+        "example": {
+          "args": {
+            "id": "2f9d6b18-4e7a-4c53-8b21-d0a5e9c3f672"
+          },
+          "read": [
+            "status",
+            "ledger_entries"
+          ]
+        }
+      }
+    },
+    "operations/updateLedgerTransaction": {
+      "hash": "99d5efd6a1fa53a39108a19b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a ledger transaction, such as posting a pending one.",
+        "notes": "Once posted, the amounts can't be edited. Reverse the transaction to correct it.",
+        "example": {
+          "args": {
+            "id": "2f9d6b18-4e7a-4c53-8b21-d0a5e9c3f672",
+            "status": "posted"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/createLedgerTransactionPartialPost": {
+      "hash": "d83c83de2282497545e18406",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts part of a pending ledger transaction as a new transaction.",
+        "example": {
+          "args": {
+            "id": "2f9d6b18-4e7a-4c53-8b21-d0a5e9c3f672",
+            "posted_ledger_entries": [
+              {
+                "amount": 2000,
+                "direction": "debit",
+                "ledger_account_id": "f1c7e474-e6d5-4741-9f76-04510c8b6d7a"
+              },
+              {
+                "amount": 2000,
+                "direction": "credit",
+                "ledger_account_id": "a4f1eab6-c632-47e3-a130-5fa868d7743f"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/createLedgerTransactionReversal": {
+      "hash": "f142639a5e2ef03207946b34",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a transaction that offsets an existing one.",
+        "example": {
+          "args": {
+            "id": "2f9d6b18-4e7a-4c53-8b21-d0a5e9c3f672",
+            "description": "Reverse duplicate deposit",
+            "status": "posted"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listLedgerTransactionVersionsNested": {
+      "hash": "027b3aa1d47a4c917931f6e4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the historical versions of a ledger transaction.",
+        "example": {
+          "args": {
+            "id": "2f9d6b18-4e7a-4c53-8b21-d0a5e9c3f672"
+          },
+          "read": [
+            "[0].version",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/listLedgers": {
+      "hash": "9abd2e1a9fe1cf7c8ad70044",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your ledgers.",
+        "example": {
+          "args": {
+            "per_page": 20
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createLedger": {
+      "hash": "11eff6aa676a13dfc8e4700b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a ledger to hold a set of accounts.",
+        "example": {
+          "args": {
+            "name": "Wallet balances",
+            "description": "Customer stored-value balances"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getLedger": {
+      "hash": "c879e2003845f2718f2c9053",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one ledger.",
+        "example": {
+          "args": {
+            "id": "89c8bd30-e06a-4a79-b396-e6c7e13e7a12"
+          },
+          "read": [
+            "name",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/updateLedger": {
+      "hash": "1dab2750ab4a24a6eba8c38a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a ledger or changes its description.",
+        "example": {
+          "args": {
+            "id": "89c8bd30-e06a-4a79-b396-e6c7e13e7a12",
+            "description": "US customer wallet balances"
+          },
+          "read": [
+            "id",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/deleteLedger": {
+      "hash": "ff64f21a877f32f40053bf8e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a ledger.",
+        "example": {
+          "args": {
+            "id": "89c8bd30-e06a-4a79-b396-e6c7e13e7a12"
+          },
+          "read": [
+            "id",
+            "discarded_at"
+          ]
+        }
+      }
+    },
+    "operations/listPaymentOrders": {
+      "hash": "234164eab563d0976be2bbaf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists payment orders, filtered by status, account, date, and more.",
+        "example": {
+          "args": {
+            "status": "sent",
+            "created_at_start": "2026-12-01",
+            "per_page": 50
+          },
+          "read": [
+            "[0].id",
+            "[0].amount"
+          ]
+        }
+      }
+    },
+    "operations/createPaymentOrder": {
+      "hash": "b3cdfe4710f93b3470472672",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Initiates a payment between an internal account and another account.",
+        "notes": "Amounts are in the currency's smallest unit. `credit` sends money out and `debit` pulls money in.",
+        "example": {
+          "args": {
+            "type": "ach",
+            "amount": 125000,
+            "direction": "credit",
+            "originating_account_id": "0f8e14db-3d26-4a15-9b3e-9d9fe2c373e0",
+            "receiving_account_id": "5b2f8c14-9d3e-4a76-b1f0-6c8e2a4d7b39",
+            "description": "Invoice HP-2291",
+            "Idempotency-Key": "payout-HP-2291"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/createAsyncPaymentOrder": {
+      "hash": "e7c6a7e21783e7ecf757dbed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a payment order to be created asynchronously.",
+        "notes": "The response acknowledges the request. Watch for the payment order's webhooks to learn the outcome.",
+        "example": {
+          "args": {
+            "type": "ach",
+            "amount": 4999,
+            "direction": "credit",
+            "originating_account_id": "0f8e14db-3d26-4a15-9b3e-9d9fe2c373e0",
+            "receiving_account_id": "5b2f8c14-9d3e-4a76-b1f0-6c8e2a4d7b39"
+          },
+          "read": [
+            "id",
+            "object"
+          ]
+        }
+      }
+    },
+    "operations/getPaymentOrder": {
+      "hash": "67089a081021ddcbdd426930",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details and status of a payment order.",
+        "example": {
+          "args": {
+            "id": "c5f4009c-bdd6-4cc1-84b2-17974ac9e77a"
+          },
+          "read": [
+            "status",
+            "amount"
+          ]
+        }
+      }
+    },
+    "operations/updatePaymentOrder": {
+      "hash": "bb766b5df0a8545b7aa2e976",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a payment order or changes its status.",
+        "notes": "Use `cancelled` to cancel, `approved` to redraft a returned order, and `needs_approval` to undo an approval decision.",
+        "example": {
+          "args": {
+            "id": "c5f4009c-bdd6-4cc1-84b2-17974ac9e77a",
+            "status": "cancelled"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listReversals": {
+      "hash": "aaf33a80adf15fddbb2d583e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the reversals of a payment order.",
+        "example": {
+          "args": {
+            "payment_order_id": "c5f4009c-bdd6-4cc1-84b2-17974ac9e77a"
+          },
+          "read": [
+            "[0].id",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createReversal": {
+      "hash": "d87ad46b66b24016604ca04e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reverses an erroneous ACH payment order.",
+        "notes": "The reason must be one of the permitted reversal reasons.",
+        "example": {
+          "args": {
+            "payment_order_id": "c5f4009c-bdd6-4cc1-84b2-17974ac9e77a",
+            "reason": "duplicate"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getReversal": {
+      "hash": "e18c6cc22a7b2ae77c671169",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one reversal of a payment order.",
+        "example": {
+          "args": {
+            "payment_order_id": "c5f4009c-bdd6-4cc1-84b2-17974ac9e77a",
+            "reversal_id": "7e1d4a93-2c6b-4f85-9a0e-3b8c5d2f1e47"
+          },
+          "read": [
+            "status",
+            "reason"
+          ]
+        }
+      }
+    },
+    "operations/pingApi": {
+      "hash": "3644d285b4ea8b2ae4d4d536",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Confirms that your credentials reach the API.",
+        "example": {
+          "args": {},
+          "read": [
+            "ping"
+          ]
+        }
+      }
+    },
+    "operations/listReturns": {
+      "hash": "602542962a3e7889d6b8b788",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists payment returns.",
+        "example": {
+          "args": {
+            "returnable_type": "payment_order",
+            "per_page": 25
+          },
+          "read": [
+            "[0].code",
+            "[0].reason"
+          ]
+        }
+      }
+    },
+    "operations/createReturn": {
+      "hash": "4aafccb4247cf1569945e0dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an incoming payment to its sender.",
+        "notes": "Only incoming payment details can be returned through this operation.",
+        "example": {
+          "args": {
+            "returnable_type": "incoming_payment_detail",
+            "returnable_id": "7e1d4a93-2c6b-4f85-9a0e-3b8c5d2f1e47",
+            "code": "R23"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getReturn": {
+      "hash": "a8904d11e5bec70bf9e6aa60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of a single payment return.",
+        "example": {
+          "args": {
+            "id": "7e1d4a93-2c6b-4f85-9a0e-3b8c5d2f1e47"
+          },
+          "read": [
+            "code",
+            "reason"
+          ]
+        }
+      }
+    },
+    "operations/listTransactions": {
+      "hash": "496422dba7f457e72463dfda",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists bank transactions.",
+        "example": {
+          "args": {
+            "internal_account_id": "0f8e14db-3d26-4a15-9b3e-9d9fe2c373e0",
+            "as_of_date_start": "2026-12-01",
+            "as_of_date_end": "2026-12-15"
+          },
+          "read": [
+            "[0].amount",
+            "[0].direction"
+          ]
+        }
+      }
+    },
+    "operations/createTransaction": {
+      "hash": "4d62ed59a45c653b821d17c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a transaction imported from your own data source.",
+        "example": {
+          "args": {
+            "internal_account_id": "0f8e14db-3d26-4a15-9b3e-9d9fe2c373e0",
+            "as_of_date": "2026-12-18",
+            "direction": "credit",
+            "amount": 250000,
+            "vendor_code": "195",
+            "vendor_code_type": "bai2",
+            "vendor_description": "INCOMING WIRE INV-4471"
+          },
+          "read": [
+            "id",
+            "amount"
+          ]
+        }
+      }
+    },
+    "operations/getTransaction": {
+      "hash": "e0e3471df487215ee077779f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one bank transaction.",
+        "example": {
+          "args": {
+            "id": "7e1d4a93-2c6b-4f85-9a0e-3b8c5d2f1e47"
+          },
+          "read": [
+            "amount",
+            "reconciled"
+          ]
+        }
+      }
+    },
+    "operations/updateTransaction": {
+      "hash": "615bbe4d0d92e08a1a95c3d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the metadata on a transaction.",
+        "example": {
+          "args": {
+            "id": "7e1d4a93-2c6b-4f85-9a0e-3b8c5d2f1e47",
+            "metadata": {
+              "invoice": "INV-4471"
+            }
+          },
+          "read": [
+            "id",
+            "metadata"
+          ]
+        }
+      }
+    },
+    "operations/deleteTransaction": {
+      "hash": "25e6e0f3f61ddca6adda4c9f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a transaction that came from customer-supplied data.",
+        "example": {
+          "args": {
+            "id": "7e1d4a93-2c6b-4f85-9a0e-3b8c5d2f1e47"
+          }
+        }
+      }
+    }
+  }
+}

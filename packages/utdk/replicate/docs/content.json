@@ -1,0 +1,980 @@
+{
+  "schemaVersion": 1,
+  "provider": "replicate",
+  "units": {
+    "overview": {
+      "hash": "50bb44a8eeef5e669b1daba8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Replicate HTTP API runs machine learning models in the cloud, manages private models and dedicated deployments, and starts fine-tuning runs.",
+        "audience": "Application developers and ML engineers who add image, audio, video, or language models to their products without running GPUs.",
+        "capabilities": [
+          "Discover public models through search and curated collections",
+          "Run a prediction on an official model or a pinned version",
+          "Track and cancel predictions in progress",
+          "Create dedicated deployments with autoscaling limits",
+          "Fine-tune a model into a private destination model",
+          "Upload files to use as model inputs",
+          "Verify signed webhook deliveries"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "d989489c2c1fa96f8d194e94",
+      "refs": "e93bfd4301913a1cf93ff5d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create an API token on the **API tokens** page of your Replicate account settings and connect it as this provider's credential.",
+        "call": {
+          "operation": "accountGet",
+          "args": {},
+          "description": "Fetches the account that owns the token.",
+          "read": [
+            "username",
+            "type"
+          ]
+        },
+        "result": "This prints the username behind the token and whether it belongs to a `user` or an `organization`."
+      }
+    },
+    "authentication": {
+      "hash": "935e4c5c6e146c01ac18aeb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replicate uses API tokens sent as bearer tokens. A token acts with the full access of the user or organization that owns it.",
+        "setup": [
+          "Sign in to Replicate and switch to the personal or organization account you want to bill.",
+          "Open **Account settings > API tokens**.",
+          "Create a token with a descriptive name and copy it.",
+          "Store the token as this provider's credential."
+        ],
+        "scopes": [],
+        "docsUrl": "https://replicate.com/docs/topics/security/api-tokens"
+      }
+    },
+    "guides": {
+      "hash": "e5fa0c8a48adf778e10fe918",
+      "refs": "c2577250c680092d9c0cc290",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "run-pinned-version",
+            "title": "Run a pinned model version",
+            "summary": "Look up a model's latest version, run it, and check the outcome.",
+            "steps": [
+              {
+                "title": "Find the latest version",
+                "body": "Each model reports the version Replicate runs by default.",
+                "call": {
+                  "operation": "modelsGet",
+                  "as": "model",
+                  "args": {
+                    "model_owner": "replicate",
+                    "model_name": "hello-world"
+                  }
+                },
+                "show": [
+                  "model.description"
+                ]
+              },
+              {
+                "title": "Start a prediction",
+                "body": "`Prefer: wait` holds the request open for up to 60 seconds.",
+                "call": {
+                  "operation": "predictionsCreate",
+                  "as": "prediction",
+                  "args": {
+                    "input": {
+                      "text": "Ada"
+                    },
+                    "Prefer": "wait"
+                  },
+                  "bind": {
+                    "version": "model.latest_version.id"
+                  }
+                },
+                "show": [
+                  "prediction.id"
+                ]
+              },
+              {
+                "title": "Check the result",
+                "body": "Poll this call until `status` is `succeeded`, `failed`, or `canceled`.",
+                "call": {
+                  "operation": "predictionsGet",
+                  "as": "latest",
+                  "args": {},
+                  "bind": {
+                    "prediction_id": "prediction.id"
+                  }
+                },
+                "show": [
+                  "latest.status",
+                  "latest.output"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "dedicated-deployment",
+            "title": "Serve a model from a dedicated deployment",
+            "summary": "Deploy a model version on fixed hardware and send it a request.",
+            "steps": [
+              {
+                "title": "Load the model",
+                "body": "Capture the version you want to serve.",
+                "call": {
+                  "operation": "modelsGet",
+                  "as": "model",
+                  "args": {
+                    "model_owner": "replicate",
+                    "model_name": "hello-world"
+                  }
+                }
+              },
+              {
+                "title": "Create the deployment",
+                "body": "Setting `min_instances` to 0 scales to zero when idle. Instances that stay warm are billed.",
+                "call": {
+                  "operation": "deploymentsCreate",
+                  "as": "deployment",
+                  "args": {
+                    "name": "greeting-service",
+                    "model": "replicate/hello-world",
+                    "hardware": "cpu",
+                    "min_instances": 0,
+                    "max_instances": 2
+                  },
+                  "bind": {
+                    "version": "model.latest_version.id"
+                  }
+                },
+                "show": [
+                  "deployment.current_release.number"
+                ]
+              },
+              {
+                "title": "Run it on the deployment",
+                "body": "The deployment decides which version and hardware handle the request.",
+                "call": {
+                  "operation": "deploymentsPredictionsCreate",
+                  "as": "prediction",
+                  "args": {
+                    "input": {
+                      "text": "Ada"
+                    },
+                    "Prefer": "wait"
+                  },
+                  "bind": {
+                    "deployment_owner": "deployment.owner",
+                    "deployment_name": "deployment.name"
+                  }
+                },
+                "show": [
+                  "prediction.status",
+                  "prediction.output"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "browse-collection",
+            "title": "Explore a model collection",
+            "summary": "Open a curated collection and inspect an example run from one of its models.",
+            "steps": [
+              {
+                "title": "List collections",
+                "body": "Collections group models by task.",
+                "call": {
+                  "operation": "collectionsList",
+                  "as": "collections",
+                  "args": {}
+                },
+                "show": [
+                  "collections.results[0].name"
+                ]
+              },
+              {
+                "title": "Open the first collection",
+                "body": "The collection includes the models in it.",
+                "call": {
+                  "operation": "collectionsGet",
+                  "as": "collection",
+                  "args": {},
+                  "bind": {
+                    "collection_slug": "collections.results[0].slug"
+                  }
+                },
+                "show": [
+                  "collection.models[0].name"
+                ]
+              },
+              {
+                "title": "See example predictions",
+                "body": "Examples show inputs the author used and the output they produced.",
+                "call": {
+                  "operation": "modelsExamplesList",
+                  "as": "examples",
+                  "args": {},
+                  "bind": {
+                    "model_owner": "collection.models[0].owner",
+                    "model_name": "collection.models[0].name"
+                  }
+                },
+                "show": [
+                  "examples.results[0].input",
+                  "examples.results[0].output"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "1c18f11a1f1f9d78c4e1a8ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List responses return `results` and full URLs in `next` and `previous`. Follow the `next` URL for more results; it is `null` on the last page.",
+        "errors": "Errors use problem details with a `status`, `title`, and `detail`. A 401 means a missing or invalid token, 402 means the account needs billing, and 422 means invalid input. Failures during a run appear in the prediction's `error` field.",
+        "rateLimits": "Replicate allows about 600 prediction creations and 3,000 other requests per minute. Accounts near their credit limit get stricter limits. Back off after a 429.",
+        "webhooks": "Pass `webhook` when creating a prediction or training, and choose events with `webhook_events_filter`. Verify each delivery's signature with the secret from `webhooksDefaultSecretGet`."
+      }
+    },
+    "groups": {
+      "hash": "9f7b8e2d63ba69aca2ca4092",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "account",
+            "title": "Account",
+            "summary": "Inspect the account and its webhook signing secret.",
+            "operations": [
+              "accountGet",
+              "webhooksDefaultSecretGet"
+            ]
+          },
+          {
+            "id": "discovery",
+            "title": "Discovery",
+            "summary": "Browse hardware, search, and curated model collections.",
+            "operations": [
+              "hardwareList",
+              "search",
+              "collectionsList",
+              "collectionsGet"
+            ]
+          },
+          {
+            "id": "models",
+            "title": "Models",
+            "summary": "Manage models, their versions, and examples.",
+            "operations": [
+              "modelsList",
+              "modelsCreate",
+              "modelsGet",
+              "modelsUpdate",
+              "modelsDelete",
+              "modelsExamplesList",
+              "modelsPredictionsCreate",
+              "modelsReadmeGet",
+              "modelsVersionsList",
+              "modelsVersionsGet",
+              "modelsVersionsDelete"
+            ]
+          },
+          {
+            "id": "predictions",
+            "title": "Predictions",
+            "summary": "Run, inspect, and cancel model predictions.",
+            "operations": [
+              "predictionsList",
+              "predictionsCreate",
+              "predictionsGet",
+              "predictionsCancel"
+            ]
+          },
+          {
+            "id": "deployments",
+            "title": "Deployments",
+            "summary": "Serve models on dedicated, autoscaling infrastructure.",
+            "operations": [
+              "deploymentsList",
+              "deploymentsCreate",
+              "deploymentsGet",
+              "deploymentsUpdate",
+              "deploymentsDelete",
+              "deploymentsPredictionsCreate"
+            ]
+          },
+          {
+            "id": "trainings",
+            "title": "Trainings",
+            "summary": "Start and follow fine-tuning runs.",
+            "operations": [
+              "trainingsCreate",
+              "trainingsList",
+              "trainingsGet",
+              "trainingsCancel"
+            ]
+          },
+          {
+            "id": "files",
+            "title": "Files",
+            "summary": "Upload and manage files for model inputs.",
+            "operations": [
+              "filesList",
+              "filesCreate",
+              "filesGet",
+              "filesDelete",
+              "filesDownload"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/accountGet": {
+      "hash": "ffd30ea8ec8a7414acd7cb4c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the user or organization that owns the API token.",
+        "example": {
+          "args": {},
+          "read": [
+            "username",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/collectionsList": {
+      "hash": "e460b72060097ed1d4c30411",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists Replicate's curated collections of models.",
+        "example": {
+          "args": {},
+          "read": [
+            "results[0].slug",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/collectionsGet": {
+      "hash": "458363f0d92ee47d8de8ad5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one collection and the models in it.",
+        "example": {
+          "args": {
+            "collection_slug": "super-resolution"
+          },
+          "read": [
+            "name",
+            "models[0].name"
+          ]
+        }
+      }
+    },
+    "operations/deploymentsList": {
+      "hash": "59cafe79eacede57fcc404ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the deployments owned by the current account.",
+        "example": {
+          "args": {},
+          "read": [
+            "results[0].name",
+            "results[0].current_release.model"
+          ]
+        }
+      }
+    },
+    "operations/deploymentsCreate": {
+      "hash": "3a54bf86802e97464977c80f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a dedicated deployment of a model version.",
+        "notes": "`hardware` takes a `sku` from `hardwareList`.",
+        "example": {
+          "args": {
+            "name": "greeting-service",
+            "model": "replicate/hello-world",
+            "version": "5c7d5dc6dd8bf75c1acaa8565735e7986bc5b66206b55cca93cb72c9bf15ccaa",
+            "hardware": "cpu",
+            "min_instances": 0,
+            "max_instances": 2
+          },
+          "read": [
+            "owner",
+            "current_release.number"
+          ]
+        }
+      }
+    },
+    "operations/deploymentsGet": {
+      "hash": "690269aecde3385f7e3f7a47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a deployment and its current release.",
+        "example": {
+          "args": {
+            "deployment_owner": "acme-labs",
+            "deployment_name": "greeting-service"
+          },
+          "read": [
+            "current_release.version",
+            "current_release.configuration"
+          ]
+        }
+      }
+    },
+    "operations/deploymentsUpdate": {
+      "hash": "91e085fb88dc1d07a9fc3036",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a deployment's hardware, scaling limits, or model version.",
+        "notes": "Each update creates a new release.",
+        "example": {
+          "args": {
+            "deployment_owner": "acme-labs",
+            "deployment_name": "greeting-service",
+            "min_instances": 1,
+            "max_instances": 4
+          },
+          "read": [
+            "current_release.number",
+            "current_release.configuration"
+          ]
+        }
+      }
+    },
+    "operations/deploymentsDelete": {
+      "hash": "058333c0fb49485fe796d171",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a deployment.",
+        "notes": "The deployment must have been offline and unused for at least 15 minutes.",
+        "example": {
+          "args": {
+            "deployment_owner": "acme-labs",
+            "deployment_name": "greeting-service"
+          }
+        }
+      }
+    },
+    "operations/deploymentsPredictionsCreate": {
+      "hash": "970caf2529e14e58ef4fdd7f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a prediction on a dedicated deployment.",
+        "example": {
+          "args": {
+            "deployment_owner": "acme-labs",
+            "deployment_name": "greeting-service",
+            "input": {
+              "text": "Ada"
+            },
+            "Prefer": "wait"
+          },
+          "read": [
+            "id",
+            "output"
+          ]
+        }
+      }
+    },
+    "operations/filesList": {
+      "hash": "12e069a475c457c089ca8ac8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists files uploaded by the current account.",
+        "example": {
+          "args": {},
+          "read": [
+            "results[0].id",
+            "next"
+          ]
+        }
+      }
+    },
+    "operations/filesCreate": {
+      "hash": "43eb2270c9145ac8a95f9c2b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a file that can be referenced in model inputs.",
+        "example": {
+          "args": {
+            "content": "The quick brown fox jumps over the lazy dog.",
+            "filename": "sample.txt",
+            "type": "text/plain"
+          },
+          "read": [
+            "id",
+            "expires_at"
+          ]
+        }
+      }
+    },
+    "operations/filesGet": {
+      "hash": "7066da35b4e9e33c60c09e57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the metadata of an uploaded file.",
+        "example": {
+          "args": {
+            "file_id": "cneqzikepnug6xezperrr4z55o"
+          },
+          "read": [
+            "content_type",
+            "size"
+          ]
+        }
+      }
+    },
+    "operations/filesDelete": {
+      "hash": "14c1db9b7511d13548872d57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes an uploaded file.",
+        "example": {
+          "args": {
+            "file_id": "cneqzikepnug6xezperrr4z55o"
+          }
+        }
+      }
+    },
+    "operations/filesDownload": {
+      "hash": "92fb59ddc825eccf901bff13",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads a file's contents using signed access parameters.",
+        "notes": "Take these parameters from the download URL in the file's `urls`.",
+        "example": {
+          "args": {
+            "file_id": "cneqzikepnug6xezperrr4z55o",
+            "owner": "acme-labs",
+            "expiry": 1798761600,
+            "signature": "example-signature-not-real"
+          }
+        }
+      }
+    },
+    "operations/hardwareList": {
+      "hash": "a8cd04ef5c7488dfe85758a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the hardware options available for running models.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].sku",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/modelsList": {
+      "hash": "13142c0ceda5dd8442a7ecd9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists public models on Replicate.",
+        "example": {
+          "args": {
+            "sort_by": "latest_version_created_at",
+            "sort_direction": "desc"
+          },
+          "read": [
+            "results[0].owner",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/modelsCreate": {
+      "hash": "bda33489a4205e7e09195bc8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty model that can receive pushed or trained versions.",
+        "example": {
+          "args": {
+            "owner": "acme-labs",
+            "name": "product-photos",
+            "visibility": "private",
+            "hardware": "gpu-a100-large"
+          },
+          "read": [
+            "url",
+            "latest_version"
+          ]
+        }
+      }
+    },
+    "operations/modelsGet": {
+      "hash": "6207cb2620f248305e398433",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a model's details and latest version.",
+        "example": {
+          "args": {
+            "model_owner": "replicate",
+            "model_name": "hello-world"
+          },
+          "read": [
+            "description",
+            "latest_version.id"
+          ]
+        }
+      }
+    },
+    "operations/modelsUpdate": {
+      "hash": "bc4a80573d960aebd7371a4a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the description, README, or links of a model you own.",
+        "example": {
+          "args": {
+            "model_owner": "acme-labs",
+            "model_name": "product-photos",
+            "description": "Generates studio product photos for the Acme catalog."
+          },
+          "read": [
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/modelsDelete": {
+      "hash": "5b99e731080fd18804d31f1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a private model you own.",
+        "notes": "Delete all of the model's versions first.",
+        "example": {
+          "args": {
+            "model_owner": "acme-labs",
+            "model_name": "product-photos"
+          }
+        }
+      }
+    },
+    "operations/modelsExamplesList": {
+      "hash": "00d23825a934f03f9d2dd3cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists example predictions saved by a model's author.",
+        "example": {
+          "args": {
+            "model_owner": "replicate",
+            "model_name": "hello-world"
+          },
+          "read": [
+            "results[0].input",
+            "results[0].output"
+          ]
+        }
+      }
+    },
+    "operations/modelsPredictionsCreate": {
+      "hash": "4342cbc8dedbf283d77522e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a prediction on an official model without naming a version.",
+        "notes": "For community models, use `predictionsCreate` with a version.",
+        "example": {
+          "args": {
+            "model_owner": "black-forest-labs",
+            "model_name": "flux-schnell",
+            "input": {
+              "prompt": "A lighthouse at dawn, watercolor"
+            },
+            "Prefer": "wait"
+          },
+          "read": [
+            "status",
+            "output"
+          ]
+        }
+      }
+    },
+    "operations/modelsReadmeGet": {
+      "hash": "50d735a4dfe2b7b27fd0e5a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the README of a model as Markdown.",
+        "example": {
+          "args": {
+            "model_owner": "replicate",
+            "model_name": "hello-world"
+          }
+        }
+      }
+    },
+    "operations/modelsVersionsList": {
+      "hash": "065bc5755b3076af24dfc4d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the versions of a model.",
+        "example": {
+          "args": {
+            "model_owner": "replicate",
+            "model_name": "hello-world"
+          },
+          "read": [
+            "results[0].id",
+            "results[0].created_at"
+          ]
+        }
+      }
+    },
+    "operations/modelsVersionsGet": {
+      "hash": "ae62af1ae0f4336c497b33e4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one model version, including its input and output schema.",
+        "example": {
+          "args": {
+            "model_owner": "replicate",
+            "model_name": "hello-world",
+            "version_id": "5c7d5dc6dd8bf75c1acaa8565735e7986bc5b66206b55cca93cb72c9bf15ccaa"
+          },
+          "read": [
+            "cog_version",
+            "openapi_schema"
+          ]
+        }
+      }
+    },
+    "operations/modelsVersionsDelete": {
+      "hash": "f3d0a03d2a08be5a4db20674",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a private model version with its predictions and outputs.",
+        "notes": "Deletion is asynchronous. Versions used by other users, deployments, or fine-tunes cannot be deleted.",
+        "example": {
+          "args": {
+            "model_owner": "acme-labs",
+            "model_name": "product-photos",
+            "version_id": "5c7d5dc6dd8bf75c1acaa8565735e7986bc5b66206b55cca93cb72c9bf15ccaa"
+          }
+        }
+      }
+    },
+    "operations/trainingsCreate": {
+      "hash": "091a8d9a97de8f7703af7113",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts fine-tuning a model version into a destination model.",
+        "notes": "Create the destination model with `modelsCreate` first.",
+        "example": {
+          "args": {
+            "model_owner": "stability-ai",
+            "model_name": "sdxl",
+            "version_id": "da77bc59ee60423279fd632efb4795ab731d9e3ca9705ef3341091fb989b7eaf",
+            "destination": "acme-labs/product-photos",
+            "input": {
+              "input_images": "https://example.com/training-images.zip"
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/predictionsList": {
+      "hash": "a7870b68c091a70ec655d968",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists predictions made by the current account from the API and the website.",
+        "example": {
+          "args": {
+            "created_after": "2026-12-01T00:00:00Z"
+          },
+          "read": [
+            "results[0].id",
+            "results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/predictionsCreate": {
+      "hash": "83688b34e43f13b42dad6633",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a prediction on a specific model version.",
+        "notes": "Runs asynchronously unless `Prefer` is `wait`, which waits up to 60 seconds. Input and output data are removed after about an hour.",
+        "example": {
+          "args": {
+            "version": "5c7d5dc6dd8bf75c1acaa8565735e7986bc5b66206b55cca93cb72c9bf15ccaa",
+            "input": {
+              "text": "Ada"
+            },
+            "webhook": "https://example.com/hooks/replicate",
+            "webhook_events_filter": [
+              "completed"
+            ]
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/predictionsGet": {
+      "hash": "2b155f1245f9e0c8362cd2ce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the current state of a prediction.",
+        "example": {
+          "args": {
+            "prediction_id": "gm3qorzdhgbfurvjtvhg6dckhu"
+          },
+          "read": [
+            "status",
+            "output"
+          ]
+        }
+      }
+    },
+    "operations/predictionsCancel": {
+      "hash": "34ea4249913bfd80aa1a715f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a prediction that is starting or processing.",
+        "example": {
+          "args": {
+            "prediction_id": "gm3qorzdhgbfurvjtvhg6dckhu"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/search": {
+      "hash": "8a134bcf26582aee6f68f79f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches public models, collections, and documentation pages.",
+        "notes": "This search is in beta and its response may change.",
+        "example": {
+          "args": {
+            "query": "background removal",
+            "limit": 5
+          },
+          "read": [
+            "models",
+            "collections"
+          ]
+        }
+      }
+    },
+    "operations/trainingsList": {
+      "hash": "1731e682ac35e0ad53b7c3c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists training runs created by the current account.",
+        "example": {
+          "args": {},
+          "read": [
+            "results[0].id",
+            "results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/trainingsGet": {
+      "hash": "1a7824e3cc7a4eaafd6e3c38",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the progress and output of a training run.",
+        "example": {
+          "args": {
+            "training_id": "zz4ibbonubfz7carwiefibzgga"
+          },
+          "read": [
+            "status",
+            "output"
+          ]
+        }
+      }
+    },
+    "operations/trainingsCancel": {
+      "hash": "53c55756dbef5752872ee24e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops an active training run.",
+        "example": {
+          "args": {
+            "training_id": "zz4ibbonubfz7carwiefibzgga"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/webhooksDefaultSecretGet": {
+      "hash": "10fb106d02ecc002215c0f92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the secret used to sign Replicate webhook deliveries.",
+        "notes": "Keep this value server-side.",
+        "example": {
+          "args": {},
+          "read": [
+            "key"
+          ]
+        }
+      }
+    }
+  }
+}

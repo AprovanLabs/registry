@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "provider": "google/docs",
+  "units": {
+    "overview": {
+      "hash": "cfff243342bf37963846030a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Google Docs API creates documents, reads their structured content, and applies batched edits such as inserting text, replacing template fields, and styling paragraphs.",
+        "audience": "Product engineers and automation builders who generate contracts, reports, and notes in Google Docs or process existing documents.",
+        "capabilities": [
+          "Create a new, blank Google Doc",
+          "Read the body, headers, footers, tables, and styles of a document",
+          "Insert, delete, and replace text in one atomic batch",
+          "Format paragraphs and characters with styles and bullets",
+          "Guard edits against concurrent changes with revision IDs"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "a44b0f32e265dba7a15df4cb",
+      "refs": "30f469acbb8989af95331605",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Enable the Google Docs API in a Google Cloud project, complete the OAuth 2.0 consent flow, and connect the resulting credential to this provider.",
+        "call": {
+          "operation": "docsDocumentsGet",
+          "args": {
+            "documentId": "1kP9xLm4QwT7bN2vR8cY5dF3gH6jK0sA1zX4cV7bN9mQ"
+          },
+          "description": "Reads one Google Doc by the ID in its URL.",
+          "read": [
+            "title",
+            "revisionId"
+          ]
+        },
+        "result": "This prints the document's title and its current revision ID. Replace the sample `documentId` with the ID from the URL of a document you can open."
+      }
+    },
+    "authentication": {
+      "hash": "8b509a7a3184ac3cb7dde685",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Google Docs requires an OAuth 2.0 access token. The token can reach only the documents that the authorizing user or service account can open.",
+        "setup": [
+          "Create or select a project in the Google Cloud console and enable the Google Docs API.",
+          "Configure the OAuth consent screen and add the scopes your application needs.",
+          "Create an OAuth 2.0 client ID, or a service account for server-side access to shared documents.",
+          "Authorize the client through the consent flow and connect the resulting credential."
+        ],
+        "scopes": [
+          {
+            "name": "https://www.googleapis.com/auth/documents",
+            "description": "Read and edit all of the user's Google Docs documents."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/documents.readonly",
+            "description": "Read all of the user's Google Docs documents."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/drive.file",
+            "description": "Access only the files the user opens or creates with your app."
+          }
+        ],
+        "docsUrl": "https://developers.google.com/workspace/docs/api/auth"
+      }
+    },
+    "guides": {
+      "hash": "39fc7edc1663b3cd7c3307e2",
+      "refs": "6c1b8be5e841f0027f07c6c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "create-meeting-notes",
+            "title": "Create meeting notes",
+            "summary": "Create a document, fill it with text, and style the first line as a heading.",
+            "steps": [
+              {
+                "title": "Create the document",
+                "body": "A new document starts blank. Google ignores every field except `title` here.",
+                "call": {
+                  "operation": "docsDocumentsCreate",
+                  "as": "doc",
+                  "args": {
+                    "title": "Weekly sync notes"
+                  }
+                },
+                "show": [
+                  "doc.documentId"
+                ]
+              },
+              {
+                "title": "Add the content",
+                "body": "Indexes in the body start at 1. Both requests apply in order as a single atomic update.",
+                "call": {
+                  "operation": "docsDocumentsBatchUpdate",
+                  "as": "update",
+                  "args": {
+                    "requests": [
+                      {
+                        "insertText": {
+                          "location": {
+                            "index": 1
+                          },
+                          "text": "Weekly sync\nReview the launch checklist.\n"
+                        }
+                      },
+                      {
+                        "updateParagraphStyle": {
+                          "range": {
+                            "startIndex": 1,
+                            "endIndex": 12
+                          },
+                          "paragraphStyle": {
+                            "namedStyleType": "HEADING_1"
+                          },
+                          "fields": "namedStyleType"
+                        }
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "documentId": "doc.documentId"
+                  }
+                },
+                "show": [
+                  "update.writeControl.requiredRevisionId"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "fill-template",
+            "title": "Fill in a proposal template",
+            "summary": "Check the title of a template document, then replace its named fields with deal details.",
+            "inputs": {
+              "documentId": "1kP9xLm4QwT7bN2vR8cY5dF3gH6jK0sA1zX4cV7bN9mQ"
+            },
+            "steps": [
+              {
+                "title": "Check the template",
+                "body": "Confirm this is the right document and capture its revision.",
+                "call": {
+                  "operation": "docsDocumentsGet",
+                  "as": "doc",
+                  "args": {},
+                  "bind": {
+                    "documentId": "documentId"
+                  }
+                },
+                "show": [
+                  "doc.title"
+                ]
+              },
+              {
+                "title": "Replace the fields",
+                "body": "Each `replaceAllText` request swaps a marker for real content. Edit a copy if you need to keep the original template.",
+                "call": {
+                  "operation": "docsDocumentsBatchUpdate",
+                  "as": "update",
+                  "args": {
+                    "requests": [
+                      {
+                        "replaceAllText": {
+                          "containsText": {
+                            "text": "[[CLIENT]]",
+                            "matchCase": true
+                          },
+                          "replaceText": "Northwind Traders"
+                        }
+                      },
+                      {
+                        "replaceAllText": {
+                          "containsText": {
+                            "text": "[[PRICE]]",
+                            "matchCase": true
+                          },
+                          "replaceText": "$12,500"
+                        }
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "documentId": "documentId",
+                    "writeControl.requiredRevisionId": "doc.revisionId"
+                  }
+                },
+                "show": [
+                  "update.replies[0].replaceAllText.occurrencesChanged"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "safe-append",
+            "title": "Append to a document safely",
+            "summary": "Add a status line only if nobody else edited the document since you read it.",
+            "inputs": {
+              "documentId": "1kP9xLm4QwT7bN2vR8cY5dF3gH6jK0sA1zX4cV7bN9mQ"
+            },
+            "steps": [
+              {
+                "title": "Read the current revision",
+                "body": "Capture `revisionId` before preparing the edit.",
+                "call": {
+                  "operation": "docsDocumentsGet",
+                  "as": "doc",
+                  "args": {
+                    "fields": "title,revisionId"
+                  },
+                  "bind": {
+                    "documentId": "documentId"
+                  }
+                },
+                "show": [
+                  "doc.title"
+                ]
+              },
+              {
+                "title": "Append with a revision guard",
+                "body": "`requiredRevisionId` makes the write fail if the document changed. Use `targetRevisionId` to merge with collaborators' edits.",
+                "call": {
+                  "operation": "docsDocumentsBatchUpdate",
+                  "as": "update",
+                  "args": {
+                    "requests": [
+                      {
+                        "insertText": {
+                          "endOfSegmentLocation": {},
+                          "text": "\nStatus: approved for release."
+                        }
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "documentId": "documentId",
+                    "writeControl.requiredRevisionId": "doc.revisionId"
+                  }
+                }
+              },
+              {
+                "title": "Confirm the new revision",
+                "body": "Keep this revision ID for the next guarded write.",
+                "show": [
+                  "update.writeControl.requiredRevisionId"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "053656a4c2fa6c5023657cbb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "The API has no list operations or pagination. Each read returns a whole document, so use `fields` to limit the response.",
+        "errors": "Errors carry an HTTP status and message. A 403 means the token lacks a scope or the user cannot access the document, and a 404 means the document ID does not exist. An invalid index or a stale `requiredRevisionId` fails the whole batch with a 400.",
+        "rateLimits": "Google applies per-minute quotas per project and per user, with separate and lower quotas for writes. On a 429, retry with exponential backoff.",
+        "webhooks": "The Google Docs API has no webhooks. Watch the file through the Google Drive API, or poll `docsDocumentsGet` with `fields` set to `revisionId` and compare revisions."
+      }
+    },
+    "groups": {
+      "hash": "c15ed927ab0e042406c69bac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "documents",
+            "title": "Documents",
+            "summary": "Create, read, and edit Google Docs documents.",
+            "operations": [
+              "docsDocumentsCreate",
+              "docsDocumentsGet",
+              "docsDocumentsBatchUpdate"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/docsDocumentsCreate": {
+      "hash": "b693e4c3ad9b1b89ef44ffe6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a blank Google Doc with the given title.",
+        "notes": "Only `title` is used. Add content afterward with `docsDocumentsBatchUpdate`.",
+        "example": {
+          "args": {
+            "title": "Q3 launch plan"
+          },
+          "read": [
+            "documentId",
+            "title"
+          ]
+        }
+      }
+    },
+    "operations/docsDocumentsGet": {
+      "hash": "5d7e1aad6668301dadcb5d76",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the latest content and structure of a document.",
+        "notes": "Text indexes are UTF-16 code units, and the body starts at index 1.",
+        "example": {
+          "args": {
+            "documentId": "1kP9xLm4QwT7bN2vR8cY5dF3gH6jK0sA1zX4cV7bN9mQ"
+          },
+          "read": [
+            "title",
+            "body.content"
+          ]
+        }
+      }
+    },
+    "operations/docsDocumentsBatchUpdate": {
+      "hash": "08dc07709446f9514e5bacd2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies a list of edits to a document in order.",
+        "notes": "The batch is atomic. If any request is invalid, nothing is applied. Set `writeControl` to handle concurrent edits.",
+        "example": {
+          "args": {
+            "documentId": "1kP9xLm4QwT7bN2vR8cY5dF3gH6jK0sA1zX4cV7bN9mQ",
+            "requests": [
+              {
+                "insertText": {
+                  "location": {
+                    "index": 1
+                  },
+                  "text": "Launch plan\n"
+                }
+              }
+            ]
+          },
+          "read": [
+            "replies",
+            "writeControl.requiredRevisionId"
+          ]
+        }
+      }
+    }
+  }
+}

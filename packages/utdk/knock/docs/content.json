@@ -1,0 +1,2444 @@
+{
+  "schemaVersion": 1,
+  "provider": "knock",
+  "units": {
+    "overview": {
+      "hash": "2ca6c0a95d984afec7297818",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Knock is notification infrastructure. Its API triggers workflows that deliver email, push, chat, SMS, and in-app messages, and manages the recipients, preferences, and schedules behind them.",
+        "audience": "Product and backend engineers who add cross-channel notifications and in-app messaging to an application.",
+        "capabilities": [
+          "Identify users and sync them in bulk",
+          "Trigger, cancel, and schedule notification workflows",
+          "Notify groups through objects and subscriptions",
+          "Read and update notification preferences",
+          "Power an in-app feed and track message engagement",
+          "Inspect delivery logs and per-recipient workflow runs",
+          "Manage tenants, audiences, and in-app guides"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "a1a127a40bac3ae3a1ed1069",
+      "refs": "d2e744ec663470d871161001",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Copy the secret API key for an environment from **Developers > API keys** in the Knock dashboard and connect it as this provider's credential.",
+        "call": {
+          "operation": "listUsers",
+          "args": {
+            "page_size": 5
+          },
+          "description": "Lists a few users in the current environment.",
+          "read": [
+            "entries[0].id",
+            "page_info.after"
+          ]
+        },
+        "result": "This prints the ID of the first user in the environment and the cursor for the next page of users."
+      }
+    },
+    "authentication": {
+      "hash": "f82b3ec97536cb16bd3295c3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Knock uses secret API keys sent as bearer tokens. Each key is bound to one environment, such as development or production.",
+        "setup": [
+          "Open the Knock dashboard and select the environment.",
+          "Go to **Developers > API keys**.",
+          "Copy the secret key, which starts with `sk_`.",
+          "Store it as this provider's credential and keep it on the server."
+        ],
+        "scopes": [],
+        "docsUrl": "https://docs.knock.app/api-reference/overview/api-keys"
+      }
+    },
+    "guides": {
+      "hash": "5375dbc57167c48911e73e44",
+      "refs": "b2a0db98fd2f1603e06e13bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "send-welcome",
+            "title": "Send a welcome notification",
+            "summary": "Register a new user and trigger a welcome workflow for them.",
+            "steps": [
+              {
+                "title": "Identify the user",
+                "body": "Create or update the user with the ID from your own system.",
+                "call": {
+                  "operation": "identifyUser",
+                  "as": "user",
+                  "args": {
+                    "user_id": "user_2041",
+                    "name": "Nadia Haddad",
+                    "email": "nadia@example.com"
+                  }
+                }
+              },
+              {
+                "title": "Trigger the workflow",
+                "body": "The workflow key comes from the Knock dashboard, and `data` is available to templates.",
+                "call": {
+                  "operation": "triggerWorkflow",
+                  "as": "run",
+                  "args": {
+                    "key": "welcome-user",
+                    "data": {
+                      "workspace": "Acme"
+                    },
+                    "Idempotency-Key": "welcome-user_2041"
+                  },
+                  "bind": {
+                    "recipients[0]": "user.id"
+                  }
+                },
+                "show": [
+                  "run.workflow_run_id"
+                ]
+              },
+              {
+                "title": "Check delivery",
+                "body": "Shortly afterward, look up the messages the run produced.",
+                "call": {
+                  "operation": "listMessages",
+                  "as": "messages",
+                  "args": {},
+                  "bind": {
+                    "workflow_run_id": "run.workflow_run_id"
+                  }
+                },
+                "show": [
+                  "messages.items[0].status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "notify-subscribers",
+            "title": "Notify everyone following a project",
+            "summary": "Subscribe a user to a project object and notify all of its subscribers.",
+            "inputs": {
+              "projectId": "proj_88"
+            },
+            "steps": [
+              {
+                "title": "Create the object",
+                "body": "Objects represent non-user recipients such as projects.",
+                "call": {
+                  "operation": "setObject",
+                  "as": "project",
+                  "args": {
+                    "collection": "projects",
+                    "name": "Website redesign"
+                  },
+                  "bind": {
+                    "id": "projectId"
+                  }
+                }
+              },
+              {
+                "title": "Subscribe a user",
+                "body": "Subscribers receive notifications sent to the object.",
+                "call": {
+                  "operation": "addSubscriptionsForObject",
+                  "as": "subs",
+                  "args": {
+                    "recipients": [
+                      "user_2041"
+                    ]
+                  },
+                  "bind": {
+                    "collection": "project.collection",
+                    "object_id": "project.id"
+                  }
+                }
+              },
+              {
+                "title": "Notify subscribers",
+                "body": "Passing the object as a recipient fans out to its subscribers.",
+                "call": {
+                  "operation": "triggerWorkflow",
+                  "as": "run",
+                  "args": {
+                    "key": "project-comment",
+                    "data": {
+                      "comment": "New mockups are ready."
+                    }
+                  },
+                  "bind": {
+                    "recipients[0].collection": "subs[0].object.collection",
+                    "recipients[0].id": "subs[0].object.id"
+                  }
+                },
+                "show": [
+                  "run.workflow_run_id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "in-app-feed",
+            "title": "Read and clear an in-app feed",
+            "summary": "Load a user's unread feed items and mark one as read.",
+            "inputs": {
+              "userId": "user_2041",
+              "feedId": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f"
+            },
+            "steps": [
+              {
+                "title": "Load unread items",
+                "body": "`id` is the in-app feed channel ID from the Knock dashboard.",
+                "call": {
+                  "operation": "listUserInAppFeedItems",
+                  "as": "feed",
+                  "args": {
+                    "status": "unread"
+                  },
+                  "bind": {
+                    "user_id": "userId",
+                    "id": "feedId"
+                  }
+                },
+                "show": [
+                  "feed.meta.unread_count"
+                ]
+              },
+              {
+                "title": "Mark an item as read",
+                "body": "Feed item IDs are message IDs.",
+                "call": {
+                  "operation": "markMessageRead",
+                  "as": "msg",
+                  "args": {},
+                  "bind": {
+                    "message_id": "feed.entries[0].id"
+                  }
+                },
+                "show": [
+                  "msg.engagement_statuses"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bulk-import-users",
+            "title": "Import users in bulk",
+            "summary": "Sync several users at once and follow the background job.",
+            "steps": [
+              {
+                "title": "Start the import",
+                "body": "Each request accepts up to 1,000 users.",
+                "call": {
+                  "operation": "bulkIdentifyUsers",
+                  "as": "job",
+                  "args": {
+                    "users": [
+                      {
+                        "id": "user_3001",
+                        "name": "Leo Martins",
+                        "email": "leo@example.com"
+                      },
+                      {
+                        "id": "user_3002",
+                        "name": "Aiko Sato",
+                        "email": "aiko@example.com"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "title": "Check progress",
+                "body": "Poll until the operation completes.",
+                "call": {
+                  "operation": "getBulkOperation",
+                  "as": "progress",
+                  "args": {},
+                  "bind": {
+                    "id": "job.id"
+                  }
+                },
+                "show": [
+                  "progress.status",
+                  "progress.processed_rows"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "e8b8a385d65112419585e254",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Lists use cursors. Pass `page_info.after` as `after` for the next page or `page_info.before` as `before` for the previous one. Pagination ends when the cursor is `null`.",
+        "errors": "Errors return a `code` and `message`, sometimes with field-level `errors`. A 401 means an invalid key, 404 means the resource is missing in this environment, and 422 means invalid input.",
+        "rateLimits": "Knock limits requests per second for each environment and endpoint tier. On a 429, retry with exponential backoff, and use an `Idempotency-Key` on workflow triggers so retries are safe.",
+        "webhooks": "Configure outbound webhooks in the Knock dashboard to receive message events such as `message.sent` and `message.read`. Verify deliveries with the `x-knock-signature` header."
+      }
+    },
+    "groups": {
+      "hash": "4e0a08b838e4b2bc39f67e37",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "workflows",
+            "title": "Workflows",
+            "summary": "Trigger and cancel workflows and inspect their runs.",
+            "operations": [
+              "cancelWorkflow2",
+              "triggerWorkflow2",
+              "getWorkflowRecipientRun",
+              "cancelWorkflow",
+              "triggerWorkflow",
+              "listWorkflowRecipientRuns"
+            ]
+          },
+          {
+            "id": "schedules",
+            "title": "Schedules",
+            "summary": "Run workflows once or on a repeating schedule.",
+            "operations": [
+              "listUserSchedules",
+              "listSchedules",
+              "createSchedules",
+              "updateSchedules",
+              "deleteSchedules",
+              "listObjectSchedules",
+              "bulkCreateSchedules"
+            ]
+          },
+          {
+            "id": "preferences",
+            "title": "Preferences",
+            "summary": "Manage notification preferences and the preference center.",
+            "operations": [
+              "listObjectPreferenceSets",
+              "getPreferenceCenterConfig",
+              "getObjectPreferenceSet",
+              "updateObjectPreferenceSet",
+              "deleteObjectPreferenceSet",
+              "bulkSetUserPreferences",
+              "listUserPreferenceSets",
+              "getUserPreferenceSet",
+              "updateUserPreferenceSet",
+              "deleteUserPreferenceSet",
+              "generatePreferenceCenterSignedUrl"
+            ]
+          },
+          {
+            "id": "channel-data",
+            "title": "Channel data",
+            "summary": "Store push tokens and other channel-specific data.",
+            "operations": [
+              "getUserChannelData",
+              "setUserChannelData",
+              "unsetUserChannelData",
+              "getObjectChannelData",
+              "setObjectChannelData",
+              "unsetObjectChannelData"
+            ]
+          },
+          {
+            "id": "subscriptions",
+            "title": "Subscriptions",
+            "summary": "Connect recipients to the objects they follow.",
+            "operations": [
+              "listSubscriptionsForUser",
+              "bulkDeleteSubscriptions",
+              "listSubscriptionsForObject",
+              "addSubscriptionsForObject",
+              "deleteSubscriptionsForObject",
+              "bulkAddSubscriptions"
+            ]
+          },
+          {
+            "id": "feeds",
+            "title": "Feeds",
+            "summary": "Read a user's in-app feed.",
+            "operations": [
+              "getUserInAppFeedSettings",
+              "listUserInAppFeedItems"
+            ]
+          },
+          {
+            "id": "guides",
+            "title": "Guides",
+            "summary": "Serve in-app guides and record engagement.",
+            "operations": [
+              "markUserGuideAsInteracted2",
+              "markUserGuideAsArchived2",
+              "markUserGuideAsUnarchived",
+              "listUserGuides",
+              "resetUserGuideEngagement",
+              "markUserGuideAsArchived",
+              "markUserGuideAsSeen2",
+              "markUserGuideAsSeen",
+              "markUserGuideAsInteracted"
+            ]
+          },
+          {
+            "id": "messages",
+            "title": "Messages",
+            "summary": "Inspect messages and update their engagement state.",
+            "operations": [
+              "listMessages",
+              "markMessageInteracted",
+              "listMessageEvents",
+              "listMessagesForUser",
+              "getMessageContents",
+              "listMessageActivities",
+              "listMessagesForObject",
+              "batchMarkMessagesAsArchived",
+              "batchMarkMessagesAsUnarchived",
+              "markMessageSeen",
+              "markMessageUnseen2",
+              "archiveMessage",
+              "unarchiveMessage2",
+              "markMessageUnread2",
+              "batchMarkMessagesAsInteracted",
+              "markMessageUnseen",
+              "markMessageRead",
+              "markMessageUnread",
+              "batchMarkMessagesAsUnseen",
+              "batchMarkMessagesAsUnread",
+              "batchMarkMessagesAsSeen",
+              "batchMarkMessagesAsRead",
+              "batchGetMessageContents",
+              "listMessageDeliveryLogs",
+              "getMessage",
+              "bulkUpdateMessagesForChannel",
+              "unarchiveMessage"
+            ]
+          },
+          {
+            "id": "users",
+            "title": "Users",
+            "summary": "Identify and manage notification recipients.",
+            "operations": [
+              "mergeUser",
+              "listUsers",
+              "bulkDeleteUsers",
+              "bulkIdentifyUsers",
+              "getUser",
+              "identifyUser",
+              "deleteUser"
+            ]
+          },
+          {
+            "id": "objects",
+            "title": "Objects",
+            "summary": "Manage non-user recipients grouped in collections.",
+            "operations": [
+              "getObject",
+              "setObject",
+              "deleteObject",
+              "bulkDeleteObjects",
+              "listObjects",
+              "bulkSetObjects"
+            ]
+          },
+          {
+            "id": "tenants-and-audiences",
+            "title": "Tenants and audiences",
+            "summary": "Organize recipients into tenants and audiences.",
+            "operations": [
+              "listTenants",
+              "bulkSetTenants",
+              "listAudienceMembers",
+              "addAudienceMembers",
+              "removeAudienceMembers",
+              "bulkDeleteTenants",
+              "getTenant",
+              "setTenant",
+              "deleteTenant"
+            ]
+          },
+          {
+            "id": "integrations",
+            "title": "Integrations",
+            "summary": "Manage chat provider connections, sync integrations, and bulk jobs.",
+            "operations": [
+              "processCensusRpcRequest",
+              "listChannelsForMsTeamsProvider",
+              "slackProviderRevokeAccess",
+              "msTeamsProviderAuthCheck",
+              "msTeamsProviderRevokeAccess",
+              "listTeamsForMsTeamsProvider",
+              "slackProviderAuthCheck",
+              "processHightouchRpcRequest",
+              "listChannelsForSlackProvider",
+              "getBulkOperation"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getObject": {
+      "hash": "bb538ea6464711f6406d72f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one object from a collection.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "id": "proj_88"
+          },
+          "read": [
+            "id",
+            "properties"
+          ]
+        }
+      }
+    },
+    "operations/setObject": {
+      "hash": "625093eb3d970042c3eb9f56",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or updates an object in a collection.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "id": "proj_88",
+            "name": "Website redesign"
+          },
+          "read": [
+            "id",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteObject": {
+      "hash": "714b71d2030ee08681114334",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes an object and its subscriptions.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "id": "proj_88"
+          }
+        }
+      }
+    },
+    "operations/markUserGuideAsInteracted2": {
+      "hash": "050ab069f25a8563b3ab7bec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records that a user interacted with a guide step.",
+        "example": {
+          "args": {
+            "user_id": "user_2041",
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "guide_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+            "guide_key": "onboarding-tour",
+            "guide_step_ref": "step_1"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/processCensusRpcRequest": {
+      "hash": "f0082fbaae2d21fae6d04d41",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Handles JSON-RPC calls from the Census destination integration.",
+        "notes": "Intended for calls made by Census.",
+        "example": {
+          "args": {
+            "id": "1",
+            "jsonrpc": "2.0",
+            "method": "test_connection",
+            "params": {}
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/listSubscriptionsForUser": {
+      "hash": "767e9aa3034ca9481a76b061",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the objects a user subscribes to.",
+        "example": {
+          "args": {
+            "user_id": "user_2041"
+          },
+          "read": [
+            "entries[0].object"
+          ]
+        }
+      }
+    },
+    "operations/cancelWorkflow2": {
+      "hash": "fbe7a3cfbc4a01932d6e6b88",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels queued runs of a workflow that share a cancellation key.",
+        "example": {
+          "args": {
+            "key": "new-comment",
+            "cancellation_key": "comment_9912"
+          }
+        }
+      }
+    },
+    "operations/markUserGuideAsArchived2": {
+      "hash": "f64e30891188c7320c3de65c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records that a user dismissed a guide.",
+        "example": {
+          "args": {
+            "user_id": "user_2041",
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "guide_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+            "guide_key": "onboarding-tour",
+            "guide_step_ref": "step_1",
+            "is_final": true
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/markUserGuideAsUnarchived": {
+      "hash": "7736e48860e0bc0775169fea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores a guide that a user archived.",
+        "example": {
+          "args": {
+            "user_id": "user_2041",
+            "guide_key": "onboarding-tour"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listMessages": {
+      "hash": "7bef8d596b7dc17c578dd8f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists messages in the environment, filtered by delivery or engagement.",
+        "example": {
+          "args": {
+            "source": "new-comment",
+            "status": [
+              "undelivered"
+            ]
+          },
+          "read": [
+            "items[0].id",
+            "page_info.after"
+          ]
+        }
+      }
+    },
+    "operations/listChannelsForMsTeamsProvider": {
+      "hash": "23f8703976a8ca634e59b4a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the channels in a Microsoft Teams team.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "ms_teams_tenant_object": "{\"collection\":\"$tenants\",\"object_id\":\"acme\"}",
+            "team_id": "19:Xk29dLm"
+          },
+          "read": [
+            "ms_teams_channels[0].displayName"
+          ]
+        }
+      }
+    },
+    "operations/markMessageInteracted": {
+      "hash": "7ea8ae7a2b9d3d3220f8aea4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a message as interacted with by its recipient.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f",
+            "metadata": {
+              "action": "approve"
+            }
+          },
+          "read": [
+            "engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/listMessageEvents": {
+      "hash": "796ca9850d7af961b78139ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the delivery and engagement events for a message.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+          },
+          "read": [
+            "items[0].type"
+          ]
+        }
+      }
+    },
+    "operations/listMessagesForUser": {
+      "hash": "8267cdfe3a63813a3037be25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists messages sent to one user.",
+        "example": {
+          "args": {
+            "user_id": "user_2041",
+            "engagement_status": [
+              "unread"
+            ]
+          },
+          "read": [
+            "items[0].id"
+          ]
+        }
+      }
+    },
+    "operations/slackProviderRevokeAccess": {
+      "hash": "d5bcbdb506f82e4fa193d50b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes the stored Slack authorization for a connection.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "access_token_object": "{\"collection\":\"$tenants\",\"object_id\":\"acme\"}"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/bulkDeleteObjects": {
+      "hash": "4909973ec382e4c975fe8fc7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes many objects from a collection in the background.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "object_ids": [
+              "proj_88",
+              "proj_89"
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listUserGuides": {
+      "hash": "0084f6ed87433cd640e4f33d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the in-app guides a user is eligible to see.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "user_id": "user_2041"
+          },
+          "read": [
+            "entries[0].key"
+          ]
+        }
+      }
+    },
+    "operations/listUserSchedules": {
+      "hash": "69f9510bd5644d8441ea58f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the schedules set up for a user.",
+        "example": {
+          "args": {
+            "user_id": "user_2041",
+            "tenant": "acme"
+          },
+          "read": [
+            "entries[0].workflow"
+          ]
+        }
+      }
+    },
+    "operations/getMessageContents": {
+      "hash": "58fb78d350ea4d35c1a244aa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the rendered content of a message.",
+        "notes": "The content fields depend on the channel.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/msTeamsProviderAuthCheck": {
+      "hash": "9214e7657d6dd00f6c04b7c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether a Microsoft Teams connection is authorized.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "ms_teams_tenant_object": "{\"collection\":\"$tenants\",\"object_id\":\"acme\"}"
+          },
+          "read": [
+            "connection.ok"
+          ]
+        }
+      }
+    },
+    "operations/msTeamsProviderRevokeAccess": {
+      "hash": "91c13327dec63a53c9a7f42e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a Microsoft Teams connection from its holder object.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "ms_teams_tenant_object": "{\"collection\":\"$tenants\",\"object_id\":\"acme\"}"
+          },
+          "read": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "operations/getUserInAppFeedSettings": {
+      "hash": "c0fccf1f878d4b35cc65c089",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns settings for a user's in-app feed.",
+        "example": {
+          "args": {
+            "user_id": "user_2041",
+            "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+          },
+          "read": [
+            "features.branding_required"
+          ]
+        }
+      }
+    },
+    "operations/resetUserGuideEngagement": {
+      "hash": "4369572d11749025a9917657",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears a user's engagement with a guide so it can appear again.",
+        "example": {
+          "args": {
+            "user_id": "user_2041",
+            "guide_key": "onboarding-tour"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listObjectPreferenceSets": {
+      "hash": "2bff9e5f2995f21261d120a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the preference sets stored for an object.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "object_id": "proj_88"
+          },
+          "read": [
+            "[0].id"
+          ]
+        }
+      }
+    },
+    "operations/listMessageActivities": {
+      "hash": "3956a16e5a1b051db848fa9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the activities that contributed to a message, such as batched triggers.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+          },
+          "read": [
+            "items[0].id"
+          ]
+        }
+      }
+    },
+    "operations/listTenants": {
+      "hash": "83d1a1ef98e94c3a1d4ac930",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists tenants in the environment.",
+        "example": {
+          "args": {
+            "name": "Acme"
+          },
+          "read": [
+            "entries[0].id"
+          ]
+        }
+      }
+    },
+    "operations/listMessagesForObject": {
+      "hash": "2b027b90caa2884e99cc7800",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists messages sent to an object.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "id": "proj_88"
+          },
+          "read": [
+            "items[0].id"
+          ]
+        }
+      }
+    },
+    "operations/triggerWorkflow2": {
+      "hash": "7fdaab8d6ad0518d8bec6606",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Triggers a workflow through the legacy notify endpoint.",
+        "notes": "Prefer `triggerWorkflow`.",
+        "example": {
+          "args": {
+            "name": "new-comment",
+            "actor": "user_2041",
+            "recipients": [
+              "user_3001"
+            ]
+          },
+          "read": [
+            "result_id"
+          ]
+        }
+      }
+    },
+    "operations/batchMarkMessagesAsArchived": {
+      "hash": "299197c5368c7d7ca419999c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Archives several messages at once.",
+        "example": {
+          "args": {
+            "message_ids": [
+              "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+            ]
+          },
+          "read": [
+            "[0].engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/listUserInAppFeedItems": {
+      "hash": "80166ca1fa21111735d95da9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists items in a user's in-app feed with unread counts.",
+        "example": {
+          "args": {
+            "user_id": "user_2041",
+            "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+            "status": "unread"
+          },
+          "read": [
+            "entries[0].id",
+            "meta.unread_count"
+          ]
+        }
+      }
+    },
+    "operations/batchMarkMessagesAsUnarchived": {
+      "hash": "bb1c44c3cd6a5bde287a1d18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores several archived messages.",
+        "example": {
+          "args": {
+            "message_ids": [
+              "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+            ]
+          },
+          "read": [
+            "[0].id"
+          ]
+        }
+      }
+    },
+    "operations/listTeamsForMsTeamsProvider": {
+      "hash": "a8cb5d6a30ff452bb87cf2a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teams available through a Microsoft Teams connection.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "ms_teams_tenant_object": "{\"collection\":\"$tenants\",\"object_id\":\"acme\"}"
+          },
+          "read": [
+            "ms_teams_teams[0].id"
+          ]
+        }
+      }
+    },
+    "operations/mergeUser": {
+      "hash": "3991c024641d96df43970f18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Merges another user's data and history into this user.",
+        "notes": "The user named in `from_user_id` is deleted.",
+        "example": {
+          "args": {
+            "user_id": "user_2041",
+            "from_user_id": "anon_5521"
+          },
+          "read": [
+            "id",
+            "email"
+          ]
+        }
+      }
+    },
+    "operations/bulkDeleteSubscriptions": {
+      "hash": "fb199b5e751eabd89d59a3ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes subscriptions across many objects in the background.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "subscriptions": [
+              {
+                "id": "proj_88",
+                "recipients": [
+                  "user_2041"
+                ]
+              }
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listObjects": {
+      "hash": "52858959630cbb71d8225c28",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the objects in a collection.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "page_size": 20
+          },
+          "read": [
+            "entries[0].id"
+          ]
+        }
+      }
+    },
+    "operations/listUsers": {
+      "hash": "0a11466049816edc179287c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists users in the environment.",
+        "example": {
+          "args": {
+            "order": "desc",
+            "page_size": 20
+          },
+          "read": [
+            "entries[0].id"
+          ]
+        }
+      }
+    },
+    "operations/getWorkflowRecipientRun": {
+      "hash": "fddbdc7a93ba4a56da520247",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the outcome of a workflow run for one recipient.",
+        "example": {
+          "args": {
+            "id": "2ZpT5wErT8yUiO1pA6sD"
+          },
+          "read": [
+            "status",
+            "recipient"
+          ]
+        }
+      }
+    },
+    "operations/markMessageSeen": {
+      "hash": "5f3525608df7ec33edc4bcd3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a message as seen.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+          },
+          "read": [
+            "engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/markMessageUnseen2": {
+      "hash": "e4340510c0a290737c498c88",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears the seen state of a message.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+          },
+          "read": [
+            "engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/slackProviderAuthCheck": {
+      "hash": "1925e555b35772c5ca6feaa2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether a stored Slack token is still valid.",
+        "notes": "`access_token_object` is a JSON-encoded reference to the object holding the token.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "access_token_object": "{\"collection\":\"$tenants\",\"object_id\":\"acme\"}"
+          },
+          "read": [
+            "connection.ok"
+          ]
+        }
+      }
+    },
+    "operations/bulkDeleteUsers": {
+      "hash": "0538152e36317a457ac10410",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes up to 1,000 users in the background.",
+        "example": {
+          "args": {
+            "user_ids": [
+              "user_3001",
+              "user_3002"
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/cancelWorkflow": {
+      "hash": "e126aa0280092bb537d62c65",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a workflow through the legacy notify endpoint.",
+        "notes": "Prefer `cancelWorkflow2`.",
+        "example": {
+          "args": {
+            "name": "new-comment",
+            "cancellation_key": "comment_9912"
+          }
+        }
+      }
+    },
+    "operations/bulkIdentifyUsers": {
+      "hash": "c7c9f03cdfbd74a8c07cc74a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or updates many users in the background.",
+        "example": {
+          "args": {
+            "users": [
+              {
+                "id": "user_3001",
+                "email": "leo@example.com"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "estimated_total_rows"
+          ]
+        }
+      }
+    },
+    "operations/bulkSetTenants": {
+      "hash": "4df58029db81dc4c32fb95c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or updates up to 1,000 tenants in the background.",
+        "example": {
+          "args": {
+            "tenants": [
+              {
+                "id": "acme",
+                "name": "Acme Inc"
+              }
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listAudienceMembers": {
+      "hash": "743bf083dbd8b2a83873b350",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members of an audience.",
+        "example": {
+          "args": {
+            "key": "beta-testers"
+          },
+          "read": [
+            "entries[0].user_id"
+          ]
+        }
+      }
+    },
+    "operations/addAudienceMembers": {
+      "hash": "d9ad25a45c1534609139a071",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds users to an audience.",
+        "example": {
+          "args": {
+            "key": "beta-testers",
+            "members": [
+              {
+                "user": {
+                  "id": "user_2041"
+                }
+              }
+            ],
+            "create_audience": true
+          }
+        }
+      }
+    },
+    "operations/removeAudienceMembers": {
+      "hash": "c563f35c81062c8a00f0474e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes users from an audience.",
+        "example": {
+          "args": {
+            "key": "beta-testers",
+            "members": [
+              {
+                "user": {
+                  "id": "user_2041"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/archiveMessage": {
+      "hash": "b2a81e0fd84c1e8d525df4ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Archives a message so it leaves the default feed.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+          },
+          "read": [
+            "engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/unarchiveMessage2": {
+      "hash": "33d499ec02f673be703c494f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores an archived message.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+          },
+          "read": [
+            "engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/triggerWorkflow": {
+      "hash": "3af4fa1fd4c6778355d37453",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a workflow for one or more recipients.",
+        "notes": "Runs are processed asynchronously. Recipients can be user IDs, object references, or inline user objects.",
+        "example": {
+          "args": {
+            "key": "new-comment",
+            "recipients": [
+              "user_3001"
+            ],
+            "actor": "user_2041",
+            "data": {
+              "comment": "Looks good"
+            }
+          },
+          "read": [
+            "workflow_run_id"
+          ]
+        }
+      }
+    },
+    "operations/markUserGuideAsArchived": {
+      "hash": "7d3266731461c38499920bf6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Archives a guide through its message ID.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f",
+            "user_id": "user_2041",
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "guide_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+            "guide_key": "onboarding-tour",
+            "guide_step_ref": "step_1"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/bulkDeleteTenants": {
+      "hash": "e8ababb6323fceb4a34d1098",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes up to 1,000 tenants in the background.",
+        "example": {
+          "args": {
+            "tenant_ids": [
+              "acme-sandbox"
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/markMessageUnread2": {
+      "hash": "9703f1167f142307e6914bd7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears the read state of a message through the legacy path.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+          },
+          "read": [
+            "engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "bed86622d479342c155d705c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one user.",
+        "example": {
+          "args": {
+            "user_id": "user_2041"
+          },
+          "read": [
+            "name",
+            "email"
+          ]
+        }
+      }
+    },
+    "operations/identifyUser": {
+      "hash": "29ce603abe56ac8b4db8e8b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or updates a user.",
+        "notes": "Custom properties are merged into the existing user.",
+        "example": {
+          "args": {
+            "user_id": "user_2041",
+            "name": "Nadia Haddad",
+            "email": "nadia@example.com",
+            "timezone": "Europe/Berlin"
+          },
+          "read": [
+            "id",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteUser": {
+      "hash": "5ed7b1f34a051a6d070b1b4f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a user and associated data.",
+        "example": {
+          "args": {
+            "user_id": "user_2041"
+          }
+        }
+      }
+    },
+    "operations/batchMarkMessagesAsInteracted": {
+      "hash": "69b399b014dc64be3d7b1dad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks several messages as interacted.",
+        "example": {
+          "args": {
+            "message_ids": [
+              "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+            ]
+          },
+          "read": [
+            "[0].engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/getTenant": {
+      "hash": "098637055d214b68da0a8550",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a tenant and its settings.",
+        "example": {
+          "args": {
+            "id": "acme"
+          },
+          "read": [
+            "name",
+            "settings"
+          ]
+        }
+      }
+    },
+    "operations/setTenant": {
+      "hash": "96144b1599e718bd463fba3a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or updates a tenant.",
+        "example": {
+          "args": {
+            "id": "acme",
+            "name": "Acme Inc",
+            "settings": {
+              "branding": {
+                "primary_color": "#2563eb"
+              }
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteTenant": {
+      "hash": "1ec6466ea68ea9ebaf533715",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a tenant and its associated data.",
+        "example": {
+          "args": {
+            "id": "acme-sandbox"
+          }
+        }
+      }
+    },
+    "operations/markUserGuideAsSeen2": {
+      "hash": "95469573ae86a5060ba93f94",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records that a user saw a guide step.",
+        "example": {
+          "args": {
+            "user_id": "user_2041",
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "guide_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+            "guide_key": "onboarding-tour",
+            "guide_step_ref": "step_1",
+            "content": {
+              "title": "Welcome to Acme"
+            }
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/markMessageUnseen": {
+      "hash": "fb3dd0181c974c3d52d5b726",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears the seen state of a message through the legacy path.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+          },
+          "read": [
+            "engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/listSubscriptionsForObject": {
+      "hash": "a0aa0ba39ee3e26c3927a01b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the subscribers of an object.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "object_id": "proj_88"
+          },
+          "read": [
+            "entries[0].recipient"
+          ]
+        }
+      }
+    },
+    "operations/addSubscriptionsForObject": {
+      "hash": "5efa53a95e5eac6720fa32fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes recipients to an object.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "object_id": "proj_88",
+            "recipients": [
+              "user_2041"
+            ],
+            "properties": {
+              "role": "watcher"
+            }
+          },
+          "read": [
+            "[0].recipient"
+          ]
+        }
+      }
+    },
+    "operations/deleteSubscriptionsForObject": {
+      "hash": "c0304f2f95ea7c177957fe71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unsubscribes recipients from an object.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "object_id": "proj_88",
+            "recipients": [
+              "user_2041"
+            ]
+          },
+          "read": [
+            "[0].recipient"
+          ]
+        }
+      }
+    },
+    "operations/markMessageRead": {
+      "hash": "6d8d777fbeae7f907231da0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a message as read.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+          },
+          "read": [
+            "engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/markMessageUnread": {
+      "hash": "3df170ff151ef24554f375f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears the read state of a message.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+          },
+          "read": [
+            "engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/getPreferenceCenterConfig": {
+      "hash": "e3c9cc0ed14dd0aebd2231f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the preference center configuration for a user.",
+        "example": {
+          "args": {
+            "user_id": "user_2041"
+          },
+          "read": [
+            "enabled",
+            "config"
+          ]
+        }
+      }
+    },
+    "operations/getUserChannelData": {
+      "hash": "3512908e44ab6bfa0c608c92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a user's stored data for a channel.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "user_id": "user_2041"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/setUserChannelData": {
+      "hash": "b21475ec6eeb3cc606954336",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stores channel data for a user, such as push device tokens.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "user_id": "user_2041",
+            "data": {
+              "tokens": [
+                "example-device-token"
+              ]
+            }
+          },
+          "read": [
+            "provider",
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/unsetUserChannelData": {
+      "hash": "f66a3f55378ab5a3384a9711",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user's stored data for a channel.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "user_id": "user_2041"
+          }
+        }
+      }
+    },
+    "operations/listSchedules": {
+      "hash": "9a81329a0c9b735a06f56618",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the schedules for a workflow.",
+        "example": {
+          "args": {
+            "workflow": "weekly-digest"
+          },
+          "read": [
+            "entries[0].next_occurrence_at"
+          ]
+        }
+      }
+    },
+    "operations/createSchedules": {
+      "hash": "f4111188f0702f3b86f2648b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules a workflow for recipients, once or on repeat.",
+        "notes": "Repeats follow each recipient's timezone.",
+        "example": {
+          "args": {
+            "workflow": "weekly-digest",
+            "recipients": [
+              "user_2041"
+            ],
+            "repeats": [
+              {
+                "frequency": "weekly",
+                "days": [
+                  "mon"
+                ],
+                "hours": 9,
+                "minutes": 0
+              }
+            ]
+          },
+          "read": [
+            "[0].id"
+          ]
+        }
+      }
+    },
+    "operations/updateSchedules": {
+      "hash": "80485b267999803298720535",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the timing or data of existing schedules.",
+        "example": {
+          "args": {
+            "schedule_ids": [
+              "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+            ],
+            "repeats": [
+              {
+                "frequency": "daily",
+                "hours": 8,
+                "minutes": 30
+              }
+            ]
+          },
+          "read": [
+            "[0].repeats"
+          ]
+        }
+      }
+    },
+    "operations/deleteSchedules": {
+      "hash": "7ed42a01fb67934d7c78bfff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes schedules.",
+        "example": {
+          "args": {
+            "schedule_ids": [
+              "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+            ]
+          },
+          "read": [
+            "[0].id"
+          ]
+        }
+      }
+    },
+    "operations/getObjectPreferenceSet": {
+      "hash": "b6a2b41b00f846ab1536e4b0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one preference set for an object.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "object_id": "proj_88",
+            "id": "default"
+          },
+          "read": [
+            "channel_types"
+          ]
+        }
+      }
+    },
+    "operations/updateObjectPreferenceSet": {
+      "hash": "acb47e89b00287531aa9737c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets preferences for an object.",
+        "notes": "Replaces the set unless `__persistence_strategy__` is `merge`.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "object_id": "proj_88",
+            "id": "default",
+            "channel_types": {
+              "email": false
+            }
+          },
+          "read": [
+            "channel_types"
+          ]
+        }
+      }
+    },
+    "operations/deleteObjectPreferenceSet": {
+      "hash": "e061b4221b10e858172986e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an object's preference set.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "object_id": "proj_88",
+            "id": "default"
+          }
+        }
+      }
+    },
+    "operations/markUserGuideAsSeen": {
+      "hash": "50994e6f0a96d614f3d42353",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a guide view through its message ID.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f",
+            "user_id": "user_2041",
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "guide_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+            "guide_key": "onboarding-tour",
+            "guide_step_ref": "step_1",
+            "content": {
+              "title": "Welcome to Acme"
+            }
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/bulkSetObjects": {
+      "hash": "a3dbab3a330abeea028f4858",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or updates up to 1,000 objects in the background.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "objects": [
+              {
+                "id": "proj_90",
+                "name": "Mobile app"
+              }
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/processHightouchRpcRequest": {
+      "hash": "b8027ec251e1852d6737c048",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Handles JSON-RPC calls from the Hightouch destination integration.",
+        "notes": "Intended for calls made by Hightouch.",
+        "example": {
+          "args": {
+            "id": "1",
+            "jsonrpc": "2.0",
+            "method": "test_connection",
+            "params": {}
+          },
+          "read": [
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/batchMarkMessagesAsUnseen": {
+      "hash": "8ddb7c191d54da058d578942",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears the seen state on several messages.",
+        "example": {
+          "args": {
+            "message_ids": [
+              "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+            ]
+          },
+          "read": [
+            "[0].id"
+          ]
+        }
+      }
+    },
+    "operations/listObjectSchedules": {
+      "hash": "f81c68bf10a063274883cf28",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the schedules for an object.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "id": "proj_88"
+          },
+          "read": [
+            "entries[0].id"
+          ]
+        }
+      }
+    },
+    "operations/bulkCreateSchedules": {
+      "hash": "cfd5a8d6ba57f858640bcf3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates up to 1,000 schedules in the background.",
+        "example": {
+          "args": {
+            "schedules": [
+              {
+                "workflow": "trial-reminder",
+                "recipient": {
+                  "collection": "$users",
+                  "id": "user_2041"
+                },
+                "scheduled_at": "2027-01-15T15:00:00Z"
+              }
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getObjectChannelData": {
+      "hash": "e2324a7bfccecbccfb6f02d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an object's stored data for a channel.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "collection": "projects",
+            "object_id": "proj_88"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/setObjectChannelData": {
+      "hash": "e25779325b4651d02aa922a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stores channel data for an object.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "collection": "projects",
+            "object_id": "proj_88",
+            "data": {
+              "tokens": [
+                "example-device-token"
+              ]
+            }
+          },
+          "read": [
+            "provider",
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/unsetObjectChannelData": {
+      "hash": "092978ac63278a62fac51bdf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an object's stored data for a channel.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "collection": "projects",
+            "object_id": "proj_88"
+          }
+        }
+      }
+    },
+    "operations/batchMarkMessagesAsUnread": {
+      "hash": "47f1a54f4817538ac553d323",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears the read state on several messages.",
+        "example": {
+          "args": {
+            "message_ids": [
+              "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+            ]
+          },
+          "read": [
+            "[0].id"
+          ]
+        }
+      }
+    },
+    "operations/listChannelsForSlackProvider": {
+      "hash": "5db81d420bb774e606e7ac96",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists channels in a connected Slack workspace.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "access_token_object": "{\"collection\":\"$tenants\",\"object_id\":\"acme\"}",
+            "query_options.exclude_archived": true
+          },
+          "read": [
+            "slack_channels[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listWorkflowRecipientRuns": {
+      "hash": "048a22731124a1239021d891",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists per-recipient workflow runs, for example those with errors.",
+        "example": {
+          "args": {
+            "workflow": "new-comment",
+            "has_errors": true
+          },
+          "read": [
+            "items[0].id",
+            "items[0].status"
+          ]
+        }
+      }
+    },
+    "operations/batchMarkMessagesAsSeen": {
+      "hash": "b448d63a1802146029ea5f74",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks several messages as seen.",
+        "example": {
+          "args": {
+            "message_ids": [
+              "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+            ]
+          },
+          "read": [
+            "[0].engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/bulkSetUserPreferences": {
+      "hash": "20daaab43c66943e00332628",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies the same preferences to up to 1,000 users.",
+        "example": {
+          "args": {
+            "user_ids": [
+              "user_2041",
+              "user_3001"
+            ],
+            "preferences": {
+              "id": "default",
+              "channel_types": {
+                "sms": false
+              }
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/batchMarkMessagesAsRead": {
+      "hash": "be349c9cefdb6fd42df7f409",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks several messages as read.",
+        "example": {
+          "args": {
+            "message_ids": [
+              "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+            ]
+          },
+          "read": [
+            "[0].engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/batchGetMessageContents": {
+      "hash": "d24c611c2e348cd6070c6b8a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the rendered content of several messages.",
+        "example": {
+          "args": {
+            "message_ids": [
+              "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+            ]
+          },
+          "read": [
+            "[0].data"
+          ]
+        }
+      }
+    },
+    "operations/listMessageDeliveryLogs": {
+      "hash": "e11bba9624312d355e4b7b2e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists provider request and response logs for a message.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+          },
+          "read": [
+            "items[0]"
+          ]
+        }
+      }
+    },
+    "operations/markUserGuideAsInteracted": {
+      "hash": "31c490d4742334693249e3d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a guide interaction through its message ID.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f",
+            "user_id": "user_2041",
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "guide_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+            "guide_key": "onboarding-tour",
+            "guide_step_ref": "step_1"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getMessage": {
+      "hash": "21ccd479eeab6e57eff375d7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one message with its delivery and engagement status.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+          },
+          "read": [
+            "status",
+            "engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/bulkUpdateMessagesForChannel": {
+      "hash": "0a8d87e96450743e2874b603",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the state of many messages on a channel in the background.",
+        "example": {
+          "args": {
+            "channel_id": "2f4a6c1e-8b3d-4e7a-9c5f-1a2b3c4d5e6f",
+            "action": "read",
+            "engagement_status": "unread"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/unarchiveMessage": {
+      "hash": "c1c2836de46cd4fe3c7d6150",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores an archived message through the legacy path.",
+        "example": {
+          "args": {
+            "message_id": "2ZpT6kQmR9xLwV3nB8cYdH1sJ4f"
+          },
+          "read": [
+            "engagement_statuses"
+          ]
+        }
+      }
+    },
+    "operations/getBulkOperation": {
+      "hash": "515b5c5bc8812499d6963fdf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the progress of a bulk operation.",
+        "example": {
+          "args": {
+            "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+          },
+          "read": [
+            "status",
+            "processed_rows"
+          ]
+        }
+      }
+    },
+    "operations/listUserPreferenceSets": {
+      "hash": "440f81a4c8e22a49b3697c85",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all preference sets for a user.",
+        "example": {
+          "args": {
+            "user_id": "user_2041"
+          },
+          "read": [
+            "[0].id"
+          ]
+        }
+      }
+    },
+    "operations/getUserPreferenceSet": {
+      "hash": "09d43e65136a5c794c4a1e4e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one preference set for a user.",
+        "notes": "The standard set is `default`. Tenant-specific sets use the tenant ID.",
+        "example": {
+          "args": {
+            "user_id": "user_2041",
+            "id": "default"
+          },
+          "read": [
+            "channel_types",
+            "workflows"
+          ]
+        }
+      }
+    },
+    "operations/updateUserPreferenceSet": {
+      "hash": "8bf094af5b88008916950871",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a user's notification preferences.",
+        "notes": "Without `merge`, this replaces the whole set.",
+        "example": {
+          "args": {
+            "user_id": "user_2041",
+            "id": "default",
+            "__persistence_strategy__": "merge",
+            "channel_types": {
+              "sms": false
+            }
+          },
+          "read": [
+            "channel_types"
+          ]
+        }
+      }
+    },
+    "operations/deleteUserPreferenceSet": {
+      "hash": "60df43cd03addca760a9530d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user's preference set.",
+        "example": {
+          "args": {
+            "user_id": "user_2041",
+            "id": "default"
+          }
+        }
+      }
+    },
+    "operations/bulkAddSubscriptions": {
+      "hash": "45ed1db9345a92658b6fabfc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds subscriptions to many objects in the background.",
+        "example": {
+          "args": {
+            "collection": "projects",
+            "subscriptions": [
+              {
+                "id": "proj_88",
+                "recipients": [
+                  "user_2041"
+                ]
+              }
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/generatePreferenceCenterSignedUrl": {
+      "hash": "9455cdda80f2ff8406c5c031",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a signed link to a user's hosted preference center.",
+        "example": {
+          "args": {
+            "user_id": "user_2041"
+          },
+          "read": [
+            "url"
+          ]
+        }
+      }
+    }
+  }
+}

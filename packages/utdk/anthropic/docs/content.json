@@ -1,0 +1,884 @@
+{
+  "schemaVersion": 1,
+  "provider": "anthropic",
+  "units": {
+    "overview": {
+      "hash": "2f1a40214095f27bb2d5d66b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Claude API lets applications send prompts to Claude models and get generated responses. This integration covers messages, token counting, asynchronous batches, available models, uploaded files, and Agent Skills.",
+        "audience": "Developers building assistants, agents, content pipelines, and document-processing features on Claude models.",
+        "capabilities": [
+          "Generate responses for single prompts and multi-turn conversations",
+          "Give Claude tools to call while it answers",
+          "Count input tokens before sending a request",
+          "Process large sets of requests asynchronously in batches",
+          "Discover available models and their token limits",
+          "Upload files once and reference them in later messages",
+          "Publish versioned custom skills for Claude to use"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "a460469c99a65c5881dbcd38",
+      "refs": "ee6bedeee4bacce9ce00f81a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create a Developer API key on the API keys page of the Claude Console and store it as this provider's credential. The client sends it in the `x-api-key` header.",
+        "call": {
+          "operation": "listModels",
+          "args": {
+            "limit": 5
+          },
+          "description": "Lists the five most recently released models.",
+          "read": [
+            "data[0].id",
+            "data[0].display_name"
+          ]
+        },
+        "result": "This prints the ID and display name of the newest model available to your key. Pass that `id` as `model` to `createMessage`."
+      }
+    },
+    "authentication": {
+      "hash": "2f8882d4f4ae249f20217c3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Claude API authenticates requests with a Developer API key in the `x-api-key` header. Keys reach the resources of the workspace they're scoped to. The required `anthropic-version` header defaults to `2023-06-01`.",
+        "setup": [
+          "Sign in to the Claude Console and open the **API keys** page.",
+          "Click **Create key**, name the key, and choose an expiration.",
+          "Link the key to yourself or, for shared services, to a service account, and choose the workspace it can use.",
+          "Copy the key and store it as this provider's credential.",
+          "For an organization-scoped key, name the target workspace in `anthropic-workspace-id` on each request."
+        ],
+        "scopes": [],
+        "docsUrl": "https://platform.claude.com/docs/en/get-api-key"
+      }
+    },
+    "guides": {
+      "hash": "f739c294053b2b7f2bf19a17",
+      "refs": "30a158d2aac24e26ccea7b99",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "measure-and-ask",
+            "title": "Measure a prompt and send it",
+            "summary": "Pick an available model, count the prompt's tokens, and ask for an answer.",
+            "steps": [
+              {
+                "title": "Choose a model",
+                "body": "List active models. The newest comes first.",
+                "call": {
+                  "operation": "listModels",
+                  "as": "models",
+                  "args": {
+                    "limit": 1,
+                    "lifecycle[]": [
+                      "active"
+                    ]
+                  }
+                },
+                "show": [
+                  "models.data[0].id"
+                ]
+              },
+              {
+                "title": "Count the tokens",
+                "body": "Measure the prompt without generating anything, which helps you stay within context and rate limits.",
+                "call": {
+                  "operation": "countTokens",
+                  "as": "size",
+                  "args": {
+                    "system": "You explain billing concepts to customers in plain language.",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "Why did my invoice include a prorated charge this month?"
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "model": "models.data[0].id"
+                  }
+                },
+                "show": [
+                  "size.input_tokens"
+                ]
+              },
+              {
+                "title": "Send the prompt",
+                "body": "Send the same prompt to the same model and cap the length of the reply.",
+                "call": {
+                  "operation": "createMessage",
+                  "as": "reply",
+                  "args": {
+                    "max_tokens": 1024,
+                    "system": "You explain billing concepts to customers in plain language.",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "Why did my invoice include a prorated charge this month?"
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "model": "models.data[0].id"
+                  }
+                },
+                "show": [
+                  "reply.content",
+                  "reply.stop_reason"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "run-batch",
+            "title": "Classify support tickets in a batch",
+            "summary": "Submit several requests together and collect their results after processing ends.",
+            "steps": [
+              {
+                "title": "Submit the batch",
+                "body": "Give each request a `custom_id` so you can match it to its result later. Processing starts right away.",
+                "call": {
+                  "operation": "createMessageBatch",
+                  "as": "batch",
+                  "args": {
+                    "requests": [
+                      {
+                        "custom_id": "ticket-1042",
+                        "params": {
+                          "model": "claude-sonnet-5-6",
+                          "max_tokens": 256,
+                          "system": "Reply with one category: billing, bug, or how-to.",
+                          "messages": [
+                            {
+                              "role": "user",
+                              "content": "I was charged twice for December."
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "custom_id": "ticket-1043",
+                        "params": {
+                          "model": "claude-sonnet-5-6",
+                          "max_tokens": 256,
+                          "system": "Reply with one category: billing, bug, or how-to.",
+                          "messages": [
+                            {
+                              "role": "user",
+                              "content": "The export button does nothing in Safari."
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "title": "Wait for completion",
+                "body": "Poll `getMessageBatch` until `processing_status` is `ended`. A batch can take up to 24 hours.",
+                "call": {
+                  "operation": "getMessageBatch",
+                  "as": "status",
+                  "args": {},
+                  "bind": {
+                    "message_batch_id": "batch.id"
+                  }
+                },
+                "show": [
+                  "status.processing_status",
+                  "status.request_counts"
+                ]
+              },
+              {
+                "title": "Collect the results",
+                "body": "Results arrive as JSON Lines in no guaranteed order. Match each line by `custom_id`.",
+                "call": {
+                  "operation": "getMessageBatchResults",
+                  "as": "outcome",
+                  "args": {},
+                  "bind": {
+                    "message_batch_id": "status.id"
+                  }
+                },
+                "show": [
+                  "outcome.custom_id",
+                  "outcome.result"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question-about-file",
+            "title": "Ask about an uploaded file",
+            "summary": "Upload a text document, confirm it is stored, and have Claude summarize it.",
+            "steps": [
+              {
+                "title": "Upload the document",
+                "body": "Store the file for one day so it expires on its own. The multipart upload supplies the file's name.",
+                "call": {
+                  "operation": "uploadFile",
+                  "as": "doc",
+                  "args": {
+                    "file": "Renewal terms: the agreement renews for 12 months unless either party gives 60 days' written notice.",
+                    "expires_in_seconds": 86400
+                  }
+                }
+              },
+              {
+                "title": "Check the stored file",
+                "body": "Confirm the stored filename and size.",
+                "call": {
+                  "operation": "getFile",
+                  "as": "stored",
+                  "args": {},
+                  "bind": {
+                    "file_id": "doc.id"
+                  }
+                },
+                "show": [
+                  "stored.filename",
+                  "stored.size_bytes"
+                ]
+              },
+              {
+                "title": "Reference it in a message",
+                "body": "Attach the file by ID in a `document` content block.",
+                "call": {
+                  "operation": "createMessage",
+                  "as": "reply",
+                  "args": {
+                    "model": "claude-sonnet-5-6",
+                    "max_tokens": 1024,
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": [
+                          {
+                            "type": "document",
+                            "source": {
+                              "type": "file"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "text": "What notice is required to cancel?"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "messages[0].content[0].source.file_id": "stored.id"
+                  }
+                },
+                "show": [
+                  "reply.content"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "use-custom-skill",
+            "title": "Run a custom skill",
+            "summary": "Find one of your custom skills and run a request with a pinned version of it.",
+            "steps": [
+              {
+                "title": "Find a custom skill",
+                "body": "Limit the list to skills your workspace created.",
+                "call": {
+                  "operation": "listSkills",
+                  "as": "skills",
+                  "args": {
+                    "source": "custom",
+                    "limit": 1
+                  }
+                }
+              },
+              {
+                "title": "Read the latest version",
+                "body": "Look up the version you are about to pin.",
+                "call": {
+                  "operation": "getSkillVersion",
+                  "as": "version",
+                  "args": {},
+                  "bind": {
+                    "skill_id": "skills.data[0].id",
+                    "version": "skills.data[0].latest_version_id"
+                  }
+                },
+                "show": [
+                  "version.name"
+                ]
+              },
+              {
+                "title": "Run with the skill",
+                "body": "Skills run inside the code execution container, so include the code execution tool.",
+                "call": {
+                  "operation": "createMessage",
+                  "as": "reply",
+                  "args": {
+                    "model": "claude-sonnet-5-6",
+                    "max_tokens": 4096,
+                    "container": {
+                      "skills": [
+                        {
+                          "type": "custom"
+                        }
+                      ]
+                    },
+                    "tools": [
+                      {
+                        "type": "code_execution_20250825",
+                        "name": "code_execution"
+                      }
+                    ],
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "Draft release notes for: added CSV export, fixed duplicate invoice emails."
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "container.skills[0].skill_id": "version.skill_id",
+                    "container.skills[0].version": "version.id"
+                  }
+                },
+                "show": [
+                  "reply.content",
+                  "reply.container"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "045161b2b41e73a60ce4ecf7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "`listModels` and `listMessageBatches` use ID cursors: while `has_more` is true, pass `last_id` as `after_id`. File and skill lists return an opaque `next_page` cursor that you pass back as `page`.",
+        "errors": "Errors include an `error.type` such as `invalid_request_error`, `authentication_error`, `not_found_error`, `rate_limit_error`, or `overloaded_error`, plus a `request_id` to share with support. Retry 429, 500, and 529 responses with backoff.",
+        "rateLimits": "Limits depend on your usage tier and are measured per model in requests, input tokens, and output tokens per minute. Capacity refills continuously, and tiers also carry a monthly spend cap. When you get a 429, wait for the `retry-after` interval.",
+        "webhooks": "Messages and message batches have no webhook notifications. Poll `getMessageBatch` until `processing_status` is `ended`. Anthropic's separate webhook features cover Managed Agents and organization events, which this integration doesn't include."
+      }
+    },
+    "groups": {
+      "hash": "e80dd3ac89f840728efe2d8c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "messages",
+            "title": "Messages",
+            "summary": "Generate responses and count tokens.",
+            "operations": [
+              "createMessage",
+              "countTokens"
+            ]
+          },
+          {
+            "id": "batches",
+            "title": "Message batches",
+            "summary": "Run many Messages requests asynchronously.",
+            "operations": [
+              "createMessageBatch",
+              "listMessageBatches",
+              "getMessageBatch",
+              "getMessageBatchResults",
+              "cancelMessageBatch",
+              "deleteMessageBatch"
+            ]
+          },
+          {
+            "id": "models",
+            "title": "Models",
+            "summary": "Discover the models available to you.",
+            "operations": [
+              "listModels",
+              "getModel"
+            ]
+          },
+          {
+            "id": "files",
+            "title": "Files",
+            "summary": "Store inputs for messages and download generated files.",
+            "operations": [
+              "uploadFile",
+              "listFiles",
+              "getFile",
+              "downloadFile",
+              "deleteFile"
+            ]
+          },
+          {
+            "id": "skills",
+            "title": "Skills",
+            "summary": "Manage Agent Skills and their versions.",
+            "operations": [
+              "listSkills",
+              "createSkill",
+              "getSkill",
+              "deleteSkill",
+              "listSkillVersions",
+              "createSkillVersion",
+              "getSkillVersion",
+              "deleteSkillVersion"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/createMessage": {
+      "hash": "73d75c4bcfe015ee9102edd4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates Claude's next response in a conversation.",
+        "notes": "The API is stateless, so resend earlier turns in `messages` for multi-turn chats. Check `stop_reason` to see whether the reply finished, hit `max_tokens`, or is waiting on a tool.",
+        "example": {
+          "args": {
+            "model": "claude-sonnet-5-6",
+            "max_tokens": 1024,
+            "system": "You are a concise technical editor.",
+            "messages": [
+              {
+                "role": "user",
+                "content": "Suggest a clearer title for a guide about rotating database credentials."
+              }
+            ]
+          },
+          "read": [
+            "content",
+            "stop_reason"
+          ]
+        }
+      }
+    },
+    "operations/listModels": {
+      "hash": "9aaecec1de7d613403769f76",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the models available through the API, newest first.",
+        "example": {
+          "args": {
+            "limit": 10,
+            "lifecycle[]": [
+              "active"
+            ]
+          },
+          "read": [
+            "data[0].id",
+            "data[0].display_name"
+          ]
+        }
+      }
+    },
+    "operations/getModel": {
+      "hash": "bb7d007cb49ddb11b8cf2e6b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details for one model and resolves an alias to its model ID.",
+        "example": {
+          "args": {
+            "model_id": "claude-sonnet-5-6"
+          },
+          "read": [
+            "id",
+            "max_input_tokens"
+          ]
+        }
+      }
+    },
+    "operations/listMessageBatches": {
+      "hash": "47f89b38d9225297bfbc8a19",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the message batches in a workspace, newest first.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "data[0].id",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/createMessageBatch": {
+      "hash": "a85f6b4476a322ede732c364",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts asynchronous processing of a batch of Messages requests.",
+        "notes": "A batch holds up to 100,000 requests and can take up to 24 hours to finish.",
+        "example": {
+          "args": {
+            "requests": [
+              {
+                "custom_id": "review-8812",
+                "params": {
+                  "model": "claude-sonnet-5-6",
+                  "max_tokens": 256,
+                  "messages": [
+                    {
+                      "role": "user",
+                      "content": "Label this review as positive or negative: Arrived early and works perfectly."
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "processing_status"
+          ]
+        }
+      }
+    },
+    "operations/getMessageBatch": {
+      "hash": "667c76b7e6e8cd539154afa7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the processing status and request counts of a message batch.",
+        "notes": "Poll this operation until `processing_status` is `ended`.",
+        "example": {
+          "args": {
+            "message_batch_id": "msgbatch_01HkcTjaV5uDC8jWR4ZsDV8d"
+          },
+          "read": [
+            "processing_status",
+            "request_counts"
+          ]
+        }
+      }
+    },
+    "operations/deleteMessageBatch": {
+      "hash": "38310f3bed530f2d5ed9db5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a message batch that has finished processing.",
+        "notes": "Cancel an in-progress batch with `cancelMessageBatch` before deleting it.",
+        "example": {
+          "args": {
+            "message_batch_id": "msgbatch_01HkcTjaV5uDC8jWR4ZsDV8d"
+          },
+          "read": [
+            "message_batch_id",
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/cancelMessageBatch": {
+      "hash": "e6e67eb70d65ff08c9825e69",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Begins canceling a message batch that is still processing.",
+        "notes": "The batch stays in `canceling` while non-interruptible requests finish.",
+        "example": {
+          "args": {
+            "message_batch_id": "msgbatch_01HkcTjaV5uDC8jWR4ZsDV8d"
+          },
+          "read": [
+            "processing_status",
+            "request_counts"
+          ]
+        }
+      }
+    },
+    "operations/getMessageBatchResults": {
+      "hash": "c85c8a61f76cfcd7c4940d26",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the results of a finished message batch as JSON Lines.",
+        "notes": "Use `custom_id` to match results to requests, since order can differ. Results stay available for 29 days after the batch was created.",
+        "example": {
+          "args": {
+            "message_batch_id": "msgbatch_01HkcTjaV5uDC8jWR4ZsDV8d"
+          },
+          "read": [
+            "custom_id",
+            "result"
+          ]
+        }
+      }
+    },
+    "operations/countTokens": {
+      "hash": "f80c6c55c4bee061b73ca009",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts the input tokens a Messages request would use, without running it.",
+        "example": {
+          "args": {
+            "model": "claude-sonnet-5-6",
+            "messages": [
+              {
+                "role": "user",
+                "content": "Summarize the main risks in migrating from MySQL to Postgres."
+              }
+            ]
+          },
+          "read": [
+            "input_tokens"
+          ]
+        }
+      }
+    },
+    "operations/listFiles": {
+      "hash": "8f66dd45355c4cd84b61194f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files stored in the workspace.",
+        "notes": "Pass `ids[]` to fetch specific files in a single page.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "data[0].id",
+            "next_page"
+          ]
+        }
+      }
+    },
+    "operations/uploadFile": {
+      "hash": "9166d958cfb1b6f111d5d2ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a file so later messages can reference it by ID.",
+        "notes": "`expires_in_seconds` must be between one hour and 90 days.",
+        "example": {
+          "args": {
+            "file": "region,revenue\nNorth,38150\nSouth,30980",
+            "expires_in_seconds": 604800
+          },
+          "read": [
+            "id",
+            "size_bytes"
+          ]
+        }
+      }
+    },
+    "operations/getFile": {
+      "hash": "588fed3c2e79cae096fcef02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a stored file's metadata.",
+        "example": {
+          "args": {
+            "file_id": "file_011CNha8iCJcU1wXNR6q4V8w"
+          },
+          "read": [
+            "filename",
+            "mime_type"
+          ]
+        }
+      }
+    },
+    "operations/deleteFile": {
+      "hash": "ad6c1de3b6e250a196a91e25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a stored file.",
+        "example": {
+          "args": {
+            "file_id": "file_011CNha8iCJcU1wXNR6q4V8w"
+          },
+          "read": [
+            "id",
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/downloadFile": {
+      "hash": "2b3c9eacbeb43f0e5d8b5573",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the contents of a file that a skill or the code execution tool created.",
+        "notes": "Files you uploaded have `downloadable` set to false and can't be downloaded.",
+        "example": {
+          "args": {
+            "file_id": "file_011CNha8iCJcU1wXNR6q4V8w"
+          }
+        }
+      }
+    },
+    "operations/listSkills": {
+      "hash": "446cb7da6145d42093fac9f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the skills available in the workspace.",
+        "example": {
+          "args": {
+            "source": "custom",
+            "limit": 20
+          },
+          "read": [
+            "data[0].id",
+            "data[0].display_name"
+          ]
+        }
+      }
+    },
+    "operations/createSkill": {
+      "hash": "58ad11ecce53be2b2c5bc114",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a custom skill from a bundle of files.",
+        "notes": "Every file must sit in one top-level directory with `SKILL.md` at its root. Custom skills are shared across the whole workspace.",
+        "example": {
+          "args": {
+            "display_name": "Release notes",
+            "files": [
+              "---\nname: release-notes\ndescription: Write customer-facing release notes from merged pull request titles.\n---\nGroup changes into features, improvements, and fixes."
+            ]
+          },
+          "read": [
+            "id",
+            "latest_version_id"
+          ]
+        }
+      }
+    },
+    "operations/getSkill": {
+      "hash": "ae0ffa6f9856ac4479fd9aa7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a skill's details and latest version ID.",
+        "example": {
+          "args": {
+            "skill_id": "skill_01Rk7TqWmZ3vLpX9bNcE2yHd"
+          },
+          "read": [
+            "display_name",
+            "latest_version_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteSkill": {
+      "hash": "4fd064195758a42f3851c13a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a custom skill and all of its versions.",
+        "example": {
+          "args": {
+            "skill_id": "skill_01Rk7TqWmZ3vLpX9bNcE2yHd"
+          },
+          "read": [
+            "skill_id",
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/listSkillVersions": {
+      "hash": "d8c9241436da71d78e43e58a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the versions of a skill.",
+        "example": {
+          "args": {
+            "skill_id": "skill_01Rk7TqWmZ3vLpX9bNcE2yHd",
+            "limit": 10
+          },
+          "read": [
+            "data[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createSkillVersion": {
+      "hash": "a47986dbf8dc4e9536f3ed83",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Publishes a new version of an existing skill.",
+        "example": {
+          "args": {
+            "skill_id": "skill_01Rk7TqWmZ3vLpX9bNcE2yHd",
+            "files": [
+              "---\nname: release-notes\ndescription: Write customer-facing release notes from merged pull request titles.\n---\nGroup changes into features, improvements, and fixes. Keep each entry to one sentence."
+            ]
+          },
+          "read": [
+            "id",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/getSkillVersion": {
+      "hash": "dbbc4ce760ccc2c21ac0e239",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one version of a skill.",
+        "notes": "Set `version` to a version ID or to `latest`.",
+        "example": {
+          "args": {
+            "skill_id": "skill_01Rk7TqWmZ3vLpX9bNcE2yHd",
+            "version": "latest"
+          },
+          "read": [
+            "id",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/deleteSkillVersion": {
+      "hash": "01dcb57cf963e2b542e0aa82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one version of a skill.",
+        "notes": "This requires a specific version ID. Deleting a skill's only version fails with a 400 error.",
+        "example": {
+          "args": {
+            "skill_id": "skill_01Rk7TqWmZ3vLpX9bNcE2yHd",
+            "version": "skver_01Jd5GwQa8sUeM2tKrY6oPfi"
+          },
+          "read": [
+            "skill_version_id",
+            "type"
+          ]
+        }
+      }
+    }
+  }
+}

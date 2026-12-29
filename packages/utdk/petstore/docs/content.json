@@ -1,0 +1,695 @@
+{
+  "schemaVersion": 1,
+  "provider": "petstore",
+  "units": {
+    "overview": {
+      "hash": "05c6deaa86471588d6a26f9b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Swagger Petstore is Swagger's public demo API for showing how OpenAPI 3 works. Its pets, orders, and users are fictional, and every caller of the hosted server shares the same in-memory data.",
+        "audience": "Developers trying out API clients, testing generated code, or learning how a REST API is described. Expect shared data to change or disappear, and never send real personal information.",
+        "capabilities": [
+          "Create, read, update, and delete sample pets",
+          "Filter sample pets by availability status or tag",
+          "Place, look up, and delete pretend orders",
+          "Try bulk creation and CRUD calls on fictional users",
+          "Exercise list bodies, binary uploads, and form-style updates",
+          "Experiment with the API key and OAuth setups declared in the spec"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "d8313e627661b278da7a5e96",
+      "refs": "e1d074a0e960ad9224bb6cd4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Petstore is a demo and issues no credentials. If the client asks for an API key, enter any made-up value such as `special-key`.",
+        "call": {
+          "operation": "getPetById",
+          "args": {
+            "petId": 1
+          },
+          "description": "Fetches one of the pets the demo server starts with.",
+          "read": [
+            "name",
+            "status"
+          ]
+        },
+        "result": "This shows the sample pet's name and availability status. Because the hosted data is shared, another caller may have changed or removed pet 1. If the lookup fails, create a pet with your own ID using `addPet` and read that one."
+      }
+    },
+    "authentication": {
+      "hash": "461cf6e37851738e3ed93ec1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Authentication in Petstore exists to demonstrate OpenAPI security schemes. The spec declares an `api_key` header and an OAuth 2.0 implicit flow named `petstore_auth`, and the sample server accepts requests without checking either one.",
+        "setup": [
+          "Pick any made-up value, such as `special-key`, to stand in for an API key.",
+          "Connect that value as this provider's credential if you want to try the credential flow. It is sent in the `api_key` header.",
+          "Keep real keys and passwords out of every Petstore request, since the hosted server is public."
+        ],
+        "scopes": [
+          {
+            "name": "read:pets",
+            "description": "Example OAuth scope labeled for reading pets. The sample server does not enforce it."
+          },
+          {
+            "name": "write:pets",
+            "description": "Example OAuth scope labeled for modifying pets. The sample server does not enforce it."
+          }
+        ],
+        "docsUrl": "https://petstore3.swagger.io"
+      }
+    },
+    "guides": {
+      "hash": "8cb5cfdf1223fccd17becf1b",
+      "refs": "608b8b15bf24badb289fed6f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "add-and-reserve-pet",
+            "title": "Add a sample pet and mark it reserved",
+            "summary": "Walk through a basic create, update, and read cycle on the demo server.",
+            "steps": [
+              {
+                "title": "Add a pet",
+                "body": "Supply an ID of your choosing so the pet is less likely to collide with someone else's. The status makes it findable later.",
+                "call": {
+                  "operation": "addPet",
+                  "as": "pet",
+                  "args": {
+                    "id": 73519,
+                    "name": "Clover",
+                    "category": {
+                      "id": 3,
+                      "name": "Rabbits"
+                    },
+                    "photoUrls": [
+                      "https://example.com/pets/clover.jpg"
+                    ],
+                    "tags": [
+                      {
+                        "id": 1,
+                        "name": "guide-demo"
+                      }
+                    ],
+                    "status": "available"
+                  }
+                },
+                "show": [
+                  "pet.id"
+                ]
+              },
+              {
+                "title": "Mark the pet as pending",
+                "body": "This partial update needs the name again along with the new status.",
+                "call": {
+                  "operation": "updatePetWithForm",
+                  "as": "reserved",
+                  "args": {
+                    "status": "pending"
+                  },
+                  "bind": {
+                    "petId": "pet.id",
+                    "name": "pet.name"
+                  }
+                }
+              },
+              {
+                "title": "Confirm the change",
+                "body": "Read the pet back to check that the server kept the update.",
+                "call": {
+                  "operation": "getPetById",
+                  "as": "storedPet",
+                  "args": {},
+                  "bind": {
+                    "petId": "reserved.id"
+                  }
+                },
+                "show": [
+                  "storedPet.name",
+                  "storedPet.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "place-sample-order",
+            "title": "Order an available sample pet",
+            "summary": "Find a pet in the demo catalog, place a pretend order for it, and read the order back.",
+            "steps": [
+              {
+                "title": "Find available pets",
+                "body": "`findPetsByStatus` returns every matching pet in one response.",
+                "call": {
+                  "operation": "findPetsByStatus",
+                  "as": "pets",
+                  "args": {
+                    "status": "available"
+                  }
+                },
+                "show": [
+                  "pets[0].name"
+                ]
+              },
+              {
+                "title": "Place an order",
+                "body": "Use the first pet's ID and choose an order ID. Nothing is purchased, and the pet's own status stays the same.",
+                "call": {
+                  "operation": "placeOrder",
+                  "as": "order",
+                  "args": {
+                    "id": 874,
+                    "quantity": 1,
+                    "shipDate": "2026-11-03T16:30:00Z",
+                    "status": "placed",
+                    "complete": false
+                  },
+                  "bind": {
+                    "petId": "pets[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Check the order",
+                "body": "Fetch the order to see its stored status and shipping date.",
+                "call": {
+                  "operation": "getOrderById",
+                  "as": "receipt",
+                  "args": {},
+                  "bind": {
+                    "orderId": "order.id"
+                  }
+                },
+                "show": [
+                  "receipt.status",
+                  "receipt.shipDate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "manage-fictional-user",
+            "title": "Create and edit a fictional user",
+            "summary": "Practice a user CRUD flow with made-up contact details.",
+            "steps": [
+              {
+                "title": "Create the user",
+                "body": "Use a distinctive username and fictional details, because other callers can see this record.",
+                "call": {
+                  "operation": "createUser",
+                  "as": "user",
+                  "args": {
+                    "id": 5521,
+                    "username": "willow_demo_5521",
+                    "firstName": "Willow",
+                    "lastName": "Marsh",
+                    "email": "willow.marsh@example.com",
+                    "userStatus": 1
+                  }
+                }
+              },
+              {
+                "title": "Update the email",
+                "body": "Select the user with `pathUsername` and send the full replacement record.",
+                "call": {
+                  "operation": "updateUser",
+                  "as": "updated",
+                  "args": {
+                    "email": "willow.m@example.com",
+                    "userStatus": 1
+                  },
+                  "bind": {
+                    "pathUsername": "user.username",
+                    "username": "user.username",
+                    "id": "user.id",
+                    "firstName": "user.firstName",
+                    "lastName": "user.lastName"
+                  }
+                }
+              },
+              {
+                "title": "Read the profile",
+                "body": "Look the user up again to confirm the new email address.",
+                "call": {
+                  "operation": "getUserByName",
+                  "as": "profile",
+                  "args": {},
+                  "bind": {
+                    "username": "user.username"
+                  }
+                },
+                "show": [
+                  "profile.username",
+                  "profile.email"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "bfa900c54b0134fdafcb7fed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Petstore has no pagination. `findPetsByStatus` and `findPetsByTags` return all matches at once, and there are no operations that list every order or user.",
+        "errors": "The spec documents 400 for invalid input, 404 for missing records, and 422 for validation failures. Bodies vary between a short text message and a JSON object with `code` and `message`. The sample server is looser than its spec: deletes can succeed for IDs that do not exist, and a malformed record left by another caller can cause 500 errors on unrelated reads.",
+        "rateLimits": "Petstore publishes no enforced rate limit. The `X-Rate-Limit` header on `loginUser` responses is illustrative. Keep traffic to the shared server modest, and run `swaggerapi/petstore3` in Docker for load tests or repeatable suites.",
+        "webhooks": "Petstore offers no webhooks or callbacks. To watch for a change in a test, poll `getPetById` or `getOrderById` at a gentle interval."
+      }
+    },
+    "groups": {
+      "hash": "9574e1466bb53901bcb060dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "pets",
+            "title": "Pets",
+            "summary": "Manage and search the sample pets in the demo store, and try an image upload.",
+            "operations": [
+              "addPet",
+              "updatePet",
+              "findPetsByStatus",
+              "findPetsByTags",
+              "getPetById",
+              "updatePetWithForm",
+              "deletePet",
+              "uploadFile"
+            ]
+          },
+          {
+            "id": "store-orders",
+            "title": "Store orders",
+            "summary": "Place, inspect, and remove pretend orders, and view order totals by status.",
+            "operations": [
+              "placeOrder",
+              "getOrderById",
+              "deleteOrder",
+              "getInventory"
+            ]
+          },
+          {
+            "id": "users",
+            "title": "Users",
+            "summary": "Manage fictional user records and try the simulated login calls.",
+            "operations": [
+              "createUser",
+              "createUsersWithListInput",
+              "loginUser",
+              "logoutUser",
+              "getUserByName",
+              "updateUser",
+              "deleteUser"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/addPet": {
+      "hash": "2649ae42254c257eb111fb8a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a sample pet to the demo store.",
+        "notes": "Choose your own `id`. The sample server keeps the ID you send and replaces any existing pet that has the same one. Leaving `id` out can make later pet lookups fail.",
+        "example": {
+          "args": {
+            "id": 4821,
+            "name": "Biscuit",
+            "category": {
+              "id": 1,
+              "name": "Dogs"
+            },
+            "photoUrls": [
+              "https://example.com/pets/biscuit.jpg"
+            ],
+            "tags": [
+              {
+                "id": 1,
+                "name": "adoptable"
+              }
+            ],
+            "status": "available"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updatePet": {
+      "hash": "efae8e4820d52d1af0c2d7a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces an existing sample pet with a new record.",
+        "notes": "Include `id` to select the pet. The server stores the submitted record in full, so resend any category and tags you want to keep.",
+        "example": {
+          "args": {
+            "id": 4821,
+            "name": "Biscuit",
+            "category": {
+              "id": 1,
+              "name": "Dogs"
+            },
+            "photoUrls": [
+              "https://example.com/pets/biscuit.jpg"
+            ],
+            "tags": [
+              {
+                "id": 1,
+                "name": "adoptable"
+              }
+            ],
+            "status": "sold"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/findPetsByStatus": {
+      "hash": "7e7193a423462d88b896e9ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists sample pets that have the given availability status.",
+        "notes": "Other people add pets to the shared public server, so this list can be long and unpredictable. Use `findPetsByTags` with a tag of your own for a smaller result.",
+        "example": {
+          "args": {
+            "status": "available"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/findPetsByTags": {
+      "hash": "01b77760600c6743f2c823d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds sample pets that carry any of the given tags.",
+        "notes": "The built-in pets use tags named `tag1` through `tag4`. A pet that matches more than one requested tag appears once per match.",
+        "example": {
+          "args": {
+            "tags": [
+              "tag1",
+              "tag2"
+            ]
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getPetById": {
+      "hash": "15d16804fe8a097040c9ed6e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one sample pet by its numeric ID.",
+        "example": {
+          "args": {
+            "petId": 4821
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updatePetWithForm": {
+      "hash": "d19d854da9e38e641f1e25ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the name and status of a sample pet.",
+        "notes": "Send both `name` and `status`. The sample server rejects a missing name and overwrites the current status with whatever `status` you pass.",
+        "example": {
+          "args": {
+            "petId": 4821,
+            "name": "Biscuit",
+            "status": "pending"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deletePet": {
+      "hash": "13213a04479920c2e79ff495",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a sample pet from the demo store.",
+        "example": {
+          "args": {
+            "petId": 4821
+          }
+        }
+      }
+    },
+    "operations/uploadFile": {
+      "hash": "1ba1a0a0a1f516df638b60b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exercises the demo image upload endpoint for a sample pet.",
+        "notes": "This endpoint mainly demonstrates a binary `application/octet-stream` body. The response is not a dependable contract: the OpenAPI file describes a status object, but the sample server's implementation returns the pet instead.",
+        "example": {
+          "args": {
+            "petId": 4821,
+            "body": "sample image bytes for biscuit",
+            "additionalMetadata": "adoption photo"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/getInventory": {
+      "hash": "eb92f112365a798248301269",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns quantities of sample orders grouped by order status.",
+        "notes": "Despite its description as pet inventory, the sample server adds up the `quantity` of stored orders under keys such as `placed`, `approved`, and `delivered`. A key is absent when no orders have that status.",
+        "example": {
+          "args": {},
+          "read": [
+            "placed",
+            "approved"
+          ]
+        }
+      }
+    },
+    "operations/placeOrder": {
+      "hash": "edcecd2d53aa961c684dd29b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a pretend order for a sample pet.",
+        "notes": "Set `id`, `quantity`, and `status` yourself. Reusing an `id` replaces the earlier order, and orders stored without a status or quantity can break `getInventory` for everyone.",
+        "example": {
+          "args": {
+            "id": 642,
+            "petId": 4821,
+            "quantity": 1,
+            "shipDate": "2026-10-15T14:00:00Z",
+            "status": "placed",
+            "complete": false
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getOrderById": {
+      "hash": "7d8dcc721e8bf895949d3348",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a pretend order by its numeric ID.",
+        "notes": "The OpenAPI description warns about certain ID ranges, but the sample server simply returns any stored order and a 404 for a missing one.",
+        "example": {
+          "args": {
+            "orderId": 642
+          },
+          "read": [
+            "status",
+            "shipDate"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrder": {
+      "hash": "1b5407c95118c462c66fd59b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a pretend order from the demo store.",
+        "example": {
+          "args": {
+            "orderId": 642
+          }
+        }
+      }
+    },
+    "operations/createUser": {
+      "hash": "64d24f94ebc880e8a4718fca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a fictional user on the demo server.",
+        "notes": "Anyone on the public server can read stored users, including the `password` field, so use made-up details only. Always include `username`.",
+        "example": {
+          "args": {
+            "id": 3107,
+            "username": "maple_demo_3107",
+            "firstName": "Maple",
+            "lastName": "Dawson",
+            "email": "maple.dawson@example.com",
+            "password": "example-password-0000",
+            "userStatus": 1
+          },
+          "read": [
+            "id",
+            "username"
+          ]
+        }
+      }
+    },
+    "operations/createUsersWithListInput": {
+      "hash": "0864cf6e43cef6a03a828603",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates several fictional users in one request.",
+        "example": {
+          "args": {
+            "body": [
+              {
+                "id": 3108,
+                "username": "rowan_demo_3108",
+                "firstName": "Rowan",
+                "lastName": "Ellis",
+                "email": "rowan.ellis@example.com",
+                "userStatus": 1
+              },
+              {
+                "id": 3109,
+                "username": "juniper_demo_3109",
+                "firstName": "Juniper",
+                "lastName": "Hale",
+                "email": "juniper.hale@example.com",
+                "userStatus": 1
+              }
+            ]
+          },
+          "read": [
+            "username"
+          ]
+        }
+      }
+    },
+    "operations/loginUser": {
+      "hash": "d430926343b0da535649972a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Simulates a user login and returns a made-up session message.",
+        "notes": "The sample server does not check the credentials, and no other operation needs the returned session. The password travels in the query string.",
+        "example": {
+          "args": {
+            "username": "maple_demo_3107",
+            "password": "example-password-0000"
+          }
+        }
+      }
+    },
+    "operations/logoutUser": {
+      "hash": "1455db6449b7e5bf177132c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Simulates ending the current user session.",
+        "example": {
+          "args": {}
+        }
+      }
+    },
+    "operations/getUserByName": {
+      "hash": "508a5fa539f4679d1e8c750f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a fictional user by username.",
+        "example": {
+          "args": {
+            "username": "user1"
+          },
+          "read": [
+            "username",
+            "email"
+          ]
+        }
+      }
+    },
+    "operations/updateUser": {
+      "hash": "e99eec2e5c856e1d6e7e8dd4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the stored details of a fictional user.",
+        "notes": "`pathUsername` selects the existing user, and `username` goes in the new record. Keep both the same to avoid renaming the user.",
+        "example": {
+          "args": {
+            "pathUsername": "maple_demo_3107",
+            "id": 3107,
+            "username": "maple_demo_3107",
+            "firstName": "Maple",
+            "lastName": "Dawson",
+            "email": "maple.d@example.com",
+            "userStatus": 1
+          }
+        }
+      }
+    },
+    "operations/deleteUser": {
+      "hash": "f6b9cdb476f3e7ad69726ca7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a fictional user by username.",
+        "example": {
+          "args": {
+            "username": "maple_demo_3107"
+          }
+        }
+      }
+    }
+  }
+}

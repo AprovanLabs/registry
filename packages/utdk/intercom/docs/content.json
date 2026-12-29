@@ -1,0 +1,3835 @@
+{
+  "schemaVersion": 1,
+  "provider": "intercom",
+  "units": {
+    "overview": {
+      "hash": "3765fdada1ccc0f6924f076e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Intercom API gives programmatic access to Intercom's customer service platform: contacts and companies, Inbox conversations, tickets, outbound messages, Help Center content, and the Fin AI agent.",
+        "audience": "Support engineers, product and growth developers, and integration builders who sync customer data into Intercom or automate support workflows.",
+        "capabilities": [
+          "Create, search, and update users, leads, and the companies they belong to",
+          "Track product events and store custom attributes and custom objects",
+          "Open, reply to, assign, and close conversations, and send outbound messages",
+          "Define ticket types and manage tickets through their lifecycle",
+          "Publish Help Center articles, collections, internal articles, and news",
+          "Import outside content for Fin and connect Fin to custom chat and phone systems",
+          "Organize records with tags and inspect segments and subscription preferences",
+          "Export reporting datasets and message engagement statistics"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "63209715fb8e70f31f78a12c",
+      "refs": "a25dc1573f346d9f6c94c8fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In the Intercom Developer Hub, open your app and copy the access token from **Configure** and then **Authentication**. Connect that token as this provider's credential. The app needs permission to read users and companies for this call.",
+        "call": {
+          "operation": "listContacts",
+          "args": {},
+          "description": "Fetches the first page of contacts in the workspace.",
+          "read": [
+            "total_count",
+            "data[0].email"
+          ]
+        },
+        "result": "This shows the total number of contacts in the workspace and the email address on the first contact returned. To check the teammate and workspace behind the token even when there are no contacts, call `identifyAdmin`."
+      }
+    },
+    "authentication": {
+      "hash": "d0b54784b2320e2213c5f01a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Intercom authenticates requests with a bearer token in the `Authorization` header. Use an access token for your own workspace and OAuth for an app that other companies install. The token is limited by the app's permissions and by the conversation access of the teammate who installed or authorized it.",
+        "setup": [
+          "Open the Developer Hub in Intercom and create a new app for your workspace, or select an existing one.",
+          "Go to **Configure** and open **Authentication**.",
+          "Review the app's permissions and enable the ones your integration needs.",
+          "Copy the access token and store it as this provider's credential.",
+          "Call `identifyAdmin` to confirm which teammate and workspace the token acts for."
+        ],
+        "scopes": [
+          {
+            "name": "Read and list users and companies",
+            "description": "List and view contacts, companies, segments, and tags."
+          },
+          {
+            "name": "Write users and companies",
+            "description": "Create, update, and delete contacts, companies, and tags."
+          },
+          {
+            "name": "Read conversations",
+            "description": "View the conversations the installing teammate can access."
+          },
+          {
+            "name": "Write conversations",
+            "description": "Reply to conversations, mark them read, and close them."
+          },
+          {
+            "name": "Read tickets",
+            "description": "View tickets."
+          },
+          {
+            "name": "Write tickets",
+            "description": "Create and manage tickets."
+          },
+          {
+            "name": "Write events",
+            "description": "Submit events about user activity."
+          },
+          {
+            "name": "Write tags",
+            "description": "Create, apply, rename, and delete tags."
+          },
+          {
+            "name": "Read admins",
+            "description": "List and view teammates."
+          },
+          {
+            "name": "Read and Write Articles",
+            "description": "Manage Help Center articles, collections, and internal articles."
+          },
+          {
+            "name": "Read and write AI content",
+            "description": "Manage external content supplied to Fin."
+          },
+          {
+            "name": "Read and write custom object instances",
+            "description": "Create, read, update, and delete custom object instances."
+          }
+        ],
+        "docsUrl": "https://developers.intercom.com/docs/build-an-integration/learn-more/authentication"
+      }
+    },
+    "guides": {
+      "hash": "db9d0d81a8c487ee2646c566",
+      "refs": "e93773289b3c62a816582b4b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "sync-customer-account",
+            "title": "Sync a customer's company and tag",
+            "summary": "Find a user by your own ID, upsert their company, link the two, and tag the user.",
+            "steps": [
+              {
+                "title": "Look up the user",
+                "body": "Use the `external_id` you assigned when the user was created. This lookup works for users only.",
+                "call": {
+                  "as": "contact",
+                  "operation": "showContactByExternalId",
+                  "args": {
+                    "external_id": "usr_20417"
+                  }
+                },
+                "show": [
+                  "contact.email"
+                ]
+              },
+              {
+                "title": "Upsert the company",
+                "body": "Intercom matches on your `company_id`, so this call is safe to repeat whenever billing data changes.",
+                "call": {
+                  "as": "company",
+                  "operation": "createOrUpdateCompany",
+                  "args": {
+                    "company_id": "acct_7731",
+                    "name": "Northwind Bikes",
+                    "plan": "Team",
+                    "monthly_spend": 480
+                  }
+                }
+              },
+              {
+                "title": "Link the user to the company",
+                "body": "The company becomes visible in Intercom once it has at least one user.",
+                "call": {
+                  "as": "membership",
+                  "operation": "attachContactToACompany",
+                  "args": {},
+                  "bind": {
+                    "contact_id": "contact.id",
+                    "id": "company.id"
+                  }
+                }
+              },
+              {
+                "title": "Create the tag",
+                "body": "If a tag with this name already exists, Intercom returns the existing tag.",
+                "call": {
+                  "as": "tag",
+                  "operation": "createTag",
+                  "args": {
+                    "body": {
+                      "name": "Beta program"
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Apply the tag",
+                "body": "Attach the tag to the same user so support and marketing can find beta participants.",
+                "call": {
+                  "as": "applied",
+                  "operation": "attachTagToContact",
+                  "args": {},
+                  "bind": {
+                    "contact_id": "contact.id",
+                    "id": "tag.id"
+                  }
+                },
+                "show": [
+                  "applied.name",
+                  "applied.applied_at"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "route-support-request",
+            "title": "Route an in-product support request",
+            "summary": "Open a conversation for a user, assign it to a teammate, and leave private context.",
+            "inputs": {
+              "externalId": "usr_20417"
+            },
+            "steps": [
+              {
+                "title": "Identify the acting teammate",
+                "body": "The internal note in the last step is written as the teammate who owns the token.",
+                "call": {
+                  "as": "me",
+                  "operation": "identifyAdmin",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Find the customer",
+                "body": "Resolve the customer's Intercom contact from your user ID.",
+                "call": {
+                  "as": "contact",
+                  "operation": "showContactByExternalId",
+                  "args": {},
+                  "bind": {
+                    "external_id": "externalId"
+                  }
+                }
+              },
+              {
+                "title": "Open a conversation",
+                "body": "The conversation starts from the customer's side. Keep `conversation_id` for the following steps.",
+                "call": {
+                  "as": "opening",
+                  "operation": "createConversation",
+                  "args": {
+                    "from": {
+                      "type": "user"
+                    },
+                    "body": "My shared calendar stopped syncing this morning."
+                  },
+                  "bind": {
+                    "from.id": "contact.id"
+                  }
+                },
+                "show": [
+                  "opening.conversation_id"
+                ]
+              },
+              {
+                "title": "Assign the conversation",
+                "body": "`admin_id` is the teammate making the change and `assignee_id` is the specialist who takes it.",
+                "call": {
+                  "as": "assigned",
+                  "operation": "manageConversation",
+                  "args": {
+                    "body": {
+                      "message_type": "assignment",
+                      "type": "admin",
+                      "admin_id": "7142893",
+                      "assignee_id": "7143120"
+                    }
+                  },
+                  "bind": {
+                    "conversation_id": "opening.conversation_id"
+                  }
+                }
+              },
+              {
+                "title": "Add an internal note",
+                "body": "A `note` is visible only to teammates. Use `comment` when the customer should see the reply.",
+                "call": {
+                  "as": "conversation",
+                  "operation": "replyConversation",
+                  "args": {
+                    "body": {
+                      "message_type": "note",
+                      "type": "admin",
+                      "body": "The sync worker reported two failed refreshes for this account today."
+                    }
+                  },
+                  "bind": {
+                    "conversation_id": "assigned.id",
+                    "body.admin_id": "me.id"
+                  }
+                },
+                "show": [
+                  "conversation.state",
+                  "conversation.admin_assignee_id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "track-refund-requests",
+            "title": "Track refund requests as tickets",
+            "summary": "Define a ticket type for refunds, add a field to it, and file the first request.",
+            "steps": [
+              {
+                "title": "Create the ticket type",
+                "body": "Do this once during setup. Every type starts with default title and description fields.",
+                "call": {
+                  "as": "ticketType",
+                  "operation": "createTicketType",
+                  "args": {
+                    "name": "Refund request",
+                    "description": "Customer requests for money back",
+                    "category": "Customer"
+                  }
+                },
+                "show": [
+                  "ticketType.id"
+                ]
+              },
+              {
+                "title": "Add a required field",
+                "body": "Make the invoice number mandatory so the billing team never receives an incomplete request.",
+                "call": {
+                  "as": "field",
+                  "operation": "createTicketTypeAttribute",
+                  "args": {
+                    "name": "invoice_number",
+                    "description": "Invoice the customer wants refunded",
+                    "data_type": "string",
+                    "required_to_create": true
+                  },
+                  "bind": {
+                    "ticket_type_id": "ticketType.id"
+                  }
+                }
+              },
+              {
+                "title": "Find the requester",
+                "body": "Each ticket belongs to one contact.",
+                "call": {
+                  "as": "contact",
+                  "operation": "showContactByExternalId",
+                  "args": {
+                    "external_id": "usr_20417"
+                  }
+                }
+              },
+              {
+                "title": "File the ticket",
+                "body": "Fill in the default fields and the new invoice field. Use the returned `id` in later API calls.",
+                "call": {
+                  "as": "ticket",
+                  "operation": "createTicket",
+                  "args": {
+                    "contacts": [
+                      {}
+                    ],
+                    "ticket_attributes": {
+                      "_default_title_": "Refund for duplicate charge",
+                      "_default_description_": "The customer was billed twice for November.",
+                      "invoice_number": "INV-2026-11482"
+                    }
+                  },
+                  "bind": {
+                    "ticket_type_id": "ticketType.id",
+                    "contacts[0].id": "contact.id"
+                  }
+                },
+                "show": [
+                  "ticket.id",
+                  "ticket.ticket_state.category"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "announce-product-update",
+            "title": "Announce a product update",
+            "summary": "Find a newsfeed, publish an announcement to it, and confirm that customers can see it.",
+            "steps": [
+              {
+                "title": "Find a newsfeed",
+                "body": "Newsfeeds are created in Intercom. List them to get the ID to publish into.",
+                "call": {
+                  "as": "feeds",
+                  "operation": "listNewsfeeds",
+                  "args": {}
+                },
+                "show": [
+                  "feeds.data[0].name"
+                ]
+              },
+              {
+                "title": "Publish the announcement",
+                "body": "`sender_id` is the teammate credited with the post. Setting `state` to `live` makes it visible on the assigned newsfeed.",
+                "call": {
+                  "as": "news",
+                  "operation": "createNewsItem",
+                  "args": {
+                    "title": "Two-way Outlook sync is here",
+                    "sender_id": 7142893,
+                    "body": "<p>Bookings and Outlook events now stay in step automatically.</p>",
+                    "labels": [
+                      "Product update"
+                    ],
+                    "state": "live",
+                    "newsfeed_assignments": [
+                      {
+                        "published_at": 1795014252
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "newsfeed_assignments[0].newsfeed_id": "feeds.data[0].id"
+                  }
+                },
+                "show": [
+                  "news.id"
+                ]
+              },
+              {
+                "title": "Check the live feed",
+                "body": "Only items that are live appear in this list.",
+                "call": {
+                  "as": "live",
+                  "operation": "listLiveNewsfeedItems",
+                  "args": {},
+                  "bind": {
+                    "newsfeed_id": "feeds.data[0].id"
+                  }
+                },
+                "show": [
+                  "live.total_count",
+                  "live.data[0].title"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "feed-fin-content",
+            "title": "Give Fin access to private docs",
+            "summary": "Register a content source and push a page from your own knowledge base so Fin can answer from it.",
+            "steps": [
+              {
+                "title": "Register the source",
+                "body": "With `sync_behavior` set to `api`, your code is responsible for sending pages. Create one source per knowledge base.",
+                "call": {
+                  "as": "source",
+                  "operation": "createContentImportSource",
+                  "args": {
+                    "sync_behavior": "api",
+                    "url": "https://kb.fernway.app"
+                  }
+                }
+              },
+              {
+                "title": "Push a page",
+                "body": "Reuse a stable `external_id` from your system. Sending the same ID again updates the page.",
+                "call": {
+                  "as": "page",
+                  "operation": "createExternalPage",
+                  "args": {
+                    "external_id": "kb-billing-refunds",
+                    "title": "Getting a refund",
+                    "html": "<p>Annual plans can be refunded within 30 days of purchase.</p>",
+                    "url": "https://kb.fernway.app/billing/refunds",
+                    "locale": "en",
+                    "ai_agent_availability": true
+                  },
+                  "bind": {
+                    "source_id": "source.id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm ingestion",
+                "body": "Read the page back to check when Intercom last ingested it.",
+                "call": {
+                  "as": "stored",
+                  "operation": "getExternalPage",
+                  "args": {},
+                  "bind": {
+                    "page_id": "page.id"
+                  }
+                },
+                "show": [
+                  "stored.title",
+                  "stored.last_ingested_at"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "f3b79bd55d003f84bcfb9196",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most list and search calls use cursors with up to 150 results per page. Read `pages.next.starting_after` and pass it back as `starting_after`, which sits inside `pagination` for search calls, until `pages.next` is absent. Some operations in this client, including `listContacts`, do not expose cursor arguments; `searchContacts` does. `listAllCompanies` and `listCalls` take a `page` number instead, and `scrollOverAllCompanies` walks large company sets with `scroll_param`.",
+        "errors": "Failures come back as an `error.list` with a `request_id` and an `errors` array whose entries have a `code` and `message`. A 401 points to an invalid token, 402 to a feature outside your plan, and 403 to a missing permission or a conversation the token's teammate cannot see. A 409 usually signals a conflict such as a duplicate or ambiguous contact. Include `request_id` when you contact Intercom support.",
+        "rateLimits": "By default each app can make 10,000 requests per minute, within a workspace limit of 25,000. Intercom spreads that allowance over 10-second windows. Responses carry `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`. After a 429, wait until the reset time or retry with randomized backoff.",
+        "webhooks": "Webhooks are configured on the **Webhooks** page under **Configure** in your Developer Hub app. Add an HTTPS endpoint that answers HEAD and POST requests, then subscribe to topics such as `conversation.user.created`. Verify the `X-Hub-Signature` header, an HMAC-SHA1 of the body keyed with your app's client secret. Reply 200 within five seconds and expect duplicates and out-of-order delivery."
+      }
+    },
+    "groups": {
+      "hash": "748a9c7580a3c8ab404b5b5d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "contacts",
+            "title": "Contacts",
+            "summary": "Create, find, merge, archive, and delete users and leads.",
+            "operations": [
+              "showContact",
+              "updateContact",
+              "deleteContact",
+              "mergeContact",
+              "searchContacts",
+              "listContacts",
+              "createContact",
+              "showContactByExternalId",
+              "archiveContact",
+              "unarchiveContact",
+              "blockContact"
+            ]
+          },
+          {
+            "id": "companies",
+            "title": "Companies",
+            "summary": "Manage the organizations your contacts belong to.",
+            "operations": [
+              "retrieveCompany",
+              "createOrUpdateCompany",
+              "retrieveACompanyById",
+              "updateCompany",
+              "deleteCompany",
+              "listAttachedContacts",
+              "listAllCompanies",
+              "scrollOverAllCompanies",
+              "listCompaniesForAContact",
+              "attachContactToACompany",
+              "detachContactFromACompany"
+            ]
+          },
+          {
+            "id": "visitors",
+            "title": "Visitors",
+            "summary": "Read and update anonymous visitors and convert them to contacts.",
+            "operations": [
+              "retrieveVisitorWithUserId",
+              "updateVisitor",
+              "convertVisitor"
+            ]
+          },
+          {
+            "id": "conversations",
+            "title": "Conversations and messages",
+            "summary": "Handle Inbox conversations and send outbound messages.",
+            "operations": [
+              "listConversations",
+              "createConversation",
+              "retrieveConversation",
+              "updateConversation",
+              "deleteConversation",
+              "searchConversations",
+              "replyConversation",
+              "manageConversation",
+              "attachContactToConversation",
+              "detachContactFromConversation",
+              "redactConversation",
+              "convertConversationToTicket",
+              "createMessage"
+            ]
+          },
+          {
+            "id": "tickets",
+            "title": "Tickets",
+            "summary": "Open, search, update, and reply to tickets, and track background jobs.",
+            "operations": [
+              "replyTicket",
+              "createTicket",
+              "enqueueCreateTicket",
+              "getTicket",
+              "updateTicket",
+              "deleteTicket",
+              "searchTickets",
+              "jobsStatus"
+            ]
+          },
+          {
+            "id": "ticket-types",
+            "title": "Ticket types and states",
+            "summary": "Define ticket types, their fields, and the states they move through.",
+            "operations": [
+              "listTicketStates",
+              "createTicketTypeAttribute",
+              "updateTicketTypeAttribute",
+              "listTicketTypes",
+              "createTicketType",
+              "getTicketType",
+              "updateTicketType"
+            ]
+          },
+          {
+            "id": "tags",
+            "title": "Tags",
+            "summary": "Manage tags and apply them to contacts, conversations, and tickets.",
+            "operations": [
+              "listTags",
+              "createTag",
+              "findTag",
+              "deleteTag",
+              "listTagsForAContact",
+              "attachTagToContact",
+              "detachTagFromContact",
+              "attachTagToConversation",
+              "detachTagFromConversation",
+              "attachTagToTicket",
+              "detachTagFromTicket"
+            ]
+          },
+          {
+            "id": "notes",
+            "title": "Notes",
+            "summary": "Keep internal notes on contact and company profiles.",
+            "operations": [
+              "listNotes",
+              "createNote",
+              "retrieveNote",
+              "listCompanyNotes"
+            ]
+          },
+          {
+            "id": "segments",
+            "title": "Segments",
+            "summary": "Look up saved segments and the ones a contact or company matches.",
+            "operations": [
+              "listSegments",
+              "retrieveSegment",
+              "listSegmentsForAContact",
+              "listAttachedSegmentsForCompanies"
+            ]
+          },
+          {
+            "id": "subscriptions",
+            "title": "Subscription types",
+            "summary": "Manage messaging consent for contacts.",
+            "operations": [
+              "listSubscriptionTypes",
+              "listSubscriptionsForAContact",
+              "attachSubscriptionTypeToContact",
+              "detachSubscriptionTypeToContact"
+            ]
+          },
+          {
+            "id": "data-attributes",
+            "title": "Data attributes",
+            "summary": "Inspect and define the attributes stored on records.",
+            "operations": [
+              "lisDataAttributes",
+              "createDataAttribute",
+              "updateDataAttribute"
+            ]
+          },
+          {
+            "id": "events",
+            "title": "Events",
+            "summary": "Record and review what customers do in your product.",
+            "operations": [
+              "lisDataEvents",
+              "createDataEvent",
+              "dataEventSummaries"
+            ]
+          },
+          {
+            "id": "custom-objects",
+            "title": "Custom objects",
+            "summary": "Store instances of your own object types in Intercom.",
+            "operations": [
+              "getCustomObjectInstancesByExternalId",
+              "createCustomObjectInstances",
+              "deleteCustomObjectInstancesById",
+              "getCustomObjectInstancesById",
+              "deleteCustomObjectInstancesByExternalId"
+            ]
+          },
+          {
+            "id": "articles",
+            "title": "Articles",
+            "summary": "Write, publish, and search Help Center articles.",
+            "operations": [
+              "listArticles",
+              "createArticle",
+              "retrieveArticle",
+              "updateArticle",
+              "deleteArticle",
+              "searchArticles"
+            ]
+          },
+          {
+            "id": "help-centers",
+            "title": "Help Centers and collections",
+            "summary": "Browse Help Centers and organize articles into collections.",
+            "operations": [
+              "listAllCollections",
+              "createCollection",
+              "retrieveCollection",
+              "updateCollection",
+              "deleteCollection",
+              "retrieveHelpCenter",
+              "listHelpCenters"
+            ]
+          },
+          {
+            "id": "internal-articles",
+            "title": "Internal articles",
+            "summary": "Maintain knowledge articles for teammates.",
+            "operations": [
+              "listInternalArticles",
+              "createInternalArticle",
+              "retrieveInternalArticle",
+              "updateInternalArticle",
+              "deleteInternalArticle",
+              "searchInternalArticles"
+            ]
+          },
+          {
+            "id": "ai-content",
+            "title": "AI content",
+            "summary": "Import external pages and their sources for Fin.",
+            "operations": [
+              "listContentImportSources",
+              "createContentImportSource",
+              "getContentImportSource",
+              "updateContentImportSource",
+              "deleteContentImportSource",
+              "listExternalPages",
+              "createExternalPage",
+              "getExternalPage",
+              "updateExternalPage",
+              "deleteExternalPage"
+            ]
+          },
+          {
+            "id": "fin",
+            "title": "Fin",
+            "summary": "Run Fin conversations from a custom interface and work with Fin Voice calls.",
+            "operations": [
+              "startFinConversation",
+              "replyToFin",
+              "registerFinVoiceCall",
+              "collectFinVoiceCallById",
+              "collectFinVoiceCallByExternalId",
+              "collectFinVoiceCallByPhoneNumber",
+              "collectFinVoiceCallsByConversationId"
+            ]
+          },
+          {
+            "id": "news",
+            "title": "News",
+            "summary": "Publish announcements to Messenger newsfeeds.",
+            "operations": [
+              "listNewsItems",
+              "createNewsItem",
+              "retrieveNewsItem",
+              "updateNewsItem",
+              "deleteNewsItem",
+              "listLiveNewsfeedItems",
+              "listNewsfeeds",
+              "retrieveNewsfeed"
+            ]
+          },
+          {
+            "id": "calls",
+            "title": "Calls",
+            "summary": "Review phone calls, recordings, and transcripts, or move callers to the Messenger.",
+            "operations": [
+              "createPhoneSwitch",
+              "listCalls",
+              "showCall",
+              "showCallRecording",
+              "showCallTranscript",
+              "listCallsWithTranscripts"
+            ]
+          },
+          {
+            "id": "teammates",
+            "title": "Teammates and teams",
+            "summary": "Look up teammates and teams, set away status, and audit activity.",
+            "operations": [
+              "identifyAdmin",
+              "setAwayAdmin",
+              "listActivityLogs",
+              "listAdmins",
+              "retrieveAdmin",
+              "listAwayStatusReasons",
+              "listTeams",
+              "retrieveTeam"
+            ]
+          },
+          {
+            "id": "workspace",
+            "title": "Workspace settings",
+            "summary": "Read brands and email addresses and manage the IP allowlist.",
+            "operations": [
+              "listBrands",
+              "retrieveBrand",
+              "listEmails",
+              "retrieveEmail",
+              "getIpAllowlist",
+              "updateIpAllowlist"
+            ]
+          },
+          {
+            "id": "exports",
+            "title": "Exports",
+            "summary": "Export reporting data, message engagement statistics, and workflows.",
+            "operations": [
+              "postExportReportingDataEnqueue",
+              "getExportReportingDataJobIdentifier",
+              "getExportReportingDataGetDatasets",
+              "getDownloadReportingDataJobIdentifier",
+              "createDataExport",
+              "getDataExport",
+              "cancelDataExport",
+              "downloadDataExport",
+              "exportWorkflow"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/identifyAdmin": {
+      "hash": "83164f3f11361199cccda8c3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the teammate associated with the current token and the workspace it belongs to.",
+        "notes": "If you use this to sign people in to your product, reject accounts whose `email_verified` is false, since an unverified address can be used for impersonation.",
+        "example": {
+          "args": {},
+          "read": [
+            "name",
+            "app.name"
+          ]
+        }
+      }
+    },
+    "operations/setAwayAdmin": {
+      "hash": "fd9aa4a66634277ccfacd80e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Switches a teammate's away mode in the Inbox on or off.",
+        "notes": "Set `away_mode_reassign` to move the teammate's conversations to others while they are away. Reason IDs come from `listAwayStatusReasons`.",
+        "example": {
+          "args": {
+            "admin_id": 7142893,
+            "away_mode_enabled": true,
+            "away_mode_reassign": false,
+            "away_status_reason_id": 52014
+          },
+          "read": [
+            "away_mode_enabled",
+            "away_mode_reassign"
+          ]
+        }
+      }
+    },
+    "operations/listActivityLogs": {
+      "hash": "a7395e574f647d256e45103d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the actions teammates performed in the workspace over a time range.",
+        "notes": "Both time bounds are Unix timestamps passed as strings.",
+        "example": {
+          "args": {
+            "created_at_after": "1793491200",
+            "created_at_before": "1796083200"
+          },
+          "read": [
+            "activity_logs[0].activity_type",
+            "pages.total_pages"
+          ]
+        }
+      }
+    },
+    "operations/listAdmins": {
+      "hash": "9770bab20b0efe9c550401b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every teammate in the workspace.",
+        "example": {
+          "args": {
+            "display_avatar": true
+          },
+          "read": [
+            "admins[0].id",
+            "admins[0].name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAdmin": {
+      "hash": "801704d930fcd74b63ea7cc8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one teammate's profile, inbox seat, and team memberships.",
+        "example": {
+          "args": {
+            "admin_id": 7142893
+          },
+          "read": [
+            "email",
+            "has_inbox_seat"
+          ]
+        }
+      }
+    },
+    "operations/listContentImportSources": {
+      "hash": "51179cf4172f44c3309a4a71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the sources that group external pages in the Fin content library.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].url",
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/createContentImportSource": {
+      "hash": "c1534373ac83371f14099c52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a new source for external pages that you push into Fin's content library.",
+        "notes": "Create a source before calling `createExternalPage`. The default audience for its pages is configured in the Intercom UI.",
+        "example": {
+          "args": {
+            "sync_behavior": "api",
+            "url": "https://kb.fernway.app",
+            "status": "active"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getContentImportSource": {
+      "hash": "27ac77200e9957f0c3c92b67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the URL, sync behavior, and status of one content import source.",
+        "example": {
+          "args": {
+            "source_id": "48213"
+          },
+          "read": [
+            "url",
+            "last_synced_at"
+          ]
+        }
+      }
+    },
+    "operations/updateContentImportSource": {
+      "hash": "dfd194e59a39a1fe6025bda9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the settings of an existing content import source.",
+        "notes": "Send `sync_behavior` and `url` on every update, even when only `status` changes.",
+        "example": {
+          "args": {
+            "source_id": "48213",
+            "sync_behavior": "api",
+            "url": "https://kb.fernway.app",
+            "status": "deactivated"
+          },
+          "read": [
+            "status",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteContentImportSource": {
+      "hash": "ebdd5cac78b78a5d20aa41e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a content import source from the workspace.",
+        "notes": "Every external page imported from this source is deleted with it.",
+        "example": {
+          "args": {
+            "source_id": "48213"
+          }
+        }
+      }
+    },
+    "operations/listExternalPages": {
+      "hash": "40e9b38f4b2e097454a862e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the external pages ingested into Fin's content library.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].title",
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/createExternalPage": {
+      "hash": "319afcf8badd6feff2cdd704",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a page of outside content for Fin to answer from, or refreshes it if that external ID already exists in the source.",
+        "notes": "Use a source whose `sync_behavior` is `api`. Reusing the same `source_id` and `external_id` makes repeated syncs safe.",
+        "example": {
+          "args": {
+            "source_id": 48213,
+            "external_id": "kb-billing-refunds",
+            "title": "Getting a refund",
+            "html": "<p>Annual plans can be refunded within 30 days of purchase.</p>",
+            "locale": "en",
+            "url": "https://kb.fernway.app/billing/refunds",
+            "ai_agent_availability": true
+          },
+          "read": [
+            "id",
+            "last_ingested_at"
+          ]
+        }
+      }
+    },
+    "operations/getExternalPage": {
+      "hash": "42f1050141b78ccf578ddfd2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches an ingested external page, including its HTML and AI availability flags.",
+        "example": {
+          "args": {
+            "page_id": "9031177"
+          },
+          "read": [
+            "title",
+            "ai_agent_availability"
+          ]
+        }
+      }
+    },
+    "operations/updateExternalPage": {
+      "hash": "e95d593bbe92c6e705fe1a8d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the content of an external page that was created through the API.",
+        "notes": "`title`, `html`, `url`, `locale`, and `source_id` are all required on each update.",
+        "example": {
+          "args": {
+            "page_id": "9031177",
+            "source_id": 48213,
+            "title": "Getting a refund",
+            "html": "<p>Annual plans can be refunded within 45 days of purchase.</p>",
+            "url": "https://kb.fernway.app/billing/refunds",
+            "locale": "en",
+            "fin_availability": true
+          },
+          "read": [
+            "title",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteExternalPage": {
+      "hash": "17849931fd660d3952fdb4d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an external page from the content library so Fin stops using it in answers.",
+        "example": {
+          "args": {
+            "page_id": "9031177"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listArticles": {
+      "hash": "c30129b254eb2a25456af2ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists Help Center articles, most recently updated first.",
+        "example": {
+          "args": {},
+          "read": [
+            "total_count",
+            "data[0].title"
+          ]
+        }
+      }
+    },
+    "operations/createArticle": {
+      "hash": "8ab2d63a447f53b396cf11bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Help Center article attributed to a teammate.",
+        "notes": "Place the article in a collection with `parent_id` and `parent_type` set to `collection`. Article tags are read-only here.",
+        "example": {
+          "args": {
+            "title": "Sync your calendar with Fernway",
+            "author_id": 7142893,
+            "body": "<p>Open Settings and choose Calendar sync to connect your calendar.</p>",
+            "state": "draft"
+          },
+          "read": [
+            "id",
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/retrieveArticle": {
+      "hash": "ba7019e31e609327eb4fae99",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a single Help Center article with its body and translations.",
+        "example": {
+          "args": {
+            "article_id": 10583924
+          },
+          "read": [
+            "title",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/updateArticle": {
+      "hash": "11cc9726414cbb0ea2b20af0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the content, placement, or publication state of a Help Center article.",
+        "notes": "This call cannot change article tags.",
+        "example": {
+          "args": {
+            "article_id": 10583924,
+            "state": "published",
+            "parent_id": "6612045",
+            "parent_type": "collection"
+          },
+          "read": [
+            "state",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/deleteArticle": {
+      "hash": "0181246e870496105ee51dae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a Help Center article.",
+        "example": {
+          "args": {
+            "article_id": 10583924
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/searchArticles": {
+      "hash": "45f3b500a85b055e0255ed73",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds Help Center articles that match a phrase.",
+        "notes": "`state` accepts `published`, `draft`, or `all`. Enable `highlight` to get the matching excerpts in `data.highlights`.",
+        "example": {
+          "args": {
+            "phrase": "calendar sync",
+            "state": "published"
+          },
+          "read": [
+            "total_count",
+            "data.articles[0].title"
+          ]
+        }
+      }
+    },
+    "operations/listAwayStatusReasons": {
+      "hash": "760f721575de8dfe48bfc109",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the reasons teammates can choose when going away, including deleted ones.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].id",
+            "[0].label"
+          ]
+        }
+      }
+    },
+    "operations/postExportReportingDataEnqueue": {
+      "hash": "cb685660ba13ae0b2757a51b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a background export of selected reporting columns for a time window.",
+        "notes": "Look up valid dataset and attribute IDs with `getExportReportingDataGetDatasets`. Times are Unix timestamps. Track progress with `getExportReportingDataJobIdentifier`.",
+        "example": {
+          "args": {
+            "dataset_id": "conversation",
+            "attribute_ids": [
+              "conversation_id",
+              "conversation_started_at"
+            ],
+            "start_time": 1793491200,
+            "end_time": 1796083200
+          },
+          "read": [
+            "job_identifier",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getExportReportingDataJobIdentifier": {
+      "hash": "a4bdd1e658b260fea015f37c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether a reporting export job has finished and when its download expires.",
+        "notes": "Give the same job ID in `job_identifier` and `queryJobIdentifier`. `app_id` is the workspace code returned as `app.id_code` by `identifyAdmin`.",
+        "example": {
+          "args": {
+            "job_identifier": "c81f3e2a9b7d4e60",
+            "queryJobIdentifier": "c81f3e2a9b7d4e60",
+            "app_id": "fw8k2m4q",
+            "client_id": "3e9a7c12-5b4d-4f8e-a1c6-2d7b9e0f4a35"
+          },
+          "read": [
+            "status",
+            "download_expires_at"
+          ]
+        }
+      }
+    },
+    "operations/getExportReportingDataGetDatasets": {
+      "hash": "53056157ae026a61dff7bdc6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the reporting datasets you can export and the attributes each one offers.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].default_time_attribute_id"
+          ]
+        }
+      }
+    },
+    "operations/getDownloadReportingDataJobIdentifier": {
+      "hash": "4be170b920e9f886ae793669",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the file produced by a completed reporting export job.",
+        "notes": "The `Accept` header must be `application/octet-stream`, and `queryJobIdentifier` repeats the job ID.",
+        "example": {
+          "args": {
+            "job_identifier": "c81f3e2a9b7d4e60",
+            "queryJobIdentifier": "c81f3e2a9b7d4e60",
+            "app_id": "fw8k2m4q",
+            "Accept": "application/octet-stream"
+          }
+        }
+      }
+    },
+    "operations/startFinConversation": {
+      "hash": "7a491a9d2dc9857cee5da6ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Hands a customer's question from your own chat interface to the Fin AI agent.",
+        "notes": "Access is arranged through your Intercom account team. Fin's replies and status changes arrive asynchronously, and control returns to you when the status reaches `complete`.",
+        "example": {
+          "args": {
+            "conversation_id": "fw-chat-58213",
+            "message": {
+              "author": "user",
+              "body": "How do I sync my Google Calendar?",
+              "timestamp": "2026-11-18T15:04:12.381Z"
+            },
+            "user": {
+              "id": "usr_20417",
+              "name": "Maya Chen",
+              "email": "maya.chen@northwindbikes.com"
+            }
+          },
+          "read": [
+            "conversation_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/replyToFin": {
+      "hash": "6683b76e67880be40f33faa4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Forwards the customer's follow-up message to Fin in an ongoing conversation.",
+        "notes": "Send the reply once Fin reports `awaiting_user_reply`. Fin uses `message.timestamp` to drop duplicate messages sent within a five-minute window.",
+        "example": {
+          "args": {
+            "conversation_id": "fw-chat-58213",
+            "message": {
+              "author": "user",
+              "body": "Can I sync a second calendar too?",
+              "timestamp": "2026-11-18T15:05:47.902Z"
+            },
+            "user": {
+              "id": "usr_20417"
+            }
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listAllCollections": {
+      "hash": "e1d8b58b86fd882016fc79d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the collections that organize Help Center articles, most recently updated first.",
+        "example": {
+          "args": {},
+          "read": [
+            "total_count",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createCollection": {
+      "hash": "890379ff7fef5871091ac090",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a collection for grouping articles in a Help Center.",
+        "notes": "Set `parent_id` to nest the new collection inside an existing one.",
+        "example": {
+          "args": {
+            "name": "Calendar integrations",
+            "description": "Connect Fernway to the calendars your team already uses.",
+            "help_center_id": 284710
+          },
+          "read": [
+            "id",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/retrieveCollection": {
+      "hash": "3b04f4da42b1183214f384f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one Help Center collection's name, URL, and position.",
+        "example": {
+          "args": {
+            "collection_id": 6612045
+          },
+          "read": [
+            "name",
+            "help_center_id"
+          ]
+        }
+      }
+    },
+    "operations/updateCollection": {
+      "hash": "e4934b45a428b3d89ba5b141",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames, redescribes, or moves an existing collection.",
+        "example": {
+          "args": {
+            "collection_id": 6612045,
+            "name": "Calendars and integrations"
+          },
+          "read": [
+            "name",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteCollection": {
+      "hash": "7beb54ba267bd62f022ddf05",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a collection from the Help Center.",
+        "example": {
+          "args": {
+            "collection_id": 6612045
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/retrieveHelpCenter": {
+      "hash": "fbdac5c0ac47298dbd05c7fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the display name, domain, and live status of one Help Center.",
+        "example": {
+          "args": {
+            "help_center_id": 284710
+          },
+          "read": [
+            "display_name",
+            "website_turned_on"
+          ]
+        }
+      }
+    },
+    "operations/listHelpCenters": {
+      "hash": "99baeb5cc48dbd7c2aefe7d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Help Centers set up in the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].display_name"
+          ]
+        }
+      }
+    },
+    "operations/listInternalArticles": {
+      "hash": "bb2078d458f55d29ab179280",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the internal knowledge articles available to teammates.",
+        "example": {
+          "args": {},
+          "read": [
+            "total_count",
+            "data[0].title"
+          ]
+        }
+      }
+    },
+    "operations/createInternalArticle": {
+      "hash": "cb64d7005a33cc0f023508b0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an internal knowledge article for teammates, with an assigned author and owner.",
+        "example": {
+          "args": {
+            "title": "Escalating calendar sync failures",
+            "author_id": 7142893,
+            "owner_id": 7142893,
+            "body": "<p>Collect the account ID and the last sync time before escalating to engineering.</p>"
+          },
+          "read": [
+            "id",
+            "title"
+          ]
+        }
+      }
+    },
+    "operations/retrieveInternalArticle": {
+      "hash": "0c808ece5551c54029f97faa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the full content of one internal article.",
+        "example": {
+          "args": {
+            "internal_article_id": 392815
+          },
+          "read": [
+            "title",
+            "body"
+          ]
+        }
+      }
+    },
+    "operations/updateInternalArticle": {
+      "hash": "a2e16a3ab688bda8ce619211",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revises an internal article's text or reassigns its author or owner.",
+        "example": {
+          "args": {
+            "internal_article_id": 392815,
+            "owner_id": 7143120,
+            "body": "<p>Collect the account ID, calendar provider, and last sync time before escalating.</p>"
+          },
+          "read": [
+            "owner_id",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteInternalArticle": {
+      "hash": "bd129415dd786b033bd7e912",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an article from the internal knowledge base.",
+        "example": {
+          "args": {
+            "internal_article_id": 392815
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/searchInternalArticles": {
+      "hash": "4a990edc5f74d8691d3c4e24",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds the internal articles stored in a given folder.",
+        "example": {
+          "args": {
+            "folder_id": "70418"
+          },
+          "read": [
+            "total_count",
+            "data.internal_articles[0].title"
+          ]
+        }
+      }
+    },
+    "operations/getIpAllowlist": {
+      "hash": "16560584343bf66c9509b0bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows whether IP restrictions are on for the workspace and which addresses are allowed.",
+        "notes": "Requires the `manage_ip_allowlist` OAuth scope.",
+        "example": {
+          "args": {},
+          "read": [
+            "enabled",
+            "ip_allowlist"
+          ]
+        }
+      }
+    },
+    "operations/updateIpAllowlist": {
+      "hash": "5993a2236b0d780db044763d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes which IP addresses and CIDR ranges can reach the workspace's API and web app.",
+        "notes": "Requires the `manage_ip_allowlist` OAuth scope. Intercom rejects any update that would lock out the caller's own IP address.",
+        "example": {
+          "args": {
+            "enabled": true,
+            "ip_allowlist": [
+              "203.0.113.0/24",
+              "198.51.100.17"
+            ]
+          },
+          "read": [
+            "enabled",
+            "ip_allowlist"
+          ]
+        }
+      }
+    },
+    "operations/retrieveCompany": {
+      "hash": "0ce21883a426387058fcaa89",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a company by name or your external company ID, or lists companies filtered by tag or segment.",
+        "notes": "Filtering by `name` or `company_id` fetches a single company. Use `tag_id` or `segment_id` to get a filtered list.",
+        "example": {
+          "args": {
+            "tag_id": "9183746",
+            "per_page": 30
+          },
+          "read": [
+            "total_count",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createOrUpdateCompany": {
+      "hash": "72f2aca5ba38b45c190feff2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a company, or updates the existing one that matches your `company_id`.",
+        "notes": "Your `company_id` cannot be changed later. A company stays hidden in Intercom until at least one user is attached to it.",
+        "example": {
+          "args": {
+            "company_id": "acct_7731",
+            "name": "Northwind Bikes",
+            "plan": "Team",
+            "monthly_spend": 480
+          },
+          "read": [
+            "id",
+            "company_id"
+          ]
+        }
+      }
+    },
+    "operations/retrieveACompanyById": {
+      "hash": "19a093094890b8420fc4e8a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a company using the ID that Intercom assigned to it.",
+        "notes": "Despite its name, the `company_id` argument here is Intercom's `id` for the record. Use `retrieveCompany` to look up by your own external ID.",
+        "example": {
+          "args": {
+            "company_id": "6913c2e84a7f1b09d5e3a6c8"
+          },
+          "read": [
+            "name",
+            "user_count"
+          ]
+        }
+      }
+    },
+    "operations/updateCompany": {
+      "hash": "835ae9a30ab8775a6ec10d73",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the profile, plan, or custom attributes of a company.",
+        "notes": "Address the company by its Intercom `id`. The external `company_id` you supplied at creation cannot be changed.",
+        "example": {
+          "args": {
+            "company_id": "6913c2e84a7f1b09d5e3a6c8",
+            "plan": "Business",
+            "monthly_spend": 960
+          },
+          "read": [
+            "plan.name",
+            "monthly_spend"
+          ]
+        }
+      }
+    },
+    "operations/deleteCompany": {
+      "hash": "f8ac85a39702c97367672282",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Archives a company and detaches all of its contacts.",
+        "notes": "Archival runs in the background after the response, and the contacts are kept. A `company.deleted` webhook fires when it finishes. CRM or billing integrations may recreate the company on their next sync.",
+        "example": {
+          "args": {
+            "company_id": "6913c2e84a7f1b09d5e3a6c8"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/listAttachedContacts": {
+      "hash": "40c8f56786a598e87fdb4806",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the people who belong to a company.",
+        "example": {
+          "args": {
+            "company_id": "6913c2e84a7f1b09d5e3a6c8"
+          },
+          "read": [
+            "total_count",
+            "data[0].email"
+          ]
+        }
+      }
+    },
+    "operations/listAttachedSegmentsForCompanies": {
+      "hash": "c77034c7038aa7ecbaf4c63e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the segments a company currently falls into.",
+        "example": {
+          "args": {
+            "company_id": "6913c2e84a7f1b09d5e3a6c8"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listCompanyNotes": {
+      "hash": "0436b9cb1149b48770f2d36f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the internal notes written on a company's profile.",
+        "example": {
+          "args": {
+            "company_id": "6913c2e84a7f1b09d5e3a6c8"
+          },
+          "read": [
+            "total_count",
+            "data[0].body"
+          ]
+        }
+      }
+    },
+    "operations/listAllCompanies": {
+      "hash": "179528a8246c22a483bf425b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pages through the workspace's companies, sorted by `last_request_at`.",
+        "notes": "Companies with no users are left out, and paging stops at 10,000 companies. Use `scrollOverAllCompanies` for larger sets.",
+        "example": {
+          "args": {
+            "page": 1,
+            "per_page": 50,
+            "order": "desc"
+          },
+          "read": [
+            "total_count",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/scrollOverAllCompanies": {
+      "hash": "c481673c55b3fd2ee548e418",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Walks through every company in the workspace in batches using a scroll cursor.",
+        "notes": "Call once without arguments, then pass back `scroll_param` until `data` is empty. Only one scroll can be open per workspace, it expires after a minute of inactivity, and a failed scroll has to restart from the beginning.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "scroll_param"
+          ]
+        }
+      }
+    },
+    "operations/listCompaniesForAContact": {
+      "hash": "86901ecfda4c81673b3dddeb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the companies a contact belongs to.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14"
+          },
+          "read": [
+            "total_count"
+          ]
+        }
+      }
+    },
+    "operations/attachContactToACompany": {
+      "hash": "2333a1a6f3052bdfef75c9f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Makes a contact a member of a company.",
+        "notes": "`id` is the Intercom-assigned ID of the company.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14",
+            "id": "6913c2e84a7f1b09d5e3a6c8"
+          },
+          "read": [
+            "name",
+            "user_count"
+          ]
+        }
+      }
+    },
+    "operations/detachContactFromACompany": {
+      "hash": "ad7c10c3bd27f31448a539f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a contact from one of their companies.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14",
+            "company_id": "6913c2e84a7f1b09d5e3a6c8"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listNotes": {
+      "hash": "dc42c2fd4a39a54756082725",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the internal notes teammates have left on a contact's profile.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14"
+          },
+          "read": [
+            "total_count",
+            "data[0].body"
+          ]
+        }
+      }
+    },
+    "operations/createNote": {
+      "hash": "d48fbdd9ad49823fba8062b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a private note to a contact's profile on behalf of a teammate.",
+        "example": {
+          "args": {
+            "contact_id": 691341,
+            "body": "Maya prefers email follow-ups on weekday mornings.",
+            "admin_id": "7142893"
+          },
+          "read": [
+            "id",
+            "body"
+          ]
+        }
+      }
+    },
+    "operations/listSegmentsForAContact": {
+      "hash": "1d5b3d4d6f32a6b571fd67f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the segments that currently include a contact.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listSubscriptionsForAContact": {
+      "hash": "2097098facd9a3d9a3b09a72",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the subscription choices recorded for a contact.",
+        "notes": "The list mixes opt-in types the contact agreed to receive and opt-out types the contact declined. Check each item's `consent_type`.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14"
+          },
+          "read": [
+            "data[0].default_translation.name",
+            "data[0].consent_type"
+          ]
+        }
+      }
+    },
+    "operations/attachSubscriptionTypeToContact": {
+      "hash": "3ff247a3e5a9e0c2c5ef27dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a contact's consent choice for one subscription type.",
+        "notes": "Attaching an `opt_in` type subscribes the contact. Attaching an `opt_out` type stops messages of that type.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14",
+            "id": "58214",
+            "consent_type": "opt_in"
+          },
+          "read": [
+            "default_translation.name",
+            "consent_type"
+          ]
+        }
+      }
+    },
+    "operations/detachSubscriptionTypeToContact": {
+      "hash": "83370833c246375c5c66e2a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears the recorded choice a contact has for a subscription type.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14",
+            "subscription_id": "58214"
+          },
+          "read": [
+            "id",
+            "consent_type"
+          ]
+        }
+      }
+    },
+    "operations/listTagsForAContact": {
+      "hash": "9eee3433b02c0bec75b39564",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tags applied to a contact.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14"
+          },
+          "read": [
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/attachTagToContact": {
+      "hash": "270a1114cc50f743df0464d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies an existing tag to a contact.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14",
+            "id": "9183746"
+          },
+          "read": [
+            "name",
+            "applied_at"
+          ]
+        }
+      }
+    },
+    "operations/detachTagFromContact": {
+      "hash": "a646de2d4a0a2973c1dac8e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes a tag off a contact while leaving the tag itself in the workspace.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14",
+            "tag_id": "9183746"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/showContact": {
+      "hash": "813a37d6be07baa254a3f33a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the full profile of a user or lead.",
+        "notes": "A lead that was merged into a user returns 404 under its old ID.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14"
+          },
+          "read": [
+            "email",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/updateContact": {
+      "hash": "8820a231eeef8a11f29b2306",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes profile fields or custom attributes on an existing user or lead.",
+        "notes": "You can also associate custom object instances with the contact through this call.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14",
+            "body": {
+              "last_seen_at": 1794960000,
+              "custom_attributes": {
+                "seats_used": 12
+              }
+            }
+          },
+          "read": [
+            "id",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteContact": {
+      "hash": "015f0f481103ddda4b3755bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a contact from the workspace.",
+        "notes": "Use `archiveContact` if you may need the contact back.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/mergeContact": {
+      "hash": "a32627baac5e31d0bf49a205",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Folds a lead into an existing user so their histories live on one profile.",
+        "notes": "`from` must be a lead and `into` a user. The lead's ID stops working afterward, so update any stored references to the returned ID.",
+        "example": {
+          "args": {
+            "from": "690f8b3d1e6c47a2f09d5b71",
+            "into": "6913c41f7d2a8e60b3c95f14"
+          },
+          "read": [
+            "id",
+            "email"
+          ]
+        }
+      }
+    },
+    "operations/searchContacts": {
+      "hash": "17ce3d6eb95afb24a3e0c0d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds users and leads whose attributes match a filter query.",
+        "notes": "Combine filters by setting `query.operator` to `AND` or `OR` and listing them in `query.value`. Merged leads never appear in results.",
+        "example": {
+          "args": {
+            "query": {
+              "field": "email",
+              "operator": "=",
+              "value": "maya.chen@northwindbikes.com"
+            },
+            "pagination": {
+              "per_page": 10
+            }
+          },
+          "read": [
+            "total_count",
+            "data[0].id"
+          ]
+        }
+      }
+    },
+    "operations/listContacts": {
+      "hash": "2d8a2892d14e8ef25a3287fa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the users and leads in the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "total_count",
+            "data[0].email"
+          ]
+        }
+      }
+    },
+    "operations/createContact": {
+      "hash": "32e13d8e4d0ccb5d8b278245",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a new user or lead to the workspace.",
+        "notes": "Identify the contact with at least one of `external_id`, `email`, or `role`. New contacts are users unless `role` is `lead`.",
+        "example": {
+          "args": {
+            "body": {
+              "role": "user",
+              "external_id": "usr_20417",
+              "email": "maya.chen@northwindbikes.com",
+              "name": "Maya Chen"
+            }
+          },
+          "read": [
+            "id",
+            "external_id"
+          ]
+        }
+      }
+    },
+    "operations/showContactByExternalId": {
+      "hash": "f05752e3787bab656575d9d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a user by the identifier your own system assigned.",
+        "notes": "This lookup covers users only. Use `searchContacts` to find a lead.",
+        "example": {
+          "args": {
+            "external_id": "usr_20417"
+          },
+          "read": [
+            "id",
+            "email"
+          ]
+        }
+      }
+    },
+    "operations/archiveContact": {
+      "hash": "686891a9f62e2d24904b9019",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Hides a contact from the workspace without deleting their data.",
+        "notes": "Reverse this with `unarchiveContact`.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14"
+          },
+          "read": [
+            "id",
+            "external_id"
+          ]
+        }
+      }
+    },
+    "operations/unarchiveContact": {
+      "hash": "88db97cc267262d152db1a36",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Brings an archived contact back into active use.",
+        "example": {
+          "args": {
+            "contact_id": "6913c41f7d2a8e60b3c95f14"
+          },
+          "read": [
+            "id",
+            "external_id"
+          ]
+        }
+      }
+    },
+    "operations/blockContact": {
+      "hash": "3df64c2600f190b8a9280b20",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Blocks a contact so future messages from them stay out of the Inbox.",
+        "notes": "The contact's existing conversations are archived as part of the block.",
+        "example": {
+          "args": {
+            "contact_id": "690f8b3d1e6c47a2f09d5b71"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/attachTagToConversation": {
+      "hash": "78f4f5bb26eed84814533124",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Labels a conversation with an existing tag on behalf of a teammate.",
+        "example": {
+          "args": {
+            "conversation_id": "215470938164527",
+            "id": "9183746",
+            "admin_id": "7142893"
+          },
+          "read": [
+            "name",
+            "applied_at"
+          ]
+        }
+      }
+    },
+    "operations/detachTagFromConversation": {
+      "hash": "126b073667e92ddc11c5ae5f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a tag from a conversation on behalf of a teammate.",
+        "example": {
+          "args": {
+            "conversation_id": "215470938164527",
+            "tag_id": "9183746",
+            "admin_id": "7142893"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listConversations": {
+      "hash": "5f95df32e55663f01d2492d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists conversations in the workspace one cursor page at a time.",
+        "notes": "Pages hold 20 conversations by default. Pass `pages.next.starting_after` from the response to get the next page.",
+        "example": {
+          "args": {
+            "per_page": 25
+          },
+          "read": [
+            "total_count",
+            "conversations[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createConversation": {
+      "hash": "e33ad60c577c1f1c689d0b5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a new in-app conversation as if a contact had written in.",
+        "notes": "The response `id` identifies the opening message, so use `conversation_id` for later calls. A visitor used as the sender becomes a lead.",
+        "example": {
+          "args": {
+            "from": {
+              "type": "user",
+              "id": "6913c41f7d2a8e60b3c95f14"
+            },
+            "body": "My shared calendar stopped syncing this morning."
+          },
+          "read": [
+            "conversation_id",
+            "created_at"
+          ]
+        }
+      }
+    },
+    "operations/retrieveConversation": {
+      "hash": "e68da43b5ff3c92b1294472b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one conversation together with its replies, notes, and other parts.",
+        "notes": "At most the 500 most recent parts are returned. Set `display_as` to `plaintext` for text without HTML.",
+        "example": {
+          "args": {
+            "conversation_id": 215470938164527,
+            "display_as": "plaintext"
+          },
+          "read": [
+            "state",
+            "source.body"
+          ]
+        }
+      }
+    },
+    "operations/updateConversation": {
+      "hash": "bba7688d549ff08ef44686c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a conversation's title, read flag, custom attributes, or linked company.",
+        "notes": "Use `manageConversation` to assign, close, or snooze. Sending `custom_attributes` fails with a 400 if the workspace has several active conversation attributes with the same name.",
+        "example": {
+          "args": {
+            "conversation_id": 215470938164527,
+            "title": "Shared calendar sync failure",
+            "custom_attributes": {
+              "product_area": "Integrations"
+            }
+          },
+          "read": [
+            "title",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteConversation": {
+      "hash": "ddca3b0677c40bca40f145e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a conversation along with its replies, attributes, and uploads.",
+        "notes": "Deletion cannot be undone. The conversation still counts in reporting, with some data missing.",
+        "example": {
+          "args": {
+            "conversation_id": 215470938164527
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/searchConversations": {
+      "hash": "abff8ab9bca08773172d7d2c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds conversations that match filters on fields such as state, assignee, or update time.",
+        "notes": "Each `AND` or `OR` group holds up to 15 filters and groups nest at most two levels. The page size tops out at 150.",
+        "example": {
+          "args": {
+            "query": {
+              "operator": "AND",
+              "value": [
+                {
+                  "field": "state",
+                  "operator": "=",
+                  "value": "open"
+                },
+                {
+                  "field": "updated_at",
+                  "operator": ">",
+                  "value": 1794960000
+                }
+              ]
+            },
+            "pagination": {
+              "per_page": 50
+            }
+          },
+          "read": [
+            "total_count",
+            "conversations[0].id"
+          ]
+        }
+      }
+    },
+    "operations/replyConversation": {
+      "hash": "a04e1f8fa6b30dceb6f2a4ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a reply or an internal note to a conversation.",
+        "notes": "With `type` set to `admin`, choose `comment` to answer the customer or `note` to write privately to teammates. Contact replies set `type` to `user` and identify the sender.",
+        "example": {
+          "args": {
+            "conversation_id": "215470938164527",
+            "body": {
+              "message_type": "comment",
+              "type": "admin",
+              "admin_id": "7142893",
+              "body": "Thanks, Maya. I have restarted the sync and your events should appear within a few minutes."
+            }
+          },
+          "read": [
+            "id",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/manageConversation": {
+      "hash": "8a8c3fb957cfdf0e9a22ae66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assigns, closes, reopens, or snoozes a conversation.",
+        "notes": "`body.message_type` selects the action: `assignment`, `close`, `open`, or `snoozed`. Assignments need `assignee_id`, and snoozes need a Unix timestamp in `snoozed_until`.",
+        "example": {
+          "args": {
+            "conversation_id": "215470938164527",
+            "body": {
+              "message_type": "assignment",
+              "type": "admin",
+              "admin_id": "7142893",
+              "assignee_id": "7143120"
+            }
+          },
+          "read": [
+            "admin_assignee_id",
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/attachContactToConversation": {
+      "hash": "ffc133e03cfe48a72352acef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds another contact as a participant in a conversation.",
+        "notes": "If you name the participant by an email address Intercom has not seen, a new lead is created.",
+        "example": {
+          "args": {
+            "conversation_id": "215470938164527",
+            "admin_id": "7142893",
+            "customer": {
+              "intercom_user_id": "6913c6d52b9e07f1a4c83e26"
+            }
+          },
+          "read": [
+            "id",
+            "contacts.contacts"
+          ]
+        }
+      }
+    },
+    "operations/detachContactFromConversation": {
+      "hash": "4f3f4464479f159604928374",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one participant from a group conversation.",
+        "notes": "The last remaining contact on a conversation cannot be removed.",
+        "example": {
+          "args": {
+            "conversation_id": "215470938164527",
+            "contact_id": "6913c6d52b9e07f1a4c83e26",
+            "admin_id": "7142893"
+          },
+          "read": [
+            "contacts.contacts"
+          ]
+        }
+      }
+    },
+    "operations/redactConversation": {
+      "hash": "4363f2e4f709b2dcafe578fe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Scrubs the content of a single message in a conversation.",
+        "notes": "A conversation part must have a body and an opening source message must come from a contact; otherwise Intercom returns `conversation_part_not_redactable`.",
+        "example": {
+          "args": {
+            "body": {
+              "type": "source",
+              "conversation_id": "215470938164527",
+              "source_id": "2847163905"
+            }
+          },
+          "read": [
+            "source.redacted"
+          ]
+        }
+      }
+    },
+    "operations/convertConversationToTicket": {
+      "hash": "84286a0e78fe13e6a15c8f13",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns an existing conversation into a ticket of the chosen type.",
+        "example": {
+          "args": {
+            "conversation_id": 215470938164527,
+            "ticket_type_id": "2718493",
+            "attributes": {
+              "_default_title_": "Shared calendar sync failure"
+            }
+          },
+          "read": [
+            "id",
+            "ticket_state.category"
+          ]
+        }
+      }
+    },
+    "operations/getCustomObjectInstancesByExternalId": {
+      "hash": "f56a982a47b8f8f05c6b9888",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a custom object instance by the ID it has in your system.",
+        "notes": "The object type must already exist in Intercom, and custom object access has to be enabled in your app's permissions.",
+        "example": {
+          "args": {
+            "custom_object_type_identifier": "Booking",
+            "external_id": "bkg_90412"
+          },
+          "read": [
+            "id",
+            "custom_attributes"
+          ]
+        }
+      }
+    },
+    "operations/createCustomObjectInstances": {
+      "hash": "476a4395b56460d09e14eb62",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an instance of a custom object type, or updates the one with the same `external_id`.",
+        "notes": "Define the type in Intercom first and grant custom object permissions to your app in the Developer Hub.",
+        "example": {
+          "args": {
+            "custom_object_type_identifier": "Booking",
+            "external_id": "bkg_90412",
+            "external_created_at": 1794960000,
+            "custom_attributes": {
+              "service": "Bike fitting",
+              "status": "confirmed"
+            }
+          },
+          "read": [
+            "id",
+            "external_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteCustomObjectInstancesById": {
+      "hash": "3e7c819c55cba5aca3f1d942",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes the custom object instance that matches your external ID.",
+        "notes": "The operation name says `ById`, but this call selects the instance by `external_id`.",
+        "example": {
+          "args": {
+            "custom_object_type_identifier": "Booking",
+            "external_id": "bkg_90412"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/getCustomObjectInstancesById": {
+      "hash": "961e1e4990cfcc2dad8abe20",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a custom object instance by its Intercom ID.",
+        "example": {
+          "args": {
+            "custom_object_type_identifier": "Booking",
+            "custom_object_instance_id": "573820"
+          },
+          "read": [
+            "external_id",
+            "custom_attributes"
+          ]
+        }
+      }
+    },
+    "operations/deleteCustomObjectInstancesByExternalId": {
+      "hash": "07751f00bfd6e86b7b95753e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a custom object instance by its Intercom ID.",
+        "notes": "The operation name says `ByExternalId`, but this call takes the Intercom ID in `custom_object_instance_id`.",
+        "example": {
+          "args": {
+            "custom_object_type_identifier": "Booking",
+            "custom_object_instance_id": "573820"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/lisDataAttributes": {
+      "hash": "75ae62f3528a4e93e7383af3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the built-in and custom attributes defined for contacts, companies, or conversations.",
+        "example": {
+          "args": {
+            "model": "contact",
+            "include_archived": false
+          },
+          "read": [
+            "data[0].full_name",
+            "data[0].data_type"
+          ]
+        }
+      }
+    },
+    "operations/createDataAttribute": {
+      "hash": "01a97ecb59c5cab57a857be9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a new custom attribute for contacts or companies.",
+        "notes": "For a list attribute, set `data_type` to `options` and supply at least two choices.",
+        "example": {
+          "args": {
+            "body": {
+              "name": "seats_used",
+              "model": "contact",
+              "data_type": "integer",
+              "description": "Number of active seats on the account"
+            }
+          },
+          "read": [
+            "id",
+            "full_name"
+          ]
+        }
+      }
+    },
+    "operations/updateDataAttribute": {
+      "hash": "d7b71a49df2978556bcde075",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a custom attribute's description or options, or archives it.",
+        "notes": "The data type can only be changed in the Intercom UI.",
+        "example": {
+          "args": {
+            "data_attribute_id": 10628471,
+            "body": {
+              "description": "Seats currently assigned on the customer's account",
+              "messenger_writable": false
+            }
+          },
+          "read": [
+            "description",
+            "archived"
+          ]
+        }
+      }
+    },
+    "operations/lisDataEvents": {
+      "hash": "291f5a0267bd88001e951531",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the product events recorded for one contact.",
+        "notes": "`type` is always `user`. Individual events are available for 90 days; set `summary` to get per-event counts that include older activity. Use `intercom_user_id` in `filter` to look up a lead.",
+        "example": {
+          "args": {
+            "type": "user",
+            "filter": {
+              "user_id": "usr_20417"
+            },
+            "summary": true
+          },
+          "read": [
+            "events[0].name",
+            "events[0].count"
+          ]
+        }
+      }
+    },
+    "operations/createDataEvent": {
+      "hash": "5a197ac8bbedb24e96b1e2c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records something a contact did in your product.",
+        "notes": "Identify the contact with `id`, `user_id`, or `email`. Intercom keeps the first 10 metadata keys per event, and duplicate events are accepted silently.",
+        "example": {
+          "args": {
+            "body": {
+              "event_name": "connected-calendar",
+              "created_at": 1795014252,
+              "user_id": "usr_20417",
+              "metadata": {
+                "provider": "google"
+              }
+            }
+          }
+        }
+      }
+    },
+    "operations/dataEventSummaries": {
+      "hash": "55844b7aea5855666e2db476",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records an aggregate count for an event a user performed, with its first and last occurrence.",
+        "example": {
+          "args": {
+            "user_id": "usr_20417",
+            "event_summaries": {
+              "event_name": "created-booking",
+              "count": 42,
+              "first": 1793491200,
+              "last": 1795014252
+            }
+          }
+        }
+      }
+    },
+    "operations/createDataExport": {
+      "hash": "5e1d8e28b8b25aadd36d7b88",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an export of delivery and engagement statistics for outbound messages sent in a date range.",
+        "notes": "The export covers opens, clicks, replies, bounces, and similar activity, and excludes message content. Only one job can run per workspace; a second request gets a 429.",
+        "example": {
+          "args": {
+            "created_at_after": 1793491200,
+            "created_at_before": 1796083200
+          },
+          "read": [
+            "job_identifier",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getDataExport": {
+      "hash": "644906a708851af6bd8b3e0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the progress of a message engagement export and returns its download link when ready.",
+        "notes": "Completed exports expire two days after processing finishes.",
+        "example": {
+          "args": {
+            "job_identifier": "v5xsp8c19ji0s82g"
+          },
+          "read": [
+            "status",
+            "download_url"
+          ]
+        }
+      }
+    },
+    "operations/cancelDataExport": {
+      "hash": "09f6216e848a52325a70a3f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a message engagement export job that is still in progress.",
+        "example": {
+          "args": {
+            "job_identifier": "v5xsp8c19ji0s82g"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/downloadDataExport": {
+      "hash": "d5b46e56e85bd44ac23d9883",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads a finished message engagement export as a gzipped CSV file.",
+        "notes": "Intercom requires the `Accept` header to be `application/octet-stream` for this download.",
+        "example": {
+          "args": {
+            "job_identifier": "v5xsp8c19ji0s82g"
+          }
+        }
+      }
+    },
+    "operations/jobsStatus": {
+      "hash": "752dc246b88ba1ed4e2b18a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports the status of a background job and the resource it produced.",
+        "notes": "Use the job ID returned by an asynchronous call such as `enqueueCreateTicket`.",
+        "example": {
+          "args": {
+            "job_id": "48213"
+          },
+          "read": [
+            "status",
+            "resource_id"
+          ]
+        }
+      }
+    },
+    "operations/createMessage": {
+      "hash": "2d4e0458e34cfea03c171544",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an outbound in-app message or email from a teammate to one or more contacts.",
+        "notes": "By default no conversation exists until the contact replies; set `create_conversation_without_contact_reply` to open one now. Emails also need `subject` and `template`. A contact created moments ago may briefly return 404.",
+        "example": {
+          "args": {
+            "body": {
+              "message_type": "in_app",
+              "body": "Hi Maya, would you like help setting up your team calendar?",
+              "from": {
+                "type": "admin",
+                "id": 7142893
+              },
+              "to": {
+                "type": "user",
+                "id": "6913c41f7d2a8e60b3c95f14"
+              }
+            }
+          },
+          "read": [
+            "id",
+            "created_at"
+          ]
+        }
+      }
+    },
+    "operations/listNewsItems": {
+      "hash": "96726eac9e4b78efef895cba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the news items in the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "total_count",
+            "data[0].title"
+          ]
+        }
+      }
+    },
+    "operations/createNewsItem": {
+      "hash": "2f0f90e20a00e691d8f84192",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a product announcement that can appear in Messenger newsfeeds.",
+        "notes": "Users see the item only after `state` is `live` and it has been assigned to a newsfeed.",
+        "example": {
+          "args": {
+            "title": "Two-way Outlook sync is here",
+            "sender_id": 7142893,
+            "body": "<p>Bookings and Outlook events now stay in step automatically.</p>",
+            "state": "live",
+            "newsfeed_assignments": [
+              {
+                "newsfeed_id": 204519,
+                "published_at": 1795014252
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/retrieveNewsItem": {
+      "hash": "f9a12a4956528270bff27495",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a news item with its body, labels, and newsfeed assignments.",
+        "example": {
+          "args": {
+            "news_item_id": 318642
+          },
+          "read": [
+            "title",
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/updateNewsItem": {
+      "hash": "4ff364aa3d74b51942beb62b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits an existing news item or changes where it is published.",
+        "notes": "Include `title` and `sender_id` with every update.",
+        "example": {
+          "args": {
+            "news_item_id": 318642,
+            "title": "Two-way Outlook sync is here",
+            "sender_id": 7142893,
+            "labels": [
+              "Product update"
+            ],
+            "deliver_silently": true
+          },
+          "read": [
+            "labels",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteNewsItem": {
+      "hash": "99fd51c3f5a4064304402bde",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a news item from all of its newsfeeds.",
+        "example": {
+          "args": {
+            "news_item_id": 318642
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/listLiveNewsfeedItems": {
+      "hash": "06b70fe129e191fd45930208",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the news items currently live on one newsfeed.",
+        "example": {
+          "args": {
+            "newsfeed_id": "204519"
+          },
+          "read": [
+            "total_count",
+            "data[0].title"
+          ]
+        }
+      }
+    },
+    "operations/listNewsfeeds": {
+      "hash": "11fa634fef5cb63b2022d728",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the newsfeeds configured in the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveNewsfeed": {
+      "hash": "b567681fad2844a7c91124e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the name and timestamps of a single newsfeed.",
+        "example": {
+          "args": {
+            "newsfeed_id": "204519"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveNote": {
+      "hash": "dda91946465e179c8980e336",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one profile note along with its author and the contact it concerns.",
+        "example": {
+          "args": {
+            "note_id": 48291037
+          },
+          "read": [
+            "body",
+            "author.name"
+          ]
+        }
+      }
+    },
+    "operations/listSegments": {
+      "hash": "dd313291ecf71e40d4c14351",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the saved segments in the workspace.",
+        "example": {
+          "args": {
+            "include_count": true
+          },
+          "read": [
+            "segments[0].name",
+            "segments[0].count"
+          ]
+        }
+      }
+    },
+    "operations/retrieveSegment": {
+      "hash": "e99821efcc5669a10d21ba55",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the name and member type of one segment.",
+        "example": {
+          "args": {
+            "segment_id": "68e1f4a9c07d3b25e86a1f90"
+          },
+          "read": [
+            "name",
+            "person_type"
+          ]
+        }
+      }
+    },
+    "operations/listSubscriptionTypes": {
+      "hash": "f2496d7325faa26189838695",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the messaging subscription types customers can opt into or out of.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].default_translation.name",
+            "data[0].consent_type"
+          ]
+        }
+      }
+    },
+    "operations/createPhoneSwitch": {
+      "hash": "0757776404c1c2900fc75329",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Texts a phone caller a link that moves the conversation into the Messenger.",
+        "notes": "Any `custom_attributes` you pass are written to the caller's user or lead profile.",
+        "example": {
+          "args": {
+            "phone": "+13125550148",
+            "custom_attributes": {
+              "call_reason": "billing"
+            }
+          },
+          "read": [
+            "phone"
+          ]
+        }
+      }
+    },
+    "operations/listCalls": {
+      "hash": "6b6ca9f68e631a6cf2694e9e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists phone calls made or received in the workspace.",
+        "notes": "A page holds at most 25 calls.",
+        "example": {
+          "args": {
+            "page": 1,
+            "per_page": 25
+          },
+          "read": [
+            "total_count",
+            "data[0].id"
+          ]
+        }
+      }
+    },
+    "operations/showCall": {
+      "hash": "5fd1650ba075c8e8e7d3dd8a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the participants, timing, and outcome of one phone call.",
+        "example": {
+          "args": {
+            "call_id": "1874302"
+          },
+          "read": [
+            "state",
+            "direction"
+          ]
+        }
+      }
+    },
+    "operations/showCallRecording": {
+      "hash": "79b334b27515a632534a0e0a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Redirects to a signed download link for a call's audio recording, if one exists.",
+        "example": {
+          "args": {
+            "call_id": "1874302"
+          }
+        }
+      }
+    },
+    "operations/showCallTranscript": {
+      "hash": "44eaaef76c0b8a3ac86ba9be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the transcript of a call as plain text.",
+        "example": {
+          "args": {
+            "call_id": "1874302"
+          }
+        }
+      }
+    },
+    "operations/listCallsWithTranscripts": {
+      "hash": "ddd9ce09c5d0952dc982a7d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the calls tied to a set of conversations, including any available transcripts.",
+        "notes": "Supply between 1 and 20 conversation IDs per request.",
+        "example": {
+          "args": {
+            "conversation_ids": [
+              "215470938164527",
+              "215470941207736"
+            ]
+          },
+          "read": [
+            "data[0].id",
+            "data[0].conversation_id"
+          ]
+        }
+      }
+    },
+    "operations/listTags": {
+      "hash": "706e82253192c407acd87fbe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every tag defined in the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTag": {
+      "hash": "0d788975db20d642caed822c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or renames a tag, or applies tags to batches of companies or users.",
+        "notes": "Add `id` to rename an existing tag. Include `companies` or `users` to tag records in bulk, which also creates the tag if it is missing.",
+        "example": {
+          "args": {
+            "body": {
+              "name": "Beta program"
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/findTag": {
+      "hash": "45d3ab453eb3c5a8f9bc36c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the name of a single tag.",
+        "example": {
+          "args": {
+            "tag_id": "9183746"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteTag": {
+      "hash": "8dab3238a597ee3e23ee9f65",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a tag from the workspace entirely.",
+        "example": {
+          "args": {
+            "tag_id": "9183746"
+          }
+        }
+      }
+    },
+    "operations/listTeams": {
+      "hash": "ceca7400e9e026c9b2640e7f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teams that handle conversations in the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "teams[0].id",
+            "teams[0].name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveTeam": {
+      "hash": "103bd64eef8be6923778beaa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one team's members and assignment settings.",
+        "example": {
+          "args": {
+            "team_id": "7284516"
+          },
+          "read": [
+            "name",
+            "admin_ids"
+          ]
+        }
+      }
+    },
+    "operations/listTicketStates": {
+      "hash": "490130ef5e37ec6f927c1c2f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the ticket states configured in the workspace along with their categories.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].internal_label"
+          ]
+        }
+      }
+    },
+    "operations/createTicketTypeAttribute": {
+      "hash": "f14436624b0e027b3cf9752a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a custom field to a ticket type.",
+        "notes": "For the `list` data type, pass the choices in `list_items` as one comma-separated string.",
+        "example": {
+          "args": {
+            "ticket_type_id": "2718493",
+            "name": "Severity",
+            "description": "How badly the issue blocks the customer",
+            "data_type": "list",
+            "list_items": "Low,Medium,High"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateTicketTypeAttribute": {
+      "hash": "a23f03ba4752758752338c7b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the label, visibility, or requirements of a ticket field, or archives it.",
+        "example": {
+          "args": {
+            "ticket_type_id": "2718493",
+            "attribute_id": "1605827",
+            "required_to_create": true,
+            "visible_to_contacts": false
+          },
+          "read": [
+            "name",
+            "required_to_create"
+          ]
+        }
+      }
+    },
+    "operations/listTicketTypes": {
+      "hash": "46e5bd9e254df6ead65ba85e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the ticket types defined in the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTicketType": {
+      "hash": "89b312f6258fed88c76fbfcf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a new kind of ticket for customer, back-office, or tracker work.",
+        "notes": "Each new type comes with `_default_title_` and `_default_description_` attributes.",
+        "example": {
+          "args": {
+            "name": "Integration issue",
+            "description": "Problems with calendar and payment integrations",
+            "category": "Customer"
+          },
+          "read": [
+            "id",
+            "category"
+          ]
+        }
+      }
+    },
+    "operations/getTicketType": {
+      "hash": "ca1a22d5fe4d01da88b646e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a ticket type with its attributes and available states.",
+        "example": {
+          "args": {
+            "ticket_type_id": "2718493"
+          },
+          "read": [
+            "name",
+            "ticket_states.data"
+          ]
+        }
+      }
+    },
+    "operations/updateTicketType": {
+      "hash": "6c6788ee112862a48947c7ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits or archives a ticket type.",
+        "example": {
+          "args": {
+            "ticket_type_id": "2718493",
+            "name": "Sync and integration issue",
+            "description": "Covers calendar, payment, and CRM connections"
+          },
+          "read": [
+            "name",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/replyTicket": {
+      "hash": "4ca07fdd51ea5b82b92a3c10",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a customer-facing reply or an internal note to a ticket.",
+        "notes": "Teammates use `comment` for a reply and `note` for an internal message. To post for the customer, set `type` to `user` and include their identifier.",
+        "example": {
+          "args": {
+            "ticket_id": "215470952318604",
+            "body": {
+              "message_type": "note",
+              "type": "admin",
+              "admin_id": "7142893",
+              "body": "Engineering reproduced the sync delay on their side."
+            }
+          },
+          "read": [
+            "id",
+            "part_type"
+          ]
+        }
+      }
+    },
+    "operations/attachTagToTicket": {
+      "hash": "d7d9bf345fbf4ec798dd6bce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies an existing tag to a ticket on behalf of a teammate.",
+        "example": {
+          "args": {
+            "ticket_id": "215470952318604",
+            "id": "9183746",
+            "admin_id": "7142893"
+          },
+          "read": [
+            "name",
+            "applied_at"
+          ]
+        }
+      }
+    },
+    "operations/detachTagFromTicket": {
+      "hash": "002bd63dcdc51830dca22a6c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one tag from a ticket.",
+        "example": {
+          "args": {
+            "ticket_id": "215470952318604",
+            "tag_id": "9183746",
+            "admin_id": "7142893"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/createTicket": {
+      "hash": "58e1af97d1fc0729f80032e4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a ticket for a contact under a given ticket type.",
+        "notes": "`contacts` accepts a single contact. Use the keys `_default_title_` and `_default_description_` for the title and description. Keep `id` for later API calls, since `ticket_id` is only the number shown in the Inbox.",
+        "example": {
+          "args": {
+            "ticket_type_id": "2718493",
+            "contacts": [
+              {
+                "id": "6913c41f7d2a8e60b3c95f14"
+              }
+            ],
+            "ticket_attributes": {
+              "_default_title_": "Shared calendar sync failure",
+              "_default_description_": "New bookings do not appear in the shared calendar."
+            }
+          },
+          "read": [
+            "id",
+            "ticket_state.category"
+          ]
+        }
+      }
+    },
+    "operations/enqueueCreateTicket": {
+      "hash": "e50785d893aff07e0bf513a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues creation of a ticket in the background and returns a job to track.",
+        "notes": "Pass the returned job `id` to `jobsStatus` and read `resource_id` once the ticket exists.",
+        "example": {
+          "args": {
+            "ticket_type_id": "2718493",
+            "contacts": [
+              {
+                "id": "6913c41f7d2a8e60b3c95f14"
+              }
+            ],
+            "ticket_attributes": {
+              "_default_title_": "Duplicate reminder emails"
+            },
+            "skip_notifications": true
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getTicket": {
+      "hash": "516e072198e42aca09a255b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a ticket with its attributes, state, and history of parts.",
+        "notes": "Address the ticket by the `id` from the API, which differs from the inbox-facing `ticket_id`.",
+        "example": {
+          "args": {
+            "ticket_id": "215470952318604"
+          },
+          "read": [
+            "ticket_state.internal_label",
+            "admin_assignee_id"
+          ]
+        }
+      }
+    },
+    "operations/updateTicket": {
+      "hash": "0154bc794a2d948c3d45338a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a ticket's state, assignee, attributes, or visibility.",
+        "notes": "Include `admin_id` so the change is attributed and workflows can run. Find valid state IDs in the `ticket_states` of `getTicketType`.",
+        "example": {
+          "args": {
+            "ticket_id": "215470952318604",
+            "ticket_state_id": "3921846",
+            "admin_id": 7142893
+          },
+          "read": [
+            "ticket_state.category",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteTicket": {
+      "hash": "de55893d0bcee19b9280d813",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes a ticket and its replies, attributes, and uploads.",
+        "notes": "This is irreversible, and the ticket remains in reporting with incomplete data.",
+        "example": {
+          "args": {
+            "ticket_id": "215470952318604"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/searchTickets": {
+      "hash": "2cee5082d3ed7f4c1b22760e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds tickets matching filters on fields such as type, state, or category.",
+        "notes": "A query group can hold 15 filters, with up to two levels of nesting.",
+        "example": {
+          "args": {
+            "query": {
+              "operator": "AND",
+              "value": [
+                {
+                  "field": "ticket_type_id",
+                  "operator": "=",
+                  "value": "2718493"
+                },
+                {
+                  "field": "open",
+                  "operator": "=",
+                  "value": true
+                }
+              ]
+            },
+            "pagination": {
+              "per_page": 20
+            }
+          },
+          "read": [
+            "total_count",
+            "tickets[0].id"
+          ]
+        }
+      }
+    },
+    "operations/retrieveVisitorWithUserId": {
+      "hash": "3c7384a74463d2a67af3d5b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches an anonymous website visitor by their `user_id`.",
+        "example": {
+          "args": {
+            "user_id": "7c4e2a19-6b3f-4d80-a5e1-93f0c2b8d647"
+          },
+          "read": [
+            "id",
+            "pseudonym"
+          ]
+        }
+      }
+    },
+    "operations/updateVisitor": {
+      "hash": "0dafe90554ce16bb8be67dfe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the name or custom attributes of a visitor.",
+        "notes": "Identify the visitor with either `id` or `user_id`.",
+        "example": {
+          "args": {
+            "body": {
+              "user_id": "7c4e2a19-6b3f-4d80-a5e1-93f0c2b8d647",
+              "custom_attributes": {
+                "landing_page": "pricing"
+              }
+            }
+          },
+          "read": [
+            "id",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/convertVisitor": {
+      "hash": "eba2b407a8e7b43363b8b62b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns an anonymous visitor into a lead or user.",
+        "notes": "If the target user already exists, the visitor is merged into that profile and deleted. Otherwise the visitor takes on the identifiers given in `user`.",
+        "example": {
+          "args": {
+            "type": "user",
+            "visitor": {
+              "user_id": "7c4e2a19-6b3f-4d80-a5e1-93f0c2b8d647"
+            },
+            "user": {
+              "user_id": "usr_20417"
+            }
+          },
+          "read": [
+            "id",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/listBrands": {
+      "hash": "8738ecd6331e913d0c91e7a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the brands in the workspace, including the default brand.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveBrand": {
+      "hash": "ed4f568ff629a12ada1db2b0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one brand and the Help Center and sender address linked to it.",
+        "example": {
+          "args": {
+            "id": "61842"
+          },
+          "read": [
+            "name",
+            "help_center_id"
+          ]
+        }
+      }
+    },
+    "operations/listEmails": {
+      "hash": "fefab395cb06272665d76496",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the email addresses configured for the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].email",
+            "data[0].verified"
+          ]
+        }
+      }
+    },
+    "operations/retrieveEmail": {
+      "hash": "350953d1c3d2a9ca0628c498",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the verification and forwarding settings of one workspace email address.",
+        "example": {
+          "args": {
+            "id": "207351"
+          },
+          "read": [
+            "email",
+            "forwarding_enabled"
+          ]
+        }
+      }
+    },
+    "operations/registerFinVoiceCall": {
+      "hash": "f9b9344cd970ab5261ee4de2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Links a call from an outside phone system to Fin Voice in Intercom.",
+        "notes": "Give `phone_number` in E.164 format. `source` defaults to `aws_connect`.",
+        "example": {
+          "args": {
+            "phone_number": "+13125550148",
+            "call_id": "b7d1e9c4-2f6a-4c83-9e15-a0d4f7b3c628",
+            "source": "aws_connect",
+            "data": {
+              "queue": "support"
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/collectFinVoiceCallById": {
+      "hash": "7bea6a70b04e0b4da12fa4ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the summary, transcript, and detected intent of a registered Fin Voice call.",
+        "notes": "`id` is the reference returned by `registerFinVoiceCall`.",
+        "example": {
+          "args": {
+            "id": 734912
+          },
+          "read": [
+            "status",
+            "call_summary"
+          ]
+        }
+      }
+    },
+    "operations/collectFinVoiceCallByExternalId": {
+      "hash": "f349eecbf678f0d3eff66e11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a Fin Voice call using the call ID from your phone provider.",
+        "example": {
+          "args": {
+            "external_id": "b7d1e9c4-2f6a-4c83-9e15-a0d4f7b3c628"
+          },
+          "read": [
+            "intercom_conversation_id",
+            "call_summary"
+          ]
+        }
+      }
+    },
+    "operations/collectFinVoiceCallByPhoneNumber": {
+      "hash": "cc2bf556c668ae39ef35ece1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the most recent Fin Voice call for a phone number.",
+        "example": {
+          "args": {
+            "phone_number": "+13125550148"
+          }
+        }
+      }
+    },
+    "operations/collectFinVoiceCallsByConversationId": {
+      "hash": "32661c4f0854ae4b05f84ca4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all Fin Voice calls associated with one Intercom conversation.",
+        "example": {
+          "args": {
+            "conversation_id": "215470938164527"
+          },
+          "read": [
+            "[0].external_call_id",
+            "[0].call_summary"
+          ]
+        }
+      }
+    },
+    "operations/exportWorkflow": {
+      "hash": "6bac888c81d90c898072b26c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the full definition of an Intercom workflow, including its steps and targeting rules.",
+        "notes": "This export is intended for EU Data Act compliance.",
+        "example": {
+          "args": {
+            "id": "48291037"
+          },
+          "read": [
+            "workflow.title",
+            "workflow.trigger_type"
+          ]
+        }
+      }
+    }
+  }
+}

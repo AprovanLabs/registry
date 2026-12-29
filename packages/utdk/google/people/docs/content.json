@@ -1,0 +1,836 @@
+{
+  "schemaVersion": 1,
+  "provider": "google/people",
+  "units": {
+    "overview": {
+      "hash": "d0d665d53c89d59776701ec6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Google People API gives access to a user's profile, their Google Contacts, the labels that organize those contacts, and their organization's directory.",
+        "audience": "Developers of CRM, email, scheduling, and directory tools that read or manage contacts for Google users.",
+        "capabilities": [
+          "Read the signed-in user's name, email addresses, and other profile fields",
+          "List, search, create, update, and delete contacts",
+          "Sync only the contacts that changed since the last run",
+          "Organize contacts into labeled groups",
+          "Browse and save auto-created \"Other contacts\"",
+          "Search a Google Workspace organization's directory"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "8f82549c7fe51d6d5ae71219",
+      "refs": "2329d1defa96575d03220c10",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Enable the People API in a Google Cloud project and authorize a user with the `https://www.googleapis.com/auth/userinfo.profile` and `https://www.googleapis.com/auth/userinfo.email` scopes. Connect the resulting OAuth credential.",
+        "call": {
+          "operation": "peoplePeopleGet",
+          "args": {
+            "resourceName": "people/me",
+            "personFields": "names,emailAddresses"
+          },
+          "description": "Reads the signed-in user's profile.",
+          "read": [
+            "names[0].displayName",
+            "emailAddresses[0].value"
+          ]
+        },
+        "result": "This prints the signed-in user's display name and primary email address. A person carries each kind of data as a list, and only the fields named in `personFields` come back."
+      }
+    },
+    "authentication": {
+      "hash": "189596aafb107fff39f703b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The People API acts on behalf of a user through OAuth 2.0. Scopes decide which fields Google returns, so a profile field outside the granted scopes is simply left out. Directory access also requires a Google Workspace account.",
+        "setup": [
+          "Create or select a project in the Google Cloud console and enable the People API.",
+          "Configure the OAuth consent screen and add the narrowest scopes you need.",
+          "Create an OAuth 2.0 client ID.",
+          "Have the user grant consent and connect the resulting credential."
+        ],
+        "scopes": [
+          {
+            "name": "https://www.googleapis.com/auth/userinfo.profile",
+            "description": "Read basic profile information such as name and photo."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/userinfo.email",
+            "description": "Read the user's primary email address."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/contacts.readonly",
+            "description": "Read the user's contacts and contact groups."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/contacts",
+            "description": "Read, create, edit, and delete contacts and groups."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/contacts.other.readonly",
+            "description": "Read auto-created \"Other contacts\"."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/directory.readonly",
+            "description": "Read the organization's Workspace directory."
+          }
+        ],
+        "docsUrl": "https://developers.google.com/people/v1/how-tos/authorizing"
+      }
+    },
+    "guides": {
+      "hash": "20bade8e0b215db3e73d4bd5",
+      "refs": "2497295151d33f1024d21d7b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "browse-contacts",
+            "title": "Browse a user's contacts",
+            "summary": "List recently changed contacts and open one in detail.",
+            "steps": [
+              {
+                "title": "List recent contacts",
+                "body": "`people/me` is the only valid resource for connections. Ask only for the fields the list needs.",
+                "call": {
+                  "as": "page",
+                  "operation": "peoplePeopleConnectionsList",
+                  "args": {
+                    "resourceName": "people/me",
+                    "personFields": "names",
+                    "sortOrder": "LAST_MODIFIED_DESCENDING",
+                    "pageSize": 20
+                  }
+                },
+                "show": [
+                  "page.totalItems"
+                ]
+              },
+              {
+                "title": "Open the first contact",
+                "body": "Load more fields for the selected contact.",
+                "call": {
+                  "as": "person",
+                  "operation": "peoplePeopleGet",
+                  "args": {
+                    "personFields": "names,emailAddresses,phoneNumbers,organizations"
+                  },
+                  "bind": {
+                    "resourceName": "page.connections[0].resourceName"
+                  }
+                },
+                "show": [
+                  "person.names[0].displayName",
+                  "person.emailAddresses[0].value"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "update-contact",
+            "title": "Update a contact's phone number",
+            "summary": "Find a contact and replace the stored phone number safely.",
+            "steps": [
+              {
+                "title": "Search for the contact",
+                "body": "Include `metadata` in the mask, because updates must send back the contact's source metadata.",
+                "call": {
+                  "as": "found",
+                  "operation": "peoplePeopleSearchContacts",
+                  "args": {
+                    "query": "Lena Ortiz",
+                    "readMask": "names,phoneNumbers,metadata",
+                    "pageSize": 5
+                  }
+                },
+                "show": [
+                  "found.results[0].person.names[0].displayName"
+                ]
+              },
+              {
+                "title": "Replace the phone number",
+                "body": "Every field named in `updatePersonFields` is replaced in full. The metadata lets Google reject the write if someone else changed the contact meanwhile.",
+                "call": {
+                  "as": "saved",
+                  "operation": "peoplePeopleUpdateContact",
+                  "args": {
+                    "updatePersonFields": "phoneNumbers",
+                    "personFields": "names,phoneNumbers",
+                    "phoneNumbers": [
+                      {
+                        "value": "+1 415 555 0142",
+                        "type": "work"
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "pathResourceName": "found.results[0].person.resourceName",
+                    "etag": "found.results[0].person.etag",
+                    "metadata": "found.results[0].person.metadata"
+                  }
+                },
+                "show": [
+                  "saved.phoneNumbers[0].value"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "organize-into-group",
+            "title": "Collect contacts in a group",
+            "summary": "Create a contact group and add a new contact to it in the same flow.",
+            "steps": [
+              {
+                "title": "Create the group",
+                "body": "Group names must be unique for the user, or Google returns 409.",
+                "call": {
+                  "as": "group",
+                  "operation": "peopleContactGroupsCreate",
+                  "args": {
+                    "contactGroup": {
+                      "name": "Conference leads"
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Add a contact to the group",
+                "body": "Set the group membership while creating the contact. Writes for one user should run one at a time.",
+                "call": {
+                  "as": "contact",
+                  "operation": "peoplePeopleCreateContact",
+                  "args": {
+                    "names": [
+                      {
+                        "givenName": "Omar",
+                        "familyName": "Haddad"
+                      }
+                    ],
+                    "emailAddresses": [
+                      {
+                        "value": "omar.haddad@example.com"
+                      }
+                    ],
+                    "memberships": [
+                      {
+                        "contactGroupMembership": {}
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "memberships[0].contactGroupMembership.contactGroupResourceName": "group.resourceName"
+                  }
+                },
+                "show": [
+                  "contact.resourceName"
+                ]
+              },
+              {
+                "title": "Check membership",
+                "body": "Fetch the group with its member list to confirm the contact is inside.",
+                "call": {
+                  "as": "check",
+                  "operation": "peopleContactGroupsBatchGet",
+                  "args": {
+                    "maxMembers": 50
+                  },
+                  "bind": {
+                    "resourceNames[0]": "group.resourceName"
+                  }
+                },
+                "show": [
+                  "check.responses[0].contactGroup.memberCount"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "78563ba39a9042ab632b1e3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List calls take `pageSize` and return `nextPageToken` while more pages remain. Send it back as `pageToken` with every other argument unchanged. The last page has no token.",
+        "errors": "Google returns an `error` object with `code`, `message`, and `status`. A 400 often means a missing field mask or a stale `etag`. With `failedPrecondition`, refetch the contact and reapply the edit. `EXPIRED_SYNC_TOKEN` calls for a fresh full sync. Duplicate group names return 409.",
+        "rateLimits": "Quotas are counted per minute for the project and for each user. Reads and writes have separate buckets, and the first page of a full sync has a fixed extra quota. On 429, back off exponentially. Send writes for the same user one at a time and prefer the batch operations.",
+        "webhooks": "The People API offers no push notifications. Set `requestSyncToken` on a full listing, store `nextSyncToken`, and poll later with `syncToken` to get only changes. Deleted items come back with `metadata.deleted` set. Contact sync tokens expire after 7 days."
+      }
+    },
+    "groups": {
+      "hash": "34d1c841f943b7c96f2f33e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "contacts",
+            "title": "Profiles and contacts",
+            "summary": "Read profiles and manage a user's contacts.",
+            "operations": [
+              "peoplePeopleGet",
+              "peoplePeopleGetBatchGet",
+              "peoplePeopleConnectionsList",
+              "peoplePeopleSearchContacts",
+              "peoplePeopleCreateContact",
+              "peoplePeopleUpdateContact",
+              "peoplePeopleDeleteContact",
+              "peoplePeopleBatchCreateContacts",
+              "peoplePeopleBatchUpdateContacts",
+              "peoplePeopleBatchDeleteContacts",
+              "peoplePeopleUpdateContactPhoto",
+              "peoplePeopleDeleteContactPhoto"
+            ]
+          },
+          {
+            "id": "contact-groups",
+            "title": "Contact groups",
+            "summary": "Group contacts under labels and manage membership.",
+            "operations": [
+              "peopleContactGroupsList",
+              "peopleContactGroupsBatchGet",
+              "peopleContactGroupsCreate",
+              "peopleContactGroupsUpdate",
+              "peopleContactGroupsDelete",
+              "peopleContactGroupsMembersModify"
+            ]
+          },
+          {
+            "id": "other-contacts",
+            "title": "Other contacts",
+            "summary": "Work with contacts Google saved automatically.",
+            "operations": [
+              "peopleOtherContactsList",
+              "peopleOtherContactsSearch",
+              "peopleOtherContactsCopyOtherContactToMyContactsGroup"
+            ]
+          },
+          {
+            "id": "directory",
+            "title": "Directory",
+            "summary": "List and search people in a Workspace organization.",
+            "operations": [
+              "peoplePeopleListDirectoryPeople",
+              "peoplePeopleSearchDirectoryPeople"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/peopleContactGroupsList": {
+      "hash": "325685bda79fd7a6d3d9472f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contact groups in the user's address book.",
+        "notes": "Member lists are omitted here. Use `peopleContactGroupsBatchGet` to load them.",
+        "example": {
+          "args": {
+            "groupFields": "name,groupType,memberCount",
+            "pageSize": 50
+          },
+          "read": [
+            "contactGroups[0].formattedName",
+            "totalItems"
+          ]
+        }
+      }
+    },
+    "operations/peopleContactGroupsCreate": {
+      "hash": "5acd1b811c2ba3540c7aba53",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a contact group with a unique name.",
+        "example": {
+          "args": {
+            "contactGroup": {
+              "name": "Conference leads"
+            },
+            "readGroupFields": "name,groupType"
+          },
+          "read": [
+            "resourceName"
+          ]
+        }
+      }
+    },
+    "operations/peopleContactGroupsBatchGet": {
+      "hash": "cd1b10f97f01c5159b1ee716",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches several contact groups at once, optionally with their members.",
+        "example": {
+          "args": {
+            "resourceNames": [
+              "contactGroups/starred",
+              "contactGroups/3a9f1c7e5b2d8046"
+            ],
+            "maxMembers": 100,
+            "groupFields": "name,memberCount"
+          },
+          "read": [
+            "responses[0].contactGroup.memberCount"
+          ]
+        }
+      }
+    },
+    "operations/peopleOtherContactsList": {
+      "hash": "a05615c46b2d8c05bf6e080a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the \"Other contacts\" Google saved from the user's interactions.",
+        "notes": "Requires the `contacts.other.readonly` scope.",
+        "example": {
+          "args": {
+            "readMask": "names,emailAddresses",
+            "pageSize": 100,
+            "requestSyncToken": true
+          },
+          "read": [
+            "otherContacts[0].emailAddresses[0].value",
+            "nextSyncToken"
+          ]
+        }
+      }
+    },
+    "operations/peopleOtherContactsSearch": {
+      "hash": "ed42084ad0f4c7b1a154a488",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds \"Other contacts\" matching a name, email, or phone prefix.",
+        "notes": "Warm the search cache first with an empty `query`.",
+        "example": {
+          "args": {
+            "query": "jordan@",
+            "readMask": "names,emailAddresses",
+            "pageSize": 10
+          },
+          "read": [
+            "results[0].person.emailAddresses[0].value"
+          ]
+        }
+      }
+    },
+    "operations/peoplePeopleBatchCreateContacts": {
+      "hash": "6705d4b5e297bb5642cfd5ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates several contacts in one request.",
+        "example": {
+          "args": {
+            "contacts": [
+              {
+                "contactPerson": {
+                  "names": [
+                    {
+                      "givenName": "Ines",
+                      "familyName": "Moreau"
+                    }
+                  ],
+                  "emailAddresses": [
+                    {
+                      "value": "ines.moreau@example.com"
+                    }
+                  ]
+                }
+              },
+              {
+                "contactPerson": {
+                  "names": [
+                    {
+                      "givenName": "Kofi",
+                      "familyName": "Mensah"
+                    }
+                  ],
+                  "organizations": [
+                    {
+                      "name": "Harbor Studio",
+                      "title": "Designer"
+                    }
+                  ]
+                }
+              }
+            ],
+            "readMask": "names"
+          },
+          "read": [
+            "createdPeople[0].person.resourceName"
+          ]
+        }
+      }
+    },
+    "operations/peoplePeopleBatchDeleteContacts": {
+      "hash": "363772b776cebd4a188b71b0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes several contacts in one request.",
+        "example": {
+          "args": {
+            "resourceNames": [
+              "people/c4127583906218467301",
+              "people/c2918374650192837465"
+            ]
+          }
+        }
+      }
+    },
+    "operations/peoplePeopleGetBatchGet": {
+      "hash": "a95f7045048ca91df3646e0e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the same set of fields for several people.",
+        "example": {
+          "args": {
+            "resourceNames": [
+              "people/me",
+              "people/c4127583906218467301"
+            ],
+            "personFields": "names,photos"
+          },
+          "read": [
+            "responses[0].person.names[0].displayName"
+          ]
+        }
+      }
+    },
+    "operations/peoplePeopleBatchUpdateContacts": {
+      "hash": "42da58e6cd9d4bc8f222af8f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates several contacts at once, keyed by resource name.",
+        "notes": "Take each contact's `etag` and `metadata.sources` from a recent read.",
+        "example": {
+          "args": {
+            "contacts": {
+              "people/c4127583906218467301": {
+                "etag": "%EgkBAgcJCwwNDg8aAQ==",
+                "metadata": {
+                  "sources": [
+                    {
+                      "type": "CONTACT",
+                      "id": "3948c0a1b2c3d4e5",
+                      "etag": "#aB3dE5fG7hI="
+                    }
+                  ]
+                },
+                "organizations": [
+                  {
+                    "name": "Harbor Studio"
+                  }
+                ]
+              }
+            },
+            "updateMask": "organizations",
+            "readMask": "organizations"
+          },
+          "read": [
+            "updateResult[\"people/c4127583906218467301\"].person.organizations[0].name"
+          ]
+        }
+      }
+    },
+    "operations/peoplePeopleCreateContact": {
+      "hash": "f40570851eff9db37c7e192c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a contact to the user's address book.",
+        "notes": "`names`, `birthdays`, `genders`, and `biographies` accept only one entry.",
+        "example": {
+          "args": {
+            "names": [
+              {
+                "givenName": "Lena",
+                "familyName": "Ortiz"
+              }
+            ],
+            "emailAddresses": [
+              {
+                "value": "lena.ortiz@example.com",
+                "type": "work"
+              }
+            ],
+            "personFields": "names,emailAddresses"
+          },
+          "read": [
+            "resourceName"
+          ]
+        }
+      }
+    },
+    "operations/peoplePeopleListDirectoryPeople": {
+      "hash": "5aabb1c26ff4dab6ac26a559",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists profiles and shared contacts in the user's Workspace directory.",
+        "example": {
+          "args": {
+            "readMask": "names,emailAddresses,organizations",
+            "sources": [
+              "DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE"
+            ],
+            "pageSize": 200
+          },
+          "read": [
+            "people[0].names[0].displayName",
+            "nextPageToken"
+          ]
+        }
+      }
+    },
+    "operations/peoplePeopleSearchContacts": {
+      "hash": "cc5b63c478c170229457a458",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the user's contacts by name, nickname, email, phone, or organization.",
+        "notes": "Before searching, send a warmup request with an empty `query` so the cache is current.",
+        "example": {
+          "args": {
+            "query": "Lena",
+            "readMask": "names,emailAddresses",
+            "pageSize": 10
+          },
+          "read": [
+            "results[0].person.resourceName"
+          ]
+        }
+      }
+    },
+    "operations/peoplePeopleSearchDirectoryPeople": {
+      "hash": "9089185f5d2034535d561a80",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds coworkers and shared contacts in the Workspace directory.",
+        "example": {
+          "args": {
+            "query": "Samir",
+            "readMask": "names,emailAddresses",
+            "sources": [
+              "DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE",
+              "DIRECTORY_SOURCE_TYPE_DOMAIN_CONTACT"
+            ],
+            "pageSize": 20
+          },
+          "read": [
+            "people[0].emailAddresses[0].value"
+          ]
+        }
+      }
+    },
+    "operations/peoplePeopleGet": {
+      "hash": "0b608b944e46d0439ac65bf7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns selected fields of a profile or contact.",
+        "notes": "`personFields` is mandatory even though the schema marks it optional.",
+        "example": {
+          "args": {
+            "resourceName": "people/me",
+            "personFields": "names,photos"
+          },
+          "read": [
+            "names[0].displayName",
+            "photos[0].url"
+          ]
+        }
+      }
+    },
+    "operations/peopleContactGroupsUpdate": {
+      "hash": "559ee5038d8cf6167f458094",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a contact group the user created.",
+        "notes": "System groups such as `contactGroups/starred` cannot be renamed.",
+        "example": {
+          "args": {
+            "resourceName": "contactGroups/3a9f1c7e5b2d8046",
+            "contactGroup": {
+              "resourceName": "contactGroups/3a9f1c7e5b2d8046",
+              "etag": "k3Jx9QwLm2A=",
+              "name": "Summit 2027 leads"
+            },
+            "updateGroupFields": "name"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/peopleContactGroupsDelete": {
+      "hash": "277f2224108c36d734a270d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a user-created contact group.",
+        "notes": "Set `deleteContacts` to true only if the member contacts should be deleted too.",
+        "example": {
+          "args": {
+            "resourceName": "contactGroups/3a9f1c7e5b2d8046",
+            "deleteContacts": false
+          }
+        }
+      }
+    },
+    "operations/peoplePeopleConnectionsList": {
+      "hash": "6bbc7365f8f1b13c4f755803",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user's saved contacts.",
+        "example": {
+          "args": {
+            "resourceName": "people/me",
+            "personFields": "names,emailAddresses",
+            "sortOrder": "FIRST_NAME_ASCENDING",
+            "pageSize": 100
+          },
+          "read": [
+            "connections[0].names[0].displayName",
+            "totalItems"
+          ]
+        }
+      }
+    },
+    "operations/peopleContactGroupsMembersModify": {
+      "hash": "38aabc3bced32e20a357f81c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds contacts to a group or removes them.",
+        "notes": "Among system groups, only `contactGroups/myContacts` and `contactGroups/starred` accept new members.",
+        "example": {
+          "args": {
+            "resourceName": "contactGroups/starred",
+            "resourceNamesToAdd": [
+              "people/c4127583906218467301"
+            ]
+          },
+          "read": [
+            "notFoundResourceNames"
+          ]
+        }
+      }
+    },
+    "operations/peopleOtherContactsCopyOtherContactToMyContactsGroup": {
+      "hash": "2bf2116332bd146d2bdd4ae7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves an \"Other contact\" as a regular contact.",
+        "example": {
+          "args": {
+            "resourceName": "otherContacts/c5829103746501928374",
+            "copyMask": "names,emailAddresses,phoneNumbers",
+            "readMask": "names,emailAddresses"
+          },
+          "read": [
+            "resourceName"
+          ]
+        }
+      }
+    },
+    "operations/peoplePeopleDeleteContact": {
+      "hash": "835c7d5ab02c8f03071016f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a contact from the address book.",
+        "example": {
+          "args": {
+            "resourceName": "people/c2918374650192837465"
+          }
+        }
+      }
+    },
+    "operations/peoplePeopleDeleteContactPhoto": {
+      "hash": "dc6c8cfb025a7fe78af6725f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears the photo on a contact.",
+        "example": {
+          "args": {
+            "resourceName": "people/c4127583906218467301",
+            "personFields": "names,photos"
+          },
+          "read": [
+            "person.resourceName"
+          ]
+        }
+      }
+    },
+    "operations/peoplePeopleUpdateContact": {
+      "hash": "d06d5a6809e3c6919743acaf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces chosen fields on an existing contact.",
+        "notes": "Fetch the contact with `metadata` first and send back its `etag` and `metadata.sources`. A stale etag fails with `failedPrecondition`.",
+        "example": {
+          "args": {
+            "pathResourceName": "people/c4127583906218467301",
+            "etag": "%EgkBAgcJCwwNDg8aAQ==",
+            "metadata": {
+              "sources": [
+                {
+                  "type": "CONTACT",
+                  "id": "3948c0a1b2c3d4e5",
+                  "etag": "#aB3dE5fG7hI="
+                }
+              ]
+            },
+            "updatePersonFields": "organizations",
+            "organizations": [
+              {
+                "name": "Harbor Studio",
+                "title": "Producer"
+              }
+            ]
+          },
+          "read": [
+            "organizations[0].title"
+          ]
+        }
+      }
+    },
+    "operations/peoplePeopleUpdateContactPhoto": {
+      "hash": "8404ca264184bfd1d2b3c0cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a new photo for a contact.",
+        "notes": "`photoBytes` holds the base64-encoded image.",
+        "example": {
+          "args": {
+            "resourceName": "people/c4127583906218467301",
+            "photoBytes": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+            "personFields": "photos"
+          },
+          "read": [
+            "person.photos[0].url"
+          ]
+        }
+      }
+    }
+  }
+}

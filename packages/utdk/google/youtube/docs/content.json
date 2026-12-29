@@ -1,0 +1,2145 @@
+{
+  "schemaVersion": 1,
+  "provider": "google/youtube",
+  "units": {
+    "overview": {
+      "hash": "5a5342bab4f2f2f613e90049",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The YouTube Data API reads public data about videos, channels, and playlists and lets signed-in users manage their own YouTube presence, including live streams.",
+        "audience": "Creators, media teams, and developers building discovery apps, channel tooling, moderation helpers, and live streaming dashboards.",
+        "capabilities": [
+          "Search YouTube for videos, channels, and playlists",
+          "Read video metadata, view counts, and durations",
+          "Look up channel profiles, subscriber counts, and recent uploads",
+          "Create playlists and arrange the videos in them",
+          "Read, reply to, and moderate comments",
+          "Schedule live broadcasts and manage live chat",
+          "Manage subscriptions and video ratings"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "7ef5a69423444337875b9636",
+      "refs": "604123d0d0164cca333406b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Enable the YouTube Data API v3 in a Google Cloud project, authorize a Google account with the `https://www.googleapis.com/auth/youtube.readonly` scope, and connect the OAuth credential.",
+        "call": {
+          "operation": "youtubeChannelsList",
+          "args": {
+            "part": [
+              "snippet",
+              "statistics"
+            ],
+            "mine": true
+          },
+          "description": "Reads the signed-in user's channel.",
+          "read": [
+            "items[0].snippet.title",
+            "items[0].statistics.subscriberCount"
+          ]
+        },
+        "result": "This prints the title of the user's channel and its subscriber count. `part` chose the two sections returned, and the count arrives as a string. If the account has no channel, the list is empty."
+      }
+    },
+    "authentication": {
+      "hash": "8f4160469ea888e4ce1c1bfb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "YouTube accepts an API key for public data, but this client connects with an OAuth 2.0 access token. That token also unlocks private data and writes on behalf of the user. The YouTube scopes generally require Google app verification before public release.",
+        "setup": [
+          "Create or select a project in the Google Cloud console and enable the YouTube Data API v3.",
+          "Configure the OAuth consent screen and add the YouTube scopes you need.",
+          "Create an OAuth 2.0 client ID.",
+          "Send the user through consent, requesting offline access for a refresh token, and connect the credential."
+        ],
+        "scopes": [
+          {
+            "name": "https://www.googleapis.com/auth/youtube.readonly",
+            "description": "View the user's YouTube account."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/youtube",
+            "description": "Manage the user's YouTube account, including playlists and subscriptions."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/youtube.force-ssl",
+            "description": "View, edit, and delete videos, ratings, comments, and captions. Required for comment and caption calls."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/youtube.upload",
+            "description": "Upload and manage the user's videos."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/youtube.channel-memberships.creator",
+            "description": "View a channel's members and membership levels."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/youtubepartner",
+            "description": "Manage content on behalf of a YouTube content owner."
+          }
+        ],
+        "docsUrl": "https://developers.google.com/youtube/v3/guides/authentication"
+      }
+    },
+    "guides": {
+      "hash": "d957de3f02346e0fdfb8f66d",
+      "refs": "021e987587c720f9f59c355e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "latest-uploads",
+            "title": "Get stats for a channel's latest upload",
+            "summary": "Walk from a channel to its uploads playlist and read the newest video's numbers.",
+            "steps": [
+              {
+                "title": "Find the uploads playlist",
+                "body": "Every channel has a playlist of its uploads. Reading it costs far less quota than searching.",
+                "call": {
+                  "as": "channels",
+                  "operation": "youtubeChannelsList",
+                  "args": {
+                    "part": [
+                      "snippet",
+                      "contentDetails"
+                    ],
+                    "id": [
+                      "UC_x5XG1OV2P6uZZ5FSM9ttQ"
+                    ]
+                  }
+                },
+                "show": [
+                  "channels.items[0].snippet.title"
+                ]
+              },
+              {
+                "title": "List recent uploads",
+                "body": "The newest upload comes first.",
+                "call": {
+                  "as": "uploads",
+                  "operation": "youtubePlaylistItemsList",
+                  "args": {
+                    "part": [
+                      "snippet",
+                      "contentDetails"
+                    ],
+                    "maxResults": 5
+                  },
+                  "bind": {
+                    "playlistId": "channels.items[0].contentDetails.relatedPlaylists.uploads"
+                  }
+                },
+                "show": [
+                  "uploads.items[0].snippet.title"
+                ]
+              },
+              {
+                "title": "Read the video's statistics",
+                "body": "Only `youtubeVideosList` returns view counts and duration.",
+                "call": {
+                  "as": "videos",
+                  "operation": "youtubeVideosList",
+                  "args": {
+                    "part": [
+                      "statistics",
+                      "contentDetails"
+                    ]
+                  },
+                  "bind": {
+                    "id[0]": "uploads.items[0].contentDetails.videoId"
+                  }
+                },
+                "show": [
+                  "videos.items[0].statistics.viewCount",
+                  "videos.items[0].contentDetails.duration"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "build-playlist",
+            "title": "Collect search results in a playlist",
+            "summary": "Search for a topic, create a private playlist, and save the top result to it.",
+            "steps": [
+              {
+                "title": "Search for videos",
+                "body": "Restricting `type` to `video` guarantees each result has a `videoId`.",
+                "call": {
+                  "as": "results",
+                  "operation": "youtubeSearchList",
+                  "args": {
+                    "part": [
+                      "snippet"
+                    ],
+                    "q": "beginner watercolor landscapes",
+                    "type": [
+                      "video"
+                    ],
+                    "maxResults": 5
+                  }
+                },
+                "show": [
+                  "results.items[0].snippet.title"
+                ]
+              },
+              {
+                "title": "Create the playlist",
+                "body": "This step needs a write scope.",
+                "call": {
+                  "as": "playlist",
+                  "operation": "youtubePlaylistsInsert",
+                  "args": {
+                    "part": [
+                      "snippet",
+                      "status"
+                    ],
+                    "snippet": {
+                      "title": "Watercolor practice"
+                    },
+                    "status": {
+                      "privacyStatus": "private"
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Add the top result",
+                "body": "Reference the video through `snippet.resourceId`.",
+                "call": {
+                  "as": "item",
+                  "operation": "youtubePlaylistItemsInsert",
+                  "args": {
+                    "part": [
+                      "snippet"
+                    ],
+                    "snippet": {
+                      "resourceId": {
+                        "kind": "youtube#video"
+                      }
+                    }
+                  },
+                  "bind": {
+                    "snippet.playlistId": "playlist.id",
+                    "snippet.resourceId.videoId": "results.items[0].id.videoId"
+                  }
+                },
+                "show": [
+                  "item.snippet.title"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reply-to-comment",
+            "title": "Reply to the newest comment",
+            "summary": "Load the latest comment on a video and respond to it.",
+            "steps": [
+              {
+                "title": "Fetch recent comments",
+                "body": "Ask for plain text so the comment has no HTML markup.",
+                "call": {
+                  "as": "threads",
+                  "operation": "youtubeCommentThreadsList",
+                  "args": {
+                    "part": [
+                      "snippet"
+                    ],
+                    "videoId": "Ks-_Mh1QhMc",
+                    "order": "time",
+                    "textFormat": "plainText",
+                    "maxResults": 10
+                  }
+                },
+                "show": [
+                  "threads.items[0].snippet.topLevelComment.snippet.textDisplay"
+                ]
+              },
+              {
+                "title": "Post a reply",
+                "body": "`parentId` points at the top-level comment of the thread.",
+                "call": {
+                  "as": "reply",
+                  "operation": "youtubeCommentsInsert",
+                  "args": {
+                    "part": [
+                      "snippet"
+                    ],
+                    "snippet": {
+                      "textOriginal": "Thanks for watching. Let us know what to cover next."
+                    }
+                  },
+                  "bind": {
+                    "snippet.parentId": "threads.items[0].snippet.topLevelComment.id"
+                  }
+                },
+                "show": [
+                  "reply.id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "schedule-live-stream",
+            "title": "Set up a live broadcast",
+            "summary": "Schedule a broadcast, create an ingestion stream, and bind them together.",
+            "steps": [
+              {
+                "title": "Schedule the broadcast",
+                "body": "The channel must be approved for live streaming.",
+                "call": {
+                  "as": "broadcast",
+                  "operation": "youtubeLiveBroadcastsInsert",
+                  "args": {
+                    "part": [
+                      "snippet",
+                      "status"
+                    ],
+                    "snippet": {
+                      "title": "Launch demo",
+                      "scheduledStartTime": "2027-01-20T17:00:00Z"
+                    },
+                    "status": {
+                      "privacyStatus": "unlisted",
+                      "selfDeclaredMadeForKids": false
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Create the stream",
+                "body": "The stream holds the RTMP settings for your encoder.",
+                "call": {
+                  "as": "stream",
+                  "operation": "youtubeLiveStreamsInsert",
+                  "args": {
+                    "part": [
+                      "snippet",
+                      "cdn"
+                    ],
+                    "snippet": {
+                      "title": "Launch demo encoder"
+                    },
+                    "cdn": {
+                      "ingestionType": "rtmp",
+                      "resolution": "1080p",
+                      "frameRate": "30fps"
+                    }
+                  }
+                },
+                "show": [
+                  "stream.cdn.ingestionInfo.ingestionAddress"
+                ]
+              },
+              {
+                "title": "Bind them",
+                "body": "Once the encoder is sending, `youtubeLiveBroadcastsTransition` can take the broadcast live.",
+                "call": {
+                  "as": "bound",
+                  "operation": "youtubeLiveBroadcastsBind",
+                  "args": {
+                    "part": [
+                      "id",
+                      "status",
+                      "contentDetails"
+                    ]
+                  },
+                  "bind": {
+                    "id": "broadcast.id",
+                    "streamId": "stream.id"
+                  }
+                },
+                "show": [
+                  "bound.contentDetails.boundStreamId"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "a2c975daef956c9a0df4ba88",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List results include `nextPageToken` when more pages exist. Pass it as `pageToken` and repeat the same filters. `maxResults` is usually capped at 50, and each page costs quota. `pageInfo.totalResults` is an approximation.",
+        "errors": "An error response holds an HTTP code, a message, and a `reason` such as `videoNotFound`, `forbidden`, or `commentsDisabled`. Lookups by ID for content that is private or gone often succeed with an empty `items` list. Most list calls accept exactly one filter, such as `id` or `mine`.",
+        "rateLimits": "Quota is daily and per project, resetting at midnight Pacific Time. By default a project gets 10,000 units a day for most methods, plus separate buckets of 100 `youtubeSearchList` calls and 100 `youtubeVideosInsert` calls. Most reads cost 1 unit and most writes 50. Running out returns 403 `quotaExceeded`. Batch up to 50 IDs per lookup and cache results.",
+        "webhooks": "The Data API itself has no webhooks. YouTube publishes push notifications for new uploads and metadata changes through the WebSub hub at `https://pubsubhubbub.appspot.com/subscribe`. For anything else, poll sparingly with low-cost list calls."
+      }
+    },
+    "groups": {
+      "hash": "56c8ac58abf2ae330ec3a2a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "videos",
+            "title": "Videos and search",
+            "summary": "Search YouTube and read, rate, and manage videos.",
+            "operations": [
+              "youtubeAbuseReportsInsert",
+              "youtubeSearchList",
+              "youtubeThumbnailsSet",
+              "youtubeVideoAbuseReportReasonsList",
+              "youtubeVideosList",
+              "youtubeVideosInsert",
+              "youtubeVideosUpdate",
+              "youtubeVideosDelete",
+              "youtubeVideosGetRating",
+              "youtubeVideosRate",
+              "youtubeVideosReportAbuse"
+            ]
+          },
+          {
+            "id": "channels",
+            "title": "Channels",
+            "summary": "Read channels and customize their pages.",
+            "operations": [
+              "youtubeActivitiesList",
+              "youtubeChannelBannersInsert",
+              "youtubeChannelSectionsList",
+              "youtubeChannelSectionsInsert",
+              "youtubeChannelSectionsUpdate",
+              "youtubeChannelSectionsDelete",
+              "youtubeChannelsList",
+              "youtubeChannelsUpdate",
+              "youtubeWatermarksSet",
+              "youtubeWatermarksUnset"
+            ]
+          },
+          {
+            "id": "playlists",
+            "title": "Playlists",
+            "summary": "Manage playlists and the videos in them.",
+            "operations": [
+              "youtubePlaylistItemsList",
+              "youtubePlaylistItemsInsert",
+              "youtubePlaylistItemsUpdate",
+              "youtubePlaylistItemsDelete",
+              "youtubePlaylistsList",
+              "youtubePlaylistsInsert",
+              "youtubePlaylistsUpdate",
+              "youtubePlaylistsDelete"
+            ]
+          },
+          {
+            "id": "comments",
+            "title": "Comments",
+            "summary": "Read, post, and moderate comments.",
+            "operations": [
+              "youtubeCommentThreadsList",
+              "youtubeCommentThreadsInsert",
+              "youtubeYoutubeV3UpdateCommentThreads",
+              "youtubeCommentsList",
+              "youtubeCommentsInsert",
+              "youtubeCommentsUpdate",
+              "youtubeCommentsDelete",
+              "youtubeCommentsMarkAsSpam",
+              "youtubeCommentsSetModerationStatus"
+            ]
+          },
+          {
+            "id": "captions",
+            "title": "Captions",
+            "summary": "Manage caption tracks on your videos.",
+            "operations": [
+              "youtubeCaptionsList",
+              "youtubeCaptionsInsert",
+              "youtubeCaptionsUpdate",
+              "youtubeCaptionsDelete",
+              "youtubeCaptionsDownload"
+            ]
+          },
+          {
+            "id": "live",
+            "title": "Live streaming",
+            "summary": "Schedule broadcasts and configure ingestion streams.",
+            "operations": [
+              "youtubeLiveBroadcastsList",
+              "youtubeLiveBroadcastsInsert",
+              "youtubeLiveBroadcastsUpdate",
+              "youtubeLiveBroadcastsDelete",
+              "youtubeLiveBroadcastsBind",
+              "youtubeLiveBroadcastsInsertCuepoint",
+              "youtubeLiveBroadcastsTransition",
+              "youtubeLiveStreamsList",
+              "youtubeLiveStreamsInsert",
+              "youtubeLiveStreamsUpdate",
+              "youtubeLiveStreamsDelete"
+            ]
+          },
+          {
+            "id": "live-chat",
+            "title": "Live chat",
+            "summary": "Read and moderate chat during live streams.",
+            "operations": [
+              "youtubeLiveChatBansInsert",
+              "youtubeLiveChatBansDelete",
+              "youtubeLiveChatMessagesList",
+              "youtubeLiveChatMessagesInsert",
+              "youtubeLiveChatMessagesDelete",
+              "youtubeLiveChatModeratorsList",
+              "youtubeLiveChatModeratorsInsert",
+              "youtubeLiveChatModeratorsDelete",
+              "youtubeSuperChatEventsList"
+            ]
+          },
+          {
+            "id": "audience",
+            "title": "Subscriptions and memberships",
+            "summary": "Follow channels and view subscribers and members.",
+            "operations": [
+              "youtubeMembersList",
+              "youtubeMembershipsLevelsList",
+              "youtubeSubscriptionsList",
+              "youtubeSubscriptionsInsert",
+              "youtubeSubscriptionsDelete"
+            ]
+          },
+          {
+            "id": "reference",
+            "title": "Reference data",
+            "summary": "Look up languages, regions, and categories.",
+            "operations": [
+              "youtubeI18NLanguagesList",
+              "youtubeI18NRegionsList",
+              "youtubeVideoCategoriesList"
+            ]
+          },
+          {
+            "id": "partners",
+            "title": "Partner links and other",
+            "summary": "Store linking for partners and other specialized calls.",
+            "operations": [
+              "youtubeTestsInsert",
+              "youtubeThirdPartyLinksList",
+              "youtubeThirdPartyLinksInsert",
+              "youtubeThirdPartyLinksUpdate",
+              "youtubeThirdPartyLinksDelete"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/youtubeAbuseReportsInsert": {
+      "hash": "dc3afdfefc4f239533daa557",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Files a report about abusive content on YouTube.",
+        "notes": "This method appears in Google's discovery document without public reference docs. For videos, use `youtubeVideosReportAbuse`.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "contentDetails"
+            ],
+            "description": "This channel repeatedly posts misleading links.",
+            "abuseTypes": [
+              {
+                "id": "spam"
+              }
+            ],
+            "subject": {
+              "id": "UC_x5XG1OV2P6uZZ5FSM9ttQ",
+              "typeId": "channel"
+            }
+          },
+          "read": [
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/youtubeActivitiesList": {
+      "hash": "0276a852d8abbfa388904b23",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the recent actions a channel took, mainly video uploads.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "contentDetails"
+            ],
+            "channelId": "UC_x5XG1OV2P6uZZ5FSM9ttQ",
+            "maxResults": 10
+          },
+          "read": [
+            "items[0].snippet.title",
+            "nextPageToken"
+          ]
+        }
+      }
+    },
+    "operations/youtubeCaptionsList": {
+      "hash": "2ce75ab93c06eba89e58777e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the caption tracks attached to a video.",
+        "notes": "Returns track metadata only. Caption calls require the `youtube.force-ssl` scope.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "videoId": "Ks-_Mh1QhMc"
+          },
+          "read": [
+            "items[0].id",
+            "items[0].snippet.language"
+          ]
+        }
+      }
+    },
+    "operations/youtubeCaptionsInsert": {
+      "hash": "dce976eaa89a36fe468c239f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a caption track to a video you own.",
+        "notes": "Caption creation needs the caption file sent to YouTube's upload endpoint. This client only describes the track metadata.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "body": {
+              "snippet": {
+                "videoId": "Ks-_Mh1QhMc",
+                "language": "en",
+                "name": "English",
+                "isDraft": true
+              }
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/youtubeCaptionsUpdate": {
+      "hash": "80f77ba5ba1879cb099dc0c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes whether a caption track is a draft.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "body": {
+              "id": "AUieDaZ8Qk3mWcT1yHn5RfL0pXo2VbJe",
+              "snippet": {
+                "isDraft": false
+              }
+            }
+          },
+          "read": [
+            "id",
+            "snippet.status"
+          ]
+        }
+      }
+    },
+    "operations/youtubeCaptionsDelete": {
+      "hash": "7b8e503b76ca3bf0020e49f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a caption track from a video.",
+        "example": {
+          "args": {
+            "id": "AUieDaZ8Qk3mWcT1yHn5RfL0pXo2VbJe"
+          }
+        }
+      }
+    },
+    "operations/youtubeCaptionsDownload": {
+      "hash": "3616a8f08fcb9bccb19fc5fa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the contents of a caption track.",
+        "notes": "The caller must be allowed to edit the video. `tfmt` picks a format such as `srt` or `vtt`, and `tlang` requests a machine translation.",
+        "example": {
+          "args": {
+            "id": "AUieDaZ8Qk3mWcT1yHn5RfL0pXo2VbJe",
+            "tfmt": "vtt"
+          }
+        }
+      }
+    },
+    "operations/youtubeChannelBannersInsert": {
+      "hash": "e22fe01bdab067c82acf9be5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a banner image for a channel and returns its URL.",
+        "notes": "The image goes to YouTube's upload endpoint, which this client has no argument for. Apply the returned URL as `brandingSettings.image.bannerExternalUrl` with `youtubeChannelsUpdate`.",
+        "example": {
+          "args": {
+            "channelId": "UC_x5XG1OV2P6uZZ5FSM9ttQ"
+          },
+          "read": [
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/youtubeChannelSectionsList": {
+      "hash": "b7a2c4d32c0bda2ba332f446",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the shelves that make up a channel's home page.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "contentDetails"
+            ],
+            "channelId": "UC_x5XG1OV2P6uZZ5FSM9ttQ"
+          },
+          "read": [
+            "items[0].snippet.type"
+          ]
+        }
+      }
+    },
+    "operations/youtubeChannelSectionsInsert": {
+      "hash": "2415edac1d9ad3c96b7e03e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a shelf to the signed-in user's channel page.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "contentDetails"
+            ],
+            "snippet": {
+              "type": "singlePlaylist",
+              "position": 0
+            },
+            "contentDetails": {
+              "playlists": [
+                "PLOU2XLYxmsIK9kJW0Y0Guly3ozJEMKOir"
+              ]
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/youtubeChannelSectionsUpdate": {
+      "hash": "4281561057c96246ee4745bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the content or position of a channel shelf.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "contentDetails"
+            ],
+            "id": "UC_x5XG1OV2P6uZZ5FSM9ttQ.Xk7mQ2pR9sT",
+            "snippet": {
+              "type": "singlePlaylist",
+              "position": 2
+            },
+            "contentDetails": {
+              "playlists": [
+                "PLOU2XLYxmsIK9kJW0Y0Guly3ozJEMKOir"
+              ]
+            }
+          },
+          "read": [
+            "snippet.position"
+          ]
+        }
+      }
+    },
+    "operations/youtubeChannelSectionsDelete": {
+      "hash": "d06ede71e5badca469c163c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a shelf from the channel page.",
+        "example": {
+          "args": {
+            "id": "UC_x5XG1OV2P6uZZ5FSM9ttQ.Xk7mQ2pR9sT"
+          }
+        }
+      }
+    },
+    "operations/youtubeChannelsList": {
+      "hash": "7624594f9868cf3ed99d677f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns channel details, statistics, and the uploads playlist ID.",
+        "notes": "Use `mine: true` for the signed-in user's channel.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "statistics",
+              "contentDetails"
+            ],
+            "id": [
+              "UC_x5XG1OV2P6uZZ5FSM9ttQ"
+            ]
+          },
+          "read": [
+            "items[0].snippet.title",
+            "items[0].statistics.subscriberCount"
+          ]
+        }
+      }
+    },
+    "operations/youtubeChannelsUpdate": {
+      "hash": "b44ecff426a0a9a331aab8e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a channel's branding settings, localizations, or status.",
+        "notes": "Only one part can be updated per call, and omitted fields in that part are cleared.",
+        "example": {
+          "args": {
+            "part": [
+              "brandingSettings"
+            ],
+            "id": "UC_x5XG1OV2P6uZZ5FSM9ttQ",
+            "brandingSettings": {
+              "channel": {
+                "description": "Tutorials and talks for developers.",
+                "keywords": "developers tutorials"
+              }
+            }
+          },
+          "read": [
+            "brandingSettings.channel.description"
+          ]
+        }
+      }
+    },
+    "operations/youtubeCommentThreadsList": {
+      "hash": "9d2dad68c937bfbf7fd2fabd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists top-level comment threads on a video or across a channel.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "replies"
+            ],
+            "videoId": "Ks-_Mh1QhMc",
+            "order": "relevance",
+            "textFormat": "plainText",
+            "maxResults": 20
+          },
+          "read": [
+            "items[0].snippet.topLevelComment.snippet.textDisplay",
+            "items[0].snippet.totalReplyCount"
+          ]
+        }
+      }
+    },
+    "operations/youtubeCommentThreadsInsert": {
+      "hash": "b426238d8ed43b47c51f1060",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a new top-level comment on a video.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "snippet": {
+              "videoId": "Ks-_Mh1QhMc",
+              "topLevelComment": {
+                "snippet": {
+                  "textOriginal": "Thanks for walking through pagination so clearly."
+                }
+              }
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/youtubeYoutubeV3UpdateCommentThreads": {
+      "hash": "4c22f591b57ba14b7b6ed65a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a comment thread in the way older API versions allowed.",
+        "notes": "YouTube retired this method. Edit the comment itself with `youtubeCommentsUpdate`.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "id": "UgzQ7mK2pLx9VbN4rT54AaABAg",
+            "snippet": {
+              "topLevelComment": {
+                "snippet": {
+                  "textOriginal": "Updated: the example at 3:12 helped most."
+                }
+              }
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/youtubeCommentsList": {
+      "hash": "b0987c85b7ec7e56ced6814e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists replies to a comment or fetches specific comments.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "parentId": "UgzQ7mK2pLx9VbN4rT54AaABAg",
+            "textFormat": "plainText"
+          },
+          "read": [
+            "items[0].snippet.textDisplay"
+          ]
+        }
+      }
+    },
+    "operations/youtubeCommentsInsert": {
+      "hash": "cf303714f7367fce34f9cf88",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replies to an existing top-level comment.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "snippet": {
+              "parentId": "UgzQ7mK2pLx9VbN4rT54AaABAg",
+              "textOriginal": "Glad it was useful!"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/youtubeCommentsUpdate": {
+      "hash": "d2bce14ca1ffe5b46d2cc081",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the text of a comment you wrote.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "id": "UgzQ7mK2pLx9VbN4rT54AaABAg.9xYzW1vUtS3",
+            "snippet": {
+              "textOriginal": "Glad it was useful! A follow-up is coming Friday."
+            }
+          },
+          "read": [
+            "snippet.textDisplay"
+          ]
+        }
+      }
+    },
+    "operations/youtubeCommentsDelete": {
+      "hash": "4f5d369106b25ce57a9bf1c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one of your own comments.",
+        "notes": "To remove someone else's comment on your channel, reject it with `youtubeCommentsSetModerationStatus`.",
+        "example": {
+          "args": {
+            "id": "UgzQ7mK2pLx9VbN4rT54AaABAg.9xYzW1vUtS3"
+          }
+        }
+      }
+    },
+    "operations/youtubeCommentsMarkAsSpam": {
+      "hash": "7a79d641209d870c89f646ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Flags comments as spam in an older version of the API.",
+        "notes": "YouTube no longer supports this method. Use `youtubeCommentsSetModerationStatus` on your own channel.",
+        "example": {
+          "args": {
+            "id": [
+              "UgzQ7mK2pLx9VbN4rT54AaABAg"
+            ]
+          }
+        }
+      }
+    },
+    "operations/youtubeCommentsSetModerationStatus": {
+      "hash": "2053798ebcce81548c7b2113",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Approves, holds, or rejects comments on your channel.",
+        "notes": "`banAuthor` applies only with `rejected`.",
+        "example": {
+          "args": {
+            "id": [
+              "UgzQ7mK2pLx9VbN4rT54AaABAg"
+            ],
+            "moderationStatus": "rejected",
+            "banAuthor": false
+          }
+        }
+      }
+    },
+    "operations/youtubeI18NLanguagesList": {
+      "hash": "c7fb820508f3d199604ac9d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the interface languages YouTube supports.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "hl": "en_US"
+          },
+          "read": [
+            "items[0].snippet.hl",
+            "items[0].snippet.name"
+          ]
+        }
+      }
+    },
+    "operations/youtubeI18NRegionsList": {
+      "hash": "5ce4bab1b20395dd4c9c74e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the content regions YouTube supports.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "hl": "en_US"
+          },
+          "read": [
+            "items[0].snippet.gl"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveBroadcastsList": {
+      "hash": "b52baf764d6f9c8d6e562d02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the live broadcasts on the user's channel.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "status"
+            ],
+            "broadcastStatus": "upcoming",
+            "maxResults": 10
+          },
+          "read": [
+            "items[0].snippet.title",
+            "items[0].snippet.liveChatId"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveBroadcastsInsert": {
+      "hash": "1a1a73d530c3b49b32c0bdbc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules a live broadcast on the user's channel.",
+        "notes": "Live streaming must be enabled on the channel.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "status"
+            ],
+            "snippet": {
+              "title": "Weekly community Q&A",
+              "scheduledStartTime": "2027-01-14T18:00:00Z"
+            },
+            "status": {
+              "privacyStatus": "unlisted",
+              "selfDeclaredMadeForKids": false
+            }
+          },
+          "read": [
+            "id",
+            "status.lifeCycleStatus"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveBroadcastsUpdate": {
+      "hash": "0ba47cdf5b17013f98652199",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the details or schedule of a broadcast.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "id": "n8QkV3xLm0A",
+            "snippet": {
+              "title": "Weekly community Q&A (moved)",
+              "scheduledStartTime": "2027-01-15T18:00:00Z"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveBroadcastsDelete": {
+      "hash": "4b630c1d59070606e185064c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a broadcast from the channel.",
+        "example": {
+          "args": {
+            "id": "n8QkV3xLm0A"
+          }
+        }
+      }
+    },
+    "operations/youtubeLiveBroadcastsBind": {
+      "hash": "6a71153f5fb12607b29ae931",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Connects a broadcast to the stream that feeds it video.",
+        "notes": "Omit `streamId` to unbind.",
+        "example": {
+          "args": {
+            "part": [
+              "id",
+              "contentDetails"
+            ],
+            "id": "n8QkV3xLm0A",
+            "streamId": "x5XG1OV2P6uZZ5FSM9ttQ1799000000000000"
+          },
+          "read": [
+            "contentDetails.boundStreamId"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveBroadcastsInsertCuepoint": {
+      "hash": "4f9e0bc7cfa5c316e188151c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Inserts an ad break marker into a live broadcast.",
+        "notes": "`queryId` is the broadcast ID. Ad breaks require a monetized broadcast.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "queryId": "n8QkV3xLm0A",
+            "cueType": "cueTypeAd",
+            "durationSecs": 30
+          },
+          "read": [
+            "cueType",
+            "durationSecs"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveBroadcastsTransition": {
+      "hash": "f2b6f289dcb0365d661e611e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a broadcast into testing, live, or completed state.",
+        "notes": "The bound stream must be active before going live.",
+        "example": {
+          "args": {
+            "part": [
+              "status"
+            ],
+            "id": "n8QkV3xLm0A",
+            "broadcastStatus": "live"
+          },
+          "read": [
+            "status.lifeCycleStatus"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveChatBansInsert": {
+      "hash": "8bf2415138d736289a4ad63b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Bans a user from a live chat temporarily or permanently.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "snippet": {
+              "liveChatId": "Cg0KC244UWtWM3hMbTBB",
+              "type": "temporary",
+              "banDurationSeconds": "300",
+              "bannedUserDetails": {
+                "channelId": "UCtVd0c0tGXuTSbU5d8cSBUg"
+              }
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveChatBansDelete": {
+      "hash": "0c66d5dda77efe9676a24bbe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lifts a ban in a live chat.",
+        "example": {
+          "args": {
+            "id": "LCC.CjYKChVwZXJtYW5lbnRfYmFuEiwKCiK0"
+          }
+        }
+      }
+    },
+    "operations/youtubeLiveChatMessagesList": {
+      "hash": "649c10327c0a5f18bfaeaa42",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the latest messages in a live chat.",
+        "notes": "Wait `pollingIntervalMillis` before polling again with `nextPageToken`.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "authorDetails"
+            ],
+            "liveChatId": "Cg0KC244UWtWM3hMbTBB",
+            "maxResults": 200
+          },
+          "read": [
+            "items[0].snippet.displayMessage",
+            "pollingIntervalMillis"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveChatMessagesInsert": {
+      "hash": "69d61ba7b779819ef1ee4196",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a message to a live chat.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "snippet": {
+              "liveChatId": "Cg0KC244UWtWM3hMbTBB",
+              "type": "textMessageEvent",
+              "textMessageEventDetails": {
+                "messageText": "Welcome in! Drop your questions here."
+              }
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveChatMessagesDelete": {
+      "hash": "e600c04bb3bbfd707b21ae1a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a message from a live chat.",
+        "example": {
+          "args": {
+            "id": "LCC.CjgKDQoLbjhRa1YzeExtMEESKwoYVUNfeDVYRzFPVjJQNnVaWjVGU005dHRR"
+          }
+        }
+      }
+    },
+    "operations/youtubeLiveChatModeratorsList": {
+      "hash": "129807c9b10d11fb82ec5359",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the moderators assigned to a live chat.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "liveChatId": "Cg0KC244UWtWM3hMbTBB"
+          },
+          "read": [
+            "items[0].snippet.moderatorDetails.displayName"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveChatModeratorsInsert": {
+      "hash": "33fc8fed3b90c98b1e5d3c20",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Makes another channel a moderator of a live chat.",
+        "notes": "Only the chat owner can add moderators.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "snippet": {
+              "liveChatId": "Cg0KC244UWtWM3hMbTBB",
+              "moderatorDetails": {
+                "channelId": "UCtVd0c0tGXuTSbU5d8cSBUg"
+              }
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveChatModeratorsDelete": {
+      "hash": "7e65fcd77c97059c83ea3f65",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a moderator's role in a live chat.",
+        "example": {
+          "args": {
+            "id": "LCC.ChgKDQoLbjhRa1YzeExtMEESB21vZF9pZA"
+          }
+        }
+      }
+    },
+    "operations/youtubeLiveStreamsList": {
+      "hash": "9462533c2e6ce27ac506fc93",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the ingestion streams configured for the channel.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "status"
+            ],
+            "mine": true
+          },
+          "read": [
+            "items[0].id",
+            "items[0].status.streamStatus"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveStreamsInsert": {
+      "hash": "bc1a2c8ce93b746ae17e212f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an ingestion stream that an encoder can send video to.",
+        "notes": "Keep `cdn.ingestionInfo.streamName` secret. Anyone with it can stream to the channel.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "cdn"
+            ],
+            "snippet": {
+              "title": "Studio encoder"
+            },
+            "cdn": {
+              "ingestionType": "rtmp",
+              "resolution": "1080p",
+              "frameRate": "30fps"
+            }
+          },
+          "read": [
+            "id",
+            "cdn.ingestionInfo.ingestionAddress"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveStreamsUpdate": {
+      "hash": "a6eee13aa75b92cd46a9ea20",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the title or format of an ingestion stream.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "id": "x5XG1OV2P6uZZ5FSM9ttQ1799000000000000",
+            "snippet": {
+              "title": "Backup encoder",
+              "description": "Second machine in the studio"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/youtubeLiveStreamsDelete": {
+      "hash": "c43123745953316a3167cd9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an ingestion stream.",
+        "example": {
+          "args": {
+            "id": "x5XG1OV2P6uZZ5FSM9ttQ1799000000000000"
+          }
+        }
+      }
+    },
+    "operations/youtubeMembersList": {
+      "hash": "35c8216ee6232a08fe3fec27",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the paying members of the creator's channel.",
+        "notes": "Requires the channel memberships scope and approval from YouTube for your project.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "mode": "all_current",
+            "maxResults": 100
+          },
+          "read": [
+            "items[0].snippet.memberDetails.displayName"
+          ]
+        }
+      }
+    },
+    "operations/youtubeMembershipsLevelsList": {
+      "hash": "e616d708a842b59ecfa39398",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the membership tiers a creator offers.",
+        "example": {
+          "args": {
+            "part": [
+              "id",
+              "snippet"
+            ]
+          },
+          "read": [
+            "items[0].snippet.levelDetails.displayName"
+          ]
+        }
+      }
+    },
+    "operations/youtubePlaylistItemsList": {
+      "hash": "4571ad8158cbc255fcbf2868",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the videos inside a playlist.",
+        "notes": "Reading a channel's uploads playlist is the cheapest way to list its videos.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "contentDetails"
+            ],
+            "playlistId": "UU_x5XG1OV2P6uZZ5FSM9ttQ",
+            "maxResults": 25
+          },
+          "read": [
+            "items[0].contentDetails.videoId",
+            "nextPageToken"
+          ]
+        }
+      }
+    },
+    "operations/youtubePlaylistItemsInsert": {
+      "hash": "8b6a784d6de8b827ab4062bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a video to a playlist.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "snippet": {
+              "playlistId": "PLOU2XLYxmsIK9kJW0Y0Guly3ozJEMKOir",
+              "resourceId": {
+                "kind": "youtube#video",
+                "videoId": "Ks-_Mh1QhMc"
+              }
+            }
+          },
+          "read": [
+            "id",
+            "snippet.position"
+          ]
+        }
+      }
+    },
+    "operations/youtubePlaylistItemsUpdate": {
+      "hash": "8dfa6e1c2d6672dddf2f8660",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves an item to another position in its playlist.",
+        "notes": "The playlist must use manual ordering.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "id": "UExPVTJYTFl4bXNJSTlrSlcwWTBHdWx5M296SkVNS09pci41NkI0NEY2RDEwNTU3Q0M2",
+            "snippet": {
+              "playlistId": "PLOU2XLYxmsIK9kJW0Y0Guly3ozJEMKOir",
+              "position": 0,
+              "resourceId": {
+                "kind": "youtube#video",
+                "videoId": "Ks-_Mh1QhMc"
+              }
+            }
+          },
+          "read": [
+            "snippet.position"
+          ]
+        }
+      }
+    },
+    "operations/youtubePlaylistItemsDelete": {
+      "hash": "f4cc0a71438a0491513e5d89",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one entry from a playlist.",
+        "notes": "`id` is the playlist item ID, which differs from the video ID.",
+        "example": {
+          "args": {
+            "id": "UExPVTJYTFl4bXNJSTlrSlcwWTBHdWx5M296SkVNS09pci41NkI0NEY2RDEwNTU3Q0M2"
+          }
+        }
+      }
+    },
+    "operations/youtubePlaylistsList": {
+      "hash": "c1b344bdd293d11c8b0fd6e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists playlists owned by a channel or matched by ID.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "contentDetails"
+            ],
+            "mine": true,
+            "maxResults": 25
+          },
+          "read": [
+            "items[0].snippet.title",
+            "items[0].contentDetails.itemCount"
+          ]
+        }
+      }
+    },
+    "operations/youtubePlaylistsInsert": {
+      "hash": "f963a333ff27583dea67147f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a playlist on the user's channel.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "status"
+            ],
+            "snippet": {
+              "title": "API walkthroughs",
+              "description": "Hands-on guides to the YouTube Data API."
+            },
+            "status": {
+              "privacyStatus": "unlisted"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/youtubePlaylistsUpdate": {
+      "hash": "fb732806bd7781957dbdff89",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a playlist's title, description, or visibility.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "status"
+            ],
+            "id": "PLOU2XLYxmsIK9kJW0Y0Guly3ozJEMKOir",
+            "snippet": {
+              "title": "API walkthroughs",
+              "description": "Hands-on guides, updated weekly."
+            },
+            "status": {
+              "privacyStatus": "public"
+            }
+          },
+          "read": [
+            "snippet.title",
+            "status.privacyStatus"
+          ]
+        }
+      }
+    },
+    "operations/youtubePlaylistsDelete": {
+      "hash": "fca7d46bdf7141ba309f18bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one of the user's playlists.",
+        "notes": "The videos themselves are kept.",
+        "example": {
+          "args": {
+            "id": "PLOU2XLYxmsIK9kJW0Y0Guly3ozJEMKOir"
+          }
+        }
+      }
+    },
+    "operations/youtubeSearchList": {
+      "hash": "1cffaa1c5aecf6494b307842",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches YouTube for videos, channels, and playlists.",
+        "notes": "Results carry only basic info. Pass the video IDs to `youtubeVideosList` for statistics and duration.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "q": "sourdough starter for beginners",
+            "type": [
+              "video"
+            ],
+            "maxResults": 10
+          },
+          "read": [
+            "items[0].id.videoId",
+            "items[0].snippet.title"
+          ]
+        }
+      }
+    },
+    "operations/youtubeSubscriptionsList": {
+      "hash": "a11b754676c450b1830ae4f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the channels a user follows or the user's subscribers.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "mine": true,
+            "order": "alphabetical",
+            "maxResults": 50
+          },
+          "read": [
+            "items[0].snippet.title",
+            "items[0].snippet.resourceId.channelId"
+          ]
+        }
+      }
+    },
+    "operations/youtubeSubscriptionsInsert": {
+      "hash": "4808c707465c64d2fc182990",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes the user to a channel.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "snippet": {
+              "resourceId": {
+                "kind": "youtube#channel",
+                "channelId": "UC_x5XG1OV2P6uZZ5FSM9ttQ"
+              }
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/youtubeSubscriptionsDelete": {
+      "hash": "72e8ac89bd95d1525b7acf41",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unsubscribes the user by removing a subscription.",
+        "example": {
+          "args": {
+            "id": "gB8u-W0aQ2fLx7Zt4NmR1cVd9HsJ6kYpE3oAiUbTqXw"
+          }
+        }
+      }
+    },
+    "operations/youtubeSuperChatEventsList": {
+      "hash": "87ff63f4a4b3c8a05639cf50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists Super Chat purchases from the channel's recent live streams.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "maxResults": 25
+          },
+          "read": [
+            "items[0].snippet.displayString",
+            "items[0].snippet.commentText"
+          ]
+        }
+      }
+    },
+    "operations/youtubeTestsInsert": {
+      "hash": "886a5f9b1c6c178f29b26a67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Submits a sample resource to an internal test collection.",
+        "notes": "Exposed in Google's discovery document with no public documentation. Skip it in production code.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "id": "sample-resource-1",
+            "featuredPart": true,
+            "snippet": {}
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/youtubeThirdPartyLinksList": {
+      "hash": "a06f6c9943e9e0bb9d7389c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists links between a channel and external services such as stores.",
+        "notes": "Intended for approved shopping partners.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "status"
+            ],
+            "type": "channelToStoreLink"
+          },
+          "read": [
+            "items[0].status.linkStatus"
+          ]
+        }
+      }
+    },
+    "operations/youtubeThirdPartyLinksInsert": {
+      "hash": "a664284ba5ab2b663bec5ef3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Links a channel to an external store.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "snippet": {
+              "type": "channelToStoreLink",
+              "channelToStoreLink": {
+                "merchantId": "528193746",
+                "storeName": "Harbor Goods",
+                "storeUrl": "https://shop.example.com"
+              }
+            }
+          },
+          "read": [
+            "status.linkStatus"
+          ]
+        }
+      }
+    },
+    "operations/youtubeThirdPartyLinksUpdate": {
+      "hash": "3f53703e86d717a6da08c18e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an existing link between a channel and a store.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "linkingToken": "8c1f6e2a-4b7d-4a39-9e05-d2c6b1a7f384",
+            "snippet": {
+              "type": "channelToStoreLink",
+              "channelToStoreLink": {
+                "merchantId": "528193746",
+                "storeName": "Harbor Goods Outlet",
+                "storeUrl": "https://shop.example.com/outlet"
+              }
+            }
+          },
+          "read": [
+            "status.linkStatus"
+          ]
+        }
+      }
+    },
+    "operations/youtubeThirdPartyLinksDelete": {
+      "hash": "e634ad777dd1ebed235df249",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the link between a channel and an external store.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "linkingToken": "8c1f6e2a-4b7d-4a39-9e05-d2c6b1a7f384",
+            "type": "channelToStoreLink"
+          }
+        }
+      }
+    },
+    "operations/youtubeThumbnailsSet": {
+      "hash": "aa3b6038b1a43f5ba20e7e84",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets a custom thumbnail image on a video.",
+        "notes": "YouTube expects the image file at its upload endpoint. This client has no argument for the image.",
+        "example": {
+          "args": {
+            "videoId": "Ks-_Mh1QhMc"
+          },
+          "read": [
+            "items[0].default.url"
+          ]
+        }
+      }
+    },
+    "operations/youtubeVideoAbuseReportReasonsList": {
+      "hash": "ef2089dc9343b5403fe0fabd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the reasons available when reporting a video.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "hl": "en_US"
+          },
+          "read": [
+            "items[0].id",
+            "items[0].snippet.label"
+          ]
+        }
+      }
+    },
+    "operations/youtubeVideoCategoriesList": {
+      "hash": "f3b223b0ddb488e33699ac9b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the video categories used in a region.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "regionCode": "US"
+          },
+          "read": [
+            "items[0].id",
+            "items[0].snippet.title"
+          ]
+        }
+      }
+    },
+    "operations/youtubeVideosList": {
+      "hash": "d17876809828addc79e1a569",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details and statistics for videos, or a region's popular chart.",
+        "notes": "Up to 50 IDs fit in one call. Counts are strings and `duration` is an ISO 8601 period.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "contentDetails",
+              "statistics"
+            ],
+            "id": [
+              "Ks-_Mh1QhMc",
+              "M7lc1UVf-VE"
+            ]
+          },
+          "read": [
+            "items[0].statistics.viewCount",
+            "items[0].contentDetails.duration"
+          ]
+        }
+      }
+    },
+    "operations/youtubeVideosInsert": {
+      "hash": "e8b953b9079e6f2016a1171e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a new video to the user's channel.",
+        "notes": "Uploading requires sending the video file to YouTube's upload endpoint. This client has no argument for the file.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet",
+              "status"
+            ],
+            "notifySubscribers": false,
+            "body": {
+              "snippet": {
+                "title": "Release notes walkthrough",
+                "categoryId": "28"
+              },
+              "status": {
+                "privacyStatus": "private",
+                "selfDeclaredMadeForKids": false
+              }
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/youtubeVideosUpdate": {
+      "hash": "286c310df81c09f2f19b2315",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the metadata or visibility of a video you own.",
+        "notes": "Properties left out of an included part are reset, so read the video first and send the full part. `snippet.title` and `snippet.categoryId` are required.",
+        "example": {
+          "args": {
+            "part": [
+              "snippet"
+            ],
+            "id": "Ks-_Mh1QhMc",
+            "snippet": {
+              "title": "YouTube Developers Live: Embedded Web Player Customization",
+              "description": "How to customize the embedded player.",
+              "categoryId": "28"
+            }
+          },
+          "read": [
+            "snippet.title"
+          ]
+        }
+      }
+    },
+    "operations/youtubeVideosDelete": {
+      "hash": "1cb6040f4d9cc09ef7bed0d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a video from the channel.",
+        "example": {
+          "args": {
+            "id": "n8QkV3xLm0A"
+          }
+        }
+      }
+    },
+    "operations/youtubeVideosGetRating": {
+      "hash": "93395051be677042eb561de3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows whether the user liked or disliked each of the given videos.",
+        "example": {
+          "args": {
+            "id": [
+              "Ks-_Mh1QhMc",
+              "M7lc1UVf-VE"
+            ]
+          },
+          "read": [
+            "items[0].rating"
+          ]
+        }
+      }
+    },
+    "operations/youtubeVideosRate": {
+      "hash": "c17643f4cf47c86e01057535",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Likes or dislikes a video, or clears the user's rating.",
+        "example": {
+          "args": {
+            "id": "Ks-_Mh1QhMc",
+            "rating": "like"
+          }
+        }
+      }
+    },
+    "operations/youtubeVideosReportAbuse": {
+      "hash": "797254fca9c6a030bc7aa99a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports a video to YouTube for review.",
+        "notes": "Take `reasonId` from `youtubeVideoAbuseReportReasonsList`.",
+        "example": {
+          "args": {
+            "videoId": "n8QkV3xLm0A",
+            "reasonId": "S",
+            "comments": "The description links to a fake giveaway."
+          }
+        }
+      }
+    },
+    "operations/youtubeWatermarksSet": {
+      "hash": "f817af59e04e36e236faba7f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Places a branding watermark over the videos on a channel.",
+        "notes": "YouTube expects a watermark image at its upload endpoint, which this client does not describe.",
+        "example": {
+          "args": {
+            "channelId": "UC_x5XG1OV2P6uZZ5FSM9ttQ",
+            "body": {
+              "timing": {
+                "type": "offsetFromStart",
+                "offsetMs": "5000",
+                "durationMs": "15000"
+              },
+              "position": {
+                "type": "corner",
+                "cornerPosition": "topRight"
+              }
+            }
+          }
+        }
+      }
+    },
+    "operations/youtubeWatermarksUnset": {
+      "hash": "52f7220bd8a293373dc5811a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the branding watermark from a channel's videos.",
+        "example": {
+          "args": {
+            "channelId": "UC_x5XG1OV2P6uZZ5FSM9ttQ"
+          }
+        }
+      }
+    }
+  }
+}

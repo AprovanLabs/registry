@@ -1,0 +1,5159 @@
+{
+  "schemaVersion": 1,
+  "provider": "front",
+  "units": {
+    "overview": {
+      "hash": "e6b805fe4b8422c104f1d928",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Front Core API gives programmatic access to Front, a shared inbox and customer operations platform. It covers conversations, messages, contacts, accounts, inboxes, teammates, knowledge bases, and analytics.",
+        "audience": "Operations engineers and integration developers who route customer conversations, sync CRM data into Front, build apps for Front customers, or pull support data into reporting tools.",
+        "capabilities": [
+          "Search conversations and assign, tag, snooze, or archive them",
+          "Send messages and replies, or leave drafts for teammates to review",
+          "Bring outside traffic into Front through custom channels and message imports",
+          "Add internal comments and followers to conversations",
+          "Sync contacts, contact lists, and accounts with another system",
+          "Manage inboxes, teams, teammate access, shifts, and time off",
+          "Publish and translate knowledge base articles",
+          "Track activity events and run analytics reports and exports"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "52816478e490fec4d311612e",
+      "refs": "ab2a6a680891574f864c6dfe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "As a Front admin, open **Settings > Developers**, go to the **API Tokens** tab, and create a token with the **Access resources** feature and read access to inboxes in your shared workspaces. Copy the token and connect it as this provider's credential.",
+        "call": {
+          "operation": "listInboxes",
+          "args": {},
+          "description": "Lists the inboxes the token can access.",
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        },
+        "result": "This prints the ID and name of the first inbox the token can see. Keep the `inb_` ID for calls such as `listInboxConversations`. If no inboxes come back, check that the token includes the shared workspaces that own them."
+      }
+    },
+    "authentication": {
+      "hash": "c069a3d59d88cb7a804a9982",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Front accepts a bearer token in the `Authorization` header. Use a company-level API token for integrations inside your own Front instance. Public integrations offered to other Front customers must use OAuth 2.0 unless Front grants an exception. Each token's reach depends on its features, its namespaces (global, shared, and private resources), and per-resource read, write, delete, and send permissions.",
+        "setup": [
+          "Sign in as a Front admin and open **Settings > Developers**.",
+          "On the **API Tokens** tab, choose **Create API token** and give it a name that says where it is used.",
+          "Enable **Access resources**. Add **Application triggers** only if you call `triggerAppEvent`.",
+          "Select the namespaces the token needs: global resources, specific shared workspaces, or private resources. Each teammate must also enable API access for private resources.",
+          "Grant only the read, write, delete, and send permissions your integration uses.",
+          "Create the token and copy it right away, because Front shows it only once. Store it as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "conversations:read",
+            "description": "List, search, and read conversations."
+          },
+          {
+            "name": "conversations:write",
+            "description": "Change conversation status, assignee, inbox, tags, followers, links, and reminders."
+          },
+          {
+            "name": "messages:read",
+            "description": "Read messages and their seen receipts."
+          },
+          {
+            "name": "messages:send",
+            "description": "Send new outbound messages and replies to customers."
+          },
+          {
+            "name": "messages:write",
+            "description": "Import messages, receive custom channel messages, and mark messages as seen."
+          },
+          {
+            "name": "drafts:write",
+            "description": "Create and edit drafts without sending them."
+          },
+          {
+            "name": "comments:write",
+            "description": "Post, reply to, and update internal comments."
+          },
+          {
+            "name": "contacts:write",
+            "description": "Create, update, and merge contacts and manage contact lists."
+          },
+          {
+            "name": "inboxes:read",
+            "description": "List and read inboxes."
+          },
+          {
+            "name": "teammates:read",
+            "description": "List teammates, followers, and inbox members."
+          },
+          {
+            "name": "events:*:read",
+            "description": "Read the activity event feed."
+          },
+          {
+            "name": "analytics:read",
+            "description": "Create and fetch analytics reports and exports."
+          }
+        ],
+        "docsUrl": "https://dev.frontapp.com/docs/authentication"
+      }
+    },
+    "guides": {
+      "hash": "e2df662e59ad1afe9fdd817a",
+      "refs": "48837c7b1fc0cc0b996fd11d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "triage-conversation",
+            "title": "Triage an unassigned conversation",
+            "summary": "Find an unassigned conversation, create an escalation tag for it, then tag and assign it in one update.",
+            "steps": [
+              {
+                "title": "Find an unassigned conversation",
+                "body": "Search for conversations nobody owns yet. Results come back with the most recent activity first.",
+                "call": {
+                  "as": "matches",
+                  "operation": "searchConversations",
+                  "args": {
+                    "query": "is:unassigned",
+                    "limit": 1
+                  }
+                },
+                "show": [
+                  "matches._total"
+                ]
+              },
+              {
+                "title": "Create a company tag",
+                "body": "A company tag works in every team. In a running integration, create it once and store the ID.",
+                "call": {
+                  "as": "tag",
+                  "operation": "createCompanyTag",
+                  "args": {
+                    "name": "Needs review",
+                    "highlight": "orange",
+                    "is_visible_in_conversation_lists": true
+                  }
+                }
+              },
+              {
+                "title": "Tag and assign the conversation",
+                "body": "Pass the assignee as an email alias so you do not need a separate lookup. `tag_ids` replaces the conversation's tags, which suits a fresh, untagged conversation.",
+                "call": {
+                  "as": "update",
+                  "operation": "updateConversation",
+                  "args": {
+                    "assignee_id": "alt:email:dana@example.com"
+                  },
+                  "bind": {
+                    "conversation_id": "matches._results[0].id",
+                    "tag_ids[0]": "tag.id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm the change",
+                "body": "The update returns no content, so read the conversation back to check its status and assignee.",
+                "call": {
+                  "as": "conversation",
+                  "operation": "getConversationById",
+                  "args": {},
+                  "bind": {
+                    "conversation_id": "matches._results[0].id"
+                  }
+                },
+                "show": [
+                  "conversation.status",
+                  "conversation.assignee"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "draft-reply",
+            "title": "Prepare a draft reply for review",
+            "summary": "Locate the channel behind a conversation and save a shared draft reply that a teammate can send.",
+            "inputs": {
+              "conversationId": "cnv_yo1kg5q"
+            },
+            "steps": [
+              {
+                "title": "Find the conversation's inbox",
+                "body": "Drafts must name the channel they will be sent from, and channels live inside inboxes.",
+                "call": {
+                  "as": "inboxes",
+                  "operation": "listConversationInboxes",
+                  "args": {},
+                  "bind": {
+                    "conversation_id": "conversationId"
+                  }
+                }
+              },
+              {
+                "title": "Look up the inbox's channels",
+                "body": "Check the channel type before using it. Inboxes with several channels may need your own selection logic.",
+                "call": {
+                  "as": "channels",
+                  "operation": "listInboxChannels",
+                  "args": {},
+                  "bind": {
+                    "inbox_id": "inboxes._results[0].id"
+                  }
+                },
+                "show": [
+                  "channels._results[0].type"
+                ]
+              },
+              {
+                "title": "Save the draft reply",
+                "body": "A shared draft is visible to everyone with access to the conversation. Nothing is sent until a teammate sends it.",
+                "call": {
+                  "as": "draft",
+                  "operation": "createDraftReply",
+                  "args": {
+                    "body": "<p>Thanks for reaching out. We are checking on your order and will follow up today.</p>",
+                    "mode": "shared"
+                  },
+                  "bind": {
+                    "conversation_id": "conversationId",
+                    "channel_id": "channels._results[0].id"
+                  }
+                },
+                "show": [
+                  "draft.id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sync-account-contact",
+            "title": "Sync an account and contact from a CRM",
+            "summary": "Create an account keyed by a CRM identifier, add a contact to it, and verify the membership.",
+            "steps": [
+              {
+                "title": "Create the account",
+                "body": "Keep the CRM identifier in `external_id` so you can find this account again with the `alt:ext_id:` alias.",
+                "call": {
+                  "as": "account",
+                  "operation": "createAccount",
+                  "args": {
+                    "name": "Harbor Supply Co",
+                    "domains": [
+                      "harborsupply.example.com"
+                    ],
+                    "external_id": "crm-48213"
+                  }
+                }
+              },
+              {
+                "title": "Create the contact",
+                "body": "Every contact needs at least one handle with its source.",
+                "call": {
+                  "as": "contact",
+                  "operation": "createContact",
+                  "args": {
+                    "name": "Priya Shah",
+                    "handles": [
+                      {
+                        "handle": "priya@harborsupply.example.com",
+                        "source": "email"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "title": "Attach the contact to the account",
+                "body": "Link the two records by their new IDs.",
+                "call": {
+                  "as": "membership",
+                  "operation": "addContactToAccount",
+                  "args": {},
+                  "bind": {
+                    "account_id": "account.id",
+                    "contact_ids[0]": "contact.id"
+                  }
+                }
+              },
+              {
+                "title": "Verify the account's contacts",
+                "body": "List the contacts on the account to confirm the link.",
+                "call": {
+                  "as": "members",
+                  "operation": "listAccountContacts",
+                  "args": {},
+                  "bind": {
+                    "account_id": "account.id"
+                  }
+                },
+                "show": [
+                  "members._results[0].name"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "publish-help-article",
+            "title": "Publish a knowledge base article",
+            "summary": "Add a category to a knowledge base, draft an article in it, and publish the article.",
+            "steps": [
+              {
+                "title": "Pick a knowledge base",
+                "body": "List your knowledge bases and use the first one.",
+                "call": {
+                  "as": "bases",
+                  "operation": "listKnowledgeBases",
+                  "args": {}
+                },
+                "show": [
+                  "bases._results[0].type"
+                ]
+              },
+              {
+                "title": "Create a category",
+                "body": "Categories organize articles. Choose the category now, because moving an article later is outside what the update operation accepts.",
+                "call": {
+                  "as": "category",
+                  "operation": "createKnowledgeBaseCategoryInDefaultLocale",
+                  "args": {
+                    "name": "Returns"
+                  },
+                  "bind": {
+                    "knowledge_base_id": "bases._results[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Draft the article",
+                "body": "Write the content as HTML and save it as a draft in the new category.",
+                "call": {
+                  "as": "article",
+                  "operation": "createArticleInAKnowledgeBaseInDefaultLocale",
+                  "args": {
+                    "subject": "Start a return",
+                    "content": "<p>Open your order confirmation and select <strong>Start a return</strong> within 30 days.</p>",
+                    "status": "draft"
+                  },
+                  "bind": {
+                    "knowledge_base_id": "bases._results[0].id",
+                    "category_id": "category.id"
+                  }
+                }
+              },
+              {
+                "title": "Publish the article",
+                "body": "Switch the status to `published` and read back the slug.",
+                "call": {
+                  "as": "published",
+                  "operation": "updateArticleContentInDefaultLocale",
+                  "args": {
+                    "status": "published"
+                  },
+                  "bind": {
+                    "article_id": "article.id"
+                  }
+                },
+                "show": [
+                  "published.status",
+                  "published.slug"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "211ce102fc4e4a73e6e7de90",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List operations return items in `_results`. Paginated ones take `limit`, which defaults to 50 and tops out at 100 on most operations; `listEvents` allows at most 15. `_pagination.next` holds the full URL of the following page. To continue, extract the `page_token` query value from that URL and pass it with the same `limit`. A page can hold fewer items than requested, so keep going until `_pagination.next` is null.",
+        "errors": "Failed requests return an `_error` object with `status`, `title`, and often a `message` or a `details` list. A 404 can mean the resource does not exist or that an alias such as `alt:email:` matched nothing. A 403 usually points to a missing permission or namespace on the token. Editing or deleting a draft with an outdated `version` returns 409. Many updates succeed with 204 and no body, and sending a message returns 202 with a `message_uid` before delivery finishes.",
+        "rateLimits": "Front limits requests per company, shared across all of its API tokens. The allowance depends on the plan, from 50 requests per minute on Starter to 200 on Enterprise. Partner integrations using OAuth get a separate allowance. Responses report `x-ratelimit-limit`, `x-ratelimit-remaining`, and `x-ratelimit-reset`. On a 429, wait the number of seconds in `retry-after`. Some routes have extra guards: one analytics report or export creation every 3 seconds, and `searchConversations` limited to 40% of your rate limit.",
+        "webhooks": "Webhooks are configured in Front itself, and the Core API has no operations to manage them. Front recommends application webhooks, set up as a feature of an app: they cover shared inboxes, retry failed deliveries, and sign each request with an HMAC SHA-256 in `x-front-signature`. During setup your server must echo the `x-front-challenge` value. Rule webhooks are added as a rule action, can reach private inboxes, and use an HMAC SHA-1 signature. To reconcile missed events or poll instead, use `listEvents` and `getEvent`."
+      }
+    },
+    "groups": {
+      "hash": "5628d2ee35e71eafbd390729",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "conversations",
+            "title": "Conversations",
+            "summary": "Find conversations and manage their status, assignment, followers, and tags.",
+            "operations": [
+              "listConversations",
+              "createConversation",
+              "searchConversations",
+              "getConversationById",
+              "updateConversation",
+              "deleteConversation",
+              "updateConversationAssignee",
+              "listConversationFollowers",
+              "addConversationFollowers",
+              "deleteConversationFollowers",
+              "listConversationInboxes",
+              "updateConversationReminders",
+              "addConversationTag",
+              "removeConversationTag",
+              "listAssignedConversations",
+              "listCompanyTicketStatuses",
+              "getTicketStatusById"
+            ]
+          },
+          {
+            "id": "messages",
+            "title": "Messages",
+            "summary": "Send, receive, import, and read messages, and download their attachments.",
+            "operations": [
+              "receiveCustomMessages",
+              "createMessage",
+              "listConversationMessages",
+              "createMessageReply",
+              "importInboxMessage",
+              "getMessage",
+              "downloadAttachmentForAMessage",
+              "getMessageSeenStatus",
+              "markMessageSeen",
+              "downloadAttachment"
+            ]
+          },
+          {
+            "id": "drafts",
+            "title": "Drafts",
+            "summary": "Prepare and revise messages before a teammate sends them.",
+            "operations": [
+              "createDraft",
+              "listConversationDrafts",
+              "createDraftReply",
+              "deleteDraft",
+              "editDraft"
+            ]
+          },
+          {
+            "id": "comments",
+            "title": "Comments",
+            "summary": "Read and post internal comments on conversations.",
+            "operations": [
+              "getComment",
+              "updateComment",
+              "downloadAttachmentForAComment",
+              "listCommentMentions",
+              "addCommentReply",
+              "listConversationComments",
+              "addComment"
+            ]
+          },
+          {
+            "id": "inboxes",
+            "title": "Inboxes",
+            "summary": "Create inboxes, browse their conversations, and control access.",
+            "operations": [
+              "listInboxes",
+              "createInbox",
+              "getInbox",
+              "listInboxConversations",
+              "listInboxAccess",
+              "addInboxAccess",
+              "removesInboxAccess",
+              "listTeammateInboxes",
+              "listTeammatePrivateInboxes",
+              "createTeammatePrivateInbox",
+              "listTeamInboxes",
+              "createTeamInbox"
+            ]
+          },
+          {
+            "id": "channels",
+            "title": "Channels",
+            "summary": "Inspect and configure the channels that carry messages.",
+            "operations": [
+              "listChannels",
+              "getChannel",
+              "updateChannel",
+              "validateChannel",
+              "listInboxChannels",
+              "createAChannel",
+              "listTeammateChannels",
+              "listTeamChannels"
+            ]
+          },
+          {
+            "id": "contacts",
+            "title": "Contacts",
+            "summary": "Manage people you communicate with, their handles, and notes.",
+            "operations": [
+              "listContacts",
+              "createContact",
+              "mergeContacts",
+              "getContact",
+              "updateAContact",
+              "deleteAContact",
+              "listContactConversations",
+              "addContactHandle",
+              "deleteContactHandle",
+              "listNotes",
+              "addNote",
+              "listTeammateContacts",
+              "createTeammateContact",
+              "listTeamContacts",
+              "createTeamContact"
+            ]
+          },
+          {
+            "id": "contact-lists",
+            "title": "Contact lists",
+            "summary": "Organize contacts into lists, including the legacy contact group endpoints.",
+            "operations": [
+              "listGroups",
+              "createGroup",
+              "deleteGroup",
+              "listContactsInGroup",
+              "addContactsToGroup",
+              "removeContactsFromGroup",
+              "listContactLists",
+              "createContactList",
+              "deleteContactList",
+              "listContactsInContactList",
+              "addContactsToContactList",
+              "removeContactsFromContactList",
+              "listTeammateGroups",
+              "createTeammateGroup",
+              "listTeammateContactLists",
+              "createTeammateContactList",
+              "listTeamGroups",
+              "createTeamGroup",
+              "listTeamContactLists",
+              "createTeamContactList"
+            ]
+          },
+          {
+            "id": "accounts",
+            "title": "Accounts",
+            "summary": "Manage customer organizations and the contacts in them.",
+            "operations": [
+              "listAccounts",
+              "createAccount",
+              "fetchAnAccount",
+              "updateAccount",
+              "deleteAnAccount",
+              "listAccountContacts",
+              "addContactToAccount",
+              "removeContactFromAccount"
+            ]
+          },
+          {
+            "id": "tags",
+            "title": "Tags",
+            "summary": "Create and organize tags at the company, team, and teammate level.",
+            "operations": [
+              "listCompanyTags",
+              "createCompanyTag",
+              "listTags",
+              "createTag",
+              "getTag",
+              "updateATag",
+              "deleteTag",
+              "listTagChildren",
+              "createChildTag",
+              "listTaggedConversations",
+              "listTeammateTags",
+              "createTeammateTag",
+              "listTeamTags",
+              "createTeamTag"
+            ]
+          },
+          {
+            "id": "links",
+            "title": "Links",
+            "summary": "Connect conversations to records in outside systems.",
+            "operations": [
+              "addConversationLink",
+              "removeConversationLinks",
+              "listLinks",
+              "createLink",
+              "getLink",
+              "updateALink",
+              "listLinkConversations"
+            ]
+          },
+          {
+            "id": "message-templates",
+            "title": "Message templates",
+            "summary": "Maintain reusable replies and the folders that hold them.",
+            "operations": [
+              "listFolders",
+              "createFolder",
+              "getFolder",
+              "updateFolder",
+              "deleteFolder",
+              "getChildFolders",
+              "createChildFolder",
+              "getChildTemplates",
+              "createChildTemplate",
+              "listMessageTemplates",
+              "createMessageTemplate",
+              "getMessageTemplate",
+              "updateMessageTemplate",
+              "deleteMessageTemplate",
+              "downloadAttachmentForAMessageTemplate",
+              "listTeammateFolders",
+              "createTeammateFolder",
+              "listTeammateMessageTemplates",
+              "createTeammateMessageTemplate",
+              "listTeamFolders",
+              "createTeamFolder",
+              "listTeamMessageTemplates",
+              "createTeamMessageTemplate"
+            ]
+          },
+          {
+            "id": "signatures",
+            "title": "Signatures",
+            "summary": "Manage personal and shared email signatures.",
+            "operations": [
+              "getSignatures",
+              "updateSignature",
+              "deleteSignature",
+              "listTeammateSignatures",
+              "createTeammateSignature",
+              "listTeamSignatures",
+              "createTeamSignature"
+            ]
+          },
+          {
+            "id": "knowledge-bases",
+            "title": "Knowledge bases",
+            "summary": "Set up help centers and their categories.",
+            "operations": [
+              "getAKnowledgeBaseCategory",
+              "deleteAKnowledgeBaseCategory",
+              "getKnowledgeBaseCategoryContentInDefaultLocale",
+              "updateKnowledgeBaseCategoryInDefaultLocale",
+              "getKnowledgeBaseCategoryWithContentInSpecifiedLocale",
+              "updateKnowledgeBaseCategoryInSpecifiedLocale",
+              "listKnowledgeBases",
+              "createAKnowledgeBase",
+              "getAKnowledgeBase",
+              "listCategoriesInAKnowledgeBase",
+              "createKnowledgeBaseCategoryInDefaultLocale",
+              "getAKnowledgeBaseWithContentInDefaultLocale",
+              "updateKnowledgeBaseInDefaultLocale",
+              "createKnowledgeBaseCategoryInSpecifiedLocale",
+              "getAKnowledgeBaseWithContentInSpecifiedLocale",
+              "updateKnowledgeBaseInSpecifiedLocale"
+            ]
+          },
+          {
+            "id": "knowledge-base-articles",
+            "title": "Knowledge base articles",
+            "summary": "Write, publish, and translate help articles.",
+            "operations": [
+              "getAKnowledgeBaseArticle",
+              "deleteAnArticle",
+              "getKnowledgeBaseArticleWithContentInDefaultLocale",
+              "updateArticleContentInDefaultLocale",
+              "downloadAttachmentFromAnArticle",
+              "getKnowledgeBaseArticleWithContentInSpecifiedLocale",
+              "updateArticleContentInSpecifiedLocale",
+              "listArticlesInACategory",
+              "listArticlesInAKnowledgeBase",
+              "createArticleInAKnowledgeBaseInDefaultLocale",
+              "createArticleInAKnowledgeBaseInSpecifiedLocale"
+            ]
+          },
+          {
+            "id": "company-and-teammates",
+            "title": "Company and teammates",
+            "summary": "Identify the connected company and manage teammate profiles.",
+            "operations": [
+              "apiTokenDetails",
+              "listTeammates",
+              "getTeammate",
+              "updateTeammate"
+            ]
+          },
+          {
+            "id": "teams",
+            "title": "Teams",
+            "summary": "Browse workspaces and manage their members.",
+            "operations": [
+              "listTeams",
+              "getTeam",
+              "addTeammatesToTeam",
+              "removeTeammatesFromTeam"
+            ]
+          },
+          {
+            "id": "teammate-groups",
+            "title": "Teammate groups",
+            "summary": "Grant groups of teammates access to teams, inboxes, and contacts.",
+            "operations": [
+              "listCompanyTeammateGroups",
+              "createCompanyTeammateGroup",
+              "getCompanyTeammateGroup",
+              "updateACompanyTeammateGroup",
+              "deleteCompanyTeammateGroup",
+              "listCompanyTeammateGroupTeamInboxes",
+              "addCompanyTeammateGroupTeamInboxes",
+              "removeCompanyTeammateGroupTeamInboxes",
+              "listCompanyTeammateGroupTeammates",
+              "addCompanyTeammateGroupTeammates",
+              "removeCompanyTeammateGroupTeammates",
+              "listCompanyTeammateGroupTeams",
+              "addCompanyTeammateGroupTeams",
+              "removeCompanyTeammateGroupTeams"
+            ]
+          },
+          {
+            "id": "shifts-and-time-off",
+            "title": "Shifts and time off",
+            "summary": "Schedule working hours and absences for teammates.",
+            "operations": [
+              "listShifts",
+              "createShift",
+              "getShift",
+              "updateShift",
+              "listShiftsTeammates",
+              "addTeammatesToShift",
+              "removeTeammatesFromShift",
+              "listTeammateShifts",
+              "listTeammateTimeOffs",
+              "createTimeOff",
+              "listTeamShifts",
+              "createTeamShift",
+              "listTeamTimeOffs",
+              "getTimeOff",
+              "updateTimeOff",
+              "deleteTimeOff"
+            ]
+          },
+          {
+            "id": "views",
+            "title": "Views",
+            "summary": "Manage saved filters over conversations.",
+            "operations": [
+              "listTeamViews",
+              "createTeamView",
+              "listViews",
+              "getView",
+              "updateView",
+              "addViewTeammates"
+            ]
+          },
+          {
+            "id": "rules-and-triggers",
+            "title": "Rules and triggers",
+            "summary": "Inspect automation rules and fire application triggers.",
+            "operations": [
+              "listAllCompanyRules",
+              "listRules",
+              "getRule",
+              "listTeammateRules",
+              "listTeamRules",
+              "triggerAppEvent"
+            ]
+          },
+          {
+            "id": "events",
+            "title": "Events",
+            "summary": "Read the activity history of your inboxes.",
+            "operations": [
+              "listConversationEvents",
+              "listEvents",
+              "getEvent"
+            ]
+          },
+          {
+            "id": "analytics",
+            "title": "Analytics",
+            "summary": "Run asynchronous analytics reports and exports.",
+            "operations": [
+              "createAnalyticsExport",
+              "getAnalyticsExport",
+              "createAnalyticsReport",
+              "getAnalyticsReport"
+            ]
+          },
+          {
+            "id": "custom-fields",
+            "title": "Custom fields",
+            "summary": "Discover the custom fields defined for each resource type.",
+            "operations": [
+              "listAccountCustomFields",
+              "listContactCustomFields",
+              "listConversationCustomFields",
+              "listCustomFields",
+              "listInboxCustomFields",
+              "listLinkCustomFields",
+              "listTeammateCustomFields"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listAccounts": {
+      "hash": "7163417f1f2aee2071416b98",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the customer accounts in your Front company.",
+        "notes": "Sort by `created_at` or `updated_at` to sync recently changed accounts first.",
+        "example": {
+          "args": {
+            "limit": 25,
+            "sort_by": "updated_at",
+            "sort_order": "desc"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createAccount": {
+      "hash": "2a95d7ee19d148d902b75b16",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an account that groups contacts under a company and its email domains.",
+        "notes": "Store your system's identifier in `external_id` so later lookups can use the alias `alt:ext_id:` followed by that value.",
+        "example": {
+          "args": {
+            "name": "Harbor Supply Co",
+            "domains": [
+              "harborsupply.example.com"
+            ],
+            "external_id": "crm-48213"
+          },
+          "read": [
+            "id",
+            "external_id"
+          ]
+        }
+      }
+    },
+    "operations/listAccountCustomFields": {
+      "hash": "c840f601dd33b474417bbe18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom field definitions available on accounts.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].name",
+            "_results[0].type"
+          ]
+        }
+      }
+    },
+    "operations/fetchAnAccount": {
+      "hash": "9f580661914d89d8b3aaf48a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one account, including its domains and custom fields.",
+        "notes": "`account_id` accepts an `acc_` ID or an alias such as `alt:domain:example.com` or `alt:ext_id:crm-48213`.",
+        "example": {
+          "args": {
+            "account_id": "alt:domain:harborsupply.example.com"
+          },
+          "read": [
+            "id",
+            "custom_fields"
+          ]
+        }
+      }
+    },
+    "operations/updateAccount": {
+      "hash": "d85cbeb0ab9bfded4f4cc1ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes an account's name, description, domains, or custom fields.",
+        "notes": "When you send `custom_fields`, include every field the account should keep. Omitted fields are erased.",
+        "example": {
+          "args": {
+            "account_id": "acc_76",
+            "description": "Enterprise customer renewing in March 2027"
+          },
+          "read": [
+            "description",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnAccount": {
+      "hash": "5ef44e3e4cc48f439ecafbde",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an account from Front.",
+        "example": {
+          "args": {
+            "account_id": "acc_76"
+          }
+        }
+      }
+    },
+    "operations/listAccountContacts": {
+      "hash": "c0470f895897bd7400498d23",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contacts associated with an account.",
+        "notes": "This call uses the `contacts:read` scope.",
+        "example": {
+          "args": {
+            "account_id": "acc_76",
+            "limit": 25
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].handles[0].handle"
+          ]
+        }
+      }
+    },
+    "operations/addContactToAccount": {
+      "hash": "b2cdf2919c57fec82144c596",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Associates one or more existing contacts with an account.",
+        "notes": "Each entry in `contact_ids` can be a contact ID or a handle alias such as `alt:email:priya@example.com`.",
+        "example": {
+          "args": {
+            "account_id": "acc_76",
+            "contact_ids": [
+              "crd_3cgz4ge",
+              "alt:email:priya@harborsupply.example.com"
+            ]
+          }
+        }
+      }
+    },
+    "operations/removeContactFromAccount": {
+      "hash": "1daee4c59b7e913211258169",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Detaches one or more contacts from an account.",
+        "example": {
+          "args": {
+            "account_id": "acc_76",
+            "contact_ids": [
+              "crd_3cgz4ge"
+            ]
+          }
+        }
+      }
+    },
+    "operations/createAnalyticsExport": {
+      "hash": "bcc95bf3a295aef8d6cc2ba1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an asynchronous export of message or event analytics over a date range.",
+        "notes": "Front sets `status` to `too_big` when the range holds too much data, so split long periods into several exports. Poll `getAnalyticsExport` until the export finishes.",
+        "example": {
+          "args": {
+            "body": {
+              "type": "messages",
+              "start": 1793491200,
+              "end": 1795996800,
+              "timezone": "America/New_York",
+              "columns": [
+                "Message ID",
+                "Conversation ID",
+                "Inbox",
+                "Response time"
+              ]
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getAnalyticsExport": {
+      "hash": "e18866e615b60c65c0751196",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the progress of an analytics export and, once finished, its download URL.",
+        "example": {
+          "args": {
+            "export_id": "exp_o9y1a"
+          },
+          "read": [
+            "status",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/createAnalyticsReport": {
+      "hash": "5f6f5badc5d604fb794acce5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an asynchronous report that computes selected analytics metrics over a date range.",
+        "notes": "`start` and `end` are Unix seconds rounded out to whole days. Different filter types combine with AND, and IDs inside one filter combine with OR.",
+        "example": {
+          "args": {
+            "start": 1793491200,
+            "end": 1795996800,
+            "metrics": [
+              "avg_first_response_time",
+              "num_messages_received"
+            ],
+            "filters": {
+              "inbox_ids": [
+                "inb_1ix6"
+              ]
+            }
+          },
+          "read": [
+            "uid",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getAnalyticsReport": {
+      "hash": "331a7367c2f524a1fa832e82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status of an analytics report and its computed metrics.",
+        "example": {
+          "args": {
+            "report_uid": "723ec32796f12c6f05f6b124d8ef76191a38cec990e0f65d549206c51373f1a0"
+          },
+          "read": [
+            "status",
+            "metrics[0].value"
+          ]
+        }
+      }
+    },
+    "operations/triggerAppEvent": {
+      "hash": "a42181c0eebe38b9c36c1317",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fires an application trigger so Front rules run on conversations tied to an application object.",
+        "notes": "Requires an API token with the `feature:app_trigger` scope. `event_type` must match a trigger configured in the same private app as the application object.",
+        "example": {
+          "args": {
+            "application_uid": "2f76b9ac738de158",
+            "event_type": "order_shipped",
+            "app_object": {
+              "ext_link": "https://orders.example.com/orders/58210"
+            }
+          }
+        }
+      }
+    },
+    "operations/listChannels": {
+      "hash": "9b6096a3c1adecfca4150c0e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the communication channels connected to your company.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].id",
+            "_results[0].address"
+          ]
+        }
+      }
+    },
+    "operations/getChannel": {
+      "hash": "0ef93c67d113e84da68d6053",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a channel's address, type, and settings.",
+        "notes": "You can look up a channel by address with an alias such as `alt:address:support@example.com`.",
+        "example": {
+          "args": {
+            "channel_id": "cha_1gv4"
+          },
+          "read": [
+            "address",
+            "is_valid"
+          ]
+        }
+      }
+    },
+    "operations/updateChannel": {
+      "hash": "6c6ef1d2adf340dff01b9dee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a channel, changes its settings, or moves it to another inbox.",
+        "notes": "Moving a channel with `inbox_id` also moves its conversations. Only custom channels accept a `webhook_url`.",
+        "example": {
+          "args": {
+            "channel_id": "cha_1gv4",
+            "settings": {
+              "undo_send_time": 15
+            }
+          }
+        }
+      }
+    },
+    "operations/createDraft": {
+      "hash": "8f81d18e173c5cab68d18e0e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a draft on a channel that will open a new conversation when sent.",
+        "example": {
+          "args": {
+            "channel_id": "cha_1gv4",
+            "author_id": "tea_6r55a",
+            "to": [
+              "priya@harborsupply.example.com"
+            ],
+            "subject": "Onboarding checklist for Harbor Supply",
+            "body": "<p>Hi Priya, here is the checklist for next week's onboarding.</p>",
+            "mode": "shared"
+          },
+          "read": [
+            "id",
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/receiveCustomMessages": {
+      "hash": "b206fda07194002975bdb981",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Delivers an inbound message into Front through a custom channel.",
+        "notes": "Works only on custom channels. Messages sharing a `metadata.thread_ref` join one conversation; without it, Front threads by sender.",
+        "example": {
+          "args": {
+            "channel_id": "cha_2m8c",
+            "sender": {
+              "handle": "priya@harborsupply.example.com",
+              "name": "Priya Shah"
+            },
+            "subject": "Damaged shipment",
+            "body": "Two crates from order 58210 arrived damaged.",
+            "metadata": {
+              "thread_ref": "order-58210"
+            }
+          },
+          "read": [
+            "status",
+            "message_uid"
+          ]
+        }
+      }
+    },
+    "operations/createMessage": {
+      "hash": "ae2d849bd75422605427a5f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an outbound message from a channel and starts a new conversation.",
+        "notes": "Front accepts the message and sends it asynchronously. To confirm delivery, call `getMessage` with `alt:uid:` followed by the returned `message_uid`. Setting `signature_id` on a non-email channel returns 403.",
+        "example": {
+          "args": {
+            "channel_id": "cha_1gv4",
+            "author_id": "tea_6r55a",
+            "to": [
+              "priya@harborsupply.example.com"
+            ],
+            "subject": "Replacement shipment scheduled",
+            "body": "<p>Your replacement shipment leaves on December 4.</p>",
+            "options": {
+              "archive": true
+            }
+          },
+          "read": [
+            "status",
+            "message_uid"
+          ]
+        }
+      }
+    },
+    "operations/validateChannel": {
+      "hash": "fa461b3c42523ab826cadf27",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an asynchronous check of an SMTP channel's configuration.",
+        "notes": "Applies only to SMTP channels. Run it after configuring your email provider, then check `is_valid` with `getChannel`.",
+        "example": {
+          "args": {
+            "channel_id": "cha_3k7d"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getComment": {
+      "hash": "9519a13757dcedf682e07860",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the text and author of an internal comment.",
+        "example": {
+          "args": {
+            "comment_id": "com_1ywg3f2"
+          },
+          "read": [
+            "body",
+            "author"
+          ]
+        }
+      }
+    },
+    "operations/updateComment": {
+      "hash": "2b1b51dd112c266f0ced3ae6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a comment's text or changes whether it is pinned.",
+        "notes": "You can change `body` only on comments created with the same token.",
+        "example": {
+          "args": {
+            "comment_id": "com_1ywg3f2",
+            "is_pinned": true
+          },
+          "read": [
+            "is_pinned"
+          ]
+        }
+      }
+    },
+    "operations/downloadAttachmentForAComment": {
+      "hash": "fa8023e5743a34767775a5e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads a file attached to an internal comment.",
+        "notes": "Take `attachment_link_id` from the comment's `attachments` list.",
+        "example": {
+          "args": {
+            "comment_id": "com_1ywg3f2",
+            "attachment_link_id": "fil_3q8a7mby"
+          }
+        }
+      }
+    },
+    "operations/listCommentMentions": {
+      "hash": "aa09ef951ef30b77a383a1f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teammates mentioned in a comment.",
+        "example": {
+          "args": {
+            "comment_id": "com_1ywg3f2"
+          },
+          "read": [
+            "_results[0].username",
+            "_results[0].email"
+          ]
+        }
+      }
+    },
+    "operations/addCommentReply": {
+      "hash": "589324a4dbc8dcef1fca7ccd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an internal reply threaded under an existing comment.",
+        "example": {
+          "args": {
+            "comment_id": "com_1ywg3f2",
+            "author_id": "tea_6r55a",
+            "body": "Confirmed with the warehouse. Replacement ships Friday."
+          },
+          "read": [
+            "id",
+            "posted_at"
+          ]
+        }
+      }
+    },
+    "operations/listAllCompanyRules": {
+      "hash": "9acab799fe9b004c79b347b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the automation rules defined at the company level.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].name",
+            "_results[0].actions"
+          ]
+        }
+      }
+    },
+    "operations/listCompanyTicketStatuses": {
+      "hash": "44107eb8c7d29e7f5b42abfe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the ticket statuses configured for your company.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].id",
+            "_results[0].category"
+          ]
+        }
+      }
+    },
+    "operations/getTicketStatusById": {
+      "hash": "1a15cf93945921d592cefa45",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the name and category of one ticket status.",
+        "example": {
+          "args": {
+            "status_id": "sts_5x"
+          },
+          "read": [
+            "name",
+            "category"
+          ]
+        }
+      }
+    },
+    "operations/listCompanyTags": {
+      "hash": "a0a20e90a6e100ceabaa043f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tags shared across the whole company.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createCompanyTag": {
+      "hash": "0ed4a57c6c97b71ab728c695",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a tag that every team in the company can use.",
+        "example": {
+          "args": {
+            "name": "Escalation",
+            "highlight": "red",
+            "is_visible_in_conversation_lists": true
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listGroups": {
+      "hash": "9f898d5cb6f4a47cc569ee89",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists contact groups through the legacy contact groups endpoint.",
+        "notes": "Deprecated. Use `listContactLists`.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createGroup": {
+      "hash": "65c3a748654dcab620f377cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a legacy contact group in the default team.",
+        "notes": "Deprecated. `createContactList` is the replacement.",
+        "example": {
+          "args": {
+            "name": "Beta testers"
+          }
+        }
+      }
+    },
+    "operations/deleteGroup": {
+      "hash": "56bb11af497671f965b8c789",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a contact group through the legacy endpoint.",
+        "notes": "Deprecated. The same group's ID works with `deleteContactList`.",
+        "example": {
+          "args": {
+            "contact_group_id": "grp_3j342"
+          }
+        }
+      }
+    },
+    "operations/listContactsInGroup": {
+      "hash": "9a456e60e6b473b329e372b5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members of a legacy contact group.",
+        "notes": "Deprecated. Switch to `listContactsInContactList` for new integrations.",
+        "example": {
+          "args": {
+            "contact_group_id": "grp_3j342",
+            "limit": 25
+          },
+          "read": [
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addContactsToGroup": {
+      "hash": "f16f9506c01e03e049bc475f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds contacts to a legacy contact group.",
+        "notes": "Deprecated in favor of `addContactsToContactList`.",
+        "example": {
+          "args": {
+            "contact_group_id": "grp_3j342",
+            "contact_ids": [
+              "crd_3cgz4ge"
+            ]
+          }
+        }
+      }
+    },
+    "operations/removeContactsFromGroup": {
+      "hash": "69084ce91c602d3dea3a1f49",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes contacts out of a legacy contact group.",
+        "notes": "Deprecated. Use `removeContactsFromContactList` with the same ID.",
+        "example": {
+          "args": {
+            "contact_group_id": "grp_3j342",
+            "contact_ids": [
+              "crd_3cgz4ge"
+            ]
+          }
+        }
+      }
+    },
+    "operations/listContactLists": {
+      "hash": "0d3a01536aa7f4879e50485a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contact lists the token can access.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createContactList": {
+      "hash": "05cf413f88db36a06bb45d0a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty contact list in the oldest active team the token can reach.",
+        "notes": "The response has no body, so find the new ID with `listContactLists`. Use `createTeamContactList` to choose the team.",
+        "example": {
+          "args": {
+            "name": "Holiday webinar attendees"
+          }
+        }
+      }
+    },
+    "operations/deleteContactList": {
+      "hash": "16d500f80cdfc67af2660200",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a contact list.",
+        "example": {
+          "args": {
+            "contact_list_id": "grp_3j342"
+          }
+        }
+      }
+    },
+    "operations/listContactsInContactList": {
+      "hash": "ccdfeee6cf3d9df1ae147686",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contacts that belong to a contact list.",
+        "example": {
+          "args": {
+            "contact_list_id": "grp_3j342",
+            "limit": 50
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addContactsToContactList": {
+      "hash": "92c5f56e40147ad840d60f85",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds existing contacts to a contact list.",
+        "example": {
+          "args": {
+            "contact_list_id": "grp_3j342",
+            "contact_ids": [
+              "crd_3cgz4ge",
+              "crd_2njtoem"
+            ]
+          }
+        }
+      }
+    },
+    "operations/removeContactsFromContactList": {
+      "hash": "531b88e9a697043d37117344",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes contacts' membership in a contact list.",
+        "example": {
+          "args": {
+            "contact_list_id": "grp_3j342",
+            "contact_ids": [
+              "crd_2njtoem"
+            ]
+          }
+        }
+      }
+    },
+    "operations/listContacts": {
+      "hash": "b0113ef827e07a120d2a95e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contacts stored in your company.",
+        "notes": "Front can filter this list by `updated_after` and `updated_before`, which helps with incremental syncs.",
+        "example": {
+          "args": {
+            "limit": 50,
+            "sort_by": "updated_at",
+            "sort_order": "desc"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].handles"
+          ]
+        }
+      }
+    },
+    "operations/createContact": {
+      "hash": "6b9999b3bbb4e768f24902b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a company-wide contact with one or more handles.",
+        "notes": "Any name in `list_names` that does not exist yet becomes a new contact list.",
+        "example": {
+          "args": {
+            "name": "Priya Shah",
+            "description": "Head of procurement at Harbor Supply Co",
+            "handles": [
+              {
+                "handle": "priya@harborsupply.example.com",
+                "source": "email"
+              }
+            ],
+            "list_names": [
+              "Holiday webinar attendees"
+            ]
+          },
+          "read": [
+            "id",
+            "handles"
+          ]
+        }
+      }
+    },
+    "operations/listContactCustomFields": {
+      "hash": "fe15e2718930e849aefedbb6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom fields defined for contacts and their types.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].name",
+            "_results[0].type"
+          ]
+        }
+      }
+    },
+    "operations/mergeContacts": {
+      "hash": "602d3b9d3a4e32c1fab7d269",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Combines duplicate contacts into a single surviving contact.",
+        "notes": "Merged-in contacts are deleted. Handles, lists, links, and notes carry over. Omit `target_contact_id` and Front picks the survivor. A call covers at most 50 contacts.",
+        "example": {
+          "args": {
+            "target_contact_id": "crd_3cgz4ge",
+            "contact_ids": [
+              "crd_2njtoem"
+            ]
+          },
+          "read": [
+            "id",
+            "handles"
+          ]
+        }
+      }
+    },
+    "operations/getContact": {
+      "hash": "9a4d9998705c09d9e9233d8e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a contact's profile, handles, and list memberships.",
+        "notes": "`contact_id` accepts a handle alias in the form `alt:` plus the source and handle, so you can find a contact by email or phone.",
+        "example": {
+          "args": {
+            "contact_id": "alt:email:priya@harborsupply.example.com"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateAContact": {
+      "hash": "a5825136aa74f5e23ba24862",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a contact's profile details, list memberships, or custom fields.",
+        "notes": "To change handles, use `addContactHandle` or `deleteContactHandle`. If you include `custom_fields`, send the full set, because omitted fields are erased.",
+        "example": {
+          "args": {
+            "contact_id": "crd_3cgz4ge",
+            "description": "VP of procurement at Harbor Supply Co"
+          }
+        }
+      }
+    },
+    "operations/deleteAContact": {
+      "hash": "40c8b64883850d19e84f8226",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a contact from your Front contacts.",
+        "example": {
+          "args": {
+            "contact_id": "crd_2njtoem"
+          }
+        }
+      }
+    },
+    "operations/listContactConversations": {
+      "hash": "a8bba1e48c6855b20f639b70",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a contact's conversations, newest first.",
+        "example": {
+          "args": {
+            "contact_id": "crd_3cgz4ge",
+            "limit": 10
+          },
+          "read": [
+            "_results[0].subject",
+            "_results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/addContactHandle": {
+      "hash": "5291a038f6a0249ec1fc7c5e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches another handle, such as a phone number, to a contact.",
+        "example": {
+          "args": {
+            "contact_id": "crd_3cgz4ge",
+            "source": "phone",
+            "handle": "+14155550142"
+          }
+        }
+      }
+    },
+    "operations/deleteContactHandle": {
+      "hash": "b3183c9472032ef34f55d164",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one handle from a contact.",
+        "notes": "Setting `force` to true lets you remove the last handle, which deletes the contact.",
+        "example": {
+          "args": {
+            "contact_id": "crd_3cgz4ge",
+            "source": "phone",
+            "handle": "+14155550142"
+          }
+        }
+      }
+    },
+    "operations/listNotes": {
+      "hash": "6fce7fd0bfe4916547d7e514",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the internal notes recorded on a contact.",
+        "example": {
+          "args": {
+            "contact_id": "crd_3cgz4ge"
+          },
+          "read": [
+            "_results[0].body",
+            "_results[0].created_at"
+          ]
+        }
+      }
+    },
+    "operations/addNote": {
+      "hash": "5f6366adab232d99fd9cbc40",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a note to a contact on behalf of a teammate.",
+        "example": {
+          "args": {
+            "contact_id": "crd_3cgz4ge",
+            "author_id": "tea_6r55a",
+            "body": "Prefers phone calls on weekday mornings."
+          },
+          "read": [
+            "body",
+            "created_at"
+          ]
+        }
+      }
+    },
+    "operations/listConversations": {
+      "hash": "527e7cd61a4bca794cf51cb2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists conversations across the company, most recently updated first.",
+        "notes": "Ordering follows your company's bump settings. Use `searchConversations` for filtering by text, tag, or recipient.",
+        "example": {
+          "args": {
+            "limit": 25
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].subject"
+          ]
+        }
+      }
+    },
+    "operations/createConversation": {
+      "hash": "4b552d92338ab94d2f031620",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an internal discussion conversation with an opening comment.",
+        "notes": "Discussions hold comments only. Supply either `inbox_id` or `teammate_ids`, but not both. To start a conversation that carries messages, use `createMessage`.",
+        "example": {
+          "args": {
+            "type": "discussion",
+            "inbox_id": "inb_1ix6",
+            "subject": "Warehouse delay review",
+            "comment": {
+              "author_id": "tea_6r55a",
+              "body": "Can we agree on a response plan for delayed orders?"
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listConversationCustomFields": {
+      "hash": "ccf4bef1a68ae9d1844aea5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom fields that can be set on conversations.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].name",
+            "_results[0].values"
+          ]
+        }
+      }
+    },
+    "operations/searchConversations": {
+      "hash": "84790a6ab04afbd9a10f37ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds conversations that match a search query and returns the total match count.",
+        "notes": "Search calls are capped at 40% of your company's overall rate limit.",
+        "example": {
+          "args": {
+            "query": "is:open tag:tag_2oxhvy",
+            "limit": 20
+          },
+          "read": [
+            "_total",
+            "_results[0].subject"
+          ]
+        }
+      }
+    },
+    "operations/getConversationById": {
+      "hash": "17282b28dc07e0fb11affc3a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a conversation's status, assignee, tags, and links.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q"
+          },
+          "read": [
+            "subject",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateConversation": {
+      "hash": "0c8ce7f00356e239ecf3d932",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a conversation's status, assignee, inbox, tags, or custom fields.",
+        "notes": "`tag_ids` replaces all existing tags; use `addConversationTag` to add one. `status_id` works only when ticketing is enabled and cannot be combined with `status`.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q",
+            "status": "archived"
+          }
+        }
+      }
+    },
+    "operations/deleteConversation": {
+      "hash": "2e7e72043ce3d9cc77884486",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a conversation that is already in the trash.",
+        "notes": "The conversation must have the `trashed` status first. This cannot be undone.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_y4xb93i"
+          }
+        }
+      }
+    },
+    "operations/updateConversationAssignee": {
+      "hash": "392ab70e895880a5c5f782d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assigns a conversation to a teammate.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q",
+            "assignee_id": "tea_6r55a"
+          }
+        }
+      }
+    },
+    "operations/listConversationComments": {
+      "hash": "3031d0dbdcde8b943f6bc97f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the internal comments on a conversation, newest first.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].body"
+          ]
+        }
+      }
+    },
+    "operations/addComment": {
+      "hash": "a3d7de4b580d06f54c344f57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts an internal comment on a conversation for teammates to read.",
+        "notes": "Without `author_id`, the comment is posted as the API token or OAuth app.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q",
+            "author_id": "tea_6r55a",
+            "body": "**Priority:** customer has a renewal due this month."
+          },
+          "read": [
+            "id",
+            "posted_at"
+          ]
+        }
+      }
+    },
+    "operations/listConversationDrafts": {
+      "hash": "386595e39185fa2ff220a257",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the unsent drafts in a conversation.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].version"
+          ]
+        }
+      }
+    },
+    "operations/createDraftReply": {
+      "hash": "d079141d5e7f97103104d5f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a draft reply to the latest message in a conversation for a teammate to review.",
+        "notes": "Keep the returned `version` if you plan to change the draft with `editDraft`.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q",
+            "channel_id": "cha_1gv4",
+            "author_id": "tea_6r55a",
+            "body": "<p>Thanks for the photos. We have opened a damage claim.</p>",
+            "mode": "private"
+          },
+          "read": [
+            "id",
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/listConversationEvents": {
+      "hash": "d4044d59497360be2cae7d63",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the activity history of one conversation, newest first.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q",
+            "limit": 20
+          },
+          "read": [
+            "_results[0].type",
+            "_results[0].emitted_at"
+          ]
+        }
+      }
+    },
+    "operations/listConversationFollowers": {
+      "hash": "df123d22502bcb00f058a89b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teammates following a conversation.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].email"
+          ]
+        }
+      }
+    },
+    "operations/addConversationFollowers": {
+      "hash": "8fae6a8da2f86723e6f56cee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes teammates to a conversation as followers.",
+        "notes": "Set `ignore_errors` to skip invalid teammates and still add the valid ones.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q",
+            "teammate_ids": [
+              "tea_6r55a",
+              "alt:email:marcus@example.com"
+            ],
+            "ignore_errors": true
+          }
+        }
+      }
+    },
+    "operations/deleteConversationFollowers": {
+      "hash": "5954915a28e377009e906030",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops teammates from following a conversation.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q",
+            "teammate_ids": [
+              "tea_6r55a"
+            ]
+          }
+        }
+      }
+    },
+    "operations/listConversationInboxes": {
+      "hash": "2b1a398a8b3dea2aacef8a04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the inboxes where a conversation appears.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addConversationLink": {
+      "hash": "dadb563ea0e993c1178dd8a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches external links to a conversation by ID or URL.",
+        "notes": "Send either `link_ids` or `link_external_urls`. Front creates any link for a URL it has not seen.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q",
+            "link_external_urls": [
+              "https://orders.example.com/orders/58210"
+            ]
+          }
+        }
+      }
+    },
+    "operations/removeConversationLinks": {
+      "hash": "a0eed4876c825cbd6cb0054a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Detaches links from a conversation.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q",
+            "link_ids": [
+              "top_b2wpa"
+            ]
+          }
+        }
+      }
+    },
+    "operations/listConversationMessages": {
+      "hash": "4e95a767fd76b7515d0b1a4a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the messages in a conversation, newest first by default.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q",
+            "limit": 20,
+            "sort_by": "created_at",
+            "sort_order": "asc"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].text"
+          ]
+        }
+      }
+    },
+    "operations/createMessageReply": {
+      "hash": "0038d4bee4949d5ab40d8748",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an outbound reply in an existing conversation.",
+        "notes": "Front archives the conversation when it sends the reply unless you set `options.archive` to false.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q",
+            "author_id": "tea_6r55a",
+            "body": "<p>Your replacement crates shipped this morning.</p>",
+            "options": {
+              "archive": false
+            }
+          },
+          "read": [
+            "status",
+            "message_uid"
+          ]
+        }
+      }
+    },
+    "operations/updateConversationReminders": {
+      "hash": "1b9bb7a1f75527561668bc9a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Snoozes a conversation until a scheduled time.",
+        "notes": "`scheduled_at` is a future Unix timestamp in seconds. On a shared conversation the snooze applies to everyone in its shared inboxes; on a private one, `teammate_id` must be the owner.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q",
+            "teammate_id": "tea_6r55a",
+            "scheduled_at": 1798729200
+          }
+        }
+      }
+    },
+    "operations/addConversationTag": {
+      "hash": "b1808efe4bf5973003f8e47d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds tags to a conversation and keeps the tags already applied.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q",
+            "tag_ids": [
+              "tag_2oxhvy"
+            ]
+          }
+        }
+      }
+    },
+    "operations/removeConversationTag": {
+      "hash": "8304193021574458c3dd9ce3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes specific tags from a conversation.",
+        "example": {
+          "args": {
+            "conversation_id": "cnv_yo1kg5q",
+            "tag_ids": [
+              "tag_2oxhvy"
+            ]
+          }
+        }
+      }
+    },
+    "operations/listCustomFields": {
+      "hash": "6ae80ab02193833b8a41bb1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists contact custom fields through the legacy unscoped endpoint.",
+        "notes": "Deprecated. Use `listContactCustomFields`, which returns the same data.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].name",
+            "_results[0].type"
+          ]
+        }
+      }
+    },
+    "operations/downloadAttachment": {
+      "hash": "de3b97c62006115e69298174",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads an attachment's file contents by its attachment ID.",
+        "example": {
+          "args": {
+            "attachment_link_id": "fil_3q8a7mby"
+          }
+        }
+      }
+    },
+    "operations/deleteDraft": {
+      "hash": "db510b8bd887fa05a2628a72",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Discards an unsent draft.",
+        "notes": "A stale `version` returns 409 Conflict, which protects edits a teammate made in the meantime.",
+        "example": {
+          "args": {
+            "draft_id": "msg_2y67qldq",
+            "version": "551ba368f3e7803cce51503ee3e58ef0-26028-1796083200304-945c"
+          }
+        }
+      }
+    },
+    "operations/editDraft": {
+      "hash": "5508e508b379581708fc2d25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rewrites the content or recipients of an existing draft.",
+        "notes": "Send the draft's current `version`, available from `getMessage`. Front returns 409 if it has changed. Edits can only set `mode` to `shared`.",
+        "example": {
+          "args": {
+            "message_id": "msg_2y67qldq",
+            "channel_id": "cha_1gv4",
+            "version": "551ba368f3e7803cce51503ee3e58ef0-26028-1796083200304-945c",
+            "body": "<p>Thanks for the photos. Claim 7731 is now open and a replacement is on the way.</p>",
+            "mode": "shared"
+          },
+          "read": [
+            "version",
+            "subject"
+          ]
+        }
+      }
+    },
+    "operations/listEvents": {
+      "hash": "83ed5cafd491006300ab5834",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists activity events from across your company's inboxes, newest first.",
+        "notes": "Pages hold at most 15 events. For incremental syncs, Front supports filtering this feed by time range, event type, and inbox.",
+        "example": {
+          "args": {
+            "limit": 15
+          },
+          "read": [
+            "_results[0].type",
+            "_results[0].conversation.id"
+          ]
+        }
+      }
+    },
+    "operations/getEvent": {
+      "hash": "e846d1abbcc9a0b90c1a2375",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a single activity event with its source and target.",
+        "example": {
+          "args": {
+            "event_id": "evt_4ckcra8e"
+          },
+          "read": [
+            "type",
+            "target"
+          ]
+        }
+      }
+    },
+    "operations/listInboxes": {
+      "hash": "cd75279b1d06ae8f60154a69",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the inboxes the token can see.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createInbox": {
+      "hash": "f0f196e230917bbdf1e56cb8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a shared inbox in the oldest active team the token can access.",
+        "notes": "Use `createTeamInbox` when the inbox belongs in a specific team.",
+        "example": {
+          "args": {
+            "name": "Returns",
+            "teammate_ids": [
+              "tea_6r55a"
+            ]
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listInboxCustomFields": {
+      "hash": "283ffd1f013a82d48e32387d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom fields defined for inboxes.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].name",
+            "_results[0].type"
+          ]
+        }
+      }
+    },
+    "operations/getInbox": {
+      "hash": "d87307cecb17045aa4ff0fc3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves an inbox's name and visibility.",
+        "example": {
+          "args": {
+            "inbox_id": "inb_1ix6"
+          },
+          "read": [
+            "name",
+            "is_public"
+          ]
+        }
+      }
+    },
+    "operations/listInboxChannels": {
+      "hash": "5f4d2cb6f9b177f7b3ff6fdc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the channels that feed a given inbox.",
+        "example": {
+          "args": {
+            "inbox_id": "inb_1ix6"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createAChannel": {
+      "hash": "73bd275cadd422580cde46ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a custom, SMTP, or Twilio channel to an inbox.",
+        "notes": "No channel comes back in the response; look it up with `listInboxChannels`. SMTP and Twilio channels require `send_as`, and a custom channel posts outbound replies to `settings.webhook_url`.",
+        "example": {
+          "args": {
+            "inbox_id": "inb_1ix6",
+            "name": "Partner portal",
+            "type": "custom",
+            "settings": {
+              "webhook_url": "https://portal.example.com/hooks/front-replies",
+              "all_teammates_can_reply": true
+            }
+          }
+        }
+      }
+    },
+    "operations/listInboxConversations": {
+      "hash": "253e794667f7bab0da965f8f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the conversations in one inbox.",
+        "example": {
+          "args": {
+            "inbox_id": "inb_1ix6",
+            "limit": 25
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].waiting_since"
+          ]
+        }
+      }
+    },
+    "operations/importInboxMessage": {
+      "hash": "2a6bdfb68ac880036c7b67f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports a historical or external message into an inbox without going through a channel.",
+        "notes": "Front imports each `external_id` only once. Imported conversations are archived and skip rules by default; override with `metadata.is_archived` and `metadata.should_skip_rules`.",
+        "example": {
+          "args": {
+            "inbox_id": "inb_1ix6",
+            "external_id": "legacy-ticket-90412-1",
+            "created_at": 1793491200,
+            "sender": {
+              "handle": "priya@harborsupply.example.com",
+              "name": "Priya Shah"
+            },
+            "to": [
+              "support@example.com"
+            ],
+            "subject": "Invoice question",
+            "body": "Could you resend the October invoice?",
+            "metadata": {
+              "thread_ref": "legacy-ticket-90412",
+              "is_inbound": true
+            }
+          },
+          "read": [
+            "status",
+            "message_uid"
+          ]
+        }
+      }
+    },
+    "operations/listInboxAccess": {
+      "hash": "efd34c1ff29c378a5d30ea2a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teammates who can open an inbox.",
+        "example": {
+          "args": {
+            "inbox_id": "inb_1ix6"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].is_available"
+          ]
+        }
+      }
+    },
+    "operations/addInboxAccess": {
+      "hash": "bd94fbb5968df8799d800c57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants teammates access to an inbox.",
+        "example": {
+          "args": {
+            "inbox_id": "inb_1ix6",
+            "teammate_ids": [
+              "tea_6jydq"
+            ]
+          }
+        }
+      }
+    },
+    "operations/removesInboxAccess": {
+      "hash": "922e55a7d418c7acef6c0279",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes teammates' access to an inbox.",
+        "example": {
+          "args": {
+            "inbox_id": "inb_1ix6",
+            "teammate_ids": [
+              "tea_6jydq"
+            ]
+          }
+        }
+      }
+    },
+    "operations/getAKnowledgeBaseArticle": {
+      "hash": "ba8e99f3332bd34dd28a9e85",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves an article's slug and available locales without its body.",
+        "example": {
+          "args": {
+            "article_id": "kba_12"
+          },
+          "read": [
+            "slug",
+            "locales"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnArticle": {
+      "hash": "7b8aac8d644b75c509caa426",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a knowledge base article along with all of its translations.",
+        "example": {
+          "args": {
+            "article_id": "kba_12"
+          },
+          "read": [
+            "id",
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/getKnowledgeBaseArticleWithContentInDefaultLocale": {
+      "hash": "e98831d5358e6ae7c7c63804",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves an article's title and HTML content in the default locale.",
+        "example": {
+          "args": {
+            "article_id": "kba_12"
+          },
+          "read": [
+            "name",
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/updateArticleContentInDefaultLocale": {
+      "hash": "24eed2179848889f727ea5a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits or publishes an article in the knowledge base's default locale.",
+        "example": {
+          "args": {
+            "article_id": "kba_12",
+            "content": "<p>Report damage within 7 days of delivery and attach two photos.</p>",
+            "status": "published"
+          },
+          "read": [
+            "status",
+            "last_edited_at"
+          ]
+        }
+      }
+    },
+    "operations/downloadAttachmentFromAnArticle": {
+      "hash": "aeb2cf6af552e927391ef2f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads a file attached to a knowledge base article.",
+        "notes": "Article attachments are covered by `knowledge_bases:read`.",
+        "example": {
+          "args": {
+            "article_id": "kba_12",
+            "attachment_id": "fil_3q8a7mby"
+          }
+        }
+      }
+    },
+    "operations/getKnowledgeBaseArticleWithContentInSpecifiedLocale": {
+      "hash": "23ccd3d0d5f54d5a887708ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one translation of an article.",
+        "notes": "Use a locale code Front supports, such as `fr` or `pt-BR`. `getAKnowledgeBaseArticle` lists the locales an article has.",
+        "example": {
+          "args": {
+            "article_id": "kba_12",
+            "locale": "fr"
+          },
+          "read": [
+            "name",
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/updateArticleContentInSpecifiedLocale": {
+      "hash": "afa92cff81eb598f73bf8a1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits an article's content for a chosen locale.",
+        "example": {
+          "args": {
+            "article_id": "kba_12",
+            "locale": "fr",
+            "subject": "Signaler un colis endommagé",
+            "content": "<p>Signalez les dégâts dans les 7 jours suivant la livraison.</p>",
+            "status": "published"
+          },
+          "read": [
+            "locale",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getAKnowledgeBaseCategory": {
+      "hash": "b321bf3944960711263a1d5b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a knowledge base category's slug, visibility, and locales.",
+        "example": {
+          "args": {
+            "category_id": "kbc_12"
+          },
+          "read": [
+            "slug",
+            "is_hidden"
+          ]
+        }
+      }
+    },
+    "operations/deleteAKnowledgeBaseCategory": {
+      "hash": "49412e61d7be390bc3ffbf25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a knowledge base category.",
+        "notes": "Every article inside the category is deleted with it.",
+        "example": {
+          "args": {
+            "category_id": "kbc_12"
+          }
+        }
+      }
+    },
+    "operations/listArticlesInACategory": {
+      "hash": "f16ce64cd92d75fc1814e329",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the articles filed in one knowledge base category.",
+        "example": {
+          "args": {
+            "category_id": "kbc_12",
+            "limit": 25
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].slug"
+          ]
+        }
+      }
+    },
+    "operations/getKnowledgeBaseCategoryContentInDefaultLocale": {
+      "hash": "58581b5a2a28d037a7f82db4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a category's name and description in the default locale.",
+        "example": {
+          "args": {
+            "category_id": "kbc_12"
+          },
+          "read": [
+            "name",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/updateKnowledgeBaseCategoryInDefaultLocale": {
+      "hash": "4b09113e66e710133a81a65f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a category or changes its description in the default locale.",
+        "notes": "Changing a category republishes its knowledge base if that knowledge base is already published.",
+        "example": {
+          "args": {
+            "category_id": "kbc_12",
+            "name": "Shipping and returns"
+          },
+          "read": [
+            "name",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/getKnowledgeBaseCategoryWithContentInSpecifiedLocale": {
+      "hash": "a4d60a98c926e1e1a729453a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a category's translated name and description for one locale.",
+        "example": {
+          "args": {
+            "category_id": "kbc_12",
+            "locale": "fr"
+          },
+          "read": [
+            "name",
+            "locale"
+          ]
+        }
+      }
+    },
+    "operations/updateKnowledgeBaseCategoryInSpecifiedLocale": {
+      "hash": "e3e0fb33b8c08b66f4bff364",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a category's name or description for a chosen locale.",
+        "example": {
+          "args": {
+            "category_id": "kbc_12",
+            "locale": "fr",
+            "name": "Livraison et retours"
+          },
+          "read": [
+            "name",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/listKnowledgeBases": {
+      "hash": "78131c6c2104774968ae0b21",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your company's internal and external knowledge bases.",
+        "notes": "Entries omit names. Call `getAKnowledgeBaseWithContentInDefaultLocale` to read one.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].id",
+            "_results[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createAKnowledgeBase": {
+      "hash": "253da9b1d6b9ba4bdfcac930",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a knowledge base for customers or for internal staff.",
+        "notes": "`type` defaults to `external`, which is public. Use `internal` to restrict it to your company.",
+        "example": {
+          "args": {
+            "name": "Harbor Help Center",
+            "type": "external"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getAKnowledgeBase": {
+      "hash": "cbbd777ecd9bdf1f7cae6e53",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a knowledge base's type and supported locales.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knb_12"
+          },
+          "read": [
+            "type",
+            "locales"
+          ]
+        }
+      }
+    },
+    "operations/listArticlesInAKnowledgeBase": {
+      "hash": "680cd366dc62bee49d0eda45",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every article in a knowledge base, across all categories.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knb_12",
+            "limit": 50
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].updated_at"
+          ]
+        }
+      }
+    },
+    "operations/createArticleInAKnowledgeBaseInDefaultLocale": {
+      "hash": "24e7baff92d404558d79b6b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an article to a knowledge base in its default locale.",
+        "notes": "New articles start as drafts unless `status` is `published`. The `subject` you send comes back as `name`.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knb_12",
+            "category_id": "kbc_12",
+            "subject": "Report a damaged delivery",
+            "content": "<p>Reply to your delivery email with photos of the damage.</p>",
+            "status": "draft"
+          },
+          "read": [
+            "id",
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/listCategoriesInAKnowledgeBase": {
+      "hash": "fba051264e457a752b4fb924",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the categories that organize a knowledge base.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knb_12",
+            "limit": 25
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].slug"
+          ]
+        }
+      }
+    },
+    "operations/createKnowledgeBaseCategoryInDefaultLocale": {
+      "hash": "5d27036c12caffe13379c0db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a category in a knowledge base in the default locale.",
+        "notes": "Set `parent_category_id` to nest the new category under an existing one.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knb_12",
+            "name": "Shipping",
+            "description": "Delivery times, tracking, and damaged shipments"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getAKnowledgeBaseWithContentInDefaultLocale": {
+      "hash": "b84f62f4f05d3844ee0dff04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a knowledge base's name and publication status in the default locale.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knb_12"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateKnowledgeBaseInDefaultLocale": {
+      "hash": "15a3fbe0e3a6a873c47f1ad5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a knowledge base in its default locale.",
+        "notes": "A published knowledge base is republished after this change.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knb_12",
+            "name": "Harbor Customer Help"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/createArticleInAKnowledgeBaseInSpecifiedLocale": {
+      "hash": "1d9eaf67372466d22ab3ac5b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new article whose content is in the given locale.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knb_12",
+            "locale": "fr",
+            "category_id": "kbc_12",
+            "subject": "Suivre une commande",
+            "content": "<p>Le numéro de suivi figure dans l'e-mail de confirmation.</p>",
+            "status": "draft"
+          },
+          "read": [
+            "id",
+            "locale"
+          ]
+        }
+      }
+    },
+    "operations/createKnowledgeBaseCategoryInSpecifiedLocale": {
+      "hash": "b5c6985ca50f4d84fe17382a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new knowledge base category with content in the given locale.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knb_12",
+            "locale": "fr",
+            "name": "Facturation"
+          },
+          "read": [
+            "id",
+            "locale"
+          ]
+        }
+      }
+    },
+    "operations/getAKnowledgeBaseWithContentInSpecifiedLocale": {
+      "hash": "2de1bcde8bb518e2427fb8dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a knowledge base's localized name and status.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knb_12",
+            "locale": "fr"
+          },
+          "read": [
+            "name",
+            "locale"
+          ]
+        }
+      }
+    },
+    "operations/updateKnowledgeBaseInSpecifiedLocale": {
+      "hash": "527ca83b47392cc2052ef418",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the name of a knowledge base for one locale.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knb_12",
+            "locale": "fr",
+            "name": "Centre d'aide Harbor"
+          },
+          "read": [
+            "name",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/listLinks": {
+      "hash": "8d878c9bf5d6e365c53c77f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the external links and application objects in your company.",
+        "example": {
+          "args": {
+            "limit": 25
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].external_url"
+          ]
+        }
+      }
+    },
+    "operations/createLink": {
+      "hash": "e4d853740ba1433eb5399a44",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a link to an external URL or refreshes a matching application object.",
+        "notes": "Pass `external_url` for a standard link or `pattern` to refresh existing application objects, never both. An installed integration for that URL may override `name`.",
+        "example": {
+          "args": {
+            "name": "Order 58210",
+            "external_url": "https://orders.example.com/orders/58210"
+          },
+          "read": [
+            "id",
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/listLinkCustomFields": {
+      "hash": "a7fc5fbb1cd75d72aeb23a7c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom fields that can appear on links.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].name",
+            "_results[0].type"
+          ]
+        }
+      }
+    },
+    "operations/getLink": {
+      "hash": "22148db4a38def03d8acd073",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a link's name, type, and destination URL.",
+        "example": {
+          "args": {
+            "link_id": "top_b2wpa"
+          },
+          "read": [
+            "name",
+            "external_url"
+          ]
+        }
+      }
+    },
+    "operations/updateALink": {
+      "hash": "1e483abd5ac4db8117ffc53a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames an existing link.",
+        "example": {
+          "args": {
+            "link_id": "top_b2wpa",
+            "name": "Order 58210 (replacement)"
+          }
+        }
+      }
+    },
+    "operations/listLinkConversations": {
+      "hash": "3b3ab2fc406f923f4c8ac004",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the conversations attached to a link.",
+        "example": {
+          "args": {
+            "link_id": "top_b2wpa",
+            "limit": 10
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].subject"
+          ]
+        }
+      }
+    },
+    "operations/apiTokenDetails": {
+      "hash": "de0eb3ed594e918d51ed7488",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Identifies the Front company associated with the current token.",
+        "example": {
+          "args": {},
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listFolders": {
+      "hash": "d6b7f22ff0d05ab5a30ecda6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the folders that organize message templates.",
+        "example": {
+          "args": {
+            "sort_by": "updated_at",
+            "sort_order": "desc"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createFolder": {
+      "hash": "6388c8612d873430a36f1012",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a message template folder in the oldest active team the token can access.",
+        "example": {
+          "args": {
+            "name": "Returns and refunds"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getFolder": {
+      "hash": "f62a66f5b803b7aaaa5bab70",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the name and timestamps of a message template folder.",
+        "example": {
+          "args": {
+            "message_template_folder_id": "rsf_g1"
+          },
+          "read": [
+            "name",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/updateFolder": {
+      "hash": "2174137d4058c62d746d0c08",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a message template folder or moves it under another folder.",
+        "example": {
+          "args": {
+            "message_template_folder_id": "rsf_g2",
+            "parent_folder_id": "rsf_g1"
+          },
+          "read": [
+            "name",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteFolder": {
+      "hash": "3db07c4165ec2f13db40bc82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues deletion of a message template folder and everything inside it.",
+        "notes": "Nested folders and templates are deleted too. Front accepts the request and carries it out asynchronously.",
+        "example": {
+          "args": {
+            "message_template_folder_id": "rsf_g2"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getChildFolders": {
+      "hash": "e6a4510786e1d7ad7c70e2aa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the subfolders directly inside a message template folder.",
+        "example": {
+          "args": {
+            "message_template_folder_id": "rsf_g1"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createChildFolder": {
+      "hash": "3aacbde7b0aca82125fd2971",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a subfolder inside an existing message template folder.",
+        "example": {
+          "args": {
+            "message_template_folder_id": "rsf_g1",
+            "name": "International returns"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getChildTemplates": {
+      "hash": "5cf8d05bc0ff4dadee6b7f80",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the message templates stored in a folder.",
+        "example": {
+          "args": {
+            "message_template_folder_id": "rsf_g2"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createChildTemplate": {
+      "hash": "eea11de14ec8530a296bb3c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a message template directly inside a folder.",
+        "example": {
+          "args": {
+            "message_template_folder_id": "rsf_g2",
+            "name": "Customs form request",
+            "subject": "Customs form needed for your return",
+            "body": "<p>Please attach the completed customs form so we can process your return.</p>"
+          },
+          "read": [
+            "id",
+            "subject"
+          ]
+        }
+      }
+    },
+    "operations/listMessageTemplates": {
+      "hash": "6e94c327006356d4f6129efd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the message templates available to the token.",
+        "example": {
+          "args": {
+            "sort_by": "sort_order"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createMessageTemplate": {
+      "hash": "a1c0460f8d1e176e9831845e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a reusable message template in the oldest active team the token can access.",
+        "notes": "Leave out `inbox_ids` to make the template available in every inbox. `body` accepts HTML with inline CSS.",
+        "example": {
+          "args": {
+            "name": "Shipping delay apology",
+            "subject": "An update on your shipment",
+            "body": "<p>We are sorry your shipment is running late. We will send an update within one business day.</p>",
+            "inbox_ids": [
+              "inb_1ix6"
+            ]
+          },
+          "read": [
+            "id",
+            "is_available_for_all_inboxes"
+          ]
+        }
+      }
+    },
+    "operations/getMessageTemplate": {
+      "hash": "b294c5ab351510c15ffff312",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a message template's subject, body, and attachments.",
+        "example": {
+          "args": {
+            "message_template_id": "rsp_16yc"
+          },
+          "read": [
+            "subject",
+            "body"
+          ]
+        }
+      }
+    },
+    "operations/updateMessageTemplate": {
+      "hash": "ff74020b9e0ab3e5d39ca328",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an existing message template.",
+        "notes": "The published spec for this operation declares only the template ID, with no editable fields.",
+        "example": {
+          "args": {
+            "message_template_id": "rsp_16yc"
+          },
+          "read": [
+            "name",
+            "body"
+          ]
+        }
+      }
+    },
+    "operations/deleteMessageTemplate": {
+      "hash": "49b94fba0b24f382d33c0724",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a message template.",
+        "example": {
+          "args": {
+            "message_template_id": "rsp_16yc"
+          }
+        }
+      }
+    },
+    "operations/downloadAttachmentForAMessageTemplate": {
+      "hash": "025f65554814d6cca2844bfc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads a file stored with a message template.",
+        "example": {
+          "args": {
+            "message_template_id": "rsp_16yc",
+            "attachment_link_id": "fil_3q8a7mby"
+          }
+        }
+      }
+    },
+    "operations/getMessage": {
+      "hash": "d56462b5e2fbb7dc76a12e73",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the full content, recipients, and attachments of a message or draft.",
+        "notes": "Accepts the alias `alt:uid:` plus a `message_uid`, which resolves messages queued by `createMessage` or `receiveCustomMessages` once Front has processed them.",
+        "example": {
+          "args": {
+            "message_id": "msg_1q15qmtq"
+          },
+          "read": [
+            "subject",
+            "text"
+          ]
+        }
+      }
+    },
+    "operations/downloadAttachmentForAMessage": {
+      "hash": "4fc8e82615f4a314271efae0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads an attachment belonging to a specific message.",
+        "notes": "Front intends this route for partner channels.",
+        "example": {
+          "args": {
+            "message_id": "msg_1q15qmtq",
+            "attachment_link_id": "fil_3q8a7mby"
+          }
+        }
+      }
+    },
+    "operations/getMessageSeenStatus": {
+      "hash": "2da962092adfbfee460cb2f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists read receipts recorded for a message.",
+        "notes": "When per-recipient data is missing, the result holds a single entry for the first time anyone saw the message.",
+        "example": {
+          "args": {
+            "message_id": "msg_1q15qmtq"
+          },
+          "read": [
+            "_results[0].first_seen_at",
+            "_results[0].seen_by"
+          ]
+        }
+      }
+    },
+    "operations/markMessageSeen": {
+      "hash": "58c26ad4bc52880af6059f4e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records that a recipient has seen an outbound message.",
+        "notes": "Call this only after a real view by the end user. Front allows 10 requests per message per hour.",
+        "example": {
+          "args": {
+            "message_id": "msg_1q15qmtq",
+            "body": {}
+          }
+        }
+      }
+    },
+    "operations/listRules": {
+      "hash": "032bbcac9708259445c89d32",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the automation rules the token can access.",
+        "notes": "Rules are read-only through the API. Create and edit them in Front.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getRule": {
+      "hash": "5f4afd21c1714a754efd373d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves an automation rule and a readable list of its actions.",
+        "example": {
+          "args": {
+            "rule_id": "rul_58xhq"
+          },
+          "read": [
+            "name",
+            "actions"
+          ]
+        }
+      }
+    },
+    "operations/listShifts": {
+      "hash": "775cf156baa713b97f282fb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the work shifts configured for teammates.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createShift": {
+      "hash": "0afd447b7193fa74a296f3df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a weekly work shift in the oldest active team the token can access.",
+        "notes": "`times` uses keys `mon` through `sun` with `HH:MM` start and end values in the shift's IANA `timezone`.",
+        "example": {
+          "args": {
+            "name": "Early support",
+            "color": "teal",
+            "timezone": "America/New_York",
+            "times": {
+              "mon": {
+                "start": "07:00",
+                "end": "15:00"
+              },
+              "tue": {
+                "start": "07:00",
+                "end": "15:00"
+              }
+            },
+            "teammate_ids": [
+              "tea_6r55a"
+            ]
+          },
+          "read": [
+            "id",
+            "times"
+          ]
+        }
+      }
+    },
+    "operations/getShift": {
+      "hash": "f9f14f6c9cb0f64025f0dfb5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a shift's weekly hours and time zone.",
+        "example": {
+          "args": {
+            "shift_id": "shf_1bri"
+          },
+          "read": [
+            "timezone",
+            "times"
+          ]
+        }
+      }
+    },
+    "operations/updateShift": {
+      "hash": "db97b78eb7773a876820da24",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a shift's name, color, hours, or roster.",
+        "example": {
+          "args": {
+            "shift_id": "shf_1bri",
+            "times": {
+              "mon": {
+                "start": "08:00",
+                "end": "16:00"
+              },
+              "tue": {
+                "start": "08:00",
+                "end": "16:00"
+              }
+            }
+          }
+        }
+      }
+    },
+    "operations/listShiftsTeammates": {
+      "hash": "55a4fdb5a4031139cec0f0fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teammates assigned to a shift.",
+        "example": {
+          "args": {
+            "shift_id": "shf_1bri"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].username"
+          ]
+        }
+      }
+    },
+    "operations/addTeammatesToShift": {
+      "hash": "336f2632108197a29e482f28",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds teammates to an existing shift.",
+        "notes": "Each teammate must belong to the team that owns the shift.",
+        "example": {
+          "args": {
+            "shift_id": "shf_1bri",
+            "teammate_ids": [
+              "tea_6jydq"
+            ]
+          }
+        }
+      }
+    },
+    "operations/removeTeammatesFromShift": {
+      "hash": "6d3049ed4d95377dc35fbf1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes teammates off a shift.",
+        "example": {
+          "args": {
+            "shift_id": "shf_1bri",
+            "teammate_ids": [
+              "tea_6jydq"
+            ]
+          }
+        }
+      }
+    },
+    "operations/getSignatures": {
+      "hash": "7af63d0720f65cfb3ed249ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one email signature and the channels where it applies.",
+        "example": {
+          "args": {
+            "signature_id": "sig_6rrv2"
+          },
+          "read": [
+            "body",
+            "channel_ids"
+          ]
+        }
+      }
+    },
+    "operations/updateSignature": {
+      "hash": "33cfc9ccf266ad6c43ab4374",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a signature's content, sender name, or channel availability.",
+        "notes": "`is_visible_for_all_teammate_channels` applies only to shared team signatures.",
+        "example": {
+          "args": {
+            "signature_id": "sig_6rrv2",
+            "sender_info": "Harbor Customer Care",
+            "is_default": true
+          },
+          "read": [
+            "sender_info",
+            "is_default"
+          ]
+        }
+      }
+    },
+    "operations/deleteSignature": {
+      "hash": "98637a4c12c57a2f70cd7183",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an email signature.",
+        "example": {
+          "args": {
+            "signature_id": "sig_6rrv2"
+          }
+        }
+      }
+    },
+    "operations/listTags": {
+      "hash": "c01f1a755d37e2c3ad1aa46a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all company, team, and teammate tags the token can access.",
+        "example": {
+          "args": {
+            "limit": 100
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTag": {
+      "hash": "929998619ed65041d85a7b1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a tag in the oldest team.",
+        "notes": "Front marks this as a legacy endpoint. Prefer `createCompanyTag`, `createTeamTag`, or `createTeammateTag`.",
+        "example": {
+          "args": {
+            "name": "Damaged goods",
+            "highlight": "orange"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getTag": {
+      "hash": "3b054772522934601f89d692",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a tag's name, color, and visibility settings.",
+        "example": {
+          "args": {
+            "tag_id": "tag_2oxhvy"
+          },
+          "read": [
+            "name",
+            "highlight"
+          ]
+        }
+      }
+    },
+    "operations/updateATag": {
+      "hash": "c61cea592b878fd0d03fe2e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a tag or moves it beneath another tag.",
+        "example": {
+          "args": {
+            "tag_id": "tag_3h07ym",
+            "parent_tag_id": "tag_2oxhvy",
+            "highlight": "yellow"
+          }
+        }
+      }
+    },
+    "operations/deleteTag": {
+      "hash": "6254c924ab19717e63aaa90c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a tag definition.",
+        "example": {
+          "args": {
+            "tag_id": "tag_3h07ym"
+          }
+        }
+      }
+    },
+    "operations/listTagChildren": {
+      "hash": "fd77e75130095db03c32980c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tags nested under a parent tag.",
+        "example": {
+          "args": {
+            "tag_id": "tag_2oxhvy"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createChildTag": {
+      "hash": "798feaccc5bf40862ae77eb8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new tag nested under an existing one.",
+        "example": {
+          "args": {
+            "tag_id": "tag_2oxhvy",
+            "name": "Legal review"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listTaggedConversations": {
+      "hash": "3484e75415a70e040f2ae297",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the conversations carrying a given tag.",
+        "example": {
+          "args": {
+            "tag_id": "tag_2oxhvy",
+            "limit": 25
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/listCompanyTeammateGroups": {
+      "hash": "c6046c57cfeae4965edf71da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the company's teammate groups.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createCompanyTeammateGroup": {
+      "hash": "3c2656528bd2d9cd820c4cfa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a teammate group for granting shared access.",
+        "notes": "`permissions.contacts.access` takes `all`, `contact_lists`, or `none`.",
+        "example": {
+          "args": {
+            "name": "Tier 2 support",
+            "description": "Handles escalated delivery issues",
+            "permissions": {
+              "contacts": {
+                "access": "all"
+              }
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getCompanyTeammateGroup": {
+      "hash": "539a931794a46631cb4a1f3e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a teammate group's details and contact permissions.",
+        "example": {
+          "args": {
+            "teammate_group_id": "cir_123"
+          },
+          "read": [
+            "permissions",
+            "is_managed_by_scim"
+          ]
+        }
+      }
+    },
+    "operations/updateACompanyTeammateGroup": {
+      "hash": "aa5e657aacb9e80fa9095ec1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a teammate group's name, description, or permissions.",
+        "notes": "Groups with `is_managed_by_scim` set to true are managed by your identity provider and cannot be changed here.",
+        "example": {
+          "args": {
+            "teammate_group_id": "cir_123",
+            "permissions": {
+              "contacts": {
+                "access": "contact_lists",
+                "contact_list_ids": [
+                  "grp_3j342"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "operations/deleteCompanyTeammateGroup": {
+      "hash": "cfcbfea87c09c440932c0f36",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a teammate group that is not managed through SCIM.",
+        "example": {
+          "args": {
+            "teammate_group_id": "cir_123"
+          }
+        }
+      }
+    },
+    "operations/listCompanyTeammateGroupTeamInboxes": {
+      "hash": "5afe0f8d50f88c9aa81156a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the inboxes a teammate group reaches through its teams.",
+        "example": {
+          "args": {
+            "teammate_group_id": "cir_123"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addCompanyTeammateGroupTeamInboxes": {
+      "hash": "883d363a3559bbaa566fa996",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Gives a teammate group access to non-public team inboxes.",
+        "notes": "Add the inbox's team to the group first with `addCompanyTeammateGroupTeams`.",
+        "example": {
+          "args": {
+            "teammate_group_id": "cir_123",
+            "inbox_ids": [
+              "inb_1ix6"
+            ]
+          }
+        }
+      }
+    },
+    "operations/removeCompanyTeammateGroupTeamInboxes": {
+      "hash": "dc1b8c612768d329acfc8d75",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unlinks non-public inboxes from a teammate group.",
+        "example": {
+          "args": {
+            "teammate_group_id": "cir_123",
+            "inbox_ids": [
+              "inb_1ix6"
+            ]
+          }
+        }
+      }
+    },
+    "operations/listCompanyTeammateGroupTeammates": {
+      "hash": "0fad625a21fb6487484efc26",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members of a teammate group.",
+        "example": {
+          "args": {
+            "teammate_group_id": "cir_123"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].email"
+          ]
+        }
+      }
+    },
+    "operations/addCompanyTeammateGroupTeammates": {
+      "hash": "4bc4a7379aa63767b3bfc91a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds teammates as members of a teammate group.",
+        "example": {
+          "args": {
+            "teammate_group_id": "cir_123",
+            "teammate_ids": [
+              "tea_6r55a",
+              "tea_6jydq"
+            ]
+          }
+        }
+      }
+    },
+    "operations/removeCompanyTeammateGroupTeammates": {
+      "hash": "63077c2ccb763cd3a97706b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes members from a teammate group.",
+        "example": {
+          "args": {
+            "teammate_group_id": "cir_123",
+            "teammate_ids": [
+              "tea_6jydq"
+            ]
+          }
+        }
+      }
+    },
+    "operations/listCompanyTeammateGroupTeams": {
+      "hash": "09d4b0d4218628af13c86593",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teams linked to a teammate group.",
+        "example": {
+          "args": {
+            "teammate_group_id": "cir_123"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addCompanyTeammateGroupTeams": {
+      "hash": "361015737a471e052d48a0d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Links teams to a teammate group so its members gain access to them.",
+        "notes": "Public inboxes in those teams are linked automatically. Link non-public inboxes separately.",
+        "example": {
+          "args": {
+            "teammate_group_id": "cir_123",
+            "team_ids": [
+              "tim_aqsa"
+            ]
+          }
+        }
+      }
+    },
+    "operations/removeCompanyTeammateGroupTeams": {
+      "hash": "bf72b47e47eb1e6f2cba7199",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unlinks teams and their associated inboxes from a teammate group.",
+        "example": {
+          "args": {
+            "teammate_group_id": "cir_123",
+            "team_ids": [
+              "tim_aqsa"
+            ]
+          }
+        }
+      }
+    },
+    "operations/listTeammates": {
+      "hash": "752843155dbd930d36e7a246",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teammates in your company.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].id",
+            "_results[0].email"
+          ]
+        }
+      }
+    },
+    "operations/listTeammateCustomFields": {
+      "hash": "ba6ae88bcfd8c4c157d7f2d7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom fields defined for teammates.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].name",
+            "_results[0].type"
+          ]
+        }
+      }
+    },
+    "operations/getTeammate": {
+      "hash": "0cd4b65d92d9b7fda2b99206",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a teammate's profile and availability.",
+        "notes": "Other operations that take a teammate ID generally accept the same `alt:email:` alias.",
+        "example": {
+          "args": {
+            "teammate_id": "alt:email:dana@example.com"
+          },
+          "read": [
+            "id",
+            "is_available"
+          ]
+        }
+      }
+    },
+    "operations/updateTeammate": {
+      "hash": "5a53351d4adac31fafb35d83",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a teammate's name, username, availability, or custom fields.",
+        "notes": "`username` must be unique and may contain only lowercase letters, digits, and underscores.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "is_available": false
+          }
+        }
+      }
+    },
+    "operations/listTeammateChannels": {
+      "hash": "3d82a9dc685ad02ebe9f2a41",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the channels that belong to a teammate.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].address"
+          ]
+        }
+      }
+    },
+    "operations/listTeammateGroups": {
+      "hash": "03f227396644a2396afeea77",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a teammate's personal contact groups through the legacy endpoint.",
+        "notes": "Deprecated. Use `listTeammateContactLists`. For company teammate groups, see `listCompanyTeammateGroups`.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a"
+          },
+          "read": [
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeammateGroup": {
+      "hash": "585fd64f19d11cf7b2853e94",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a personal contact group owned by a teammate.",
+        "notes": "Deprecated. Use `createTeammateContactList`.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "name": "Local carriers"
+          }
+        }
+      }
+    },
+    "operations/listTeammateContactLists": {
+      "hash": "0225f393cac712d0ff605a8b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contact lists owned by one teammate.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeammateContactList": {
+      "hash": "37174829170582045dd088c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a personal contact list for a teammate.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "name": "Regional carriers"
+          }
+        }
+      }
+    },
+    "operations/listTeammateContacts": {
+      "hash": "9842102429b0576ae0d3d53c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contacts that belong to a teammate.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "limit": 25
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeammateContact": {
+      "hash": "9eb6052c49d6e6f97d712307",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a contact owned by a single teammate.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "name": "Owen Brooks",
+            "handles": [
+              {
+                "handle": "owen@northlinefreight.example.com",
+                "source": "email"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "is_private"
+          ]
+        }
+      }
+    },
+    "operations/listAssignedConversations": {
+      "hash": "2e7a1d627dbc321026cd1dc5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the conversations assigned to a teammate, most recently updated first.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "limit": 20
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/listTeammateInboxes": {
+      "hash": "27748fd7f0b50b6bc402e0d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every inbox a teammate can access.",
+        "notes": "Front has deprecated this endpoint. `listTeammatePrivateInboxes` covers the teammate's own inboxes, and `listInboxAccess` shows who can reach a shared one.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listTeammateFolders": {
+      "hash": "9913cad547af73ff242a5b1a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a teammate's personal message template folders.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeammateFolder": {
+      "hash": "4b8762e00eafe0477989b7c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a message template folder that belongs to one teammate.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "name": "Follow-ups"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listTeammateMessageTemplates": {
+      "hash": "40027b035b2f1e1f50a03a04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the personal message templates of a teammate.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "sort_by": "updated_at",
+            "sort_order": "desc"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeammateMessageTemplate": {
+      "hash": "7a0025a1d496c39022595387",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a personal message template for a teammate.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "name": "Post-delivery check-in",
+            "subject": "How did the delivery go?",
+            "body": "<p>Checking in to make sure everything arrived in good shape.</p>"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listTeammatePrivateInboxes": {
+      "hash": "66cb27bd5b041d3d7918d04f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a teammate's private inboxes.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeammatePrivateInbox": {
+      "hash": "e8bad4b680570d8fed368d08",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a private inbox owned by one teammate.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "name": "Vendor correspondence"
+          },
+          "read": [
+            "id",
+            "is_private"
+          ]
+        }
+      }
+    },
+    "operations/listTeammateRules": {
+      "hash": "2e2621e4113962c0a4ab1acc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the personal automation rules of a teammate.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a"
+          },
+          "read": [
+            "_results[0].name",
+            "_results[0].actions"
+          ]
+        }
+      }
+    },
+    "operations/listTeammateShifts": {
+      "hash": "5f15c6e9df45fece2195f95b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the shifts a teammate is assigned to.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a"
+          },
+          "read": [
+            "_results[0].name",
+            "_results[0].times"
+          ]
+        }
+      }
+    },
+    "operations/listTeammateSignatures": {
+      "hash": "c03afeb660f168f7c4b45374",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a teammate's personal signatures.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].is_default"
+          ]
+        }
+      }
+    },
+    "operations/createTeammateSignature": {
+      "hash": "ba2548fa51c5c51bcbd715c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a personal email signature for a teammate.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "name": "Dana's signature",
+            "body": "<p>Dana Whitfield<br>Account Manager, Harbor</p>",
+            "is_default": true
+          },
+          "read": [
+            "id",
+            "is_default"
+          ]
+        }
+      }
+    },
+    "operations/listTeammateTags": {
+      "hash": "3fec6082fba4ff74d3b71b98",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tags that belong to a teammate.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "limit": 50
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeammateTag": {
+      "hash": "e5acf8540b1375bf3147e168",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a personal tag for a teammate.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "name": "Follow up Friday",
+            "highlight": "purple"
+          },
+          "read": [
+            "id",
+            "is_private"
+          ]
+        }
+      }
+    },
+    "operations/listTeammateTimeOffs": {
+      "hash": "b7307520e569f4fa0d3b0391",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the time-off periods scheduled for a teammate.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "limit": 10
+          },
+          "read": [
+            "_results[0].start_at",
+            "_results[0].end_at"
+          ]
+        }
+      }
+    },
+    "operations/createTimeOff": {
+      "hash": "40348980659f6f8703f405b7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules time off for a teammate, optionally with an auto-reply.",
+        "notes": "Times are Unix seconds. A null `end_at` makes the time off open-ended.",
+        "example": {
+          "args": {
+            "teammate_id": "tea_6r55a",
+            "name": "Year-end break",
+            "start_at": 1798588800,
+            "end_at": 1798761600,
+            "auto_responder": {
+              "is_enabled": true,
+              "body": "I am out until January. For urgent orders, email support@example.com.",
+              "channel_ids": [
+                "cha_1bri"
+              ]
+            }
+          },
+          "read": [
+            "id",
+            "end_at"
+          ]
+        }
+      }
+    },
+    "operations/listTeams": {
+      "hash": "1bc60eecb73822d8bfbdf166",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teams in your company, which the Front app calls workspaces.",
+        "example": {
+          "args": {},
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getTeam": {
+      "hash": "13bb6e3e002d9907e1a70435",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a team together with its members and inboxes.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa"
+          },
+          "read": [
+            "members[0].id",
+            "inboxes[0].id"
+          ]
+        }
+      }
+    },
+    "operations/listTeamChannels": {
+      "hash": "f3bd3883666632a2fa233e39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the channels owned by a team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].type"
+          ]
+        }
+      }
+    },
+    "operations/listTeamGroups": {
+      "hash": "938e5c0c512e71f3016b6be3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a team's contact groups through the legacy endpoint.",
+        "notes": "Deprecated. `listTeamContactLists` replaces it.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa"
+          },
+          "read": [
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeamGroup": {
+      "hash": "ceac6e5417e5f7e15c7d062d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a legacy contact group inside a team.",
+        "notes": "Deprecated. Create the list with `createTeamContactList`.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "name": "Key accounts"
+          }
+        }
+      }
+    },
+    "operations/listTeamContactLists": {
+      "hash": "37d9ab50f915895365f241e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contact lists that belong to one team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeamContactList": {
+      "hash": "31c6f935a0e32de6c421b67f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a contact list in a chosen team.",
+        "notes": "Look up the new list's ID afterward with `listTeamContactLists`.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "name": "Key account buyers"
+          }
+        }
+      }
+    },
+    "operations/listTeamContacts": {
+      "hash": "904caf7a5d2c4d1d65f0b106",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contacts owned by a team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "limit": 50
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeamContact": {
+      "hash": "375251d64a08dedeb39e728d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a contact within a specific team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "name": "Lena Ortiz",
+            "handles": [
+              {
+                "handle": "lena@brightwell.example.com",
+                "source": "email"
+              },
+              {
+                "handle": "+13125550178",
+                "source": "phone"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listTeamInboxes": {
+      "hash": "9386f9324068ee14e937c66a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the inboxes in one team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeamInbox": {
+      "hash": "ef6a86a2473156ba80eb7b60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a shared inbox inside a chosen team.",
+        "notes": "A public inbox is available to every member of the team by default.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "name": "Wholesale orders",
+            "is_public": true
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listTeamFolders": {
+      "hash": "e5356e783facc08827f3403d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the message template folders a team owns.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "sort_by": "created_at"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeamFolder": {
+      "hash": "0182f3d1e5cad311324730a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a shared message template folder in a chosen team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "name": "Wholesale"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listTeamMessageTemplates": {
+      "hash": "dc9e20f0d826e06489ab5602",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the message templates shared within a team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa"
+          },
+          "read": [
+            "_results[0].name",
+            "_results[0].subject"
+          ]
+        }
+      }
+    },
+    "operations/createTeamMessageTemplate": {
+      "hash": "5a057cda3b0f32cbb359c5b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a shared message template in a chosen team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "name": "Bulk pricing quote",
+            "subject": "Quote for your bulk order",
+            "body": "<p>Here is the quote you requested. Pricing is valid for 30 days.</p>",
+            "folder_id": "rsf_g1"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listTeamRules": {
+      "hash": "6e7ea6e9ae1d078ffff97a4b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the automation rules owned by a team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listTeamShifts": {
+      "hash": "8f7db3132a81ce9757b8b6e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the shifts defined for a team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].timezone"
+          ]
+        }
+      }
+    },
+    "operations/createTeamShift": {
+      "hash": "a9f801cc63e00a5a507b2124",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a weekly shift inside a chosen team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "name": "Weekend cover",
+            "color": "blue",
+            "timezone": "Europe/London",
+            "times": {
+              "sat": {
+                "start": "10:00",
+                "end": "16:00"
+              },
+              "sun": {
+                "start": "10:00",
+                "end": "14:00"
+              }
+            },
+            "teammate_ids": [
+              "tea_6jydq"
+            ]
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listTeamSignatures": {
+      "hash": "d4557375e8b844e8a492824a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the shared signatures of a team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa"
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].sender_info"
+          ]
+        }
+      }
+    },
+    "operations/createTeamSignature": {
+      "hash": "7d8429f181be66705215de18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a shared email signature for a team.",
+        "notes": "Without `channel_ids`, the signature is available on all of the team's channels.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "name": "Support team",
+            "sender_info": "Harbor Support",
+            "body": "<p>The Harbor Support team</p>",
+            "channel_ids": [
+              "cha_1gv4"
+            ],
+            "is_default": true
+          },
+          "read": [
+            "id",
+            "channel_ids"
+          ]
+        }
+      }
+    },
+    "operations/listTeamTags": {
+      "hash": "7c80f7a6cdc39722adcb4cf5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tags that belong to one team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "limit": 100
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeamTag": {
+      "hash": "39d81203fa0e634fb4527e50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a tag scoped to a single team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "name": "Backorder",
+            "description": "Waiting on stock from the supplier",
+            "highlight": "yellow"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/addTeammatesToTeam": {
+      "hash": "2b65afb1ffbb5f257f38a299",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds teammates as members of a team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "teammate_ids": [
+              "tea_6jydq"
+            ]
+          }
+        }
+      }
+    },
+    "operations/removeTeammatesFromTeam": {
+      "hash": "2901d60e0fe5c43c9ced33be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes teammates from a team's membership.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "teammate_ids": [
+              "tea_6jydq"
+            ]
+          }
+        }
+      }
+    },
+    "operations/listTeamTimeOffs": {
+      "hash": "01d148cdd46dd755de564728",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the time off of everyone on a team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "limit": 25
+          },
+          "read": [
+            "_results[0].name",
+            "_results[0].start_at"
+          ]
+        }
+      }
+    },
+    "operations/listTeamViews": {
+      "hash": "564c6c23c704ae2fa31b9434",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the saved conversation views in a team.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "limit": 25
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTeamView": {
+      "hash": "c88a08a35aa7d9f4f9241476",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a saved team view that filters conversations by inbox, tag, or assignee.",
+        "notes": "Use `addViewTeammates` to place the new view in teammates' sidebars.",
+        "example": {
+          "args": {
+            "team_id": "tim_aqsa",
+            "name": "Open escalations",
+            "inbox_ids": [
+              "inb_1ix6"
+            ],
+            "tag_ids": [
+              "tag_2oxhvy"
+            ],
+            "highlight": "pink"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getTimeOff": {
+      "hash": "9e0abe08f4292cc136c113fe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a time-off period and its auto-responder settings.",
+        "example": {
+          "args": {
+            "time_off_id": "vcr_1bri"
+          },
+          "read": [
+            "end_at",
+            "auto_responder"
+          ]
+        }
+      }
+    },
+    "operations/updateTimeOff": {
+      "hash": "00d119997289007e9f3cb186",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reschedules a time-off period or changes its auto-reply.",
+        "example": {
+          "args": {
+            "time_off_id": "vcr_1bri",
+            "end_at": 1798747200
+          }
+        }
+      }
+    },
+    "operations/deleteTimeOff": {
+      "hash": "a97fc5e14de19724d5f1a5a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a teammate's scheduled time off.",
+        "example": {
+          "args": {
+            "time_off_id": "vcr_1bri"
+          }
+        }
+      }
+    },
+    "operations/listViews": {
+      "hash": "b0048a48c2835b145f38c165",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the saved conversation views the token can access.",
+        "example": {
+          "args": {
+            "limit": 25
+          },
+          "read": [
+            "_results[0].id",
+            "_results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getView": {
+      "hash": "53ad4530f32488b2ad8c7a03",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the filters that define a saved view.",
+        "example": {
+          "args": {
+            "view_id": "lns_4k2m9"
+          },
+          "read": [
+            "inbox_ids",
+            "tag_ids"
+          ]
+        }
+      }
+    },
+    "operations/updateView": {
+      "hash": "e28c20ca17d358fe5b04ab84",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a saved view or changes its filters.",
+        "example": {
+          "args": {
+            "view_id": "lns_4k2m9",
+            "not_assignee_ids": [
+              "tea_6jydq"
+            ]
+          }
+        }
+      }
+    },
+    "operations/addViewTeammates": {
+      "hash": "d5ab9c1ea4890a0056e342a6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pins a saved view to the sidebar of the given teammates.",
+        "example": {
+          "args": {
+            "view_id": "lns_4k2m9",
+            "teammate_ids": [
+              "tea_6r55a"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

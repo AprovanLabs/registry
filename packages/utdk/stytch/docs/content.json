@@ -1,0 +1,3841 @@
+{
+  "schemaVersion": 1,
+  "provider": "stytch",
+  "units": {
+    "overview": {
+      "hash": "a168b0e68aae16121a90bc48",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Stytch API handles authentication and identity for applications, covering passwordless and password sign-in, sessions, B2B organizations, machine-to-machine clients, and fraud prevention. Each Stytch project is either Consumer or B2B, and only the matching operations apply.",
+        "audience": "Backend and security engineers who build sign-in, multi-tenant access, and API authorization into their products.",
+        "capabilities": [
+          "Sign users in with magic links, one-time passcodes, passwords, or passkeys",
+          "Validate, extend, and revoke sessions",
+          "Manage B2B organizations and their members",
+          "Configure enterprise SSO and SCIM provisioning",
+          "Add TOTP and SMS multi-factor authentication",
+          "Issue credentials for M2M clients and connected apps",
+          "Assess device and email risk"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "3328ea68199b2f968a94b24e",
+      "refs": "511c58c8544682ec9860aa55",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Copy the project ID and secret from the **API keys** page of the Stytch dashboard and connect them as the username and password of this credential.",
+        "call": {
+          "operation": "apiDebugV1Whoami",
+          "args": {},
+          "description": "Identifies the project behind the credentials.",
+          "read": [
+            "project_id",
+            "name"
+          ]
+        },
+        "result": "This prints the ID and name of the Stytch project your credentials belong to."
+      }
+    },
+    "authentication": {
+      "hash": "568ae88a26d82b6e76f446c3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stytch uses HTTP Basic authentication with your project ID as the username and the project secret as the password. This client calls the live API host.",
+        "setup": [
+          "Open the Stytch dashboard and select your live project or environment.",
+          "Go to **API keys**.",
+          "Copy the `project_id` and generate a `secret`.",
+          "Store the project ID as the username and the secret as the password."
+        ],
+        "scopes": [],
+        "docsUrl": "https://stytch.com/docs/api/authentication"
+      }
+    },
+    "guides": {
+      "hash": "5663839697b253a300268d8a",
+      "refs": "7ef28d41340ee4416bc2499f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "email-passcode-login",
+            "title": "Sign in with an email passcode",
+            "summary": "Send a one-time code to a consumer user, verify it, and validate the resulting session.",
+            "steps": [
+              {
+                "title": "Send the code",
+                "body": "Stytch creates the user if the email is new.",
+                "call": {
+                  "operation": "apiOtpV1OtpEmailLoginOrCreate",
+                  "as": "otp",
+                  "args": {
+                    "email": "maya@example.com"
+                  }
+                },
+                "show": [
+                  "otp.user_created"
+                ]
+              },
+              {
+                "title": "Verify the code",
+                "body": "Use the code the user typed. `session_duration_minutes` asks Stytch to issue a session.",
+                "call": {
+                  "operation": "apiOtpV1Authenticate",
+                  "as": "login",
+                  "args": {
+                    "code": "482913",
+                    "session_duration_minutes": 60
+                  },
+                  "bind": {
+                    "method_id": "otp.email_id"
+                  }
+                },
+                "show": [
+                  "login.user_id"
+                ]
+              },
+              {
+                "title": "Validate the session",
+                "body": "On later requests, check the session token against Stytch.",
+                "call": {
+                  "operation": "apiSessionV1Authenticate",
+                  "as": "check",
+                  "args": {},
+                  "bind": {
+                    "session_token": "login.session_token"
+                  }
+                },
+                "show": [
+                  "check.session"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "onboard-organization",
+            "title": "Onboard a customer organization",
+            "summary": "Create a B2B organization and invite its first member.",
+            "steps": [
+              {
+                "title": "Create the organization",
+                "body": "The slug identifies the organization in URLs.",
+                "call": {
+                  "operation": "apiOrganizationV1Create",
+                  "as": "created",
+                  "args": {
+                    "organization_name": "Northwind",
+                    "organization_slug": "northwind"
+                  }
+                },
+                "show": [
+                  "created.organization.organization_id"
+                ]
+              },
+              {
+                "title": "Invite a member",
+                "body": "The invitee joins by opening the emailed magic link.",
+                "call": {
+                  "operation": "apiB2BMagicV1B2BMagicLinksEmailInvite",
+                  "as": "invite",
+                  "args": {
+                    "email_address": "sam@northwind.example",
+                    "name": "Sam Ortiz",
+                    "invite_redirect_url": "https://app.example.com/authenticate"
+                  },
+                  "bind": {
+                    "organization_id": "created.organization.organization_id"
+                  }
+                }
+              },
+              {
+                "title": "Check the invitation",
+                "body": "Invited members stay in the `invited` status until they accept.",
+                "call": {
+                  "operation": "apiOrganizationV1OrganizationsMembersGet",
+                  "as": "member",
+                  "args": {},
+                  "bind": {
+                    "organization_id": "created.organization.organization_id",
+                    "member_id": "invite.member_id"
+                  }
+                },
+                "show": [
+                  "member.member.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "saml-sso-setup",
+            "title": "Set up SAML single sign-on",
+            "summary": "Find a customer organization and connect its identity provider.",
+            "steps": [
+              {
+                "title": "Find the organization",
+                "body": "Search for the organization by slug.",
+                "call": {
+                  "operation": "apiOrganizationV1Search",
+                  "as": "found",
+                  "args": {
+                    "query": {
+                      "operator": "AND",
+                      "operands": [
+                        {
+                          "filter_name": "organization_slugs",
+                          "filter_value": [
+                            "northwind"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "show": [
+                  "found.organizations[0].organization_name"
+                ]
+              },
+              {
+                "title": "Create the connection",
+                "body": "Share the returned ACS URL and audience URI with the customer's IT admin.",
+                "call": {
+                  "operation": "apiSsoV1SsoSamlCreateConnection",
+                  "as": "saml",
+                  "args": {
+                    "display_name": "Northwind Okta",
+                    "identity_provider": "okta"
+                  },
+                  "bind": {
+                    "organization_id": "found.organizations[0].organization_id"
+                  }
+                },
+                "show": [
+                  "saml.connection.acs_url"
+                ]
+              },
+              {
+                "title": "Import IdP metadata",
+                "body": "Load the identity provider's settings from its metadata URL.",
+                "call": {
+                  "operation": "apiSsoV1SsoSamlUpdateByUrl",
+                  "as": "ready",
+                  "args": {
+                    "metadata_url": "https://northwind.okta.com/app/exk1/sso/saml/metadata"
+                  },
+                  "bind": {
+                    "organization_id": "found.organizations[0].organization_id",
+                    "connection_id": "saml.connection.connection_id"
+                  }
+                },
+                "show": [
+                  "ready.connection.status"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "a585cc6e53599f37442098ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Search operations take `limit` and `cursor`. Pass `results_metadata.next_cursor` as `cursor` until no cursor is returned.",
+        "errors": "Errors include `status_code`, `error_type`, `error_message`, `error_url`, and a `request_id` to share with support. Branch on `error_type`, such as `otp_code_not_found`.",
+        "rateLimits": "Stytch limits requests per project and per user identifier, with stricter limits on endpoints that send messages or check secrets. Back off after a 429.",
+        "webhooks": "Set up webhooks in the Stytch dashboard to receive events about users, members, and organizations. Deliveries are signed and can be verified with the Svix libraries."
+      }
+    },
+    "groups": {
+      "hash": "66eb0cfc0bb7e87e8068db44",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "users",
+            "title": "Users",
+            "summary": "Create and manage consumer users and their login factors.",
+            "operations": [
+              "apiUserV1Create",
+              "apiUserV1Get",
+              "apiUserV1Update",
+              "apiUserV1Delete",
+              "apiUserV1Search",
+              "apiUserV1ExchangePrimaryFactor",
+              "apiUserV1DeleteEmail",
+              "apiUserV1DeletePhoneNumber",
+              "apiUserV1DeleteWebAuthnRegistration",
+              "apiUserV1DeleteBiometricRegistration",
+              "apiUserV1DeleteTotp",
+              "apiUserV1DeleteCryptoWallet",
+              "apiUserV1DeletePassword",
+              "apiUserV1DeleteOAuthRegistration",
+              "apiUserV1DeleteExternalId"
+            ]
+          },
+          {
+            "id": "sessions",
+            "title": "Sessions",
+            "summary": "Validate, exchange, and revoke consumer sessions.",
+            "operations": [
+              "apiSessionV1Get",
+              "apiSessionV1Authenticate",
+              "apiSessionV1Revoke",
+              "apiSessionV1Migrate",
+              "apiSessionV1ExchangeAccessToken",
+              "apiSessionV1GetJwks",
+              "apiSessionV1Attest",
+              "apiImpersonationV1Authenticate"
+            ]
+          },
+          {
+            "id": "passwordless-login",
+            "title": "Passwordless login",
+            "summary": "Sign consumer users in with magic links, passcodes, OAuth, or wallets.",
+            "operations": [
+              "apiCryptoWalletV1AuthenticateStart",
+              "apiCryptoWalletV1Authenticate",
+              "apiMagicV1Authenticate",
+              "apiMagicV1Create",
+              "apiMagicV1MagicLinksEmailSend",
+              "apiMagicV1MagicLinksEmailLoginOrCreate",
+              "apiMagicV1MagicLinksEmailInvite",
+              "apiMagicV1MagicLinksEmailRevokeInvite",
+              "apiOauthV1Attach",
+              "apiOauthV1Authenticate",
+              "apiOtpV1Authenticate",
+              "apiOtpV1OtpSmsSend",
+              "apiOtpV1OtpSmsLoginOrCreate",
+              "apiOtpV1OtpWhatsappSend",
+              "apiOtpV1OtpWhatsappLoginOrCreate",
+              "apiOtpV1OtpEmailSend",
+              "apiOtpV1OtpEmailLoginOrCreate"
+            ]
+          },
+          {
+            "id": "passwords",
+            "title": "Passwords",
+            "summary": "Manage password sign-in for consumer users.",
+            "operations": [
+              "apiPasswordV1Create",
+              "apiPasswordV1Authenticate",
+              "apiPasswordV1StrengthCheck",
+              "apiPasswordV1Migrate",
+              "apiPasswordV1PasswordsEmailResetStart",
+              "apiPasswordV1PasswordsEmailReset",
+              "apiPasswordV1PasswordsExistingPasswordReset",
+              "apiPasswordV1PasswordsSessionReset"
+            ]
+          },
+          {
+            "id": "passkeys-and-totp",
+            "title": "Passkeys and TOTP",
+            "summary": "Register passkeys and authenticator apps for consumer users.",
+            "operations": [
+              "apiTotpV1Create",
+              "apiTotpV1Authenticate",
+              "apiTotpV1RecoveryCodes",
+              "apiTotpV1Recover",
+              "apiWebauthnV1RegisterStart",
+              "apiWebauthnV1Register",
+              "apiWebauthnV1AuthenticateStart",
+              "apiWebauthnV1Authenticate",
+              "apiWebauthnV1Update",
+              "apiWebauthnV1ListCredentials"
+            ]
+          },
+          {
+            "id": "b2b-organizations",
+            "title": "B2B organizations",
+            "summary": "Manage organizations in a B2B project.",
+            "operations": [
+              "apiOrganizationV1Create",
+              "apiOrganizationV1Get",
+              "apiOrganizationV1Update",
+              "apiOrganizationV1Delete",
+              "apiOrganizationV1Search",
+              "apiOrganizationV1Metrics",
+              "apiOrganizationV1ConnectedApps",
+              "apiOrganizationV1GetConnectedApp",
+              "apiOrganizationV1DeleteExternalId",
+              "apiB2BRbacV1B2BRbacOrganizationsGetOrgPolicy",
+              "apiB2BRbacV1B2BRbacOrganizationsSetOrgPolicy"
+            ]
+          },
+          {
+            "id": "b2b-members",
+            "title": "B2B members",
+            "summary": "Manage members of an organization.",
+            "operations": [
+              "apiOrganizationV1OrganizationsMembersUpdate",
+              "apiOrganizationV1OrganizationsMembersDelete",
+              "apiOrganizationV1OrganizationsMembersReactivate",
+              "apiOrganizationV1OrganizationsMembersDeleteMfaPhoneNumber",
+              "apiOrganizationV1OrganizationsMembersDeleteTotp",
+              "apiOrganizationV1OrganizationsMembersSearch",
+              "apiOrganizationV1OrganizationsMembersDeletePassword",
+              "apiOrganizationV1OrganizationsMembersDangerouslyGet",
+              "apiOrganizationV1OrganizationsMembersOidcProviders",
+              "apiOrganizationV1OrganizationsMembersUnlinkRetiredEmail",
+              "apiOrganizationV1OrganizationsMembersStartEmailUpdate",
+              "apiOrganizationV1OrganizationsMembersGetConnectedApps",
+              "apiOrganizationV1OrganizationsMembersDeleteExternalId",
+              "apiOrganizationV1OrganizationsMembersCreate",
+              "apiOrganizationV1OrganizationsMembersGet",
+              "apiOrganizationV1OrganizationsMembersOauthProvidersGoogle",
+              "apiOrganizationV1OrganizationsMembersOauthProvidersMicrosoft",
+              "apiOrganizationV1OrganizationsMembersOauthProvidersSlack",
+              "apiOrganizationV1OrganizationsMembersOauthProvidersHubspot",
+              "apiOrganizationV1OrganizationsMembersOauthProvidersGithub",
+              "apiOrganizationV1OrganizationsMembersConnectedAppsRevoke"
+            ]
+          },
+          {
+            "id": "b2b-sessions",
+            "title": "B2B sessions",
+            "summary": "Manage member sessions and discovery flows.",
+            "operations": [
+              "apiB2BSessionV1Get",
+              "apiB2BSessionV1Authenticate",
+              "apiB2BSessionV1Revoke",
+              "apiB2BSessionV1Exchange",
+              "apiB2BSessionV1ExchangeAccessToken",
+              "apiB2BSessionV1Attest",
+              "apiB2BSessionV1Migrate",
+              "apiB2BSessionV1GetJwks",
+              "apiB2BImpersonationV1Authenticate",
+              "apiDiscoveryV1DiscoveryIntermediateSessionsExchange",
+              "apiDiscoveryV1DiscoveryOrganizationsCreate",
+              "apiDiscoveryV1DiscoveryOrganizationsList"
+            ]
+          },
+          {
+            "id": "b2b-passwordless-login",
+            "title": "B2B passwordless login",
+            "summary": "Authenticate members with magic links, passcodes, or OAuth.",
+            "operations": [
+              "apiB2BMagicV1Authenticate",
+              "apiB2BMagicV1B2BMagicLinksEmailLoginOrSignup",
+              "apiB2BMagicV1B2BMagicLinksEmailInvite",
+              "apiB2BMagicV1B2BMagicLinksEmailDiscoverySend",
+              "apiB2BMagicV1B2BMagicLinksDiscoveryAuthenticate",
+              "apiB2BOauthV1Authenticate",
+              "apiB2BOauthV1B2BOauthDiscoveryAuthenticate",
+              "apiB2BOtpV1B2BOtpSmsSend",
+              "apiB2BOtpV1B2BOtpSmsAuthenticate",
+              "apiB2BOtpV1B2BOtpEmailLoginOrSignup",
+              "apiB2BOtpV1B2BOtpEmailAuthenticate",
+              "apiB2BOtpV1B2BOtpEmailDiscoverySend",
+              "apiB2BOtpV1B2BOtpEmailDiscoveryAuthenticate"
+            ]
+          },
+          {
+            "id": "b2b-passwords",
+            "title": "B2B passwords",
+            "summary": "Manage password sign-in for members.",
+            "operations": [
+              "apiB2BPasswordV1StrengthCheck",
+              "apiB2BPasswordV1Migrate",
+              "apiB2BPasswordV1Authenticate",
+              "apiB2BPasswordV1B2BPasswordsEmailResetStart",
+              "apiB2BPasswordV1B2BPasswordsEmailReset",
+              "apiB2BPasswordV1B2BPasswordsEmailRequireReset",
+              "apiB2BPasswordV1B2BPasswordsSessionReset",
+              "apiB2BPasswordV1B2BPasswordsExistingPasswordReset",
+              "apiB2BPasswordV1B2BPasswordsDiscoveryAuthenticate",
+              "apiB2BPasswordV1B2BPasswordsDiscoveryEmailResetStart",
+              "apiB2BPasswordV1B2BPasswordsDiscoveryEmailReset"
+            ]
+          },
+          {
+            "id": "b2b-multi-factor",
+            "title": "B2B multi-factor",
+            "summary": "Manage member TOTP factors and recovery codes.",
+            "operations": [
+              "apiB2BRecoveryCodesV1Recover",
+              "apiB2BRecoveryCodesV1Get",
+              "apiB2BRecoveryCodesV1Rotate",
+              "apiB2BTotpV1Create",
+              "apiB2BTotpV1Authenticate",
+              "apiB2BTotpV1Migrate"
+            ]
+          },
+          {
+            "id": "sso-and-scim",
+            "title": "SSO and SCIM",
+            "summary": "Connect enterprise identity providers and directory sync.",
+            "operations": [
+              "apiB2BScimV1B2BScimConnectionGetGroups",
+              "apiB2BScimV1B2BScimConnectionUpdate",
+              "apiB2BScimV1B2BScimConnectionDelete",
+              "apiB2BScimV1B2BScimConnectionRotateStart",
+              "apiB2BScimV1B2BScimConnectionRotateComplete",
+              "apiB2BScimV1B2BScimConnectionRotateCancel",
+              "apiB2BScimV1B2BScimConnectionGet",
+              "apiB2BScimV1B2BScimConnectionCreate",
+              "apiSsoV1GetConnections",
+              "apiSsoV1DeleteConnection",
+              "apiSsoV1Authenticate",
+              "apiSsoV1SsoOidcCreateConnection",
+              "apiSsoV1SsoOidcUpdateConnection",
+              "apiSsoV1SsoSamlCreateConnection",
+              "apiSsoV1SsoSamlUpdateConnection",
+              "apiSsoV1SsoSamlUpdateByUrl",
+              "apiSsoV1SsoSamlDeleteVerificationCertificate",
+              "apiSsoV1SsoSamlDeleteEncryptionPrivateKey",
+              "apiSsoV1SsoExternalCreateConnection",
+              "apiSsoV1SsoExternalUpdateConnection"
+            ]
+          },
+          {
+            "id": "connected-apps",
+            "title": "Connected apps",
+            "summary": "Act as an OAuth provider for connected apps.",
+            "operations": [
+              "apiConnectedappsV1ConnectedAppsClientsGet",
+              "apiConnectedappsV1ConnectedAppsClientsUpdate",
+              "apiConnectedappsV1ConnectedAppsClientsDelete",
+              "apiConnectedappsV1ConnectedAppsClientsSearch",
+              "apiConnectedappsV1ConnectedAppsClientsCreate",
+              "apiConnectedappsV1ConnectedAppsClientsSecretsRotateStart",
+              "apiConnectedappsV1ConnectedAppsClientsSecretsRotateCancel",
+              "apiConnectedappsV1ConnectedAppsClientsSecretsRotate",
+              "apiB2BIdpV1B2BIdpOauthAuthorizeStart",
+              "apiB2BIdpV1B2BIdpOauthAuthorize",
+              "apiUserV1ConnectedApps",
+              "apiUserV1Revoke",
+              "apiIdpV1IdpOauthAuthorizeStart",
+              "apiIdpV1IdpOauthAuthorize"
+            ]
+          },
+          {
+            "id": "m2m-clients",
+            "title": "M2M clients",
+            "summary": "Manage machine-to-machine clients.",
+            "operations": [
+              "apiM2MV1M2MClientsGet",
+              "apiM2MV1M2MClientsUpdate",
+              "apiM2MV1M2MClientsDelete",
+              "apiM2MV1M2MClientsSearch",
+              "apiM2MV1M2MClientsCreate",
+              "apiM2MV1M2MClientsSecretsRotateStart",
+              "apiM2MV1M2MClientsSecretsRotateCancel",
+              "apiM2MV1M2MClientsSecretsRotate"
+            ]
+          },
+          {
+            "id": "fraud-prevention",
+            "title": "Fraud prevention",
+            "summary": "Evaluate device fingerprints and email risk.",
+            "operations": [
+              "apiFraudV1FraudFingerprintLookup",
+              "apiFraudV1FraudRulesSet",
+              "apiFraudV1FraudRulesList",
+              "apiFraudV1FraudVerdictReasonsOverride",
+              "apiFraudV1FraudVerdictReasonsList",
+              "apiFraudV1FraudEmailRisk"
+            ]
+          },
+          {
+            "id": "project",
+            "title": "Project",
+            "summary": "Inspect access policies and project information.",
+            "operations": [
+              "apiB2BRbacV1Policy",
+              "apiConsumerRbacV1Policy",
+              "apiDebugV1Whoami",
+              "apiProjectV1Metrics"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/apiConnectedappsV1ConnectedAppsClientsGet": {
+      "hash": "893889baf76ff9f3a95d701b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a connected app client.",
+        "example": {
+          "args": {
+            "client_id": "connected-app-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "connected_app.client_name"
+          ]
+        }
+      }
+    },
+    "operations/apiConnectedappsV1ConnectedAppsClientsUpdate": {
+      "hash": "20ea7b03705500d850bd8d41",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a connected app client's details or redirect URLs.",
+        "example": {
+          "args": {
+            "client_id": "connected-app-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "redirect_urls": [
+              "https://partner.example.com/callback"
+            ]
+          },
+          "read": [
+            "connected_app.client_name"
+          ]
+        }
+      }
+    },
+    "operations/apiConnectedappsV1ConnectedAppsClientsDelete": {
+      "hash": "2a3b6e30d15b90f53e43d215",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a connected app client.",
+        "example": {
+          "args": {
+            "client_id": "connected-app-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "client_id"
+          ]
+        }
+      }
+    },
+    "operations/apiConnectedappsV1ConnectedAppsClientsSearch": {
+      "hash": "b2db8993227100cc0455df00",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists connected app clients.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "connected_apps[0].client_name",
+            "results_metadata.total"
+          ]
+        }
+      }
+    },
+    "operations/apiConnectedappsV1ConnectedAppsClientsCreate": {
+      "hash": "73445cd0094a7a5fd0deef17",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a new OAuth client for a connected app.",
+        "notes": "Store the client secret now; confidential clients receive it only at creation.",
+        "example": {
+          "args": {
+            "client_type": "third_party",
+            "client_name": "Partner dashboard",
+            "redirect_urls": [
+              "https://partner.example.com/callback"
+            ]
+          },
+          "read": [
+            "connected_app.client_id"
+          ]
+        }
+      }
+    },
+    "operations/apiConnectedappsV1ConnectedAppsClientsSecretsRotateStart": {
+      "hash": "46944b1b1fa3ccb74bf2a4c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts rotating a connected app secret by issuing a second secret.",
+        "notes": "Both secrets work until rotation is completed.",
+        "example": {
+          "args": {
+            "client_id": "connected-app-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "body": {}
+          },
+          "read": [
+            "connected_app.client_id"
+          ]
+        }
+      }
+    },
+    "operations/apiConnectedappsV1ConnectedAppsClientsSecretsRotateCancel": {
+      "hash": "e3dca26e753e7c749d98149e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels an in-progress connected app secret rotation.",
+        "example": {
+          "args": {
+            "client_id": "connected-app-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "body": {}
+          },
+          "read": [
+            "connected_app.client_name"
+          ]
+        }
+      }
+    },
+    "operations/apiConnectedappsV1ConnectedAppsClientsSecretsRotate": {
+      "hash": "d5e9161d0762fe524acd3ebc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Completes rotation and retires the old connected app secret.",
+        "example": {
+          "args": {
+            "client_id": "connected-app-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "body": {}
+          },
+          "read": [
+            "connected_app.client_name"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BScimV1B2BScimConnectionGetGroups": {
+      "hash": "c41b90aed85656181dfe9cd4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists groups synced through a SCIM connection.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "connection_id": "scim-connection-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "scim_groups[0].group_name"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BScimV1B2BScimConnectionUpdate": {
+      "hash": "05d53c001d96524fba0435b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a SCIM connection's name or role mappings.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "connection_id": "scim-connection-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "display_name": "Northwind Okta SCIM"
+          },
+          "read": [
+            "connection.status"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BScimV1B2BScimConnectionDelete": {
+      "hash": "cf78afb0536eb78b784e6f37",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a SCIM connection.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "connection_id": "scim-connection-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "connection_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BScimV1B2BScimConnectionRotateStart": {
+      "hash": "636a372ede23103733126142",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts rotating the SCIM bearer token.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "body": {},
+            "connection_id": "scim-connection-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "connection.next_bearer_token"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BScimV1B2BScimConnectionRotateComplete": {
+      "hash": "1612144102e33f546cb0bb9a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Completes rotation of the SCIM bearer token.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "body": {},
+            "connection_id": "scim-connection-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "connection.status"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BScimV1B2BScimConnectionRotateCancel": {
+      "hash": "6cba02be133709d718e678b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a pending SCIM token rotation.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "body": {},
+            "connection_id": "scim-connection-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "connection.status"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BScimV1B2BScimConnectionGet": {
+      "hash": "abffbe531f05f3bfda750314",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the SCIM connection for an organization.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "connection.base_url",
+            "connection.status"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BScimV1B2BScimConnectionCreate": {
+      "hash": "3c0b8a9f7ab8021883d42d8c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a SCIM connection for directory provisioning.",
+        "notes": "Each organization can have one SCIM connection.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "display_name": "Northwind SCIM",
+            "identity_provider": "okta"
+          },
+          "read": [
+            "connection.connection_id"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1Create": {
+      "hash": "cc1d4f275ce71f7af1dbc0e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an organization.",
+        "example": {
+          "args": {
+            "organization_name": "Northwind",
+            "organization_slug": "northwind",
+            "email_allowed_domains": [
+              "northwind.example"
+            ]
+          },
+          "read": [
+            "organization.organization_id"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1Get": {
+      "hash": "f4362b79f0ff91b73f55392c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one organization.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "organization.organization_name",
+            "organization.organization_slug"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1Update": {
+      "hash": "7fc4a80738fff471a832d056",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an organization's details or authentication settings.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "trusted_metadata": {
+              "plan": "enterprise"
+            }
+          },
+          "read": [
+            "organization.organization_name"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1Delete": {
+      "hash": "37839d9ebdb0fce6b0225939",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes an organization and its members.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "organization_id"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1Search": {
+      "hash": "9256faed21e6c02fe1a54056",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches organizations in the project.",
+        "example": {
+          "args": {
+            "limit": 100
+          },
+          "read": [
+            "organizations[0].organization_name",
+            "results_metadata.total"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1Metrics": {
+      "hash": "9a2c92e3aa3e8a1419256e10",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the member count for an organization.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "member_count"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1ConnectedApps": {
+      "hash": "7e3115a31f63f9658f0928b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists connected apps authorized within an organization.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "connected_apps"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1GetConnectedApp": {
+      "hash": "68b669a30c8d8aa2a1bb7fe0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one connected app used by an organization.",
+        "example": {
+          "args": {
+            "connected_app_id": "connected-app-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "name",
+            "active_members"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1DeleteExternalId": {
+      "hash": "2587f5692c0cdc80c136d54b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the external ID from an organization.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "organization.organization_name"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersUpdate": {
+      "hash": "3acc0a5b4a08112b81fd762c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a member's profile or metadata.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "roles": [
+              "stytch_admin"
+            ]
+          },
+          "read": [
+            "member_id",
+            "member.roles"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersDelete": {
+      "hash": "96ff86d496a6201b647ed833",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a member from an organization.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersReactivate": {
+      "hash": "c37d4ca690a564e9616468ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reactivates a deleted member.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "body": {}
+          },
+          "read": [
+            "member.status"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersDeleteMfaPhoneNumber": {
+      "hash": "a5f7d281d8fe829031207136",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a member's MFA phone number.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersDeleteTotp": {
+      "hash": "ca7281e8309630c28a035f49",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a member's TOTP registration.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersSearch": {
+      "hash": "a51788902b2452408085ad97",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches members across one or more organizations.",
+        "example": {
+          "args": {
+            "organization_ids": [
+              "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+            ],
+            "limit": 100
+          },
+          "read": [
+            "members[0].email_address",
+            "results_metadata.total"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersDeletePassword": {
+      "hash": "e0829f720f657d03d92e4b87",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a member's password.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "member_password_id": "member-password-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersDangerouslyGet": {
+      "hash": "c3649fd33a6f6954438afd81",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a member by ID alone, across organizations.",
+        "notes": "Prefer the organization-scoped lookup to avoid exposing other tenants' members.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "member.organization_id"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersOidcProviders": {
+      "hash": "06e7fe166b81b6dfe98ef370",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a member's OIDC SSO registrations and tokens.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "include_refresh_token": false
+          },
+          "read": [
+            "registrations"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersUnlinkRetiredEmail": {
+      "hash": "2f59037587938b72cb97957f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unlinks a previously used email address from a member.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "email_address": "old@example.com"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersStartEmailUpdate": {
+      "hash": "df5b0ef057511a42e8390f88",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an email change by verifying the new address.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "email_address": "maya.new@example.com",
+            "delivery_method": "EMAIL_OTP"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersGetConnectedApps": {
+      "hash": "386f454457aeb6ff88d97119",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists connected apps a member has authorized.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "connected_apps"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersDeleteExternalId": {
+      "hash": "50ffabbf2296395ba08de899",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the external ID from a member.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersCreate": {
+      "hash": "d1fc9ad183c40a7e954c21ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a member to an organization without sending an invite.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "email_address": "maya@example.com",
+            "name": "Maya Chen",
+            "create_member_as_pending": true
+          },
+          "read": [
+            "member_id",
+            "member.status"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersGet": {
+      "hash": "f4f5d016bc2e5b1cbc253e51",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a member by ID or email address.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "email_address": "maya@example.com"
+          },
+          "read": [
+            "member_id",
+            "member.status"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersOauthProvidersGoogle": {
+      "hash": "e6521d822183e77b5b8922f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a member's Google OAuth tokens.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "include_refresh_token": false
+          },
+          "read": [
+            "provider_subject",
+            "scopes"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersOauthProvidersMicrosoft": {
+      "hash": "281a0ebb5a02461bcb3f992e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a member's Microsoft OAuth tokens.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "include_refresh_token": false
+          },
+          "read": [
+            "provider_subject",
+            "access_token_expires_in"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersOauthProvidersSlack": {
+      "hash": "59c9f972b91aae0dd1e63446",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a member's Slack OAuth registrations.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "registrations"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersOauthProvidersHubspot": {
+      "hash": "0d4ba2cdde2b3be5db3f9a16",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a member's HubSpot OAuth registrations.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "registrations"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersOauthProvidersGithub": {
+      "hash": "4dd21b0c7a6a533d7cc6c31e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a member's GitHub OAuth registrations.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "registrations"
+          ]
+        }
+      }
+    },
+    "operations/apiOrganizationV1OrganizationsMembersConnectedAppsRevoke": {
+      "hash": "e03e56e886319e02e4a3d534",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a member's authorization for a connected app.",
+        "example": {
+          "args": {
+            "connected_app_id": "connected-app-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "body": {}
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BIdpV1B2BIdpOauthAuthorizeStart": {
+      "hash": "c238ae329216e5cf1b1bb392",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Previews a B2B OAuth authorization request before consent.",
+        "example": {
+          "args": {
+            "client_id": "connected-app-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "redirect_uri": "https://partner.example.com/callback",
+            "response_type": "code",
+            "scopes": [
+              "openid",
+              "email"
+            ],
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "client"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BIdpV1B2BIdpOauthAuthorize": {
+      "hash": "8c9ffe57d90f9ba44a42ac66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Completes a B2B OAuth authorization with the member's decision.",
+        "example": {
+          "args": {
+            "client_id": "connected-app-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "redirect_uri": "https://partner.example.com/callback",
+            "response_type": "code",
+            "scopes": [
+              "openid",
+              "email"
+            ],
+            "consent_granted": true,
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "state": "f81d4fae"
+          },
+          "read": [
+            "redirect_uri"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1Create": {
+      "hash": "73222a3ae80156145a379a05",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a consumer user.",
+        "example": {
+          "args": {
+            "email": "maya@example.com",
+            "name": {
+              "first_name": "Maya",
+              "last_name": "Chen"
+            }
+          },
+          "read": [
+            "user_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1Get": {
+      "hash": "407363ad0e92329666fa3e0a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a user and their registered factors.",
+        "example": {
+          "args": {
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "status",
+            "emails[0].email"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1Update": {
+      "hash": "d5418344eaba1efbaf080ad9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a user's name, metadata, or roles.",
+        "example": {
+          "args": {
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "trusted_metadata": {
+              "plan": "pro"
+            }
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1Delete": {
+      "hash": "69cf14ec8e2a4f5cc033bb8f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a user.",
+        "example": {
+          "args": {
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1Search": {
+      "hash": "11c53a5f8def72f583a7d7d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches users by email, status, or other filters.",
+        "notes": "Search results can lag a few seconds behind writes.",
+        "example": {
+          "args": {
+            "query": {
+              "operator": "AND",
+              "operands": [
+                {
+                  "filter_name": "email_address",
+                  "filter_value": [
+                    "maya@example.com"
+                  ]
+                }
+              ]
+            },
+            "limit": 10
+          },
+          "read": [
+            "results[0].user_id",
+            "results_metadata.total"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1ExchangePrimaryFactor": {
+      "hash": "90b7671cd9e0f98caf2ef0df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Swaps the only email or phone factor on a user for another.",
+        "notes": "Works only when the user has exactly one factor.",
+        "example": {
+          "args": {
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "email_address": "maya.new@example.com"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1DeleteEmail": {
+      "hash": "fd9d3e6588b90bc187b00c57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an email address from a user.",
+        "example": {
+          "args": {
+            "email_id": "email-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "user.emails"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1DeletePhoneNumber": {
+      "hash": "cfad7d27f4d391a196ae6c82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a phone number from a user.",
+        "example": {
+          "args": {
+            "phone_id": "phone-number-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "user.phone_numbers"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1DeleteWebAuthnRegistration": {
+      "hash": "9cfd710f48584586bbc0a384",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a passkey or security key from a user.",
+        "example": {
+          "args": {
+            "webauthn_registration_id": "webauthn-registration-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1DeleteBiometricRegistration": {
+      "hash": "3377d873466575236521dc8f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a biometric registration from a user.",
+        "example": {
+          "args": {
+            "biometric_registration_id": "biometric-registration-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1DeleteTotp": {
+      "hash": "16bc8a5f776c353ef6427c91",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a TOTP registration from a user.",
+        "example": {
+          "args": {
+            "totp_id": "totp-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1DeleteCryptoWallet": {
+      "hash": "048a9c0f2061380e5ba14a50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a crypto wallet from a user.",
+        "example": {
+          "args": {
+            "crypto_wallet_id": "crypto-wallet-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1DeletePassword": {
+      "hash": "73e20a01bfd169f0ba64d55d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a password from a user.",
+        "example": {
+          "args": {
+            "password_id": "password-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1DeleteOAuthRegistration": {
+      "hash": "f9434257439474816645af14",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unlinks an OAuth provider registration from a user.",
+        "example": {
+          "args": {
+            "oauth_user_registration_id": "oauth-user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1DeleteExternalId": {
+      "hash": "77fda613cdc15fb6ec00d791",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the external ID from a user.",
+        "example": {
+          "args": {
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1ConnectedApps": {
+      "hash": "eaa0f29ae1f0ca9006a8f4eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists connected apps a user has authorized.",
+        "example": {
+          "args": {
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "connected_apps"
+          ]
+        }
+      }
+    },
+    "operations/apiUserV1Revoke": {
+      "hash": "2d353bd733337c2d38c352eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a user's authorization for a connected app.",
+        "example": {
+          "args": {
+            "connected_app_id": "connected-app-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "body": {}
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/apiSessionV1Get": {
+      "hash": "4540752930eceba3b56cfbd7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a user's active sessions.",
+        "example": {
+          "args": {
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "sessions[0].session_id"
+          ]
+        }
+      }
+    },
+    "operations/apiSessionV1Authenticate": {
+      "hash": "d423032f00584193930cf5e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Validates a session and can extend it or check permissions.",
+        "notes": "Pass either `session_token` or `session_jwt`.",
+        "example": {
+          "args": {
+            "session_token": "example-token-not-real",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "session",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiSessionV1Revoke": {
+      "hash": "5c923373cb4a98d6d9469bca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a session to sign the user out.",
+        "example": {
+          "args": {
+            "session_id": "session-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/apiSessionV1Migrate": {
+      "hash": "e8f6b40c5b7c1f292b11570b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Migrates a session from an external OIDC provider.",
+        "notes": "Configure the external UserInfo endpoint in the dashboard first.",
+        "example": {
+          "args": {
+            "session_token": "example-token-not-real"
+          },
+          "read": [
+            "user_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiSessionV1ExchangeAccessToken": {
+      "hash": "42c70582301fbde20660af04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exchanges an OAuth access token for a user session.",
+        "example": {
+          "args": {
+            "access_token": "example-token-not-real"
+          },
+          "read": [
+            "user_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiSessionV1GetJwks": {
+      "hash": "ef295e029121dda5a0ec04a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the public keys used to verify session JWTs locally.",
+        "example": {
+          "args": {
+            "project_id": "project-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "keys"
+          ]
+        }
+      }
+    },
+    "operations/apiSessionV1Attest": {
+      "hash": "d77ac4fa6b8b55a939a0982d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exchanges a token from a trusted issuer for a user session.",
+        "notes": "Register a Trusted Auth Token profile in the dashboard first.",
+        "example": {
+          "args": {
+            "token": "example-token-not-real",
+            "profile_id": "trusted-auth-token-profile-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "user_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BSessionV1Get": {
+      "hash": "77ce5242ff6e8f250af73688",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a member's active sessions.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "member_sessions[0].member_session_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BSessionV1Authenticate": {
+      "hash": "da03a1a28c9ed8524536c164",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Validates a member session, optionally checking an RBAC permission.",
+        "notes": "Fails if the member lacks the requested permission.",
+        "example": {
+          "args": {
+            "session_token": "example-token-not-real",
+            "authorization_check": {
+              "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+              "resource_id": "documents",
+              "action": "read"
+            }
+          },
+          "read": [
+            "member_session"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BSessionV1Revoke": {
+      "hash": "70d95fe20349ad09f512f070",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes one member session or all sessions for a member.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BSessionV1Exchange": {
+      "hash": "ecdad99340d7197c0a835544",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Switches a member's session into another organization.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "session_token": "example-token-not-real"
+          },
+          "read": [
+            "member_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BSessionV1ExchangeAccessToken": {
+      "hash": "c244b32d923c52b430ab0ba3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exchanges an OAuth access token for a member session.",
+        "example": {
+          "args": {
+            "access_token": "example-token-not-real"
+          },
+          "read": [
+            "member_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BSessionV1Attest": {
+      "hash": "b56189b700cb813a0cef2a9a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exchanges a token from a trusted issuer for a member session.",
+        "example": {
+          "args": {
+            "token": "example-token-not-real",
+            "profile_id": "trusted-auth-token-profile-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "member_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BSessionV1Migrate": {
+      "hash": "52ac8594b97fe6271fc0aa30",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Migrates a member session from an external provider.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "session_token": "example-token-not-real"
+          },
+          "read": [
+            "member_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BSessionV1GetJwks": {
+      "hash": "63ca9db9903b2dedee39690e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the public keys for verifying member session JWTs.",
+        "example": {
+          "args": {
+            "project_id": "project-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "keys"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BImpersonationV1Authenticate": {
+      "hash": "9c6c04e1f5ae97419b7874e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an impersonation session for a member.",
+        "example": {
+          "args": {
+            "impersonation_token": "example-token-not-real"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BRbacV1Policy": {
+      "hash": "ca19dbbd6ce261583c2682a0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the RBAC roles, resources, and scopes for a B2B project.",
+        "example": {
+          "args": {},
+          "read": [
+            "policy.roles"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BRbacV1B2BRbacOrganizationsGetOrgPolicy": {
+      "hash": "12f8f58fbdb3d062c40a9e4f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns organization-specific RBAC roles.",
+        "notes": "This feature requires access from Stytch support.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "org_policy.roles"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BRbacV1B2BRbacOrganizationsSetOrgPolicy": {
+      "hash": "0b9a860819a814df076f3222",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces organization-specific RBAC roles.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "org_policy": {
+              "roles": [
+                {
+                  "role_id": "billing",
+                  "description": "Manage invoices",
+                  "permissions": [
+                    {
+                      "resource_id": "invoices",
+                      "actions": [
+                        "read"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "read": [
+            "org_policy.roles"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BRecoveryCodesV1Recover": {
+      "hash": "48e3e21df8c1f1985adb9aeb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Completes member MFA with a one-time recovery code.",
+        "example": {
+          "args": {
+            "recovery_code": "4clc-oPGY-ndZx",
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BRecoveryCodesV1Get": {
+      "hash": "cc50b6c771aca3762d024ffa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a member's recovery codes.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "recovery_codes"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BRecoveryCodesV1Rotate": {
+      "hash": "f7a53a2c61524f28549cd9f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a fresh set of recovery codes for a member.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "recovery_codes"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BTotpV1Create": {
+      "hash": "a6639d9c5a93245061e3c963",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts TOTP enrollment for a member.",
+        "notes": "Show the QR code to the member and confirm with a generated code.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "qr_code"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BTotpV1Authenticate": {
+      "hash": "b22e861cfe1d50bec984d7e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Verifies a member's TOTP code.",
+        "example": {
+          "args": {
+            "code": "482913",
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "member_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BTotpV1Migrate": {
+      "hash": "f137b1665c21a6c24706e169",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports an existing TOTP secret for a member.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "secret": "EXAMPLESECRETNOTREAL",
+            "recovery_codes": [
+              "4clc-oPGY-ndZx"
+            ]
+          },
+          "read": [
+            "totp_registration_id"
+          ]
+        }
+      }
+    },
+    "operations/apiConsumerRbacV1Policy": {
+      "hash": "8c8b968e8b5b9ecea00ff3c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the RBAC policy for a consumer project.",
+        "example": {
+          "args": {},
+          "read": [
+            "policy.roles"
+          ]
+        }
+      }
+    },
+    "operations/apiCryptoWalletV1AuthenticateStart": {
+      "hash": "618ed464a6693c8b27178232",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a challenge for a crypto wallet to sign.",
+        "example": {
+          "args": {
+            "crypto_wallet_type": "ethereum",
+            "crypto_wallet_address": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B"
+          },
+          "read": [
+            "challenge"
+          ]
+        }
+      }
+    },
+    "operations/apiCryptoWalletV1Authenticate": {
+      "hash": "5716e0ede6bf4ea3cb4d1b7a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Verifies a signed wallet challenge.",
+        "example": {
+          "args": {
+            "crypto_wallet_type": "ethereum",
+            "crypto_wallet_address": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B",
+            "signature": "0x5f2a9c1e7b3d4f60a8c2e1b9d7f3a5c0e8b6d4f2a1c3e5b7d9f0a2c4e6b8d0f1"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiDebugV1Whoami": {
+      "hash": "e2069590d89ecf429bd88c58",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the project associated with the credentials.",
+        "example": {
+          "args": {},
+          "read": [
+            "project_id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/apiDiscoveryV1DiscoveryIntermediateSessionsExchange": {
+      "hash": "ddbf2e2ed6fee0c28db1c7ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns a discovery session into a session for a chosen organization.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "intermediate_session_token": "example-token-not-real",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "member_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiDiscoveryV1DiscoveryOrganizationsCreate": {
+      "hash": "8cc6a823f6cdfa2edba59bbb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an organization at the end of a discovery flow.",
+        "example": {
+          "args": {
+            "intermediate_session_token": "example-token-not-real",
+            "organization_name": "Northwind",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "organization"
+          ]
+        }
+      }
+    },
+    "operations/apiDiscoveryV1DiscoveryOrganizationsList": {
+      "hash": "d6496f1ae6982770d91e0038",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organizations available in a discovery session.",
+        "example": {
+          "args": {
+            "intermediate_session_token": "example-token-not-real"
+          },
+          "read": [
+            "email_address",
+            "discovered_organizations"
+          ]
+        }
+      }
+    },
+    "operations/apiFraudV1FraudFingerprintLookup": {
+      "hash": "4e601adcf14abf68fe1317ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns fingerprints and a fraud verdict for collected telemetry.",
+        "example": {
+          "args": {
+            "telemetry_id": "7b2c9d14-5e6f-4a8b-9c0d-1e2f3a4b5c6d"
+          },
+          "read": [
+            "verdict"
+          ]
+        }
+      }
+    },
+    "operations/apiFraudV1FraudRulesSet": {
+      "hash": "f750f63a85532169a5f4f671",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets an allow, challenge, or block rule for a visitor or fingerprint.",
+        "example": {
+          "args": {
+            "action": "BLOCK",
+            "visitor_id": "visitor-3ac2e1"
+          },
+          "read": [
+            "action"
+          ]
+        }
+      }
+    },
+    "operations/apiFraudV1FraudRulesList": {
+      "hash": "0aab346daa5a9c690c681c39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists device fingerprint rules.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "rules"
+          ]
+        }
+      }
+    },
+    "operations/apiFraudV1FraudVerdictReasonsOverride": {
+      "hash": "bcd05f1a2598a24fb2f76646",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Overrides the default action for a verdict reason.",
+        "example": {
+          "args": {
+            "verdict_reason": "VIRTUAL_MACHINE",
+            "override_action": "BLOCK"
+          },
+          "read": [
+            "verdict_reason_action"
+          ]
+        }
+      }
+    },
+    "operations/apiFraudV1FraudVerdictReasonsList": {
+      "hash": "5da60449c7b54e555c6936b7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists verdict reasons and their actions.",
+        "example": {
+          "args": {
+            "overrides_only": true
+          },
+          "read": [
+            "verdict_reason_actions"
+          ]
+        }
+      }
+    },
+    "operations/apiFraudV1FraudEmailRisk": {
+      "hash": "fc50706624c9e27f58b1aed3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assesses the fraud risk of an email address.",
+        "example": {
+          "args": {
+            "email_address": "maya@example.com"
+          },
+          "read": [
+            "action",
+            "risk_score"
+          ]
+        }
+      }
+    },
+    "operations/apiIdpV1IdpOauthAuthorizeStart": {
+      "hash": "7066ac3043239782613a8f86",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Previews an OAuth authorization request before the user consents.",
+        "example": {
+          "args": {
+            "client_id": "connected-app-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "redirect_uri": "https://partner.example.com/callback",
+            "response_type": "code",
+            "scopes": [
+              "openid",
+              "email"
+            ],
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "consent_required"
+          ]
+        }
+      }
+    },
+    "operations/apiIdpV1IdpOauthAuthorize": {
+      "hash": "aab6ba0b5e61726d19e0269a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Completes an OAuth authorization with the user's decision.",
+        "example": {
+          "args": {
+            "client_id": "connected-app-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "redirect_uri": "https://partner.example.com/callback",
+            "response_type": "code",
+            "scopes": [
+              "openid",
+              "email"
+            ],
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "consent_granted": true
+          },
+          "read": [
+            "redirect_uri"
+          ]
+        }
+      }
+    },
+    "operations/apiImpersonationV1Authenticate": {
+      "hash": "856aafbe1d22928d2fc22e0e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an impersonation session for a user.",
+        "example": {
+          "args": {
+            "impersonation_token": "example-token-not-real"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiM2MV1M2MClientsGet": {
+      "hash": "3196074544a5f9d928974feb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an M2M client.",
+        "example": {
+          "args": {
+            "client_id": "m2m-client-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "m2m_client.scopes"
+          ]
+        }
+      }
+    },
+    "operations/apiM2MV1M2MClientsUpdate": {
+      "hash": "173929453a61ea0837be0678",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an M2M client's scopes or status.",
+        "example": {
+          "args": {
+            "client_id": "m2m-client-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "status": "inactive"
+          },
+          "read": [
+            "m2m_client.status"
+          ]
+        }
+      }
+    },
+    "operations/apiM2MV1M2MClientsDelete": {
+      "hash": "6ee07f7b8a509985550d4454",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an M2M client.",
+        "example": {
+          "args": {
+            "client_id": "m2m-client-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "client_id"
+          ]
+        }
+      }
+    },
+    "operations/apiM2MV1M2MClientsSearch": {
+      "hash": "dec16a32baed1d30d8d236d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches M2M clients.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "m2m_clients[0].client_name"
+          ]
+        }
+      }
+    },
+    "operations/apiM2MV1M2MClientsCreate": {
+      "hash": "b38e4c176f792f63130553b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an M2M client with a set of scopes.",
+        "notes": "The client secret is returned only once.",
+        "example": {
+          "args": {
+            "client_name": "billing-worker",
+            "scopes": [
+              "read:invoices"
+            ]
+          },
+          "read": [
+            "m2m_client.client_id"
+          ]
+        }
+      }
+    },
+    "operations/apiM2MV1M2MClientsSecretsRotateStart": {
+      "hash": "0120662af25bf34f8be53415",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts rotating an M2M client secret.",
+        "example": {
+          "args": {
+            "client_id": "m2m-client-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "body": {}
+          },
+          "read": [
+            "m2m_client.client_id"
+          ]
+        }
+      }
+    },
+    "operations/apiM2MV1M2MClientsSecretsRotateCancel": {
+      "hash": "07627657ac645ac6441fa2fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels an M2M client secret rotation.",
+        "example": {
+          "args": {
+            "client_id": "m2m-client-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "body": {}
+          },
+          "read": [
+            "m2m_client.client_id"
+          ]
+        }
+      }
+    },
+    "operations/apiM2MV1M2MClientsSecretsRotate": {
+      "hash": "9909e0f1b78b9e2d69d2611f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Completes an M2M client secret rotation.",
+        "example": {
+          "args": {
+            "client_id": "m2m-client-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "body": {}
+          },
+          "read": [
+            "m2m_client.client_id"
+          ]
+        }
+      }
+    },
+    "operations/apiMagicV1Authenticate": {
+      "hash": "c643ac58683c6795ba2f6e05",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Redeems a magic link token.",
+        "notes": "Tokens are single use.",
+        "example": {
+          "args": {
+            "token": "example-token-not-real",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "user_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiMagicV1Create": {
+      "hash": "7e59806660b1c8bb6fd673fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an embeddable magic link token for you to deliver.",
+        "example": {
+          "args": {
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "expiration_minutes": 15
+          },
+          "read": [
+            "token"
+          ]
+        }
+      }
+    },
+    "operations/apiMagicV1MagicLinksEmailSend": {
+      "hash": "68f50c0bc1cbe4791371622d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails a magic link to an existing user.",
+        "example": {
+          "args": {
+            "email": "maya@example.com",
+            "login_magic_link_url": "https://app.example.com/authenticate"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiMagicV1MagicLinksEmailLoginOrCreate": {
+      "hash": "32419af5b95f64e5798a957d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails a magic link, creating the user if needed.",
+        "example": {
+          "args": {
+            "email": "maya@example.com",
+            "login_magic_link_url": "https://app.example.com/authenticate",
+            "signup_magic_link_url": "https://app.example.com/authenticate"
+          },
+          "read": [
+            "user_id",
+            "user_created"
+          ]
+        }
+      }
+    },
+    "operations/apiMagicV1MagicLinksEmailInvite": {
+      "hash": "bea394dc84f66a2d54406091",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites a new user by email.",
+        "example": {
+          "args": {
+            "email": "maya@example.com",
+            "invite_magic_link_url": "https://app.example.com/authenticate",
+            "name": {
+              "first_name": "Maya"
+            }
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiMagicV1MagicLinksEmailRevokeInvite": {
+      "hash": "3b29d28b2ee2fef493dea537",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a pending user invitation.",
+        "example": {
+          "args": {
+            "email": "maya@example.com"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BMagicV1Authenticate": {
+      "hash": "e4b97e1ca8a24a70c3d12b55",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Redeems a B2B magic link token.",
+        "example": {
+          "args": {
+            "magic_links_token": "example-token-not-real",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "member_id",
+            "organization_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BMagicV1B2BMagicLinksEmailLoginOrSignup": {
+      "hash": "e8e44d52a3bbea827e0ff89d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails a member a magic link for a specific organization.",
+        "example": {
+          "args": {
+            "email_address": "maya@example.com",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "login_redirect_url": "https://app.example.com/authenticate"
+          },
+          "read": [
+            "member_id",
+            "member_created"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BMagicV1B2BMagicLinksEmailInvite": {
+      "hash": "fc2e63f69c1e66b14f3a8cbe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites someone to join an organization by email.",
+        "example": {
+          "args": {
+            "email_address": "maya@example.com",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "name": "Maya Chen",
+            "invite_redirect_url": "https://app.example.com/authenticate"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BMagicV1B2BMagicLinksEmailDiscoverySend": {
+      "hash": "4c7e03ce1c0d007f81361a7a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails a magic link that lets the recipient pick an organization.",
+        "example": {
+          "args": {
+            "email_address": "maya@example.com",
+            "discovery_redirect_url": "https://app.example.com/authenticate"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BMagicV1B2BMagicLinksDiscoveryAuthenticate": {
+      "hash": "51a77eca1d786158ecff65bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Redeems a discovery magic link and lists available organizations.",
+        "example": {
+          "args": {
+            "discovery_magic_links_token": "example-token-not-real"
+          },
+          "read": [
+            "email_address",
+            "discovered_organizations"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BOauthV1Authenticate": {
+      "hash": "ea091a568b5832521a7c94b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Redeems a B2B OAuth token for a member session.",
+        "example": {
+          "args": {
+            "oauth_token": "example-token-not-real",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "member_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BOauthV1B2BOauthDiscoveryAuthenticate": {
+      "hash": "9e81619727ecb54c68bf9b71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Redeems a discovery OAuth token and lists organizations.",
+        "example": {
+          "args": {
+            "discovery_oauth_token": "example-token-not-real"
+          },
+          "read": [
+            "email_address",
+            "discovered_organizations"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BOtpV1B2BOtpSmsSend": {
+      "hash": "8f8f3a6aa7e72c0436fbc855",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Texts an MFA passcode to a member.",
+        "example": {
+          "args": {
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "mfa_phone_number": "+14155550123"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BOtpV1B2BOtpSmsAuthenticate": {
+      "hash": "e03b54ac1dbfa72913d94f0c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Verifies a member's SMS passcode.",
+        "example": {
+          "args": {
+            "code": "482913",
+            "member_id": "member-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "set_mfa_enrollment": "ENROLL",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "member_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BOtpV1B2BOtpEmailLoginOrSignup": {
+      "hash": "fe8d8a871d0891964a681bc7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails a sign-in passcode to a member of an organization.",
+        "example": {
+          "args": {
+            "email_address": "maya@example.com",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BOtpV1B2BOtpEmailAuthenticate": {
+      "hash": "598b380ec5c2809acb9f15de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Verifies a member's email passcode.",
+        "example": {
+          "args": {
+            "code": "482913",
+            "email_address": "maya@example.com",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "member_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BOtpV1B2BOtpEmailDiscoverySend": {
+      "hash": "6efbc3b6575af2df5734f76d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails a passcode to start organization discovery.",
+        "example": {
+          "args": {
+            "email_address": "maya@example.com"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BOtpV1B2BOtpEmailDiscoveryAuthenticate": {
+      "hash": "fba64723157b08105b9ea71d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Verifies a discovery passcode and lists organizations.",
+        "example": {
+          "args": {
+            "code": "482913",
+            "email_address": "maya@example.com"
+          },
+          "read": [
+            "email_address",
+            "discovered_organizations"
+          ]
+        }
+      }
+    },
+    "operations/apiPasswordV1Create": {
+      "hash": "3c29da0761b19ca53fb8b444",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a user with an email and password.",
+        "notes": "The email stays unverified until confirmed another way.",
+        "example": {
+          "args": {
+            "password": "example-passphrase-not-real",
+            "email": "maya@example.com"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiPasswordV1Authenticate": {
+      "hash": "0a3c2e3c660b87b24818b4be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Signs a user in with email and password.",
+        "example": {
+          "args": {
+            "password": "example-passphrase-not-real",
+            "email": "maya@example.com",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "user_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiPasswordV1StrengthCheck": {
+      "hash": "bdfbdeeed981d217b601eb37",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks a password's strength and breach status.",
+        "example": {
+          "args": {
+            "password": "example-passphrase-not-real",
+            "email": "maya@example.com"
+          },
+          "read": [
+            "valid_password",
+            "score"
+          ]
+        }
+      }
+    },
+    "operations/apiPasswordV1Migrate": {
+      "hash": "719ae8bff3f013363e862245",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports a user's existing password hash.",
+        "example": {
+          "args": {
+            "hash_type": "bcrypt",
+            "hash": "$2b$10$exampleexampleexampleexampleexampleexampleexampleexa",
+            "email": "maya@example.com"
+          },
+          "read": [
+            "user_id",
+            "user_created"
+          ]
+        }
+      }
+    },
+    "operations/apiPasswordV1PasswordsEmailResetStart": {
+      "hash": "5d5720a74376d9ea19770621",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails a password reset link.",
+        "example": {
+          "args": {
+            "email": "maya@example.com",
+            "reset_password_redirect_url": "https://app.example.com/authenticate"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiPasswordV1PasswordsEmailReset": {
+      "hash": "4299ce19b5594e91d1347ad0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets a new password using an emailed reset token.",
+        "example": {
+          "args": {
+            "password": "example-passphrase-not-real",
+            "token": "example-token-not-real"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiPasswordV1PasswordsExistingPasswordReset": {
+      "hash": "d4ae2cc26eb9d1f21b9c10ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a password after checking the current one.",
+        "example": {
+          "args": {
+            "new_password": "example-new-passphrase-not-real",
+            "existing_password": "example-passphrase-not-real",
+            "email": "maya@example.com"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiPasswordV1PasswordsSessionReset": {
+      "hash": "65efe1d937946c934eef3524",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets a password for the user behind an active session.",
+        "example": {
+          "args": {
+            "password": "example-passphrase-not-real",
+            "session_token": "example-token-not-real"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BPasswordV1StrengthCheck": {
+      "hash": "5fe0c3d212b033d55adc7be0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the strength of a member password.",
+        "example": {
+          "args": {
+            "password": "example-passphrase-not-real",
+            "email_address": "maya@example.com"
+          },
+          "read": [
+            "valid_password",
+            "breached_password"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BPasswordV1Migrate": {
+      "hash": "ea5af515bffcd2213dcc4f07",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports an existing password hash for a member.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "hash_type": "bcrypt",
+            "hash": "$2b$10$exampleexampleexampleexampleexampleexampleexampleexa",
+            "email_address": "maya@example.com"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BPasswordV1Authenticate": {
+      "hash": "c9c51f9e553cca96e992e50a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Signs a member in with email and password.",
+        "example": {
+          "args": {
+            "password": "example-passphrase-not-real",
+            "email_address": "maya@example.com",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "member_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BPasswordV1B2BPasswordsEmailResetStart": {
+      "hash": "7e8663aba88923f267f52fe5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails a member a password reset link.",
+        "example": {
+          "args": {
+            "email_address": "maya@example.com",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "reset_password_redirect_url": "https://app.example.com/authenticate"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BPasswordV1B2BPasswordsEmailReset": {
+      "hash": "7f1063c5ad425f5f4455c08b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Resets a member's password with an emailed token.",
+        "example": {
+          "args": {
+            "password": "example-passphrase-not-real",
+            "password_reset_token": "example-token-not-real"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BPasswordV1B2BPasswordsEmailRequireReset": {
+      "hash": "2af7a7572ee66aa84a0ed85c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Forces a member to reset their password.",
+        "example": {
+          "args": {
+            "email_address": "maya@example.com",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BPasswordV1B2BPasswordsSessionReset": {
+      "hash": "25a49e6e064ff058d02366df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets a member password using an active session.",
+        "example": {
+          "args": {
+            "password": "example-passphrase-not-real",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "session_token": "example-token-not-real"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BPasswordV1B2BPasswordsExistingPasswordReset": {
+      "hash": "bc6800d389a201a96603bcad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a member's password after checking the current one.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "new_password": "example-new-passphrase-not-real",
+            "existing_password": "example-passphrase-not-real",
+            "email_address": "maya@example.com"
+          },
+          "read": [
+            "member_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BPasswordV1B2BPasswordsDiscoveryAuthenticate": {
+      "hash": "6a4ac5d4a520d71876ae4387",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Signs in with a cross-organization password and lists organizations.",
+        "example": {
+          "args": {
+            "password": "example-passphrase-not-real",
+            "email_address": "maya@example.com"
+          },
+          "read": [
+            "email_address",
+            "discovered_organizations"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BPasswordV1B2BPasswordsDiscoveryEmailResetStart": {
+      "hash": "ec6b066471897c4960f828e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails a reset link for a cross-organization password.",
+        "example": {
+          "args": {
+            "email_address": "maya@example.com",
+            "discovery_redirect_url": "https://app.example.com/authenticate"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/apiB2BPasswordV1B2BPasswordsDiscoveryEmailReset": {
+      "hash": "260dab98a3f9c1513b2f7320",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Resets a cross-organization password with an emailed token.",
+        "example": {
+          "args": {
+            "password": "example-passphrase-not-real",
+            "password_reset_token": "example-token-not-real"
+          },
+          "read": [
+            "email_address",
+            "discovered_organizations"
+          ]
+        }
+      }
+    },
+    "operations/apiOauthV1Attach": {
+      "hash": "73e6da6b3c68b65e2431c166",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a token for linking an OAuth account to an existing user.",
+        "example": {
+          "args": {
+            "provider": "google",
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "oauth_attach_token"
+          ]
+        }
+      }
+    },
+    "operations/apiOauthV1Authenticate": {
+      "hash": "7734d6a6d2102fccb84209b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Redeems an OAuth token for a user session.",
+        "example": {
+          "args": {
+            "token": "example-token-not-real",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "user_id",
+            "provider_type"
+          ]
+        }
+      }
+    },
+    "operations/apiOtpV1Authenticate": {
+      "hash": "f325ce4fd4d455097cddba50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Verifies a one-time passcode.",
+        "notes": "`method_id` is the `email_id` or `phone_id` returned when the code was sent.",
+        "example": {
+          "args": {
+            "code": "482913",
+            "method_id": "email-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "user_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiOtpV1OtpSmsSend": {
+      "hash": "bbb0b6b77fbf12e3e9c330b7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Texts a passcode to an existing user.",
+        "example": {
+          "args": {
+            "phone_number": "+14155550123"
+          },
+          "read": [
+            "phone_id"
+          ]
+        }
+      }
+    },
+    "operations/apiOtpV1OtpSmsLoginOrCreate": {
+      "hash": "5ba28db942f026069420e793",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Texts a passcode, creating the user if needed.",
+        "example": {
+          "args": {
+            "phone_number": "+14155550123"
+          },
+          "read": [
+            "phone_id",
+            "user_created"
+          ]
+        }
+      }
+    },
+    "operations/apiOtpV1OtpWhatsappSend": {
+      "hash": "700398a1b189ce90a946dbaf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a passcode over WhatsApp to an existing user.",
+        "example": {
+          "args": {
+            "phone_number": "+14155550123"
+          },
+          "read": [
+            "phone_id"
+          ]
+        }
+      }
+    },
+    "operations/apiOtpV1OtpWhatsappLoginOrCreate": {
+      "hash": "31ff703e2a7b3ad33681ede4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a WhatsApp passcode, creating the user if needed.",
+        "example": {
+          "args": {
+            "phone_number": "+14155550123"
+          },
+          "read": [
+            "phone_id",
+            "user_created"
+          ]
+        }
+      }
+    },
+    "operations/apiOtpV1OtpEmailSend": {
+      "hash": "16a8028886c06a1077936ba5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails a passcode to an existing user.",
+        "example": {
+          "args": {
+            "email": "maya@example.com"
+          },
+          "read": [
+            "email_id"
+          ]
+        }
+      }
+    },
+    "operations/apiOtpV1OtpEmailLoginOrCreate": {
+      "hash": "8cc8f1e3d2478df7c2f3bcd4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails a passcode, creating the user if needed.",
+        "example": {
+          "args": {
+            "email": "maya@example.com",
+            "create_user_as_pending": true
+          },
+          "read": [
+            "email_id",
+            "user_created"
+          ]
+        }
+      }
+    },
+    "operations/apiProjectV1Metrics": {
+      "hash": "b0772c1a39dbb98f742195e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns usage metrics for the project.",
+        "example": {
+          "args": {},
+          "read": [
+            "metrics"
+          ]
+        }
+      }
+    },
+    "operations/apiSsoV1GetConnections": {
+      "hash": "dbc7463f4f136a723afaf54a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists an organization's SSO connections.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "saml_connections",
+            "oidc_connections"
+          ]
+        }
+      }
+    },
+    "operations/apiSsoV1DeleteConnection": {
+      "hash": "a48abbc3a9cfa884278c7404",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an SSO connection.",
+        "example": {
+          "args": {
+            "connection_id": "saml-connection-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "connection_id"
+          ]
+        }
+      }
+    },
+    "operations/apiSsoV1Authenticate": {
+      "hash": "a9c9141bee9cae3f23b53994",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Redeems an SSO token for a member session.",
+        "example": {
+          "args": {
+            "sso_token": "example-token-not-real",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "member_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiSsoV1SsoOidcCreateConnection": {
+      "hash": "dd6afaa6e830c553634db53a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an OIDC SSO connection.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "display_name": "Northwind Okta",
+            "identity_provider": "okta"
+          },
+          "read": [
+            "connection.connection_id"
+          ]
+        }
+      }
+    },
+    "operations/apiSsoV1SsoOidcUpdateConnection": {
+      "hash": "f9a374db97833d71069e957e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Configures an OIDC SSO connection.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "connection_id": "oidc-connection-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "issuer": "https://northwind.okta.com",
+            "client_id": "0oa1b2c3d4"
+          },
+          "read": [
+            "connection.status"
+          ]
+        }
+      }
+    },
+    "operations/apiSsoV1SsoSamlCreateConnection": {
+      "hash": "dabdfcf010b678f92723d772",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a SAML SSO connection.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "display_name": "Northwind Okta",
+            "identity_provider": "okta"
+          },
+          "read": [
+            "connection.acs_url"
+          ]
+        }
+      }
+    },
+    "operations/apiSsoV1SsoSamlUpdateConnection": {
+      "hash": "41fe6e9825a389ac9446d123",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates SAML settings such as attribute mapping.",
+        "example": {
+          "args": {
+            "connection_id": "saml-connection-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "attribute_mapping": {
+              "email": "NameID",
+              "full_name": "name"
+            }
+          },
+          "read": [
+            "connection.status"
+          ]
+        }
+      }
+    },
+    "operations/apiSsoV1SsoSamlUpdateByUrl": {
+      "hash": "2599c71c65be4a1e0bcb897b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Configures a SAML connection from an IdP metadata URL.",
+        "example": {
+          "args": {
+            "connection_id": "saml-connection-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "metadata_url": "https://northwind.okta.com/app/exk1/sso/saml/metadata"
+          },
+          "read": [
+            "connection.status"
+          ]
+        }
+      }
+    },
+    "operations/apiSsoV1SsoSamlDeleteVerificationCertificate": {
+      "hash": "e8892d8e6e1b8df8f132a0b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a verification certificate from a SAML connection.",
+        "example": {
+          "args": {
+            "connection_id": "saml-connection-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "certificate_id": "saml-certificate-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "certificate_id"
+          ]
+        }
+      }
+    },
+    "operations/apiSsoV1SsoSamlDeleteEncryptionPrivateKey": {
+      "hash": "6ea41be297e1b42f4be7dcc8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an encryption key from a SAML connection.",
+        "example": {
+          "args": {
+            "connection_id": "saml-connection-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "private_key_id": "saml-encryption-private-key-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "private_key_id"
+          ]
+        }
+      }
+    },
+    "operations/apiSsoV1SsoExternalCreateConnection": {
+      "hash": "f0c42c694be656d1c6890fec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reuses another organization's SSO connection.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "external_organization_id": "organization-live-91c3e5a7-2d4f-4b6a-8c0e-1f3a5c7e9b2d",
+            "external_connection_id": "saml-connection-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "connection.connection_id"
+          ]
+        }
+      }
+    },
+    "operations/apiSsoV1SsoExternalUpdateConnection": {
+      "hash": "ab27a3efd56c0fe750c7de61",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a shared external SSO connection.",
+        "example": {
+          "args": {
+            "organization_id": "organization-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "connection_id": "external-connection-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "display_name": "Parent company SSO"
+          },
+          "read": [
+            "connection.status"
+          ]
+        }
+      }
+    },
+    "operations/apiTotpV1Create": {
+      "hash": "724fae4f004f04ffafdc139f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts TOTP enrollment for a user.",
+        "example": {
+          "args": {
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "totp_id",
+            "qr_code"
+          ]
+        }
+      }
+    },
+    "operations/apiTotpV1Authenticate": {
+      "hash": "4066f08d0e69d9319c7e2261",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Verifies a user's TOTP code.",
+        "example": {
+          "args": {
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "totp_code": "482913",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "user_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiTotpV1RecoveryCodes": {
+      "hash": "d1cfd1bad7e9fe805e182233",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a user's TOTP recovery codes.",
+        "example": {
+          "args": {
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "totps"
+          ]
+        }
+      }
+    },
+    "operations/apiTotpV1Recover": {
+      "hash": "6052fafb02fb263d7f334796",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Signs a user in with a recovery code.",
+        "example": {
+          "args": {
+            "recovery_code": "4clc-oPGY-ndZx",
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/apiWebauthnV1RegisterStart": {
+      "hash": "dedd304b30da6bc0324225b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts registering a passkey for a user.",
+        "example": {
+          "args": {
+            "domain": "example.com",
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "return_passkey_credential_options": true
+          },
+          "read": [
+            "public_key_credential_creation_options"
+          ]
+        }
+      }
+    },
+    "operations/apiWebauthnV1Register": {
+      "hash": "abce349717d36ba8d3cb18da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finishes registering a passkey with the browser's credential.",
+        "notes": "`public_key_credential` is the JSON-encoded credential from the browser.",
+        "example": {
+          "args": {
+            "public_key_credential": "{\"id\":\"b3BhurR3Y2x2oj6ouyNa\",\"type\":\"public-key\",\"rawId\":\"b3BhurR3Y2x2oj6ouyNa\",\"response\":{\"clientDataJSON\":\"eyJ0eXBl\"}}",
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "webauthn_registration_id"
+          ]
+        }
+      }
+    },
+    "operations/apiWebauthnV1AuthenticateStart": {
+      "hash": "756ba3831e38e491e6a8b156",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts passkey sign-in.",
+        "example": {
+          "args": {
+            "domain": "example.com",
+            "return_passkey_credential_options": true
+          },
+          "read": [
+            "public_key_credential_request_options"
+          ]
+        }
+      }
+    },
+    "operations/apiWebauthnV1Authenticate": {
+      "hash": "e9650f85abc1ea5fd2450fc2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Verifies a passkey assertion and signs the user in.",
+        "example": {
+          "args": {
+            "public_key_credential": "{\"id\":\"b3BhurR3Y2x2oj6ouyNa\",\"type\":\"public-key\",\"rawId\":\"b3BhurR3Y2x2oj6ouyNa\",\"response\":{\"clientDataJSON\":\"eyJ0eXBl\"}}",
+            "session_duration_minutes": 60
+          },
+          "read": [
+            "user_id",
+            "session_jwt"
+          ]
+        }
+      }
+    },
+    "operations/apiWebauthnV1Update": {
+      "hash": "755266c6bfda6cfafad34d98",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a registered passkey.",
+        "example": {
+          "args": {
+            "webauthn_registration_id": "webauthn-registration-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13",
+            "name": "Work laptop"
+          },
+          "read": [
+            "webauthn_registration"
+          ]
+        }
+      }
+    },
+    "operations/apiWebauthnV1ListCredentials": {
+      "hash": "892b7083c7755a1d0dbf6436",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a user's WebAuthn credentials for a domain.",
+        "example": {
+          "args": {
+            "domain": "example.com",
+            "user_id": "user-live-d6f8a2c4-1b3e-4f5a-9c7d-2e8b6a4c0f13"
+          },
+          "read": [
+            "credentials"
+          ]
+        }
+      }
+    }
+  }
+}
